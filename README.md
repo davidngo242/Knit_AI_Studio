@@ -43,3 +43,8 @@ npm run dev
 | `KNITAI_PRESETS_PATH` | `presets/machines.json` | Đường dẫn file hồ sơ máy |
 | `KNITAI_CORS_ORIGINS` | `http://localhost:3000` | Danh sách origin, cách nhau bằng dấu phẩy |
 | `NEXT_PUBLIC_API_URL` | `http://localhost:8000` | URL backend cho frontend |
+
+## Xuất BMP (EX4)
+
+- `backend/engine/bmp_export.py`: xuất BMP không nén 8-bit indexed / 24-bit.
+- `samples/bmp/`: file mẫu hiệu chuẩn để nạp thử vào CAD (xem README trong thư mục). Sinh lại: `cd backend; python -m scripts.make_bmp_samples`.

@@ -30,7 +30,7 @@ Phần 1 (3 mục đầu) là quy tắc chung. Phần 2 (mục cuối) là quy �
 
 ## Quy ước riêng Knit_AI_Studio
 - Nguồn chính của spec là `docs/spec-knit-ai-design.html`. Sửa trực tiếp file này; bản sao ở nơi khác (vd thư mục chia sẻ của project) không phải nguồn chính.
-- Đồng bộ `docs/spec-knit-ai-design.html` khi hoàn thành một tính năng/mốc lớn, hoặc khi thay đổi thuật toán/thông số máy 7G–14G (không cần sửa spec cho các lần fix lỗi nhỏ lặt vặt):
+- Đồng bộ `docs/spec-knit-ai-design.html` khi hoàn thành một tính năng/mốc lớn, hoặc khi thay đổi thuật toán/thông số máy 7G–12G (không cần sửa spec cho các lần fix lỗi nhỏ lặt vặt):
   - Phần A (`A1`–`A5`): chỉ sửa khi thiết kế/thuật toán đổi thực tế; mọi quyết định mới ghi thêm vào `A5`.
   - Phần B (`B1`–`B4`): cập nhật `B1`–`B3`; khi xong mốc mới thêm dòng vào `B4` kèm ngày giờ và kết quả test.
   - Phụ lục (`P1`–`P4`): cập nhật dữ liệu xưởng ở `P1`/`K1`, kết quả dệt thử ở `P3`, lịch sử bản spec ở `P4`.

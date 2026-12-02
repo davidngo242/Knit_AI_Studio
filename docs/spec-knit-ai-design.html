@@ -73,7 +73,7 @@ h2{margin-top:30px}
 <nav aria-label="Điều hướng"><div><a href="#home" class="home">◉ Sơ đồ</a><span id="crumb"></span><span class="sp"></span><a id="prev" href="#">‹ Trước</a><a id="next" href="#">Sau ›</a></div></nav>
 <main>
 <h1>Spec BA – KnitAI</h1>
-<p class="mute">Bản spec 2, cập nhật 02/12/2026 (bổ sung đa dòng máy Weihuan / Hengqiang / Raynen, chuẩn 7G &amp; 14G và lộ trình file .000). <b>Phần A</b> mô tả giải pháp MVP mục tiêu (chỉ cập nhật khi chốt thay đổi thiết kế/code). <b>Phần B</b> theo dõi tiến độ vibecode, khảo sát xưởng, kế hoạch và version. Mọi thay đổi đều cập nhật trực tiếp vào file này.</p>
+<p class="mute">Bản spec 2.2, cập nhật 02/12/2026 (bổ sung đa dòng máy Weihuan / Hengqiang / Raynen, chuẩn 7G &amp; 12G và lộ trình file .000). <b>Phần A</b> mô tả giải pháp MVP mục tiêu (chỉ cập nhật khi chốt thay đổi thiết kế/code). <b>Phần B</b> theo dõi tiến độ vibecode, khảo sát xưởng, kế hoạch và version. Mọi thay đổi đều cập nhật trực tiếp vào file này.</p>
 
 <section class="pg" id="home"><h2>Sơ đồ tài liệu</h2><p class="mute">Bấm một nhánh để mở phần đó. Dùng ‹ Trước / Sau › hoặc phím ← → để đi lần lượt.</p>
 <div class="mm"><a class="root" href="#dash"><b>KnitAI</b><span>Dashboard tổng quan</span></a><div class="brs">
@@ -121,11 +121,11 @@ h2{margin-top:30px}
 <tr><td>Mục đích</td><td>Ứng dụng Web hỗ trợ tạo và tiền chế bản mẫu dệt kim phẳng bằng AI ("Canva cho dệt kim phẳng"), rút ngắn thời gian vẽ thủ công và giúp người không thạo thiết kế (sale, chủ xưởng, nhân viên mẫu) vẫn tạo được lưới mẫu sạch trước khi chuyển sang thợ đứng máy.</td></tr>
 <tr><td>Chiến lược</td><td>Dùng nội bộ tại xưởng trước để kiểm chứng bằng vải dệt thật; khi ổn định quy trình mới đóng gói mở rộng ra ngoài.</td></tr>
 <tr><td>Người dùng</td><td><b>Nhân viên mẫu / Sale / Người không chuyên:</b> tải ảnh, gọi AI biến tấu, chỉnh màu đơn giản, gửi ảnh mô phỏng cho khách duyệt.<br><b>Kỹ thuật viên máy dệt (Shima Seiki / Weihuan…):</b> nhận file <code>.bmp</code> chuẩn lưới + phiếu thông số để nạp vào <b>APEX3 / KnitPaint</b>, <b>Hengqiang HQ-PDS</b> hoặc <b>Raynen KnitCAD</b> và lên máy.</td></tr>
-<tr><td>Phạm vi máy</td><td><b>Trọng tâm MVP (đa dòng máy kim phẳng):</b> <b>Shima Seiki</b> (SDS-ONE APEX3 / KnitPaint) và các máy kim phẳng phổ biến như <b>Weihuan</b> chạy hệ điều khiển <b>Hengqiang (HQ-PDS)</b> hoặc <b>Raynen (KnitCAD)</b>.<br><b>Cỡ kim chủ lực:</b> <b>7G</b> (hàng len dày, khe kim ~3,63 mm) và <b>14G</b> (hàng mỏng mịn, bo cổ polo, mũ giày, khe kim ~1,81 mm).<br><b>Giai đoạn 2 (v2.x):</b> Mở rộng Machine Profile cho <b>Saehwa</b> (Jacquard bản hẹp) và nghiên cứu cầu nối xuất <code>.000</code>.<br><b>Ngoài phạm vi:</b> <b>Taining</b> (máy đánh ống/quấn chỉ).</td></tr>
+<tr><td>Phạm vi máy</td><td><b>Trọng tâm MVP (đa dòng máy kim phẳng):</b> <b>Shima Seiki</b> (SDS-ONE APEX3 / KnitPaint) và các máy kim phẳng phổ biến như <b>Weihuan</b> chạy hệ điều khiển <b>Hengqiang (HQ-PDS)</b> hoặc <b>Raynen (KnitCAD)</b>.<br><b>Cỡ kim chủ lực:</b> <b>7G</b> (hàng len dày, khe kim ~3,63 mm) và <b>12G</b> (hàng mỏng mịn, bo cổ polo, mũ giày, khe kim ~2,12 mm).<br><b>Giai đoạn 2 (v2.x):</b> Mở rộng Machine Profile cho <b>Saehwa</b> (Jacquard bản hẹp) và nghiên cứu cầu nối xuất <code>.000</code>.<br><b>Ngoài phạm vi:</b> <b>Taining</b> (máy đánh ống/quấn chỉ).</td></tr>
 <tr><td>Lợi thế nền tảng</td><td>Chạy thẳng trên trình duyệt Web (Win 10/11, Mac), thay thế bước vẽ tay bằng Photoshop/CorelDRAW và khắc phục bất tiện phải cài máy ảo VMware/Win 10 để mở APEX3 trên máy Win 11 mới.</td></tr>
-<tr><td>Nhóm sản phẩm MVP</td><td><b>Nhóm 7G:</b> Áo len dày, khăn, mũ len, mảnh thân Jacquard.<br><b>Nhóm 14G:</b> Bo cổ áo polo có sọc/chữ/logo, bo tay, áo dệt mỏng, mũ giày thể thao (shoe upper).</td></tr>
+<tr><td>Nhóm sản phẩm MVP</td><td><b>Nhóm 7G:</b> Áo len dày, khăn, mũ len, mảnh thân Jacquard.<br><b>Nhóm 12G:</b> Bo cổ áo polo có sọc/chữ/logo, bo tay, áo dệt mỏng, mũ giày thể thao (shoe upper).</td></tr>
 <tr><td>Đầu vào</td><td>Ảnh chụp áo/mảnh vải thật từ khách; file đồ họa 2D (<code>.png</code>, <code>.jpg</code>, <code>.pdf</code>, <code>.svg</code>) hoặc phác thảo tay; kho mẫu cũ của xưởng cần biến tấu; mô tả bằng chữ (prompt).</td></tr>
-<tr><td>Đầu ra MVP</td><td>1. File lưới màu <code>.bmp</code> / <code>.png</code> không nén mất nét (đúng tỷ lệ 7G/14G, đúng số màu, sạch nhiễu) để nạp trực tiếp vào <b>APEX3, HQ-PDS (Hengqiang) hoặc Raynen KnitCAD</b>.<br>2. Ảnh mô phỏng mặt vải len (Mockup) để duyệt với khách.<br>3. Phiếu thông số kỹ thuật (Tech Sheet PDF/JSON: cỡ kim, số kim × số hàng, bảng mã màu sợi, cảnh báo float).</td></tr>
+<tr><td>Đầu ra MVP</td><td>1. File lưới màu <code>.bmp</code> / <code>.png</code> không nén mất nét (đúng tỷ lệ 7G/12G, đúng số màu, sạch nhiễu) để nạp trực tiếp vào <b>APEX3, HQ-PDS (Hengqiang) hoặc Raynen KnitCAD</b>.<br>2. Ảnh mô phỏng mặt vải len (Mockup) để duyệt với khách.<br>3. Phiếu thông số kỹ thuật (Tech Sheet PDF/JSON: cỡ kim, số kim × số hàng, bảng mã màu sợi, cảnh báo float).</td></tr>
 <tr><td>Mức cảnh báo</td><td><span class="s fail">● Lỗi chặn</span> vượt giới hạn cứng (quá số màu/hàng, ảnh vỡ quá mức) · <span class="s warn">▲ Cảnh báo</span> float vượt <i>L</i><sub>max</sub>, chi tiết mảnh dễ mất nét · <span class="s rev">○ Cần kiểm tra</span> tỷ lệ mật độ chưa đo mẫu thật · <span class="s ok">◆ Sẵn sàng nạp CAD</span>.</td></tr>
 <tr><td>Ngoài phạm vi MVP</td><td>Xuất thẳng file nhị phân chạy máy (<code>.000</code>, <code>.PAT</code>/<code>.CNT</code>) không qua phần mềm hãng ở bản 1 (đưa sang v2.3 vì rủi ro sai lệnh cơ khí); AI tự suy luận cấu trúc mũi 3D phức tạp (vặn thừng, đục lỗ — chuyển sang v2.x dạng khối mũi dựng sẵn); thiết kế WHOLEGARMENT 3D không đường may.</td></tr>
 </tbody></table></div>
@@ -138,7 +138,7 @@ h2{margin-top:30px}
 
 <h2 id="a2">A2. Luồng xử lý &amp; Kiến trúc Vibecode</h2>
 <ol class="flow">
-<li><b>1. Chọn khung &amp; Máy</b>Chọn loại mảnh (bo cổ, thân áo, mũ) và hồ sơ cỡ kim (<b>7G</b> hoặc <b>14G</b>; cỡ kim khác thêm qua cấu hình)<br><code>presets/machines.json</code></li>
+<li><b>1. Chọn khung &amp; Máy</b>Chọn loại mảnh (bo cổ, thân áo, mũ) và hồ sơ cỡ kim (<b>7G</b> hoặc <b>12G</b>; cỡ kim khác thêm qua cấu hình)<br><code>presets/machines.json</code></li>
 <li><b>2. Nạp hoặc tạo mẫu</b>Tải ảnh chụp/2D, chọn kho cũ hoặc gọi AI tạo/biến tấu mẫu<br><code>api/ai-generate</code></li>
 <li><b>3. Bù tỷ lệ cỡ kim</b>Căn phẳng góc chụp, chạy Bilateral Filter + thu nhỏ <code>INTER_AREA</code> theo Wale/Course<br><code>engine/resample.py</code></li>
 <li><b>4. Giảm màu &amp; Lọc</b>Gom màu CIELAB (K-Means++ / bảng sợi), ép <i>K</i><sub>row</sub>, lọc CCA + Mode Filter<br><code>engine/quantize.py</code>, <code>denoise.py</code></li>
@@ -162,7 +162,7 @@ h2{margin-top:30px}
 <li><b>Nguyên tắc thiết kế cốt lõi:</b> Người dùng mục tiêu <b>không phải họa sĩ và không biết Photoshop/KnitPaint</b>. Mọi thông số kỹ thuật phức tạp phải ẩn sau các nút chọn sẵn (Preset) và thanh trượt trực quan có phản hồi tức thì.</li>
 </ul></div>
 <div class="wrap"><table class="t"><thead><tr><th>Màn hình / Khu vực</th><th>Thiết kế trải nghiệm cho người không chuyên</th><th>Hành động chính</th></tr></thead><tbody>
-<tr><td>1. Màn hình Tạo mới (Wizard)</td><td>Không mở ra trang trắng đáng sợ. Cho chọn ngay 3 thẻ lớn: <b>"Chụp/Tải ảnh có sẵn"</b>, <b>"Biến tấu từ kho mẫu cũ"</b>, <b>"Mô tả để AI vẽ mới"</b>. Chọn loại mảnh (Bo cổ, Thân áo, Mũ) và cỡ kim mặc định (<b>7G</b> hoặc <b>14G</b>).</td><td>Tạo dự án mới trong 3 cú bấm chuột</td></tr>
+<tr><td>1. Màn hình Tạo mới (Wizard)</td><td>Không mở ra trang trắng đáng sợ. Cho chọn ngay 3 thẻ lớn: <b>"Chụp/Tải ảnh có sẵn"</b>, <b>"Biến tấu từ kho mẫu cũ"</b>, <b>"Mô tả để AI vẽ mới"</b>. Chọn loại mảnh (Bo cổ, Thân áo, Mũ) và cỡ kim mặc định (<b>7G</b> hoặc <b>12G</b>).</td><td>Tạo dự án mới trong 3 cú bấm chuột</td></tr>
 <tr><td>2. Không gian chỉnh sửa (Studio)</td><td>Bố cục 2 cột: <b>Bên phải</b> là lưới Canvas vẽ ô hình chữ nhật đúng tỷ lệ mũi thật (có nút bật/tắt chế độ xem "Lưới màu" ↔ "Mô phỏng sợi len" ↔ "Lớp cảnh báo Float màu đỏ"). <b>Bên trái</b> chỉ hiện 4 thanh trượt: Số màu sợi, Độ sạch nhiễu, Ngưỡng Float, Tỷ lệ ngang/dọc.</td><td>Tinh chỉnh thông số bằng mắt thường, thấy kết quả ngay</td></tr>
 <tr><td>3. Thanh công cụ sửa tay tối giản</td><td>Chỉ giữ 6 công cụ dễ hiểu như Paint: Bút chấm mũi, Tô vùng cùng màu (Bucket), Hút màu, Đường thẳng/Chữ (cho bo cổ), Hoàn tác (Undo/Redo), Phóng to/Thu nhỏ.</td><td>Sửa nhanh vài mũi bị lỗi hoặc nét chữ bị dính</td></tr>
 <tr><td>4. Hộp thoại Xuất xưởng</td><td>Hiện bảng kiểm tra tự động trước khi tải (Checklist xanh/vàng/đỏ): Đạt số màu/hàng chưa? Còn bao nhiêu đoạn Float dài? Sau đó cho tải trọn gói <code>.zip</code> gồm <code>.bmp</code>, ảnh Mockup và phiếu Spec.</td><td>Xuất file an toàn, thợ máy không phải hỏi lại</td></tr>
@@ -180,7 +180,7 @@ h2{margin-top:30px}
 <tr><td>IN2</td><td>Tải file 2D &amp; phác thảo tay</td><td>Nhận <code>.png</code>, <code>.jpg</code>, <code>.svg</code>, <code>.pdf</code> (trang 1); tự động chuyển phác thảo nét bút thành mảng màu phẳng rõ ranh giới.</td><td class="lv"><span class="s ok">MVP</span></td><td>Chưa code</td></tr>
 <tr><td>IN3</td><td>Biến tấu từ kho mẫu cũ</td><td>Chọn 1 mẫu cũ trong thư viện xưởng, nhập yêu cầu ngắn (ví dụ: "đổi màu Noel", "thêm họa tiết bông tuyết nhỏ hơn") để AI sinh 3–4 phương án mới giữ đúng bố cục.</td><td class="lv"><span class="s ok">MVP</span></td><td>Chưa code</td></tr>
 <tr><td>IN4</td><td>Sinh hoa văn lặp (Seamless)</td><td>Nhập mô tả bằng tiếng Việt để AI tạo hoa văn phẳng (flat vector style, không đổ bóng 3D), có tùy chọn lặp nối liền 4 cạnh cho vải Jacquard.</td><td class="lv"><span class="s ok">MVP</span></td><td>Chưa code</td></tr>
-<tr><td>IN5</td><td>Khung mẫu mảnh phẳng sẵn</td><td>Cung cấp sẵn khung kích thước chuẩn theo 2 cỡ kim chủ lực: <b>7G</b> (thân áo len, khăn, mũ len) và <b>14G</b> (bo cổ polo 40×8 cm, bo tay, mũ giày thể thao); hỗ trợ gõ chữ/chèn logo trực tiếp.</td><td class="lv"><span class="s ok">MVP</span></td><td>Chưa code</td></tr>
+<tr><td>IN5</td><td>Khung mẫu mảnh phẳng sẵn</td><td>Cung cấp sẵn khung kích thước chuẩn theo 2 cỡ kim chủ lực: <b>7G</b> (thân áo len, khăn, mũ len) và <b>12G</b> (bo cổ polo 40×8 cm, bo tay, mũ giày thể thao); hỗ trợ gõ chữ/chèn logo trực tiếp.</td><td class="lv"><span class="s ok">MVP</span></td><td>Chưa code</td></tr>
 <tr><td>IN6</td><td>Tách nền &amp; cắt họa tiết</td><td>Tự động xóa nền ảnh chụp sản phẩm hoặc ảnh logo của khách chỉ bằng 1 nút bấm, gán màu nền về màu sợi nền đang chọn.</td><td class="lv"><span class="s ok">MVP</span></td><td>Chưa code</td></tr>
 </tbody></table></div>
 </details></div>
@@ -188,7 +188,7 @@ h2{margin-top:30px}
 <div id="t2"><details open><summary>Module 2. Lõi chuyển đổi &amp; Quy tắc dệt (10 yêu cầu: 8 bật MVP, 2 thử nghiệm)</summary>
 <div class="wrap"><table class="t r"><thead><tr><th>Mã</th><th>Tên quy tắc / thuật toán</th><th>Logic xử lý &amp; tiêu chí chấp nhận (AC)</th><th>Mức ưu tiên</th><th>Trạng thái</th></tr></thead><tbody>
 <tr class="grp"><td colspan="5">Bù tỷ lệ &amp; Cỡ kim (2)</td></tr>
-<tr><td>K1</td><td>Hồ sơ máy &amp; Cỡ kim (Gauge)</td><td>Cài sẵn 2 bộ thông số chuẩn của xưởng: <b>7G</b> (7 kim/inch, khe ~3,63 mm, sợi to, ưu tiên mảng lớn &amp; float ngắn 3–5 mũi) và <b>14G</b> (14 kim/inch, khe ~1,81 mm, sợi mảnh, giữ nét chữ/hoa văn nhỏ, float 5–7 mũi); cho phép thêm cỡ kim khác và chỉnh mật độ <i>w</i> × <i>c</i> theo mẫu dệt thử.</td><td class="lv"><span class="s warn">Chờ thông số xưởng</span></td><td>Chờ khảo sát</td></tr>
+<tr><td>K1</td><td>Hồ sơ máy &amp; Cỡ kim (Gauge)</td><td>Cài sẵn 2 bộ thông số chuẩn của xưởng: <b>7G</b> (7 kim/inch, khe ~3,63 mm, sợi to, ưu tiên mảng lớn &amp; float ngắn 3–5 mũi) và <b>12G</b> (12 kim/inch, khe ~2,12 mm, sợi mảnh, giữ nét chữ/hoa văn nhỏ, float 5–7 mũi, số tạm chờ xưởng); cho phép thêm cỡ kim khác và chỉnh mật độ <i>w</i> × <i>c</i> theo mẫu dệt thử.</td><td class="lv"><span class="s warn">Chờ thông số xưởng</span></td><td>Chờ khảo sát</td></tr>
 <tr><td>K2</td><td>Thu nhỏ bất đẳng hướng</td><td>Áp dụng Bilateral Filter giữ cạnh, sau đó resize ảnh về đúng lưới <i>N</i><sub>kim</sub> × <i>N</i><sub>hàng</sub> bằng <code>INTER_AREA</code>; không làm mờ viền hoặc méo hình khi dệt thực tế.</td><td class="lv"><span class="s ok">MVP</span></td><td>Chưa code</td></tr>
 <tr class="grp"><td colspan="5">Màu sắc &amp; Sợi (3)</td></tr>
 <tr><td>K3</td><td>Giảm màu CIELAB (K-Means++)</td><td>Chuyển ảnh sang không gian màu CIELAB/OKLab và gom về <i>K</i> màu (2–8 màu) theo trọng số biên; tắt hoàn toàn Floyd–Steinberg dithering để không rải hạt 1-pixel.</td><td class="lv"><span class="s ok">MVP</span></td><td>Chưa code</td></tr>
@@ -222,7 +222,8 @@ h2{margin-top:30px}
 <tr><td>02/12</td><td>Mức độ đầu ra của MVP</td><td>Xuất ảnh lưới <code>.bmp</code> sạch + Mockup sợi len + Tech Sheet để nạp vào KnitPaint; không giải mã/xuất thẳng <code>.dat</code></td><td>Rút ngắn thời gian ra sản phẩm còn 4 tuần, không vi phạm điều khoản phần mềm hãng</td></tr>
 <tr><td>02/12</td><td>Xử lý cấu trúc mũi nổi (vặn thừng, rib, đục lỗ)</td><td>Tạm tách khỏi MVP; đưa sang v2.x dưới dạng thư viện khối mũi kéo-thả (Stamp)</td><td>Phù hợp năng lực tự vibecode, không sa lầy mô phỏng 3D cơ khí</td></tr>
 <tr><td>02/12</td><td>Công nghệ phát triển</td><td>Web App tách 2 lớp: Next.js/Canvas (Frontend) + Python FastAPI/OpenCV (Backend)</td><td>Tối ưu tốc độ vibecode, dễ viết unit test kiểm soát chất lượng từng thuật toán</td></tr>
-<tr><td>02/12</td><td>Đa dòng máy (Weihuan/Hengqiang/Raynen) &amp; cỡ kim 7G/14G</td><td>Mở rộng MVP hỗ trợ chung cho mọi máy kim phẳng qua chuẩn ảnh <code>.bmp</code> và khóa 2 preset cỡ kim chủ lực <b>7G</b> và <b>14G</b></td><td>Một phần mềm dùng chung cho cả Shima Seiki lẫn Weihuan và nhiều hãng máy Trung Quốc khác</td></tr>
+<tr><td>02/12</td><td>Đa dòng máy (Weihuan/Hengqiang/Raynen) &amp; cỡ kim 7G/12G</td><td>Mở rộng MVP hỗ trợ chung cho mọi máy kim phẳng qua chuẩn ảnh <code>.bmp</code> và khóa 2 preset cỡ kim chủ lực <b>7G</b> và <b>12G</b></td><td>Một phần mềm dùng chung cho cả Shima Seiki lẫn Weihuan và nhiều hãng máy Trung Quốc khác</td></tr>
+<tr><td>02/12</td><td>Cỡ kim chủ lực theo máy thực tế của xưởng</td><td>Xưởng đang chạy máy <b>7G</b> và <b>12G</b>: đổi preset chủ lực 14G thành <b>12G</b>; 5G, 14G và cỡ khác chỉ thêm qua cấu hình <code>machines.json</code></td><td>Sửa K1, IN5, A1, Wizard A3; UAT-01 (bo cổ 12G) khớp lại; ngưỡng float 12G tạm giữ 5–7 mũi chờ xưởng</td></tr>
 <tr><td>02/12</td><td>Chiến lược file <code>.000</code></td><td><b>Chưa</b> tự biên dịch file nhị phân <code>.000</code> ở MVP; MVP xuất <code>.bmp</code> sạch để nạp vào APEX3/HQ-PDS/Raynen; tách module xuất <code>.000</code> sang v2.3</td><td>Tránh rủi ro sai lệnh cơ khí (gãy kim, kẹt xe) và rút ngắn thời gian ra bản dùng thật</td></tr>
 </tbody></table></div>
 
@@ -230,7 +231,7 @@ h2{margin-top:30px}
 
 <h2 id="b1">B1. Tổng quan tiến độ</h2>
 <div class="key"><ul>
-<li><b>Đã xong (02/12/2026):</b> Đánh giá tính khả thi, phân loại dòng máy (Shima Seiki, Weihuan/Hengqiang/Raynen, Saehwa, Taining), chốt 2 cỡ kim chuẩn <b>7G &amp; 14G</b>, chốt chiến lược <code>.bmp</code> (MVP) → <code>.000</code> (v2.3) và cập nhật Spec BA bản 2.</li>
+<li><b>Đã xong (02/12/2026):</b> Đánh giá tính khả thi, phân loại dòng máy (Shima Seiki, Weihuan/Hengqiang/Raynen, Saehwa, Taining), chốt 2 cỡ kim chuẩn <b>7G &amp; 12G</b>, chốt chiến lược <code>.bmp</code> (MVP) → <code>.000</code> (v2.3) và cập nhật Spec BA bản 2.</li>
 <li><b>Đang làm:</b> Chuẩn bị buổi khảo sát thực tế với kỹ thuật viên máy dệt Shima Seiki theo checklist <a href="#p1">Phụ lục P1</a>.</li>
 <li><b>Tiếp theo:</b> Xin 5–10 file <code>.bmp</code> chuẩn và bảng mật độ cỡ kim từ xưởng, sau đó bắt tay vibecode Backend Python (Tuần 2).</li>
 <li><b>Rủi ro cần kiểm soát sớm:</b> Chưa có thông số màu/định dạng BMP chuẩn mà KnitPaint tại xưởng đang dùng (chặn <code>K1</code> và <code>EX4</code>).</li>
@@ -240,14 +241,14 @@ h2{margin-top:30px}
 <p class="mute">Cập nhật trực tiếp các việc đang vibecode hoặc đang khảo sát tại đây. Khi xong thì chuyển sang bảng Version ở <a href="#b4">B4</a>.</p>
 <div class="wrap"><table class="t"><thead><tr><th>Ngày bắt đầu</th><th>Loại</th><th>Nội dung</th><th>Trạng thái</th></tr></thead><tbody>
 <tr><td>02/12/2026</td><td>Khảo sát BA</td><td>Phỏng vấn 1 buổi với kỹ thuật viên Shima Seiki để lấy bảng Gauge/mật độ và bộ file <code>.bmp</code> mẫu chuẩn (<a href="#p1">P1</a>)</td><td><span class="s rev">Đang chuẩn bị</span></td></tr>
-<tr><td>02/12/2026</td><td>Vibecode</td><td>Bộ xuất BMP không nén (<code>EX4</code>): module <code>backend/engine/bmp_export.py</code> + 47 test Pytest + 9 file mẫu (<code>calibration</code>, bo cổ polo 14G, Jacquard 7G; mỗi mẫu 3 biến thể <code>_8bit</code>, <code>_8bit_idx1</code> mã màu bắt đầu từ 1, <code>_24bit</code>). Cần thợ máy nạp thử vào APEX3, HQ-PDS, Raynen và ghi lại biến thể nào mở đúng (hướng ảnh, kích thước, mã màu 0)</td><td><span class="s rev">Chờ nạp thử</span></td></tr>
-<tr><td>02/12/2026</td><td>Vibecode</td><td>Khung monorepo: <code>frontend/</code> (Next.js 16 + Tailwind, màn Wizard chọn cỡ kim), <code>backend/</code> (FastAPI <code>/api/machines</code>, <code>engine/</code> stub theo đúng thứ tự resample → quantize → denoise → float_check → export_pack, Pytest), <code>presets/machines.json</code> preset 7G/14G với số liệu placeholder gắn cờ <code>pending_workshop</code> chờ khảo sát <a href="#p1">P1</a> câu 2–5. <a href="https://github.com/davidngo242/Knit_AI_Studio/pull/1">PR #1</a> vào <code>main</code></td><td><span class="s rev">Chờ review PR</span></td></tr>
+<tr><td>02/12/2026</td><td>Vibecode</td><td>Bộ xuất BMP không nén (<code>EX4</code>): module <code>backend/engine/bmp_export.py</code> + 47 test Pytest + 9 file mẫu (<code>calibration</code>, bo cổ polo 14G — cần sinh lại theo 12G, Jacquard 7G; mỗi mẫu 3 biến thể <code>_8bit</code>, <code>_8bit_idx1</code> mã màu bắt đầu từ 1, <code>_24bit</code>). Cần thợ máy nạp thử vào APEX3, HQ-PDS, Raynen và ghi lại biến thể nào mở đúng (hướng ảnh, kích thước, mã màu 0)</td><td><span class="s rev">Chờ nạp thử</span></td></tr>
+<tr><td>02/12/2026</td><td>Vibecode</td><td>Khung monorepo: <code>frontend/</code> (Next.js 16 + Tailwind, màn Wizard chọn cỡ kim), <code>backend/</code> (FastAPI <code>/api/machines</code>, <code>engine/</code> stub theo đúng thứ tự resample → quantize → denoise → float_check → export_pack, Pytest), <code>presets/machines.json</code> preset 7G/12G với số liệu placeholder gắn cờ <code>pending_workshop</code> chờ khảo sát <a href="#p1">P1</a> câu 2–5. <a href="https://github.com/davidngo242/Knit_AI_Studio/pull/1">PR #1</a> vào <code>main</code></td><td><span class="s rev">Chờ review PR</span></td></tr>
 </tbody></table></div>
 
 <h2 id="b3">B3. Kế hoạch triển khai (4 tuần MVP)</h2>
 <div class="wrap"><table class="t"><thead><tr><th>Việc</th><th>Loại</th><th>Ai</th><th>Trạng thái</th></tr></thead><tbody>
 <tr><td>Tuần 1: Khảo sát kỹ thuật viên Shima Seiki &amp; Weihuan, chốt chuẩn file <code>.bmp</code> nhập APEX3/KnitPaint, HQ-PDS và Raynen KnitCAD (8-bit hay 24-bit, quy ước màu nền)</td><td>Nghiệp vụ</td><td>Anh + Thợ máy</td><td><span class="s warn">Chờ lịch xưởng</span></td></tr>
-<tr><td>Tuần 1: Thu thập bảng mật độ chuẩn (Wale × Course trên 10 cm) cho 2 cỡ kim chủ lực <b>7G</b> và <b>14G</b> (ghi thêm cỡ kim khác nếu xưởng có chạy)</td><td>Dữ liệu</td><td>Thợ máy</td><td><span class="s warn">Chờ dữ liệu</span></td></tr>
+<tr><td>Tuần 1: Thu thập bảng mật độ chuẩn (Wale × Course trên 10 cm) cho 2 cỡ kim chủ lực <b>7G</b> và <b>12G</b> (ghi thêm cỡ kim khác nếu xưởng có chạy)</td><td>Dữ liệu</td><td>Thợ máy</td><td><span class="s warn">Chờ dữ liệu</span></td></tr>
 <tr><td>Tuần 1: Xin 10–20 mẫu cũ của xưởng (ảnh vải + lưới màu) để làm bộ test chuẩn cho thuật toán</td><td>Dữ liệu</td><td>Thợ máy / Sale</td><td><span class="s warn">Chờ dữ liệu</span></td></tr>
 <tr><td>Tuần 2: Vibecode Backend Python FastAPI (<code>K2</code>, <code>K3</code>, <code>K4</code>, <code>K5</code>, <code>K6</code>, <code>K7</code>, <code>K8</code>) + bộ unit test Pytest</td><td>Backend</td><td>Anh (Vibecode)</td><td><span class="s no">Chưa bắt đầu</span></td></tr>
 <tr><td>Tuần 2: Tích hợp API AI tạo/biến tấu mẫu và tách nền (<code>IN3</code>, <code>IN4</code>, <code>IN6</code>)</td><td>AI</td><td>Anh (Vibecode)</td><td><span class="s no">Chưa bắt đầu</span></td></tr>
@@ -285,7 +286,7 @@ h2{margin-top:30px}
 </details>
 <details><summary>v2.4 – Đóng gói thương mại (SaaS) cho thị trường xưởng dệt</summary>
 <ul>
-<li>Bổ sung quản lý tài khoản theo xưởng (multi-tenant), phân quyền (Sale / Thiết kế / Quản lý), thư viện mẫu theo ngành hàng (7G áo len, 14G bo cổ &amp; mũ giày) và tính phí theo tháng/lượt tạo AI.</li>
+<li>Bổ sung quản lý tài khoản theo xưởng (multi-tenant), phân quyền (Sale / Thiết kế / Quản lý), thư viện mẫu theo ngành hàng (7G áo len, 12G bo cổ &amp; mũ giày) và tính phí theo tháng/lượt tạo AI.</li>
 </ul>
 </details>
 
@@ -331,6 +332,7 @@ h2{margin-top:30px}
 <h2 id="p4">P4. Lịch sử các bản spec</h2>
 <details open><summary>Lịch sử các bản spec</summary>
 <div class="wrap"><table class="t"><thead><tr><th>Bản</th><th>Ngày giờ</th><th>Thay đổi</th></tr></thead><tbody>
+<tr><td>2.2</td><td>02/12/2026</td><td>Đổi cỡ kim chủ lực thứ hai từ 14G sang <b>12G</b> theo máy xưởng đang chạy (A1, A2, A3, A4 K1/IN5, A5, B1, B3, B5); khe kim 12G ~2,12 mm; thêm quyết định A5</td></tr>
 <tr><td>2.1</td><td>02/12/2026</td><td>Sửa mâu thuẫn: đồng bộ cỡ kim 7G/14G ở A2 bước 1, Wizard A3 và B3 Tuần 1; sửa quyết định A5 về phạm vi hãng máy (bỏ “MVP 100% Shima”); bổ sung HQ-PDS/Raynen vào người dùng và module 3 ở A1</td></tr>
 <tr><td>2</td><td>02/12/2026 10:55</td><td>Mở rộng phạm vi đa dòng máy kim phẳng (Weihuan / Hengqiang HQ-PDS / Raynen KnitCAD), khóa 2 cỡ kim chủ lực 7G &amp; 14G, bổ sung đánh giá &amp; lộ trình file <code>.000</code> (v2.3) và câu hỏi khảo sát bo mạch xưởng</td></tr>
 <tr><td>1</td><td>02/12/2026 10:10</td><td>Khởi tạo tài liệu Spec BA đầy đủ cho dự án KnitAI (Phần A giải pháp MVP, Phần B tiến độ 4 tuần &amp; tương lai v2.x, Phụ lục khảo sát Shima Seiki, từ điển dệt và bộ test UAT)</td></tr>

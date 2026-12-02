@@ -1,6 +1,6 @@
 # KnitAI Studio
 
-Web app AI hỗ trợ thiết kế mẫu dệt kim phẳng (Next.js + Python FastAPI). MVP: cỡ kim 7G và 14G, xuất BMP không nén cho Shima Seiki APEX3, Hengqiang HQ-PDS, Raynen KnitCAD.
+Web app AI hỗ trợ thiết kế mẫu dệt kim phẳng (Next.js + Python FastAPI). MVP: cỡ kim 7G và 12G, xuất BMP không nén cho Shima Seiki APEX3, Hengqiang HQ-PDS, Raynen KnitCAD.
 
 ## Backend (Python)
 

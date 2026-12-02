@@ -5,7 +5,7 @@ Sinh bằng `python -m scripts.make_bmp_samples` (chạy trong `backend/`). Tấ
 | Mẫu | Kích thước (kim × hàng) | Số màu | Kiểm tra gì |
 |---|---|---|---|
 | `calibration_*` | 64 × 32 | 6 | Hướng ảnh (dấu chữ L đỏ phải nằm **góc trên trái**, không bị lật/gương), viền đúng 1 kim, mã màu theo cột |
-| `polo_collar_14g_*` | 220 × 40 (~40 cm ở 14G) | 3 | Sọc + chữ nhỏ ở 14G |
+| `polo_collar_12g_*` | 190 × 40 (~40 cm ở 12G) | 3 | Sọc + chữ nhỏ ở 12G |
 | `jacquard_7g_*` | 110 × 80 (~40 cm ở 7G) | 4 | Jacquard 7G, float ≤ 5 kim |
 
 Mỗi mẫu có 3 biến thể:
@@ -19,10 +19,10 @@ Mỗi mẫu có 3 biến thể:
 Bảng mã màu (8-bit, biến thể `_8bit`; cộng thêm 1 cho `_8bit_idx1`):
 
 - `calibration`: 0 trắng, 1 đen, 2 đỏ, 3 xanh navy, 4 vàng, 5 xanh lá
-- `polo_collar_14g`: 0 trắng, 1 xanh navy, 2 đỏ
+- `polo_collar_12g`: 0 trắng, 1 xanh navy, 2 đỏ
 - `jacquard_7g`: 0 xanh navy, 1 trắng, 2 đỏ, 3 vàng
 
-Độ phân giải ghi trong file: ngang = dọc = cỡ kim (kim/inch), vd 14G → 14 dpi; `calibration` để 72 dpi.
+Độ phân giải ghi trong file: ngang = dọc = cỡ kim (kim/inch), vd 12G → 12 dpi; `calibration` để 72 dpi.
 
 ## Cách nạp thử và ghi lại kết quả
 

@@ -1,6 +1,13 @@
+# Python
 __pycache__/
 *.pyc
-.pytest_cache/
 .venv/
-node_modules/
-.next/
+.pytest_cache/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# Customer files (images, .bmp, .000): keep local, never commit
+customer/

@@ -1,0 +1,764 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Spec BA – KnitAI (Thiết kế mẫu máy dệt kim phẳng)</title><style>
+/* Bố cục gốc: một cột, mục lục dính trên, bảng là nội dung chính. */
+:root{--ink:#1c2530;--mute:#5a6675;--line:#dde3ea;--bg:#f5f7f9;--card:#fff;--acc:#1f5f99;--fail:#a3221b;--failb:#fbe6e4;--warn:#8a5200;--warnb:#fdf0d9;--rev:#1f5f99;--revb:#e3eef8;--no:#59636f;--nob:#eaedf1;--ok:#0d6b42;--okb:#e2f4ea}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:56px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI",Arial,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:24px 16px 56px}
+h1{font-size:25px;line-height:1.25;margin:0 0 4px}
+h2{font-size:20px;margin:36px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--line)}
+h3{font-size:16px;margin:24px 0 8px}
+p{margin:0 0 10px;max-width:78ch}
+ul,ol{margin:0 0 10px;padding-left:20px;max-width:78ch}
+.mute{color:var(--mute)}
+nav{position:sticky;top:0;z-index:2;background:var(--card);border-bottom:1px solid var(--line)}
+nav div{max-width:1080px;margin:0 auto;padding:0 16px;display:flex;gap:20px;overflow-x:auto}
+nav a{padding:12px 0;color:var(--ink);text-decoration:none;white-space:nowrap}
+nav a:hover,nav a:focus-visible{color:var(--acc);text-decoration:underline}
+.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px;margin:0 0 14px}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-top:1px solid var(--line)}
+thead th{border-top:0;font-size:13px;color:var(--mute);white-space:nowrap}
+td:first-child{font-weight:600;white-space:nowrap}
+.t td:first-child{white-space:normal}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.s{display:inline-block;padding:1px 9px;border-radius:4px;font-size:13px;font-weight:600;white-space:nowrap}
+.fail{color:var(--fail);background:var(--failb)}.warn{color:var(--warn);background:var(--warnb)}.rev{color:var(--rev);background:var(--revb)}.no{color:var(--no);background:var(--nob)}.ok{color:var(--ok);background:var(--okb)}
+.key{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:16px 0}
+.key ul{margin:0}
+code{font:13px Consolas,monospace;background:var(--nob);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+details{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:0 0 10px;padding:0 14px}
+summary{cursor:pointer;padding:10px 0;font-weight:600}
+details[open]>summary{border-bottom:1px solid var(--line);margin-bottom:10px}
+details .wrap{background:transparent}
+.r td:nth-child(2){white-space:normal;width:24%}
+@media print{nav{display:none}body{background:#fff}}
+</style>
+<style>
+/* Dashboard, phần lớn A/B, luồng xử lý */
+.part{margin:44px 0 0;padding:10px 14px;border-radius:8px;background:var(--acc);color:#fff;font-size:22px;line-height:1.3}
+.part small{display:block;font-size:13px;font-weight:400;opacity:.9}
+.part code{background:rgba(255,255,255,.2);color:#fff}
+h2{margin-top:30px}
+.dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:14px 0}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.tile b{display:block;font-size:26px;line-height:1.15;font-variant-numeric:tabular-nums}
+.tile span{color:var(--mute);font-size:13px}
+.tile.ok b{color:var(--ok)}.tile.warn b{color:var(--warn)}.tile.rev b{color:var(--rev)}
+.tile.ok,.tile.warn,.tile.rev{background:var(--card)}
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px;margin:0 0 14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.panel h3{margin:0 0 10px;font-size:15px}
+.bar{display:grid;grid-template-columns:165px 1fr 34px;gap:8px;align-items:center;margin:6px 0;font-size:13px}
+.bar i{display:flex;height:14px;border-radius:3px;overflow:hidden;background:var(--nob)}
+.bar i em{display:block;height:100%;background:var(--acc)}
+.bar i em.off{background:#9aa5b1}
+.bar i em.p{background:#c98a1b}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.legend{font-size:12px;color:var(--mute);margin-top:8px}
+.legend s{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 10px;vertical-align:-1px;text-decoration:none}
+.tl{list-style:none;padding:0;margin:0;max-width:none}
+.tl li{display:grid;grid-template-columns:68px 1fr;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:13px}
+.tl li:first-child{border-top:0}
+.tl time{color:var(--mute);font-variant-numeric:tabular-nums}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;margin:0 0 14px;padding:0;list-style:none;max-width:none}
+.flow li{flex:1 1 155px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px;position:relative}
+.flow li b{display:block;font-size:14px;margin-bottom:2px}
+.flow li code{font-size:12px}
+.grp td{background:var(--nob);font-weight:700;font-size:13px;color:var(--mute)}
+.lv{white-space:nowrap}
+@media (max-width:600px){.bar{grid-template-columns:115px 1fr 30px}}
+</style></head><body>
+<nav aria-label="Điều hướng"><div><a href="#home" class="home">◉ Sơ đồ</a><span id="crumb"></span><span class="sp"></span><a id="prev" href="#">‹ Trước</a><a id="next" href="#">Sau ›</a></div></nav>
+<main>
+<h1>Spec BA – KnitAI</h1>
+<p class="mute">Bản spec 2, cập nhật 02/12/2026 (bổ sung đa dòng máy Weihuan / Hengqiang / Raynen, chuẩn 7G &amp; 14G và lộ trình file .000). <b>Phần A</b> mô tả giải pháp MVP mục tiêu (chỉ cập nhật khi chốt thay đổi thiết kế/code). <b>Phần B</b> theo dõi tiến độ vibecode, khảo sát xưởng, kế hoạch và version. Mọi thay đổi đều cập nhật trực tiếp vào file này.</p>
+
+<section class="pg" id="home"><h2>Sơ đồ tài liệu</h2><p class="mute">Bấm một nhánh để mở phần đó. Dùng ‹ Trước / Sau › hoặc phím ← → để đi lần lượt.</p>
+<div class="mm"><a class="root" href="#dash"><b>KnitAI</b><span>Dashboard tổng quan</span></a><div class="brs">
+<div class="br ca"><a class="bn" href="#A"><b>A. Giải pháp</b><span>Thiết kế bản MVP</span></a><div class="lvs"><a class="lf" href="#a1"><b>A1. Sản phẩm</b><span>Mục tiêu, máy, đầu vào/ra</span></a><a class="lf" href="#a2"><b>A2. Luồng xử lý</b><span>6 bước, kiến trúc vibecode</span></a><a class="lf" href="#a3"><b>A3. Giao diện</b><span>UX dễ dùng, 4 màn hình</span></a><a class="lf" href="#a4"><b>A4. Tính năng &amp; Rule</b><span>22 mục, 3 module</span></a><a class="lf" href="#a5"><b>A5. Quyết định</b><span>Đã chốt 02/12</span></a></div></div>
+<div class="br cb"><a class="bn" href="#B"><b>B. Tiến độ</b><span>Vibecode, kế hoạch</span></a><div class="lvs"><a class="lf" href="#b1"><b>B1. Tổng quan</b><span>Xong, tiếp theo, chờ</span></a><a class="lf" href="#b2"><b>B2. Đang làm</b><span>Đề xuất, đang code</span></a><a class="lf" href="#b3"><b>B3. Kế hoạch</b><span>Lộ trình 4 tuần, chờ xưởng</span></a><a class="lf" href="#b4"><b>B4. Version</b><span>v0.1 khởi tạo</span></a><a class="lf" href="#b5"><b>B5. Tương lai</b><span>v2.x Mũi nổi, Saehwa, SaaS</span></a></div></div>
+<div class="br cp"><a class="bn" href="#pl"><b>Phụ lục</b><span>Khảo sát, thuật ngữ, UAT</span></a><div class="lvs"><a class="lf" href="#p1"><b>P1. Khảo sát xưởng</b><span>Shima Seiki &amp; Weihuan</span></a><a class="lf" href="#p2"><b>P2. Từ điển dệt</b><span>Thuật ngữ cho BA/QA</span></a><a class="lf" href="#p3"><b>P3. Bộ Test UAT</b><span>Nghiệm thu 3 mẫu thật</span></a><a class="lf" href="#p4"><b>P4. Lịch sử spec</b><span>Bản 1–2 (02/12/2026)</span></a></div></div>
+</div></div></section>
+
+<h2 id="dash">Dashboard</h2>
+<div class="dash">
+<div class="tile"><b>22</b><span>yêu cầu ở 3 module (20 MVP, 2 thử nghiệm tắt)</span></div>
+<div class="tile ok"><b>v0.1</b><span>bản spec khởi tạo 02/12/2026</span></div>
+<div class="tile rev"><b>3</b><span>mẫu dệt thật cần nghiệm thu UAT</span></div>
+<div class="tile"><b>1</b><span>việc đang thực hiện (B2)</span></div>
+<div class="tile warn"><b>4</b><span>việc chờ dữ liệu xưởng / thợ máy (B3)</span></div>
+<div class="tile ok"><b>4 tuần</b><span>mục tiêu hoàn thành bản MVP nội bộ</span></div>
+</div>
+<div class="panels">
+<div class="panel"><h3>Yêu cầu theo Module (A4)</h3>
+<div class="bar"><span>1. Đầu vào &amp; AI</span><i><em style="width:27.3%"></em></i><b>6</b></div>
+<div class="bar"><span>2. Lõi &amp; Quy tắc dệt</span><i><em style="width:36.4%"></em><em class="off" style="width:9.1%"></em></i><b>10</b></div>
+<div class="bar"><span>3. Canvas &amp; Xuất file</span><i><em style="width:27.3%"></em></i><b>6</b></div>
+<div class="legend"><s style="background:var(--acc)"></s>bật trong MVP<s style="background:#c98a1b"></s>chờ thông số xưởng<s style="background:#9aa5b1"></s>thử nghiệm, tắt mặc định</div>
+</div>
+<div class="panel"><h3>Module 2 theo nhóm kỹ thuật</h3>
+<div class="bar"><span>Bù tỷ lệ &amp; Cỡ kim</span><i><em style="width:20%"></em></i><b>2</b></div>
+<div class="bar"><span>Màu sắc &amp; Sợi</span><i><em style="width:30%"></em></i><b>3</b></div>
+<div class="bar"><span>Làm sạch &amp; Kiểm lỗi</span><i><em style="width:30%"></em></i><b>3</b></div>
+<div class="bar"><span>Thử nghiệm (Auto-Fix)</span><i><em class="off" style="width:20%"></em></i><b>2</b></div>
+</div>
+<div class="panel"><h3>Mốc lộ trình dự kiến</h3><ul class="tl">
+<li><time>Tuần 4</time><span><b>v1.0 MVP</b> Dệt thử 3 mẫu thật trên Shima Seiki, hiệu chỉnh hệ số</span></li>
+<li><time>Tuần 3</time><span><b>v0.4 UI</b> Web Canvas dễ dùng, thanh trượt chỉnh màu/mịn, mockup len</span></li>
+<li><time>Tuần 2</time><span><b>v0.3 Core</b> Python FastAPI chạy đủ 4 thuật toán + xuất BMP &amp; Spec</span></li>
+<li><time>Tuần 1</time><span><b>v0.2 Data</b> Khảo sát 1 buổi với thợ máy, chốt bảng Gauge &amp; BMP mẫu</span></li>
+<li><time>02/12</time><span><b>v0.2 Spec</b> Mở rộng đa dòng máy (Weihuan/HQ-PDS/Raynen), chuẩn 7G–14G, đánh giá file .000</span></li>
+<li><time>02/12</time><span><b>v0.1 Spec</b> Chốt phạm vi MVP, kiến trúc vibecode và tài liệu BA</span></li>
+</ul></div>
+</div>
+
+<div class="part" id="A">A. Giải pháp<small>Thiết kế bản MVP nội bộ (Khởi tạo 02/12/2026)</small></div>
+
+<h2 id="a1">A1. Tổng quan sản phẩm</h2>
+<div class="wrap"><table class="t"><tbody>
+<tr><td>Mục đích</td><td>Ứng dụng Web hỗ trợ tạo và tiền chế bản mẫu dệt kim phẳng bằng AI ("Canva cho dệt kim phẳng"), rút ngắn thời gian vẽ thủ công và giúp người không thạo thiết kế (sale, chủ xưởng, nhân viên mẫu) vẫn tạo được lưới mẫu sạch trước khi chuyển sang thợ đứng máy.</td></tr>
+<tr><td>Chiến lược</td><td>Dùng nội bộ tại xưởng trước để kiểm chứng bằng vải dệt thật; khi ổn định quy trình mới đóng gói mở rộng ra ngoài.</td></tr>
+<tr><td>Người dùng</td><td><b>Nhân viên mẫu / Sale / Người không chuyên:</b> tải ảnh, gọi AI biến tấu, chỉnh màu đơn giản, gửi ảnh mô phỏng cho khách duyệt.<br><b>Kỹ thuật viên máy dệt (Shima Seiki / Weihuan…):</b> nhận file <code>.bmp</code> chuẩn lưới + phiếu thông số để nạp vào <b>APEX3 / KnitPaint</b>, <b>Hengqiang HQ-PDS</b> hoặc <b>Raynen KnitCAD</b> và lên máy.</td></tr>
+<tr><td>Phạm vi máy</td><td><b>Trọng tâm MVP (đa dòng máy kim phẳng):</b> <b>Shima Seiki</b> (SDS-ONE APEX3 / KnitPaint) và các máy kim phẳng phổ biến như <b>Weihuan</b> chạy hệ điều khiển <b>Hengqiang (HQ-PDS)</b> hoặc <b>Raynen (KnitCAD)</b>.<br><b>Cỡ kim chủ lực:</b> <b>7G</b> (hàng len dày, khe kim ~3,63 mm) và <b>14G</b> (hàng mỏng mịn, bo cổ polo, mũ giày, khe kim ~1,81 mm).<br><b>Giai đoạn 2 (v2.x):</b> Mở rộng Machine Profile cho <b>Saehwa</b> (Jacquard bản hẹp) và nghiên cứu cầu nối xuất <code>.000</code>.<br><b>Ngoài phạm vi:</b> <b>Taining</b> (máy đánh ống/quấn chỉ).</td></tr>
+<tr><td>Lợi thế nền tảng</td><td>Chạy thẳng trên trình duyệt Web (Win 10/11, Mac), thay thế bước vẽ tay bằng Photoshop/CorelDRAW và khắc phục bất tiện phải cài máy ảo VMware/Win 10 để mở APEX3 trên máy Win 11 mới.</td></tr>
+<tr><td>Nhóm sản phẩm MVP</td><td><b>Nhóm 7G:</b> Áo len dày, khăn, mũ len, mảnh thân Jacquard.<br><b>Nhóm 14G:</b> Bo cổ áo polo có sọc/chữ/logo, bo tay, áo dệt mỏng, mũ giày thể thao (shoe upper).</td></tr>
+<tr><td>Đầu vào</td><td>Ảnh chụp áo/mảnh vải thật từ khách; file đồ họa 2D (<code>.png</code>, <code>.jpg</code>, <code>.pdf</code>, <code>.svg</code>) hoặc phác thảo tay; kho mẫu cũ của xưởng cần biến tấu; mô tả bằng chữ (prompt).</td></tr>
+<tr><td>Đầu ra MVP</td><td>1. File lưới màu <code>.bmp</code> / <code>.png</code> không nén mất nét (đúng tỷ lệ 7G/14G, đúng số màu, sạch nhiễu) để nạp trực tiếp vào <b>APEX3, HQ-PDS (Hengqiang) hoặc Raynen KnitCAD</b>.<br>2. Ảnh mô phỏng mặt vải len (Mockup) để duyệt với khách.<br>3. Phiếu thông số kỹ thuật (Tech Sheet PDF/JSON: cỡ kim, số kim × số hàng, bảng mã màu sợi, cảnh báo float).</td></tr>
+<tr><td>Mức cảnh báo</td><td><span class="s fail">● Lỗi chặn</span> vượt giới hạn cứng (quá số màu/hàng, ảnh vỡ quá mức) · <span class="s warn">▲ Cảnh báo</span> float vượt <i>L</i><sub>max</sub>, chi tiết mảnh dễ mất nét · <span class="s rev">○ Cần kiểm tra</span> tỷ lệ mật độ chưa đo mẫu thật · <span class="s ok">◆ Sẵn sàng nạp CAD</span>.</td></tr>
+<tr><td>Ngoài phạm vi MVP</td><td>Xuất thẳng file nhị phân chạy máy (<code>.000</code>, <code>.PAT</code>/<code>.CNT</code>) không qua phần mềm hãng ở bản 1 (đưa sang v2.3 vì rủi ro sai lệnh cơ khí); AI tự suy luận cấu trúc mũi 3D phức tạp (vặn thừng, đục lỗ — chuyển sang v2.x dạng khối mũi dựng sẵn); thiết kế WHOLEGARMENT 3D không đường may.</td></tr>
+</tbody></table></div>
+
+<div class="wrap"><table class="t"><thead><tr><th>Module</th><th>Trả lời nhu cầu gì</th><th>Người dùng chính</th><th>Số mục</th></tr></thead><tbody>
+<tr><td><a href="#t1">1. Đầu vào &amp; AI tạo mẫu</a></td><td>Làm sao đưa ảnh chụp/logo/mẫu cũ vào và tạo biến thể nhanh mà không cần biết vẽ tay?</td><td>Sale, nhân viên mẫu</td><td>6</td></tr>
+<tr><td><a href="#t2">2. Lõi chuyển đổi &amp; Quy tắc dệt</a></td><td>Làm sao biến ảnh AI thành lưới dệt đúng tỷ lệ cỡ kim, đúng số sợi, sạch nhiễu và không lỗi float?</td><td>Tự động (Python Engine)</td><td>10</td></tr>
+<tr><td><a href="#t3">3. Canvas, Mô phỏng &amp; Xuất xưởng</a></td><td>Làm sao sửa tay vài mũi bị lỗi, xem trước giống len thật và xuất gói file cho thợ máy (APEX3 / HQ-PDS / Raynen)?</td><td>Nhân viên mẫu, thợ máy</td><td>6</td></tr>
+</tbody></table></div>
+
+<h2 id="a2">A2. Luồng xử lý &amp; Kiến trúc Vibecode</h2>
+<ol class="flow">
+<li><b>1. Chọn khung &amp; Máy</b>Chọn loại mảnh (bo cổ, thân áo, mũ) và hồ sơ cỡ kim (<b>7G</b> hoặc <b>14G</b>; cỡ kim khác thêm qua cấu hình)<br><code>presets/machines.json</code></li>
+<li><b>2. Nạp hoặc tạo mẫu</b>Tải ảnh chụp/2D, chọn kho cũ hoặc gọi AI tạo/biến tấu mẫu<br><code>api/ai-generate</code></li>
+<li><b>3. Bù tỷ lệ cỡ kim</b>Căn phẳng góc chụp, chạy Bilateral Filter + thu nhỏ <code>INTER_AREA</code> theo Wale/Course<br><code>engine/resample.py</code></li>
+<li><b>4. Giảm màu &amp; Lọc</b>Gom màu CIELAB (K-Means++ / bảng sợi), ép <i>K</i><sub>row</sub>, lọc CCA + Mode Filter<br><code>engine/quantize.py</code>, <code>denoise.py</code></li>
+<li><b>5. Quét Float &amp; Sửa tay</b>Quét RLE đánh dấu float vượt <i>L</i><sub>max</sub>; chấm sửa trực tiếp trên Canvas ô chữ nhật<br><code>engine/float_check.py</code></li>
+<li><b>6. Mô phỏng &amp; Xuất</b>Phủ vân sợi len duyệt khách; xuất <code>.bmp</code> + Tech Sheet nạp KnitPaint<br><code>engine/bmp_export.py</code>, <code>export_pack.py</code></li>
+</ol>
+<div class="wrap"><table class="t"><thead><tr><th>Thành phần</th><th>Công nghệ đề xuất (tối ưu cho vibecode)</th><th>Vai trò &amp; lý do chọn</th></tr></thead><tbody>
+<tr><td>Frontend UI</td><td>Next.js (React) + Tailwind CSS + HTML5 Canvas</td><td>AI hỗ trợ sinh code React/Tailwind cực chuẩn; HTML5 Canvas vẽ mượt lưới 500×500 ô chữ nhật và hỗ trợ zoom/chấm màu trực tiếp.</td></tr>
+<tr><td>Backend xử lý ảnh</td><td>Python FastAPI + OpenCV + NumPy + Pillow + scikit-learn</td><td>Hệ sinh thái xử lý ma trận điểm ảnh mạnh nhất, code ngắn gọn, dễ test từng hàm đơn vị (unit test) bằng Pytest.</td></tr>
+<tr><td>Lớp AI tạo/sửa ảnh</td><td>API tạo ảnh (Gemini Image / Flux) + tách nền</td><td>Không cần tự huấn luyện model hay thuê GPU đắt tiền ở MVP; chỉ gọi API kèm prompt chuẩn hóa phong cách đồ họa phẳng ít đổ bóng.</td></tr>
+<tr><td>Lưu trữ &amp; Kho mẫu</td><td>Supabase (PostgreSQL + Storage) hoặc SQLite cục bộ</td><td>Lưu kho mẫu cũ của xưởng, bảng màu sợi và lịch sử thiết kế. Bản nội bộ tuần đầu có thể chạy SQLite cục bộ cho nhanh.</td></tr>
+<tr><td>Hồ sơ máy (Profile)</td><td>File cấu hình <code>machines.json</code> tách rời code</td><td>Khai báo cỡ kim, mật độ Wale/Course, giới hạn <i>K</i><sub>row</sub>, ngưỡng float <i>L</i><sub>max</sub>. Đổi máy hoặc thêm Saehwa chỉ sửa cấu hình.</td></tr>
+</tbody></table></div>
+<ul>
+<li><b>Thứ tự bắt buộc trong Engine:</b> (1) Bù tỷ lệ cỡ kim → (2) Giảm màu CIELAB → (3) Khử nhiễu CCA/Mode → (4) Quét Float. Đảo thứ tự sẽ phát sinh viền màu giả (anti-aliasing) và báo lỗi float sai.</li>
+<li><b>Kiểm thử (QA/BA):</b> Mỗi hàm trong <code>engine/</code> phải có test case mẫu chuẩn (ảnh đầu vào cố định → ma trận màu &amp; số lỗi float kỳ vọng) để không bị vỡ logic khi vibecode thêm tính năng.</li>
+</ul>
+
+<h2 id="a3">A3. Giao diện &amp; Trải nghiệm (UI/UX)</h2>
+<div class="key"><ul>
+<li><b>Nguyên tắc thiết kế cốt lõi:</b> Người dùng mục tiêu <b>không phải họa sĩ và không biết Photoshop/KnitPaint</b>. Mọi thông số kỹ thuật phức tạp phải ẩn sau các nút chọn sẵn (Preset) và thanh trượt trực quan có phản hồi tức thì.</li>
+</ul></div>
+<div class="wrap"><table class="t"><thead><tr><th>Màn hình / Khu vực</th><th>Thiết kế trải nghiệm cho người không chuyên</th><th>Hành động chính</th></tr></thead><tbody>
+<tr><td>1. Màn hình Tạo mới (Wizard)</td><td>Không mở ra trang trắng đáng sợ. Cho chọn ngay 3 thẻ lớn: <b>"Chụp/Tải ảnh có sẵn"</b>, <b>"Biến tấu từ kho mẫu cũ"</b>, <b>"Mô tả để AI vẽ mới"</b>. Chọn loại mảnh (Bo cổ, Thân áo, Mũ) và cỡ kim mặc định (<b>7G</b> hoặc <b>14G</b>).</td><td>Tạo dự án mới trong 3 cú bấm chuột</td></tr>
+<tr><td>2. Không gian chỉnh sửa (Studio)</td><td>Bố cục 2 cột: <b>Bên phải</b> là lưới Canvas vẽ ô hình chữ nhật đúng tỷ lệ mũi thật (có nút bật/tắt chế độ xem "Lưới màu" ↔ "Mô phỏng sợi len" ↔ "Lớp cảnh báo Float màu đỏ"). <b>Bên trái</b> chỉ hiện 4 thanh trượt: Số màu sợi, Độ sạch nhiễu, Ngưỡng Float, Tỷ lệ ngang/dọc.</td><td>Tinh chỉnh thông số bằng mắt thường, thấy kết quả ngay</td></tr>
+<tr><td>3. Thanh công cụ sửa tay tối giản</td><td>Chỉ giữ 6 công cụ dễ hiểu như Paint: Bút chấm mũi, Tô vùng cùng màu (Bucket), Hút màu, Đường thẳng/Chữ (cho bo cổ), Hoàn tác (Undo/Redo), Phóng to/Thu nhỏ.</td><td>Sửa nhanh vài mũi bị lỗi hoặc nét chữ bị dính</td></tr>
+<tr><td>4. Hộp thoại Xuất xưởng</td><td>Hiện bảng kiểm tra tự động trước khi tải (Checklist xanh/vàng/đỏ): Đạt số màu/hàng chưa? Còn bao nhiêu đoạn Float dài? Sau đó cho tải trọn gói <code>.zip</code> gồm <code>.bmp</code>, ảnh Mockup và phiếu Spec.</td><td>Xuất file an toàn, thợ máy không phải hỏi lại</td></tr>
+</tbody></table></div>
+
+<h2 id="a4">A4. Bộ tính năng &amp; Quy tắc dệt</h2>
+<div class="key"><ul>
+<li><b>Ký hiệu mã:</b> <code>IN</code> = Đầu vào &amp; AI · <code>K</code> = Lõi chuyển đổi &amp; Quy tắc dệt · <code>EX</code> = Soạn thảo, Mô phỏng &amp; Xuất file.</li>
+<li><b>Cách dùng bảng này khi cập nhật:</b> Khi thêm/bỏ một dòng hoặc đổi trạng thái, Dashboard ở trên sẽ tự động đếm lại số lượng theo từng module.</li>
+</ul></div>
+
+<div id="t1"><details open><summary>Module 1. Đầu vào &amp; AI tạo mẫu (6 yêu cầu)</summary>
+<div class="wrap"><table class="t r"><thead><tr><th>Mã</th><th>Tên tính năng</th><th>Mô tả chi tiết &amp; tiêu chí chấp nhận (AC)</th><th>Mức ưu tiên</th><th>Trạng thái</th></tr></thead><tbody>
+<tr><td>IN1</td><td>Tải ảnh chụp vải/áo thật</td><td>Cho tải ảnh chụp từ điện thoại; hỗ trợ công cụ kéo 4 góc để căn phẳng phối cảnh (perspective warp) và cân bằng sáng trước khi đưa vào lưới.</td><td class="lv"><span class="s ok">MVP</span></td><td>Chưa code</td></tr>
+<tr><td>IN2</td><td>Tải file 2D &amp; phác thảo tay</td><td>Nhận <code>.png</code>, <code>.jpg</code>, <code>.svg</code>, <code>.pdf</code> (trang 1); tự động chuyển phác thảo nét bút thành mảng màu phẳng rõ ranh giới.</td><td class="lv"><span class="s ok">MVP</span></td><td>Chưa code</td></tr>
+<tr><td>IN3</td><td>Biến tấu từ kho mẫu cũ</td><td>Chọn 1 mẫu cũ trong thư viện xưởng, nhập yêu cầu ngắn (ví dụ: "đổi màu Noel", "thêm họa tiết bông tuyết nhỏ hơn") để AI sinh 3–4 phương án mới giữ đúng bố cục.</td><td class="lv"><span class="s ok">MVP</span></td><td>Chưa code</td></tr>
+<tr><td>IN4</td><td>Sinh hoa văn lặp (Seamless)</td><td>Nhập mô tả bằng tiếng Việt để AI tạo hoa văn phẳng (flat vector style, không đổ bóng 3D), có tùy chọn lặp nối liền 4 cạnh cho vải Jacquard.</td><td class="lv"><span class="s ok">MVP</span></td><td>Chưa code</td></tr>
+<tr><td>IN5</td><td>Khung mẫu mảnh phẳng sẵn</td><td>Cung cấp sẵn khung kích thước chuẩn theo 2 cỡ kim chủ lực: <b>7G</b> (thân áo len, khăn, mũ len) và <b>14G</b> (bo cổ polo 40×8 cm, bo tay, mũ giày thể thao); hỗ trợ gõ chữ/chèn logo trực tiếp.</td><td class="lv"><span class="s ok">MVP</span></td><td>Chưa code</td></tr>
+<tr><td>IN6</td><td>Tách nền &amp; cắt họa tiết</td><td>Tự động xóa nền ảnh chụp sản phẩm hoặc ảnh logo của khách chỉ bằng 1 nút bấm, gán màu nền về màu sợi nền đang chọn.</td><td class="lv"><span class="s ok">MVP</span></td><td>Chưa code</td></tr>
+</tbody></table></div>
+</details></div>
+
+<div id="t2"><details open><summary>Module 2. Lõi chuyển đổi &amp; Quy tắc dệt (10 yêu cầu: 8 bật MVP, 2 thử nghiệm)</summary>
+<div class="wrap"><table class="t r"><thead><tr><th>Mã</th><th>Tên quy tắc / thuật toán</th><th>Logic xử lý &amp; tiêu chí chấp nhận (AC)</th><th>Mức ưu tiên</th><th>Trạng thái</th></tr></thead><tbody>
+<tr class="grp"><td colspan="5">Bù tỷ lệ &amp; Cỡ kim (2)</td></tr>
+<tr><td>K1</td><td>Hồ sơ máy &amp; Cỡ kim (Gauge)</td><td>Cài sẵn 2 bộ thông số chuẩn của xưởng: <b>7G</b> (7 kim/inch, khe ~3,63 mm, sợi to, ưu tiên mảng lớn &amp; float ngắn 3–5 mũi) và <b>14G</b> (14 kim/inch, khe ~1,81 mm, sợi mảnh, giữ nét chữ/hoa văn nhỏ, float 5–7 mũi); cho phép thêm cỡ kim khác và chỉnh mật độ <i>w</i> × <i>c</i> theo mẫu dệt thử.</td><td class="lv"><span class="s warn">Chờ thông số xưởng</span></td><td>Chờ khảo sát</td></tr>
+<tr><td>K2</td><td>Thu nhỏ bất đẳng hướng</td><td>Áp dụng Bilateral Filter giữ cạnh, sau đó resize ảnh về đúng lưới <i>N</i><sub>kim</sub> × <i>N</i><sub>hàng</sub> bằng <code>INTER_AREA</code>; không làm mờ viền hoặc méo hình khi dệt thực tế.</td><td class="lv"><span class="s ok">MVP</span></td><td>Chưa code</td></tr>
+<tr class="grp"><td colspan="5">Màu sắc &amp; Sợi (3)</td></tr>
+<tr><td>K3</td><td>Giảm màu CIELAB (K-Means++)</td><td>Chuyển ảnh sang không gian màu CIELAB/OKLab và gom về <i>K</i> màu (2–8 màu) theo trọng số biên; tắt hoàn toàn Floyd–Steinberg dithering để không rải hạt 1-pixel.</td><td class="lv"><span class="s ok">MVP</span></td><td>Chưa code</td></tr>
+<tr><td>K4</td><td>Ánh xạ bảng màu sợi xưởng</td><td>Cho phép khóa bảng màu vào danh sách mã sợi có sẵn trong kho (Nearest-Neighbor theo ΔE); đổi 1 màu sợi trên bảng sẽ đổi toàn bộ lưới tức thì.</td><td class="lv"><span class="s ok">MVP</span></td><td>Chưa code</td></tr>
+<tr><td>K5</td><td>Ép giới hạn màu mỗi hàng</td><td>Quét từng hàng dệt <i>y</i>; nếu số màu vượt quá giới hạn bộ dẫn sợi <i>K</i><sub>row</sub> (mặc định 2–4 màu/hàng), cảnh báo lỗi chặn và có nút tự động gộp màu thừa về màu gần nhất.</td><td class="lv"><span class="s ok">MVP</span></td><td>Chưa code</td></tr>
+<tr class="grp"><td colspan="5">Làm sạch &amp; Kiểm lỗi (3)</td></tr>
+<tr><td>K6</td><td>Khử nhiễu cụm nhỏ (CCA)</td><td>Chạy Connected Component Analysis (4-lân cận) tìm mọi cụm cùng màu nhỏ hơn ngưỡng <i>A</i><sub>min</sub> (thanh trượt 1–6 mũi) và gộp vào màu bao quanh nhiều nhất.</td><td class="lv"><span class="s ok">MVP</span></td><td>Chưa code</td></tr>
+<tr><td>K7</td><td>Lọc Mode bảo vệ nét mảnh</td><td>Lọc nhiễu đơn điểm trên cửa sổ 3×3 nhưng bỏ qua các điểm nằm trên đường nét liên tục (tránh làm đứt chữ trên bo cổ hoặc viền logo mảnh).</td><td class="lv"><span class="s ok">MVP</span></td><td>Chưa code</td></tr>
+<tr><td>K8</td><td>Quét RLE phát hiện Float</td><td>Quét từng hàng và từng màu để tìm khoảng trôi sợi mặt sau <i>L</i> &gt; <i>L</i><sub>max</sub> (mặc định 5 mũi); trả về danh sách tọa độ để tô lớp phủ đỏ cảnh báo trên Canvas.</td><td class="lv"><span class="s ok">MVP</span></td><td>Chưa code</td></tr>
+<tr class="grp"><td colspan="5">Thử nghiệm, tắt mặc định ở MVP (2)</td></tr>
+<tr><td>K9</td><td>Tự động chèn mũi bắt sợi (Auto-Tuck)</td><td>Tự chia đoạn float dài thành các nhịp ≤ <i>L</i><sub>max</sub> bằng mũi bắt sợi so le giữa hàng chẵn/lẻ. Chỉ bật sau khi thợ máy xác nhận tương thích với KnitPaint.</td><td class="lv"><span class="s no">Thử nghiệm</span></td><td>Chưa code</td></tr>
+<tr><td>K10</td><td>Sinh mặt sau Birdseye tự động</td><td>Tự động tạo bản đồ mặt sau dạng mắt chim cho máy 2 giường (V-bed) với mẫu Jacquard 2–4 màu.</td><td class="lv"><span class="s no">Thử nghiệm</span></td><td>Chưa code</td></tr>
+</tbody></table></div>
+</details></div>
+
+<div id="t3"><details open><summary>Module 3. Soạn thảo, Mô phỏng &amp; Xuất xưởng (6 yêu cầu)</summary>
+<div class="wrap"><table class="t r"><thead><tr><th>Mã</th><th>Tên tính năng</th><th>Mô tả chi tiết &amp; tiêu chí chấp nhận (AC)</th><th>Mức ưu tiên</th><th>Trạng thái</th></tr></thead><tbody>
+<tr><td>EX1</td><td>Canvas lưới ô chữ nhật</td><td>Hiển thị mỗi mũi dệt đúng tỷ lệ ngang/dọc của cỡ kim; hỗ trợ bút chấm, tô vùng, tẩy, gõ chữ pixel, Undo/Redo ít nhất 30 bước và phóng to tới mức nhìn rõ từng mũi.</td><td class="lv"><span class="s ok">MVP</span></td><td>Chưa code</td></tr>
+<tr><td>EX2</td><td>Bộ điều khiển trực quan</td><td>Ẩn toàn bộ tham số toán học; người dùng chỉ kéo thanh trượt (Số màu, Độ sạch, Ngưỡng Float) và xem thay đổi trực tiếp trên lưới trong dưới 1 giây.</td><td class="lv"><span class="s ok">MVP</span></td><td>Chưa code</td></tr>
+<tr><td>EX3</td><td>Mô phỏng bề mặt sợi len</td><td>Chuyển đổi nhanh giữa chế độ "Lưới ô màu" và chế độ "Vân sợi len (chữ V)" để nhân viên mẫu chụp gửi khách duyệt trực quan trước khi lên máy.</td><td class="lv"><span class="s ok">MVP</span></td><td>Chưa code</td></tr>
+<tr><td>EX4</td><td>Xuất BMP/PNG đa hệ CAD</td><td>Xuất file ảnh <code>.bmp</code> không nén (8-bit indexed hoặc 24-bit theo chuẩn chốt ở P1), đúng 1 pixel = 1 mũi dệt, tương thích Import trực tiếp vào cả <b>APEX3 / KnitPaint</b>, <b>Hengqiang HQ-PDS</b> và <b>Raynen KnitCAD</b>.</td><td class="lv"><span class="s warn">Chờ thông số xưởng</span></td><td>Đã code thử <code>engine/bmp_export.py</code> (8-bit indexed bảng màu 256 ô / 24-bit, <code>BI_RGB</code>, hàng bottom-up đệm 4 byte, dpi = cỡ kim), đã nối vào <code>export_pack.export_bmp</code>; chờ nạp thử file mẫu <code>samples/bmp/</code> để chốt profile</td></tr>
+<tr><td>EX5</td><td>Xuất phiếu thông số (Tech Sheet)</td><td>Tự sinh file PDF/HTML in được ghi rõ: tên mẫu, dòng máy, cỡ kim, mật độ Wale×Course, tổng số kim × số hàng, bảng mã màu sợi và danh sách cảnh báo float còn lại.</td><td class="lv"><span class="s ok">MVP</span></td><td>Chưa code</td></tr>
+<tr><td>EX6</td><td>Thư viện mẫu nội bộ xưởng</td><td>Lưu dự án kèm ảnh gốc, lưới đã xử lý, ghi chú khách hàng và gắn thẻ (Bo cổ, Jacquard, Mũ...) để tìm lại và biến tấu nhanh cho các đơn sau (phục vụ IN3).</td><td class="lv"><span class="s ok">MVP</span></td><td>Chưa code</td></tr>
+</tbody></table></div>
+</details></div>
+
+<h2 id="a5">A5. Quyết định thiết kế đã chốt</h2>
+<div class="wrap"><table class="t"><thead><tr><th>Ngày</th><th>Câu hỏi / Vấn đề</th><th>Quyết định</th><th>Ảnh hưởng</th></tr></thead><tbody>
+<tr><td>02/12</td><td>Mô hình triển khai sản phẩm</td><td>Dùng nội bộ xưởng trước, ổn định mới mở rộng ra ngoài; UX phải dễ cho người không thạo vẽ</td><td>Ưu tiên giao diện Wizard &amp; thanh trượt ở A3; chưa làm phân quyền/thanh toán SaaS ở MVP</td></tr>
+<tr><td>02/12</td><td>Phạm vi hãng máy (Shima Seiki, Weihuan/Hengqiang/Raynen, Saehwa, Taining)</td><td>MVP hỗ trợ máy kim phẳng: Shima Seiki (APEX3) và Weihuan chạy Hengqiang HQ-PDS / Raynen KnitCAD (xem dòng “Đa dòng máy” bên dưới); Saehwa tách sang v2.x dạng Machine Profile riêng; loại Taining (máy đánh ống)</td><td>Tránh pha trộn quy tắc dệt kim phẳng với dệt bản hẹp ở bản 1</td></tr>
+<tr><td>02/12</td><td>Mức độ đầu ra của MVP</td><td>Xuất ảnh lưới <code>.bmp</code> sạch + Mockup sợi len + Tech Sheet để nạp vào KnitPaint; không giải mã/xuất thẳng <code>.dat</code></td><td>Rút ngắn thời gian ra sản phẩm còn 4 tuần, không vi phạm điều khoản phần mềm hãng</td></tr>
+<tr><td>02/12</td><td>Xử lý cấu trúc mũi nổi (vặn thừng, rib, đục lỗ)</td><td>Tạm tách khỏi MVP; đưa sang v2.x dưới dạng thư viện khối mũi kéo-thả (Stamp)</td><td>Phù hợp năng lực tự vibecode, không sa lầy mô phỏng 3D cơ khí</td></tr>
+<tr><td>02/12</td><td>Công nghệ phát triển</td><td>Web App tách 2 lớp: Next.js/Canvas (Frontend) + Python FastAPI/OpenCV (Backend)</td><td>Tối ưu tốc độ vibecode, dễ viết unit test kiểm soát chất lượng từng thuật toán</td></tr>
+<tr><td>02/12</td><td>Đa dòng máy (Weihuan/Hengqiang/Raynen) &amp; cỡ kim 7G/14G</td><td>Mở rộng MVP hỗ trợ chung cho mọi máy kim phẳng qua chuẩn ảnh <code>.bmp</code> và khóa 2 preset cỡ kim chủ lực <b>7G</b> và <b>14G</b></td><td>Một phần mềm dùng chung cho cả Shima Seiki lẫn Weihuan và nhiều hãng máy Trung Quốc khác</td></tr>
+<tr><td>02/12</td><td>Chiến lược file <code>.000</code></td><td><b>Chưa</b> tự biên dịch file nhị phân <code>.000</code> ở MVP; MVP xuất <code>.bmp</code> sạch để nạp vào APEX3/HQ-PDS/Raynen; tách module xuất <code>.000</code> sang v2.3</td><td>Tránh rủi ro sai lệnh cơ khí (gãy kim, kẹt xe) và rút ngắn thời gian ra bản dùng thật</td></tr>
+</tbody></table></div>
+
+<div class="part" id="B">B. Tiến độ phát triển<small>Đang làm, kế hoạch 4 tuần, version và hướng mở rộng</small></div>
+
+<h2 id="b1">B1. Tổng quan tiến độ</h2>
+<div class="key"><ul>
+<li><b>Đã xong (02/12/2026):</b> Đánh giá tính khả thi, phân loại dòng máy (Shima Seiki, Weihuan/Hengqiang/Raynen, Saehwa, Taining), chốt 2 cỡ kim chuẩn <b>7G &amp; 14G</b>, chốt chiến lược <code>.bmp</code> (MVP) → <code>.000</code> (v2.3) và cập nhật Spec BA bản 2.</li>
+<li><b>Đang làm:</b> Chuẩn bị buổi khảo sát thực tế với kỹ thuật viên máy dệt Shima Seiki theo checklist <a href="#p1">Phụ lục P1</a>.</li>
+<li><b>Tiếp theo:</b> Xin 5–10 file <code>.bmp</code> chuẩn và bảng mật độ cỡ kim từ xưởng, sau đó bắt tay vibecode Backend Python (Tuần 2).</li>
+<li><b>Rủi ro cần kiểm soát sớm:</b> Chưa có thông số màu/định dạng BMP chuẩn mà KnitPaint tại xưởng đang dùng (chặn <code>K1</code> và <code>EX4</code>).</li>
+</ul></div>
+
+<h2 id="b2">B2. Đang thực hiện</h2>
+<p class="mute">Cập nhật trực tiếp các việc đang vibecode hoặc đang khảo sát tại đây. Khi xong thì chuyển sang bảng Version ở <a href="#b4">B4</a>.</p>
+<div class="wrap"><table class="t"><thead><tr><th>Ngày bắt đầu</th><th>Loại</th><th>Nội dung</th><th>Trạng thái</th></tr></thead><tbody>
+<tr><td>02/12/2026</td><td>Khảo sát BA</td><td>Phỏng vấn 1 buổi với kỹ thuật viên Shima Seiki để lấy bảng Gauge/mật độ và bộ file <code>.bmp</code> mẫu chuẩn (<a href="#p1">P1</a>)</td><td><span class="s rev">Đang chuẩn bị</span></td></tr>
+<tr><td>02/12/2026</td><td>Vibecode</td><td>Bộ xuất BMP không nén (<code>EX4</code>): module <code>backend/engine/bmp_export.py</code> + test Pytest (62 pass toàn backend) + 9 file mẫu (<code>calibration</code>, bo cổ polo 12G, Jacquard 7G; mỗi mẫu 3 biến thể <code>_8bit</code>, <code>_8bit_idx1</code> mã màu bắt đầu từ 1, <code>_24bit</code>). Cần thợ máy nạp thử vào APEX3, HQ-PDS, Raynen và ghi lại biến thể nào mở đúng (hướng ảnh, kích thước, mã màu 0)</td><td><span class="s rev">Chờ nạp thử</span></td></tr>
+<tr><td>02/12/2026</td><td>Vibecode</td><td>Khung monorepo: <code>frontend/</code> (Next.js 16 + Tailwind, màn Wizard chọn cỡ kim), <code>backend/</code> (FastAPI <code>/api/machines</code>, <code>engine/</code> stub theo đúng thứ tự resample → quantize → denoise → float_check → export_pack, Pytest), <code>presets/machines.json</code> preset 7G/14G với số liệu placeholder gắn cờ <code>pending_workshop</code> chờ khảo sát <a href="#p1">P1</a> câu 2–5. <a href="https://github.com/davidngo242/Knit_AI_Studio/pull/1">PR #1</a> vào <code>main</code></td><td><span class="s rev">Chờ review PR</span></td></tr>
+</tbody></table></div>
+
+<h2 id="b3">B3. Kế hoạch triển khai (4 tuần MVP)</h2>
+<div class="wrap"><table class="t"><thead><tr><th>Việc</th><th>Loại</th><th>Ai</th><th>Trạng thái</th></tr></thead><tbody>
+<tr><td>Tuần 1: Khảo sát kỹ thuật viên Shima Seiki &amp; Weihuan, chốt chuẩn file <code>.bmp</code> nhập APEX3/KnitPaint, HQ-PDS và Raynen KnitCAD (8-bit hay 24-bit, quy ước màu nền)</td><td>Nghiệp vụ</td><td>Anh + Thợ máy</td><td><span class="s warn">Chờ lịch xưởng</span></td></tr>
+<tr><td>Tuần 1: Thu thập bảng mật độ chuẩn (Wale × Course trên 10 cm) cho 2 cỡ kim chủ lực <b>7G</b> và <b>14G</b> (ghi thêm cỡ kim khác nếu xưởng có chạy)</td><td>Dữ liệu</td><td>Thợ máy</td><td><span class="s warn">Chờ dữ liệu</span></td></tr>
+<tr><td>Tuần 1: Xin 10–20 mẫu cũ của xưởng (ảnh vải + lưới màu) để làm bộ test chuẩn cho thuật toán</td><td>Dữ liệu</td><td>Thợ máy / Sale</td><td><span class="s warn">Chờ dữ liệu</span></td></tr>
+<tr><td>Tuần 2: Vibecode Backend Python FastAPI (<code>K2</code>, <code>K3</code>, <code>K4</code>, <code>K5</code>, <code>K6</code>, <code>K7</code>, <code>K8</code>) + bộ unit test Pytest</td><td>Backend</td><td>Anh (Vibecode)</td><td><span class="s no">Chưa bắt đầu</span></td></tr>
+<tr><td>Tuần 2: Tích hợp API AI tạo/biến tấu mẫu và tách nền (<code>IN3</code>, <code>IN4</code>, <code>IN6</code>)</td><td>AI</td><td>Anh (Vibecode)</td><td><span class="s no">Chưa bắt đầu</span></td></tr>
+<tr><td>Tuần 3: Vibecode Frontend Next.js + HTML5 Canvas lưới chữ nhật, thanh trượt chỉnh thông số và Mockup len (<code>EX1</code>–<code>EX3</code>)</td><td>Frontend</td><td>Anh (Vibecode)</td><td><span class="s no">Chưa bắt đầu</span></td></tr>
+<tr><td>Tuần 3: Xây luồng xuất gói file <code>.bmp</code> + Tech Sheet PDF và kho lưu mẫu (<code>EX4</code>–<code>EX6</code>)</td><td>Fullstack</td><td>Anh (Vibecode)</td><td><span class="s no">Chưa bắt đầu</span></td></tr>
+<tr><td>Tuần 4: Dệt thử 3 mẫu thật tại xưởng (bo cổ chữ, Jacquard 2–3 màu, mẫu biến tấu) theo bộ UAT <a href="#p3">P3</a></td><td>Nghiệm thu</td><td>Anh + Thợ máy</td><td><span class="s warn">Chờ mẫu dệt thật</span></td></tr>
+</tbody></table></div>
+
+<h2 id="b4">B4. Version đã thực hiện</h2>
+<p class="mute">Ghi lại từng mốc hoàn thành khi anh vibecode xong để dễ đối chiếu tiến độ và kiểm thử hồi quy.</p>
+<div class="wrap"><table class="t"><thead><tr><th>Version</th><th>Loại</th><th>Ngày giờ</th><th>Nội dung</th><th>Căn cứ</th><th>Trạng thái</th></tr></thead><tbody>
+<tr><td>v0.3-bmp</td><td>Vibecode</td><td>02/12/2026</td><td>Bộ xuất BMP không nén 8-bit indexed / 24-bit (<code>EX4</code>) + 9 file mẫu 7G/12G; <code>pytest -q</code>: 62 pass, 0 fail</td><td>EX4</td><td><span class="s rev">Chờ nạp thử CAD</span></td></tr>
+<tr><td>v0.2</td><td>Spec BA</td><td>02/12/2026 10:55</td><td>Cập nhật mở rộng đa dòng máy kim phẳng (bổ sung Weihuan dùng Hengqiang HQ-PDS / Raynen KnitCAD), khóa 2 bộ Preset cỡ kim chủ lực 7G và 14G, bổ sung đánh giá &amp; lộ trình tách file nhị phân <code>.000</code> sang v2.3</td><td>Bản spec 2</td><td><span class="s ok">Đã chốt</span></td></tr>
+<tr><td>v0.1</td><td>Spec BA</td><td>02/12/2026 10:10</td><td>Khởi tạo tài liệu Spec BA bản 1: phân loại 3 dòng máy (Shima Seiki, Saehwa, Taining), chốt phạm vi 22 yêu cầu MVP, kiến trúc Next.js + FastAPI, lộ trình 4 tuần và checklist khảo sát xưởng</td><td>Bản spec 1</td><td><span class="s ok">Đã chốt</span></td></tr>
+</tbody></table></div>
+
+<h2 id="b5">B5. Phát triển tương lai (v2.x, sau khi MVP chạy ổn tại xưởng)</h2>
+<p>Chỉ triển khai các hạng mục bên dưới sau khi bản MVP đã dệt thành công ổn định tại xưởng nội bộ.</p>
+<details open><summary>v2.1 – Cấu trúc mũi nổi (Vặn thừng, Rib, Đục lỗ) theo kiểu kéo-thả</summary>
+<div class="wrap"><table class="t"><thead><tr><th>Mã</th><th>Hạng mục</th><th>Cách tiếp cận khả thi</th><th>Điều kiện bắt đầu</th></tr></thead><tbody>
+<tr><td>V2-1</td><td>Thư viện khối mũi dựng sẵn (Stitch Stamps)</td><td>Tạo sẵn bộ khối ký hiệu chuẩn (Rib 1×1, 2×2, vặn thừng 2×2/3×3, mũi đục lỗ) để người dùng kéo thả vào mảnh vải thay vì bắt AI tự suy luận 3D.</td><td>Thợ máy cung cấp bộ ký hiệu màu chuẩn của KnitPaint</td></tr>
+<tr><td>V2-2</td><td>Nhận diện cấu trúc mũi từ ảnh vải</td><td>Ứng dụng hướng <i>Neural Inverse Knitting</i> (MIT CSAIL) tinh chỉnh trên kho cặp (ảnh vải thật ↔ lưới mũi) tích lũy được từ xưởng.</td><td>Có ít nhất 200–500 cặp mẫu thật</td></tr>
+</tbody></table></div>
+</details>
+<details><summary>v2.2 – Mở rộng Machine Profile cho máy Saehwa (Jacquard bản hẹp)</summary>
+<ul>
+<li>Thêm cấu hình riêng cho máy <b>Saehwa</b> (số móc Jacquard bản hẹp, mật độ sợi dọc/ngang, bảng màu sợi riêng) dùng chung lõi AI tạo hoa văn và giảm màu.</li>
+<li>Thay bộ kiểm tra quy tắc dệt kim phẳng bằng bộ kiểm tra bước nổi sợi ngang/dọc (weave/float) đặc thù của máy dệt dây đai bản hẹp.</li>
+</ul>
+</details>
+<details open><summary>v2.3 – Cầu nối xuất file chuẩn .000 &amp; Định dạng mở Knitout (.k)</summary>
+<ul>
+<li><b>Vì sao `.000` là đòn bẩy thương mại lớn:</b> Nhiều dòng máy Trung Quốc (như Weihuan chạy HQ-PDS / Raynen KnitCAD) đều hỗ trợ <b>Import `.000`</b> (decompile) rồi xuất ra <code>.PAT</code> + <code>.CNT</code>. Nếu xuất được <code>.000</code> đạt chuẩn, phần mềm có thể bỏ qua hoàn toàn bước mở APEX3 trên máy ảo Windows 10.</li>
+<li><b>Điều kiện thực hiện an toàn:</b> Cần có lớp biểu diễn trung gian (lưới lệnh Knit/Tuck/Miss/Transfer/Racking chuẩn hóa giống <code>Knitout (.k)</code>) và hợp tác kỹ sư lập trình máy dệt để kiểm định cơ khí (thanh dẫn sợi, tốc độ, lực kéo) trước khi chạy máy thật.</li>
+</ul>
+</details>
+<details><summary>v2.4 – Đóng gói thương mại (SaaS) cho thị trường xưởng dệt</summary>
+<ul>
+<li>Bổ sung quản lý tài khoản theo xưởng (multi-tenant), phân quyền (Sale / Thiết kế / Quản lý), thư viện mẫu theo ngành hàng (7G áo len, 14G bo cổ &amp; mũ giày) và tính phí theo tháng/lượt tạo AI.</li>
+</ul>
+</details>
+
+<div class="part" id="pl">Phụ lục<small>Checklist khảo sát xưởng, từ điển BA/QA, bộ test UAT, lịch sử spec</small></div>
+
+<h2 id="p1">P1. Checklist khảo sát 1 buổi với kỹ thuật viên xưởng (Shima Seiki &amp; Weihuan)</h2>
+<p>Anh mang danh sách 8 câu hỏi này ngồi cùng kỹ thuật viên đứng máy khoảng 45–60 phút trước khi viết code Tuần 2 để chốt cứng các tham số đầu vào/đầu ra.</p>
+<div class="wrap"><table class="t"><thead><tr><th>STT</th><th>Câu hỏi cần hỏi kỹ thuật viên</th><th>Dữ liệu cần xin mang về</th><th>Mở khóa cho mục</th></tr></thead><tbody>
+<tr><td>1</td><td>Xưởng đang dùng phần mềm nào của Shima Seiki (SDS-ONE APEX, APEXFiz hay KnitPaint-Online) và phiên bản nào?</td><td>Tên &amp; phiên bản phần mềm</td><td>EX4</td></tr>
+<tr><td>2</td><td>Khi nhập ảnh từ ngoài vào KnitPaint, anh/chị hay dùng đuôi file nào (<code>.bmp</code>, <code>.png</code>) và hệ màu gì (8-bit indexed hay 24-bit RGB)?</td><td>3–5 file ảnh đầu vào chuẩn đã từng dệt thành công</td><td>EX4, K3</td></tr>
+<tr><td>3</td><td>Xưởng chạy nhiều nhất các cỡ kim (Gauge) nào (5G, 7G, 12G, 14G)? Với mỗi cỡ kim, mật độ ngang × dọc trên 10 cm thường là bao nhiêu?</td><td>Bảng mật độ chuẩn (Wale × Course / 10cm)</td><td>K1, K2</td></tr>
+<tr><td>4</td><td>Trên một hàng dệt Jacquard, máy ở xưởng thường chạy tối đa bao nhiêu màu sợi?</td><td>Số <i>K</i><sub>row</sub> tối đa theo từng dòng máy</td><td>K5</td></tr>
+<tr><td>5</td><td>Với mẫu Jacquard, bước nổi mặt sau (float) dài bao nhiêu kim thì phải bắt sợi (tuck) hoặc chuyển sang mặt sau Birdseye?</td><td>Ngưỡng <i>L</i><sub>max</sub> (số kim) thực tế của xưởng</td><td>K8, K9, K10</td></tr>
+<tr><td>6</td><td>Khi nhận ảnh mẫu từ khách hoặc sale, 3 lỗi nào làm anh/chị mất thời gian sửa tay nhất trong KnitPaint?</td><td>Danh sách 3 nỗi đau lớn nhất (để ưu tiên làm trước)</td><td>IN1, K6, K7</td></tr>
+<tr><td>7</td><td>Với bo cổ có chữ/logo, chiều cao tối thiểu của nét chữ cần bao nhiêu mũi/hàng để dệt ra đọc rõ?</td><td>Số mũi tối thiểu cho nét chữ (min stroke)</td><td>IN5, K7</td></tr>
+<tr><td>8</td><td>Xưởng có dùng máy <b>Saehwa</b> hay <b>Taining</b> để dệt hoa văn không, hay Taining chỉ đánh ống? Nếu có máy Saehwa dệt hoa văn, phần mềm gốc tên gì?</td><td>Ảnh chụp tem mã model máy + đuôi file mẫu (nếu có)</td><td>A1, B5</td></tr>
+<tr><td>9</td><td>Các máy <b>Weihuan</b> (và máy kim phẳng khác) tại xưởng đang lắp bo mạch <b>Hengqiang (HQ-PDS)</b> hay <b>Raynen (KnitCAD)</b>? Khi nhập <code>.bmp</code> trực tiếp vào HQ-PDS/Raynen có khác gì nhập vào APEX3 không?</td><td>Ảnh tem tủ điện + 2–3 file <code>.bmp</code> &amp; <code>.000</code> mẫu chạy thực tế</td><td>A1, EX4, B5</td></tr>
+</tbody></table></div>
+
+<h2 id="p2">P2. Từ điển mini ngành dệt kim phẳng cho BA &amp; QA</h2>
+<div class="wrap"><table class="t"><thead><tr><th>Thuật ngữ</th><th>Giải thích dễ hiểu</th><th>Ứng dụng trực tiếp vào Spec &amp; Test</th></tr></thead><tbody>
+<tr><td>Gauge (Cỡ kim: 5G, 7G, 12G)</td><td>Số lượng kim trên 1 inch. Số càng nhỏ sợi càng to (len dày); số càng lớn vải càng mỏng mịn.</td><td>Quyết định tổng số kim (chiều rộng pixel) cho cùng 1 kích thước cm.</td></tr>
+<tr><td>Wale (Cột mũi ngang)</td><td>Cột mũi dệt chạy dọc theo chiều dài vải; đếm theo chiều ngang để biết số kim cần dùng.</td><td>Chiều rộng lưới pixel <i>N</i><sub>kim</sub>.</td></tr>
+<tr><td>Course (Hàng mũi dọc)</td><td>Một hàng vòng sợi ngang tạo thành sau một lượt chạy của đầu dệt.</td><td>Chiều cao lưới pixel <i>N</i><sub>hàng</sub>.</td></tr>
+<tr><td>Yarn Carrier (Bộ dẫn sợi)</td><td>Ống/cần đưa sợi màu qua lại trên giường kim.</td><td>Giới hạn cứng số màu tối đa trên 1 hàng (<i>K</i><sub>row</sub>).</td></tr>
+<tr><td>Float (Bước nổi)</td><td>Đoạn sợi không được dệt mà kéo trôi tự do ở mặt sau qua nhiều kim liên tiếp.</td><td>Nếu vượt <i>L</i><sub>max</sub> (thường 4–6 mũi) sẽ gây vướng/co rút → Rule <code>K8</code> bôi đỏ.</td></tr>
+<tr><td>Jacquard</td><td>Kỹ thuật dệt hoa văn nhiều màu trên cùng hàng (sợi màu chưa dùng chạy mặt sau).</td><td>Nhóm mẫu trọng tâm của MVP.</td></tr>
+<tr><td>Intarsia</td><td>Kỹ thuật dệt các mảng màu lớn tách biệt bằng các cuộn sợi riêng, không có sợi trôi mặt sau.</td><td>Dùng để cảnh báo khi vùng màu quá rộng thay vì kéo float dài.</td></tr>
+<tr><td>Birdseye Backing</td><td>Kiểu dệt mặt sau chấm bi xen kẽ đều màu trên máy 2 giường để triệt tiêu sợi nổi mặt sau.</td><td>Dự kiến làm tự động ở <code>K10</code> (thử nghiệm).</td></tr>
+<tr><td>Panel (Mảnh phẳng)</td><td>Mảnh rời (thân trước, thân sau, tay, bo cổ) dệt phẳng rồi mới may ghép thành sản phẩm.</td><td>Làm thành các khung dựng sẵn ở <code>IN5</code>.</td></tr>
+</tbody></table></div>
+
+<h2 id="p3">P3. Bộ Test Case chấp nhận (UAT) cho Tuần 4</h2>
+<p>Điều kiện để chốt hoàn thành bản MVP v1.0 là chạy đạt cả 5 kịch bản dưới đây, trong đó 3 kịch bản đầu phải được <b>nạp vào KnitPaint và dệt ra mảnh vải thật</b> tại xưởng.</p>
+<div class="wrap"><table class="t"><thead><tr><th>Mã Test</th><th>Kịch bản kiểm thử</th><th>Đầu vào</th><th>Kết quả mong đợi (Pass Criteria)</th><th>Kết quả</th></tr></thead><tbody>
+<tr><td>UAT-01</td><td>Bo cổ có sọc và chữ/logo</td><td>Logo PNG + chữ thương hiệu, khổ bo cổ 40×8 cm, 12G, 2 màu</td><td>Nét chữ không bị đứt sau khi khử nhiễu; nạp KnitPaint không phát sinh màu rác; dệt thật đọc rõ chữ, không bị dẹt hình.</td><td><span class="s no">Chưa test</span></td></tr>
+<tr><td>UAT-02</td><td>Mảnh Jacquard 3 màu từ ảnh chụp thật</td><td>Ảnh chụp bằng điện thoại 1 mảnh áo len Jacquard hơi nghiêng góc</td><td>Căn phẳng góc chụp, nén đúng 3 màu sợi, không vượt <i>K</i><sub>row</sub>, cảnh báo đúng các đoạn float dài; thời gian xử lý + sửa tay dưới 10 phút.</td><td><span class="s no">Chưa test</span></td></tr>
+<tr><td>UAT-03</td><td>Biến tấu nhanh từ mẫu cũ trong kho</td><td>1 mẫu cũ của xưởng + yêu cầu đổi phối màu &amp; thêm chi tiết</td><td>AI sinh được mẫu mới đúng bố cục; xuất gói <code>.bmp</code> + Mockup + Tech Sheet khớp 100% số kim và bảng màu.</td><td><span class="s no">Chưa test</span></td></tr>
+<tr><td>UAT-04</td><td>Kiểm thử người dùng không chuyên</td><td>Giao cho 1 nhân viên sale/không biết vẽ tự thao tác không cần hướng dẫn dài</td><td>Tự tải ảnh, chỉnh thanh trượt và xuất được ảnh Mockup gửi khách trong dưới 5 phút.</td><td><span class="s no">Chưa test</span></td></tr>
+<tr><td>UAT-05</td><td>Kiểm thử giới hạn &amp; lỗi biên</td><td>Ảnh 16 triệu màu gradient phức tạp, ép về 2 màu/hàng, ngưỡng float 4 mũi</td><td>Hệ thống không treo; ảnh đầu ra chỉ có đúng 2 mã màu duy nhất (không có pixel màu trung gian); cảnh báo đủ 100% đoạn float &gt; 4 mũi.</td><td><span class="s no">Chưa test</span></td></tr>
+</tbody></table></div>
+
+<h2 id="p4">P4. Lịch sử các bản spec</h2>
+<details open><summary>Lịch sử các bản spec</summary>
+<div class="wrap"><table class="t"><thead><tr><th>Bản</th><th>Ngày giờ</th><th>Thay đổi</th></tr></thead><tbody>
+<tr><td>2.1</td><td>02/12/2026</td><td>Sửa mâu thuẫn: đồng bộ cỡ kim 7G/14G ở A2 bước 1, Wizard A3 và B3 Tuần 1; sửa quyết định A5 về phạm vi hãng máy (bỏ “MVP 100% Shima”); bổ sung HQ-PDS/Raynen vào người dùng và module 3 ở A1</td></tr>
+<tr><td>2</td><td>02/12/2026 10:55</td><td>Mở rộng phạm vi đa dòng máy kim phẳng (Weihuan / Hengqiang HQ-PDS / Raynen KnitCAD), khóa 2 cỡ kim chủ lực 7G &amp; 14G, bổ sung đánh giá &amp; lộ trình file <code>.000</code> (v2.3) và câu hỏi khảo sát bo mạch xưởng</td></tr>
+<tr><td>1</td><td>02/12/2026 10:10</td><td>Khởi tạo tài liệu Spec BA đầy đủ cho dự án KnitAI (Phần A giải pháp MVP, Phần B tiến độ 4 tuần &amp; tương lai v2.x, Phụ lục khảo sát Shima Seiki, từ điển dệt và bộ test UAT)</td></tr>
+</tbody></table></div>
+</details>
+</main>
+<style>
+nav div{align-items:center}nav .sp{flex:1}nav #crumb{color:var(--mute);font-size:14px;white-space:nowrap}nav a.home{font-weight:700;color:var(--acc)}
+nav a[aria-disabled=true]{opacity:.35;pointer-events:none}
+.part{display:none}
+.mm{display:grid;grid-template-columns:180px 1fr;gap:0 28px;align-items:center;margin:16px 0}
+.mm a{text-decoration:none;color:var(--ink);display:block;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:8px 12px}
+.mm a:hover,.mm a:focus-visible{border-color:var(--acc);box-shadow:0 0 0 2px var(--revb)}
+.mm a b{display:block;font-size:14px}.mm a span{font-size:12px;color:var(--mute)}
+.mm .root{background:var(--acc);border-color:var(--acc);text-align:center;padding:16px}.mm .root b{color:#fff;font-size:18px}.mm .root span{color:#dbe7f3}
+.brs{display:flex;flex-direction:column;gap:14px;border-left:2px solid var(--line);padding-left:24px;position:relative}
+.br{display:grid;grid-template-columns:170px 1fr;gap:0 24px;align-items:center;position:relative}
+.br:before{content:"";position:absolute;left:-24px;top:50%;width:24px;border-top:2px solid var(--line)}
+.bn{border-left:4px solid var(--c)!important}.ca{--c:var(--acc)}.cb{--c:#c98a1b}.cp{--c:#59636f}
+.lvs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;border-left:2px solid var(--c);padding-left:14px}
+.lf{border-left:3px solid var(--c)!important}
+@media (max-width:760px){.mm,.br{grid-template-columns:1fr;gap:10px}.brs{padding-left:12px}.br:before{left:-12px;width:12px}}
+section.pg{display:none}section.pg.on{display:block}
+@media print{section.pg{display:block!important}#home{display:none!important}}
+</style>
+<style>
+@media screen and (min-width:900px){
+body{display:grid;grid-template-columns:minmax(280px,1fr) 2fr;grid-template-rows:auto 1fr}
+body>nav{position:fixed;top:0;left:0;right:0}body{padding-top:48px;grid-template-rows:1fr!important}
+#side{grid-column:1;grid-row:1;position:sticky;top:48px;align-self:start;height:calc(100vh - 48px);overflow:auto;border-right:1px solid var(--line);background:var(--card);padding:14px 12px 24px}
+main{grid-column:2;grid-row:1;max-width:none;margin:0;padding:20px 28px 56px;min-width:0}
+}
+@media screen and (max-width:899px){#side{border-bottom:1px solid var(--line);background:var(--card);padding:12px 16px}}
+nav div{max-width:none}
+#home{display:none!important}
+#side .mm{display:block;margin:0}
+#side .root{text-align:left;padding:10px 12px;margin-bottom:10px}#side .root b{font-size:16px}
+#side .brs{gap:10px;padding-left:14px}
+#side .br{display:block}#side .br:before{left:-14px;width:14px;top:20px}
+#side .bn{margin-bottom:6px}
+#side .lvs{grid-template-columns:1fr;gap:4px;margin-left:10px;padding-left:10px}
+#side .lf{padding:5px 10px}#side .lf b{font-size:13px;font-weight:600}#side .lf span{display:none}
+#side a.on{border-color:var(--acc);background:var(--revb);box-shadow:none}#side .root.on{background:var(--acc)}
+@media print{#side{display:none}body{display:block}}
+</style>
+<style>
+.badge{display:inline-block;margin-left:6px;padding:0 6px;border-radius:9px;font-size:11px;font-weight:700;vertical-align:1px}
+.badge.w{background:var(--warnb);color:var(--warn)}.badge.r{background:var(--revb);color:var(--rev)}.badge.k{background:var(--okb);color:var(--ok)}.badge.n{background:var(--nob);color:var(--no)}
+#side .lf span.badge{display:inline-block}
+#find{position:relative;margin:0 0 10px}#find input{width:100%;font:inherit;font-size:14px;padding:7px 10px;border:1px solid #848da0;border-radius:6px;background:var(--card);color:var(--ink)}
+#find ul{list-style:none;margin:4px 0 0;padding:0;max-width:none;border:1px solid var(--line);border-radius:6px;background:var(--card);max-height:50vh;overflow:auto}
+#find li a{display:block;padding:6px 10px;border:0;border-radius:0;font-size:13px}#find li a:hover,#find li a.sel{background:var(--revb)}
+#find li small{color:var(--mute);margin-left:6px}
+tr.hit td{background:#fff3c4!important}
+</style>
+<style>
+@media screen and (min-width:900px){
+body{grid-template-columns:var(--sw,260px) 1fr!important}
+body.collapsed{grid-template-columns:0 1fr!important}body.collapsed #side{padding:0;border:0;overflow:hidden}
+#grip{position:fixed;top:48px;bottom:0;left:calc(var(--sw,260px) - 4px);width:8px;cursor:col-resize;z-index:3}
+body.collapsed #grip{left:0}
+#grip:hover,#grip.drag{background:var(--acc);opacity:.35}
+#sidebtn{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:2px 8px;cursor:pointer;font:inherit;font-size:13px;color:var(--ink);margin-right:10px}
+}
+@media screen and (max-width:899px){#grip,#sidebtn{display:none}}
+</style>
+<style>
+/* Giao diện đồng bộ bảng màu Sáng kính mờ nhẹ như file tham chiếu */
+:root{--ink:#1d2433;--mute:#475167;--line:#e4e7ec;--bg:#f6f7f9;--card:#fff;--acc:#2b6fe6;
+--fail:#b3261e;--failb:#fbdfdd;--warn:#8a5500;--warnb:#fff3d6;--rev:#1d57a5;--revb:#e8f0fb;--ok:#17703f;--okb:#e5f5ec;
+--glass:rgba(255,255,255,.85);--glass-line:rgba(255,255,255,.7);--shadow:0 1px 2px rgba(16,24,40,.05),0 4px 14px rgba(16,24,40,.06)}
+body{background:var(--bg) radial-gradient(1200px 500px at 0 0,#e6eefc 0,transparent 60%) fixed}
+body>nav{background:var(--glass);-webkit-backdrop-filter:saturate(160%) blur(14px);backdrop-filter:saturate(160%) blur(14px);border-bottom:1px solid var(--line);box-shadow:inset 0 -1px 0 var(--glass-line)}
+@media screen and (min-width:900px){
+#side{background:var(--glass)!important;-webkit-backdrop-filter:saturate(160%) blur(14px);backdrop-filter:saturate(160%) blur(14px);border-right:1px solid var(--line);box-shadow:inset -1px 0 0 var(--glass-line)}
+}
+#side .mm a{border-radius:10px;border-color:var(--line);background:rgba(255,255,255,.7);transition:background .15s,border-color .15s,box-shadow .15s}
+#side .mm a:hover{background:#fff;border-color:#c8d6f5;box-shadow:var(--shadow)}
+#side .root{background:linear-gradient(135deg,#2b6fe6,#1d57a5)!important;border:0!important;box-shadow:0 4px 14px rgba(43,111,230,.3)}
+#side a.on:not(.root){background:var(--acc)!important;border-color:var(--acc)!important;box-shadow:0 4px 12px rgba(43,111,230,.28)}
+#side a.on:not(.root) b,#side a.on:not(.root) span:not(.badge){color:#fff}
+#side a.on .badge{background:rgba(255,255,255,.22);color:#fff}
+#find input{border-radius:10px;border-color:#848da0;background:rgba(255,255,255,.9)}
+#find input:focus{outline:2px solid var(--acc);outline-offset:1px}
+#sidebtn{border-radius:8px}
+.tile,.panel,.wrap,details,.key,.flow li{border-radius:12px;box-shadow:var(--shadow);border-color:var(--line)}
+details .wrap{box-shadow:none}
+.tile b{font-weight:600}
+nav a.home{color:var(--acc)}
+#grip:hover,#grip.drag{background:var(--acc);opacity:.3}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){body>nav,#side{background:#fff!important}}
+#side .mm a.bn,#side .mm a.lf{border:1px solid var(--line)!important}
+#side .mm a:hover{border-color:#c8d6f5!important}#side a.on:not(.root){border-color:var(--acc)!important}
+#side .lf b,#side .bn b{color:var(--ink)}#side a.on:not(.root) b{color:#fff}
+#side .lf b{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#side .lf b .badge:first-of-type{margin-left:auto}
+#side .badge{background:transparent!important;color:var(--mute)!important;font-weight:400;padding:0;white-space:nowrap}
+#side a.on .badge{color:#fff!important}
+#side .lvs{border-color:var(--line)!important}
+</style>
+<script>
+(() => {
+  const $ = (q, r = document) => r.querySelector(q);
+  const $$ = (q, r = document) => [...r.querySelectorAll(q)];
+
+  // 1. Gom mỗi h2 và nội dung sau nó thành một trang (section.pg)
+  const main = $('main');
+  $$(':scope > h2', main).forEach((h) => {
+    const nodes = [h];
+    let n = h.nextElementSibling;
+    while (n && n.tagName !== 'H2' && !n.classList.contains('part') && n.id !== 'home') {
+      nodes.push(n);
+      n = n.nextElementSibling;
+    }
+    const sec = document.createElement('section');
+    sec.className = 'pg';
+    sec.id = 'pg-' + h.id;
+    h.before(sec);
+    sec.append(...nodes);
+  });
+
+  // 2. Dựng thanh sơ đồ bên trái (#side)
+  const side = document.createElement('aside');
+  side.id = 'side';
+  side.setAttribute('aria-label', 'Sơ đồ tài liệu');
+  const mm = $('#home .mm');
+  if (mm) side.append(mm);
+  main.before(side);
+
+  const homeLink = $('nav a.home');
+  if (homeLink) {
+    homeLink.textContent = 'Spec BA – KnitAI';
+    homeLink.setAttribute('href', '#dash');
+  }
+
+  // 3. Hệ thống điều hướng hoạt động cả trong iframe/Canvas lẫn khi mở file .html trực tiếp
+  const pages = $$('section.pg', main).filter((p) => p.id !== 'home');
+  const order = pages.map((p) => p.id);
+  const groupMap = { A: 'a1', B: 'b1', pl: 'p1', home: 'dash' };
+  const partLabel = (id) =>
+    /^pg-a/.test(id) ? 'A. Giải pháp' : /^pg-b/.test(id) ? 'B. Tiến độ' : /^pg-p/.test(id) ? 'Phụ lục' : '';
+
+  let currentId = 'dash';
+
+  const navigateTo = (rawId, updateHash = true) => {
+    let h = decodeURIComponent((rawId || '').replace(/^#/, '')) || 'dash';
+    if (groupMap[h]) h = groupMap[h];
+    let el = document.getElementById(h);
+    let pg = el ? (el.matches('section.pg') ? el : el.closest('section.pg')) : null;
+    if (!pg) {
+      h = 'dash';
+      el = document.getElementById('dash');
+      pg = document.getElementById('pg-dash') || pages[0];
+    }
+    if (!pg) return;
+
+    currentId = pg.id.replace(/^pg-/, '');
+    pages.forEach((p) => p.classList.toggle('on', p === pg));
+
+    const idx = order.indexOf(pg.id);
+    const prev = $('#prev');
+    const next = $('#next');
+    const setNav = (a, j) => {
+      if (!a) return;
+      if (j < 0 || j >= order.length) {
+        a.setAttribute('aria-disabled', 'true');
+        a.removeAttribute('href');
+        a.dataset.target = '';
+      } else {
+        const target = order[j].replace(/^pg-/, '');
+        a.removeAttribute('aria-disabled');
+        a.setAttribute('href', '#' + target);
+        a.dataset.target = target;
+      }
+    };
+    setNav(prev, idx - 1);
+    setNav(next, idx + 1);
+
+    const crumb = $('#crumb');
+    if (crumb) {
+      const h2Text = pg.querySelector('h2')?.textContent || '';
+      crumb.textContent = [partLabel(pg.id), h2Text].filter(Boolean).join(' › ');
+    }
+
+    side.querySelectorAll('a').forEach((a) => {
+      const target = (a.getAttribute('href') || '').replace(/^#/, '');
+      a.classList.toggle('on', target === currentId);
+    });
+
+    if (el && el !== pg) {
+      const d = el.querySelector(':scope > details') || el.closest('details');
+      if (d) d.open = true;
+    }
+
+    if (el && el !== pg && !el.matches('h2')) {
+      el.scrollIntoView({ block: 'start' });
+    } else {
+      window.scrollTo(0, 0);
+    }
+
+    if (updateHash) {
+      try {
+        history.replaceState(null, '', '#' + h);
+      } catch (e) {}
+    }
+  };
+
+  // Bắt toàn bộ click vào liên kết nội bộ #... để không bị chặn trong iframe
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    if (a.getAttribute('aria-disabled') === 'true') {
+      e.preventDefault();
+      return;
+    }
+    const href = a.getAttribute('href');
+    if (!href || href === '#') return;
+    e.preventDefault();
+    navigateTo(href.slice(1));
+  });
+
+  window.addEventListener('hashchange', () => {
+    const h = location.hash.slice(1);
+    if (h) navigateTo(h, false);
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target.closest('input,textarea')) return;
+    if (e.key === 'ArrowRight') {
+      const t = $('#next')?.dataset.target;
+      if (t) navigateTo(t);
+    } else if (e.key === 'ArrowLeft') {
+      const t = $('#prev')?.dataset.target;
+      if (t) navigateTo(t);
+    }
+  });
+
+  window.addEventListener('beforeprint', () => {
+    $$('details').forEach((d) => (d.open = true));
+  });
+
+  // 4. Dashboard tự đếm từ bảng A4, B2, B3, B4, P3
+  const rows = (t) => $$('#' + t + ' tbody tr').filter((r) => !r.classList.contains('grp'));
+  const grpOf = (r) => {
+    let p = r.previousElementSibling;
+    while (p && !p.classList.contains('grp')) p = p.previousElementSibling;
+    return p ? p.textContent : '';
+  };
+  const modN = ['t1', 't2', 't3'].map((t) => rows(t).length);
+  const total = modN.reduce((a, b) => a + b, 0);
+  const off = rows('t2').filter((r) => /Thử nghiệm/.test(grpOf(r) + ' ' + r.textContent)).length;
+  const waitInfo = rows('t2').concat(rows('t3')).filter((r) => /Chờ thông số xưởng/i.test(r.textContent)).length;
+  const groups = {};
+  rows('t2').forEach((r) => {
+    const g = grpOf(r).replace(/\s*\(.*$/, '').trim();
+    groups[g] = (groups[g] || 0) + 1;
+  });
+  const b2 = $$('#pg-b2 tbody tr').length;
+  const waitB3 = $$('#pg-b3 tbody tr').filter((r) => /Chờ/i.test((r.cells[3] || {}).textContent || '')).length;
+  const uatCount = $$('#pg-p3 tbody tr').length;
+  const vRow = $$('#pg-b4 tbody tr').find((r) => /^v\d/.test(r.cells[0].textContent.trim()));
+  const ver = vRow ? vRow.cells[0].textContent.trim() : 'v0.1';
+
+  const tiles = $$('.dash .tile');
+  const setT = (i, b, sp) => {
+    if (!tiles[i]) return;
+    tiles[i].querySelector('b').textContent = b;
+    if (sp) tiles[i].querySelector('span').textContent = sp;
+  };
+  setT(0, total, 'yêu cầu ở 3 module (' + (total - off) + ' MVP, ' + off + ' thử nghiệm tắt)');
+  setT(1, ver, 'phiên bản hiện tại (theo B4)');
+  setT(2, uatCount, 'kịch bản UAT cần nghiệm thu (P3)');
+  setT(3, b2, 'việc đang thực hiện (B2)');
+  setT(4, waitB3, 'việc chờ thông tin xưởng / thợ máy (B3)');
+
+  const bars = $$('.bar');
+  const setB = (bar, n, max, parts) => {
+    if (!bar || !max) return;
+    bar.querySelector('b').textContent = n;
+    const ems = $$('em', bar);
+    parts.forEach((p, i) => {
+      if (ems[i]) ems[i].style.width = (p / max) * 100 + '%';
+    });
+  };
+  setB(bars[0], modN[0], total, [modN[0]]);
+  setB(bars[1], modN[1], total, [modN[1] - off, off]);
+  setB(bars[2], modN[2], total, [modN[2]]);
+  bars.slice(3).forEach((bar) => {
+    const k = bar.querySelector('span').textContent.trim();
+    if (k in groups) setB(bar, groups[k], modN[1], [groups[k]]);
+  });
+
+  // 5. Nhãn trạng thái trên sơ đồ
+  const badge = (id, txt, c) => {
+    const a = $('#side a[href="#' + id + '"] b');
+    if (a) {
+      const s = document.createElement('span');
+      s.className = 'badge ' + c;
+      s.textContent = txt;
+      a.append(s);
+    }
+  };
+  badge('a4', total + ' mục', 'n');
+  if (waitInfo) badge('a4', waitInfo + ' chờ ĐK', 'w');
+  badge('b2', b2 ? b2 + ' việc' : 'trống', b2 ? 'r' : 'n');
+  if (waitB3) badge('b3', waitB3 + ' chờ', 'w');
+  if (ver) badge('b4', ver, 'k');
+  badge('p3', uatCount + ' UAT', 'n');
+
+  // 6. Ô tìm kiếm mã yêu cầu, UAT hoặc tên mục
+  const box = document.createElement('div');
+  box.id = 'find';
+  box.innerHTML = '<input type="search" placeholder="Tìm mã (K8, IN1, EX4, UAT) hoặc mục…" aria-label="Tìm"><ul hidden></ul>';
+  side.prepend(box);
+  const inp = box.querySelector('input');
+  const ul = box.querySelector('ul');
+  const idx = [];
+  ['t1', 't2', 't3'].forEach((t, ti) =>
+    rows(t).forEach((r) => idx.push({ k: r.cells[0].textContent.trim(), n: r.cells[1].textContent.trim(), tab: 'Module ' + (ti + 1), row: r, t }))
+  );
+  $$('#pg-p3 tbody tr').forEach((r) =>
+    idx.push({ k: r.cells[0].textContent.trim(), n: r.cells[1].textContent.trim(), tab: 'UAT', row: r, t: 'p3' })
+  );
+  $$('main h2').forEach((h) => {
+    if (h.id) idx.push({ k: h.textContent.trim(), n: '', tab: 'Mục', id: h.id });
+  });
+  const norm = (x) => x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
+  const go = (it) => {
+    ul.hidden = true;
+    if (it.id) {
+      navigateTo(it.id);
+      return;
+    }
+    navigateTo(it.t);
+    setTimeout(() => {
+      const d = it.row.closest('details');
+      if (d) d.open = true;
+      it.row.scrollIntoView({ block: 'center' });
+      it.row.classList.add('hit');
+      setTimeout(() => it.row.classList.remove('hit'), 2500);
+    }, 30);
+  };
+  let res = [];
+  inp.addEventListener('input', () => {
+    const q = norm(inp.value.trim());
+    if (!q) {
+      ul.hidden = true;
+      return;
+    }
+    res = idx
+      .filter((it) => norm(it.k).includes(q) || norm(it.n).includes(q))
+      .sort((a, b) => (norm(b.k).startsWith(q) ? 1 : 0) - (norm(a.k).startsWith(q) ? 1 : 0))
+      .slice(0, 12);
+    ul.innerHTML = res.length
+      ? res
+          .map((it, i) => '<li><a href="#" data-i="' + i + '"' + (i ? '' : ' class="sel"') + '><b>' + it.k + '</b> ' + it.n + '<small>' + it.tab + '</small></a></li>')
+          .join('')
+      : '<li><a>Không thấy</a></li>';
+    ul.hidden = false;
+  });
+  ul.addEventListener('click', (e) => {
+    const a = e.target.closest('a[data-i]');
+    if (a) {
+      e.preventDefault();
+      go(res[+a.dataset.i]);
+    }
+  });
+  inp.addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    if (e.key === 'Enter' && res[0]) go(res[0]);
+    if (e.key === 'Escape') ul.hidden = true;
+  });
+
+  // 7. Ẩn/hiện và kéo chỉnh độ rộng thanh bên trái
+  const body = document.body;
+  const KEY = 'knitai-spec-sw';
+  let w = 260;
+  let col = false;
+  try {
+    w = +localStorage.getItem(KEY) || 260;
+    col = localStorage.getItem(KEY + '-c') === '1';
+  } catch (e) {}
+  const btn = document.createElement('button');
+  btn.id = 'sidebtn';
+  btn.type = 'button';
+  $('nav div').prepend(btn);
+  const apply = () => {
+    body.style.setProperty('--sw', w + 'px');
+    body.classList.toggle('collapsed', col);
+    btn.textContent = col ? '☰ Hiện sơ đồ' : '⟨ Ẩn';
+    try {
+      localStorage.setItem(KEY, w);
+      localStorage.setItem(KEY + '-c', col ? '1' : '0');
+    } catch (e) {}
+  };
+  btn.onclick = () => {
+    col = !col;
+    apply();
+  };
+  const g = document.createElement('div');
+  g.id = 'grip';
+  g.title = 'Kéo để đổi độ rộng, bấm đúp để ẩn/hiện';
+  document.body.append(g);
+  g.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    g.setPointerCapture(e.pointerId);
+    g.classList.add('drag');
+    col = false;
+    const mv = (ev) => {
+      w = Math.max(180, Math.min(Math.round(innerWidth * 0.5), ev.clientX));
+      apply();
+    };
+    const up = () => {
+      g.classList.remove('drag');
+      g.removeEventListener('pointermove', mv);
+      g.removeEventListener('pointerup', up);
+    };
+    g.addEventListener('pointermove', mv);
+    g.addEventListener('pointerup', up);
+  });
+  g.addEventListener('dblclick', () => {
+    col = !col;
+    apply();
+  });
+  apply();
+
+  // Khởi tạo trang đầu tiên
+  navigateTo((location.hash || '#dash').slice(1), false);
+})();
+</script>
+</body></html>

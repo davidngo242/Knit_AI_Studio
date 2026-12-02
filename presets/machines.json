@@ -1,0 +1,80 @@
+{
+  "$schema_version": 1,
+  "_note": "Hồ sơ máy & cỡ kim (spec K1). Các giá trị có pending_workshop=true là PLACEHOLDER, chờ khảo sát xưởng (spec P1 câu 2-5). Preset 12G thay cho 14G cũ theo xác nhận của David 02/12/2026 (xưởng chạy 7G và 12G); toàn bộ số liệu 12G, kể cả danh sách sản phẩm, là tạm lấy theo nhóm máy mịn. Không dùng để chạy máy thật trước khi xưởng xác nhận.",
+  "presets": [
+    {
+      "id": "7G",
+      "label": "Máy kim 7 (7G) – len dày",
+      "gauge": 7,
+      "needles_per_inch": 7,
+      "needle_pitch_mm": 3.63,
+      "products": ["Áo len dày", "Khăn quàng", "Mũ len", "Mảnh thân Jacquard"],
+      "yarn_types": ["Len lông cừu dày", "Acrylic to", "Chenille"],
+      "density_per_10cm": {
+        "wales": 28,
+        "courses": 40,
+        "pending_workshop": true,
+        "source": "Ước lượng tạm, chờ bảng Wale × Course / 10 cm của xưởng (P1 câu 3)"
+      },
+      "max_colors_per_row": {
+        "value": 3,
+        "range": [2, 4],
+        "pending_workshop": true,
+        "source": "Spec K5 mặc định 2–4 màu/hàng, chờ số bộ dẫn sợi thực tế (P1 câu 4)"
+      },
+      "float_max_stitches": {
+        "value": 4,
+        "range": [3, 5],
+        "pending_workshop": true,
+        "source": "Spec K1: 7G float ngắn 3–5 mũi, chờ ngưỡng L_max của xưởng (P1 câu 5)"
+      },
+      "min_cluster_stitches": {
+        "value": 3,
+        "range": [1, 6],
+        "pending_workshop": true,
+        "source": "Spec K6 thanh trượt A_min 1–6 mũi; 7G ưu tiên mảng lớn"
+      }
+    },
+    {
+      "id": "12G",
+      "label": "Máy kim 12 (12G) – hàng mỏng, bo cổ polo, mũ giày",
+      "gauge": 12,
+      "needles_per_inch": 12,
+      "needle_pitch_mm": 2.12,
+      "products": ["Áo dệt kim mỏng", "Bo cổ polo sọc/chữ/logo", "Bo tay", "Mũ giày thể thao (shoe upper)"],
+      "yarn_types": ["Cotton chải kỹ", "Visco", "Rayon", "Polyester mảnh", "Len mỏng"],
+      "density_per_10cm": {
+        "wales": 47,
+        "courses": 67,
+        "pending_workshop": true,
+        "source": "Ước lượng tạm theo 12 kim/inch (tỷ lệ course/wale như 7G), chờ bảng Wale × Course / 10 cm của xưởng (P1 câu 3)"
+      },
+      "max_colors_per_row": {
+        "value": 3,
+        "range": [2, 4],
+        "pending_workshop": true,
+        "source": "Spec K5 mặc định 2–4 màu/hàng, chờ số bộ dẫn sợi thực tế (P1 câu 4)"
+      },
+      "float_max_stitches": {
+        "value": 6,
+        "range": [5, 7],
+        "pending_workshop": true,
+        "source": "Tạm lấy theo nhóm máy mịn (spec K1 cũ ghi 14G float 5–7 mũi), chờ ngưỡng L_max của xưởng cho 12G (P1 câu 5)"
+      },
+      "min_cluster_stitches": {
+        "value": 2,
+        "range": [1, 6],
+        "pending_workshop": true,
+        "source": "Spec K6 thanh trượt A_min 1–6 mũi; tạm giữ 2 để giữ nét chữ mảnh như nhóm máy mịn"
+      }
+    }
+  ],
+  "bmp_export": {
+    "bit_depth": 8,
+    "options": [8, 24],
+    "compression": "none",
+    "one_pixel_per_stitch": true,
+    "pending_workshop": true,
+    "source": "Spec EX4: 8-bit indexed hay 24-bit RGB chờ chốt ở P1 câu 2 và 9"
+  }
+}

@@ -1,0 +1,455 @@
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KnitAI Studio Mockup</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: thanh điều hướng 4 màn hình; mỗi màn hình = khung giao diện (trái) + ghi chú ý tưởng/spec (phải, xuống dưới khi hẹp). */
+:root{
+  --bg:#f3f5f7; --surface:#ffffff; --surface-2:#e9edf1; --line:#d5dbe2;
+  --fg:#15202b; --muted:#566473; --accent:#0e6f78; --accent-fg:#ffffff; --accent-soft:#d7eef0;
+  --ok:#1b7f45; --ok-soft:#dcf1e4; --warn:#8a5a00; --warn-soft:#fbecc8; --err:#b3261e; --err-soft:#fbdedb;
+  --note:#fff7dd; --note-line:#e5d38a; --note-fg:#3d3200;
+  --font:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',sans-serif; --mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f161d; --surface:#18222c; --surface-2:#223040; --line:#2f3f50;
+  --fg:#e7edf3; --muted:#9fb0c0; --accent:#4cc3cd; --accent-fg:#06262a; --accent-soft:#12383d;
+  --ok:#5fd18a; --ok-soft:#14331f; --warn:#f0c15a; --warn-soft:#3a2d0b; --err:#ff8f86; --err-soft:#43191a;
+  --note:#2c2812; --note-line:#5b5122; --note-fg:#eadf9f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f161d; --surface:#18222c; --surface-2:#223040; --line:#2f3f50;
+  --fg:#e7edf3; --muted:#9fb0c0; --accent:#4cc3cd; --accent-fg:#06262a; --accent-soft:#12383d;
+  --ok:#5fd18a; --ok-soft:#14331f; --warn:#f0c15a; --warn-soft:#3a2d0b; --err:#ff8f86; --err-soft:#43191a;
+  --note:#2c2812; --note-line:#5b5122; --note-fg:#eadf9f; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.5;
+  padding-block:0 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{margin:0;line-height:1.25;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto}
+.top{padding:20px 0 12px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between}
+.top h1{font-size:22px;font-weight:700}
+.top p{margin:0;color:var(--muted);font-size:13px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 12px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5}
+.tab{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:10px 16px;min-height:44px;white-space:nowrap;font-weight:600;font-size:14px}
+.tab small{display:block;font-weight:400;color:var(--muted);font-size:11px}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.tab[aria-selected="true"] small{color:inherit;opacity:.85}
+.screen{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+@media(max-width:980px){.screen{grid-template-columns:minmax(0,1fr)}}
+.frame{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:0}
+.frame-bar{display:flex;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--surface-2);font-size:13px;color:var(--muted)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.pad{padding:20px}
+.note{background:var(--note);border:1px solid var(--note-line);color:var(--note-fg);border-radius:10px;padding:14px 16px;font-size:13px;min-width:0}
+.note h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.note ul{margin:0 0 12px;padding-left:18px}.note li{margin:3px 0}
+.note code,.tag{font-family:var(--mono);font-size:11.5px}
+.tag{display:inline-block;border:1px solid currentColor;border-radius:4px;padding:0 5px;margin-right:2px}
+.muted{color:var(--muted)}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:10px 16px;min-height:44px;font-weight:600}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;font-size:13px}
+.step{padding:6px 12px;border-radius:99px;background:var(--surface-2);color:var(--muted)}
+.step.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.choice{text-align:left;border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:16px;min-height:44px;display:flex;flex-direction:column;gap:6px}
+.choice[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.choice b{font-size:16px}.choice span{font-size:13px;color:var(--muted)}
+.choice svg{width:36px;height:36px;stroke:var(--accent);fill:none;stroke-width:1.7}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.sec-title{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:22px 0 10px}
+.chip{border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:12px;background:var(--surface-2)}
+.pill{display:inline-flex;gap:6px;align-items:center;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}.pill.warn{background:var(--warn-soft);color:var(--warn)}.pill.err{background:var(--err-soft);color:var(--err)}
+.studio{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:440px}
+@media(max-width:700px){.studio{grid-template-columns:minmax(0,1fr)}}
+.side{padding:16px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:18px}
+@media(max-width:700px){.side{border-right:0;border-bottom:1px solid var(--line)}}
+.ctl label{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:4px}
+.ctl output{font-family:var(--mono);color:var(--accent)}
+.ctl small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:32px}
+.stage{padding:12px;min-width:0}
+.toolbar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center}
+.tool{width:44px;height:44px;border:1px solid var(--line);background:var(--surface);border-radius:8px;display:grid;place-items:center}
+.tool[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.tool svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sp{flex:1}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:10px 12px;min-height:44px;font-size:13px;font-weight:600}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+.canvas-box{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface-2)}
+canvas{display:block;width:100%;min-width:640px;height:auto;image-rendering:pixelated;touch-action:none}
+.palette{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.sw{width:44px;height:44px;border-radius:8px;border:3px solid transparent;box-shadow:0 0 0 1px var(--line)}
+.sw[aria-pressed="true"]{border-color:var(--fg)}
+.status{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px;font-size:12.5px;color:var(--muted);font-family:var(--mono)}
+.chk{display:grid;gap:8px}
+.chk div{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;padding:10px 12px;border:1px solid var(--line);border-radius:8px}
+.chk b{font-size:14px}.chk p{margin:0;color:var(--muted);font-size:12.5px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;font-size:12px}
+.tw{overflow-x:auto}
+.files{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.files li{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;font-family:var(--mono);font-size:12.5px}
+.lib-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.lib-bar input{flex:1;min-width:180px;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:var(--surface);color:var(--fg);font:inherit}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.item{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface);display:flex;flex-direction:column}
+.item canvas{min-width:0;width:100%;border-bottom:1px solid var(--line)}
+.item div{padding:10px 12px;display:grid;gap:6px;font-size:13px}
+.item .meta{color:var(--muted);font-size:12px}
+.tags{display:flex;gap:4px;flex-wrap:wrap}
+[hidden]{display:none!important}
+.sample-tag{font-size:12px;color:var(--muted);margin-top:8px}
+@media(prefers-reduced-motion:no-preference){.screen{animation:in .25s ease}@keyframes in{from{opacity:.4}to{opacity:1}}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>KnitAI Studio · Bản mockup UI/UX</h1>
+    <p>Dữ liệu giả, theo spec 2.3 (A3). 7G/12G · MVP hoa văn + xuất BMP. Chưa phải màn hình thật.</p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="Bốn màn hình">
+    <button class="tab" role="tab" data-go="wizard">1. Tạo mới<small>Wizard</small></button>
+    <button class="tab" role="tab" data-go="studio">2. Chỉnh sửa<small>Studio</small></button>
+    <button class="tab" role="tab" data-go="xuat">3. Xuất xưởng<small>Kiểm tra &amp; tải gói</small></button>
+    <button class="tab" role="tab" data-go="thuvien">4. Thư viện<small>Mẫu của xưởng</small></button>
+  </nav>
+
+  <!-- 1. WIZARD -->
+  <section class="screen" id="wizard" hidden>
+    <div class="frame">
+      <div class="frame-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>&nbsp;Tạo mẫu mới</div>
+      <div class="pad">
+        <div class="steps"><span class="step on">① Bắt đầu từ đâu</span><span class="step">② Loại mảnh &amp; cỡ kim</span><span class="step">③ Kích thước</span></div>
+        <h2 style="font-size:20px;margin-bottom:12px">Anh/chị muốn bắt đầu từ đâu?</h2>
+        <div class="cards" data-group="src">
+          <button class="choice" aria-pressed="true"><svg viewBox="0 0 36 36"><rect x="4" y="9" width="28" height="20" rx="3"/><circle cx="18" cy="19" r="5"/><path d="M13 9l2-3h6l2 3"/></svg><b>Chụp / Tải ảnh có sẵn</b><span>Ảnh áo, mảnh vải, logo, phác thảo tay (IN1, IN2)</span></button>
+          <button class="choice" aria-pressed="false"><svg viewBox="0 0 36 36"><rect x="5" y="5" width="11" height="11" rx="2"/><rect x="20" y="5" width="11" height="11" rx="2"/><rect x="5" y="20" width="11" height="11" rx="2"/><rect x="20" y="20" width="11" height="11" rx="2"/></svg><b>Biến tấu từ kho mẫu cũ</b><span>Chọn mẫu của xưởng, gõ “đổi màu Noel” (IN3)</span></button>
+          <button class="choice" aria-pressed="false"><svg viewBox="0 0 36 36"><path d="M7 29l6-2 14-14-4-4L9 23z"/><path d="M24 7l2-2 4 4-2 2"/><path d="M27 27h4M29 25v4"/></svg><b>Mô tả để AI vẽ mới</b><span>Gõ tiếng Việt, AI dựng hoa văn lặp (IN4)</span></button>
+        </div>
+        <div class="sec-title">Loại mảnh</div>
+        <div class="cards" data-group="piece">
+          <button class="choice" aria-pressed="true"><b>Bo cổ polo</b><span>Khung 40×8 cm có sẵn (IN5)</span></button>
+          <button class="choice" aria-pressed="false"><b>Thân áo</b><span>Mảnh thân Jacquard 7G</span></button>
+          <button class="choice" aria-pressed="false"><b>Bo tay / Khăn / Mũ len</b><span>Khung sẵn theo cỡ kim</span></button>
+        </div>
+        <div class="sec-title">Cỡ kim</div>
+        <div class="cards" data-group="gauge" style="grid-template-columns:repeat(auto-fit,minmax(220px,360px))">
+          <button class="choice" aria-pressed="false"><b>7G · len dày</b><span>7 kim/inch · khe ~3,63 mm · float ngắn 3–5 mũi</span></button>
+          <button class="choice" aria-pressed="true"><b>12G · hàng mỏng, bo cổ</b><span>12 kim/inch · khe ~2,12 mm · float 5–7 mũi <em>(số tạm, chờ xưởng)</em></span></button>
+        </div>
+        <p class="muted" style="font-size:13px;margin-top:14px">Bo cổ polo 40×8 cm ở 12G ≈ <span style="font-family:var(--mono)">189 kim × ~44 hàng</span>. Số hàng là ước tính, chờ bảng mật độ của xưởng.</p>
+        <div class="row" style="margin-top:16px;justify-content:space-between"><button class="btn">Hủy</button><button class="btn primary" data-go="studio">Tiếp tục: nạp ảnh →</button></div>
+      </div>
+    </div>
+    <aside class="note">
+      <h3>Ý tưởng</h3>
+      <ul><li>Không có trang trắng: 3 thẻ lớn, cả luồng ≤ 3 cú bấm.</li><li>Tên cỡ kim đi kèm công dụng (“len dày”, “bo cổ”) để người không rành vẫn chọn đúng.</li><li>Số kim × số hàng hiện ngay khi chọn, để thấy kích thước thật trước khi vào Studio.</li></ul>
+      <h3>Map spec</h3>
+      <ul><li><span class="tag">A3</span> Wizard · <span class="tag">IN1</span><span class="tag">IN2</span><span class="tag">IN3</span><span class="tag">IN4</span><span class="tag">IN5</span><span class="tag">K1</span></li></ul>
+      <h3>Chưa chốt</h3>
+      <ul><li>Mật độ hàng 12G (K1, chờ khảo sát P1 câu 3).</li><li>Mũ giày đã ra khỏi MVP: không có thẻ riêng.</li></ul>
+    </aside>
+  </section>
+
+  <!-- 2. STUDIO -->
+  <section class="screen" id="studio" hidden>
+    <div class="frame">
+      <div class="frame-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>&nbsp;Bo cổ polo logo KNIT · 12G · 189 × 44 <span class="sp"></span><span class="pill warn" id="stPill">0 đoạn float</span></div>
+      <div class="studio">
+        <div class="side">
+          <div class="ctl"><label for="sColors">Số màu sợi <output id="oColors">4</output></label><input id="sColors" type="range" min="2" max="4" value="4"><small>Gộp màu về màu gần nhất (K3, K5).</small></div>
+          <div class="ctl"><label for="sClean">Độ sạch nhiễu <output id="oClean">0</output></label><input id="sClean" type="range" min="0" max="6" value="0"><small>Xóa cụm lẻ nhỏ hơn N mũi (K6, K7).</small></div>
+          <div class="ctl"><label for="sFloat">Ngưỡng float <output id="oFloat">5</output></label><input id="sFloat" type="range" min="3" max="9" value="5"><small>Sợi trôi mặt sau dài hơn N mũi thì tô đỏ (K8).</small></div>
+          <div class="ctl"><label for="sRatio">Tỷ lệ ngang/dọc <output id="oRatio">1,00</output></label><input id="sRatio" type="range" min="80" max="130" value="100"><small>Chỉnh khi ảnh bị dẹt/phình sau khi dệt thử.</small></div>
+        </div>
+        <div class="stage">
+          <div class="toolbar" role="toolbar" aria-label="Công cụ">
+            <button class="tool" aria-pressed="true" title="Bút chấm mũi" data-tool="pen"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg></button>
+            <button class="tool" aria-pressed="false" title="Tô vùng cùng màu" data-tool="bucket"><svg viewBox="0 0 24 24"><path d="M5 12l7-7 7 7-7 7z"/><path d="M20 16c0 2-2 3-2 3s-2-1-2-3"/></svg></button>
+            <button class="tool" aria-pressed="false" title="Hút màu" data-tool="pick"><svg viewBox="0 0 24 24"><path d="M14 4l6 6-3 1-7 7H6v-4l7-7z"/></svg></button>
+            <button class="tool" aria-pressed="false" title="Đường thẳng / Chữ" data-tool="line"><svg viewBox="0 0 24 24"><path d="M5 19L19 5"/><path d="M5 5h5M7.5 5v6"/></svg></button>
+            <button class="tool" title="Hoàn tác" id="undo"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
+            <button class="tool" title="Làm lại"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg></button>
+            <span class="sp"></span>
+            <div class="seg" role="group" aria-label="Chế độ xem">
+              <button aria-pressed="true" data-view="grid">Lưới màu</button>
+              <button aria-pressed="false" data-view="wool">Vân sợi len</button>
+              <button aria-pressed="false" data-view="float">Cảnh báo float</button>
+            </div>
+          </div>
+          <div class="canvas-box"><canvas id="cv" width="1512" height="352" aria-label="Lưới mũi dệt minh họa"></canvas></div>
+          <div class="palette" id="pal" role="group" aria-label="Bảng màu sợi"></div>
+          <div class="status"><span id="stTool">Công cụ: Bút chấm mũi (bấm lên lưới để thử)</span><span>Phóng to: 100%</span><span id="stRows">Hàng 0 màu</span></div>
+        </div>
+      </div>
+    </div>
+    <aside class="note">
+      <h3>Ý tưởng</h3>
+      <ul><li>Bố cục 2 cột như spec: trái 4 thanh trượt, phải lưới. Không có thông số toán học nào lộ ra.</li><li>Ba chế độ xem đổi trong 1 bấm; thử kéo thanh trượt, lưới đổi ngay.</li><li>Chỉ 6 công cụ như Paint. Ô màu sợi ≥ 44 px để dùng trên tablet ở xưởng.</li><li>Float đỏ được mã hóa cả bằng chữ (số đoạn ở thanh tiêu đề), không chỉ bằng màu.</li></ul>
+      <h3>Map spec</h3>
+      <ul><li><span class="tag">EX1</span><span class="tag">EX2</span><span class="tag">EX3</span><span class="tag">K3</span><span class="tag">K4</span><span class="tag">K5</span><span class="tag">K6</span><span class="tag">K7</span><span class="tag">K8</span></li></ul>
+      <h3>Chưa chốt</h3>
+      <ul><li>Nút “Tự gộp màu thừa” khi vượt Krow hiện ở đâu (thanh tiêu đề hay trên lưới)?</li><li>Auto-Tuck (K9) tắt, không có trong giao diện MVP.</li></ul>
+      <p class="muted" style="margin:0;font-size:12px">Lưới là mẫu minh họa tự sinh; thuật toán thật chạy ở backend.</p>
+    </aside>
+  </section>
+
+  <!-- 3. XUẤT XƯỞNG -->
+  <section class="screen" id="xuat" hidden>
+    <div class="frame">
+      <div class="frame-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>&nbsp;Xuất xưởng · Bo cổ polo logo KNIT</div>
+      <div class="pad">
+        <h2 style="font-size:20px;margin-bottom:4px">Kiểm tra trước khi gửi thợ máy</h2>
+        <p class="muted" style="margin:0 0 14px;font-size:13px">Xanh: đạt. Vàng: nên xem lại. Đỏ: phải sửa mới tải được.</p>
+        <div class="chk">
+          <div><span class="pill ok">Đạt</span><span><b>Số màu mỗi hàng</b><p>Tối đa 3 màu/hàng, trong giới hạn 4 màu (K5).</p></span></div>
+          <div><span class="pill warn">Xem lại</span><span><b>Float dài</b><p>2 đoạn float 6 mũi ở hàng 17 và 18, ngưỡng 5. <a href="#studio" data-go="studio" style="color:var(--accent)">Xem trên lưới</a></p></span><button class="btn" style="min-height:36px">Tự bắt sợi</button></div>
+          <div><span class="pill ok">Đạt</span><span><b>Kích thước lưới</b><p>189 kim × 44 hàng, khớp khung 12G (số hàng chờ xưởng).</p></span></div>
+          <div><span class="pill warn">Chưa xác nhận</span><span><b>Định dạng BMP với CAD</b><p>Chưa có kết quả nạp thử APEX3 / HQ-PDS / Raynen (EX4, chờ P1).</p></span></div>
+          <div><span class="pill err">Chặn</span><span><b>Ví dụ lỗi chặn (đang tắt)</b><p>Khi có hàng 5 màu: nút Tải sẽ khóa cho đến khi gộp màu.</p></span></div>
+        </div>
+        <div class="grid2" style="margin-top:20px">
+          <div>
+            <div class="sec-title" style="margin-top:0">Gói tải về (.zip)</div>
+            <ul class="files"><li><span>bo-co-polo-12g.bmp</span><span class="muted">8-bit · 189×44</span></li><li><span>mockup-len.png</span><span class="muted">gửi khách duyệt</span></li><li><span>phieu-thong-so.pdf</span><span class="muted">Tech Sheet</span></li></ul>
+            <div class="row" style="margin-top:12px"><label class="chip"><input type="radio" name="fmt" checked> BMP 8-bit</label><label class="chip"><input type="radio" name="fmt"> BMP 24-bit</label></div>
+            <div class="row" style="margin-top:12px"><button class="btn primary">Tải gói về</button><button class="btn">Chỉ ảnh mockup</button></div>
+          </div>
+          <div>
+            <div class="sec-title" style="margin-top:0">Phiếu thông số (xem trước)</div>
+            <div class="tw"><table>
+              <tr><th>Mẫu</th><td>Bo cổ polo logo KNIT</td></tr>
+              <tr><th>Máy / cỡ kim</th><td>Weihuan HQ-PDS · 12G</td></tr>
+              <tr><th>Mật độ</th><td>chờ xưởng (Wale × Course / 10 cm)</td></tr>
+              <tr><th>Lưới</th><td>189 kim × 44 hàng</td></tr>
+              <tr><th>Float còn lại</th><td>2 đoạn &gt; 5 mũi</td></tr>
+            </table></div>
+            <div class="sec-title">Bảng mã màu sợi</div>
+            <div class="tw"><table><tr><th>Mã</th><th>Màu</th><th>Sợi</th></tr><tr><td>0</td><td><span class="chip" style="background:#1f3a5f;color:#fff">Xanh navy</span></td><td>NV-102</td></tr><tr><td>1</td><td><span class="chip" style="background:#efe6d2;color:#222">Kem</span></td><td>KM-014</td></tr><tr><td>2</td><td><span class="chip" style="background:#d9a441;color:#222">Vàng</span></td><td>VG-231</td></tr><tr><td>3</td><td><span class="chip" style="background:#b3362f;color:#fff">Đỏ</span></td><td>DO-077</td></tr></table></div>
+          </div>
+        </div>
+        <p class="sample-tag">Mã sợi và số liệu trong ảnh minh họa này là dữ liệu giả.</p>
+      </div>
+    </div>
+    <aside class="note">
+      <h3>Ý tưởng</h3>
+      <ul><li>Checklist xanh/vàng/đỏ là cửa duy nhất trước khi tải, để thợ máy không phải hỏi lại.</li><li>Mỗi dòng chỉ ra việc cần làm kế tiếp (nút sửa, link về lưới), không chỉ báo lỗi.</li><li>Dòng “BMP với CAD” để lộ rủi ro thật: chưa nạp thử xưởng.</li></ul>
+      <h3>Map spec</h3>
+      <ul><li><span class="tag">A3-4</span><span class="tag">EX4</span><span class="tag">EX5</span><span class="tag">EX3</span><span class="tag">K5</span><span class="tag">K8</span></li></ul>
+      <h3>Chưa chốt</h3>
+      <ul><li>8-bit hay 24-bit là mặc định (chờ P1 câu 2).</li><li>Lỗi đỏ có cho “tải vẫn tải” kèm cảnh báo, hay khóa hẳn?</li></ul>
+    </aside>
+  </section>
+
+  <!-- 4. THƯ VIỆN -->
+  <section class="screen" id="thuvien" hidden>
+    <div class="frame">
+      <div class="frame-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>&nbsp;Thư viện mẫu của xưởng</div>
+      <div class="pad">
+        <div class="lib-bar">
+          <input id="q" type="search" placeholder="Tìm theo tên, khách hàng, ghi chú" aria-label="Tìm mẫu">
+          <div class="seg" role="group" aria-label="Lọc cỡ kim"><button aria-pressed="true" data-g="all">Tất cả</button><button aria-pressed="false" data-g="7G">7G</button><button aria-pressed="false" data-g="12G">12G</button></div>
+          <button class="btn primary" data-go="wizard">+ Mẫu mới</button>
+        </div>
+        <div class="lib" id="lib"></div>
+        <p class="sample-tag" id="libEmpty" hidden>Không có mẫu khớp. Thử bỏ bộ lọc hoặc tạo mẫu mới.</p>
+        <p class="sample-tag">Tên khách và mẫu trong ảnh minh họa là dữ liệu giả.</p>
+      </div>
+    </div>
+    <aside class="note">
+      <h3>Ý tưởng</h3>
+      <ul><li>Mỗi thẻ có ảnh lưới, tên, khách, cỡ kim, thẻ gắn: đủ để chọn mà không cần mở.</li><li>“Biến tấu” đưa thẳng sang Wizard với mẫu đã chọn (IN3).</li><li>Tìm kiếm và lọc cỡ kim chạy ngay trên trang này; thử gõ “Noel”.</li></ul>
+      <h3>Map spec</h3>
+      <ul><li><span class="tag">EX6</span><span class="tag">IN3</span></li></ul>
+      <h3>Chưa chốt</h3>
+      <ul><li>Lưu cục bộ (SQLite) hay Supabase ở bản nội bộ tuần đầu.</li><li>Có cần quyền xem theo khách hàng? Spec để sang v2.4.</li></ul>
+    </aside>
+  </section>
+</div>
+
+<script>
+(function(){
+  /* ---------- điều hướng (hash) ---------- */
+  var ids=['wizard','studio','xuat','thuvien'];
+  function show(){
+    var h=(location.hash||'').replace('#','');if(ids.indexOf(h)<0)h='wizard';
+    ids.forEach(function(i){document.getElementById(i).hidden=(i!==h)});
+    document.querySelectorAll('.tab').forEach(function(t){t.setAttribute('aria-selected',t.dataset.go===h)});
+    if(h==='studio')draw();
+    if(h==='thuvien')buildLib();
+    window.scrollTo(0,0);
+  }
+  document.addEventListener('click',function(e){
+    var g=e.target.closest('[data-go]');
+    if(g){e.preventDefault();location.hash=g.dataset.go;}
+  });
+  window.addEventListener('hashchange',show);
+
+  /* ---------- thẻ chọn (wizard) ---------- */
+  document.querySelectorAll('[data-group]').forEach(function(grp){
+    grp.addEventListener('click',function(e){
+      var b=e.target.closest('.choice');if(!b)return;
+      grp.querySelectorAll('.choice').forEach(function(x){x.setAttribute('aria-pressed',x===b)});
+    });
+  });
+
+  /* ---------- mẫu minh họa: bo cổ polo 189 x 44 ---------- */
+  var W=189,H=44,CELL=8;
+  var COLS=['#1f3a5f','#efe6d2','#d9a441','#b3362f'];
+  var NAMES=['Xanh navy','Kem','Vàng','Đỏ'];
+  var G={K:[[1,0,0,1],[1,0,1,0],[1,1,0,0],[1,0,1,0],[1,0,0,1]],
+         N:[[1,0,0,1],[1,1,0,1],[1,0,1,1],[1,0,0,1],[1,0,0,1]],
+         I:[[1],[1],[1],[1],[1]],T:[[1,1,1],[0,1,0],[0,1,0],[0,1,0],[0,1,0]]};
+  function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  function base(){
+    var m=[],r,c;
+    for(r=0;r<H;r++){m.push([]);for(c=0;c<W;c++)m[r].push(0)}
+    for(r=0;r<H;r++){ /* sọc ngang ở mép trên/dưới */
+      if(r>=2&&r<=4||r>=H-5&&r<=H-3)for(c=0;c<W;c++)m[r][c]=1;
+      if(r===6||r===H-7)for(c=0;c<W;c++)m[r][c]=3;
+    }
+    /* chữ KNIT, phóng 2x, bước 3 mũi/ô */
+    var word='KNIT',x=70,y=15,s=2;
+    for(var i=0;i<word.length;i++){var g=G[word[i]];
+      for(var gr=0;gr<g.length;gr++)for(var gc=0;gc<g[gr].length;gc++)if(g[gr][gc])
+        for(var dy=0;dy<s;dy++)for(var dx=0;dx<s;dx++)m[y+gr*s+dy][x+gc*s+dx]=2;
+      x+=g[0].length*s+3;
+    }
+    /* hoa văn thoi hai bên */
+    [24,150].forEach(function(cx){for(var rr=-6;rr<=6;rr++){var w=6-Math.abs(rr);for(var cc=-w;cc<=w;cc++){var yy=22+rr,xx=cx+cc;if(yy>=0&&yy<H)m[yy][xx]=(Math.abs(cc)+Math.abs(rr)<4)?3:1}}});
+    return m;
+  }
+  var BASE=base(), cur=null, noiseSeed=mulberry(7), NOISE=[];
+  for(var k=0;k<90;k++){NOISE.push([Math.floor(noiseSeed()*(H-12))+6,Math.floor(noiseSeed()*W),1+Math.floor(noiseSeed()*3)])}
+  var state={view:'grid',colors:4,clean:0,fl:5,ratio:100,tool:'pen',paint:1,edits:[]};
+
+  function nearest(c,k){while(c>=k)c--;return c}  /* gộp về màu gần nhất trong k màu đầu */
+  function compute(){
+    var m=[],r,c;
+    for(r=0;r<H;r++){m.push(BASE[r].slice())}
+    NOISE.forEach(function(n){m[n[0]][n[1]]=n[2]});            /* nhiễu như ảnh gốc chưa lọc */
+    state.edits.forEach(function(e){m[e[0]][e[1]]=e[2]});
+    /* độ sạch: bỏ cụm 4-lân cận nhỏ hơn clean */
+    if(state.clean>0){
+      var seen=[];for(r=0;r<H;r++)seen.push(new Array(W).fill(false));
+      for(r=0;r<H;r++)for(c=0;c<W;c++){if(seen[r][c])continue;
+        var col=m[r][c],stack=[[r,c]],cells=[];seen[r][c]=true;
+        while(stack.length){var p=stack.pop();cells.push(p);
+          [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){var rr=p[0]+d[0],cc=p[1]+d[1];
+            if(rr>=0&&rr<H&&cc>=0&&cc<W&&!seen[rr][cc]&&m[rr][cc]===col){seen[rr][cc]=true;stack.push([rr,cc])}})}
+        if(cells.length<state.clean){var nb={};cells.forEach(function(p){[[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){var rr=p[0]+d[0],cc=p[1]+d[1];if(rr>=0&&rr<H&&cc>=0&&cc<W&&m[rr][cc]!==col)nb[m[rr][cc]]=(nb[m[rr][cc]]||0)+1})});
+          var best=0,bn=-1;for(var q in nb)if(nb[q]>bn){bn=nb[q];best=+q}
+          cells.forEach(function(p){m[p[0]][p[1]]=best})}}
+    }
+    for(r=0;r<H;r++)for(c=0;c<W;c++)m[r][c]=nearest(m[r][c],state.colors);
+    cur=m;
+  }
+  function floats(){
+    var out=[],maxc=0;
+    for(var r=0;r<H;r++){var pos={},seen={};
+      for(var c=0;c<W;c++){var v=cur[r][c];seen[v]=1;(pos[v]=pos[v]||[]).push(c)}
+      var n=Object.keys(seen).length;if(n>maxc)maxc=n;
+      for(var v in pos){var a=pos[v];for(var i=1;i<a.length;i++){var gap=a[i]-a[i-1]-1;
+        if(gap>state.fl&&+v!==0)out.push([r,a[i-1]+1,a[i]-1])}}
+    }
+    return {list:out,maxc:maxc};
+  }
+  var cv,ctx;
+  function draw(){
+    cv=cv||document.getElementById('cv');ctx=cv.getContext('2d');
+    compute();var f=floats(),r,c;
+    var ch=Math.round(CELL*state.ratio/100);cv.height=H*ch;cv.width=W*CELL;
+    for(r=0;r<H;r++)for(c=0;c<W;c++){
+      var x=c*CELL,y=r*ch,col=COLS[cur[r][c]];
+      ctx.fillStyle=col;ctx.fillRect(x,y,CELL,ch);
+      if(state.view==='wool'){
+        ctx.fillStyle='rgba(0,0,0,.28)';
+        ctx.beginPath();ctx.moveTo(x+CELL/2,y+ch-1);ctx.lineTo(x+1,y+2);ctx.lineTo(x+2.6,y+1);ctx.lineTo(x+CELL/2,y+ch-3.5);ctx.lineTo(x+CELL-2.6,y+1);ctx.lineTo(x+CELL-1,y+2);ctx.closePath();ctx.fill();
+        ctx.fillStyle='rgba(255,255,255,.2)';ctx.fillRect(x+CELL/2-1,y+1,2,ch*.45);
+      } else {ctx.strokeStyle='rgba(0,0,0,.12)';ctx.strokeRect(x+.5,y+.5,CELL-1,ch-1)}
+    }
+    if(state.view==='float'){
+      ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,0,cv.width,cv.height);
+      f.list.forEach(function(s){ctx.fillStyle='rgba(235,40,30,.92)';ctx.fillRect(s[1]*CELL,s[0]*ch,(s[2]-s[1]+1)*CELL,ch)});
+    }
+    var p=document.getElementById('stPill');
+    p.textContent=f.list.length+' đoạn float';p.className='pill '+(f.list.length?'warn':'ok');
+    document.getElementById('stRows').textContent='Tối đa '+f.maxc+' màu/hàng'+(f.maxc>state.colors?' (vượt)':'');
+  }
+  function pal(){
+    var p=document.getElementById('pal');p.innerHTML='';
+    COLS.forEach(function(c,i){var b=document.createElement('button');b.className='sw';b.style.background=c;b.title=NAMES[i];b.setAttribute('aria-label','Màu '+NAMES[i]);b.setAttribute('aria-pressed',i===state.paint);
+      b.onclick=function(){state.paint=i;pal()};p.appendChild(b)});
+  }
+  function bind(id,out,key,fmt,cast){
+    var el=document.getElementById(id);
+    el.addEventListener('input',function(){state[key]=cast(el.value);document.getElementById(out).textContent=fmt(el.value);draw()});
+  }
+  bind('sColors','oColors','colors',String,Number);
+  bind('sClean','oClean','clean',String,Number);
+  bind('sFloat','oFloat','fl',String,Number);
+  bind('sRatio','oRatio','ratio',function(v){return (v/100).toFixed(2).replace('.',',')},Number);
+  document.querySelectorAll('[data-view]').forEach(function(b){b.onclick=function(){state.view=b.dataset.view;document.querySelectorAll('[data-view]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});draw()}});
+  var TN={pen:'Bút chấm mũi (bấm lên lưới để thử)',bucket:'Tô vùng cùng màu (chưa làm trong mockup)',pick:'Hút màu',line:'Đường thẳng / Chữ (chưa làm trong mockup)'};
+  document.querySelectorAll('[data-tool]').forEach(function(b){b.onclick=function(){state.tool=b.dataset.tool;document.querySelectorAll('[data-tool]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});document.getElementById('stTool').textContent='Công cụ: '+TN[state.tool]}});
+  document.getElementById('undo').onclick=function(){state.edits.pop();draw()};
+  function cellAt(e){var rc=document.getElementById('cv').getBoundingClientRect();var ch=Math.round(CELL*state.ratio/100);
+    var c=Math.floor((e.clientX-rc.left)/rc.width*W),r=Math.floor((e.clientY-rc.top)/rc.height*H);return [r,c]}
+  var down=false;
+  function act(e){var p=cellAt(e);if(p[0]<0||p[1]<0||p[0]>=H||p[1]>=W)return;
+    if(state.tool==='pen'){state.edits.push([p[0],p[1],state.paint]);draw()}
+    else if(state.tool==='pick'){state.paint=cur[p[0]][p[1]];pal()}}
+  var cvEl=document.getElementById('cv');
+  cvEl.addEventListener('pointerdown',function(e){down=true;act(e)});
+  cvEl.addEventListener('pointermove',function(e){if(down&&state.tool==='pen')act(e)});
+  window.addEventListener('pointerup',function(){down=false});
+  pal();
+
+  /* ---------- thư viện ---------- */
+  var LIB=[
+    {n:'Bo cổ polo logo KNIT',k:'Cửa hàng An Phát',g:'12G',t:['Bo cổ','Logo'],s:0,d:'02/12/2026'},
+    {n:'Bo cổ sọc 2 màu',k:'Cty Hải Âu',g:'12G',t:['Bo cổ','Sọc'],s:1,d:'28/11/2026'},
+    {n:'Jacquard bông tuyết Noel',k:'Shop Len Xanh',g:'7G',t:['Jacquard','Noel'],s:2,d:'21/11/2026'},
+    {n:'Khăn họa tiết thoi',k:'Shop Len Xanh',g:'7G',t:['Khăn','Jacquard'],s:3,d:'15/11/2026'},
+    {n:'Bo tay kẻ caro nhỏ',k:'Cty Hải Âu',g:'12G',t:['Bo tay','Caro'],s:4,d:'09/11/2026'},
+    {n:'Mũ len sọc ngang',k:'Cửa hàng An Phát',g:'7G',t:['Mũ','Sọc'],s:5,d:'02/11/2026'}
+  ];
+  var PAL=[['#1f3a5f','#efe6d2','#d9a441','#b3362f'],['#2f5d50','#f0ead8','#c9a227','#8a3b2c'],['#8a1f2b','#f5f1e6','#2b5a8a','#d9a441'],['#2c3e50','#ecf0f1','#e67e22','#7f8c8d'],['#3b3b58','#e8e4f0','#6aa84f','#d9a441'],['#6b4226','#f1e6cf','#c0392b','#2c3e50']];
+  function thumb(s,gauge){var cn=document.createElement('canvas');var w=gauge==='7G'?60:96,h=gauge==='7G'?40:30,cs=4;cn.width=w*cs;cn.height=h*cs;var x=cn.getContext('2d');var P=PAL[s];
+    for(var r=0;r<h;r++)for(var c=0;c<w;c++){var v=0;
+      if(s===0||s===1){v=(r%10<2)?1:((r%10===5&&c%2===0)?3:0);if(s===0&&r>10&&r<20&&c>30&&c<66&&((c+r)%7<2))v=2}
+      else if(s===2||s===3){var d=Math.abs((c%16)-8)+Math.abs((r%16)-8);v=d<3?2:(d<6?1:0);if(s===3&&d<2)v=3}
+      else if(s===4){v=((Math.floor(c/4)+Math.floor(r/4))%2)?1:0;if(r%8===0||c%8===0)v=3}
+      else {v=(r%8<3)?1:((r%8===4)?3:0)}
+      x.fillStyle=P[v];x.fillRect(c*cs,r*cs,cs,cs)}
+    return cn}
+  var libBuilt=false,gf='all';
+  function buildLib(){
+    var host=document.getElementById('lib'),q=document.getElementById('q').value.toLowerCase().trim();host.innerHTML='';var n=0;
+    LIB.forEach(function(it){
+      var hay=(it.n+' '+it.k+' '+it.t.join(' ')).toLowerCase();
+      if(gf!=='all'&&it.g!==gf)return;if(q&&hay.indexOf(q)<0)return;n++;
+      var card=document.createElement('article');card.className='item';
+      card.appendChild(thumb(it.s,it.g));
+      var d=document.createElement('div');
+      d.innerHTML='<b></b><span class="meta"></span><span class="tags"></span><span class="row" style="gap:6px"><button class="btn" style="min-height:36px;padding:6px 12px" data-go="studio">Mở</button><button class="btn" style="min-height:36px;padding:6px 12px" data-go="wizard">Biến tấu</button></span>';
+      d.children[0].textContent=it.n;d.children[1].textContent=it.k+' · '+it.g+' · '+it.d;
+      it.t.forEach(function(t){var c=document.createElement('span');c.className='chip';c.textContent=t;d.children[2].appendChild(c)});
+      card.appendChild(d);host.appendChild(card)});
+    document.getElementById('libEmpty').hidden=n>0;
+  }
+  document.getElementById('q').addEventListener('input',buildLib);
+  document.querySelectorAll('[data-g]').forEach(function(b){b.onclick=function(){gf=b.dataset.g;document.querySelectorAll('[data-g]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});buildLib()}});
+
+  show();
+})();
+</script>

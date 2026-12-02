@@ -1,0 +1,36 @@
+# File BMP mẫu để nạp thử (EX4)
+
+Sinh bằng `python -m scripts.make_bmp_samples` (chạy trong `backend/`). Tất cả là BMP **không nén** (`BI_RGB`), header 40 byte, **1 pixel = 1 mũi dệt**.
+
+| Mẫu | Kích thước (kim × hàng) | Số màu | Kiểm tra gì |
+|---|---|---|---|
+| `calibration_*` | 64 × 32 | 6 | Hướng ảnh (dấu chữ L đỏ phải nằm **góc trên trái**, không bị lật/gương), viền đúng 1 kim, mã màu theo cột |
+| `polo_collar_14g_*` | 220 × 40 (~40 cm ở 14G) | 3 | Sọc + chữ nhỏ ở 14G |
+| `jacquard_7g_*` | 110 × 80 (~40 cm ở 7G) | 4 | Jacquard 7G, float ≤ 5 kim |
+
+Mỗi mẫu có 3 biến thể:
+
+| Hậu tố | Định dạng | Ghi chú |
+|---|---|---|
+| `_8bit` | 8-bit indexed, bảng màu 256 ô, màu đầu tiên = mã **0** | Mặc định hiện tại cho APEX3 / HQ-PDS / Raynen |
+| `_8bit_idx1` | 8-bit indexed, màu đầu tiên = mã **1** (mã 0 bỏ trống, màu đen) | Dùng nếu CAD coi mã 0 là "ô trống" |
+| `_24bit` | 24-bit RGB | Dùng nếu CAD chỉ nhận ảnh màu thật |
+
+Bảng mã màu (8-bit, biến thể `_8bit`; cộng thêm 1 cho `_8bit_idx1`):
+
+- `calibration`: 0 trắng, 1 đen, 2 đỏ, 3 xanh navy, 4 vàng, 5 xanh lá
+- `polo_collar_14g`: 0 trắng, 1 xanh navy, 2 đỏ
+- `jacquard_7g`: 0 xanh navy, 1 trắng, 2 đỏ, 3 vàng
+
+Độ phân giải ghi trong file: ngang = dọc = cỡ kim (kim/inch), vd 14G → 14 dpi; `calibration` để 72 dpi.
+
+## Cách nạp thử và ghi lại kết quả
+
+Với từng phần mềm (APEX3 / KnitPaint, HQ-PDS, Raynen KnitCAD), nạp 3 biến thể của `calibration` trước, rồi 2 mẫu còn lại. Ghi lại:
+
+1. Biến thể nào mở được, biến thể nào báo lỗi.
+2. Kích thước hiển thị có đúng số kim × số hàng ở bảng trên không.
+3. Dấu chữ L có ở góc trên trái không.
+4. Mã màu/số sợi CAD gán cho từng màu có khớp bảng mã trên không (đặc biệt mã 0).
+
+Kết quả này dùng để chốt profile xuất trong `backend/engine/bmp_export.py` (`EXPORT_PROFILES`) và cập nhật EX4 trong spec.

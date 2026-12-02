@@ -8,3 +8,6 @@ __pycache__/
 .DS_Store
 .vscode/
 .idea/
+
+# Customer files (images, .bmp, .000): keep local, never commit
+customer/

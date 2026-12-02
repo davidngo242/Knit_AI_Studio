@@ -85,7 +85,7 @@ def test_index_offset_shifts_codes():
     assert tuple(img.getpalette()[0:3]) == (0, 0, 0)
 
 
-@pytest.mark.parametrize("gauge, ppm", [(7, 276), (14, 551), (None, 2835)])
+@pytest.mark.parametrize("gauge, ppm", [(7, 276), (12, 472), (None, 2835)])
 def test_gauge_resolution(gauge, ppm):
     info = read_bmp_info(encode_bmp([[0]], PALETTE, gauge=gauge))
     assert info.x_ppm == info.y_ppm == ppm
@@ -94,7 +94,7 @@ def test_gauge_resolution(gauge, ppm):
 def test_export_profiles(tmp_path):
     grid = sample_grid(10, 4)
     for key, prof in EXPORT_PROFILES.items():
-        path = export_bmp(tmp_path / f"{key}.bmp", grid, PALETTE, profile=key, gauge=14)
+        path = export_bmp(tmp_path / f"{key}.bmp", grid, PALETTE, profile=key, gauge=12)
         assert read_bmp_info(path.read_bytes()).bit_depth == prof.bit_depth
 
 

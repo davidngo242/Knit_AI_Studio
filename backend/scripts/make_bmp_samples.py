@@ -30,8 +30,8 @@ FONT = {
     "T": ["11111", "00100", "00100", "00100", "00100", "00100", "00100"],
     "A": ["01110", "10001", "10001", "11111", "10001", "10001", "10001"],
     "7": ["11111", "00001", "00010", "00100", "01000", "01000", "01000"],
+    "2": ["01110", "10001", "00001", "00010", "00100", "01000", "11111"],
     "1": ["00100", "01100", "00100", "00100", "00100", "00100", "01110"],
-    "4": ["00010", "00110", "01010", "10010", "11111", "00010", "00010"],
     "G": ["01110", "10001", "10000", "10111", "10001", "10001", "01110"],
     " ": ["00000"] * 7,
 }
@@ -61,14 +61,14 @@ def calibration() -> tuple[np.ndarray, list]:
     return g, palette
 
 
-def polo_collar_14g() -> tuple[np.ndarray, list]:
-    """14G polo collar strip, 220 needles (~40 cm) × 40 courses, 3 colours."""
+def polo_collar_12g() -> tuple[np.ndarray, list]:
+    """12G polo collar strip, 190 needles (~40 cm) × 40 courses, 3 colours."""
     palette = [WHITE, NAVY, RED]
-    g = np.zeros((40, 220), dtype=np.uint8)
+    g = np.zeros((40, 190), dtype=np.uint8)
     g[2:5, :] = g[35:38, :] = 1
     g[7, :] = g[32, :] = 2
-    text = "KNITAI 14G"
-    draw_text(g, text, top=16, left=(220 - len(text) * 6) // 2, colour=1)
+    text = "KNITAI 12G"
+    draw_text(g, text, top=16, left=(190 - len(text) * 6) // 2, colour=1)
     return g, palette
 
 
@@ -92,7 +92,7 @@ def jacquard_7g() -> tuple[np.ndarray, list]:
 
 SAMPLES = {
     "calibration": (calibration, None),
-    "polo_collar_14g": (polo_collar_14g, 14),
+    "polo_collar_12g": (polo_collar_12g, 12),
     "jacquard_7g": (jacquard_7g, 7),
 }
 

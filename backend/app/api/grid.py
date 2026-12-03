@@ -36,7 +36,7 @@ def _preset_or_404(preset_id: str):
 
 
 @router.post("/grid/from-image")
-async def grid_from_image(
+def grid_from_image(
     file: UploadFile = File(...),
     preset_id: str = Form(...),
     needles: int = Form(..., ge=1, le=MAX_NEEDLES, description="Số kim (bề ngang lưới)"),
@@ -48,7 +48,7 @@ async def grid_from_image(
 ) -> dict:
     """Ảnh → lưới màu theo cỡ kim. Số hàng tự tính theo tỷ lệ ảnh và tỷ lệ mũi của preset."""
     preset = _preset_or_404(preset_id)
-    data = await file.read()
+    data = file.file.read(MAX_UPLOAD_BYTES + 1)  # def (threadpool) để không chặn event loop
     if len(data) > MAX_UPLOAD_BYTES:
         raise HTTPException(status_code=413, detail="Ảnh quá lớn (tối đa 10 MB)")
     if not data:

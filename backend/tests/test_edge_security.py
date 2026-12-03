@@ -194,3 +194,14 @@ def test_no_secret_in_responses(monkeypatch):
             client.post("/api/grid/check", json={"preset_id": "7G", "grid": [[0, "x"]]}).text,
             client.post("/api/export/pack", json=_sheet_body(grid=[[9]])).text]
     assert all(secret not in o for o in outs)
+
+
+def test_from_image_endpoint_runs_in_threadpool():
+    import inspect
+    from app.api.grid import grid_from_image
+    assert not inspect.iscoroutinefunction(grid_from_image)
+
+
+def test_upload_pixel_bomb_rejected_before_decode():
+    r = _upload(_png(7000, 7000))  # 49 MP, PNG nén rất nhỏ
+    assert r.status_code == 413 and "điểm ảnh" in r.json()["detail"]

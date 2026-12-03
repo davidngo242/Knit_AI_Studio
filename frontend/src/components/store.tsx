@@ -1,0 +1,152 @@
+"use client";
+
+/* Trạng thái dùng chung của app: hồ sơ máy, kết nối máy chủ, mẫu đang mở, wizard, điều hướng. */
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { aiStatus, fetchMachines, toGauge, type AiStatus } from "@/lib/api";
+import { FALLBACK_GAUGES } from "@/lib/knit/constants";
+import type { BuildInput } from "@/lib/knit/engine";
+import type { Variant } from "@/lib/knit/variants";
+import type { Doc, GaugeId, GaugeInfo, Motif, PieceId, Project } from "@/lib/knit/types";
+
+export const ROUTES = ["thu-vien", "tao-moi", "dang-tao", "phuong-an", "studio", "xuat", "cai-dat"] as const;
+export type Route = (typeof ROUTES)[number];
+
+function readHash(): string {
+  return typeof window === "undefined" ? "" : window.location.hash.slice(1);
+}
+function subscribeHash(cb: () => void) {
+  window.addEventListener("hashchange", cb);
+  return () => window.removeEventListener("hashchange", cb);
+}
+export function useHashRoute(): { route: Route; parts: string[] } {
+  const raw = useSyncExternalStore(subscribeHash, readHash, () => "");
+  const parts = raw.split("/");
+  const route = (ROUTES as readonly string[]).includes(parts[0]) ? (parts[0] as Route) : "thu-vien";
+  return { route, parts };
+}
+export const go = (hash: string, replace = false) => {
+  if (replace) window.location.replace("#" + hash);
+  else window.location.hash = hash;
+};
+
+export type WzSrc = "image" | "lib" | "ai";
+export interface Wizard {
+  step: number;
+  src: WzSrc | null;
+  img: HTMLImageElement | HTMLCanvasElement | null;
+  imgLabel: string;
+  imgMeta: string;
+  sample: string | null;
+  libId: string | null;
+  libName: string;
+  libMotif: Motif | null;
+  libP: Project | null;
+  libPrompt: string;
+  aiPrompt: string;
+  piece: PieceId;
+  gauge: GaugeId;
+  wcm: number;
+  hcm: number;
+  name: string;
+  customer: string;
+  nameTouched: boolean;
+  aiFilled: string[];
+  err: Record<string, string>;
+}
+export const freshWz = (): Wizard => ({
+  step: 1, src: null, img: null, imgLabel: "", imgMeta: "", sample: null, libId: null, libName: "", libMotif: null, libP: null,
+  libPrompt: "", aiPrompt: "", piece: "polo", gauge: "12G", wcm: 40, hcm: 8, name: "", customer: "", nameTouched: false,
+  aiFilled: [], err: {},
+});
+
+export type { Variant };
+/** Việc dựng lưới: đầu vào cho engine, kết quả và 3 phương án. */
+export interface Job { o: BuildInput; P: Project | null; variants: Variant[]; regen: number; aiNote: string | null; done: boolean }
+
+interface Ctx {
+  gauges: Record<GaugeId, GaugeInfo>;
+  online: boolean | null;
+  ai: AiStatus | null;
+  refreshAi: () => void;
+  recheck: () => void;
+  doc: Doc | null;
+  setDoc: (d: Doc | null) => void;
+  /** Cập nhật mẫu đang mở (sửa lưới, đổi thiết lập) và đánh dấu chưa lưu. */
+  updateDoc: (d: Doc, dirty?: boolean) => void;
+  dirty: boolean;
+  setDirty: (v: boolean) => void;
+  savedAt: string | null;
+  setSavedAt: (v: string | null) => void;
+  exportedAt: string | null;
+  setExportedAt: (v: string | null) => void;
+  wz: Wizard;
+  setWz: (fn: (w: Wizard) => Wizard) => void;
+  job: Job | null;
+  setJob: (j: Job | null) => void;
+  toast: (m: string) => void;
+  toastMsg: string;
+  /** Lưu mẫu đang mở (Studio đăng ký hàm lưu thật). */
+  saveRef: React.RefObject<(() => Promise<boolean>) | null>;
+  setSaver: (fn: (() => Promise<boolean>) | null) => void;
+}
+
+const C = createContext<Ctx | null>(null);
+export const useApp = () => {
+  const c = useContext(C);
+  if (!c) throw new Error("useApp ngoài AppProvider");
+  return c;
+};
+
+export function AppProvider({ children }: { children: React.ReactNode }) {
+  const [gauges, setGauges] = useState<Record<GaugeId, GaugeInfo>>(FALLBACK_GAUGES);
+  const [online, setOnline] = useState<boolean | null>(null);
+  const [ai, setAi] = useState<AiStatus | null>(null);
+  const [doc, setDocState] = useState<Doc | null>(null);
+  const [dirty, setDirty] = useState(false);
+  const [savedAt, setSavedAt] = useState<string | null>(null);
+  const [exportedAt, setExportedAt] = useState<string | null>(null);
+  const [wz, setWzState] = useState<Wizard>(freshWz);
+  const [job, setJob] = useState<Job | null>(null);
+  const [toastMsg, setToastMsg] = useState("");
+  const toastT = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const saveRef = useRef<(() => Promise<boolean>) | null>(null);
+
+  const toast = useCallback((m: string) => {
+    setToastMsg(m);
+    if (toastT.current) clearTimeout(toastT.current);
+    toastT.current = setTimeout(() => setToastMsg(""), 2800);
+  }, []);
+  const refreshAi = useCallback(() => { aiStatus().then(setAi).catch(() => setAi(null)); }, []);
+  const recheck = useCallback(() => {
+    fetchMachines()
+      .then((ms) => {
+        const next = { ...FALLBACK_GAUGES };
+        for (const m of ms) if (m.id === "7G" || m.id === "12G") next[m.id] = toGauge(m);
+        setGauges(next);
+        setOnline(true);
+        refreshAi();
+      })
+      .catch(() => setOnline(false));
+  }, [refreshAi]);
+  useEffect(() => { recheck(); }, [recheck]);
+
+  // Rời trang khi còn thay đổi chưa lưu: trình duyệt hỏi lại (AC4.4)
+  useEffect(() => {
+    const h = (e: BeforeUnloadEvent) => { if (dirty) { e.preventDefault(); e.returnValue = ""; } };
+    window.addEventListener("beforeunload", h);
+    return () => window.removeEventListener("beforeunload", h);
+  }, [dirty]);
+
+  const value = useMemo<Ctx>(() => ({
+    gauges, online, ai, refreshAi, recheck,
+    doc, setDoc: (d) => { setDocState(d); setDirty(false); setExportedAt(null); },
+    updateDoc: (d, dd = true) => { setDocState(d); if (dd) setDirty(true); },
+    dirty, setDirty, savedAt, setSavedAt, exportedAt, setExportedAt,
+    wz, setWz: (fn) => setWzState((w) => fn(w)), job, setJob, toast, toastMsg, saveRef,
+    setSaver: (fn) => { saveRef.current = fn; },
+  }), [gauges, online, ai, refreshAi, recheck, doc, dirty, savedAt, exportedAt, wz, job, toast, toastMsg]);
+  return <C.Provider value={value}>{children}</C.Provider>;
+}
+
+export const hhmm = () => new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+export const vn = (n: number | string) => String(n).replace(".", ",");

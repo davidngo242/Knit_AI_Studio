@@ -1,19 +1,19 @@
-export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+import { FALLBACK_GAUGES } from "./knit/constants";
+import type { GaugeId, GaugeInfo, Motif, PieceId } from "./knit/types";
 
-type RangedValue = {
-  value: number;
-  range: [number, number];
-  pending_workshop: boolean;
-  source: string;
-};
+export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
+
+type RangedValue = { value: number; range: [number, number]; pending_workshop: boolean; source: string };
 
 export type MachinePreset = {
   id: string;
   label: string;
   gauge: number;
+  needles_per_inch: number;
   needle_pitch_mm: number;
   products: string[];
   density_per_10cm: { wales: number; courses: number; pending_workshop: boolean };
+  bed_needles?: RangedValue | null;
   max_colors_per_row: RangedValue;
   float_max_stitches: RangedValue;
   min_cluster_stitches: RangedValue;
@@ -21,8 +21,126 @@ export type MachinePreset = {
   aspect_ratio: number;
 };
 
-export async function fetchMachines(): Promise<MachinePreset[]> {
-  const res = await fetch(`${API_URL}/api/machines`);
-  if (!res.ok) throw new Error(`API lỗi ${res.status}`);
-  return res.json();
+export class ApiError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+  }
+}
+
+async function req<T>(path: string, init?: RequestInit): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}${path}`, {
+      ...init,
+      headers: init?.body ? { "Content-Type": "application/json", ...init?.headers } : init?.headers,
+    });
+  } catch {
+    throw new ApiError("Chưa kết nối được máy chủ KnitAI. Kiểm tra cửa sổ chạy backend.", 0);
+  }
+  if (!res.ok) {
+    let msg = `Máy chủ báo lỗi ${res.status}`;
+    try {
+      const body = await res.json();
+      if (typeof body.detail === "string") msg = body.detail;
+      else if (Array.isArray(body.detail) && body.detail[0]?.msg) msg = body.detail[0].msg;
+    } catch { /* giữ thông báo mặc định */ }
+    throw new ApiError(msg, res.status);
+  }
+  if (res.status === 204) return undefined as T;
+  return res.json() as Promise<T>;
+}
+
+export const health = () => req<{ status: string }>("/api/health");
+export const fetchMachines = () => req<MachinePreset[]>("/api/machines");
+
+export function toGauge(m: MachinePreset): GaugeInfo {
+  const id = m.id as GaugeId;
+  const fb = FALLBACK_GAUGES[id] ?? FALLBACK_GAUGES["7G"];
+  return {
+    id,
+    label: id === "7G" ? "7G · len dày" : id === "12G" ? "12G · hàng mỏng, bo cổ" : m.label,
+    npc: m.density_per_10cm.wales / 10,
+    rpc: m.density_per_10cm.courses / 10,
+    npi: m.needles_per_inch,
+    pitch: m.needle_pitch_mm,
+    fl: m.float_max_stitches.value,
+    flRange: m.float_max_stitches.range,
+    maxN: m.bed_needles?.value ?? fb.maxN,
+    maxColors: m.max_colors_per_row.range[1],
+    colorsDefault: m.max_colors_per_row.value,
+    minCluster: m.min_cluster_stitches.value,
+    pending: m.pending,
+    products: m.products,
+  };
+}
+
+/* ---------------- AI ---------------- */
+export interface Understood { field: string; label: string; source: string }
+export interface DesignIntent {
+  motif: Motif; motif_found: boolean; palette_id: string | null; colors: string[]; color_names: string[];
+  text: string | null; piece: PieceId | null; gauge: GaugeId | null; width_cm: number | null; height_cm: number | null;
+  n_colors: number | null; understood: Understood[]; unknown: string[]; confidence: "cao" | "trung bình" | "thấp";
+  provider: string; provider_label: string; fallback_reason: string | null;
+}
+export interface Advice { title: string; why: string; fix: string[]; machine_note: string | null; provider: string; provider_label: string; fallback_reason: string | null }
+export type IssueKind = "float" | "adjacent_tuck" | "row_colors" | "rib" | "bed_width" | "small_cluster" | "bmp_untested";
+
+export const aiParse = (text: string, base_motif?: Motif | null) =>
+  req<DesignIntent>("/api/ai/parse", { method: "POST", body: JSON.stringify({ text, base_motif: base_motif ?? null }) });
+export const aiExplain = (body: { kind: IssueKind; gauge: GaugeId; count?: number; value?: number; limit?: number; row?: number; needle?: number }) =>
+  req<Advice>("/api/ai/explain", { method: "POST", body: JSON.stringify(body) });
+
+export interface AiField { key: string; label: string; secret: boolean; value?: string; has_value?: boolean; hint?: string; from_env?: boolean }
+export interface AiModule { id: string; label: string; kind: string; cost: string; privacy: string; configured: boolean; fields: AiField[]; used_for: string[] }
+export interface AiProviders { modules: AiModule[]; tasks: Record<string, string>; task_labels: Record<string, string> }
+export interface AiStatus { paid: boolean; tasks: Record<string, { provider: string; label: string; ready: boolean }> }
+
+export const aiStatus = () => req<AiStatus>("/api/ai/status");
+export const aiProviders = () => req<AiProviders>("/api/ai/providers");
+export const aiSaveProvider = (id: string, values: Record<string, string | null>) =>
+  req<AiProviders>(`/api/ai/providers/${id}`, { method: "PUT", body: JSON.stringify({ values }) });
+export const aiDisconnect = (id: string) => req<AiProviders>(`/api/ai/providers/${id}`, { method: "DELETE" });
+export const aiTest = (id: string) => req<{ ok: boolean; ms?: number; sample?: string; error?: string }>(`/api/ai/providers/${id}/test`, { method: "POST" });
+export const aiSetTasks = (tasks: Record<string, string>) => req<AiProviders>("/api/ai/tasks", { method: "PUT", body: JSON.stringify(tasks) });
+
+/* ---------------- Thư viện ---------------- */
+export interface ProjectSummary {
+  id: string; name: string; customer: string; gauge: GaugeId; piece: PieceId; wcm: number; hcm: number;
+  needles: number; rows: number; status: "Nháp" | "Đã xuất"; tags: string[]; origin: string; thumb: string;
+  created: number; updated: number;
+}
+export interface ProjectRecord extends ProjectSummary { data: unknown }
+export type ProjectIn = Omit<ProjectSummary, "id" | "created" | "updated"> & { data: unknown };
+
+export const listProjects = (q = "", gauge?: string, sort: "new" | "name" = "new") => {
+  const p = new URLSearchParams({ sort });
+  if (q) p.set("q", q);
+  if (gauge && gauge !== "all") p.set("gauge", gauge);
+  return req<ProjectSummary[]>(`/api/projects?${p}`);
+};
+export const getProject = (id: string) => req<ProjectRecord>(`/api/projects/${encodeURIComponent(id)}`);
+export const createProject = (p: ProjectIn) => req<ProjectRecord>("/api/projects", { method: "POST", body: JSON.stringify(p) });
+export const updateProject = (id: string, p: Partial<ProjectIn>) =>
+  req<ProjectRecord>(`/api/projects/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify(p) });
+export const deleteProject = (id: string) => req<void>(`/api/projects/${encodeURIComponent(id)}`, { method: "DELETE" });
+
+/* ---------------- Xuất ---------------- */
+export interface PackageIn {
+  project_id: string | null; name: string; customer: string; piece: string; gauge: GaugeId; machine: string;
+  wcm: number; hcm: number; grid: number[][]; palette: string[]; color_names: string[]; yarn_codes: string[];
+  float_limit: number; float_count: number; warnings: string[]; origin: string; mockup_png: string | null;
+}
+export async function exportPackage(body: PackageIn): Promise<{ blob: Blob; name: string }> {
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}/api/export/package`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  } catch {
+    throw new ApiError("Chưa kết nối được máy chủ KnitAI để tạo gói.", 0);
+  }
+  if (!res.ok) {
+    let msg = `Máy chủ báo lỗi ${res.status}`;
+    try { const b = await res.json(); if (typeof b.detail === "string") msg = b.detail; } catch { /* bỏ qua */ }
+    throw new ApiError(msg, res.status);
+  }
+  return { blob: await res.blob(), name: res.headers.get("X-Package-Name") || "goi-knitai.zip" };
 }

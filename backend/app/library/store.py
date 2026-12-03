@@ -6,7 +6,6 @@ Mỗi thao tác mở một kết nối ngắn hạn (an toàn với thread pool 
 
 from __future__ import annotations
 
-import io
 import json
 import os
 import sqlite3
@@ -15,7 +14,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+
+from engine.preview import render_png
 
 DEFAULT_DB_PATH = Path(__file__).resolve().parents[2] / "data" / "knitai.db"
 
@@ -69,26 +69,8 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def hex_to_rgb(h: str) -> tuple[int, int, int]:
-    h = h.lstrip("#")
-    return int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
-
-
 def make_thumbnail(grid: np.ndarray, palette: list[str]) -> bytes:
-    """PNG thu nhỏ: mỗi mũi một ô vuông nguyên (nearest), cạnh dài nhất ≤ THUMB_MAX_SIDE."""
-    grid = np.asarray(grid)
-    pal = np.array([hex_to_rgb(c) for c in palette], dtype=np.uint8)
-    img = Image.fromarray(pal[grid], "RGB")
-    h, w = grid.shape
-    scale = max(1, THUMB_MAX_SIDE // max(h, w))
-    if scale > 1:
-        img = img.resize((w * scale, h * scale), Image.NEAREST)
-    elif max(h, w) > THUMB_MAX_SIDE:
-        r = THUMB_MAX_SIDE / max(h, w)
-        img = img.resize((max(1, int(w * r)), max(1, int(h * r))), Image.NEAREST)
-    buf = io.BytesIO()
-    img.save(buf, "PNG")
-    return buf.getvalue()
+    return render_png(grid, palette, THUMB_MAX_SIDE)
 
 
 def _norm_tags(tags: list[str]) -> list[str]:

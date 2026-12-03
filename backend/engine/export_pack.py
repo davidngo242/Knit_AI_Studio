@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import io
+import re
+import unicodedata
+import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -21,9 +25,48 @@ def export_bmp(grid: np.ndarray, palette: np.ndarray, path: Path, bit_depth: int
     return path
 
 
-def build_tech_sheet(**fields) -> dict:
-    """Sinh dữ liệu Tech Sheet: dòng máy, cỡ kim, số kim × số hàng, bảng màu, cảnh báo (EX5).
+def build_tech_sheet(*args, **kwargs) -> dict:
+    """Sinh dữ liệu Tech Sheet (EX5). Xem engine.tech_sheet.build_tech_sheet."""
+    from engine.tech_sheet import build_tech_sheet as _build
 
-    TODO(EX5).
-    """
-    raise NotImplementedError("EX5 build_tech_sheet chưa cài đặt")
+    return _build(*args, **kwargs)
+
+
+def safe_name(title: str) -> str:
+    """Tên file an toàn (ASCII, không dấu) từ tiêu đề mẫu."""
+    t = unicodedata.normalize("NFD", title.replace("đ", "d").replace("Đ", "D"))
+    t = "".join(c for c in t if unicodedata.category(c) != "Mn")
+    t = re.sub(r"[^A-Za-z0-9._-]+", "_", t).strip("._")
+    return t[:60] or "knitai"
+
+
+def build_export_pack(
+    grid: np.ndarray, palette_hex: list[str], preset, title: str = "",
+    profiles: tuple[str, ...] = ("apex3",), with_pdf: bool = True,
+) -> bytes:
+    """Gói .zip: BMP theo từng profile CAD + phiếu thông số HTML (+ PDF nếu có reportlab)."""
+    from engine.bmp_export import EXPORT_PROFILES, encode_bmp
+    from engine.preview import hex_to_rgb
+    from engine.tech_sheet import render_html, render_pdf
+
+    grid = np.asarray(grid)
+    unknown = [p for p in profiles if p not in EXPORT_PROFILES]
+    if unknown:
+        raise ValueError(f"Profile BMP không có: {', '.join(unknown)}")
+    sheet = build_tech_sheet(grid, palette_hex, preset, title)
+    base = safe_name(title)
+    colours = [hex_to_rgb(c) for c in palette_hex]
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        for key in profiles:
+            prof = EXPORT_PROFILES[key]
+            z.writestr(f"{base}_{key}.bmp", encode_bmp(
+                grid, colours, bit_depth=prof.bit_depth, index_offset=prof.index_offset,
+                gauge=preset.gauge))
+        z.writestr(f"{base}_phieu-thong-so.html", render_html(sheet))
+        if with_pdf:
+            try:
+                z.writestr(f"{base}_phieu-thong-so.pdf", render_pdf(sheet))
+            except ImportError:  # reportlab chưa cài: gói vẫn có bản HTML
+                pass
+    return buf.getvalue()

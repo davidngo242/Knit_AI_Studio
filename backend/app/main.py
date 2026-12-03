@@ -3,7 +3,7 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import ai, export, grid, machines, projects
+from app.api import ai, export, grid, library, machines, projects, subpatterns
 
 app = FastAPI(title="KnitAI Studio API", version="0.2.0")
 
@@ -20,6 +20,8 @@ app.include_router(grid.router)
 app.include_router(ai.router)
 app.include_router(projects.router)
 app.include_router(export.router)
+app.include_router(library.router)
+app.include_router(subpatterns.router)
 
 
 @app.get("/api/health")

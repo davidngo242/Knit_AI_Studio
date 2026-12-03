@@ -484,6 +484,41 @@ nav a.home{color:var(--acc)}
 #side a.on .badge{color:#fff!important}
 #side .lvs{border-color:var(--line)!important}
 </style>
+<style>
+/* Kiểu QA Lens: mục lục chữ đơn giản bên trái, nội dung cuộn liên tục một trang */
+section.pg,section.pg.on{display:block!important}
+section.pg{margin:0 0 8px}
+#prev,#next,#crumb,nav .sp{display:none!important}
+.toc-label{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:14px 4px 6px}
+#side .mm a,#side .mm a.bn,#side .mm a.lf{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:6px;padding:5px 10px}
+#side .mm a:hover{background:var(--nob)!important}
+#side .mm a.root{text-align:left;padding:5px 10px;margin:0 0 6px;border:0!important;background:transparent!important;box-shadow:none!important}
+#side .mm a.root b{color:var(--ink)!important;font-size:14px;font-weight:700}
+#side .brs{border-left:0;padding-left:0;gap:8px}
+#side .br:before{display:none}
+#side .bn{margin-bottom:2px}
+#side .bn b{font-size:14px;font-weight:700}
+#side .lvs{border-left:0!important;margin-left:6px;padding-left:0;gap:1px}
+#side .lf b{font-size:13px;font-weight:500}
+#side a.on:not(.root),#side .mm a.root.on{background:var(--revb)!important;border-color:transparent!important;box-shadow:none!important}
+#side a.on:not(.root) b,#side a.on:not(.root) span:not(.badge),#side .mm a.root.on b{color:var(--acc)!important}
+#side a.on .badge{color:var(--mute)!important;background:transparent!important}
+#side .bn span:not(.badge),#side .root span{display:none!important}
+#side .badge.w{display:none!important}
+html{scroll-behavior:auto!important}
+@media screen and (min-width:900px){
+body>nav,#grip,#sidebtn{display:none!important}
+body{padding-top:0!important}
+#side{top:0!important;height:100vh!important}
+main{max-width:1100px}
+html{scroll-padding-top:16px}
+}
+@media screen and (max-width:899px){
+#side{display:none}
+body.sideopen #side{display:block;position:fixed;top:46px;left:0;right:0;bottom:0;z-index:5;overflow:auto;background:var(--card);padding:12px 16px}
+#sidebtn{display:inline-block!important;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:3px 10px;cursor:pointer;font:inherit;font-size:14px;color:var(--ink);margin-right:10px}
+}
+</style>
 <script>
 (() => {
   const $ = (q, r = document) => r.querySelector(q);
@@ -519,71 +554,30 @@ nav a.home{color:var(--acc)}
     homeLink.setAttribute('href', '#dash');
   }
 
-  // 3. Hệ thống điều hướng hoạt động cả trong iframe/Canvas lẫn khi mở file .html trực tiếp
+  // 3. Điều hướng cuộn liên tục: mọi mục nằm trên một trang, mục lục bên trái chỉ nhảy tới mục
   const pages = $$('section.pg', main).filter((p) => p.id !== 'home');
-  const order = pages.map((p) => p.id);
   const groupMap = { A: 'a1', B: 'b1', pl: 'p1', home: 'dash' };
-  const partLabel = (id) =>
-    /^pg-a/.test(id) ? 'A. Giải pháp' : /^pg-b/.test(id) ? 'B. Tiến độ' : /^pg-p/.test(id) ? 'Phụ lục' : '';
 
-  let currentId = 'dash';
+  const spy = () => {
+    let cur = pages[0];
+    pages.forEach((p) => {
+      if (p.getBoundingClientRect().top <= 90) cur = p;
+    });
+    const id = cur.id.replace(/^pg-/, '');
+    side.querySelectorAll('a').forEach((a) => {
+      a.classList.toggle('on', (a.getAttribute('href') || '').replace(/^#/, '') === id);
+    });
+  };
 
   const navigateTo = (rawId, updateHash = true) => {
     let h = decodeURIComponent((rawId || '').replace(/^#/, '')) || 'dash';
     if (groupMap[h]) h = groupMap[h];
-    let el = document.getElementById(h);
-    let pg = el ? (el.matches('section.pg') ? el : el.closest('section.pg')) : null;
-    if (!pg) {
-      h = 'dash';
-      el = document.getElementById('dash');
-      pg = document.getElementById('pg-dash') || pages[0];
-    }
-    if (!pg) return;
-
-    currentId = pg.id.replace(/^pg-/, '');
-    pages.forEach((p) => p.classList.toggle('on', p === pg));
-
-    const idx = order.indexOf(pg.id);
-    const prev = $('#prev');
-    const next = $('#next');
-    const setNav = (a, j) => {
-      if (!a) return;
-      if (j < 0 || j >= order.length) {
-        a.setAttribute('aria-disabled', 'true');
-        a.removeAttribute('href');
-        a.dataset.target = '';
-      } else {
-        const target = order[j].replace(/^pg-/, '');
-        a.removeAttribute('aria-disabled');
-        a.setAttribute('href', '#' + target);
-        a.dataset.target = target;
-      }
-    };
-    setNav(prev, idx - 1);
-    setNav(next, idx + 1);
-
-    const crumb = $('#crumb');
-    if (crumb) {
-      const h2Text = pg.querySelector('h2')?.textContent || '';
-      crumb.textContent = [partLabel(pg.id), h2Text].filter(Boolean).join(' › ');
-    }
-
-    side.querySelectorAll('a').forEach((a) => {
-      const target = (a.getAttribute('href') || '').replace(/^#/, '');
-      a.classList.toggle('on', target === currentId);
-    });
-
-    if (el && el !== pg) {
-      const d = el.querySelector(':scope > details') || el.closest('details');
-      if (d) d.open = true;
-    }
-
-    if (el && el !== pg && !el.matches('h2')) {
-      el.scrollIntoView({ block: 'start' });
-    } else {
-      window.scrollTo(0, 0);
-    }
-
+    const el = document.getElementById(h) || document.getElementById('dash');
+    const d = el.matches('details') ? el : el.querySelector(':scope > details') || el.closest('details');
+    if (d) d.open = true;
+    if (h === 'dash') window.scrollTo(0, 0);
+    else el.scrollIntoView({ block: 'start' });
+    spy();
     if (updateHash) {
       try {
         history.replaceState(null, '', '#' + h);
@@ -591,14 +585,9 @@ nav a.home{color:var(--acc)}
     }
   };
 
-  // Bắt toàn bộ click vào liên kết nội bộ #... để không bị chặn trong iframe
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[href^="#"]');
     if (!a) return;
-    if (a.getAttribute('aria-disabled') === 'true') {
-      e.preventDefault();
-      return;
-    }
     const href = a.getAttribute('href');
     if (!href || href === '#') return;
     e.preventDefault();
@@ -609,17 +598,7 @@ nav a.home{color:var(--acc)}
     const h = location.hash.slice(1);
     if (h) navigateTo(h, false);
   });
-
-  window.addEventListener('keydown', (e) => {
-    if (e.target.closest('input,textarea')) return;
-    if (e.key === 'ArrowRight') {
-      const t = $('#next')?.dataset.target;
-      if (t) navigateTo(t);
-    } else if (e.key === 'ArrowLeft') {
-      const t = $('#prev')?.dataset.target;
-      if (t) navigateTo(t);
-    }
-  });
+  window.addEventListener('scroll', spy, { passive: true });
 
   window.addEventListener('beforeprint', () => {
     $$('details').forEach((d) => (d.open = true));
@@ -757,58 +736,24 @@ nav a.home{color:var(--acc)}
     if (e.key === 'Escape') ul.hidden = true;
   });
 
-  // 7. Ẩn/hiện và kéo chỉnh độ rộng thanh bên trái
+  // 7. Mục lục: trên điện thoại bấm nút để mở/đóng
   const body = document.body;
-  const KEY = 'knitai-spec-sw';
-  let w = 260;
-  let col = false;
-  try {
-    w = +localStorage.getItem(KEY) || 260;
-    col = localStorage.getItem(KEY + '-c') === '1';
-  } catch (e) {}
   const btn = document.createElement('button');
   btn.id = 'sidebtn';
   btn.type = 'button';
+  btn.textContent = '☰ Mục lục';
   $('nav div').prepend(btn);
-  const apply = () => {
-    body.style.setProperty('--sw', w + 'px');
-    body.classList.toggle('collapsed', col);
-    btn.textContent = col ? '☰ Hiện sơ đồ' : '⟨ Ẩn';
-    try {
-      localStorage.setItem(KEY, w);
-      localStorage.setItem(KEY + '-c', col ? '1' : '0');
-    } catch (e) {}
-  };
-  btn.onclick = () => {
-    col = !col;
-    apply();
-  };
-  const g = document.createElement('div');
-  g.id = 'grip';
-  g.title = 'Kéo để đổi độ rộng, bấm đúp để ẩn/hiện';
-  document.body.append(g);
-  g.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    g.setPointerCapture(e.pointerId);
-    g.classList.add('drag');
-    col = false;
-    const mv = (ev) => {
-      w = Math.max(180, Math.min(Math.round(innerWidth * 0.5), ev.clientX));
-      apply();
-    };
-    const up = () => {
-      g.classList.remove('drag');
-      g.removeEventListener('pointermove', mv);
-      g.removeEventListener('pointerup', up);
-    };
-    g.addEventListener('pointermove', mv);
-    g.addEventListener('pointerup', up);
+  btn.onclick = () => body.classList.toggle('sideopen');
+  side.addEventListener('click', (e) => {
+    if (e.target.closest('a')) body.classList.remove('sideopen');
   });
-  g.addEventListener('dblclick', () => {
-    col = !col;
-    apply();
-  });
-  apply();
+  const rb = $('#side .root b');
+  if (rb) rb.textContent = 'Dashboard';
+  const lab = document.createElement('div');
+  lab.className = 'toc-label';
+  lab.textContent = 'Mục lục';
+  $('#side .mm').before(lab);
+  spy();
 
   // Khởi tạo trang đầu tiên
   navigateTo((location.hash || '#dash').slice(1), false);

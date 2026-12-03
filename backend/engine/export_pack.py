@@ -38,6 +38,7 @@ def build_package_sheet(
     courses_per_10cm: float,
     pending: bool,
     customer: str = "",
+    yarn_type: str = "",
     piece: str = "",
     size_cm: tuple[float, float] | None = None,
     float_limit: int | None = None,
@@ -66,6 +67,7 @@ def build_package_sheet(
     return {
         "name": name,
         "customer": customer,
+        "yarn_type": yarn_type,
         "piece": piece,
         "machine": machine,
         "gauge": gauge,
@@ -81,6 +83,83 @@ def build_package_sheet(
         "warnings": list(warnings or []),
         "origin": origin,
     }
+
+
+def render_package_pdf(sheet: dict, created: str = "") -> bytes:
+    """Phiếu thông số của gói xuất (EX5) dạng PDF A4, từ dữ liệu của build_package_sheet.
+
+    David chọn PDF cho phiếu (phiếu khảo sát c9, 03/12). Không có font Unicode thì bỏ dấu để khỏi vỡ chữ.
+    """
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.units import mm
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+    from reportlab.pdfgen import canvas
+
+    from engine.preview import hex_to_rgb
+    from engine.tech_sheet import _find_font, _strip_marks
+
+    fpath = _find_font()
+    if fpath:
+        if "KnitSheet" not in pdfmetrics.getRegisteredFontNames():
+            pdfmetrics.registerFont(TTFont("KnitSheet", fpath))
+        font, T = "KnitSheet", (lambda t: str(t))
+    else:
+        font, T = "Helvetica", (lambda t: _strip_marks(str(t)))
+
+    buf = io.BytesIO()
+    c = canvas.Canvas(buf, pagesize=A4)
+    c.setTitle(T("Phiếu thông số – " + sheet["name"]))
+    W, H = A4
+    x0, y = 18 * mm, H - 20 * mm
+
+    def line(txt, size=10, dy=5.2 * mm, color=(0, 0, 0)):
+        nonlocal y
+        if y < 20 * mm:
+            c.showPage()
+            y = H - 20 * mm
+        c.setFillColorRGB(*color)
+        c.setFont(font, size)
+        c.drawString(x0, y, T(txt)[:120])
+        y -= dy
+
+    d = sheet["density_per_10cm"]
+    size = sheet["size_cm"]
+    line("Phiếu thông số kỹ thuật", 16, 7 * mm)
+    line(f'{sheet["name"]}  ·  {created}'.rstrip(" ·"), 9, 6 * mm, (.4, .4, .4))
+    line(f'Khách hàng: {sheet["customer"] or "–"}')
+    if sheet.get("yarn_type"):
+        line(f'Loại sợi: {sheet["yarn_type"]}')
+    line(f'Hình mảnh: {sheet["piece"] or "–"}' + (f' · {size[0]:g} × {size[1]:g} cm' if size else ""))
+    line(f'Máy / cỡ kim: {sheet["machine"]} · {sheet["gauge"]}')
+    line(f'Mật độ / 10 cm: {d["wales"]:g} kim × {d["courses"]:g} hàng' + (" (số tạm, chờ xưởng)" if d["pending"] else ""))
+    line(f'Lưới: {sheet["needles"]} kim × {sheet["rows"]} hàng · {sheet["stitches_inside"]} mũi trong mảnh')
+    line(f'Màu tối đa mỗi hàng: {sheet["max_colors_per_row"]}')
+    fl = sheet["float_limit"]
+    line("Float còn lại: " + (f'{sheet["float_count"]} đoạn > {fl} mũi' if fl else "–"), dy=7 * mm)
+    line("Bảng màu sợi", 12, 6 * mm)
+    for col in sheet["colours"]:
+        if y < 20 * mm:
+            c.showPage()
+            y = H - 20 * mm
+        r, g, b = hex_to_rgb(col["hex"])
+        c.setFillColorRGB(r / 255, g / 255, b / 255)
+        c.setStrokeColorRGB(.3, .3, .3)
+        c.rect(x0, y - 1 * mm, 4 * mm, 4 * mm, fill=1, stroke=1)
+        c.setFillColorRGB(0, 0, 0)
+        c.setFont(font, 9)
+        c.drawString(x0 + 6 * mm, y, T(
+            f'#{col["index"]}  {col["hex"]}  {col["name"]}  cò {col["carrier"]}  '
+            f'{col["yarn_code"]}  {col["stitches"]} mũi')[:110])
+        y -= 5 * mm
+    y -= 3 * mm
+    line("Cần lưu ý", 12, 6 * mm)
+    for w in sheet["warnings"] or ["Không có"]:
+        line(f"- {w}", 9, 4.6 * mm)
+    y -= 2 * mm
+    line("BMP: hàng 1 nằm dưới cùng ảnh. Nạp thử 1 mẫu trên máy trước khi chạy hàng.", 8.5, 5 * mm, (.4, .4, .4))
+    c.save()
+    return buf.getvalue()
 
 
 def build_tech_sheet(*args, **kwargs) -> dict:

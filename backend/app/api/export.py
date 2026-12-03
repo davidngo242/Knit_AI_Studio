@@ -2,7 +2,7 @@
 
 Gói gồm:
   <tên>.bmp                BMP không nén, 1 pixel = 1 mũi, ghi bằng engine.bmp_export
-  <tên>-phieu-thong-so.html Tech Sheet in được
+  <tên>-phieu-thong-so.pdf  Tech Sheet (PDF; lùi về .html nếu thiếu reportlab)
   <tên>-mockup.png         ảnh mô phỏng gửi khách (nếu frontend gửi kèm)
   <tên>-luoi.json          lưới + bảng màu dạng máy đọc được (để nhập lại / đối chiếu)
 
@@ -31,7 +31,7 @@ from pydantic import BaseModel, Field
 from app import db
 from app.config import load_machines
 from engine.bmp_export import EXPORT_PROFILES, BmpExportError, encode_bmp
-from engine.export_pack import build_export_pack, build_package_sheet, safe_name
+from engine.export_pack import build_export_pack, build_package_sheet, render_package_pdf, safe_name
 from engine.tech_sheet import build_tech_sheet, render_html, render_pdf
 
 router = APIRouter(prefix="/api/export", tags=["export"])
@@ -45,6 +45,7 @@ class PackageRequest(BaseModel):
     project_id: str | None = None
     name: str = Field(min_length=1, max_length=120)
     customer: str = Field("", max_length=120)
+    yarn_type: str = Field("", max_length=80, description="Loại sợi, không bắt buộc (phiếu khảo sát c15)")
     piece: str = Field("", max_length=60)
     gauge: Literal["7G", "12G"]
     machine: Literal["hq_pds", "apex3", "raynen"] = "hq_pds"
@@ -102,6 +103,7 @@ def _sheet_html(sheet: dict, created: str) -> str:
     rows = [
         ("Mẫu", e(sheet["name"])),
         ("Khách hàng", e(sheet["customer"] or "–")),
+        *([("Loại sợi", e(sheet["yarn_type"]))] if sheet.get("yarn_type") else []),
         ("Hình mảnh", e(sheet["piece"] or "–") + (f" · {size[0]:g} × {size[1]:g} cm" if size else "")),
         ("Máy / cỡ kim", e(sheet["machine"]) + " · " + e(sheet["gauge"])),
         ("Mật độ / 10 cm", f"{d['wales']:g} kim × {d['courses']:g} hàng{tmp}"),
@@ -150,7 +152,7 @@ def export_package(req: PackageRequest) -> Response:
     if preset.pending_workshop:
         warnings.append("Mật độ, ngưỡng float và số cò là số tạm, chờ xưởng xác nhận (P1).")
     sheet = build_package_sheet(
-        name=req.name, customer=req.customer, piece=req.piece, machine=MACHINES[req.machine],
+        name=req.name, customer=req.customer, yarn_type=req.yarn_type, piece=req.piece, machine=MACHINES[req.machine],
         gauge=req.gauge, grid=g, palette_hex=req.palette, color_names=req.color_names,
         yarn_codes=req.yarn_codes, wales_per_10cm=preset.density_per_10cm.wales,
         courses_per_10cm=preset.density_per_10cm.courses, pending=preset.pending_workshop,
@@ -161,7 +163,10 @@ def export_package(req: PackageRequest) -> Response:
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr(f"{base}.bmp", bmp)
-        z.writestr(f"{base}-phieu-thong-so.html", _sheet_html(sheet, created))
+        try:  # David chọn phiếu dạng PDF (c9); thiếu reportlab thì lùi về bản HTML in được
+            z.writestr(f"{base}-phieu-thong-so.pdf", render_package_pdf(sheet, created))
+        except ImportError:
+            z.writestr(f"{base}-phieu-thong-so.html", _sheet_html(sheet, created))
         z.writestr(f"{base}-luoi.json", json.dumps(
             {"sheet": sheet, "outside_index": k, "grid": g.tolist(), "machine_profile": prof.key},
             ensure_ascii=False, separators=(",", ":")))

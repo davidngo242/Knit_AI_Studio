@@ -171,7 +171,7 @@ export const reindexStorage = () => req<StorageInfo>("/api/settings/storage/rein
 
 /* ---------------- Xuất ---------------- */
 export interface PackageIn {
-  project_id: string | null; name: string; customer: string; piece: string; gauge: GaugeId; machine: string;
+  project_id: string | null; name: string; customer: string; yarn_type?: string; piece: string; gauge: GaugeId; machine: string;
   wcm: number; hcm: number; grid: number[][]; palette: string[]; color_names: string[]; yarn_codes: string[];
   float_limit: number; float_count: number; warnings: string[]; origin: string; mockup_png: string | null;
 }

@@ -118,8 +118,45 @@ def test_api_insert_errors():
     base = {"grid": [[0] * 4] * 2, "row": 0, "needle": 0, "colors": [0, 1]}
     assert client.post("/api/subpatterns/nope/insert", json=base).status_code == 404
     assert client.post("/api/subpatterns/jq_diamond/insert", json=base).status_code == 422  # vượt biên
-    assert client.post("/api/subpatterns/rib_1x1/insert", json={**base, "colors": [0]}).status_code == 422
-    assert client.post("/api/subpatterns/rib_1x1/insert",
+    assert client.post("/api/subpatterns/jq_checker/insert", json={**base, "colors": [0]}).status_code == 422
+    assert client.post("/api/subpatterns/rib_1x1/insert", json={**base, "codes": [1]}).status_code == 422
+    assert client.post("/api/subpatterns/jq_stripes/insert",
                        json={**base, "check_preset_id": "99G"}).status_code == 404
     assert client.post("/api/subpatterns/text_bold_7/insert",
                        json={**base, "grid": [[0] * 9] * 7}).status_code == 422  # thiếu text
+
+
+# ---- Mẫu cấu trúc ghi vào lớp loại mũi (phiếu c13) ----
+def test_structure_patterns_are_stitch_kind():
+    kinds = {s.id: s.kind for s in SUBPATTERNS.values()}
+    assert {k for k, v in kinds.items() if v == "stitch"} == {"rib_1x1", "rib_2x2", "cable_simple"}
+    for sp in SUBPATTERNS.values():
+        if sp.kind == "stitch":
+            assert len(sp.stitch_codes) == len(sp.slots), sp.id
+        else:
+            assert sp.stitch_codes == (), sp.id
+    meta = client.get("/api/subpatterns/rib_2x2").json()
+    assert meta["kind"] == "stitch" and meta["stitch_codes"] == [1, 2]
+    assert client.get("/api/subpatterns/jq_diamond").json()["kind"] == "color"
+
+
+def test_api_insert_rib_writes_stitch_layer_not_colours():
+    grid = [[7] * 6 for _ in range(2)]
+    r = client.post("/api/subpatterns/rib_1x1/insert", json={"grid": grid, "row": 0, "needle": 0, "repeat_x": 3})
+    assert r.status_code == 200, r.text
+    j = r.json()
+    assert j["kind"] == "stitch" and j["grid"] == grid  # lưới màu không đổi
+    assert j["layer"][0] == [1, 2, 1, 2, 1, 2] and j["layer"][1] == [0] * 6
+    # chèn tiếp vào lớp có sẵn, đổi mã tạm của khe
+    r2 = client.post("/api/subpatterns/rib_1x1/insert", json={
+        "grid": grid, "layer": j["layer"], "row": 1, "needle": 2, "codes": [3, None], "repeat_x": 2})
+    j2 = r2.json()
+    assert j2["layer"][1] == [0, 0, 3, 0, 3, 0] and j2["layer"][0] == j["layer"][0]
+
+
+def test_api_stitch_layer_validation():
+    grid = [[0] * 4] * 2
+    bad = client.post("/api/subpatterns/rib_1x1/insert", json={"grid": grid, "layer": [[0] * 3] * 2, "row": 0, "needle": 0})
+    assert bad.status_code == 422
+    neg = client.post("/api/subpatterns/rib_1x1/insert", json={"grid": grid, "layer": [[-1] * 4] * 2, "row": 0, "needle": 0})
+    assert neg.status_code == 422

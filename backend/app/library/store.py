@@ -160,8 +160,8 @@ def update(pid: int, *, name: str | None = None, gauge: str | None = None,
         new_grid = grid if grid is not None else json.loads(r["grid"])
         new_pal = palette if palette is not None else json.loads(r["palette"])
         arr = np.array(new_grid, dtype=int)
-        if arr.max() >= len(new_pal):
-            raise ValueError("Chỉ số màu trong lưới vượt quá bảng màu")
+        if arr.min() < 0 or arr.max() >= len(new_pal):
+            raise ValueError("Chỉ số màu trong lưới phải nằm trong bảng màu")
         con.execute(
             "UPDATE patterns SET name=?, gauge=?, rows=?, needles=?, grid=?, palette=?, "
             "thumbnail=?, updated_at=? WHERE id=?",

@@ -48,6 +48,8 @@ export const CODES: Record<number, [string, string]> = {
   7: ["Dệt phải + chuyển sang phải", "#d35400"],
 };
 export const stitchName = (k: number) => (CODES[k] ? CODES[k][0] : `Mã ${k} (chưa gán)`);
+/** Tên mũi theo ngôn ngữ đang chọn (t = hàm dịch). */
+export const stitchNameT = (k: number, t: (vi: string, vars?: Record<string, string | number>) => string) => (CODES[k] ? t(CODES[k][0]) : t("Mã {k} (chưa gán)", { k }));
 
 export const SAMPLES = [
   { id: "s1", n: "Ảnh logo trên bo cổ", meta: "chụp điện thoại · 4 màu", spec: { motif: "text" as Motif, pal: PALS.navy, text: "KNIT", photo: true, seed: 3 }, w: 40, h: 8, piece: "polo" as PieceId },

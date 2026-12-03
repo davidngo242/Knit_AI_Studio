@@ -4,10 +4,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Icon from "../Icon";
 import { freshWz, go, hhmm, useApp, vn } from "../store";
 import { aiExplain, type Advice } from "@/lib/api";
-import { CODES, pieceOf, stitchName } from "@/lib/knit/constants";
+import { CODES, pieceOf, stitchNameT } from "@/lib/knit/constants";
 import { autoTuck, computeGrid, isRibRow, isTuck } from "@/lib/knit/engine";
 import { simTo } from "@/lib/knit/render";
 import { saveDoc } from "@/lib/knit/docio";
+import { useLang } from "@/lib/i18n";
 import { checkGrid, rowNo, type Issue, type Level } from "@/lib/knit/checks";
 import type { Doc, Edit, GridResult, Project } from "@/lib/knit/types";
 
@@ -39,11 +40,12 @@ function keyOf(P: Project) { let k = KEYS.get(P); if (k === undefined) { k = ++k
 
 function Empty() {
   const app = useApp();
+  const { t } = useLang();
   return (
     <section className="view studio-view">
-      <div className="empty"><span className="ring"><Icon n="pen" /></span><h1 tabIndex={-1} style={{ fontSize: 19 }}>Chưa mở mẫu nào</h1>
-        <p>Studio cần một mẫu để sửa. Mở mẫu từ thư viện hoặc tạo mẫu mới.</p>
-        <div className="row" style={{ justifyContent: "center" }}><a className="btn" href="#thu-vien">Mở từ thư viện</a><button className="btn primary" onClick={() => { app.setWz(() => freshWz()); go("tao-moi/1"); }}>Tạo mẫu mới</button></div></div>
+      <div className="empty"><span className="ring"><Icon n="pen" /></span><h1 tabIndex={-1} style={{ fontSize: 19 }}>{t("Chưa mở mẫu nào")}</h1>
+        <p>{t("Studio cần một mẫu để sửa. Mở mẫu từ thư viện hoặc tạo mẫu mới.")}</p>
+        <div className="row" style={{ justifyContent: "center" }}><a className="btn" href="#thu-vien">{t("Mở từ thư viện")}</a><button className="btn primary" onClick={() => { app.setWz(() => freshWz()); go("tao-moi/1"); }}>{t("Tạo mẫu mới")}</button></div></div>
     </section>
   );
 }
@@ -56,6 +58,7 @@ export default function StudioView() {
 
 function Studio() {
   const app = useApp();
+  const { t } = useLang();
   const doc = app.doc!;
   const P = doc.P, W = P.W, H = P.H, G = app.gauges[P.gauge];
   const [mode, setModeS] = useState<Mode>("basic");
@@ -83,7 +86,7 @@ function Studio() {
 
   const set = doc.set;
   const g: GridResult = useMemo(() => computeGrid(P, set, doc.edits, doc.sedits), [P, set, doc.edits, doc.sedits]);
-  const items = useMemo(() => checkGrid(P, g, set, G, mode === "expert", doc.edits.length + doc.sedits.length), [P, g, set, G, mode, doc.edits.length, doc.sedits.length]);
+  const items = useMemo(() => checkGrid(P, g, set, G, mode === "expert", doc.edits.length + doc.sedits.length, t), [P, g, set, G, mode, doc.edits.length, doc.sedits.length, t]);
   const rowH = (z * set.ratio) / 100;
   const ch = Math.max(2, Math.round((CELL * set.ratio) / 100));
   const layerS = view === "stitch";
@@ -114,24 +117,24 @@ function Studio() {
   const applyTuck = () => {
     const add = autoTuck(P, set, doc.edits, doc.sedits);
     push("s", add);
-    app.toast(add.length ? `Engine đã chèn ${add.length} mũi bắt sợi` : "Không chèn được thêm mũi bắt sợi");
+    app.toast(add.length ? t("Engine đã chèn {n} mũi bắt sợi", { n: add.length }) : t("Không chèn được thêm mũi bắt sợi"));
   };
 
   /* ---------- lưu ---------- */
   const save = useCallback(async () => {
-    if (!app.online) { app.toast("Chưa kết nối máy chủ, chưa lưu được. Bấm Thử lại ở dải đỏ phía trên."); return false; }
+    if (!app.online) { app.toast(t("Chưa kết nối máy chủ, chưa lưu được. Bấm Thử lại ở dải đỏ phía trên.")); return false; }
     setSaving(true);
     try {
       const id = await saveDoc(doc, G);
       app.updateDoc({ ...doc, serverId: id }, false);
       app.setDirty(false); app.setSavedAt(hhmm());
-      app.toast(`Đã lưu “${P.name}” vào thư viện`);
+      app.toast(t("Đã lưu “{name}” vào thư viện", { name: P.name }));
       return true;
     } catch (e) {
-      app.toast(e instanceof Error ? e.message : "Không lưu được");
+      app.toast(e instanceof Error ? e.message : t("Không lưu được"));
       return false;
     } finally { setSaving(false); }
-  }, [app, doc, G, P.name]);
+  }, [app, doc, G, P.name, t]);
   const { setSaver } = app;
   useEffect(() => { setSaver(save); return () => setSaver(null); }, [setSaver, save]);
 
@@ -251,7 +254,7 @@ function Studio() {
   const stampAt = (id: string, p: [number, number]) => {
     const s = STAMPS[id]; if (!s) return;
     push(s[1], s[2](P, p[0], p[1], g.k, paint).filter((e) => inb([e[0], e[1]])));
-    setStatus(`Đã đặt mẫu con: ${s[0]}. Engine đã kiểm lại.`);
+    setStatus(t("Đã đặt mẫu con: {name}. Engine đã kiểm lại.", { name: t(s[0]) }));
   };
   const act = (e: React.PointerEvent, first: boolean) => {
     const p = cellAt(e); if (!inb(p)) return;
@@ -259,14 +262,14 @@ function Studio() {
       if (!first && lastCell.current && lastCell.current[0] === p[0] && lastCell.current[1] === p[1]) return;
       lastCell.current = p;
       if (layerS) {
-        if (mode !== "expert") { setStatus("Lớp mũi chỉ xem ở chế độ Cơ bản. Chuyển sang Chuyên sâu để sửa mũi."); return; }
+        if (mode !== "expert") { setStatus(t("Lớp mũi chỉ xem ở chế độ Cơ bản. Chuyển sang Chuyên sâu để sửa mũi.")); return; }
         push("s", [[p[0], p[1], pen]]);
       } else push("e", [[p[0], p[1], paint]]);
     } else if (tool === "bucket" && first) push(layerS ? "s" : "e", fill(p));
     else if (tool === "stamp" && first && stamp) stampAt(stamp, p);
     else if (tool === "pick" && first) {
-      if (layerS) { setPen(g.S[p[0]][p[1]]); setStatus("Đã hút: " + stitchName(g.S[p[0]][p[1]])); }
-      else { setPaint(g.m[p[0]][p[1]]); setStatus("Đã hút: " + P.names[g.m[p[0]][p[1]]]); }
+      if (layerS) { setPen(g.S[p[0]][p[1]]); setStatus(t("Đã hút: {name}", { name: stitchNameT(g.S[p[0]][p[1]], t) })); }
+      else { setPaint(g.m[p[0]][p[1]]); setStatus(t("Đã hút: {name}", { name: t(P.names[g.m[p[0]][p[1]]]) })); }
     }
   };
   const jump = (r: number, c: number) => {
@@ -312,23 +315,24 @@ function Studio() {
     const key = it.t + JSON.stringify(it.params ?? {});
     setAdvice({ key, a: null });
     try { setAdvice({ key, a: await aiExplain({ kind: it.kind, gauge: P.gauge, ...it.params }) }); }
-    catch (e) { setAdvice({ key, a: null, err: e instanceof Error ? e.message : "Không hỏi được AI" }); }
+    catch (e) { setAdvice({ key, a: null, err: e instanceof Error ? e.message : t("Không hỏi được AI") }); }
   };
   const locRows: [Level, number, number, string][] = [
-    ...g.adj.map((a) => ["err", a[0], a[1], "Hai mũi bắt sợi liền nhau"] as [Level, number, number, string]),
-    ...g.list.map((f) => ["warn", f[0], f[1], `Sợi ngầm ${f[2] - f[1] + 1} mũi (kim ${f[1] + 1}–${f[2] + 1})`] as [Level, number, number, string]),
+    ...g.adj.map((a) => ["err", a[0], a[1], t("Hai mũi bắt sợi liền nhau")] as [Level, number, number, string]),
+    ...g.list.map((f) => ["warn", f[0], f[1], t("Sợi ngầm {n} mũi (kim {a}–{b})", { n: f[2] - f[1] + 1, a: f[1] + 1, b: f[2] + 1 })] as [Level, number, number, string]),
   ];
   const onLoc = (e: React.SyntheticEvent<HTMLElement>) => jump(Number(e.currentTarget.dataset.r), Number(e.currentTarget.dataset.c));
-  const aiHead = cnt.err ? `Cần sửa ${cnt.err} lỗi` : cnt.warn ? `Đạt, còn ${cnt.warn} cảnh báo` : "Đạt, sẵn sàng xuất";
+  const aiHead = cnt.err ? t("Cần sửa {n} lỗi", { n: cnt.err }) : cnt.warn ? t("Đạt, còn {n} cảnh báo", { n: cnt.warn }) : t("Đạt, sẵn sàng xuất");
 
   /* ---------- thuộc tính ô đang rê ---------- */
   const prop: [string, string][] = (() => {
-    if (!hover) return [["Vị trí", "–"]];
-    const [r, c] = hover; if (r < 0 || c < 0 || r >= H || c >= W) return [["Vị trí", "–"]];
-    if (!P.mask[r][c]) return [["Vị trí", `Kim ${c + 1}, hàng ${H - r}`], ["Vùng", "Ngoài hình mảnh (cổ/nách), không dệt"]];
+    const pos = (r: number, c: number) => t("Kim {c}, hàng {r}", { c: c + 1, r: H - r });
+    if (!hover) return [[t("Vị trí"), "–"]];
+    const [r, c] = hover; if (r < 0 || c < 0 || r >= H || c >= W) return [[t("Vị trí"), "–"]];
+    if (!P.mask[r][c]) return [[t("Vị trí"), pos(r, c)], [t("Vùng"), t("Ngoài hình mảnh (cổ/nách), không dệt")]];
     const col = g.m[r][c], used = new Set(g.m[r].filter((v) => v >= 0));
-    return [["Vị trí", `Kim ${c + 1}, hàng ${H - r}`], ["Mũi", stitchName(g.S[r][c])], ["Màu sợi", `${col} · ${P.names[col]}`], ["Cò sợi", `Cò ${col + 1}`],
-      ["Vùng", isRibRow(P, r) ? "Bo 1×1" : "Thân"], ["Chiều chạy hàng", (H - r) % 2 ? "trái → phải" : "phải → trái"], ["Màu trong hàng", `${used.size} màu`]];
+    return [[t("Vị trí"), pos(r, c)], [t("Mũi"), stitchNameT(g.S[r][c], t)], [t("Màu sợi"), `${col} · ${t(P.names[col])}`], [t("Cò sợi"), t("Cò {n}", { n: col + 1 })],
+      [t("Vùng"), isRibRow(P, r) ? t("Bo 1×1") : t("Thân")], [t("Chiều chạy hàng"), (H - r) % 2 ? t("trái → phải") : t("phải → trái")], [t("Màu trong hàng"), t("{n} màu", { n: used.size })]];
   })();
   const pc = pieceOf(P.piece);
 
@@ -336,40 +340,40 @@ function Studio() {
     <section className="view studio-view">
       <div className="cad">
         <div className="cad-top">
-          <div className="cad-title"><b>{P.name}</b><small>{P.gauge} · {pc.n} · {W}×{H} · {app.dirty ? "Có thay đổi chưa lưu" : app.savedAt ? `Đã lưu ${app.savedAt}` : "Chưa lưu"}</small></div>
-          <div className="seg" role="group" aria-label="Chế độ làm việc">
-            <button aria-pressed={mode === "basic"} onClick={() => setMode("basic")}>Cơ bản</button><button aria-pressed={mode === "expert"} onClick={() => setMode("expert")}>Chuyên sâu</button>
+          <div className="cad-title"><b>{P.name}</b><small>{P.gauge} · {t(pc.n)} · {W}×{H} · {app.dirty ? t("Có thay đổi chưa lưu") : app.savedAt ? t("Đã lưu {time}", { time: app.savedAt }) : t("Chưa lưu")}</small></div>
+          <div className="seg" role="group" aria-label={t("Chế độ làm việc")}>
+            <button aria-pressed={mode === "basic"} onClick={() => setMode("basic")}>{t("Cơ bản")}</button><button aria-pressed={mode === "expert"} onClick={() => setMode("expert")}>{t("Chuyên sâu")}</button>
           </div>
-          <div className="seg" role="group" aria-label="Chế độ xem">{VIEWS.map(([v, t]) => <button key={v} aria-pressed={view === v} onClick={() => setView(v)}>{t}</button>)}</div>
-          <div className="row" style={{ gap: 4 }} role="group" aria-label="Thu phóng">
-            <button className="tool" title="Thu nhỏ" aria-label="Thu nhỏ" onClick={() => setZ((v) => Math.max(2, v - 2))}><Icon n="minus" /></button>
-            <input type="range" min={2} max={24} value={Math.round(z)} aria-label="Mức phóng" style={{ width: 90 }} onChange={(e) => setZ(+e.target.value)} />
-            <button className="tool" title="Phóng to" aria-label="Phóng to" onClick={() => setZ((v) => Math.min(24, v + 2))}><Icon n="plus" /></button>
-            <button className="btn sm" onClick={fit}>Vừa màn</button>
+          <div className="seg" role="group" aria-label={t("Chế độ xem")}>{VIEWS.map(([v, lb]) => <button key={v} aria-pressed={view === v} onClick={() => setView(v)}>{t(lb)}</button>)}</div>
+          <div className="row" style={{ gap: 4 }} role="group" aria-label={t("Thu phóng")}>
+            <button className="tool" title={t("Thu nhỏ")} aria-label={t("Thu nhỏ")} onClick={() => setZ((v) => Math.max(2, v - 2))}><Icon n="minus" /></button>
+            <input type="range" min={2} max={24} value={Math.round(z)} aria-label={t("Mức phóng")} style={{ width: 90 }} onChange={(e) => setZ(+e.target.value)} />
+            <button className="tool" title={t("Phóng to")} aria-label={t("Phóng to")} onClick={() => setZ((v) => Math.min(24, v + 2))}><Icon n="plus" /></button>
+            <button className="btn sm" onClick={fit}>{t("Vừa màn")}</button>
           </div>
           <span className="sp" />
-          <span className={"pill " + (g.list.length ? "warn" : "ok")}>{g.list.length} đoạn float</span>
-          <button className="btn sm" onClick={save} disabled={saving}><Icon n="save" />{saving ? "Đang lưu…" : "Lưu"}</button>
-          <a className="btn sm primary" href="#xuat">Xuất xưởng<Icon n="next" /></a>
+          <span className={"pill " + (g.list.length ? "warn" : "ok")}>{t("{n} đoạn float", { n: g.list.length })}</span>
+          <button className="btn sm" onClick={save} disabled={saving}><Icon n="save" />{saving ? t("Đang lưu…") : t("Lưu")}</button>
+          <a className="btn sm primary" href="#xuat">{t("Xuất xưởng")}<Icon n="next" /></a>
         </div>
         <div className={"cad-body" + (mode === "basic" ? " basic" : "") + (rclosed ? " rclosed" : "")}>
-          <div className="cad-tools" role="toolbar" aria-label="Công cụ" aria-orientation="vertical">
-            {([["pen", "Bút chấm (P)", "pen"], ["bucket", "Tô vùng cùng màu/mũi (B)", "bucket"], ["pick", "Hút màu / mũi (I)", "pick"], ["hand", "Kéo khung nhìn (H)", "hand"]] as const).map(([t, ti, ic]) => (
-              <button key={t} className="tool" aria-pressed={tool === t} title={ti} aria-label={ti} onClick={() => chooseTool(t)}><Icon n={ic} /></button>
+          <div className="cad-tools" role="toolbar" aria-label={t("Công cụ")} aria-orientation="vertical">
+            {([["pen", "Bút chấm (P)", "pen"], ["bucket", "Tô vùng cùng màu/mũi (B)", "bucket"], ["pick", "Hút màu / mũi (I)", "pick"], ["hand", "Kéo khung nhìn (H)", "hand"]] as const).map(([tl, ti, ic]) => (
+              <button key={tl} className="tool" aria-pressed={tool === tl} title={t(ti)} aria-label={t(ti)} onClick={() => chooseTool(tl)}><Icon n={ic} /></button>
             ))}
             <span style={{ flex: 1 }} />
-            <button className="tool" title="Hoàn tác (Ctrl+Z)" aria-label="Hoàn tác" onClick={undo}><Icon n="undo" /></button>
-            <button className="tool" title="Làm lại (Ctrl+Y)" aria-label="Làm lại" onClick={redo}><Icon n="redo" /></button>
-            <button className="tool" title="Ẩn/hiện bảng bên phải" aria-label="Ẩn hiện bảng phải" onClick={() => setRclosed((v) => !v)}><Icon n="panel" /></button>
+            <button className="tool" title={t("Hoàn tác (Ctrl+Z)")} aria-label={t("Hoàn tác")} onClick={undo}><Icon n="undo" /></button>
+            <button className="tool" title={t("Làm lại (Ctrl+Y)")} aria-label={t("Làm lại")} onClick={redo}><Icon n="redo" /></button>
+            <button className="tool" title={t("Ẩn/hiện bảng bên phải")} aria-label={t("Ẩn hiện bảng phải")} onClick={() => setRclosed((v) => !v)}><Icon n="panel" /></button>
           </div>
           <div className="cad-main">
-            {mode === "expert" && <div className="banner">Chế độ Chuyên sâu: sửa trực tiếp từng mũi bằng mã màu 0–39 ở thanh dưới. Sửa sai có thể gây lỗi máy; engine kiểm lại sau mỗi lần sửa và khi xuất.</div>}
+            {mode === "expert" && <div className="banner">{t("Chế độ Chuyên sâu: sửa trực tiếp từng mũi bằng mã màu 0–39 ở thanh dưới. Sửa sai có thể gây lỗi máy; engine kiểm lại sau mỗi lần sửa và khi xuất.")}</div>}
             <div className="scroller" ref={sc} onWheel={(e) => { if (e.ctrlKey) setZ((v) => Math.max(2, Math.min(24, v + (e.deltaY < 0 ? 1 : -1)))); }}>
               <div className="gridwrap">
-                <div className="corner"><span>Hàng ↑<br />Kim →</span></div>
-                <div className="lfh" title="Cò sợi chính của hàng">Cò</div>
+                <div className="corner"><span>{t("Hàng")} ↑<br />{t("Kim")} →</span></div>
+                <div className="lfh" title={t("Cò sợi chính của hàng")}>{t("Cò")}</div>
                 <canvas className="rulerc" ref={rc} height={24} />
-                <div className="funch" title="Độ chặt · Tốc độ · Kéo vải · Chiều chạy">Chặt·Tốc·Kéo</div>
+                <div className="funch" title={t("Độ chặt · Tốc độ · Kéo vải · Chiều chạy")}>{t("Chặt·Tốc·Kéo")}</div>
                 <canvas className="rulerr" ref={rr} width={44} />
                 <canvas className="lfc" ref={lf} width={34} />
                 <div className="stage2" style={{ position: "relative" }}
@@ -386,144 +390,144 @@ function Studio() {
                     if (down.current && tool === "pen") act(e, false);
                   }}
                   onPointerLeave={() => setHover(null)}>
-                  <canvas ref={cv} className="cvx" aria-label="Lưới mũi dệt" />
+                  <canvas ref={cv} className="cvx" aria-label={t("Lưới mũi dệt")} />
                   <canvas ref={ov} className="cvx" style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none" }} />
                 </div>
                 <canvas className="funcc" ref={fc} width={70} />
               </div>
             </div>
             <div className="simpane" ref={simPane} hidden={view !== "split"}>
-              <div className="muted" style={{ fontSize: 12, marginBottom: 6 }}>Mô phỏng vải giản lược: mặt phải hình chữ V, mặt trái gạch ngang, bắt sợi chấm sáng. Không phải mô phỏng máy chạy.</div>
+              <div className="muted" style={{ fontSize: 12, marginBottom: 6 }}>{t("Mô phỏng vải giản lược: mặt phải hình chữ V, mặt trái gạch ngang, bắt sợi chấm sáng. Không phải mô phỏng máy chạy.")}</div>
               <canvas ref={simRef} />
             </div>
             <div className="cad-pal">
-              <div className="pal-group" role="group" aria-label="Bảng màu sợi"><span className="pal-label">Màu sợi</span>
+              <div className="pal-group" role="group" aria-label={t("Bảng màu sợi")}><span className="pal-label">{t("Màu sợi")}</span>
                 {P.pal.slice(0, g.k).map((c, i) => (
-                  <button key={i} className="sw2" aria-pressed={i === paint} title={`Cò ${i + 1} · ${P.names[i]}`} onClick={() => { setPaint(i); if (view === "stitch") setView("grid"); }}><i style={{ background: c }} />{i} {P.names[i]}</button>
+                  <button key={i} className="sw2" aria-pressed={i === paint} title={`${t("Cò {n}", { n: i + 1 })} · ${t(P.names[i])}`} onClick={() => { setPaint(i); if (view === "stitch") setView("grid"); }}><i style={{ background: c }} />{i} {t(P.names[i])}</button>
                 ))}
               </div>
               {mode === "basic" ? (
-                <div className="pal-group" role="group" aria-label="Mẫu con"><span className="pal-label">Mẫu con (kéo thả)</span>
+                <div className="pal-group" role="group" aria-label={t("Mẫu con")}><span className="pal-label">{t("Mẫu con (kéo thả)")}</span>
                   {Object.entries(STAMPS).map(([id, s]) => (
-                    <button key={id} className="stamp" draggable aria-pressed={tool === "stamp" && stamp === id} title="Kéo thả lên lưới, hoặc bấm rồi bấm vào lưới"
+                    <button key={id} className="stamp" draggable aria-pressed={tool === "stamp" && stamp === id} title={t("Kéo thả lên lưới, hoặc bấm rồi bấm vào lưới")}
                       onDragStart={(e) => e.dataTransfer.setData("text/plain", id)}
-                      onClick={() => { setTool("stamp"); setStamp(id); setStatus(`Mẫu con: ${s[0]} (bấm vào lưới để đặt)`); }}>{s[0]}</button>
+                      onClick={() => { setTool("stamp"); setStamp(id); setStatus(t("Mẫu con: {name} (bấm vào lưới để đặt)", { name: t(s[0]) })); }}>{t(s[0])}</button>
                   ))}
                 </div>
               ) : (
-                <div className="pal-group" role="group" aria-label="Mã màu lệnh mũi"><span className="pal-label">Mã mũi</span>
+                <div className="pal-group" role="group" aria-label={t("Mã màu lệnh mũi")}><span className="pal-label">{t("Mã mũi")}</span>
                   <div className="codegrid">
                     {Array.from({ length: 40 }, (_, k) => {
                       const def = CODES[k];
-                      return <button key={k} className="code" style={{ background: def ? def[1] : "transparent" }} aria-disabled={!def || undefined} aria-pressed={k === pen} title={`${k} · ${stitchName(k)}`} aria-label={`Mã ${k}: ${stitchName(k)}`}
+                      return <button key={k} className="code" style={{ background: def ? def[1] : "transparent" }} aria-disabled={!def || undefined} aria-pressed={k === pen} title={`${k} · ${stitchNameT(k, t)}`} aria-label={t("Mã {k}: {name}", { k, name: stitchNameT(k, t) })}
                         onClick={() => { if (!def) return; setPen(k); if (view !== "stitch") setView("stitch"); }}>{k}</button>;
                     })}
                   </div>
-                  <div className="codeinfo"><b>Mã {pen} · {stitchName(pen)}</b><span>Theo quy ước KnitPaint (tạm, chờ bảng mã của xưởng)</span></div>
+                  <div className="codeinfo"><b>{t("Mã")} {pen} · {stitchNameT(pen, t)}</b><span>{t("Theo quy ước KnitPaint (tạm, chờ bảng mã của xưởng)")}</span></div>
                 </div>
               )}
             </div>
           </div>
-          <aside className="cad-right" aria-label="Bảng thuộc tính">
+          <aside className="cad-right" aria-label={t("Bảng thuộc tính")}>
             <div className="rtabs" role="tablist">
-              {([["quick", "Chỉnh nhanh"], ["cfg", "Cấu hình"], ["ai", "AI kiểm"], ["prop", "Mũi"]] as [Tab, string][]).map(([t, l]) => (
-                <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}>{l}{t === "ai" && <> <span className="chip" style={{ padding: "0 7px" }}>{cnt.err + cnt.warn}</span></>}</button>
+              {([["quick", "Chỉnh nhanh"], ["cfg", "Cấu hình"], ["ai", "AI kiểm"], ["prop", "Mũi"]] as [Tab, string][]).map(([tb, l]) => (
+                <button key={tb} role="tab" aria-selected={tab === tb} onClick={() => setTab(tb)}>{t(l)}{tb === "ai" && <> <span className="chip" style={{ padding: "0 7px" }}>{cnt.err + cnt.warn}</span></>}</button>
               ))}
             </div>
             {tab === "quick" && (
               <div className="rpane" role="tabpanel"><div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-                <div className="ctl"><label htmlFor="sColors">Số màu sợi <output>{set.colors}</output></label><input id="sColors" type="range" min={2} max={Math.max(2, Math.min(P.pal.length, G.maxColors))} value={set.colors} onChange={(e) => setSet("colors", +e.target.value)} /><small>Gộp màu về màu gần nhất. Máy có tối đa {G.maxColors} cò sợi.</small></div>
-                <div className="ctl"><label htmlFor="sClean">Độ sạch nhiễu <output>{set.clean}</output></label><input id="sClean" type="range" min={0} max={8} value={set.clean} onChange={(e) => setSet("clean", +e.target.value)} /><small>Xóa cụm lẻ nhỏ hơn N mũi.</small></div>
-                <div className="ctl"><label htmlFor="sFloat">Ngưỡng float <output>{set.fl}</output></label><input id="sFloat" type="range" min={3} max={9} value={set.fl} onChange={(e) => setSet("fl", +e.target.value)} /><small>Sợi trôi mặt sau dài hơn N mũi thì báo. Mặc định {P.gauge}: {G.fl} (khoảng {G.flRange[0]}–{G.flRange[1]}, số tạm).</small></div>
-                <div className="ctl"><label htmlFor="sRatio">Tỷ lệ ô ngang/dọc <output>{vn((set.ratio / 100).toFixed(2))}</output></label><input id="sRatio" type="range" min={50} max={130} value={set.ratio} onChange={(e) => setSet("ratio", +e.target.value)} /><small>Theo mật độ kim/hàng; chỉnh khi ảnh bị dẹt/phình sau khi dệt thử.</small></div>
-                <button className="btn primary" style={{ width: "100%" }} onClick={() => { setAiFilter("all"); setAiSel(0); setTab("ai"); app.toast(`Engine đã kiểm lại ${H} hàng`); }}>Kiểm mũi lại</button>
+                <div className="ctl"><label htmlFor="sColors">{t("Số màu sợi")} <output>{set.colors}</output></label><input id="sColors" type="range" min={2} max={Math.max(2, Math.min(P.pal.length, G.maxColors))} value={set.colors} onChange={(e) => setSet("colors", +e.target.value)} /><small>{t("Gộp màu về màu gần nhất. Máy có tối đa {n} cò sợi.", { n: G.maxColors })}</small></div>
+                <div className="ctl"><label htmlFor="sClean">{t("Độ sạch nhiễu")} <output>{set.clean}</output></label><input id="sClean" type="range" min={0} max={8} value={set.clean} onChange={(e) => setSet("clean", +e.target.value)} /><small>{t("Xóa cụm lẻ nhỏ hơn N mũi.")}</small></div>
+                <div className="ctl"><label htmlFor="sFloat">{t("Ngưỡng float")} <output>{set.fl}</output></label><input id="sFloat" type="range" min={3} max={9} value={set.fl} onChange={(e) => setSet("fl", +e.target.value)} /><small>{t("Sợi trôi mặt sau dài hơn N mũi thì báo. Mặc định {gauge}: {fl} (khoảng {a}–{b}, số tạm).", { gauge: P.gauge, fl: G.fl, a: G.flRange[0], b: G.flRange[1] })}</small></div>
+                <div className="ctl"><label htmlFor="sRatio">{t("Tỷ lệ ô ngang/dọc")} <output>{vn((set.ratio / 100).toFixed(2))}</output></label><input id="sRatio" type="range" min={50} max={130} value={set.ratio} onChange={(e) => setSet("ratio", +e.target.value)} /><small>{t("Theo mật độ kim/hàng; chỉnh khi ảnh bị dẹt/phình sau khi dệt thử.")}</small></div>
+                <button className="btn primary" style={{ width: "100%" }} onClick={() => { setAiFilter("all"); setAiSel(0); setTab("ai"); app.toast(t("Engine đã kiểm lại {n} hàng", { n: H })); }}>{t("Kiểm mũi lại")}</button>
               </div></div>
             )}
             {tab === "cfg" && (
               <div className="rpane" role="tabpanel">
-                <p className="muted" style={{ margin: "0 0 10px", fontSize: 12.5 }}>Engine điền từ nguồn và hồ sơ máy. Chỉnh lại nếu xưởng chạy khác.</p>
+                <p className="muted" style={{ margin: "0 0 10px", fontSize: 12.5 }}>{t("Engine điền từ nguồn và hồ sơ máy. Chỉnh lại nếu xưởng chạy khác.")}</p>
                 <ul className="cfg">
-                  <li><span className="k">Hình mảnh</span><span className="v">{pc.n}</span></li>
-                  <li><span className="k">Cỡ kim</span><span className="v">{P.gauge}</span></li>
-                  <li><span className="k">Khổ rộng</span><span className="v">{vn(P.wcm)} cm = {W} kim</span></li>
-                  <li><span className="k">Số hàng</span><span className="v">{H} hàng (~{vn(P.hcm)} cm) {G.pending && <i className="tmp">số tạm, chờ xưởng</i>}</span></li>
-                  <li><span className="k">Bo</span><span className="v">{P.rib === "hem" ? `Bo 1×1 gấu áo, ${P.ribN} hàng` : "Bo 1×1, 2 hàng trên và dưới"}</span></li>
-                  <li><span className="k">Số màu và cò sợi</span><span className="v">{g.k} màu, cò sợi 1–{g.k}</span></li>
-                  <li><span className="k">Độ chặt vải</span><span className="v">Vừa ({vn(G.rpc.toFixed(1))} hàng/cm) <i className="tmp">số tạm, chờ xưởng</i></span></li>
-                  <li><span className="k">Nguồn</span><span className="v">{P.origin}</span></li>
+                  <li><span className="k">{t("Hình mảnh")}</span><span className="v">{t(pc.n)}</span></li>
+                  <li><span className="k">{t("Cỡ kim")}</span><span className="v">{P.gauge}</span></li>
+                  <li><span className="k">{t("Khổ rộng")}</span><span className="v">{vn(P.wcm)} cm = {W} {t("kim")}</span></li>
+                  <li><span className="k">{t("Số hàng")}</span><span className="v">{H} {t("hàng")} (~{vn(P.hcm)} cm) {G.pending && <i className="tmp">{t("số tạm, chờ xưởng")}</i>}</span></li>
+                  <li><span className="k">{t("Bo")}</span><span className="v">{P.rib === "hem" ? t("Bo 1×1 gấu áo, {n} hàng", { n: P.ribN }) : t("Bo 1×1, 2 hàng trên và dưới")}</span></li>
+                  <li><span className="k">{t("Số màu và cò sợi")}</span><span className="v">{t("{k} màu, cò sợi 1–{k}", { k: g.k })}</span></li>
+                  <li><span className="k">{t("Độ chặt vải")}</span><span className="v">{t("Vừa")} ({vn(G.rpc.toFixed(1))} {t("hàng/cm")}) <i className="tmp">{t("số tạm, chờ xưởng")}</i></span></li>
+                  <li><span className="k">{t("Nguồn")}</span><span className="v">{P.origin}</span></li>
                 </ul>
-                <details style={{ marginTop: 12, fontSize: 13 }}><summary style={{ cursor: "pointer", fontWeight: 600, minHeight: 32 }}>Nâng cao (dành cho thợ máy)</summary>
-                  <ul className="cfg" style={{ marginTop: 8 }}><li><span className="k">Tốc độ xe dệt</span><span className="v">theo mẫu máy <i className="tmp">chờ xưởng</i></span></li><li><span className="k">Độ chặt từng cò</span><span className="v">mặc định <i className="tmp">chờ xưởng</i></span></li><li><span className="k">Hướng chạy hàng đầu</span><span className="v">trái → phải</span></li></ul>
+                <details style={{ marginTop: 12, fontSize: 13 }}><summary style={{ cursor: "pointer", fontWeight: 600, minHeight: 32 }}>{t("Nâng cao (dành cho thợ máy)")}</summary>
+                  <ul className="cfg" style={{ marginTop: 8 }}><li><span className="k">{t("Tốc độ xe dệt")}</span><span className="v">{t("theo mẫu máy")} <i className="tmp">{t("chờ xưởng")}</i></span></li><li><span className="k">{t("Độ chặt từng cò")}</span><span className="v">{t("mặc định")} <i className="tmp">{t("chờ xưởng")}</i></span></li><li><span className="k">{t("Hướng chạy hàng đầu")}</span><span className="v">{t("trái → phải")}</span></li></ul>
                 </details>
               </div>
             )}
             {tab === "ai" && (
               <div className="rpane" role="tabpanel"><div aria-live="polite">
                 <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
-                  <div><div className="muted" style={{ fontSize: 12 }}>Engine đã kiểm mũi · AI giải thích khi cần</div><div style={{ fontSize: 19, fontWeight: 600, color: cnt.err ? "var(--err)" : cnt.warn ? "var(--warn)" : "var(--ok)" }}>{aiHead}</div></div>
-                  <span className="chip">{mode === "basic" ? "Cơ bản" : "Chuyên sâu"}</span>
+                  <div><div className="muted" style={{ fontSize: 12 }}>{t("Engine đã kiểm mũi · AI giải thích khi cần")}</div><div style={{ fontSize: 19, fontWeight: 600, color: cnt.err ? "var(--err)" : cnt.warn ? "var(--warn)" : "var(--ok)" }}>{aiHead}</div></div>
+                  <span className="chip">{mode === "basic" ? t("Cơ bản") : t("Chuyên sâu")}</span>
                 </div>
                 <div className="segbar" aria-hidden="true">{([["e", cnt.err], ["w", cnt.warn], ["v", cnt.info], ["o", cnt.ok]] as const).filter((s) => s[1]).map((s) => <i key={s[0]} className={s[0]} style={{ flex: s[1] }} />)}</div>
-                <div className="fchips" role="group" aria-label="Lọc kết quả">
+                <div className="fchips" role="group" aria-label={t("Lọc kết quả")}>
                   {([["all", "Tất cả", items.length], ["err", "Lỗi", cnt.err], ["warn", "Cảnh báo", cnt.warn], ["info", "Cần xác minh", cnt.info], ["ok", "Đạt", cnt.ok]] as const).filter((f) => f[0] === "all" || f[2]).map((f) => (
-                    <button key={f[0]} className="fchip" aria-pressed={aiFilter === f[0]} onClick={() => { setAiFilter(f[0]); setAiSel(0); }}>{f[1]} <b>{f[2]}</b></button>
+                    <button key={f[0]} className="fchip" aria-pressed={aiFilter === f[0]} onClick={() => { setAiFilter(f[0]); setAiSel(0); }}>{t(f[1])} <b>{f[2]}</b></button>
                   ))}
                 </div>
-                <ul className="ailist" role="listbox" aria-label="Kết quả kiểm">
+                <ul className="ailist" role="listbox" aria-label={t("Kết quả kiểm")}>
                   {vis.map((it, ix) => (
                     <li key={it.t + ix} role="option" aria-selected={it === sel} tabIndex={0} onClick={() => setAiSel(ix)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setAiSel(ix); } }}>
-                      <span className={"pill " + it.l}>{LAB[it.l]}</span><span>{it.t}</span>
+                      <span className={"pill " + it.l}>{t(LAB[it.l])}</span><span>{it.t}</span>
                     </li>
                   ))}
                 </ul>
                 <div className="detail">
-                  {!sel ? "Không có mục nào ở bộ lọc này." : (
+                  {!sel ? t("Không có mục nào ở bộ lọc này.") : (
                     <>
-                      <h4>{LAB[sel.l]} · {sel.t}</h4><p>{sel.d}</p>
+                      <h4>{t(LAB[sel.l])} · {sel.t}</h4><p>{sel.d}</p>
                       <div className="row">
-                        {sel.act === "apply" && <button className="btn primary" onClick={applyTuck}>Để engine chèn mũi bắt sợi</button>}
-                        {sel.act === "adj" && <button className="btn" onClick={() => jump(g.adj[0][0], g.adj[0][1])}>Xem trên lưới</button>}
-                        {sel.kind && sel.l !== "ok" && <button className="btn" onClick={() => explain(sel)}><Icon n="spark" />AI giải thích</button>}
+                        {sel.act === "apply" && <button className="btn primary" onClick={applyTuck}>{t("Để engine chèn mũi bắt sợi")}</button>}
+                        {sel.act === "adj" && <button className="btn" onClick={() => jump(g.adj[0][0], g.adj[0][1])}>{t("Xem trên lưới")}</button>}
+                        {sel.kind && sel.l !== "ok" && <button className="btn" onClick={() => explain(sel)}><Icon n="spark" />{t("AI giải thích")}</button>}
                       </div>
                       {advice && advice.key === advKey && (
                         <div className="advice">
-                          {!advice.a && !advice.err && <span className="muted"><span className="spin" /> AI đang soạn lời giải thích…</span>}
+                          {!advice.a && !advice.err && <span className="muted"><span className="spin" /> {t("AI đang soạn lời giải thích…")}</span>}
                           {advice.err && <span style={{ color: "var(--err)" }}>{advice.err}</span>}
                           {advice.a && <>
-                            <b>Vì sao:</b> {advice.a.why}
+                            <b>{t("Vì sao:")}</b> {advice.a.why}
                             <ul>{advice.a.fix.map((f) => <li key={f}>{f}</li>)}</ul>
-                            {advice.a.machine_note && <p style={{ margin: "6px 0 0" }}><b>Ghi chú máy:</b> {advice.a.machine_note}</p>}
-                            <small>Giải thích bởi {advice.a.provider_label}.{advice.a.fallback_reason ? " " + advice.a.fallback_reason : ""} AI chỉ giải thích, không tự sửa lưới.</small>
+                            {advice.a.machine_note && <p style={{ margin: "6px 0 0" }}><b>{t("Ghi chú máy:")}</b> {advice.a.machine_note}</p>}
+                            <small>{t("Giải thích bởi {name}.", { name: advice.a.provider_label })}{advice.a.fallback_reason ? " " + advice.a.fallback_reason : ""} {t("AI chỉ giải thích, không tự sửa lưới.")}</small>
                           </>}
                         </div>
                       )}
                     </>
                   )}
                 </div>
-                <h4 style={{ margin: "16px 0 6px", fontSize: 14 }}>Vị trí lỗi (Locate) <span className="chip" style={{ padding: "0 7px" }}>{locRows.length}</span></h4>
-                <p className="muted" style={{ margin: "0 0 6px", fontSize: 12 }}>Bấm một dòng để nhảy tới hàng/kim trên lưới.</p>
-                <div className="tw" style={{ maxHeight: 240, overflow: "auto" }}><table className="loc"><thead><tr><th>Mức</th><th>Hàng</th><th>Kim</th><th>Nội dung</th></tr></thead><tbody>
+                <h4 style={{ margin: "16px 0 6px", fontSize: 14 }}>{t("Vị trí lỗi (Locate)")} <span className="chip" style={{ padding: "0 7px" }}>{locRows.length}</span></h4>
+                <p className="muted" style={{ margin: "0 0 6px", fontSize: 12 }}>{t("Bấm một dòng để nhảy tới hàng/kim trên lưới.")}</p>
+                <div className="tw" style={{ maxHeight: 240, overflow: "auto" }}><table className="loc"><thead><tr><th>{t("Mức")}</th><th>{t("Hàng")}</th><th>{t("Kim")}</th><th>{t("Nội dung")}</th></tr></thead><tbody>
                   {locRows.length ? locRows.slice(0, 60).map((r, i) => (
                     <tr key={i} tabIndex={0} data-r={r[1]} data-c={r[2]} onClick={onLoc} onKeyDown={(e) => { if (e.key === "Enter") onLoc(e); }}>
-                      <td><span className={"pill " + r[0]}>{r[0] === "err" ? "Lỗi" : "Cảnh báo"}</span></td><td className="mono">{rowNo(P, r[1])}</td><td className="mono">{r[2] + 1}</td><td>{r[3]}</td>
+                      <td><span className={"pill " + r[0]}>{r[0] === "err" ? t("Lỗi") : t("Cảnh báo")}</span></td><td className="mono">{rowNo(P, r[1])}</td><td className="mono">{r[2] + 1}</td><td>{r[3]}</td>
                     </tr>
-                  )) : <tr><td colSpan={4} className="muted">Không có vị trí lỗi.</td></tr>}
+                  )) : <tr><td colSpan={4} className="muted">{t("Không có vị trí lỗi.")}</td></tr>}
                 </tbody></table></div>
               </div></div>
             )}
             {tab === "prop" && (
               <div className="rpane" role="tabpanel">
-                <p className="muted" style={{ margin: "0 0 10px", fontSize: 12.5 }}>Rê chuột (hoặc chạm) lên lưới để xem từng mũi.</p>
+                <p className="muted" style={{ margin: "0 0 10px", fontSize: 12.5 }}>{t("Rê chuột (hoặc chạm) lên lưới để xem từng mũi.")}</p>
                 <ul className="cfg">{prop.map(([k, v]) => <li key={k}><span className="k">{k}</span><span className="v">{v}</span></li>)}</ul>
               </div>
             )}
           </aside>
         </div>
         <div className="cad-status" role="status">
-          <span>{hover ? `Kim ${hover[1] + 1} · Hàng ${H - hover[0]}` : "Kim – · Hàng –"}</span>
-          <span>Phóng {Math.round((z / 5) * 100)}%</span>
-          <span>Tối đa {g.maxc} màu/hàng{g.maxc > G.maxColors ? " (vượt)" : ""}</span>
-          <span>{status || TN[tool]}</span>
+          <span>{hover ? t("Kim {c} · Hàng {r}", { c: hover[1] + 1, r: H - hover[0] }) : t("Kim – · Hàng –")}</span>
+          <span>{t("Phóng {n}%", { n: Math.round((z / 5) * 100) })}</span>
+          <span>{t("Tối đa {n} màu/hàng", { n: g.maxc })}{g.maxc > G.maxColors ? " " + t("(vượt)") : ""}</span>
+          <span>{status || t(TN[tool])}</span>
         </div>
       </div>
     </section>

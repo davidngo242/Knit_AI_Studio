@@ -1,0 +1,145 @@
+"""API: ảnh → lưới (K2–K6) và kiểm lỗi lưới (K5, K6, K8)."""
+
+from __future__ import annotations
+
+import io
+
+import numpy as np
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from pydantic import BaseModel, Field
+from PIL import Image
+
+from app.config import load_machines
+from engine.denoise import mode_filter_preserve_lines, remove_small_clusters
+from engine.locate import CheckLimits, check_grid, summarize
+from engine.quantize import enforce_row_color_limit, merge_similar_colors, quantize_lab
+from engine.resample import grid_size_for_image, resample_to_grid
+
+router = APIRouter(prefix="/api", tags=["grid"])
+
+MAX_UPLOAD_BYTES = 10 * 1024 * 1024
+MAX_NEEDLES = 1000
+MAX_GRID_CELLS = 400_000
+MAX_IMAGE_PIXELS = 40_000_000
+Image.MAX_IMAGE_PIXELS = MAX_IMAGE_PIXELS * 2  # PIL tự chặn bom giải nén ở 2× ngưỡng
+
+
+def _hex(rgb) -> str:
+    return "#%02x%02x%02x" % tuple(int(c) for c in rgb)
+
+
+def _preset_or_404(preset_id: str):
+    p = load_machines().get(preset_id)
+    if p is None:
+        raise HTTPException(status_code=404, detail=f"Không có preset '{preset_id}'")
+    return p
+
+
+@router.post("/grid/from-image")
+async def grid_from_image(
+    file: UploadFile = File(...),
+    preset_id: str = Form(...),
+    needles: int = Form(..., ge=1, le=MAX_NEEDLES, description="Số kim (bề ngang lưới)"),
+    n_colors: int = Form(4, ge=1, le=16),
+    merge_delta_e: float = Form(10.0, ge=0),
+    enforce_row_limit: bool = Form(True),
+    denoise: bool = Form(True),
+    smooth: bool = Form(True, description="Mode filter 3×3 giữ nét liền (K7)"),
+) -> dict:
+    """Ảnh → lưới màu theo cỡ kim. Số hàng tự tính theo tỷ lệ ảnh và tỷ lệ mũi của preset."""
+    preset = _preset_or_404(preset_id)
+    data = await file.read()
+    if len(data) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail="Ảnh quá lớn (tối đa 10 MB)")
+    if not data:
+        raise HTTPException(status_code=400, detail="File rỗng")
+    try:
+        pil = Image.open(io.BytesIO(data))
+        if pil.width * pil.height > MAX_IMAGE_PIXELS:  # kiểm trước khi giải mã đầy đủ
+            raise HTTPException(status_code=413, detail="Ảnh quá nhiều điểm ảnh (tối đa 40 MP)")
+        if pil.width < 1 or pil.height < 1:
+            raise ValueError
+        if pil.mode in ("P", "LA", "RGBA"):  # nền trong suốt → trắng (không phải đen)
+            rgba = pil.convert("RGBA")
+            bg = Image.new("RGB", rgba.size, (255, 255, 255))
+            bg.paste(rgba, mask=rgba.getchannel("A"))
+            img = np.array(bg)
+        else:
+            img = np.array(pil.convert("RGB"))
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(status_code=400, detail="Không đọc được ảnh (hỏng hoặc sai định dạng)")
+
+    d = preset.density_per_10cm
+    n, rows = grid_size_for_image(img.shape[1], img.shape[0], needles, d.wales, d.courses)
+    if n * rows > MAX_GRID_CELLS:
+        raise HTTPException(status_code=422, detail="Lưới quá lớn, giảm số kim")
+
+    small = resample_to_grid(img, n, rows)
+    grid, palette = quantize_lab(small, n_colors)
+    if merge_delta_e > 0:
+        grid, palette = merge_similar_colors(grid, palette, merge_delta_e)
+    limits = CheckLimits.from_preset(preset)
+    # Khử nhiễu (K6, K7) trước, ép số màu/hàng (K5) sau cùng để không bị lọc làm vượt cò sợi.
+    if denoise:
+        grid = remove_small_clusters(grid, limits.min_cluster)
+    if smooth:
+        grid = mode_filter_preserve_lines(grid)
+    if enforce_row_limit:
+        grid = enforce_row_color_limit(grid, palette, limits.max_colors)
+    # Đánh số lại màu liên tục sau các bước gộp
+    used = np.unique(grid)
+    lut = {int(o): i for i, o in enumerate(used)}
+    grid = np.vectorize(lut.get)(grid)
+    palette = palette[used]
+
+    issues = check_grid(grid, limits)
+    return {
+        "preset_id": preset.id,
+        "needles": n,
+        "rows": rows,
+        "palette": [_hex(c) for c in palette],
+        "grid": grid.tolist(),
+        "issue_summary": summarize(issues),
+        "thresholds_pending": limits.pending,
+    }
+
+
+class CheckRequest(BaseModel):
+    preset_id: str
+    grid: list[list[int]] = Field(min_length=1)
+    max_float: int | None = Field(None, ge=1, description="Ghi đè L_max (tuỳ chọn)")
+    max_colors: int | None = Field(None, ge=1, description="Ghi đè K_row (tuỳ chọn)")
+    min_cluster: int | None = Field(None, ge=1, description="Ghi đè A_min (tuỳ chọn)")
+
+
+@router.post("/grid/check")
+def grid_check(req: CheckRequest) -> dict:
+    """Kiểm lỗi kiểu Locate: float, số màu mỗi hàng, ô lẻ."""
+    preset = _preset_or_404(req.preset_id)
+    width = len(req.grid[0])
+    if width == 0 or any(len(r) != width for r in req.grid):
+        raise HTTPException(status_code=422, detail="Các hàng của grid phải cùng độ dài > 0")
+    if len(req.grid) * width > MAX_GRID_CELLS:
+        raise HTTPException(status_code=422, detail="Lưới quá lớn")
+    grid = np.array(req.grid, dtype=int)
+    if grid.min() < 0:
+        raise HTTPException(status_code=422, detail="Chỉ số màu phải >= 0")
+    limits = CheckLimits.from_preset(preset)
+    over = {k: v for k, v in (("max_float", req.max_float), ("max_colors", req.max_colors),
+                              ("min_cluster", req.min_cluster)) if v is not None}
+    if over:
+        from dataclasses import replace
+        limits = replace(limits, **over, pending=limits.pending)
+        # Ghi đè mức mặc định thì giới hạn cứng không được thấp hơn
+        limits = replace(limits, max_float_hard=max(limits.max_float_hard, limits.max_float),
+                         max_colors_hard=max(limits.max_colors_hard, limits.max_colors))
+    issues = check_grid(grid, limits)
+    return {
+        "rows": grid.shape[0],
+        "needles": grid.shape[1],
+        "summary": summarize(issues),
+        "thresholds_pending": limits.pending,
+        "issues": [i.to_dict() for i in issues],
+    }

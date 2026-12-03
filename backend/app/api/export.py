@@ -19,7 +19,6 @@ import io
 import json
 import re
 import time
-import unicodedata
 import zipfile
 from typing import Literal
 from urllib.parse import quote
@@ -31,7 +30,7 @@ from pydantic import BaseModel, Field
 from app import db
 from app.config import load_machines
 from engine.bmp_export import EXPORT_PROFILES, BmpExportError, encode_bmp
-from engine.export_pack import build_export_pack, build_package_sheet, render_package_pdf, safe_name
+from engine.export_pack import build_export_pack, build_package_sheet, export_basename, render_package_pdf, safe_name
 from engine.tech_sheet import build_tech_sheet, render_html, render_pdf
 
 router = APIRouter(prefix="/api/export", tags=["export"])
@@ -45,6 +44,7 @@ class PackageRequest(BaseModel):
     project_id: str | None = None
     name: str = Field(min_length=1, max_length=120)
     customer: str = Field("", max_length=120)
+    code: str = Field("", max_length=30, description="Mã bài, ghép vào tên file: 12G-A1-TAYTREN (phiếu x23)")
     yarn_type: str = Field("", max_length=80, description="Loại sợi, không bắt buộc (phiếu khảo sát c15)")
     piece: str = Field("", max_length=60)
     gauge: Literal["7G", "12G"]
@@ -60,13 +60,6 @@ class PackageRequest(BaseModel):
     warnings: list[str] = Field(default_factory=list, max_length=20)
     origin: str = Field("", max_length=300)
     mockup_png: str | None = Field(None, max_length=12_000_000, description="data:image/png;base64,…")
-
-
-def slugify(s: str) -> str:
-    s = unicodedata.normalize("NFD", s)
-    s = "".join(c for c in s if unicodedata.category(c) != "Mn").replace("đ", "d").replace("Đ", "D")
-    s = re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
-    return s[:40] or "mau"
 
 
 def _validate(req: PackageRequest) -> tuple[np.ndarray, dict]:
@@ -159,7 +152,7 @@ def export_package(req: PackageRequest) -> Response:
         size_cm=(req.wcm, req.hcm) if req.wcm and req.hcm else None, float_limit=req.float_limit,
         float_count=req.float_count, warnings=warnings, origin=req.origin,
     )
-    base = f"{slugify(req.name)}-{req.gauge.lower()}"
+    base = export_basename(req.gauge, req.code, req.name)
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr(f"{base}.bmp", bmp)

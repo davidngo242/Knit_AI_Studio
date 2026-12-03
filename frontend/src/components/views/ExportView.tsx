@@ -11,13 +11,16 @@ import { saveDoc } from "@/lib/knit/docio";
 import { checkGrid } from "@/lib/knit/checks";
 
 const LBL = { ok: "Đạt", warn: "Xem lại", err: "Chặn", info: "Cần xác minh" } as const;
-const slug = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "mau";
+const clean = (s: string, n: number) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, n);
+/** Tên file theo quy ước xưởng: <cỡ kim>-<mã bài>-<Tên bài>, ví dụ 12G-A1-TAYTREN (khớp backend export_basename). */
+const baseName = (gauge: string, code: string, name: string) => [clean(gauge, 4), clean(code, 20), clean(name, 40)].filter(Boolean).join("-") || "KNITAI";
 
 export default function ExportView() {
   const app = useApp();
   const doc = app.doc;
   const [machine, setMachine] = useState<string>(MACHINES[0].id);
   const [yarnType, setYarnType] = useState("");
+  const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<{ name: string; size: number; url: string } | null>(null);
   const [err, setErr] = useState("");
@@ -36,7 +39,7 @@ export default function ExportView() {
   const L = checkGrid(P, g, doc.set, G, false, 0).filter((c) => c.t !== "Hình mảnh");
   const block = L.some((c) => c.l === "err");
   const warns = L.filter((c) => c.l === "warn" || c.l === "info");
-  const nm = slug(P.name) + "-" + P.gauge.toLowerCase();
+  const nm = baseName(P.gauge, code, P.name);
 
   const fixTuck = () => {
     const add = autoTuck(P, doc.set, doc.edits, doc.sedits);
@@ -57,7 +60,7 @@ export default function ExportView() {
       simTo(sim, P, g, Math.min(1400, P.W * 6), doc.set.ratio);
       const k = g.k;
       const { blob, name } = await exportPackage({
-        project_id: id, name: P.name, customer: P.customer, yarn_type: yarnType.trim(), piece: pieceOf(P.piece).n, gauge: P.gauge, machine,
+        project_id: id, name: P.name, customer: P.customer, yarn_type: yarnType.trim(), code: code.trim(), piece: pieceOf(P.piece).n, gauge: P.gauge, machine,
         wcm: P.wcm, hcm: P.hcm, grid: g.m, palette: P.pal.slice(0, k), color_names: P.names.slice(0, k),
         yarn_codes: Array.from({ length: k }, (_, i) => doc.yarn[i] ?? ""), float_limit: doc.set.fl, float_count: g.list.length,
         warnings: warns.map((w) => `${w.t}: ${w.d}`).slice(0, 20), origin: P.origin.slice(0, 300), mockup_png: sim.toDataURL("image/png"),
@@ -107,7 +110,9 @@ export default function ExportView() {
                 <select className="input" id="xMachine" value={machine} onChange={(e) => setMachine(e.target.value)}>{MACHINES.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}</select></div>
               <div className="field"><label htmlFor="xFmt">Định dạng BMP</label><select className="input" id="xFmt" defaultValue="8"><option value="8">8-bit (bảng màu)</option><option value="24" disabled>24-bit (chờ P1)</option></select></div>
             </div>
-            <div className="field" style={{ marginTop: 14 }}><label htmlFor="xYarn">Loại sợi (không bắt buộc, ghi lên phiếu)</label>
+            <div className="field" style={{ marginTop: 14 }}><label htmlFor="xCode">Mã bài (không bắt buộc, ghép vào tên file: 12G-A1-TAYTREN)</label>
+              <input className="input" id="xCode" autoComplete="off" maxLength={30} value={code} onChange={(e) => setCode(e.target.value)} /></div>
+            <div className="field" style={{ marginTop: 10 }}><label htmlFor="xYarn">Loại sợi (không bắt buộc, ghi lên phiếu)</label>
               <input className="input" id="xYarn" autoComplete="off" maxLength={80} value={yarnType} onChange={(e) => setYarnType(e.target.value)} /></div>
             <ul className="files" style={{ marginTop: 14 }}>
               <li><span>{nm}.bmp</span><span className="muted">BMP 8-bit · {P.W}×{P.H} · ô ngoài mảnh = mã {g.k} (trắng)</span></li>

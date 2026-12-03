@@ -74,20 +74,20 @@ def test_export_package_contents():
     r = client.post("/api/export/package", json=pkg())
     assert r.status_code == 200, r.text
     assert r.headers["content-type"] == "application/zip"
-    assert r.headers["x-package-name"] == "bo-co-an-phat-12g.zip"
+    assert r.headers["x-package-name"] == "12G-BOCOANPHAT.zip"
     z = zipfile.ZipFile(io.BytesIO(r.content))
     names = set(z.namelist())
-    assert names == {"bo-co-an-phat-12g.bmp", "bo-co-an-phat-12g-phieu-thong-so.pdf",
-                     "bo-co-an-phat-12g-luoi.json", "bo-co-an-phat-12g-mockup.png"}
-    bmp = z.read("bo-co-an-phat-12g.bmp")
+    assert names == {"12G-BOCOANPHAT.bmp", "12G-BOCOANPHAT-phieu-thong-so.pdf",
+                     "12G-BOCOANPHAT-luoi.json", "12G-BOCOANPHAT-mockup.png"}
+    bmp = z.read("12G-BOCOANPHAT.bmp")
     info = read_bmp_info(bmp)
     assert (info.width, info.height, info.bit_depth) == (4, 3, 8)
     # hàng 0 (trên cùng) được ghi cuối; ô ngoài mảnh mang mã 2 (= số màu)
     stride = 4
     top_row = bmp[info.pixel_offset + 2 * stride: info.pixel_offset + 2 * stride + 4]
     assert list(top_row) == [2, 0, 1, 0]
-    assert z.read("bo-co-an-phat-12g-phieu-thong-so.pdf").startswith(b"%PDF")
-    data = json.loads(z.read("bo-co-an-phat-12g-luoi.json"))
+    assert z.read("12G-BOCOANPHAT-phieu-thong-so.pdf").startswith(b"%PDF")
+    data = json.loads(z.read("12G-BOCOANPHAT-luoi.json"))
     assert data["outside_index"] == 2 and data["sheet"]["colours"][0]["stitches"] == 8
 
 
@@ -140,5 +140,17 @@ def test_export_package_pdf_with_yarn_type():
     r = client.post("/api/export/package", json=pkg(yarn_type="Cotton chải kỹ"))
     assert r.status_code == 200, r.text
     z = zipfile.ZipFile(io.BytesIO(r.content))
-    assert z.read("bo-co-an-phat-12g-phieu-thong-so.pdf").startswith(b"%PDF")
-    assert json.loads(z.read("bo-co-an-phat-12g-luoi.json"))["sheet"]["yarn_type"] == "Cotton chải kỹ"
+    assert z.read("12G-BOCOANPHAT-phieu-thong-so.pdf").startswith(b"%PDF")
+    assert json.loads(z.read("12G-BOCOANPHAT-luoi.json"))["sheet"]["yarn_type"] == "Cotton chải kỹ"
+
+
+def test_export_name_follows_workshop_convention():
+    from engine.export_pack import export_basename
+
+    assert export_basename("12G", "A1", "Tay trên") == "12G-A1-TAYTREN"
+    assert export_basename("7G", "", "Áo len đỏ") == "7G-AOLENDO"
+    assert export_basename("12G", "a 1/2", "!!!") == "12G-A12"
+    r = client.post("/api/export/package", json=pkg(code="A1", name="Tay trên"))
+    assert r.status_code == 200, r.text
+    assert r.headers["x-package-name"] == "12G-A1-TAYTREN.zip"
+    assert "12G-A1-TAYTREN.bmp" in zipfile.ZipFile(io.BytesIO(r.content)).namelist()

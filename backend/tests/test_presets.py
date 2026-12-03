@@ -6,14 +6,14 @@ from app.config import DEFAULT_PRESETS_PATH, load_machines
 from app.schemas import MachinesConfig
 
 
-def test_presets_has_7g_and_12g():
+def test_presets_has_7g_and_14g():
     cfg = load_machines()
-    assert {p.id for p in cfg.presets} == {"7G", "12G"}
+    assert {p.id for p in cfg.presets} == {"7G", "14G"}
 
 
 @pytest.mark.parametrize(
     "preset_id, gauge, pitch, float_range",
-    [("7G", 7, 3.63, (3, 5)), ("12G", 12, 2.12, (5, 7))],
+    [("7G", 7, 3.63, (3, 5)), ("14G", 14, 1.81, (5, 7))],
 )
 def test_preset_values_follow_spec(preset_id, gauge, pitch, float_range):
     p = load_machines().get(preset_id)

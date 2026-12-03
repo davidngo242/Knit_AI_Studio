@@ -1,6 +1,6 @@
 {
   "$schema_version": 1,
-  "_note": "Hồ sơ máy & cỡ kim (spec K1). Các giá trị có pending_workshop=true là PLACEHOLDER, chờ khảo sát xưởng (spec P1 câu 2-5). Preset 12G thay cho 14G cũ theo xác nhận của David 02/12/2026 (xưởng chạy 7G và 12G); toàn bộ số liệu 12G, kể cả danh sách sản phẩm, là tạm lấy theo nhóm máy mịn. Không dùng để chạy máy thật trước khi xưởng xác nhận.",
+  "_note": "Hồ sơ máy & cỡ kim (spec K1). Các giá trị có pending_workshop=true là PLACEHOLDER, chờ khảo sát xưởng (spec P1 câu 2-5). Không dùng để chạy máy thật trước khi xưởng xác nhận.",
   "presets": [
     {
       "id": "7G",
@@ -36,18 +36,18 @@
       }
     },
     {
-      "id": "12G",
-      "label": "Máy kim 12 (12G) – hàng mỏng, bo cổ polo, mũ giày",
-      "gauge": 12,
-      "needles_per_inch": 12,
-      "needle_pitch_mm": 2.12,
+      "id": "14G",
+      "label": "Máy kim 14 (14G) – hàng mỏng, bo cổ polo, mũ giày",
+      "gauge": 14,
+      "needles_per_inch": 14,
+      "needle_pitch_mm": 1.81,
       "products": ["Áo dệt kim mỏng", "Bo cổ polo sọc/chữ/logo", "Bo tay", "Mũ giày thể thao (shoe upper)"],
       "yarn_types": ["Cotton chải kỹ", "Visco", "Rayon", "Polyester mảnh", "Len mỏng"],
       "density_per_10cm": {
-        "wales": 47,
-        "courses": 67,
+        "wales": 56,
+        "courses": 80,
         "pending_workshop": true,
-        "source": "Ước lượng tạm theo 12 kim/inch (tỷ lệ course/wale như 7G), chờ bảng Wale × Course / 10 cm của xưởng (P1 câu 3)"
+        "source": "Ước lượng tạm, chờ bảng Wale × Course / 10 cm của xưởng (P1 câu 3)"
       },
       "max_colors_per_row": {
         "value": 3,
@@ -59,13 +59,13 @@
         "value": 6,
         "range": [5, 7],
         "pending_workshop": true,
-        "source": "Tạm lấy theo nhóm máy mịn (spec K1 cũ ghi 14G float 5–7 mũi), chờ ngưỡng L_max của xưởng cho 12G (P1 câu 5)"
+        "source": "Spec K1: 14G float 5–7 mũi, chờ ngưỡng L_max của xưởng (P1 câu 5)"
       },
       "min_cluster_stitches": {
         "value": 2,
         "range": [1, 6],
         "pending_workshop": true,
-        "source": "Spec K6 thanh trượt A_min 1–6 mũi; tạm giữ 2 để giữ nét chữ mảnh như nhóm máy mịn"
+        "source": "Spec K6 thanh trượt A_min 1–6 mũi; 14G giữ nét chữ mảnh"
       }
     }
   ],

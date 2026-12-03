@@ -14,6 +14,11 @@ export type MachinePreset = {
   products: string[];
   density_per_10cm: { wales: number; courses: number; pending_workshop: boolean };
   bed_needles?: RangedValue | null;
+  machine?: {
+    models: string[]; width_inch: number; width_cm: number;
+    max_yarn_carriers: number | null; max_racking_inch: number | null;
+    pending_workshop: boolean; source: string;
+  } | null;
   max_colors_per_row: RangedValue;
   float_max_stitches: RangedValue;
   min_cluster_stitches: RangedValue;

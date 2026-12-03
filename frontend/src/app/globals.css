@@ -327,3 +327,25 @@ table.loc tbody tr{cursor:pointer}table.loc tbody tr:hover{background:var(--acce
 .segimg polygon:hover{fill:rgba(37,99,235,.25)}
 .segimg polygon.on{fill:rgba(22,163,74,.28);stroke:#16a34a;stroke-width:3px}
 .sugg[aria-checked="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+
+/* Tab Lệnh (4 lệnh KnitPaint) và bảng mã 0–255 */
+.codeinfo .codein{display:inline-flex;gap:6px;align-items:center;font-weight:600}
+.codeinfo .codein input{width:64px;min-height:32px;border:1px solid var(--line);border-radius:6px;padding:2px 6px;background:var(--surface)}
+.code[data-free="true"]{color:var(--muted);background:var(--surface-2)!important}
+.pal-group:has(.codegrid) .codegrid{max-height:100px;overflow:auto;padding-right:4px}
+.cmdpane details.cmd{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 10px;background:var(--surface)}
+.cmdpane details.cmd>summary{cursor:pointer;font-weight:600;font-size:13.5px;display:flex;gap:6px;align-items:center;min-height:32px}
+.cmdpane .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.cmdgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.cmdgrid label,.cmdpane label.bl{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);font-weight:600}
+.cmdgrid label.chk{flex-direction:row;align-items:center;gap:6px;grid-column:1/-1;color:var(--fg)}
+.cmdpane select,.cmdpane input.mini,.cmdgrid input[type=number],.pair input{min-height:34px;border:1px solid var(--line);border-radius:6px;background:var(--surface);padding:2px 8px;font-size:13px;max-width:100%;width:100%}
+.cmdpane .pairs{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.cmdpane .pair{display:grid;grid-template-columns:1fr auto 1fr auto;gap:6px;align-items:center}
+.cmdsel{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:12.5px;margin:0 0 10px}
+.lockchips{display:flex;flex-wrap:wrap;gap:6px}
+.lsw{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--line)}
+.cmderr{background:var(--err-soft,#fdecea);color:var(--err);border-radius:8px;padding:6px 10px;font-size:12.5px;margin:0 0 8px}
+.plan{margin-top:8px;font-size:13px}.plan ol{margin:0 0 6px;padding-left:18px}
+.plan .tmpnote{color:var(--warn);margin:4px 0;font-size:12.5px}
+.cmdpane small.muted{display:block;margin-top:6px;font-size:12px}

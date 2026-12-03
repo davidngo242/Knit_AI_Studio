@@ -134,3 +134,13 @@ def test_sample_generator(tmp_path):
     for f in files:
         info = read_bmp_info(f.read_bytes())
         assert info.compression == BI_RGB and info.bit_depth in (8, 24)
+
+
+@pytest.mark.parametrize("bit_depth", [8, 24])
+def test_export_pack_export_bmp(tmp_path, bit_depth):
+    from engine.export_pack import export_bmp as pack_export
+
+    grid = sample_grid(7, 5)
+    out = pack_export(grid, np.asarray(PALETTE), tmp_path / "x.bmp", bit_depth=bit_depth)
+    info = read_bmp_info(out.read_bytes())
+    assert (info.width, info.height, info.bit_depth, info.compression) == (7, 5, bit_depth, BI_RGB)

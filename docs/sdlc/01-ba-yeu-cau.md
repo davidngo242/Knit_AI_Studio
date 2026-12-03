@@ -33,7 +33,7 @@ Ngoài phạm vi mốc này:
 | Gợi ý 3 phương án, tự chèn mũi bắt sợi | **Engine** theo luật, UI gắn nhãn "AI gợi ý" | Người chọn, AI không tự quyết |
 | Giải thích lỗi và cách sửa | **AI tư vấn** (bộ luật; tùy chọn Ollama diễn đạt lại) | Chỉ giải thích, không sửa lưới |
 
-Cổng Claude API: không cài ở mốc này. Chỉ thêm khi David đồng ý dùng dịch vụ trả phí.
+Module AI cắm được (Cài đặt › Kết nối AI): Bộ luật tích hợp (mặc định, luôn bật, miễn phí), Ollama trên máy, Google Gemini (gói miễn phí, có thể dùng dữ liệu để huấn luyện), Claude API (trả phí, chỉ bật khi xưởng đồng ý), dịch vụ tương thích OpenAI. Chọn module riêng cho "hiểu mô tả" và "giải thích lỗi". Khóa chỉ lưu ở máy chủ (backend/data/ai_config.json hoặc biến môi trường), không gửi về trình duyệt. Module ngoài lỗi thì tự quay về bộ luật và ghi lý do.
 
 ## User story và tiêu chí nghiệm thu
 
@@ -48,7 +48,7 @@ Là nhân viên mẫu, tôi muốn tìm lại mẫu cũ trong vài giây để s
 ### US2 · Tạo mẫu mới 3 bước (A3-1, IN1–IN5, K1)
 - **AC2.1** Bước 1 chọn 1 trong 3 nguồn; bấm Tiếp tục khi chưa chọn thì báo lỗi cạnh ô.
 - **AC2.2** Ảnh: kéo thả hoặc chọn PNG/JPG/WEBP/BMP ≤ 15 MB; sai định dạng, quá dung lượng hoặc ảnh hỏng thì báo lỗi bằng câu cụ thể. Có 3 ảnh mẫu.
-- **AC2.3** Mô tả AI: mỗi lần gõ, khung "AI hiểu là" hiện các thông số AI rút ra, nguồn AI (bộ luật/Ollama), từ AI chưa hiểu; ảnh phác cập nhật theo.
+- **AC2.3** Mô tả AI: mỗi lần gõ, khung "AI hiểu là" hiện các thông số AI rút ra, nguồn AI (bộ luật hoặc module đã kết nối), từ AI chưa hiểu; ảnh phác cập nhật theo.
 - **AC2.4** Mô tả có hình mảnh/cỡ kim/kích thước thì bước 3 điền sẵn, có nhãn "AI điền".
 - **AC2.5** Bước 3: số kim × số hàng tính ngay theo preset máy từ máy chủ, nhãn "số tạm, chờ xưởng"; vượt khổ máy thì chặn.
 

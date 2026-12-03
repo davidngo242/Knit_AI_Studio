@@ -1,0 +1,96 @@
+/* Vẽ hoa văn nguồn từ thông số AI hiểu được (thay cho ảnh khi người dùng mô tả bằng lời). */
+import type { DesignSpec } from "./types";
+
+export function drawDesign(cv: HTMLCanvasElement, spec: DesignSpec) {
+  const x = cv.getContext("2d")!, w = cv.width, h = cv.height, P = spec.pal, u = w / (spec.wcm || 40);
+  x.fillStyle = P[0]; x.fillRect(0, 0, w, h);
+  const grid = (step: number, fn: (cx: number, cy: number, row: number) => void) => {
+    for (let yy = step / 2, row = 0; yy < h + step; yy += step, row++)
+      for (let xx = row % 2 ? step : step / 2; xx < w + step; xx += step) fn(xx, yy, row);
+  };
+  const dia = (cx: number, cy: number, r: number, col: string) => {
+    x.fillStyle = col; x.beginPath(); x.moveTo(cx, cy - r); x.lineTo(cx + r, cy); x.lineTo(cx, cy + r); x.lineTo(cx - r, cy); x.closePath(); x.fill();
+  };
+  switch (spec.motif) {
+    case "text": {
+      const bh = Math.max(h * 0.1, u * 0.8);
+      x.fillStyle = P[1]; x.fillRect(0, 0, w, bh); x.fillRect(0, h - bh, w, bh);
+      x.fillStyle = P[3]; x.fillRect(0, bh + u * 0.5, w, u * 0.45); x.fillRect(0, h - bh - u * 0.95, w, u * 0.45);
+      const t = (spec.text || "KNIT").toUpperCase();
+      const fs = Math.min(h * 0.42, w / (t.length * 0.78));
+      x.font = "700 " + fs + "px Arial, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle";
+      x.fillStyle = P[2]; x.fillText(t, w / 2, h / 2 + fs * 0.04);
+      const r = Math.min(h * 0.22, u * 3);
+      if (w / h > 2.2) { dia(w * 0.11, h / 2, r, P[3]); dia(w * 0.89, h / 2, r, P[3]); dia(w * 0.11, h / 2, r * 0.45, P[1]); dia(w * 0.89, h / 2, r * 0.45, P[1]); }
+      break;
+    }
+    case "snow": {
+      const s = u * 7;
+      x.strokeStyle = P[1]; x.lineWidth = u * 0.55; x.lineCap = "round";
+      grid(s, (cx, cy) => {
+        const R = u * 2.3;
+        for (let k = 0; k < 6; k++) {
+          const a = (k * Math.PI) / 3;
+          x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + R * Math.cos(a), cy + R * Math.sin(a)); x.stroke();
+          const mx = cx + R * 0.6 * Math.cos(a), my = cy + R * 0.6 * Math.sin(a);
+          x.beginPath(); x.moveTo(mx, my); x.lineTo(mx + R * 0.32 * Math.cos(a + 0.8), my + R * 0.32 * Math.sin(a + 0.8));
+          x.moveTo(mx, my); x.lineTo(mx + R * 0.32 * Math.cos(a - 0.8), my + R * 0.32 * Math.sin(a - 0.8)); x.stroke();
+        }
+      });
+      const bh = Math.max(u * 3, h * 0.08);
+      x.fillStyle = P[2]; x.fillRect(0, h - bh, w, bh);
+      x.fillStyle = P[3]; for (let xx = u; xx < w; xx += u * 2.2) x.fillRect(xx, h - bh - u * 0.9, u * 0.8, u * 0.8);
+      break;
+    }
+    case "diamond": {
+      const s = u * 5.5;
+      grid(s, (cx, cy) => { dia(cx, cy, u * 2.2, P[1]); dia(cx, cy, u * 1.1, P[2]); dia(cx, cy, u * 0.4, P[3]); });
+      break;
+    }
+    case "stripe": {
+      const b = u * 1.6;
+      for (let yy = 0, i = 0; yy < h; yy += b, i++) { x.fillStyle = P[[0, 1, 0, 2, 0, 3][i % 6]]; x.fillRect(0, yy, w, b + 1); }
+      break;
+    }
+    case "check": {
+      const s = u * 3;
+      for (let yy = 0; yy < h; yy += s) for (let xx = 0; xx < w; xx += s) { x.fillStyle = (xx / s + yy / s) % 2 ? P[1] : P[0]; x.fillRect(xx, yy, s + 1, s + 1); }
+      x.fillStyle = P[2];
+      for (let yy = 0; yy < h; yy += s * 2) x.fillRect(0, yy, w, u * 0.45);
+      for (let xx = 0; xx < w; xx += s * 2) x.fillRect(xx, 0, u * 0.45, h);
+      break;
+    }
+    case "heart": {
+      const s = u * 6;
+      grid(s, (cx, cy) => {
+        const r = u * 1.1;
+        x.fillStyle = P[1]; x.beginPath(); x.arc(cx - r * 0.9, cy - r * 0.3, r, 0, Math.PI * 2); x.arc(cx + r * 0.9, cy - r * 0.3, r, 0, Math.PI * 2); x.fill();
+        x.beginPath(); x.moveTo(cx - r * 1.9, cy - r * 0.1); x.lineTo(cx, cy + r * 2); x.lineTo(cx + r * 1.9, cy - r * 0.1); x.closePath(); x.fill();
+        x.fillStyle = P[2]; x.fillRect(cx + s / 2 - u * 0.5, cy - u * 0.5, u, u);
+      });
+      break;
+    }
+    case "flower": {
+      const s = u * 6.5;
+      grid(s, (cx, cy) => {
+        const r = u * 0.95;
+        x.fillStyle = P[3]; x.beginPath(); x.ellipse(cx + r * 1.6, cy + r * 1.9, r * 0.9, r * 0.45, 0.6, 0, Math.PI * 2); x.fill();
+        x.fillStyle = P[1];
+        for (let k = 0; k < 5; k++) { const a = (k * Math.PI * 2) / 5; x.beginPath(); x.arc(cx + r * 1.1 * Math.cos(a), cy + r * 1.1 * Math.sin(a), r * 0.75, 0, Math.PI * 2); x.fill(); }
+        x.fillStyle = P[2]; x.beginPath(); x.arc(cx, cy, r * 0.6, 0, Math.PI * 2); x.fill();
+      });
+      break;
+    }
+  }
+  if (spec.photo) {
+    // làm giống ảnh chụp: đổ bóng + nhiễu (ảnh mẫu thử tách màu)
+    const g = x.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0, "rgba(255,255,255,.10)"); g.addColorStop(1, "rgba(0,0,0,.14)");
+    x.fillStyle = g; x.fillRect(0, 0, w, h);
+    const id = x.getImageData(0, 0, w, h), d = id.data;
+    let s = spec.seed || 9;
+    const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+    for (let i = 0; i < d.length; i += 4) { const n = (rnd() - 0.5) * 30; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+    x.putImageData(id, 0, 0);
+  }
+}

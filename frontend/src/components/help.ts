@@ -1,0 +1,53 @@
+import type { Route } from "./store";
+
+export const HELP: Record<Route, { t: string; p: string; c: string[]; ai: string[]; o: string[] }> = {
+  "thu-vien": {
+    t: "Thư viện mẫu",
+    p: "Tìm lại mẫu cũ trong vài giây, mở để sửa tiếp, hoặc biến tấu thành mẫu mới. Dữ liệu lưu trên máy chủ của xưởng (SQLite).",
+    c: ["Tìm theo tên, khách, thẻ; lọc 7G/12G; sắp xếp.", "Thẻ mẫu: ảnh lưới thật, kim × hàng, trạng thái Nháp/Đã xuất.", "Mở, Biến tấu, Xóa (có hỏi lại)."],
+    ai: ["Không có AI ở màn này."],
+    o: ["Quyền xem theo khách hàng (để bản sau)."],
+  },
+  "tao-moi": {
+    t: "Tạo mẫu mới (3 bước)",
+    p: "Mỗi bước một quyết định. Dùng mặc định thì 3 cú bấm là có lưới.",
+    c: ["Bước 1: chọn nguồn (ảnh / kho mẫu / mô tả).", "Bước 2: nạp ảnh, chọn mẫu gốc + câu biến tấu, hoặc gõ mô tả.", "Bước 3: hình mảnh, cỡ kim, kích thước; số kim × hàng tính ngay theo hồ sơ máy."],
+    ai: ["AI đọc câu mô tả tiếng Việt và rút ra họa tiết, màu, chữ, hình mảnh, cỡ kim, kích thước.", "Khung “AI hiểu là” cho thấy từng ý AI hiểu và module nào đã hiểu (bộ luật tích hợp hoặc module đã kết nối).", "Ý AI chưa hỗ trợ được báo lại, không đoán bừa."],
+    o: ["Mật độ hàng 7G/12G còn là số tạm (P1 câu 3)."],
+  },
+  "dang-tao": {
+    t: "AI đang dựng lưới",
+    p: "Cho thấy từng bước theo đúng thứ tự engine và ai làm bước nào.",
+    c: ["Các bước có trạng thái chờ / đang chạy / xong.", "Nút hủy quay về bước 3, giữ nguyên đầu vào."],
+    ai: ["Bước dựng lưới (resample, quantize, denoise, kiểm float) do engine tất định làm, không phải AI: cùng đầu vào luôn ra cùng lưới."],
+    o: [],
+  },
+  "phuong-an": {
+    t: "Chọn phương án",
+    p: "AI không tự quyết thay người: đưa 3 phương án đánh đổi chi tiết ↔ dễ dệt, số liệu đếm thật trên lưới.",
+    c: ["Mỗi thẻ: ảnh lưới, số màu, số float, màu tối đa/hàng, lỗi mũi.", "Tạo lại đổi mức làm sạch."],
+    ai: ["Nhãn “AI khuyên dùng” chọn theo luật: ít lỗi nhất mà vẫn giữ nhiều màu nhất, lý do ghi ngay dưới thẻ.", "Mũi bắt sợi ở phương án B do engine chèn theo luật chia đều."],
+    o: [],
+  },
+  studio: {
+    t: "Studio",
+    p: "Chỉnh lưới mũi. Cơ bản: AI tự kiểm, chỉnh màu/thanh trượt, kéo thả mẫu con. Chuyên sâu: sửa từng mũi bằng mã màu 0–39 như KnitPaint.",
+    c: ["Thanh trên: trạng thái lưu, chế độ, 5 kiểu xem, thu phóng, Lưu, Xuất xưởng.", "Cột công cụ: bút, tô vùng, hút, kéo; hoàn tác/làm lại.", "Bảng phải: Chỉnh nhanh, Cấu hình, AI kiểm (Locate), Mũi."],
+    ai: ["Kiểm lỗi (float, mũi bắt sợi liền nhau, số màu/hàng, bo) do engine làm sau mỗi lần sửa.", "Nút “AI giải thích” hỏi module AI vì sao lỗi và cách sửa; AI chỉ giải thích, không tự sửa lưới.", "“Để AI chèn mũi bắt sợi” là luật chia đều của engine."],
+    o: ["Bảng mã KnitPaint thật của xưởng.", "Ai được vào chế độ Chuyên sâu."],
+  },
+  xuat: {
+    t: "Xuất xưởng",
+    p: "Cửa cuối trước khi gửi thợ máy. Checklist tính lại từ lưới; lỗi đỏ khóa nút tạo gói. Máy chủ kiểm lại giới hạn cứng trước khi ghi BMP.",
+    c: ["Checklist xanh/vàng/đỏ có nút làm tiếp.", "Gói .zip: BMP 8-bit, phiếu thông số HTML, ảnh mô phỏng PNG, lưới JSON.", "Ô nhập mã sợi theo kho."],
+    ai: ["Không có AI quyết định ở màn này; mọi kiểm tra là luật tất định."],
+    o: ["BMP 8-bit hay 24-bit, mã màu bắt đầu từ 0 hay 1 (P1 câu 2, 9).", "Vùng ngoài hình mảnh ghi mã gì."],
+  },
+  "cai-dat": {
+    t: "Kết nối AI",
+    p: "Chọn module AI cho từng việc. Không kết nối gì thì app vẫn chạy bằng bộ luật tích hợp, miễn phí.",
+    c: ["Danh sách module: chi phí, quyền riêng tư, ô nhập địa chỉ/khóa.", "Kiểm tra kết nối: gọi thử một câu mẫu, đo thời gian.", "Chọn module cho “Hiểu mô tả” và “Giải thích lỗi”."],
+    ai: ["Khóa API chỉ lưu ở máy chủ của xưởng, không gửi về trình duyệt.", "Module ngoài lỗi hoặc hết giờ thì tự quay về bộ luật và ghi lý do."],
+    o: ["Có dùng dịch vụ trả phí hay không là quyết định của xưởng."],
+  },
+};

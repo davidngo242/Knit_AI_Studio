@@ -5,6 +5,8 @@ from __future__ import annotations
 import cv2
 import numpy as np
 
+PRESHRINK = 4
+
 
 def target_grid_size(width_cm: float, height_cm: float, wales_per_10cm: float,
                      courses_per_10cm: float) -> tuple[int, int]:
@@ -39,6 +41,12 @@ def resample_to_grid(image: np.ndarray, needles: int, rows: int) -> np.ndarray:
     if needles < 1 or rows < 1:
         raise ValueError("needles và rows phải >= 1")
     img = np.ascontiguousarray(image, dtype=np.uint8)
+    # Ảnh lớn: thu về ≤ PRESHRINK × lưới đích trước khi lọc song phương (nhanh hơn hàng chục lần,
+    # kết quả cuối gần như không đổi vì cuối cùng vẫn INTER_AREA về lưới).
+    th, tw = rows * PRESHRINK, needles * PRESHRINK
+    if img.shape[0] > th or img.shape[1] > tw:
+        img = cv2.resize(img, (min(img.shape[1], tw), min(img.shape[0], th)),
+                         interpolation=cv2.INTER_AREA)
     # Bilateral làm phẳng vùng màu, giữ cạnh, trước khi thu nhỏ (tránh viền màu giả).
     smoothed = cv2.bilateralFilter(img, d=5, sigmaColor=40, sigmaSpace=5)
     return cv2.resize(smoothed, (needles, rows), interpolation=cv2.INTER_AREA)

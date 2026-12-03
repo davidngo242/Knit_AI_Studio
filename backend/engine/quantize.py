@@ -6,6 +6,8 @@ import cv2
 import numpy as np
 from sklearn.cluster import KMeans
 
+KMEANS_SAMPLE = 20000
+
 
 def rgb_to_lab(rgb: np.ndarray) -> np.ndarray:
     """RGB uint8 (..., 3) → CIELAB float32 (thang OpenCV 8-bit đã quy về L 0–100)."""
@@ -33,8 +35,13 @@ def quantize_lab(image: np.ndarray, n_colors: int, seed: int = 0) -> tuple[np.nd
     lab = rgb_to_lab(image).reshape(-1, 3)
     uniq = np.unique(np.asarray(image, dtype=np.uint8).reshape(-1, 3), axis=0)
     k = min(n_colors, len(uniq))
-    km = KMeans(n_clusters=k, init="k-means++", n_init=4, random_state=seed).fit(lab)
-    labels = km.labels_
+    km = KMeans(n_clusters=k, init="k-means++", n_init=4, random_state=seed)
+    if len(lab) > KMEANS_SAMPLE:  # lưới lớn: học tâm cụm trên mẫu, gán nhãn cho toàn bộ
+        idx = np.random.default_rng(seed).choice(len(lab), KMEANS_SAMPLE, replace=False)
+        km.fit(lab[idx])
+        labels = km.predict(lab)
+    else:
+        labels = km.fit(lab).labels_
     palette = np.zeros((k, 3), dtype=np.uint8)
     flat = np.asarray(image, dtype=np.uint8).reshape(-1, 3)
     for i in range(k):

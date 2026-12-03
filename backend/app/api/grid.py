@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 from PIL import Image
 
 from app.config import load_machines
-from engine.denoise import remove_small_clusters
+from engine.denoise import mode_filter_preserve_lines, remove_small_clusters
 from engine.locate import CheckLimits, check_grid, summarize
 from engine.quantize import enforce_row_color_limit, merge_similar_colors, quantize_lab
 from engine.resample import grid_size_for_image, resample_to_grid
@@ -20,6 +20,8 @@ router = APIRouter(prefix="/api", tags=["grid"])
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 MAX_NEEDLES = 1000
 MAX_GRID_CELLS = 400_000
+MAX_IMAGE_PIXELS = 40_000_000
+Image.MAX_IMAGE_PIXELS = MAX_IMAGE_PIXELS * 2  # PIL tự chặn bom giải nén ở 2× ngưỡng
 
 
 def _hex(rgb) -> str:
@@ -42,16 +44,32 @@ async def grid_from_image(
     merge_delta_e: float = Form(10.0, ge=0),
     enforce_row_limit: bool = Form(True),
     denoise: bool = Form(True),
+    smooth: bool = Form(True, description="Mode filter 3×3 giữ nét liền (K7)"),
 ) -> dict:
     """Ảnh → lưới màu theo cỡ kim. Số hàng tự tính theo tỷ lệ ảnh và tỷ lệ mũi của preset."""
     preset = _preset_or_404(preset_id)
     data = await file.read()
     if len(data) > MAX_UPLOAD_BYTES:
         raise HTTPException(status_code=413, detail="Ảnh quá lớn (tối đa 10 MB)")
+    if not data:
+        raise HTTPException(status_code=400, detail="File rỗng")
     try:
-        img = np.array(Image.open(io.BytesIO(data)).convert("RGB"))
+        pil = Image.open(io.BytesIO(data))
+        if pil.width * pil.height > MAX_IMAGE_PIXELS:  # kiểm trước khi giải mã đầy đủ
+            raise HTTPException(status_code=413, detail="Ảnh quá nhiều điểm ảnh (tối đa 40 MP)")
+        if pil.width < 1 or pil.height < 1:
+            raise ValueError
+        if pil.mode in ("P", "LA", "RGBA"):  # nền trong suốt → trắng (không phải đen)
+            rgba = pil.convert("RGBA")
+            bg = Image.new("RGB", rgba.size, (255, 255, 255))
+            bg.paste(rgba, mask=rgba.getchannel("A"))
+            img = np.array(bg)
+        else:
+            img = np.array(pil.convert("RGB"))
+    except HTTPException:
+        raise
     except Exception:
-        raise HTTPException(status_code=400, detail="Không đọc được ảnh")
+        raise HTTPException(status_code=400, detail="Không đọc được ảnh (hỏng hoặc sai định dạng)")
 
     d = preset.density_per_10cm
     n, rows = grid_size_for_image(img.shape[1], img.shape[0], needles, d.wales, d.courses)
@@ -63,10 +81,13 @@ async def grid_from_image(
     if merge_delta_e > 0:
         grid, palette = merge_similar_colors(grid, palette, merge_delta_e)
     limits = CheckLimits.from_preset(preset)
-    if enforce_row_limit:
-        grid = enforce_row_color_limit(grid, palette, limits.max_colors)
+    # Khử nhiễu (K6, K7) trước, ép số màu/hàng (K5) sau cùng để không bị lọc làm vượt cò sợi.
     if denoise:
         grid = remove_small_clusters(grid, limits.min_cluster)
+    if smooth:
+        grid = mode_filter_preserve_lines(grid)
+    if enforce_row_limit:
+        grid = enforce_row_color_limit(grid, palette, limits.max_colors)
     # Đánh số lại màu liên tục sau các bước gộp
     used = np.unique(grid)
     lut = {int(o): i for i, o in enumerate(used)}

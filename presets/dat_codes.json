@@ -1,0 +1,34 @@
+{
+  "$schema_version": 1,
+  "verified_with_workshop": false,
+  "_note": "CHƯA KIỂM CHỨNG với xưởng/KnitPaint của xưởng. Bảng 'lệnh mũi → mã màu' chép nguyên từ mã nguồn công khai knitout_to_dat_python (MIT/Wesleyan/CMU Textiles Lab, bản Python của knitout-to-dat). Đó là quy ước của dự án đó cho máy Shima Seiki dùng knitout, không phải tài liệu chính thức của Shima Seiki và chưa chắc khớp bảng mã KnitPaint đời cũ ở xưởng. Không dùng để chạy máy thật trước khi đối chiếu.",
+  "sources": [
+    "https://mhofmann-khoury.github.io/knitout_to_dat_python/_modules/knitout_to_dat_python/dat_file_structure/dat_codes/operation_colors.html",
+    "https://mhofmann-khoury.github.io/knitout_to_dat_python/_modules/knitout_to_dat_python/dat_file_structure/dat_codes/option_value_colors.html",
+    "https://mhofmann-khoury.github.io/knitout_to_dat_python/_modules/knitout_to_dat_python/dat_file_structure/knitout_to_dat_converter.html"
+  ],
+  "operations": {
+    "SOFT_MISS": 16, "MISS_FRONT": 216, "MISS_BACK": 217,
+    "TUCK_FRONT": 11, "TUCK_BACK": 12,
+    "KNIT_FRONT": 51, "DROP": 51, "KNIT_BACK": 52,
+    "KNIT_FRONT_KNIT_BACK": 3, "KNIT_FRONT_TUCK_BACK": 41,
+    "TUCK_FRONT_KNIT_BACK": 42, "TUCK_FRONT_TUCK_BACK": 88,
+    "XFER_TO_BACK": 20, "XFER_TO_FRONT": 30,
+    "SPLIT_TO_BACK": 101, "SPLIT_TO_FRONT": 102
+  },
+  "options": {
+    "Link_Process": {"Ignore_Link_Process": 1},
+    "Drop_Sinker": {"Standard": 0, "Drop_Sinker": 11},
+    "Amiss_Split_Hook": {"Split_Hook": 10},
+    "Pause": {"Pause": 20},
+    "Hook_Operation": {"No_Hook_Operation": 0, "In_Hook_Operation": 10, "Out_Hook_Operation": 20, "ReleaseHook_Operation": 90},
+    "Knit_Cancel": {"Standard": 0, "Knit_Cancel": 1, "Carriage_Move": 2},
+    "Transfer_Type": {"No_Sliders": 0, "To_Sliders": 1, "From_Sliders": 3},
+    "Rack_Direction": {"Left": 10, "Right": 11},
+    "Rack_Pitch": {"Standard": 0, "All_Needle": 1},
+    "Carriage_Pass_Direction": {"Unspecified": 1, "Rightward": 6, "Leftward": 7},
+    "Presser_Setting": {"Off": 0, "Auto": 0, "On": 101}
+  },
+  "no_carriers": 255,
+  "undocumented": ["WIDTH_SPECIFIER", "palette entry meaning", "option_lines positions", "header bytes other than x/y extents and the two 1000 values"]
+}

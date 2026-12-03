@@ -10,11 +10,11 @@ import base64
 import io
 import re
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, File, HTTPException, UploadFile
 from PIL import Image
 from pydantic import BaseModel, Field, field_validator
 
-from app.ai import image, providers, service
+from app.ai import image, providers, segment, service
 from app.api.grid import image_to_grid
 from app.config import load_machines
 from app.ai.intent import Advice, DesignIntent, ExplainRequest, ParseRequest
@@ -207,3 +207,36 @@ def image_generate(req: ImageGenerate) -> dict:
     pil.save(buf, "PNG")
     return {"image": "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii"),
             "source": src, "engine": engine, "used_today": image.public_view()["used_today"]}
+
+
+# ---------------- Tách vùng trang phục (SegFormer clothes, chạy trên máy) ----------------
+
+SEGMENT_MAX_BYTES = 15 * 1024 * 1024
+
+
+@router.get("/segment/status")
+def segment_status() -> dict:
+    return segment.status()
+
+
+@router.post("/segment/download")
+def segment_download() -> dict:
+    """Tải model tách vùng về máy (chỉ khi người dùng bấm). Ảnh không bao giờ gửi ra ngoài."""
+    try:
+        return segment.download()
+    except segment.SegmentError as e:
+        raise HTTPException(e.status, str(e)) from e
+
+
+@router.post("/segment")
+def segment_image(file: UploadFile = File(...)) -> dict:
+    """Ảnh → các vùng trang phục (viền + ảnh cắt từng vùng). Chưa có model → 409, giao diện dùng cả ảnh."""
+    data = file.file.read(SEGMENT_MAX_BYTES + 1)
+    if len(data) > SEGMENT_MAX_BYTES:
+        raise HTTPException(413, "Ảnh quá lớn (tối đa 15 MB)")
+    if not data:
+        raise HTTPException(400, "File rỗng")
+    try:
+        return segment.segment(data)
+    except segment.SegmentError as e:
+        raise HTTPException(e.status, str(e)) from e

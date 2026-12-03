@@ -349,3 +349,11 @@ table.loc tbody tr{cursor:pointer}table.loc tbody tr:hover{background:var(--acce
 .plan{margin-top:8px;font-size:13px}.plan ol{margin:0 0 6px;padding-left:18px}
 .plan .tmpnote{color:var(--warn);margin:4px 0;font-size:12.5px}
 .cmdpane small.muted{display:block;margin-top:6px;font-size:12px}
+
+/* Nhóm mã mũi (Chuyên sâu) */
+.codecol{display:flex;flex-direction:column;gap:4px;flex:none}
+.codegroups{display:flex;flex-wrap:nowrap;gap:4px}
+.codegroups button{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:2px 8px;min-height:26px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.codegroups button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.codeinfo b i.tmp{margin-left:6px}
+.codeinfo{width:300px;max-height:104px;overflow:auto;flex:none}

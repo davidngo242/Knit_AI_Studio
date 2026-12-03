@@ -53,6 +53,12 @@ def grid_from_image(
         raise HTTPException(status_code=413, detail="Ảnh quá lớn (tối đa 10 MB)")
     if not data:
         raise HTTPException(status_code=400, detail="File rỗng")
+    return image_to_grid(data, preset, needles, n_colors, merge_delta_e, enforce_row_limit, denoise, smooth)
+
+
+def image_to_grid(data: bytes, preset, needles: int, n_colors: int = 4, merge_delta_e: float = 10.0,
+                  enforce_row_limit: bool = True, denoise: bool = True, smooth: bool = True) -> dict:
+    """Engine lưới cho mọi ảnh (ảnh tải lên, ảnh Image AI): giảm màu, khử nhiễu, ép cò sợi, kiểm float."""
     try:
         pil = Image.open(io.BytesIO(data))
         if pil.width * pil.height > MAX_IMAGE_PIXELS:  # kiểm trước khi giải mã đầy đủ

@@ -43,6 +43,8 @@ export interface Wizard {
   libP: Project | null;
   libPrompt: string;
   aiPrompt: string;
+  aiImg: HTMLImageElement | null;
+  aiImgLabel: string;
   piece: PieceId;
   gauge: GaugeId;
   wcm: number;
@@ -55,7 +57,7 @@ export interface Wizard {
 }
 export const freshWz = (): Wizard => ({
   step: 1, src: null, img: null, imgLabel: "", imgMeta: "", sample: null, libId: null, libName: "", libMotif: null, libP: null,
-  libPrompt: "", aiPrompt: "", piece: "polo", gauge: "12G", wcm: 40, hcm: 8, name: "", customer: "", nameTouched: false,
+  libPrompt: "", aiPrompt: "", aiImg: null, aiImgLabel: "", piece: "polo", gauge: "12G", wcm: 40, hcm: 8, name: "", customer: "", nameTouched: false,
   aiFilled: [], err: {},
 });
 

@@ -21,9 +21,59 @@ def export_bmp(grid: np.ndarray, palette: np.ndarray, path: Path, bit_depth: int
     return path
 
 
-def build_tech_sheet(**fields) -> dict:
-    """Sinh dữ liệu Tech Sheet: dòng máy, cỡ kim, số kim × số hàng, bảng màu, cảnh báo (EX5).
+def build_tech_sheet(
+    *,
+    name: str,
+    machine: str,
+    gauge: str,
+    grid: np.ndarray,
+    palette_hex: list[str],
+    color_names: list[str],
+    yarn_codes: list[str],
+    wales_per_10cm: float,
+    courses_per_10cm: float,
+    pending: bool,
+    customer: str = "",
+    piece: str = "",
+    size_cm: tuple[float, float] | None = None,
+    float_limit: int | None = None,
+    float_count: int = 0,
+    warnings: list[str] | None = None,
+    origin: str = "",
+) -> dict:
+    """Sinh dữ liệu Tech Sheet (EX5): dòng máy, cỡ kim, mật độ, kim × hàng, bảng màu sợi, cảnh báo.
 
-    TODO(EX5).
+    ``grid`` dùng -1 cho ô ngoài hình mảnh. Số mũi mỗi màu đếm trên phần trong mảnh.
     """
-    raise NotImplementedError("EX5 build_tech_sheet chưa cài đặt")
+    g = np.asarray(grid)
+    rows, needles = g.shape
+    inside = g >= 0
+    colours = []
+    for i, hx in enumerate(palette_hex):
+        colours.append({
+            "index": i,
+            "hex": hx,
+            "name": color_names[i] if i < len(color_names) else "",
+            "carrier": i + 1,
+            "yarn_code": yarn_codes[i] if i < len(yarn_codes) else "",
+            "stitches": int((g == i).sum()),
+        })
+    per_row = [len(set(r[r >= 0].tolist())) for r in g]
+    return {
+        "name": name,
+        "customer": customer,
+        "piece": piece,
+        "machine": machine,
+        "gauge": gauge,
+        "size_cm": list(size_cm) if size_cm else None,
+        "density_per_10cm": {"wales": wales_per_10cm, "courses": courses_per_10cm, "pending": pending},
+        "needles": needles,
+        "rows": rows,
+        "stitches_inside": int(inside.sum()),
+        "max_colors_per_row": max(per_row) if per_row else 0,
+        "colours": colours,
+        "float_limit": float_limit,
+        "float_count": float_count,
+        "warnings": list(warnings or []),
+        "origin": origin,
+    }

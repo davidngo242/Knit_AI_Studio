@@ -8,6 +8,12 @@
       "gauge": 7,
       "needles_per_inch": 7,
       "needle_pitch_mm": 3.63,
+      "bed_needles": {
+        "value": 504,
+        "range": [300, 800],
+        "pending_workshop": true,
+        "source": "Khổ kim tạm (máy 72 inch × 7 kim/inch), chờ khổ máy thật của xưởng (P1)"
+      },
       "products": ["Áo len dày", "Khăn quàng", "Mũ len", "Mảnh thân Jacquard"],
       "yarn_types": ["Len lông cừu dày", "Acrylic to", "Chenille"],
       "density_per_10cm": {
@@ -41,6 +47,12 @@
       "gauge": 12,
       "needles_per_inch": 12,
       "needle_pitch_mm": 2.12,
+      "bed_needles": {
+        "value": 864,
+        "range": [500, 1300],
+        "pending_workshop": true,
+        "source": "Khổ kim tạm (máy 72 inch × 12 kim/inch), chờ khổ máy thật của xưởng (P1)"
+      },
       "products": ["Áo dệt kim mỏng", "Bo cổ polo sọc/chữ/logo", "Bo tay", "Mũ giày thể thao (shoe upper)"],
       "yarn_types": ["Cotton chải kỹ", "Visco", "Rayon", "Polyester mảnh", "Len mỏng"],
       "density_per_10cm": {

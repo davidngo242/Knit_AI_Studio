@@ -35,6 +35,7 @@ class MachinePreset(BaseModel):
     products: list[str] = []
     yarn_types: list[str] = []
     density_per_10cm: Density
+    bed_needles: RangedValue | None = None
     max_colors_per_row: RangedValue
     float_max_stitches: RangedValue
     min_cluster_stitches: RangedValue

@@ -1,11 +1,27 @@
+import logging
 import os
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import ai, export, grid, library, machines, projects, subpatterns
+from app import db
+from app.api import ai, export, grid, library, machines, projects, settings, subpatterns
 
-app = FastAPI(title="KnitAI Studio API", version="0.2.0")
+log = logging.getLogger("knitai")
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    try:
+        moved = db.migrate_legacy_db()
+        if moved:
+            log.info("Đã chuyển %d mẫu từ DB cũ sang thư mục thư viện", moved)
+    except Exception:  # noqa: BLE001 - lỗi chuyển dữ liệu không được chặn app khởi động
+        log.exception("Chuyển dữ liệu từ DB cũ lỗi")
+    yield
+
+app = FastAPI(title="KnitAI Studio API", version="0.3.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -22,6 +38,7 @@ app.include_router(projects.router)
 app.include_router(export.router)
 app.include_router(library.router)
 app.include_router(subpatterns.router)
+app.include_router(settings.router)
 
 
 @app.get("/api/health")

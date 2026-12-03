@@ -173,8 +173,8 @@ def export_package(req: PackageRequest) -> Response:
             except (binascii.Error, ValueError) as exc:
                 raise HTTPException(422, "Ảnh mô phỏng hỏng") from exc
 
-    if req.project_id:
-        db.update_project(req.project_id, {"status": "Đã xuất"})
+    if req.project_id and db.update_project(req.project_id, {"status": "Đã xuất"}):
+        db.save_export(req.project_id, f"{base}.zip", buf.getvalue())  # lưu bản gói vào thư mục mẫu
     return Response(
         buf.getvalue(), media_type="application/zip",
         headers={"Content-Disposition": f'attachment; filename="{base}.zip"', "X-Package-Name": f"{base}.zip"},

@@ -1,4 +1,4 @@
-"""API thư viện mẫu (EX6, IN3): CRUD trên SQLite."""
+"""API thư viện mẫu (EX6, IN3): CRUD trên kho thư mục local-first (app.db), khóa mẫu giữa các máy."""
 
 from __future__ import annotations
 
@@ -87,5 +87,25 @@ def update_project(pid: str, p: ProjectPatch) -> dict:
 @router.delete("/{pid}", status_code=204)
 def delete_project(pid: str) -> Response:
     if not db.delete_project(pid):
+        raise HTTPException(404, "Không tìm thấy mẫu")
+    return Response(status_code=204)
+
+
+class LockIn(BaseModel):
+    force: bool = False
+
+
+@router.post("/{pid}/lock")
+def lock_project(pid: str, body: LockIn | None = None) -> dict:
+    """Đánh dấu máy này đang mở mẫu. Máy khác đang mở thì trả ok=false kèm máy đó (trừ khi force)."""
+    res = db.acquire_lock(pid, force=bool(body and body.force))
+    if res is None:
+        raise HTTPException(404, "Không tìm thấy mẫu")
+    return res
+
+
+@router.delete("/{pid}/lock", status_code=204)
+def unlock_project(pid: str) -> Response:
+    if not db.release_lock(pid):
         raise HTTPException(404, "Không tìm thấy mẫu")
     return Response(status_code=204)

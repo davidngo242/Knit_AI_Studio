@@ -1,4 +1,7 @@
-"""API thư viện mẫu: CRUD, tìm/lọc theo cỡ kim + thẻ, nhân bản để biến tấu."""
+"""API thư viện lưới thô: CRUD, tìm/lọc theo cỡ kim + thẻ, nhân bản để biến tấu.
+
+Dùng chung kho mẫu local-first với /api/projects (xem app.db), không có DB riêng.
+"""
 
 from __future__ import annotations
 
@@ -96,7 +99,7 @@ class DuplicateIn(BaseModel):
     name: str | None = Field(None, min_length=1, max_length=120)
 
 
-def _404(pid: int):
+def _404(pid: str):
     raise HTTPException(status_code=404, detail=f"Không có mẫu #{pid}")
 
 
@@ -122,13 +125,13 @@ def list_tags(gauge: str | None = None) -> list[dict]:
 
 
 @router.get("/{pid}")
-def get_pattern(pid: int) -> dict:
+def get_pattern(pid: str) -> dict:
     p = store.get(pid)
     return p if p else _404(pid)
 
 
 @router.get("/{pid}/thumbnail")
-def get_thumbnail(pid: int) -> Response:
+def get_thumbnail(pid: str) -> Response:
     png = store.get_thumbnail(pid)
     if png is None:
         _404(pid)
@@ -136,7 +139,7 @@ def get_thumbnail(pid: int) -> Response:
 
 
 @router.patch("/{pid}")
-def patch_pattern(pid: int, body: PatternPatch) -> dict:
+def patch_pattern(pid: str, body: PatternPatch) -> dict:
     try:
         p = store.update(pid, **body.model_dump(exclude_unset=True))
     except ValueError as e:
@@ -145,13 +148,13 @@ def patch_pattern(pid: int, body: PatternPatch) -> dict:
 
 
 @router.delete("/{pid}", status_code=204)
-def delete_pattern(pid: int) -> Response:
+def delete_pattern(pid: str) -> Response:
     if not store.delete(pid):
         _404(pid)
     return Response(status_code=204)
 
 
 @router.post("/{pid}/duplicate", status_code=201)
-def duplicate_pattern(pid: int, body: DuplicateIn | None = None) -> dict:
+def duplicate_pattern(pid: str, body: DuplicateIn | None = None) -> dict:
     p = store.duplicate(pid, body.name if body else None)
     return p if p else _404(pid)

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Icon from "../Icon";
 import { freshWz, go, useApp } from "../store";
-import { ApiError, deleteProject, getProject, listProjects, type ProjectSummary } from "@/lib/api";
+import { ApiError, deleteProject, getProject, listProjects, lockProject, type ProjectSummary } from "@/lib/api";
 import { docFromRecord, seedLibrary } from "@/lib/knit/docio";
 import { pieceOf } from "@/lib/knit/constants";
 
@@ -57,6 +57,12 @@ export default function LibraryView() {
         }));
         go("tao-moi/2");
       } else {
+        const lock = await lockProject(it.id).catch(() => null);
+        if (lock && !lock.ok && lock.holder) {
+          const who = lock.holder.user ? `${lock.holder.user} trên máy ${lock.holder.machine}` : `máy ${lock.holder.machine}`;
+          if (!window.confirm(`Mẫu này đang được mở bởi ${who}. Hai người cùng sửa thì bản lưu sau sẽ đè bản trước. Vẫn mở?`)) return;
+          await lockProject(it.id, true).catch(() => null);
+        }
         app.setDoc(doc);
         app.setSavedAt(fmtDate(it.updated));
         go("studio");

@@ -123,6 +123,15 @@ export const createProject = (p: ProjectIn) => req<ProjectRecord>("/api/projects
 export const updateProject = (id: string, p: Partial<ProjectIn>) =>
   req<ProjectRecord>(`/api/projects/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify(p) });
 export const deleteProject = (id: string) => req<void>(`/api/projects/${encodeURIComponent(id)}`, { method: "DELETE" });
+export interface LockHolder { machine: string; user: string; at: number }
+export const lockProject = (id: string, force = false) =>
+  req<{ ok: boolean; holder?: LockHolder }>(`/api/projects/${encodeURIComponent(id)}/lock`, { method: "POST", body: JSON.stringify({ force }) });
+
+/* ---------------- Lưu trữ ---------------- */
+export interface StorageInfo { library_dir: string; index_path: string; app_dir: string; count: number; env_override: boolean }
+export const getStorage = () => req<StorageInfo>("/api/settings/storage");
+export const setStorage = (library_dir: string) => req<StorageInfo>("/api/settings/storage", { method: "PUT", body: JSON.stringify({ library_dir }) });
+export const reindexStorage = () => req<StorageInfo>("/api/settings/storage/reindex", { method: "POST" });
 
 /* ---------------- Xuất ---------------- */
 export interface PackageIn {

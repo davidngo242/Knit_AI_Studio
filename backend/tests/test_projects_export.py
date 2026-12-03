@@ -115,4 +115,8 @@ def test_export_rejects_invalid(bad, msg):
 
 def test_machines_expose_bed_needles():
     m = {p["id"]: p for p in client.get("/api/machines").json()}
-    assert m["7G"]["bed_needles"]["value"] == 504 and m["12G"]["bed_needles"]["value"] == 864
+    assert m["7G"]["bed_needles"]["value"] == 336 and m["12G"]["bed_needles"]["value"] == 576
+    for g in ("7G", "12G"):
+        mc = m[g]["machine"]
+        assert (mc["width_inch"], mc["width_cm"], mc["max_yarn_carriers"], mc["max_racking_inch"]) == (48, 122, 16, 2)
+        assert m[g]["bed_needles"]["value"] == 48 * m[g]["needles_per_inch"] and m[g]["bed_needles"]["pending_workshop"]

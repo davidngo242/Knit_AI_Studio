@@ -2,7 +2,7 @@
 
 /* Trạng thái dùng chung của app: hồ sơ máy, kết nối máy chủ, mẫu đang mở, wizard, điều hướng. */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { aiStatus, fetchMachines, toGauge, type AiStatus } from "@/lib/api";
+import { aiStatus, fetchMachines, toGauge, type AiStatus, type SegResult } from "@/lib/api";
 import { FALLBACK_GAUGES } from "@/lib/knit/constants";
 import type { BuildInput } from "@/lib/knit/engine";
 import type { Variant } from "@/lib/knit/variants";
@@ -36,6 +36,11 @@ export interface Wizard {
   img: HTMLImageElement | HTMLCanvasElement | null;
   imgLabel: string;
   imgMeta: string;
+  /** File gốc để tách vùng trang phục; seg = kết quả tách, segPick = vùng đang chọn (null = cả ảnh) */
+  imgFile: File | null;
+  seg: SegResult | null;
+  segPick: string | null;
+  segImg: HTMLImageElement | null;
   sample: string | null;
   libId: string | null;
   libName: string;
@@ -56,7 +61,7 @@ export interface Wizard {
   err: Record<string, string>;
 }
 export const freshWz = (): Wizard => ({
-  step: 1, src: null, img: null, imgLabel: "", imgMeta: "", sample: null, libId: null, libName: "", libMotif: null, libP: null,
+  step: 1, src: null, img: null, imgLabel: "", imgMeta: "", imgFile: null, seg: null, segPick: null, segImg: null, sample: null, libId: null, libName: "", libMotif: null, libP: null,
   libPrompt: "", aiPrompt: "", aiImg: null, aiImgLabel: "", piece: "polo", gauge: "12G", wcm: 40, hcm: 8, name: "", customer: "", nameTouched: false,
   aiFilled: [], err: {},
 });

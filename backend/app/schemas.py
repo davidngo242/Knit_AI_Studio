@@ -26,6 +26,18 @@ class RangedValue(BaseModel):
         return self
 
 
+class MachineBed(BaseModel):
+    """Thông số máy thật của xưởng mà preset nhắm tới (khổ máy, bộ dẫn sợi, racking)."""
+
+    models: list[str] = []
+    width_inch: float = Field(gt=0)
+    width_cm: float = Field(gt=0)
+    max_yarn_carriers: int | None = Field(default=None, gt=0)
+    max_racking_inch: float | None = Field(default=None, gt=0)
+    pending_workshop: bool = True
+    source: str = ""
+
+
 class MachinePreset(BaseModel):
     id: str
     label: str
@@ -36,6 +48,7 @@ class MachinePreset(BaseModel):
     yarn_types: list[str] = []
     density_per_10cm: Density
     bed_needles: RangedValue | None = None
+    machine: MachineBed | None = None
     max_colors_per_row: RangedValue
     float_max_stitches: RangedValue
     min_cluster_stitches: RangedValue

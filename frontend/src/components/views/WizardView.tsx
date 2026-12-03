@@ -11,6 +11,7 @@ import { docFromRecord, defaultRatio } from "@/lib/knit/docio";
 import { localParse } from "@/lib/knit/localParse";
 import type { GaugeId, GaugeInfo } from "@/lib/knit/types";
 import IntentPanel from "./IntentPanel";
+import SegmentPanel from "./SegmentPanel";
 import { useIntent } from "./useIntent";
 
 const STEPS = ["Nguồn hoa văn", "Nạp nội dung", "Hình mảnh & kích thước"];
@@ -100,7 +101,7 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
     if (!/^image\/(png|jpe?g|webp|bmp)$/.test(f.type)) { setErr("file", `“${f.name}” không phải ảnh PNG, JPG, WEBP hoặc BMP. Chọn ảnh khác.`); return; }
     if (f.size > MAX_MB * 1048576) { setErr("file", `Ảnh nặng ${vn((f.size / 1048576).toFixed(1))} MB, vượt ${MAX_MB} MB. Thu nhỏ ảnh rồi thử lại.`); return; }
     const url = URL.createObjectURL(f), im = new Image();
-    im.onload = () => setWz((w) => ({ ...w, img: im, imgLabel: f.name, sample: null, imgMeta: `${im.width}×${im.height} px · ${Math.max(1, Math.round(f.size / 1024))} KB`, err: {} }));
+    im.onload = () => setWz((w) => ({ ...w, img: im, imgLabel: f.name, imgFile: f, seg: null, segPick: null, segImg: null, sample: null, imgMeta: `${im.width}×${im.height} px · ${Math.max(1, Math.round(f.size / 1024))} KB`, err: {} }));
     im.onerror = () => setErr("file", `Không đọc được ảnh “${f.name}”. File có thể bị hỏng.`);
     im.src = url;
   };
@@ -110,7 +111,7 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
     drawDesign(cv, { ...sp.spec, wcm: sp.w });
     const pc = pieceOf(sp.piece);
     setDims({ w: String(pc.w), h: String(pc.h) });
-    setWz((w) => ({ ...w, img: cv, imgLabel: sp.n, sample: sp.id, imgMeta: `Ảnh mẫu · ${cv.width}×${cv.height} px`, piece: pc.id, gauge: pc.g, wcm: pc.w, hcm: pc.h, err: {} }));
+    setWz((w) => ({ ...w, img: cv, imgLabel: sp.n, imgFile: null, seg: null, segPick: null, segImg: null, sample: sp.id, imgMeta: `Ảnh mẫu · ${cv.width}×${cv.height} px`, piece: pc.id, gauge: pc.g, wcm: pc.w, hcm: pc.h, err: {} }));
   };
   const pickLib = async (it: ProjectSummary) => {
     setLibBusy(it.id);
@@ -177,7 +178,12 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
   const startJob = (w: Wizard) => {
     let src: Source;
     let aiNote: string | null = null;
-    if (w.src === "image" && w.img) src = { kind: "image", img: w.img, label: "Ảnh: " + (w.imgLabel || "ảnh tải lên") };
+    const segReg = w.segPick ? w.seg?.regions.find((g) => g.id === w.segPick) : null;
+    if (w.src === "image" && w.segImg && segReg) {
+      // Vùng trang phục do AI tách (chạy trên máy): engine chỉ lấy màu, họa tiết của vùng này
+      src = { kind: "image", img: w.segImg, label: `Ảnh: ${w.imgLabel || "ảnh tải lên"} · vùng ${segReg.label}` };
+      aiNote = `Vùng “${segReg.label}” do AI tách vùng (SegFormer, chạy trên máy) cắt ra; ảnh người mặc chỉ lấy cảm hứng màu và họa tiết, lưới mũi do engine dựng lại.`;
+    } else if (w.src === "image" && w.img) src = { kind: "image", img: w.img, label: "Ảnh: " + (w.imgLabel || "ảnh tải lên") };
     else if (w.src === "lib" && w.libP) {
       const it = lib.intent;
       src = { kind: "image", img: recolorCanvas(w.libP, recolors(it) ? it!.colors : null), label: "Biến tấu từ: " + w.libName };
@@ -253,7 +259,7 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
               onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileRef.current?.click(); } }}
               onDragEnter={(e) => { e.preventDefault(); setOver(true); }} onDragOver={(e) => { e.preventDefault(); setOver(true); }}
               onDragLeave={(e) => { e.preventDefault(); setOver(false); }} onDrop={(e) => { e.preventDefault(); setOver(false); loadFile(e.dataTransfer.files[0]); }}>
-              <Icon n="upload" /><b>Kéo ảnh vào đây hoặc bấm để chọn</b><span>PNG, JPG, WEBP, BMP · tối đa {MAX_MB} MB · ảnh chỉ xử lý trên máy này, không gửi lên máy chủ</span>
+              <Icon n="upload" /><b>Kéo ảnh vào đây hoặc bấm để chọn</b><span>PNG, JPG, WEBP, BMP · tối đa {MAX_MB} MB · ảnh xử lý ngay trong trình duyệt; chỉ khi bấm Tách vùng trang phục, ảnh mới gửi tới máy chủ KnitAI của xưởng</span>
             </label>
             <input ref={fileRef} id="wzFile" type="file" accept="image/png,image/jpeg,image/webp,image/bmp" hidden onChange={(e) => { loadFile(e.target.files?.[0]); e.target.value = ""; }} />
             {errLine("file")}
@@ -263,6 +269,7 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
                 <div className="field"><b>{wz.imgLabel}</b><span className="muted mono" style={{ fontSize: 12.5 }}>{wz.imgMeta}</span><div className="row"><button className="btn sm" onClick={() => fileRef.current?.click()}>Đổi ảnh</button></div></div>
               </div>
             )}
+            <SegmentPanel wz={wz} setWz={setWz} online={online} />
             <div className="sec">Chưa có ảnh? Dùng ảnh mẫu</div>
             <div className="cards" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(170px,1fr))" }}>
               {SAMPLES.map((sp) => (

@@ -66,8 +66,8 @@ export const LIB_SEEDS: { n: string; k: string; piece: PieceId; g: "7G" | "12G";
 ];
 
 export const FALLBACK_GAUGES: Record<"7G" | "12G", GaugeInfo> = {
-  "7G": { id: "7G", label: "7G · len dày", npc: 2.8, rpc: 4.0, npi: 7, pitch: 3.63, fl: 4, flRange: [3, 5], maxN: 504, maxColors: 4, colorsDefault: 3, minCluster: 3, pending: true, products: ["Áo len dày", "Mảnh thân Jacquard"] },
-  "12G": { id: "12G", label: "12G · hàng mỏng, bo cổ", npc: 4.7, rpc: 6.7, npi: 12, pitch: 2.12, fl: 6, flRange: [5, 7], maxN: 864, maxColors: 4, colorsDefault: 3, minCluster: 2, pending: true, products: ["Bo cổ polo", "Bo tay", "Hàng mỏng"] },
+  "7G": { id: "7G", label: "7G · len dày", npc: 2.8, rpc: 4.0, npi: 7, pitch: 3.63, fl: 4, flRange: [3, 5], maxN: 336, maxColors: 4, colorsDefault: 3, minCluster: 3, pending: true, products: ["Áo len dày", "Mảnh thân Jacquard"] },
+  "12G": { id: "12G", label: "12G · hàng mỏng, bo cổ", npc: 4.7, rpc: 6.7, npi: 12, pitch: 2.12, fl: 6, flRange: [5, 7], maxN: 576, maxColors: 4, colorsDefault: 3, minCluster: 2, pending: true, products: ["Bo cổ polo", "Bo tay", "Hàng mỏng"] },
 };
 
 export const MACHINES = [

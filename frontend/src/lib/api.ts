@@ -14,6 +14,11 @@ export type MachinePreset = {
   products: string[];
   density_per_10cm: { wales: number; courses: number; pending_workshop: boolean };
   bed_needles?: RangedValue | null;
+  machine?: {
+    models: string[]; width_inch: number; width_cm: number;
+    max_yarn_carriers: number | null; max_racking_inch: number | null;
+    pending_workshop: boolean; source: string;
+  } | null;
   max_colors_per_row: RangedValue;
   float_max_stitches: RangedValue;
   min_cluster_stitches: RangedValue;
@@ -32,7 +37,7 @@ async function req<T>(path: string, init?: RequestInit): Promise<T> {
   try {
     res = await fetch(`${API_URL}${path}`, {
       ...init,
-      headers: init?.body ? { "Content-Type": "application/json", ...init?.headers } : init?.headers,
+      headers: typeof init?.body === "string" ? { "Content-Type": "application/json", ...init?.headers } : init?.headers,
     });
   } catch {
     throw new ApiError("Chưa kết nối được máy chủ KnitAI. Kiểm tra cửa sổ chạy backend.", 0);
@@ -121,6 +126,17 @@ export const imageSetActive = (id: string) => req<ImageAi>("/api/ai/image/active
 export const imageSetLimit = (daily_limit: number) => req<ImageAi>("/api/ai/image/limit", { method: "PUT", body: JSON.stringify({ daily_limit }) });
 export const imageGenerate = (body: { prompt: string; palette: string[]; preset_id: string; needles: number; n_colors: number; confirm_cloud: boolean }) =>
   req<ImageGenResult>("/api/ai/image/generate", { method: "POST", body: JSON.stringify(body) });
+/* ---------------- Tách vùng trang phục (AI chạy trên máy) ---------------- */
+export interface SegStatus { ready: boolean; runtime: boolean; model_present: boolean; reason: string; model: string; size_mb: number; license_note: string }
+export interface SegRegion { id: string; label: string; area_pct: number; bbox: [number, number, number, number]; polygons: [number, number][][]; patch: string }
+export interface SegResult { width: number; height: number; regions: SegRegion[]; model: string; note: string }
+export const segStatus = () => req<SegStatus>("/api/ai/segment/status");
+export const segDownload = () => req<SegStatus>("/api/ai/segment/download", { method: "POST" });
+export const segmentImage = (file: Blob, name: string) => {
+  const fd = new FormData();
+  fd.append("file", file, name);
+  return req<SegResult>("/api/ai/segment", { method: "POST", body: fd });
+};
 export const aiSetTasks = (tasks: Record<string, string>) => req<AiProviders>("/api/ai/tasks", { method: "PUT", body: JSON.stringify(tasks) });
 
 /* ---------------- Thư viện ---------------- */

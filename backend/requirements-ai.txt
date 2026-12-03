@@ -1,0 +1,2 @@
+# Tùy chọn: chỉ cần khi bật module Claude ở Cài đặt > Kết nối AI
+anthropic>=0.70

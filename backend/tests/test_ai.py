@@ -2,11 +2,17 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from app.ai import rules, service
+from app.ai import providers, rules, service
 from app.ai.intent import ExplainRequest
 from app.main import app
 
 client = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def tmp_ai_config(tmp_path, monkeypatch):
+    monkeypatch.setenv("KNITAI_AI_CONFIG_PATH", str(tmp_path / "ai.json"))
+    monkeypatch.delenv("KNITAI_AI_PROVIDER", raising=False)
 
 
 @pytest.mark.parametrize(
@@ -85,7 +91,7 @@ def test_api_parse_and_status():
     body = r.json()
     assert body["motif"] == "diamond" and body["provider"] == "rules"
     s = client.get("/api/ai/status").json()
-    assert s["provider"] == "rules" and s["paid"] is False and s["ready"] is True
+    assert s["paid"] is False and s["tasks"]["parse"]["provider"] == "rules"
 
 
 def test_api_parse_rejects_empty():
@@ -105,21 +111,21 @@ def test_explain_float_mentions_limit():
 
 
 def test_ollama_falls_back_to_rules_when_down(monkeypatch):
-    monkeypatch.setenv("KNITAI_AI_PROVIDER", "ollama")
-    monkeypatch.setenv("KNITAI_OLLAMA_URL", "http://127.0.0.1:9")
+    providers.update_provider("ollama", {"url": "http://127.0.0.1:9"})
+    providers.set_tasks({"parse": "ollama"})
 
     def boom(*a, **k):
         raise httpx.ConnectError("down")
 
-    monkeypatch.setattr(service.httpx, "post", boom)
+    monkeypatch.setattr(providers.httpx, "post", boom)
     r = service.parse("sọc tông biển")
-    assert r.provider == "rules" and r.fallback_reason
+    assert r.provider == "rules" and "Không kết nối" in r.fallback_reason
     assert r.motif == "stripe"
 
 
-def test_ollama_fills_only_missing_fields(monkeypatch):
-    monkeypatch.setenv("KNITAI_AI_PROVIDER", "ollama")
-    monkeypatch.setattr(service, "_ollama_chat", lambda m, s: {
+def test_external_module_fills_only_missing_fields(monkeypatch):
+    providers.set_tasks({"parse": "ollama"})
+    monkeypatch.setattr(providers, "call_json", lambda pid, sys_, user, model: {
         "motif": "heart", "piece": "cuff", "gauge": "7G", "text": None, "unsupported": ["rồng"]})
     r = service.parse("sọc xanh, bo tay")  # bộ luật đã hiểu sọc và bo tay
     assert r.provider == "ollama"
@@ -127,8 +133,53 @@ def test_ollama_fills_only_missing_fields(monkeypatch):
     assert "rồng" in r.unknown
 
 
-def test_ollama_invalid_json_falls_back(monkeypatch):
-    monkeypatch.setenv("KNITAI_AI_PROVIDER", "ollama")
-    monkeypatch.setattr(service, "_ollama_chat", lambda m, s: {"motif": "dragon"})
+def test_invalid_model_output_falls_back(monkeypatch):
+    providers.set_tasks({"parse": "ollama"})
+    monkeypatch.setattr(providers, "call_json", lambda *a: {"motif": "dragon"})
     r = service.parse("thoi")
-    assert r.provider == "rules" and r.fallback_reason
+    assert r.provider == "rules" and "sai mẫu" in r.fallback_reason
+
+
+def test_unconfigured_cloud_module_cannot_be_selected():
+    r = client.put("/api/ai/tasks", json={"parse": "gemini"})
+    assert r.status_code == 422
+
+
+def test_secret_key_never_returned(monkeypatch):
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    r = client.put("/api/ai/providers/gemini", json={"values": {"api_key": "AIzaSECRET-1234567890"}})
+    body = r.json()
+    assert "SECRET" not in r.text
+    gem = next(m for m in body["modules"] if m["id"] == "gemini")
+    key = next(f for f in gem["fields"] if f["key"] == "api_key")
+    assert key["has_value"] and key["hint"] == "…7890" and "value" not in key
+    assert gem["configured"]
+    # để trống = giữ khóa cũ
+    client.put("/api/ai/providers/gemini", json={"values": {"api_key": "", "model": "gemini-x"}})
+    assert providers.settings_of("gemini")["api_key"] == "AIzaSECRET-1234567890"
+    assert client.put("/api/ai/tasks", json={"parse": "gemini"}).status_code == 200
+    # ngắt kết nối: xóa cấu hình, việc đang dùng quay về bộ luật
+    body = client.delete("/api/ai/providers/gemini").json()
+    assert body["tasks"]["parse"] == "rules"
+    assert not providers.settings_of("gemini")["api_key"]
+
+
+def test_provider_url_validated_and_rules_not_editable():
+    assert client.put("/api/ai/providers/ollama", json={"values": {"url": "file:///etc"}}).status_code == 422
+    assert client.put("/api/ai/providers/rules", json={"values": {}}).status_code == 400
+    assert client.post("/api/ai/providers/nope/test").status_code == 404
+
+
+def test_test_endpoint(monkeypatch):
+    assert client.post("/api/ai/providers/rules/test").json()["ok"] is True
+    assert client.post("/api/ai/providers/gemini/test").json()["ok"] is False
+    monkeypatch.setattr(providers, "call_json", lambda *a: {"motif": "stripe", "piece": "polo", "gauge": "12G"})
+    r = client.post("/api/ai/providers/ollama/test").json()
+    assert r["ok"] and "sọc" in r["sample"]
+
+
+def test_explain_via_module_keeps_title(monkeypatch):
+    providers.set_tasks({"explain": "ollama"})
+    monkeypatch.setattr(providers, "call_json", lambda *a: {"why": "Sợi nổi dài dễ móc.", "fix": ["Chèn mũi bắt sợi"]})
+    a = service.explain(ExplainRequest(kind="float", count=3, limit=4))
+    assert a.provider == "ollama" and a.why == "Sợi nổi dài dễ móc." and "4 mũi" in a.title

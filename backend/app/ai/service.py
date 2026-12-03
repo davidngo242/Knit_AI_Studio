@@ -1,48 +1,29 @@
-"""Lớp AI có thể thay nhà cung cấp.
+"""Điều phối lớp AI: mỗi việc (hiểu mô tả, giải thích lỗi) dùng module đã chọn ở Cài đặt › Kết nối AI.
 
-- ``rules`` (mặc định): bộ luật + từ điển tiếng Việt, tất định, miễn phí, chạy trên máy.
-- ``ollama`` (tùy chọn): model mở chạy local qua Ollama (ví dụ ``qwen2.5:7b``), miễn phí.
-  Lỗi, hết giờ hoặc trả JSON sai thì tự quay về bộ luật và ghi lý do.
-
-Không có nhà cung cấp trả phí ở bản này (chỉ đạo của David 03/12/2026).
-
-Biến môi trường:
-  KNITAI_AI_PROVIDER   rules | ollama            (mặc định rules)
-  KNITAI_OLLAMA_URL    http://127.0.0.1:11434    (mặc định)
-  KNITAI_OLLAMA_MODEL  qwen2.5:7b                (mặc định)
-  KNITAI_OLLAMA_TIMEOUT giây, mặc định 20
+Bộ luật tiếng Việt luôn chạy trước và là lưới an toàn: module ngoài chỉ được bổ sung trường mà
+bộ luật chưa hiểu, kết quả phải qua kiểm tra schema; lỗi, hết giờ, JSON sai thì giữ kết quả bộ luật
+và ghi lý do. AI không sinh lưới và không chấm lỗi: phần đó là engine tất định.
 """
 
 from __future__ import annotations
 
-import json
-import os
+import time
 from typing import Literal
 
-import httpx
 from pydantic import BaseModel, Field, ValidationError
 
-from app.ai import rules
+from app.ai import providers, rules
 from app.ai.intent import MOTIF_LABEL, PIECE_LABEL, Advice, DesignIntent, ExplainRequest, Understood
 
-OLLAMA_LABEL = "Model mở chạy trên máy qua Ollama ({model}, miễn phí)"
+
+def _label(pid: str) -> str:
+    s = providers.settings_of(pid)
+    meta = providers.CATALOG[pid]
+    return f"{meta['label']}" + (f" · {s['model']}" if s.get("model") else "") + f" ({meta['cost'].lower()})"
 
 
-def provider_name() -> str:
-    p = os.environ.get("KNITAI_AI_PROVIDER", "rules").strip().lower()
-    return p if p in ("rules", "ollama") else "rules"
-
-
-def _ollama_cfg() -> tuple[str, str, float]:
-    return (
-        os.environ.get("KNITAI_OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/"),
-        os.environ.get("KNITAI_OLLAMA_MODEL", "qwen2.5:7b"),
-        float(os.environ.get("KNITAI_OLLAMA_TIMEOUT", "20")),
-    )
-
-
-class _LlmIntent(BaseModel):
-    """Những gì model local được phép trả về; mọi thứ khác do bộ luật/engine quyết."""
+class LlmIntent(BaseModel):
+    """Những gì module ngoài được phép trả; mọi thứ khác do bộ luật/engine quyết."""
 
     motif: Literal["text", "snow", "diamond", "stripe", "check", "heart", "flower"] | None = None
     text: str | None = Field(None, max_length=16)
@@ -51,113 +32,122 @@ class _LlmIntent(BaseModel):
     width_cm: float | None = Field(None, ge=5, le=90)
     height_cm: float | None = Field(None, ge=3, le=90)
     n_colors: int | None = Field(None, ge=2, le=4)
-    unsupported: list[str] = Field(default_factory=list)
+    unsupported: list[str] = Field(default_factory=list, max_length=8)
 
 
-_SYSTEM = (
+PARSE_SYSTEM = (
     "Bạn trích thông số thiết kế dệt kim phẳng từ mô tả tiếng Việt. Chỉ trả JSON đúng schema. "
     "motif: text (chữ/logo), snow (bông tuyết), diamond (thoi), stripe (sọc), check (caro), heart (tim), "
     "flower (hoa). piece: polo (bo cổ), cuff (bo tay), body (thân áo cổ tròn), vest (sát nách), "
-    "uneck (cổ U), vneck (cổ V). Trường nào mô tả không nói thì để null. "
+    "uneck (cổ U), vneck (cổ V). gauge: 7G hoặc 12G. Trường nào mô tả không nói thì để null. "
     "unsupported: các họa tiết người dùng muốn nhưng không thuộc danh sách motif."
 )
 
 
-def _ollama_chat(messages: list[dict], schema: dict) -> dict:
-    url, model, timeout = _ollama_cfg()
-    r = httpx.post(
-        f"{url}/api/chat",
-        json={"model": model, "messages": messages, "format": schema, "stream": False,
-              "options": {"temperature": 0}},
-        timeout=timeout,
-    )
-    r.raise_for_status()
-    return json.loads(r.json()["message"]["content"])
-
-
-def parse(text: str, base_motif: str | None = None) -> DesignIntent:
+def parse(text: str, base_motif: str | None = None, provider: str | None = None) -> DesignIntent:
     base = rules.parse(text, base_motif)
-    if provider_name() != "ollama":
+    pid = provider or providers.load_config()["tasks"]["parse"]
+    if pid == "rules":
         return base
-    _, model, _ = _ollama_cfg()
+    if not providers.is_configured(pid):
+        base.fallback_reason = f"Module {providers.CATALOG[pid]['label']} chưa kết nối, đã dùng bộ luật."
+        return base
     try:
-        raw = _ollama_chat(
-            [{"role": "system", "content": _SYSTEM}, {"role": "user", "content": text}],
-            _LlmIntent.model_json_schema(),
-        )
-        llm = _LlmIntent.model_validate(raw)
-    except (httpx.HTTPError, KeyError, ValueError, ValidationError) as e:
-        base.fallback_reason = f"Không gọi được Ollama ({type(e).__name__}), đã dùng bộ luật."
+        llm = LlmIntent.model_validate(providers.call_json(pid, PARSE_SYSTEM, text, LlmIntent))
+    except providers.ProviderError as e:
+        base.fallback_reason = f"{providers.CATALOG[pid]['label']}: {e}. Đã dùng bộ luật."
+        return base
+    except ValidationError:
+        base.fallback_reason = f"{providers.CATALOG[pid]['label']} trả kết quả sai mẫu. Đã dùng bộ luật."
         return base
 
     out = base.model_copy(deep=True)
     und = list(base.understood)
+    src = f"({providers.CATALOG[pid]['label']})"
     if llm.motif and not base.motif_found:
         out.motif, out.motif_found = llm.motif, True
-        und.append(Understood(field="motif", label=MOTIF_LABEL[llm.motif], source="(model)"))
+        und.append(Understood(field="motif", label=MOTIF_LABEL[llm.motif], source=src))
     if llm.text and not base.text:
         out.text = llm.text.upper()
-        und.append(Understood(field="text", label=f"Chữ “{out.text}”", source="(model)"))
+        und.append(Understood(field="text", label=f"Chữ “{out.text}”", source=src))
     if llm.piece and not base.piece:
         out.piece = llm.piece
-        und.append(Understood(field="piece", label=PIECE_LABEL[llm.piece], source="(model)"))
+        und.append(Understood(field="piece", label=PIECE_LABEL[llm.piece], source=src))
     if llm.gauge and not base.gauge:
         out.gauge = llm.gauge
-        und.append(Understood(field="gauge", label=f"Cỡ kim {llm.gauge}", source="(model)"))
+        und.append(Understood(field="gauge", label=f"Cỡ kim {llm.gauge}", source=src))
     if llm.width_cm and llm.height_cm and not base.width_cm:
         out.width_cm, out.height_cm = llm.width_cm, llm.height_cm
-        und.append(Understood(field="size", label=f"{llm.width_cm:g} × {llm.height_cm:g} cm", source="(model)"))
+        und.append(Understood(field="size", label=f"{llm.width_cm:g} × {llm.height_cm:g} cm", source=src))
     if llm.n_colors and not base.n_colors:
         out.n_colors = llm.n_colors
     out.unknown = sorted(set(base.unknown) | {u for u in llm.unsupported if u})
     out.understood = und
-    out.provider = "ollama"
-    out.provider_label = OLLAMA_LABEL.format(model=model)
+    if out.motif_found and (out.palette_id or out.color_names) and not out.unknown:
+        out.confidence = "cao"
+    elif out.motif_found:
+        out.confidence = "trung bình"
+    out.provider = pid
+    out.provider_label = _label(pid)
     return out
 
 
-class _LlmAdvice(BaseModel):
-    why: str = Field(max_length=600)
+class LlmAdvice(BaseModel):
+    why: str = Field(max_length=700)
     fix: list[str] = Field(min_length=1, max_length=4)
 
 
-def explain(req: ExplainRequest) -> Advice:
+EXPLAIN_SYSTEM = (
+    "Bạn là thợ máy dệt kim phẳng lâu năm. Diễn đạt lại lời khuyên cho nhân viên mẫu không rành kỹ thuật, "
+    "tiếng Việt ngắn gọn, giữ nguyên mọi con số, không thêm cách sửa mới. Trả JSON {why, fix}."
+)
+
+
+def explain(req: ExplainRequest, provider: str | None = None) -> Advice:
     base = rules.explain(req)
-    if provider_name() != "ollama":
+    pid = provider or providers.load_config()["tasks"]["explain"]
+    if pid == "rules":
         return base
-    _, model, _ = _ollama_cfg()
+    if not providers.is_configured(pid):
+        base.fallback_reason = f"Module {providers.CATALOG[pid]['label']} chưa kết nối, đã dùng bộ luật."
+        return base
     try:
-        raw = _ollama_chat(
-            [{"role": "system", "content": "Bạn là thợ máy dệt kim phẳng lâu năm. Diễn đạt lại lời khuyên "
-              "cho nhân viên mẫu không rành kỹ thuật, tiếng Việt ngắn gọn, giữ nguyên số liệu, không thêm "
-              "cách sửa mới. Trả JSON {why, fix}."},
-             {"role": "user", "content": base.model_dump_json(include={"title", "why", "fix"})}],
-            _LlmAdvice.model_json_schema(),
-        )
-        llm = _LlmAdvice.model_validate(raw)
-    except (httpx.HTTPError, KeyError, ValueError, ValidationError) as e:
-        base.fallback_reason = f"Không gọi được Ollama ({type(e).__name__}), đã dùng bộ luật."
+        llm = LlmAdvice.model_validate(providers.call_json(
+            pid, EXPLAIN_SYSTEM, base.model_dump_json(include={"title", "why", "fix"}), LlmAdvice))
+    except providers.ProviderError as e:
+        base.fallback_reason = f"{providers.CATALOG[pid]['label']}: {e}. Đã dùng bộ luật."
         return base
-    return base.model_copy(update={"why": llm.why, "fix": llm.fix, "provider": "ollama",
-                                   "provider_label": OLLAMA_LABEL.format(model=model)})
+    except ValidationError:
+        base.fallback_reason = f"{providers.CATALOG[pid]['label']} trả kết quả sai mẫu. Đã dùng bộ luật."
+        return base
+    return base.model_copy(update={"why": llm.why, "fix": llm.fix, "provider": pid, "provider_label": _label(pid)})
+
+
+def test_provider(pid: str) -> dict:
+    """Gọi thử module bằng một mô tả mẫu, đo thời gian. Không lưu gì."""
+    if pid == "rules":
+        t0 = time.perf_counter()
+        r = rules.parse("bông tuyết đỏ trắng kiểu Noel")
+        return {"ok": True, "ms": round((time.perf_counter() - t0) * 1000), "sample": r.understood[0].label}
+    if not providers.is_configured(pid):
+        return {"ok": False, "error": "Chưa nhập đủ thông tin kết nối"}
+    t0 = time.perf_counter()
+    try:
+        llm = LlmIntent.model_validate(providers.call_json(pid, PARSE_SYSTEM, "bo cổ polo 12G sọc ngang", LlmIntent))
+    except providers.ProviderError as e:
+        return {"ok": False, "error": str(e)}
+    except ValidationError:
+        return {"ok": False, "error": "Model trả kết quả sai mẫu JSON"}
+    ms = round((time.perf_counter() - t0) * 1000)
+    sample = ", ".join(x for x in (llm.motif and MOTIF_LABEL[llm.motif], llm.piece and PIECE_LABEL[llm.piece],
+                                   llm.gauge) if x) or "không trích được gì"
+    return {"ok": True, "ms": ms, "sample": sample}
 
 
 def status() -> dict:
-    name = provider_name()
-    info: dict = {"provider": name, "paid": False}
-    if name == "rules":
-        info["label"] = "Bộ luật tiếng Việt (chạy trên máy, miễn phí)"
-        info["ready"] = True
-        return info
-    url, model, _ = _ollama_cfg()
-    info["label"] = OLLAMA_LABEL.format(model=model)
-    try:
-        r = httpx.get(f"{url}/api/tags", timeout=2)
-        r.raise_for_status()
-        names = [m.get("name", "") for m in r.json().get("models", [])]
-        info["ready"] = any(n.split(":")[0] == model.split(":")[0] for n in names)
-        info["detail"] = None if info["ready"] else f"Ollama đang chạy nhưng chưa có model {model} (ollama pull {model})."
-    except httpx.HTTPError:
-        info["ready"] = False
-        info["detail"] = "Không thấy Ollama trên máy; AI tạm dùng bộ luật tiếng Việt."
-    return info
+    cfg = providers.load_config()
+    return {
+        "paid": any(cfg["tasks"][t] == "claude" for t in providers.TASKS),
+        "tasks": {t: {"provider": p, "label": _label(p), "ready": providers.is_configured(p)}
+                  for t, p in cfg["tasks"].items()},
+    }

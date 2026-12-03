@@ -6,6 +6,7 @@ import CommandsPanel from "../CommandsPanel";
 import { freshWz, go, hhmm, useApp, vn } from "../store";
 import { aiExplain, type Advice } from "@/lib/api";
 import { CODES, pieceOf, stitchNameT } from "@/lib/knit/constants";
+import { CODE_GROUPS, CODE_MAP, OPTION_LINES, isUnverified } from "@/lib/knit/stitchCodes";
 import { autoTuck, computeGrid, isRibRow, isTuck } from "@/lib/knit/engine";
 import { simTo } from "@/lib/knit/render";
 import { saveDoc } from "@/lib/knit/docio";
@@ -73,6 +74,7 @@ function Studio() {
   const [z, setZ] = useState(5);
   const [paint, setPaint] = useState(Math.min(1, P.pal.length - 1));
   const [pen, setPen] = useState(1);
+  const [codeGroup, setCodeGroup] = useState<string>("all");
   const [tab, setTab] = useState<Tab>("quick");
   const [rclosed, setRclosed] = useState(false);
   const [aiFilter, setAiFilter] = useState<Level | "all">("all");
@@ -486,14 +488,25 @@ function Studio() {
                 </div>
               ) : (
                 <div className="pal-group" role="group" aria-label={t("Mã màu lệnh mũi")}><span className="pal-label">{t("Mã mũi")}</span>
+                  <div className="codecol">
+                  <div className="codegroups" role="group" aria-label={t("Nhóm mã")}>
+                    {[["all", "Tất cả"], ...CODE_GROUPS.map((g) => [g.id, g.vi]), ["free", "Chưa gán"]].map(([id, label]) => (
+                      <button key={id} aria-pressed={codeGroup === id} onClick={() => setCodeGroup(id)}>{t(label)}</button>
+                    ))}
+                  </div>
                   <div className="codegrid">
                     {Array.from({ length: MAX_CODE + 1 }, (_, k) => {
-                      const def = CODES[k];
+                      const def = CODES[k], cd = CODE_MAP[k];
+                      if (codeGroup === "free" ? !!cd : codeGroup !== "all" && cd?.group !== codeGroup) return null;
                       return <button key={k} className="code" style={{ background: def ? def[1] : "transparent" }} data-free={!def || undefined} aria-pressed={k === pen} title={`${k} · ${stitchNameT(k, t)}`} aria-label={t("Mã {k}: {name}", { k, name: stitchNameT(k, t) })}
                         onClick={() => { setPen(k); if (view !== "stitch") setView("stitch"); }}>{k}</button>;
                     })}
                   </div>
-                  <div className="codeinfo"><label className="codein">{t("Mã")} <input type="number" min={0} max={MAX_CODE} value={pen} aria-label={t("Nhập mã mũi 0–255")} onChange={(e) => { const v = Math.round(+e.target.value); if (v >= 0 && v <= MAX_CODE) { setPen(v); if (view !== "stitch") setView("stitch"); } }} /></label><b>{stitchNameT(pen, t)}</b><span>{t("Theo quy ước KnitPaint (tạm, chờ bảng mã của xưởng). Mã chưa gán vẫn dùng được, xưởng quy ước ý nghĩa.")}</span></div>
+                  </div>
+                  <div className="codeinfo"><label className="codein">{t("Mã")} <input type="number" min={0} max={MAX_CODE} value={pen} aria-label={t("Nhập mã mũi 0–255")} onChange={(e) => { const v = Math.round(+e.target.value); if (v >= 0 && v <= MAX_CODE) { setPen(v); if (view !== "stitch") setView("stitch"); } }} /></label>
+                    <b>{stitchNameT(pen, t)}{isUnverified(pen) && <i className="tmp">{t("chưa kiểm chứng")}</i>}</b>
+                    {CODE_MAP[pen] && <span>{t("Nhóm")}: {t(CODE_GROUPS.find((g) => g.id === CODE_MAP[pen].group)?.vi ?? "")}{CODE_MAP[pen].note ? ` · ${t(CODE_MAP[pen].note!)}` : ""}</span>}
+                    <span>{isUnverified(pen) ? t("Chưa kiểm chứng với file .dat thật. Xưởng quy ước ý nghĩa cuối cùng.") : t("Theo quy ước KnitPaint (tạm, chờ bảng mã của xưởng). Mã chưa gán vẫn dùng được, xưởng quy ước ý nghĩa.")}</span></div>
                 </div>
               )}
             </div>
@@ -528,6 +541,13 @@ function Studio() {
                 </ul>
                 <details style={{ marginTop: 12, fontSize: 13 }}><summary style={{ cursor: "pointer", fontWeight: 600, minHeight: 32 }}>{t("Nâng cao (dành cho thợ máy)")}</summary>
                   <ul className="cfg" style={{ marginTop: 8 }}><li><span className="k">{t("Tốc độ xe dệt")}</span><span className="v">{t("theo mẫu máy")} <i className="tmp">{t("chờ xưởng")}</i></span></li><li><span className="k">{t("Độ chặt từng cò")}</span><span className="v">{t("mặc định")} <i className="tmp">{t("chờ xưởng")}</i></span></li><li><span className="k">{t("Hướng chạy hàng đầu")}</span><span className="v">{t("trái → phải")}</span></li></ul>
+                  <h4 style={{ margin: "14px 0 4px", fontSize: 13 }}>{t("Option Line (cột chức năng L/R)")} <i className="tmp">{t("chưa kiểm chứng")}</i></h4>
+                  <p className="muted" style={{ margin: "0 0 6px", fontSize: 12 }}>{t("Các cột chức năng hai bên lưới trong file .dat. Chưa kiểm chứng với file .dat thật; ưu tiên kiểm R3, R6, L10.")}</p>
+                  <div className="tw"><table className="loc"><thead><tr><th>{t("Cột")}</th><th>{t("Chức năng")}</th><th>{t("Ưu tiên kiểm")}</th></tr></thead><tbody>
+                    {OPTION_LINES.map((o) => (
+                      <tr key={o.side + o.n} title={`${t("Tài liệu KnitPaint")}: ${o.doc || "–"}\nknitout_to_dat_python: ${o.ref || "–"}`}><td className="mono">{o.side}{o.n}</td><td>{t(o.vi)}{o.status === "conflict" && <i className="tmp">{t("hai nguồn lệch nhau")}</i>}</td><td>{o.p1 ? o.p1 : ""}</td></tr>
+                    ))}
+                  </tbody></table></div>
                 </details>
               </div>
             )}

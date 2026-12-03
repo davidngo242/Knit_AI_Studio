@@ -1,6 +1,7 @@
 /* Dữ liệu nền dùng chung. Số liệu máy lấy từ backend (/api/machines); bản dự phòng bên dưới
    chỉ dùng khi chưa kết nối máy chủ và trùng với presets/machines.json. */
 import type { GaugeInfo, PieceId, Motif } from "./types";
+import { CODE_LIST } from "./stitchCodes";
 
 export const PIECES: {
   id: PieceId; n: string; g: "7G" | "12G"; w: number; h: number;
@@ -39,14 +40,8 @@ export const NAMED: [string, string][] = [
   ["Be", "#d8c3a5"], ["Đỏ đô", "#8a1f2b"],
 ];
 
-/* Mã màu lệnh mũi theo quy ước KnitPaint (TẠM, chờ bảng mã của xưởng). */
-export const CODES: Record<number, [string, string]> = {
-  0: ["Trống (không dệt)", "#ffffff"], 1: ["Dệt mặt phải", "#e5493a"], 2: ["Dệt mặt trái", "#3e9b4f"],
-  3: ["Dệt hai mặt", "#e7c43c"], 11: ["Bắt sợi mặt trước", "#8e44ad"], 12: ["Bắt sợi mặt sau", "#c39bd3"],
-  16: ["Bỏ mũi (sợi chạy qua)", "#9aa5b1"], 20: ["Chuyển kim trước → sau", "#2e86de"],
-  30: ["Chuyển kim sau → trước", "#7fb3e8"], 6: ["Dệt phải + chuyển sang trái", "#f39c6b"],
-  7: ["Dệt phải + chuyển sang phải", "#d35400"],
-};
+/* Mã màu lệnh mũi theo quy ước KnitPaint (TẠM, chờ bảng mã của xưởng): lấy từ stitch-codes.json qua stitchCodes.ts. */
+export const CODES: Record<number, [string, string]> = Object.fromEntries(CODE_LIST.map((c) => [c.code, [c.vi, c.color]]));
 export const stitchName = (k: number) => (CODES[k] ? CODES[k][0] : `Mã ${k} (chưa gán)`);
 /** Tên mũi theo ngôn ngữ đang chọn (t = hàm dịch). */
 export const stitchNameT = (k: number, t: (vi: string, vars?: Record<string, string | number>) => string) => (CODES[k] ? t(CODES[k][0]) : t("Mã {k} (chưa gán)", { k }));

@@ -1,3 +1,5 @@
+import { CODE_EN, GROUP_EN, OPTION_EN } from "../knit/stitchCodes";
+
 /* Từ điển tiếng Anh. Khóa là câu tiếng Việt gốc dùng trong t("..."). Tạo cho bản song ngữ Việt + Anh (phiếu c8). */
 export const EN: Record<string, string> = {
   "Tích hợp sẵn": "Built in",
@@ -749,4 +751,22 @@ export const EN: Record<string, string> = {
   "Chọn vùng cho lệnh (M)": "Select an area for commands (M)",
   "Lệnh": "Commands",
   "Chỉnh lưới mũi. Cơ bản: AI tự kiểm, chỉnh màu/thanh trượt, kéo thả mẫu con. Chuyên sâu: sửa từng mũi bằng mã 0–255 như KnitPaint.": "Edit the stitch grid. Basic: AI checks for you, adjust colours/sliders, drag sub-patterns. Expert: edit single stitches with codes 0–255, like KnitPaint.",
+  "Nhóm mã": "Code group",
+  "Chưa gán": "Unassigned",
+  "chưa kiểm chứng": "unverified",
+  "Chưa kiểm chứng với file .dat thật. Xưởng quy ước ý nghĩa cuối cùng.": "Not yet checked against a real .dat file. The workshop defines the final meaning.",
+  "Nhóm": "Group",
+  "Option Line (cột chức năng L/R)": "Option Line (function columns L/R)",
+  "Các cột chức năng hai bên lưới trong file .dat. Chưa kiểm chứng với file .dat thật; ưu tiên kiểm R3, R6, L10.": "Function columns on both sides of the grid in a .dat file. Not yet checked against a real .dat file; R3, R6 and L10 are checked first.",
+  "Cột": "Column",
+  "Chức năng": "Function",
+  "Ưu tiên kiểm": "Check order",
+  "hai nguồn lệch nhau": "sources disagree",
+  "chỉ một nguồn": "single source",
+  "hai nguồn khớp": "sources agree",
+  "Tài liệu KnitPaint": "KnitPaint reference",
+  "knitout_to_dat_python": "knitout_to_dat_python",
+  ...CODE_EN,
+  ...GROUP_EN,
+  ...OPTION_EN,
 };

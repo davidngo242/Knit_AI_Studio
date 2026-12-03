@@ -12,6 +12,7 @@ import ExportView from "./views/ExportView";
 import SettingsView from "./views/SettingsView";
 import { HELP } from "./help";
 import { API_URL } from "@/lib/api";
+import { LangProvider, useLang } from "@/lib/i18n";
 
 const TITLES: Record<Route, string> = {
   "thu-vien": "Thư viện", "tao-moi": "Tạo mẫu mới", "dang-tao": "AI đang dựng", "phuong-an": "Chọn phương án",
@@ -22,14 +23,15 @@ const NAVMAP: Partial<Record<Route, Route>> = { "dang-tao": "tao-moi", "phuong-a
 function Shell() {
   const { route, parts } = useHashRoute();
   const app = useApp();
+  const { t, lang, setLang } = useLang();
   const [helpOpen, setHelpOpen] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
   const navKey = NAVMAP[route] ?? route;
 
   useEffect(() => {
-    document.title = TITLES[route] + " · KnitAI Studio";
+    document.title = t(TITLES[route]) + " · KnitAI Studio";
     mainRef.current?.scrollTo(0, 0);
-  }, [route]);
+  }, [route, t]);
   useEffect(() => {
     const h = (e: KeyboardEvent) => { if (e.key === "Escape") setHelpOpen(false); };
     window.addEventListener("keydown", h);
@@ -39,41 +41,46 @@ function Shell() {
   const studioActive = route === "studio" && !!app.doc;
   const aiTask = app.ai?.tasks?.parse;
   const nav: [Route, string, string, string][] = [
-    ["thu-vien", "lib", "Thư viện mẫu", "Mẫu của xưởng"],
-    ["tao-moi", "plus", "Tạo mẫu mới", app.wz.src ? `Đang ở bước ${app.wz.step}/3` : "3 bước, AI gợi ý"],
-    ["studio", "pen", "Studio", app.doc ? app.doc.P.name : "Chưa mở mẫu"],
-    ["xuat", "down", "Xuất xưởng", app.exportedAt ? `Đã tạo gói lúc ${app.exportedAt}` : "Kiểm tra và tải gói"],
+    ["thu-vien", "lib", t("Thư viện mẫu"), t("Mẫu của xưởng")],
+    ["tao-moi", "plus", t("Tạo mẫu mới"), app.wz.src ? t("Đang ở bước {n}/3", { n: app.wz.step }) : t("3 bước, AI gợi ý")],
+    ["studio", "pen", "Studio", app.doc ? app.doc.P.name : t("Chưa mở mẫu")],
+    ["xuat", "down", t("Xuất xưởng"), app.exportedAt ? t("Đã tạo gói lúc {t}", { t: app.exportedAt }) : t("Kiểm tra và tải gói")],
   ];
   const help = HELP[route];
 
   return (
     <div className="app">
-      <aside className="rail" aria-label="Điều hướng chính">
-        <div className="brand"><span className="mark"><Icon n="logo" /></span><span><b>KnitAI Studio</b><small>Bản dùng thử nội bộ</small></span></div>
-        <nav className="nav" aria-label="Màn hình">
-          {nav.map(([r, ic, t, s]) => (
-            <a key={r} href={"#" + r} aria-current={navKey === r ? "page" : undefined}><Icon n={ic} /><span>{t}<small>{s}</small></span></a>
+      <aside className="rail" aria-label={t("Điều hướng chính")}>
+        <div className="brand"><span className="mark"><Icon n="logo" /></span><span><b>KnitAI Studio</b><small>{t("Bản dùng thử nội bộ")}</small></span></div>
+        <nav className="nav" aria-label={t("Màn hình")}>
+          {nav.map(([r, ic, label, sub]) => (
+            <a key={r} href={"#" + r} aria-current={navKey === r ? "page" : undefined}><Icon n={ic} /><span>{label}<small>{sub}</small></span></a>
           ))}
-          <a href="#cai-dat" aria-current={navKey === "cai-dat" ? "page" : undefined}><Icon n="plug" /><span>Kết nối AI<small>{aiTask ? aiTask.label.split(" (")[0] : "Bộ luật tích hợp"}</small></span></a>
+          <a href="#cai-dat" aria-current={navKey === "cai-dat" ? "page" : undefined}><Icon n="plug" /><span>{t("Kết nối AI")}<small>{aiTask ? t(aiTask.label.split(" (")[0]) : t("Bộ luật tích hợp")}</small></span></a>
         </nav>
         <div className="rail-foot">
-          <div className="machine">Máy mặc định<b>Weihuan HQ-PDS · 7G/12G</b>Số liệu máy là tạm, chờ xưởng</div>
-          <button className="ghost" onClick={() => setHelpOpen((v) => !v)}><Icon n="info" />Giải thích màn hình</button>
+          <div className="machine">{t("Máy mặc định")}<b>Weihuan HQ-PDS · 7G/12G</b>{t("Số liệu máy là tạm, chờ xưởng")}</div>
+          <div className="lang" role="group" aria-label={t("Ngôn ngữ")} style={{ display: "flex", gap: 6, marginBottom: 8 }}>
+            <button className="btn sm" aria-pressed={lang === "vi"} onClick={() => setLang("vi")}>Tiếng Việt</button>
+            <button className="btn sm" aria-pressed={lang === "en"} onClick={() => setLang("en")}>English</button>
+          </div>
+          <button className="ghost" onClick={() => setHelpOpen((v) => !v)}><Icon n="info" />{t("Giải thích màn hình")}</button>
         </div>
       </aside>
       <header className="appbar">
         <div className="brand"><span className="mark"><Icon n="logo" /></span><b>KnitAI Studio</b></div>
         <span className="sp" />
-        <a href="#cai-dat" style={{ color: "inherit" }} aria-label="Kết nối AI"><Icon n="plug" /></a>
-        <button onClick={() => setHelpOpen((v) => !v)}><Icon n="info" />Giải thích</button>
+        <button onClick={() => setLang(lang === "vi" ? "en" : "vi")} aria-label={t("Ngôn ngữ")}>{lang === "vi" ? "EN" : "VI"}</button>
+        <a href="#cai-dat" style={{ color: "inherit" }} aria-label={t("Kết nối AI")}><Icon n="plug" /></a>
+        <button onClick={() => setHelpOpen((v) => !v)}><Icon n="info" />{t("Giải thích")}</button>
       </header>
 
       <main ref={mainRef} style={studioActive ? { overflow: "hidden", display: "flex", flexDirection: "column" } : undefined}>
         {app.online === false && (
           <div className="offline" role="alert">
             <Icon n="alert" />
-            <span>Chưa kết nối máy chủ KnitAI ({API_URL}). Thư viện, lưu và xuất gói cần máy chủ. Mở <code>scripts\start.ps1</code> hoặc chạy backend rồi bấm thử lại.</span>
-            <button className="btn sm" onClick={app.recheck}>Thử lại</button>
+            <span>{t("Chưa kết nối máy chủ KnitAI ({url}). Thư viện, lưu và xuất gói cần máy chủ. Mở scripts\\start.ps1 hoặc chạy backend rồi bấm thử lại.", { url: API_URL })}</span>
+            <button className="btn sm" onClick={app.recheck}>{t("Thử lại")}</button>
           </div>
         )}
         {route === "thu-vien" && <LibraryView />}
@@ -85,19 +92,19 @@ function Shell() {
         {route === "cai-dat" && <SettingsView />}
       </main>
 
-      <nav className="bnav" aria-label="Màn hình">
-        {nav.map(([r, ic, t]) => (
-          <a key={r} href={"#" + r} aria-current={navKey === r ? "page" : undefined}><Icon n={ic} />{t.replace(" mẫu", "").replace("Tạo mới", "Tạo mới")}</a>
+      <nav className="bnav" aria-label={t("Màn hình")}>
+        {nav.map(([r, ic, label]) => (
+          <a key={r} href={"#" + r} aria-current={navKey === r ? "page" : undefined}><Icon n={ic} />{label.replace(" mẫu", "").replace(" sample", "")}</a>
         ))}
       </nav>
 
       {helpOpen && help && (
-        <aside className="notes" aria-label="Giải thích màn hình">
-          <div className="row" style={{ justifyContent: "space-between", marginBottom: 6 }}><h2>{help.t}</h2><button className="btn sm" onClick={() => setHelpOpen(false)} autoFocus>Đóng</button></div>
-          <h3>Mục đích</h3><p style={{ margin: 0 }}>{help.p}</p>
-          <h3>Thành phần</h3><ul>{help.c.map((x) => <li key={x}>{x}</li>)}</ul>
-          <h3>AI làm gì ở màn này</h3><ul>{help.ai.map((x) => <li key={x}>{x}</li>)}</ul>
-          <h3>Chưa chốt</h3><ul>{help.o.map((x) => <li key={x}>{x}</li>)}</ul>
+        <aside className="notes" aria-label={t("Giải thích màn hình")}>
+          <div className="row" style={{ justifyContent: "space-between", marginBottom: 6 }}><h2>{t(help.t)}</h2><button className="btn sm" onClick={() => setHelpOpen(false)} autoFocus>{t("Đóng")}</button></div>
+          <h3>{t("Mục đích")}</h3><p style={{ margin: 0 }}>{t(help.p)}</p>
+          <h3>{t("Thành phần")}</h3><ul>{help.c.map((x) => <li key={x}>{t(x)}</li>)}</ul>
+          <h3>{t("AI làm gì ở màn này")}</h3><ul>{help.ai.map((x) => <li key={x}>{t(x)}</li>)}</ul>
+          <h3>{t("Chưa chốt")}</h3><ul>{help.o.map((x) => <li key={x}>{t(x)}</li>)}</ul>
         </aside>
       )}
       <div className={"toast" + (app.toastMsg ? " on" : "")} role="status" aria-live="polite">{app.toastMsg}</div>
@@ -106,5 +113,5 @@ function Shell() {
 }
 
 export default function KnitApp() {
-  return <AppProvider><Shell /></AppProvider>;
+  return <LangProvider><AppProvider><Shell /></AppProvider></LangProvider>;
 }

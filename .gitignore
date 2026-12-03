@@ -11,3 +11,6 @@ __pycache__/
 
 # Customer files (images, .bmp, .000): keep local, never commit
 customer/
+
+# Local SQLite pattern library
+backend/data/

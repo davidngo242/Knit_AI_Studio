@@ -17,6 +17,7 @@ export default function ExportView() {
   const app = useApp();
   const doc = app.doc;
   const [machine, setMachine] = useState<string>(MACHINES[0].id);
+  const [yarnType, setYarnType] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<{ name: string; size: number; url: string } | null>(null);
   const [err, setErr] = useState("");
@@ -56,7 +57,7 @@ export default function ExportView() {
       simTo(sim, P, g, Math.min(1400, P.W * 6), doc.set.ratio);
       const k = g.k;
       const { blob, name } = await exportPackage({
-        project_id: id, name: P.name, customer: P.customer, piece: pieceOf(P.piece).n, gauge: P.gauge, machine,
+        project_id: id, name: P.name, customer: P.customer, yarn_type: yarnType.trim(), piece: pieceOf(P.piece).n, gauge: P.gauge, machine,
         wcm: P.wcm, hcm: P.hcm, grid: g.m, palette: P.pal.slice(0, k), color_names: P.names.slice(0, k),
         yarn_codes: Array.from({ length: k }, (_, i) => doc.yarn[i] ?? ""), float_limit: doc.set.fl, float_count: g.list.length,
         warnings: warns.map((w) => `${w.t}: ${w.d}`).slice(0, 20), origin: P.origin.slice(0, 300), mockup_png: sim.toDataURL("image/png"),
@@ -106,10 +107,12 @@ export default function ExportView() {
                 <select className="input" id="xMachine" value={machine} onChange={(e) => setMachine(e.target.value)}>{MACHINES.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}</select></div>
               <div className="field"><label htmlFor="xFmt">Định dạng BMP</label><select className="input" id="xFmt" defaultValue="8"><option value="8">8-bit (bảng màu)</option><option value="24" disabled>24-bit (chờ P1)</option></select></div>
             </div>
+            <div className="field" style={{ marginTop: 14 }}><label htmlFor="xYarn">Loại sợi (không bắt buộc, ghi lên phiếu)</label>
+              <input className="input" id="xYarn" autoComplete="off" maxLength={80} value={yarnType} onChange={(e) => setYarnType(e.target.value)} /></div>
             <ul className="files" style={{ marginTop: 14 }}>
               <li><span>{nm}.bmp</span><span className="muted">BMP 8-bit · {P.W}×{P.H} · ô ngoài mảnh = mã {g.k} (trắng)</span></li>
               <li><span>{nm}-mockup.png</span><span className="muted">ảnh mô phỏng gửi khách</span></li>
-              <li><span>{nm}-phieu-thong-so.html</span><span className="muted">phiếu thông số, in được</span></li>
+              <li><span>{nm}-phieu-thong-so.pdf</span><span className="muted">phiếu thông số, in được</span></li>
               <li><span>{nm}-luoi.json</span><span className="muted">lưới + bảng màu để nạp lại</span></li>
               <li className="off"><span>{nm}.dat</span><span className="muted">mở trong KnitPaint → ra .000 · chờ bảng mã xưởng</span></li>
             </ul>

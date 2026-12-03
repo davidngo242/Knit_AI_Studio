@@ -77,7 +77,7 @@ def test_export_package_contents():
     assert r.headers["x-package-name"] == "bo-co-an-phat-12g.zip"
     z = zipfile.ZipFile(io.BytesIO(r.content))
     names = set(z.namelist())
-    assert names == {"bo-co-an-phat-12g.bmp", "bo-co-an-phat-12g-phieu-thong-so.html",
+    assert names == {"bo-co-an-phat-12g.bmp", "bo-co-an-phat-12g-phieu-thong-so.pdf",
                      "bo-co-an-phat-12g-luoi.json", "bo-co-an-phat-12g-mockup.png"}
     bmp = z.read("bo-co-an-phat-12g.bmp")
     info = read_bmp_info(bmp)
@@ -86,8 +86,7 @@ def test_export_package_contents():
     stride = 4
     top_row = bmp[info.pixel_offset + 2 * stride: info.pixel_offset + 2 * stride + 4]
     assert list(top_row) == [2, 0, 1, 0]
-    sheet = z.read("bo-co-an-phat-12g-phieu-thong-so.html").decode()
-    assert "NV-10" in sheet and "chờ xưởng" in sheet
+    assert z.read("bo-co-an-phat-12g-phieu-thong-so.pdf").startswith(b"%PDF")
     data = json.loads(z.read("bo-co-an-phat-12g-luoi.json"))
     assert data["outside_index"] == 2 and data["sheet"]["colours"][0]["stitches"] == 8
 
@@ -120,3 +119,26 @@ def test_machines_expose_bed_needles():
         mc = m[g]["machine"]
         assert (mc["width_inch"], mc["width_cm"], mc["max_yarn_carriers"], mc["max_racking_inch"]) == (48, 122, 16, 2)
         assert m[g]["bed_needles"]["value"] == 48 * m[g]["needles_per_inch"] and m[g]["bed_needles"]["pending_workshop"]
+
+
+def test_package_sheet_has_optional_yarn_type():
+    import numpy as np
+    from app.api.export import _sheet_html
+    from engine.export_pack import build_package_sheet
+
+    def sheet(**kw):
+        return build_package_sheet(
+            name="Mẫu", machine="HQ-PDS", gauge="12G", grid=np.zeros((2, 3), dtype=int), palette_hex=["#112233"],
+            color_names=["Chàm"], yarn_codes=["NV-10"], wales_per_10cm=47, courses_per_10cm=67, pending=True, **kw)
+
+    assert "Loại sợi" not in _sheet_html(sheet(), "00:00")
+    html = _sheet_html(sheet(yarn_type="Cotton chải kỹ"), "00:00")
+    assert "Loại sợi" in html and "Cotton chải kỹ" in html and "NV-10" in html
+
+
+def test_export_package_pdf_with_yarn_type():
+    r = client.post("/api/export/package", json=pkg(yarn_type="Cotton chải kỹ"))
+    assert r.status_code == 200, r.text
+    z = zipfile.ZipFile(io.BytesIO(r.content))
+    assert z.read("bo-co-an-phat-12g-phieu-thong-so.pdf").startswith(b"%PDF")
+    assert json.loads(z.read("bo-co-an-phat-12g-luoi.json"))["sheet"]["yarn_type"] == "Cotton chải kỹ"

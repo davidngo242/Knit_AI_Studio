@@ -13,7 +13,7 @@ def test_list_machines():
     r = client.get("/api/machines")
     assert r.status_code == 200
     data = r.json()
-    assert [m["id"] for m in data] == ["7G", "14G"]
+    assert [m["id"] for m in data] == ["7G", "12G"]
     assert all(m["pending"] for m in data)
     assert all(m["aspect_ratio"] > 0 for m in data)
 

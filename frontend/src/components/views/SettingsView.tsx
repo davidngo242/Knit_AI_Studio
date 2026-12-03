@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Icon from "../Icon";
 import { useApp } from "../store";
-import { aiDisconnect, aiProviders, aiSaveProvider, aiSetTasks, aiTest, type AiModule, type AiProviders } from "@/lib/api";
+import { aiDisconnect, aiProviders, aiSaveProvider, aiSetTasks, aiTest, getStorage, reindexStorage, setStorage, type AiModule, type AiProviders, type StorageInfo } from "@/lib/api";
 
 type TestRes = { ok: boolean; ms?: number; sample?: string; error?: string } | "busy";
 
@@ -78,6 +78,51 @@ function ModuleCard({ m, onChange }: { m: AiModule; onChange: (p: AiProviders) =
   );
 }
 
+function StoragePanel() {
+  const app = useApp();
+  const { online } = app;
+  const [info, setInfo] = useState<StorageInfo | null>(null);
+  const [dir, setDir] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+
+  useEffect(() => {
+    if (online !== true) return;
+    let alive = true;
+    getStorage().then((d) => { if (alive) { setInfo(d); setDir(d.library_dir); } }).catch((e) => { if (alive) setErr(e instanceof Error ? e.message : "Không tải được"); });
+    return () => { alive = false; };
+  }, [online]);
+
+  const run = async (fn: () => Promise<StorageInfo>, ok: string) => {
+    setBusy(true); setErr("");
+    try { const d = await fn(); setInfo(d); setDir(d.library_dir); app.toast(ok); }
+    catch (e) { setErr(e instanceof Error ? e.message : "Không lưu được"); }
+    finally { setBusy(false); }
+  };
+
+  if (online !== true) return null;
+  return (
+    <div className="panel" style={{ marginTop: 20 }}>
+      <h2>Thư mục thư viện mẫu</h2>
+      <p className="muted">Mỗi mẫu là một thư mục (lưới, ảnh thu nhỏ, file xuất, phiếu). Có thể chọn ổ máy, ổ mạng hoặc thư mục Google Drive trên máy để các máy dùng chung. Chỉ mục tìm kiếm và khóa AI vẫn nằm riêng trên từng máy.</p>
+      {err && <div className="block err"><Icon n="alert" /><span>{err}</span></div>}
+      {info && (
+        <>
+          <div className="field">
+            <label htmlFor="libdir">Đường dẫn thư mục</label>
+            <input className="input" id="libdir" value={dir} onChange={(e) => setDir(e.target.value)} disabled={busy || info.env_override} spellCheck={false} />
+            <small>{info.env_override ? "Đang bị biến môi trường KNITAI_LIBRARY_DIR ghi đè." : `Đang có ${info.count} mẫu. Ví dụ: G:\\My Drive\\KnitAI Library`}</small>
+          </div>
+          <div className="row" style={{ gap: 8, marginTop: 8 }}>
+            <button className="btn primary" disabled={busy || info.env_override || !dir.trim() || dir.trim() === info.library_dir} onClick={() => run(() => setStorage(dir.trim()), "Đã đổi thư mục thư viện")}>Lưu thư mục</button>
+            <button className="btn" disabled={busy} onClick={() => run(reindexStorage, "Đã quét lại thư viện")}>Quét lại thư viện</button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
 export default function SettingsView() {
   const app = useApp();
   const [data, setData] = useState<AiProviders | null>(null);
@@ -124,6 +169,7 @@ export default function SettingsView() {
           <div className="mods">{data.modules.map((m) => <ModuleCard key={m.id} m={m} onChange={change} />)}</div>
         </>
       )}
+      <StoragePanel />
     </section>
   );
 }

@@ -7,7 +7,7 @@ Module:
   claude  Claude API của Anthropic (trả phí theo lượng dùng).
   openai  Dịch vụ tương thích OpenAI (LM Studio, OpenRouter, vLLM…): tùy nơi cung cấp.
 
-Khóa API chỉ nằm ở backend: file ``backend/data/ai_config.json`` (ngoài git) hoặc biến môi trường.
+Khóa API chỉ nằm ở backend: file ``%AppData%/KnitAI/ai_config.json`` (ngoài git, không đồng bộ) hoặc biến môi trường.
 API không bao giờ trả khóa ra trình duyệt, chỉ trả ``has_key`` và 4 ký tự cuối.
 """
 
@@ -21,7 +21,9 @@ from typing import Any
 
 import httpx
 
-from app.db import db_path
+import shutil
+
+from app.db import REPO_BACKEND, app_dir
 
 TASKS = ("parse", "explain")
 TASK_LABEL = {"parse": "Hiểu mô tả tiếng Việt", "explain": "Giải thích lỗi và cách sửa"}
@@ -81,8 +83,19 @@ CATALOG: dict[str, dict[str, Any]] = {
 _lock = threading.Lock()
 
 
+LEGACY_CONFIG_PATH = REPO_BACKEND / "data" / "ai_config.json"
+
+
 def config_path() -> Path:
-    return Path(os.environ.get("KNITAI_AI_CONFIG_PATH", db_path().parent / "ai_config.json"))
+    """Cấu hình + khóa AI nằm ở thư mục ứng dụng của máy (%AppData%/KnitAI), không đồng bộ."""
+    env = os.environ.get("KNITAI_AI_CONFIG_PATH")
+    if env:
+        return Path(env)
+    p = app_dir() / "ai_config.json"
+    if not p.exists() and LEGACY_CONFIG_PATH.exists() and not os.environ.get("KNITAI_APP_DIR"):
+        p.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(LEGACY_CONFIG_PATH, p)  # chuyển từ bản cũ trong backend/data (giữ bản cũ)
+    return p
 
 
 def _default_tasks() -> dict[str, str]:

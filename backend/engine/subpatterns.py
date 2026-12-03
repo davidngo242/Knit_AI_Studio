@@ -5,9 +5,12 @@ người dùng ánh xạ khe → chỉ số màu trong bảng màu của lưới
 giữ nguyên ô bên dưới). Mọi kích thước/hình dạng ở đây là số TẠM (provisional),
 chờ thợ máy xác nhận ở xưởng.
 
-Lưu ý: bo 1x1/2x2 và vặn thừng thực chất là cấu trúc mũi (phải/trái/chéo), không
-phải màu. Ở tầng lưới màu, ta mô tả bằng khe: slot 0 = mũi phải, 1 = mũi trái,
-(vặn thừng) 2 = hàng chéo sợi. Gán màu hiển thị cho từng khe khi chèn.
+Hai loại (David chốt 03/12, phiếu c13):
+- kind="color": khe màu, chèn vào lưới màu (jacquard, chữ...).
+- kind="stitch": bo 1x1/2x2 và vặn thừng là cấu trúc mũi (phải/trái/chéo), không phải màu. Mẫu này
+  chèn vào *lớp loại mũi* riêng (giống KnitPaint), không đụng lưới màu. Mỗi khe ứng với một mã
+  mũi (stitch_codes, theo bảng mã tạm ở frontend constants.CODES: 1 dệt mặt phải, 2 dệt mặt trái,
+  6 dệt phải + chuyển sang trái); mã còn tạm, chờ bảng mã KnitPaint của xưởng.
 """
 
 from __future__ import annotations
@@ -137,6 +140,8 @@ class Subpattern:
     recommended_gauges: tuple[str, ...] = ("7G", "12G")
     needs_text: bool = False
     provisional: bool = True          # kích thước/hình dạng còn là số tạm, chờ xưởng
+    kind: str = "color"               # "color" (lưới màu) hoặc "stitch" (lớp loại mũi)
+    stitch_codes: tuple[int, ...] = ()  # kind="stitch": mã mũi mặc định của từng khe
 
     def tile(self, text: str | None = None, spacing: int = 1) -> np.ndarray:
         if self.needs_text:
@@ -148,8 +153,10 @@ class Subpattern:
             "id": self.id, "name": self.name, "description": self.description,
             "tags": list(self.tags), "slots": list(self.slots),
             "recommended_gauges": list(self.recommended_gauges),
-            "needs_text": self.needs_text, "provisional": self.provisional,
+            "needs_text": self.needs_text, "provisional": self.provisional, "kind": self.kind,
         }
+        if self.kind == "stitch":
+            d["stitch_codes"] = list(self.stitch_codes)
         if not self.needs_text:
             t = self.build()
             d["tile"] = t.tolist()
@@ -162,12 +169,15 @@ class Subpattern:
 _KS = ("Nền", "Họa tiết")
 SUBPATTERNS: dict[str, Subpattern] = {s.id: s for s in (
     Subpattern("rib_1x1", "Bo 1x1", "Mũi phải/trái xen kẽ từng kim (bo thun).",
-               ("bo", "cấu trúc"), ("Mũi phải", "Mũi trái"), lambda: _rib(1)),
+               ("bo", "cấu trúc"), ("Mũi phải", "Mũi trái"), lambda: _rib(1),
+               kind="stitch", stitch_codes=(1, 2)),
     Subpattern("rib_2x2", "Bo 2x2", "Hai mũi phải, hai mũi trái xen kẽ.",
-               ("bo", "cấu trúc"), ("Mũi phải", "Mũi trái"), lambda: _rib(2)),
+               ("bo", "cấu trúc"), ("Mũi phải", "Mũi trái"), lambda: _rib(2),
+               kind="stitch", stitch_codes=(1, 2)),
     Subpattern("cable_simple", "Vặn thừng đơn giản",
                "Thừng 4 kim giữa hai viền mũi trái, bắt chéo mỗi 8 hàng.",
-               ("vặn thừng", "cấu trúc"), ("Thân thừng", "Mũi trái", "Hàng chéo"), _cable),
+               ("vặn thừng", "cấu trúc"), ("Thân thừng", "Mũi trái", "Hàng chéo"), _cable,
+               kind="stitch", stitch_codes=(1, 2, 6)),
     Subpattern("jq_checker", "Jacquard caro", "Ô vuông 2x2 xen kẽ.",
                ("jacquard", "hình học"), _KS, _checker),
     Subpattern("jq_diamond", "Jacquard thoi", "Hình thoi 8x8, nền hở 2 hàng giữa các thoi.",

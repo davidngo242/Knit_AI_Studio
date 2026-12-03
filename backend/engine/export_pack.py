@@ -85,6 +85,19 @@ def build_package_sheet(
     }
 
 
+def export_basename(gauge: str, code: str, name: str) -> str:
+    """Tên gốc file xuất theo quy ước của xưởng: <cỡ kim>-<mã bài>-<Tên bài>, ví dụ 12G-A1-TAYTREN.
+
+    Chữ hoa, không dấu, bỏ khoảng trắng và ký tự lạ (David, phiếu khảo sát x23). Thiếu mã bài thì bỏ đoạn đó.
+    """
+    def clean(t: str, limit: int) -> str:
+        t = unicodedata.normalize("NFD", t.replace("đ", "d").replace("Đ", "D"))
+        t = "".join(c for c in t if unicodedata.category(c) != "Mn")
+        return re.sub(r"[^A-Za-z0-9]", "", t).upper()[:limit]
+
+    return "-".join(p for p in (clean(gauge, 4), clean(code, 20), clean(name, 40)) if p) or "KNITAI"
+
+
 def render_package_pdf(sheet: dict, created: str = "") -> bytes:
     """Phiếu thông số của gói xuất (EX5) dạng PDF A4, từ dữ liệu của build_package_sheet.
 

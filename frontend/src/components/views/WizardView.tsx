@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Icon from "../Icon";
 import { freshWz, go, useApp, vn, type Wizard } from "../store";
-import { getProject, listProjects, type DesignIntent, type ProjectSummary } from "@/lib/api";
+import { ApiError, getProject, imageAi, imageGenerate, listProjects, type DesignIntent, type ImageAi, type ProjectSummary } from "@/lib/api";
 import { MOTN, PALN, PIECES, SAMPLES, pieceOf } from "@/lib/knit/constants";
 import { drawDesign } from "@/lib/knit/design";
 import { gridSize, recolorCanvas, type Source } from "@/lib/knit/engine";
@@ -66,6 +66,15 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
 
   const lib = useIntent(wz.src === "lib" ? wz.libPrompt : "", wz.libMotif, online);
   const ai = useIntent(wz.src === "ai" ? wz.aiPrompt : "", null, online);
+  const [imgAi, setImgAi] = useState<ImageAi | null>(null);
+  const [genBusy, setGenBusy] = useState(false);
+
+  useEffect(() => {
+    if (step !== 2 || wz.src !== "ai" || online !== true) return;
+    let alive = true;
+    imageAi().then((d) => { if (alive) setImgAi(d); }).catch(() => { if (alive) setImgAi(null); });
+    return () => { alive = false; };
+  }, [step, wz.src, online]);
 
   useEffect(() => {
     if (step !== 2 || wz.src !== "lib" || online !== true) return;
@@ -143,6 +152,28 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
     startJob(w);
   };
 
+  const genImage = async () => {
+    const st = imgAi;
+    if (!st || st.active === "none") return;
+    const prompt = wz.aiPrompt.trim();
+    if (prompt.length < 3) return setErr("e2", "Mô tả hoa văn ít nhất vài chữ trước khi tạo hình.");
+    if (st.active_cloud && !window.confirm(`Mô tả “${prompt}” và bảng màu sẽ được gửi lên ${st.active_label}${st.active_paid ? " (tính phí mỗi ảnh)" : ""}. Không gửi ảnh hay mẫu của xưởng. Tiếp tục?`)) return;
+    const it = ai.intent ?? localParse(wz.aiPrompt);
+    const gid: GaugeId = it.gauge ?? wz.gauge;
+    setGenBusy(true);
+    try {
+      const r = await imageGenerate({ prompt, palette: it.colors, preset_id: gid, needles: 80, n_colors: gauges[gid]?.maxColors ?? 4, confirm_cloud: st.active_cloud });
+      const im = new Image();
+      im.onload = () => setWz((w) => ({ ...w, aiImg: im, aiImgLabel: r.source.label, err: {} }));
+      im.src = r.image;
+      setImgAi((s) => (s ? { ...s, used_today: r.used_today } : s));
+    } catch (e) {
+      setErr("e2", e instanceof ApiError || e instanceof Error ? e.message : "Không tạo được hình");
+    } finally {
+      setGenBusy(false);
+    }
+  };
+
   const startJob = (w: Wizard) => {
     let src: Source;
     let aiNote: string | null = null;
@@ -151,6 +182,10 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
       const it = lib.intent;
       src = { kind: "image", img: recolorCanvas(w.libP, recolors(it) ? it!.colors : null), label: "Biến tấu từ: " + w.libName };
       if (it && recolors(it)) aiNote = `Đổi màu theo “${w.libPrompt.trim()}” (${it.provider_label}).`;
+    } else if (w.aiImg) {
+      // Ảnh Image AI là nguồn ảnh: engine dựng lưới, giảm màu về số cò, khử nhiễu, kiểm float như ảnh tải lên
+      src = { kind: "image", img: w.aiImg, label: `Image AI (${w.aiImgLabel}): “${w.aiPrompt.trim()}”` };
+      aiNote = `Hình do ${w.aiImgLabel} vẽ từ mô tả, đã qua engine lưới (giảm màu, khử nhiễu, kiểm float).`;
     } else {
       const it = ai.intent ?? localParse(w.aiPrompt);
       src = { kind: "design", label: `AI vẽ: “${w.aiPrompt.trim()}”`, spec: { motif: it.motif, pal: it.colors, text: it.text } };
@@ -280,9 +315,9 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
               <div className="field">
                 <label htmlFor="aiPrompt">Anh/chị muốn hoa văn thế nào?</label>
                 <textarea className="input" id="aiPrompt" maxLength={500} placeholder="Ví dụ: bo cổ polo 12G, sọc ngang xanh navy viền vàng" value={wz.aiPrompt}
-                  onChange={(e) => { const v = e.target.value; setWz((w) => ({ ...w, aiPrompt: v, err: {} })); }} />
+                  onChange={(e) => { const v = e.target.value; setWz((w) => ({ ...w, aiPrompt: v, aiImg: null, aiImgLabel: "", err: {} })); }} />
                 <small>Nói về họa tiết (thoi, bông tuyết, sọc, caro, tim, hoa, chữ “ABC”), màu (Noel, biển, navy, nền đỏ…), có thể thêm hình mảnh, cỡ kim, kích thước (40x8 cm).</small>
-                <div className="chips">{["bông tuyết đỏ trắng kiểu Noel", "họa tiết thoi xanh navy", "bo cổ polo 12G sọc ngang tông biển", "chữ “AN PHAT” trên nền navy", "thân áo 7G caro nâu đất 50x60 cm"].map((s) => <button key={s} className="sugg" onClick={() => setWz((w) => ({ ...w, aiPrompt: s, err: {} }))}>{s}</button>)}</div>
+                <div className="chips">{["bông tuyết đỏ trắng kiểu Noel", "họa tiết thoi xanh navy", "bo cổ polo 12G sọc ngang tông biển", "chữ “AN PHAT” trên nền navy", "thân áo 7G caro nâu đất 50x60 cm"].map((s) => <button key={s} className="sugg" onClick={() => setWz((w) => ({ ...w, aiPrompt: s, aiImg: null, aiImgLabel: "", err: {} }))}>{s}</button>)}</div>
                 <IntentPanel intent={ai.intent} loading={ai.loading} empty="Gõ mô tả hoặc bấm một gợi ý để xem AI hiểu thế nào." />
               </div>
               <div className="field">
@@ -291,7 +326,23 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
                   <Canvas key={ai.intent.motif + ai.intent.colors.join() + ai.intent.text} style={{ width: "100%", height: "auto", borderRadius: 10, background: "var(--surface-2)" }} label="Ảnh phác hoa văn"
                     draw={(c) => { c.width = 480; c.height = 260; drawDesign(c, { wcm: 40, motif: ai.intent!.motif, pal: ai.intent!.colors, text: ai.intent!.text }); }} />
                 ) : <div style={{ width: "100%", aspectRatio: "480/260", borderRadius: 10, background: "var(--surface-2)" }} />}
-                <small>Ảnh phác để kiểm tra ý. Lưới mũi thật do engine dựng ở bước sau.</small>
+                {wz.aiImg ? (
+                  <Canvas key={wz.aiImg.src.length} style={{ width: "100%", height: "auto", borderRadius: 10, marginTop: 8 }} label={"Hình do " + wz.aiImgLabel + " vẽ"}
+                    draw={(c) => { const im = wz.aiImg!; c.width = 480; c.height = Math.max(1, Math.round((480 * im.height) / im.width)); c.getContext("2d")!.drawImage(im, 0, 0, c.width, c.height); }} />
+                ) : null}
+                <small>{wz.aiImg ? `Hình do ${wz.aiImgLabel} vẽ. Lưới mũi thật do engine dựng ở bước sau (giảm màu về số cò, khử nhiễu, kiểm float).` : "Ảnh phác để kiểm tra ý. Lưới mũi thật do engine dựng ở bước sau."}</small>
+                {online === true && imgAi && (imgAi.active === "none" ? (
+                  <div className="block warn" style={{ marginTop: 10 }}><Icon n="info" /><span>Cần kết nối Image AI để vẽ hình mới từ mô tả. Hiện tại 3 phương án là biến thể tự động của bộ luật. <a href="#cai-dat">Mở Cài đặt</a></span></div>
+                ) : (
+                  <div className="row" style={{ marginTop: 10 }}>
+                    <button className="btn sm" onClick={genImage} disabled={genBusy || wz.aiPrompt.trim().length < 3}>
+                      {genBusy ? <><span className="spin" />Đang vẽ…</> : <><Icon n="spark" />{wz.aiImg ? "Vẽ lại bằng" : "Vẽ hình bằng"} {imgAi.active_label}</>}
+                    </button>
+                    {imgAi.active_paid && <span className="pill err">TRẢ PHÍ</span>}
+                    <span className="muted" style={{ fontSize: 12.5 }}>Hôm nay {imgAi.used_today}/{imgAi.daily_limit} lượt</span>
+                    {wz.aiImg && <button className="btn sm" onClick={() => setWz((w) => ({ ...w, aiImg: null, aiImgLabel: "" }))}>Bỏ hình, dùng bộ luật</button>}
+                  </div>
+                ))}
               </div>
             </div>
             {errLine("e2")}

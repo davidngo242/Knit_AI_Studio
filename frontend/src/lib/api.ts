@@ -101,6 +101,26 @@ export const aiSaveProvider = (id: string, values: Record<string, string | null>
   req<AiProviders>(`/api/ai/providers/${id}`, { method: "PUT", body: JSON.stringify({ values }) });
 export const aiDisconnect = (id: string) => req<AiProviders>(`/api/ai/providers/${id}`, { method: "DELETE" });
 export const aiTest = (id: string) => req<{ ok: boolean; ms?: number; sample?: string; error?: string }>(`/api/ai/providers/${id}/test`, { method: "POST" });
+
+/* ---------------- Image AI (khe cắm thứ hai) ---------------- */
+export interface ImageModule extends AiModule { paid: boolean; cloud: boolean; active: boolean }
+export interface ImageAi {
+  active: string; active_label: string; active_cloud: boolean; active_paid: boolean;
+  daily_limit: number; used_today: number; modules: ImageModule[];
+}
+export interface ImageGenResult {
+  image: string; source: { id: string; label: string; cloud: boolean; paid: boolean };
+  engine: { needles: number; rows: number; palette: string[] }; used_today: number;
+}
+export const imageAi = () => req<ImageAi>("/api/ai/image");
+export const imageSaveProvider = (id: string, values: Record<string, string | null>) =>
+  req<ImageAi>(`/api/ai/image/providers/${id}`, { method: "PUT", body: JSON.stringify({ values }) });
+export const imageDisconnect = (id: string) => req<ImageAi>(`/api/ai/image/providers/${id}`, { method: "DELETE" });
+export const imageTest = (id: string) => req<{ ok: boolean; ms?: number; error?: string }>("/api/ai/image/test", { method: "POST", body: JSON.stringify({ provider: id }) });
+export const imageSetActive = (id: string) => req<ImageAi>("/api/ai/image/active", { method: "PUT", body: JSON.stringify({ id }) });
+export const imageSetLimit = (daily_limit: number) => req<ImageAi>("/api/ai/image/limit", { method: "PUT", body: JSON.stringify({ daily_limit }) });
+export const imageGenerate = (body: { prompt: string; palette: string[]; preset_id: string; needles: number; n_colors: number; confirm_cloud: boolean }) =>
+  req<ImageGenResult>("/api/ai/image/generate", { method: "POST", body: JSON.stringify(body) });
 export const aiSetTasks = (tasks: Record<string, string>) => req<AiProviders>("/api/ai/tasks", { method: "PUT", body: JSON.stringify(tasks) });
 
 /* ---------------- Thư viện ---------------- */

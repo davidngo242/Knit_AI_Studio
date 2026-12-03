@@ -49,7 +49,8 @@ export default function VariantsView() {
   return (
     <section className="view page">
       <header className="ph">
-        <div><h1 tabIndex={-1}>Chọn một phương án</h1><p>{P.name} · {pieceOf(P.piece).n} · {P.gauge} · {P.W} kim × {P.H} hàng. Engine tách được {P.pal.length} màu từ nguồn.</p></div>
+        <div><h1 tabIndex={-1}>Chọn một phương án</h1><p>{P.name} · {pieceOf(P.piece).n} · {P.gauge} · {P.W} kim × {P.H} hàng. Engine tách được {P.pal.length} màu từ nguồn.</p>
+          <p><span className="pill info">{job.o.src.label.startsWith("Image AI") ? "Biến thể của hình Image AI, đã qua engine lưới" : "Biến thể tự động (Bộ luật)"}</span></p></div>
         <div className="ph-act"><a className="btn" href="#tao-moi/3"><Icon n="back" />Sửa đầu vào</a><button className="btn" onClick={regen}><Icon n="regen" />Tạo lại</button></div>
       </header>
       <div className="vgrid">

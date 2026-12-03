@@ -3,11 +3,30 @@
 import { useEffect, useState } from "react";
 import Icon from "../Icon";
 import { useApp } from "../store";
-import { aiDisconnect, aiProviders, aiSaveProvider, aiSetTasks, aiTest, getStorage, reindexStorage, setStorage, type AiModule, type AiProviders, type StorageInfo } from "@/lib/api";
+import {
+  aiDisconnect, aiProviders, aiSaveProvider, aiSetTasks, aiTest, getStorage, imageAi, imageDisconnect, imageSaveProvider, imageSetActive, imageSetLimit, imageTest,
+  reindexStorage, setStorage, type AiModule, type AiProviders, type ImageAi, type StorageInfo,
+} from "@/lib/api";
 
-type TestRes = { ok: boolean; ms?: number; sample?: string; error?: string } | "busy";
+type TestOut = { ok: boolean; ms?: number; sample?: string; error?: string };
+type TestRes = TestOut | "busy";
+type Ops<P> = {
+  save: (id: string, v: Record<string, string | null>) => Promise<P>;
+  disconnect: (id: string) => Promise<P>;
+  test: (id: string) => Promise<TestOut>;
+  disconnectNote: string;
+};
+const TEXT_OPS: Ops<AiProviders> = {
+  save: aiSaveProvider, disconnect: aiDisconnect, test: aiTest,
+  disconnectNote: "các việc đang dùng module này quay về Bộ luật tích hợp",
+};
+const IMAGE_OPS: Ops<ImageAi> = {
+  save: imageSaveProvider, disconnect: imageDisconnect, test: imageTest,
+  disconnectNote: "nếu đang dùng để tạo hình thì Image AI về Không dùng",
+};
+const USE_LABEL: Record<string, string> = { parse: "hiểu mô tả", explain: "giải thích lỗi", image: "tạo hình từ mô tả" };
 
-function ModuleCard({ m, onChange }: { m: AiModule; onChange: (p: AiProviders) => void }) {
+function ModuleCard<P>({ m, onChange, ops }: { m: AiModule; onChange: (p: P) => void; ops: Ops<P> }) {
   const app = useApp();
   const [open, setOpen] = useState(false);
   const [vals, setVals] = useState<Record<string, string>>(() => Object.fromEntries(m.fields.map((f) => [f.key, f.secret ? "" : f.value ?? ""])));
@@ -19,7 +38,7 @@ function ModuleCard({ m, onChange }: { m: AiModule; onChange: (p: AiProviders) =
   const save = async () => {
     setBusy(true); setErr("");
     try {
-      const p = await aiSaveProvider(m.id, vals);
+      const p = await ops.save(m.id, vals);
       onChange(p);
       setVals((v) => Object.fromEntries(Object.entries(v).map(([k, x]) => [k, m.fields.find((f) => f.key === k)?.secret ? "" : x])));
       app.toast(`Đã lưu ${m.label}`);
@@ -29,11 +48,11 @@ function ModuleCard({ m, onChange }: { m: AiModule; onChange: (p: AiProviders) =
   };
   const runTest = async () => {
     setTest("busy");
-    try { setTest(await aiTest(m.id)); } catch (e) { setTest({ ok: false, error: e instanceof Error ? e.message : "Không gọi được" }); }
+    try { setTest(await ops.test(m.id)); } catch (e) { setTest({ ok: false, error: e instanceof Error ? e.message : "Không gọi được" }); }
   };
   const disconnect = async () => {
-    if (!window.confirm(`Ngắt kết nối ${m.label}? Khóa đã lưu trên máy chủ sẽ bị xóa, các việc đang dùng module này quay về Bộ luật tích hợp.`)) return;
-    try { onChange(await aiDisconnect(m.id)); app.toast(`Đã ngắt ${m.label}`); setTest(null); }
+    if (!window.confirm(`Ngắt kết nối ${m.label}? Khóa đã lưu trên máy chủ sẽ bị xóa, ${ops.disconnectNote}.`)) return;
+    try { onChange(await ops.disconnect(m.id)); app.toast(`Đã ngắt ${m.label}`); setTest(null); }
     catch (e) { setErr(e instanceof Error ? e.message : "Không ngắt được"); }
   };
 
@@ -42,9 +61,9 @@ function ModuleCard({ m, onChange }: { m: AiModule; onChange: (p: AiProviders) =
       <div className="mod-h">
         <b>{m.label}</b>
         <span className="chip">{m.kind}</span>
-        <span className={"pill " + (m.cost.startsWith("Miễn phí") ? "ok" : m.cost.startsWith("Có gói") ? "info" : "warn")}>{m.cost}</span>
+        <span className={"pill " + (m.cost.startsWith("Miễn phí") ? "ok" : m.cost.startsWith("Có gói") ? "info" : m.cost === "TRẢ PHÍ" ? "err" : "warn")}>{m.cost}</span>
         <span className={"pill " + (m.configured ? "ok" : "info")}>{builtin ? "Luôn bật" : !m.configured ? "Chưa kết nối" : m.fields.some((f) => f.secret) ? "Đã kết nối" : "Đã cấu hình, bấm Kiểm tra"}</span>
-        {m.used_for.length > 0 && <span className="muted" style={{ fontSize: 12.5 }}>Đang dùng cho: {m.used_for.map((t) => (t === "parse" ? "hiểu mô tả" : "giải thích lỗi")).join(", ")}</span>}
+        {m.used_for.length > 0 && <span className="muted" style={{ fontSize: 12.5 }}>Đang dùng cho: {m.used_for.map((t) => USE_LABEL[t] ?? t).join(", ")}</span>}
       </div>
       <p className="privacy">{m.privacy}</p>
       {!builtin && open && (
@@ -59,7 +78,7 @@ function ModuleCard({ m, onChange }: { m: AiModule; onChange: (p: AiProviders) =
               </div>
             ))}
           </div>
-          <p className="muted" style={{ fontSize: 12.5, margin: 0 }}>Khóa chỉ lưu trên máy chủ KnitAI của xưởng (backend/data/ai_config.json), không gửi về trình duyệt và không đưa lên git.</p>
+          <p className="muted" style={{ fontSize: 12.5, margin: 0 }}>Khóa chỉ lưu trên máy chạy KnitAI (thư mục %AppData%\KnitAI), không gửi về trình duyệt, không đồng bộ và không đưa lên git.</p>
         </>
       )}
       {err && <div className="block err"><Icon n="alert" /><span>{err}</span></div>}
@@ -75,6 +94,54 @@ function ModuleCard({ m, onChange }: { m: AiModule; onChange: (p: AiProviders) =
         {!builtin && m.configured && <button className="btn sm" onClick={disconnect}><Icon n="trash" />Ngắt kết nối</button>}
       </div>
     </article>
+  );
+}
+
+function ImagePanel() {
+  const app = useApp();
+  const { online } = app;
+  const [data, setData] = useState<ImageAi | null>(null);
+  const [err, setErr] = useState("");
+
+  useEffect(() => {
+    if (online !== true) return;
+    let alive = true;
+    imageAi().then((d) => { if (alive) { setData(d); setErr(""); } }).catch((e) => { if (alive) setErr(e instanceof Error ? e.message : "Không tải được"); });
+    return () => { alive = false; };
+  }, [online]);
+
+  const act = async (fn: () => Promise<ImageAi>, ok: string) => {
+    try { setData(await fn()); app.toast(ok); } catch (e) { app.toast(e instanceof Error ? e.message : "Không đổi được"); }
+  };
+
+  if (online !== true) return null;
+  return (
+    <div className="panel" style={{ marginTop: 20 }}>
+      <h2>Image AI: tạo hình từ mô tả</h2>
+      <p className="muted">Khe cắm riêng, không ảnh hưởng phần hiểu mô tả ở trên. Ảnh AI vẽ luôn đi qua engine lưới (giảm màu về số cò sợi, khử nhiễu, kiểm float) rồi mới thành phương án. Không dùng thì 3 phương án là biến thể tự động của bộ luật.</p>
+      {err && <div className="block err"><Icon n="alert" /><span>{err}</span></div>}
+      {data && (
+        <>
+          <div className="tasks" style={{ marginBottom: 14 }}>
+            <div className="field">
+              <label htmlFor="img-active">Image AI đang dùng</label>
+              <select className="input" id="img-active" value={data.active} onChange={(e) => { const v = e.target.value; act(() => imageSetActive(v), v === "none" ? "Đã tắt Image AI" : "Đã đổi Image AI"); }}>
+                <option value="none">Không dùng (biến thể tự động của bộ luật)</option>
+                {data.modules.filter((m) => m.configured).map((m) => <option key={m.id} value={m.id}>{m.label}{m.paid ? " · TRẢ PHÍ" : ""}</option>)}
+              </select>
+              <small>Chỉ hiện module đã kết nối.</small>
+            </div>
+            <div className="field">
+              <label htmlFor="img-limit">Giới hạn lượt tạo mỗi ngày</label>
+              <input className="input" id="img-limit" type="number" min={1} max={500} defaultValue={data.daily_limit} key={data.daily_limit}
+                onBlur={(e) => { const n = Math.round(Number(e.target.value)); if (n >= 1 && n <= 500 && n !== data.daily_limit) act(() => imageSetLimit(n), "Đã đổi giới hạn"); }} />
+              <small>Hôm nay đã dùng {data.used_today}/{data.daily_limit} lượt.</small>
+            </div>
+          </div>
+          <div className="mods">{data.modules.map((m) => <ModuleCard key={m.id} m={m} onChange={setData} ops={IMAGE_OPS} />)}</div>
+        </>
+      )}
+    </div>
   );
 }
 
@@ -166,9 +233,10 @@ export default function SettingsView() {
               ))}
             </div>
           </div>
-          <div className="mods">{data.modules.map((m) => <ModuleCard key={m.id} m={m} onChange={change} />)}</div>
+          <div className="mods">{data.modules.map((m) => <ModuleCard key={m.id} m={m} onChange={change} ops={TEXT_OPS} />)}</div>
         </>
       )}
+      <ImagePanel />
       <StoragePanel />
     </section>
   );

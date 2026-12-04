@@ -78,21 +78,30 @@ h2{margin-top:30px}
 <nav aria-label="Điều hướng"><div><a href="#home" class="home">◉ Sơ đồ</a><span id="crumb"></span><span class="sp"></span><a id="prev" href="#">‹ Trước</a><a id="next" href="#">Sau ›</a></div></nav>
 <main>
 <h1>Spec BA – KnitAI</h1>
-<p class="mute">Bản spec 2.16, cập nhật 04/12/2026 12:15 (giờ Việt Nam, UTC+7): gộp báo cáo “Đánh giá tổng thể” (02/12) vào mục <a href="#p5">P5</a> bản cô đọng, thêm giờ phút cho mọi mốc và thêm tag <span class="tg new">Mới</span> / <span class="tg imp">Quan trọng</span>; trước đó 2.15, 03/12/2026 23:05 (bảng mã mũi 0–255 có tên và nhóm trong Studio Chuyên sâu, nhãn “chưa kiểm chứng” chỉ cho mã nâng cao và Option Line; đối chiếu <code>knitout_to_dat_python</code> với bản nháp <code>.dat</code> và bảng mã KnitPaint, cập nhật P1; trước đó 2.14: 4 lệnh kiểu KnitPaint: lặp mẫu, chèn/xóa dòng, khóa màu, đổi màu; AI gọi được 4 lệnh như công cụ; bảng mã 0–255; trước đó 2.13: code theo đáp án phiếu: giao diện Việt + Anh, lớp loại mũi riêng ở engine/API, quy ước tên file kèm ô “Mã bài”; trước đó 2.12: đáp án phiếu khảo sát tối 03/12: chỉ 7G/12G, UI Việt + Anh, phiếu thông số PDF kèm khách và loại sợi, lớp loại mũi riêng, quy ước tên file, nét chữ ≥ 3 mũi, bỏ qua bảng màu sợi; trước đó 2.11: ảnh màn hình máy WEI HUAN WSG122SV: chuỗi <code>.SEQ</code>, 2 hệ thống, 8 ray dẫn sợi, kim 85–394, tốc độ; đáp án phiếu của David x15, x16, x18, c14; trước đó 2.10: Image AI khe cắm thứ hai, đóng mâu thuẫn số 3; 2.9 lưu trữ local-first: mỗi mẫu một thư mục, chọn thư mục thư viện dùng chung qua ổ mạng/Google Drive; trước đó 2.8 bổ sung đa dòng máy Weihuan / Hengqiang / Raynen, chuẩn 7G &amp; 12G và lộ trình file .000). <b>Phần A</b> mô tả giải pháp MVP mục tiêu (chỉ cập nhật khi chốt thay đổi thiết kế/code). <b>Phần B</b> theo dõi tiến độ vibecode, khảo sát xưởng, kế hoạch và version. Mọi thay đổi đều cập nhật trực tiếp vào file này.</p>
-<div class="key" id="legend"><b>Chú giải tag và cách ghi thời gian</b><ul>
-<li><span class="tg new">Mới dd/mm hh:mm</span> nội dung thêm hoặc đổi ở bản spec hiện hành (2.16) hoặc bản liền trước (2.15); thời điểm ghi kèm. Khi ra bản kế tiếp, tag ở những mục cũ hơn hai bản được gỡ, lịch sử vẫn nằm ở <a href="#p4">P4</a>.</li>
+<div class="hero">
+<p class="meta">Bản <b>2.17</b> · cập nhật <b>04/12/2026 12:40</b> (giờ Việt Nam, UTC+7) · <a href="#p4">lịch sử bản</a> · <button type="button" id="expall">Mở hết</button> <button type="button" id="colall">Thu hết</button></p>
+<div class="sumgrid">
+<div class="sumcard"><h3>Mục tiêu</h3><p>Web app AI giúp người không thạo vẽ tạo mẫu dệt kim phẳng 7G và 12G, xuất file cho APEX3 / KnitPaint, HQ-PDS, Raynen. Chỉ dùng nội bộ xưởng.</p></div>
+<div class="sumcard"><h3>Đã có</h3><p>App dùng thử chạy local (v0.9): Studio 2 chế độ, AI dạng plugin, thư viện mẫu, 4 lệnh kiểu KnitPaint, bảng mã 0–255, phiếu PDF, giao diện Việt và Anh.</p></div>
+<div class="sumcard imp"><h3>Đã chốt <span class="tg imp">Quan trọng</span></h3><p>Không dùng API trả phí mặc định. Không tự ghi <code>.000</code>: xuất <code>.dat</code> mở trong KnitPaint. Lưu local-first. Mũ giày ngoài MVP.</p></div>
+<div class="sumcard wait"><h3>Đang chờ</h3><p>File <code>.dat</code> thật và bảng mã KnitPaint; mật độ thật 7G/12G; nạp thử BMP và <code>.dat</code> ở xưởng; dệt thử 3 mẫu UAT (<a href="#p3">P3</a>).</p></div>
+</div>
+<p class="mute small">Mỗi mục bên dưới là một thẻ đóng mở: bấm tiêu đề để xem. Mục lục bên trái nhảy thẳng tới mục và tự mở thẻ.</p>
+</div>
+<details id="legend" class="mini"><summary>Chú giải tag và cách ghi giờ</summary><ul>
+<li><span class="tg new">Mới dd/mm hh:mm</span> nội dung thêm hoặc đổi ở bản spec hiện hành (2.17) hoặc bản liền trước (2.16); thời điểm ghi kèm. Khi ra bản kế tiếp, tag ở những mục cũ hơn hai bản được gỡ, lịch sử vẫn nằm ở <a href="#p4">P4</a>.</li>
 <li><span class="tg imp">Quan trọng</span> quyết định đã chốt, rủi ro hoặc việc chặn tiến độ mà người đọc cần biết trước khi làm tiếp (ví dụ không dùng API trả phí mặc định, không tự ghi file <code>.000</code>, chưa kiểm chứng với file thật của xưởng).</li>
 <li><b>Giờ phút:</b> mọi ngày giờ theo giờ Việt Nam (UTC+7), dạng <code>dd/mm/yyyy hh:mm</code>. Giờ ở bảng lịch sử và Version lấy từ giờ commit trong repo; riêng hai mốc 02/12 10:10 và 10:55 giữ nguyên như bản gốc, chưa quy đổi. Mục chưa rõ giờ ghi chỉ ngày.</li>
-</ul></div>
+</ul></details>
 
 <section class="pg" id="home"><h2>Sơ đồ tài liệu</h2><p class="mute">Bấm một nhánh để mở phần đó. Dùng ‹ Trước / Sau › hoặc phím ← → để đi lần lượt.</p>
 <div class="mm"><a class="root" href="#dash"><b>KnitAI</b><span>Dashboard tổng quan</span></a><div class="brs">
 <div class="br ca"><a class="bn" href="#A"><b>A. Giải pháp</b><span>Thiết kế bản MVP</span></a><div class="lvs"><a class="lf" href="#a1"><b>A1. Sản phẩm</b><span>Mục tiêu, máy, đầu vào/ra</span></a><a class="lf" href="#a2"><b>A2. Luồng xử lý</b><span>6 bước, kiến trúc vibecode</span></a><a class="lf" href="#a3"><b>A3. Giao diện</b><span>UX dễ dùng, 6 màn hình, 2 chế độ Studio</span></a><a class="lf" href="#a4"><b>A4. Tính năng &amp; Rule</b><span>22 mục, 3 module</span></a><a class="lf" href="#a5"><b>A5. Quyết định</b><span>Đã chốt 02/12</span></a></div></div>
 <div class="br cb"><a class="bn" href="#B"><b>B. Tiến độ</b><span>Vibecode, kế hoạch</span></a><div class="lvs"><a class="lf" href="#b1"><b>B1. Tổng quan</b><span>Xong, tiếp theo, chờ</span></a><a class="lf" href="#b2"><b>B2. Đang làm</b><span>Đề xuất, đang code</span></a><a class="lf" href="#b3"><b>B3. Kế hoạch</b><span>Lộ trình 4 tuần, chờ xưởng</span></a><a class="lf" href="#b4"><b>B4. Version</b><span>v0.1 khởi tạo</span></a><a class="lf" href="#b5"><b>B5. Tương lai</b><span>v1.5 Chương trình, v2.x Mũi nổi, SaaS</span></a></div></div>
-<div class="br cp"><a class="bn" href="#pl"><b>Phụ lục</b><span>Khảo sát, thuật ngữ, UAT, đánh giá</span></a><div class="lvs"><a class="lf" href="#p1"><b>P1. Khảo sát xưởng</b><span>Shima Seiki &amp; Weihuan</span></a><a class="lf" href="#p2"><b>P2. Từ điển dệt</b><span>Thuật ngữ cho BA/QA</span></a><a class="lf" href="#p3"><b>P3. Bộ Test UAT</b><span>Nghiệm thu 3 mẫu thật</span></a><a class="lf" href="#p4"><b>P4. Lịch sử spec</b><span>Bản 1–2.16 (02–04/12/2026)</span></a><a class="lf" href="#p5"><b>P5. Đánh giá tổng thể</b><span>Khuyến nghị, đối thủ, rủi ro</span></a></div></div>
+<div class="br cp"><a class="bn" href="#pl"><b>Phụ lục</b><span>Khảo sát, thuật ngữ, UAT, đánh giá</span></a><div class="lvs"><a class="lf" href="#p1"><b>P1. Khảo sát xưởng</b><span>Shima Seiki &amp; Weihuan</span></a><a class="lf" href="#p2"><b>P2. Từ điển dệt</b><span>Thuật ngữ cho BA/QA</span></a><a class="lf" href="#p3"><b>P3. Bộ Test UAT</b><span>Nghiệm thu 3 mẫu thật</span></a><a class="lf" href="#p4"><b>P4. Lịch sử spec</b><span>Bản 1–2.17 (02–04/12/2026)</span></a><a class="lf" href="#p5"><b>P5. Đánh giá tổng thể</b><span>Khuyến nghị, đối thủ, rủi ro</span></a></div></div>
 </div></div></section>
 
-<h2 id="dash">Dashboard</h2>
+<h2 id="dash">Tổng quan</h2>
 <div class="dash">
 <div class="tile"><b>22</b><span>yêu cầu ở 3 module (20 MVP, 2 thử nghiệm tắt)</span></div>
 <div class="tile ok"><b>v0.1</b><span>bản spec khởi tạo 02/12/2026</span></div>
@@ -101,6 +110,7 @@ h2{margin-top:30px}
 <div class="tile warn"><b>4</b><span>việc chờ dữ liệu xưởng / thợ máy (B3)</span></div>
 <div class="tile ok"><b>4 tuần</b><span>mục tiêu hoàn thành bản MVP nội bộ</span></div>
 </div>
+<details class="mini"><summary>Biểu đồ yêu cầu theo module và mốc lộ trình</summary>
 <div class="panels">
 <div class="panel"><h3>Yêu cầu theo Module (A4)</h3>
 <div class="bar"><span>1. Đầu vào &amp; AI</span><i><em style="width:27.3%"></em></i><b>6</b></div>
@@ -122,7 +132,8 @@ h2{margin-top:30px}
 <li><time>02/12</time><span><b>v0.2 Spec</b> Mở rộng đa dòng máy (Weihuan/HQ-PDS/Raynen), chuẩn 7G–14G, đánh giá file .000</span></li>
 <li><time>02/12</time><span><b>v0.1 Spec</b> Chốt phạm vi MVP, kiến trúc vibecode và tài liệu BA</span></li>
 </ul></div>
-</div>
+</div></details>
+
 
 <div class="part" id="A">A. Giải pháp<small>Thiết kế bản MVP nội bộ (Khởi tạo 02/12/2026)</small></div>
 
@@ -131,7 +142,7 @@ h2{margin-top:30px}
 <tr><td>Mục đích</td><td>Ứng dụng Web hỗ trợ tạo và tiền chế bản mẫu dệt kim phẳng bằng AI ("Canva cho dệt kim phẳng"), rút ngắn thời gian vẽ thủ công và giúp người không thạo thiết kế (sale, chủ xưởng, nhân viên mẫu) vẫn tạo được lưới mẫu sạch trước khi chuyển sang thợ đứng máy.</td></tr>
 <tr><td>Chiến lược</td><td>Dùng nội bộ tại xưởng trước để kiểm chứng bằng vải dệt thật; khi ổn định quy trình mới đóng gói mở rộng ra ngoài.</td></tr>
 <tr><td>Người dùng</td><td><b>Nhân viên mẫu / Sale / Người không chuyên:</b> tải ảnh, gọi AI biến tấu, chỉnh màu đơn giản, gửi ảnh mô phỏng cho khách duyệt.<br><b>Kỹ thuật viên máy dệt (Shima Seiki / Weihuan…):</b> nhận file <code>.bmp</code> chuẩn lưới + phiếu thông số để nạp vào <b>APEX3 / KnitPaint</b>, <b>Hengqiang HQ-PDS</b> hoặc <b>Raynen KnitCAD</b> và lên máy.</td></tr>
-<tr><td>Phạm vi máy</td><td><b>Trọng tâm MVP (đa dòng máy kim phẳng):</b> <b>Shima Seiki</b> (SDS-ONE APEX3 / KnitPaint) và các máy kim phẳng phổ biến như <b>Weihuan</b> chạy hệ điều khiển <b>Hengqiang (HQ-PDS)</b> hoặc <b>Raynen (KnitCAD)</b>.<br><b>Cỡ kim chủ lực:</b> <b>7G</b> (hàng len dày, khe kim ~3,63 mm) và <b>12G</b> (hàng mỏng mịn, bo cổ polo, mũ giày, khe kim ~2,12 mm).<br><b>Giai đoạn 2 (v2.x):</b> Mở rộng Machine Profile cho <b>Saehwa</b> (Jacquard bản hẹp) và nghiên cứu cầu nối xuất <code>.000</code>.<br><b>Ngoài phạm vi:</b> <b>Taining</b> (máy đánh ống/quấn chỉ).<br><b>Máy thật ở xưởng (David cung cấp 03/12):</b> <b>WEI HUAN WSG122SV</b>, <b>JINHAO (Jomda)</b>, <b>GD-H122S</b> (Shaoxing Jinhao). “122” là khổ <b>122 cm (48 inch)</b>: theo thông số hãng, GD-H122S khổ 48 inch, tối đa 16 bộ dẫn sợi, racking tối đa 2 inch, chọn kim Full-Jacquard, 100 mức căng sợi, 31 mức kéo vải, tốc độ tối đa 1,2 m/s, nạp mẫu qua USB/đĩa mềm; WSG122SV là máy hai hệ thống kiểu Shima, cùng khổ 122 cm. Khổ kim suy ra: 7G ≈ 48 × 7 = <b>336 kim</b>, 12G ≈ 48 × 12 = <b>576 kim</b> (chờ đếm số kim thực tế trên màn hình máy; David ghi 48×7 cho máy 7G và 48×12 cho máy 12G, khớp phép tính). <b>Ảnh màn hình WEI HUAN (03/12; <a href="thong-so-may/weihuan-wsg122sv/anh-man-hinh-2026-12-03/04-drive-information.jpg">ảnh bằng chứng</a>, ghi chú ở <a href="thong-so-may/README.md">docs/thong-so-may/</a>):</b> bộ điều khiển Weihuan, firmware <code>Ver 20111217</code>, menu <code>VER 20140608</code>, giao diện kiểu Shima (phím PREPA, SEL); menu gồm Drive Information, File Operation, Machine Manual Operation, Knitting Adjustment, Mach. Tune, Sequent. Knit. Máy chạy một chuỗi <code>.SEQ</code> (ví dụ <code>357试机.SEQ</code> = <code>B12-TH.000</code> thân + <code>B12-TAY.000</code> tay): <b>một sản phẩm gồm nhiều file <code>.000</code>, mỗi file một chi tiết</b>. Có <b>2 hệ thống đầu đan</b>; dẫn sợi <b>8 ray × trái/phải</b> (David ghi “8 cò”; thông số hãng GD-H122S là 16 bộ dẫn sợi, hai nguồn chưa đối chiếu được); bảng Pattern Development ghi kim <b>85–394</b> (310 kim, ≈ 65 cm ở 12G, nằm trong 576 kim); tốc độ H/M/L = 0,65/0,45/0,35 m/s, khởi động 0,15, báo lỗi 0,22 (tối đa 1,2 m/s). Ảnh <b>chưa cho thấy số kim của giường</b>; số <code>06376</code> ở Drive Information chưa rõ nghĩa (có thể là tổng số hàng chương trình). Xưởng nạp máy bằng file <code>.000</code> kiểu Shima KNICAD (header “SHIMA SEIKI KNICAD”, lệnh theo hàng). Mẫu thật nằm trên máy David, không đưa vào repo. Cần thêm: file <code>.dat</code> thật, bảng mã KnitPaint, ảnh tem máy (P1 câu 12).</td></tr>
+<tr><td>Phạm vi máy</td><td><b>Trọng tâm MVP (đa dòng máy kim phẳng):</b> <b>Shima Seiki</b> (SDS-ONE APEX3 / KnitPaint) và các máy kim phẳng phổ biến như <b>Weihuan</b> chạy hệ điều khiển <b>Hengqiang (HQ-PDS)</b> hoặc <b>Raynen (KnitCAD)</b>.<br><b>Cỡ kim chủ lực:</b> <b>7G</b> (hàng len dày, khe kim ~3,63 mm) và <b>12G</b> (hàng mỏng mịn, bo cổ polo, mũ giày, khe kim ~2,12 mm).<br><b>Giai đoạn 2 (v2.x):</b> Mở rộng Machine Profile cho <b>Saehwa</b> (Jacquard bản hẹp) và nghiên cứu cầu nối xuất <code>.000</code>.<br><b>Ngoài phạm vi:</b> <b>Taining</b> (máy đánh ống/quấn chỉ).<details class="mini"><summary>Máy thật ở xưởng (David cung cấp 03/12)</summary> <b>WEI HUAN WSG122SV</b>, <b>JINHAO (Jomda)</b>, <b>GD-H122S</b> (Shaoxing Jinhao). “122” là khổ <b>122 cm (48 inch)</b>: theo thông số hãng, GD-H122S khổ 48 inch, tối đa 16 bộ dẫn sợi, racking tối đa 2 inch, chọn kim Full-Jacquard, 100 mức căng sợi, 31 mức kéo vải, tốc độ tối đa 1,2 m/s, nạp mẫu qua USB/đĩa mềm; WSG122SV là máy hai hệ thống kiểu Shima, cùng khổ 122 cm. Khổ kim suy ra: 7G ≈ 48 × 7 = <b>336 kim</b>, 12G ≈ 48 × 12 = <b>576 kim</b> (chờ đếm số kim thực tế trên màn hình máy; David ghi 48×7 cho máy 7G và 48×12 cho máy 12G, khớp phép tính). <b>Ảnh màn hình WEI HUAN (03/12; <a href="thong-so-may/weihuan-wsg122sv/anh-man-hinh-2026-12-03/04-drive-information.jpg">ảnh bằng chứng</a>, ghi chú ở <a href="thong-so-may/README.md">docs/thong-so-may/</a>):</b> bộ điều khiển Weihuan, firmware <code>Ver 20111217</code>, menu <code>VER 20140608</code>, giao diện kiểu Shima (phím PREPA, SEL); menu gồm Drive Information, File Operation, Machine Manual Operation, Knitting Adjustment, Mach. Tune, Sequent. Knit. Máy chạy một chuỗi <code>.SEQ</code> (ví dụ <code>357试机.SEQ</code> = <code>B12-TH.000</code> thân + <code>B12-TAY.000</code> tay): <b>một sản phẩm gồm nhiều file <code>.000</code>, mỗi file một chi tiết</b>. Có <b>2 hệ thống đầu đan</b>; dẫn sợi <b>8 ray × trái/phải</b> (David ghi “8 cò”; thông số hãng GD-H122S là 16 bộ dẫn sợi, hai nguồn chưa đối chiếu được); bảng Pattern Development ghi kim <b>85–394</b> (310 kim, ≈ 65 cm ở 12G, nằm trong 576 kim); tốc độ H/M/L = 0,65/0,45/0,35 m/s, khởi động 0,15, báo lỗi 0,22 (tối đa 1,2 m/s). Ảnh <b>chưa cho thấy số kim của giường</b>; số <code>06376</code> ở Drive Information chưa rõ nghĩa (có thể là tổng số hàng chương trình). Xưởng nạp máy bằng file <code>.000</code> kiểu Shima KNICAD (header “SHIMA SEIKI KNICAD”, lệnh theo hàng). Mẫu thật nằm trên máy David, không đưa vào repo. Cần thêm: file <code>.dat</code> thật, bảng mã KnitPaint, ảnh tem máy (P1 câu 12).</details></td></tr>
 <tr><td>Lợi thế nền tảng</td><td>Chạy thẳng trên trình duyệt Web (Win 10/11, Mac), thay thế bước vẽ tay bằng Photoshop/CorelDRAW và khắc phục bất tiện phải cài máy ảo VMware/Win 10 để mở APEX3 trên máy Win 11 mới. <i>Lưu ý:</i> Shima đã bán <b>SDS KnitPaint-Online</b> chạy trên Win 11 (64-bit, không hỗ trợ máy ảo), nên lợi thế này chỉ còn đúng với APEX3 cũ; lợi thế chính của KnitAI là <b>AI dựng mẫu, giao diện dễ cho người không thạo vẽ, dùng chung nhiều hãng máy và chi phí thấp</b>.</td></tr>
 <tr><td>Tầm nhìn &amp; 3 tầng “bản vẽ”</td><td><b>Tầng 1 – Hoa văn màu:</b> mỗi ô là 1 mũi, mỗi màu là 1 màu sợi (MVP, AI làm tốt).<br><b>Tầng 2 – Chương trình dệt:</b> màu thành lệnh (dệt mặt trước/sau, chuyển kim, bắt sợi, bỏ mũi) và cột chức năng bên lề (bộ dẫn sợi, tốc độ, độ chặt); đây là tầng <b>mô phỏng luồng máy chạy</b> mới có nghĩa (v1.5, xem B5).<br><b>Tầng 3 – File máy</b> (<code>.000</code>, <code>.PAT</code>/<code>.CNT</code>): do phần mềm hãng biên dịch, xuất thẳng để v2.3.<br><b>Nguyên tắc AI:</b> AI hiểu ý và dựng hoa văn; bộ quy tắc sinh chương trình; bộ mô phỏng bắt lỗi; người duyệt rồi mới nạp phần mềm hãng. AI không viết thẳng lệnh máy.</td></tr>
 <tr><td>Nhóm sản phẩm MVP</td><td><b>Nhóm 7G:</b> Áo len dày, khăn, mũ len, mảnh thân Jacquard.<br><b>Nhóm 12G:</b> Bo cổ áo polo có sọc/chữ/logo, bo tay, áo dệt mỏng.<br><i>Mũ giày (shoe upper) tạm đưa ra ngoài MVP vì có cấu trúc lưới/bắt sợi nhiều vùng, một lưới màu BMP không đủ; xét lại từ v1.5.</i></td></tr>
@@ -189,7 +200,7 @@ h2{margin-top:30px}
 <li><b>Cách dùng bảng này khi cập nhật:</b> Khi thêm/bỏ một dòng hoặc đổi trạng thái, Dashboard ở trên sẽ tự động đếm lại số lượng theo từng module.</li>
 </ul></div>
 
-<div id="t1"><details open><summary>Module 1. Đầu vào &amp; AI tạo mẫu (6 yêu cầu)</summary>
+<div id="t1"><details><summary>Module 1. Đầu vào &amp; AI tạo mẫu (6 yêu cầu)</summary>
 <div class="wrap"><table class="t r"><thead><tr><th>Mã</th><th>Tên tính năng</th><th>Mô tả chi tiết &amp; tiêu chí chấp nhận (AC)</th><th>Mức ưu tiên</th><th>Trạng thái</th></tr></thead><tbody>
 <tr><td>IN1</td><td>Tải ảnh chụp vải/áo thật</td><td>Cho tải ảnh chụp từ điện thoại; hỗ trợ công cụ kéo 4 góc để căn phẳng phối cảnh (perspective warp) và cân bằng sáng trước khi đưa vào lưới.</td><td class="lv"><span class="s ok">MVP</span></td><td>Chưa code</td></tr>
 <tr><td>IN2</td><td>Tải file 2D &amp; phác thảo tay</td><td>Nhận <code>.png</code>, <code>.jpg</code>, <code>.svg</code>, <code>.pdf</code> (trang 1); tự động chuyển phác thảo nét bút thành mảng màu phẳng rõ ranh giới.</td><td class="lv"><span class="s ok">MVP</span></td><td>Chưa code</td></tr>
@@ -200,7 +211,7 @@ h2{margin-top:30px}
 </tbody></table></div>
 </details></div>
 
-<div id="t2"><details open><summary>Module 2. Lõi chuyển đổi &amp; Quy tắc dệt (10 yêu cầu: 8 bật MVP, 2 thử nghiệm)</summary>
+<div id="t2"><details><summary>Module 2. Lõi chuyển đổi &amp; Quy tắc dệt (10 yêu cầu: 8 bật MVP, 2 thử nghiệm)</summary>
 <div class="wrap"><table class="t r"><thead><tr><th>Mã</th><th>Tên quy tắc / thuật toán</th><th>Logic xử lý &amp; tiêu chí chấp nhận (AC)</th><th>Mức ưu tiên</th><th>Trạng thái</th></tr></thead><tbody>
 <tr class="grp"><td colspan="5">Bù tỷ lệ &amp; Cỡ kim (2)</td></tr>
 <tr><td>K1</td><td>Hồ sơ máy &amp; Cỡ kim (Gauge)</td><td>Cài sẵn 2 bộ thông số chuẩn của xưởng: <b>7G</b> (7 kim/inch, khe ~3,63 mm, sợi to, ưu tiên mảng lớn &amp; float ngắn 3–5 mũi) và <b>12G</b> (12 kim/inch, khe ~2,12 mm, sợi mảnh, giữ nét chữ/hoa văn nhỏ, float 5–7 mũi, số tạm chờ xưởng). Khổ máy 48 inch (122 cm): <code>bed_needles</code> 7G = 336, 12G = 576 kim, kèm thông số máy GD-H122S / WSG122SV (16 bộ dẫn sợi, racking 2 inch) trong <code>machines.json</code>. Ảnh màn hình WEI HUAN (03/12) cho thấy máy có 8 ray dẫn sợi × trái/phải, 2 hệ thống đầu đan và nhận kim theo khoảng (ví dụ 85–394): hồ sơ máy cần ghi số ray, số hệ thống và khoảng kim dùng, chưa có số kim giường thật; cho phép thêm cỡ kim khác và chỉnh mật độ <i>w</i> × <i>c</i> theo mẫu dệt thử.</td><td class="lv"><span class="s warn">Chờ thông số xưởng</span></td><td>Preset 7G/12G đã vào <code>main</code> (PR #1); mọi số liệu là placeholder <code>pending_workshop</code>, chờ khảo sát</td></tr>
@@ -219,7 +230,7 @@ h2{margin-top:30px}
 </tbody></table></div>
 </details></div>
 
-<div id="t3"><details open><summary>Module 3. Soạn thảo, Mô phỏng &amp; Xuất xưởng (6 yêu cầu)</summary>
+<div id="t3"><details><summary>Module 3. Soạn thảo, Mô phỏng &amp; Xuất xưởng (6 yêu cầu)</summary>
 <div class="wrap"><table class="t r"><thead><tr><th>Mã</th><th>Tên tính năng</th><th>Mô tả chi tiết &amp; tiêu chí chấp nhận (AC)</th><th>Mức ưu tiên</th><th>Trạng thái</th></tr></thead><tbody>
 <tr><td>EX1</td><td>Canvas lưới ô chữ nhật</td><td>Hiển thị mỗi mũi dệt đúng tỷ lệ ngang/dọc của cỡ kim; hỗ trợ bút chấm, tô vùng, tẩy, gõ chữ pixel, Undo/Redo ít nhất 30 bước và phóng to tới mức nhìn rõ từng mũi.</td><td class="lv"><span class="s ok">MVP</span></td><td>App dùng thử v0.4 chạy local (xem B4), chờ David dùng thử; chưa kiểm với xưởng. Từ 2.14 chế độ Chuyên sâu có thêm công cụ Chọn vùng và tab Lệnh (lặp mẫu, chèn/xóa dòng, khóa màu, đổi màu, nhờ AI), mã 0–255 (PR #18)</td></tr>
 <tr><td>EX2</td><td>Bộ điều khiển trực quan</td><td>Ẩn toàn bộ tham số toán học; người dùng chỉ kéo thanh trượt (Số màu, Độ sạch, Ngưỡng Float) và xem thay đổi trực tiếp trên lưới trong dưới 1 giây.</td><td class="lv"><span class="s ok">MVP</span></td><td>App dùng thử v0.4 chạy local (xem B4), chờ David dùng thử; chưa kiểm với xưởng</td></tr>
@@ -248,7 +259,7 @@ h2{margin-top:30px}
 <tr><td>02/12</td><td>Mũ giày (shoe upper) trong MVP</td><td>Đưa ra ngoài MVP, xét lại từ v1.5</td><td>Cấu trúc lưới và bắt sợi nhiều vùng, lưới màu BMP không đủ; giảm rủi ro dệt thử tuần 4</td></tr>
 <tr><td>03/12</td><td>Bố cục và chế độ làm việc của Studio</td><td>David duyệt: Studio toàn màn hình kiểu CAD dệt kim; 2 chế độ <i>Cơ bản</i> (AI tự kiểm mũi, mẫu con kéo thả) và <i>Chuyên sâu</i> (sửa từng mũi giống KnitPaint); cả hai có AI tư vấn và kiểm lỗi; lớp màu sợi tách khỏi lớp mũi; panel Cấu hình dạng danh sách dễ hiểu</td><td>Sửa A3 (Studio, Wizard, Xuất xưởng); mockup <code>docs/ui-ux/mockup.html</code></td></tr>
 <tr><td>03/12</td><td>Quy ước mã màu và file xuất</td><td>Palette mã màu theo quy ước KnitPaint (từ 2.14 mở rộng 0–255 vì KnitPaint dùng 0–255), mỗi mã là một lệnh mũi (icon + tên tiếng Việt) để file <code>.dat</code> xuất khớp; thợ mở <code>.dat</code> trong KnitPaint rồi ra <code>.000</code>. Bảng mã cụ thể chờ đối chiếu với xưởng</td><td>EX4 thêm đầu ra <code>.dat</code>; cần bảng mã KnitPaint của xưởng (P1)</td></tr>
-<tr><td>03/12 23:05</td><td>Bảng mã mũi 0–255 có tên + nhóm; đối chiếu <code>knitout_to_dat_python</code> <span class="tg new">Mới 03/12 23:05</span></td><td>David duyệt (03/12): đưa bảng mã vào app thành bảng 0–255 gồm <b>41 mã có tên</b> chia 7 nhóm (Miss, Knit, Tuck, Transfer, Move, Cable, Feeder) cùng nhóm “Chưa gán”, song ngữ Việt/Anh. Nhãn <b>“chưa kiểm chứng” chỉ gắn cho mã nâng cao và cột Option Line</b>; các mã cơ bản <b>0, 1, 2, 3, 11, 12, 16</b> giữ sạch nhãn để đỡ rối giao diện. Có bảng Option Line (L1–L17, R1–R15) trong Cấu hình → Nâng cao, ưu tiên kiểm <b>R3 (cò sợi), R6 (độ chặt), L10 (lực kéo vải)</b>. Đối chiếu mã nguồn <code>knitout_to_dat_python</code> (MIT, Megan Hofmann/Northeastern ACT lab) với tài liệu bảng mã KnitPaint và bản nháp <code>.dat</code>: <b>chưa chạy thư viện, chỉ đọc mã</b>. Lệch chính: palette 768 byte cố định (bản nháp để toàn 0), thứ tự hàng đáy→đỉnh, bố cục Option Line, R1/R8/R11/L2/L13 khác ngữ nghĩa hoặc giá trị giữa hai nguồn, <b>mã 13 vừa là “cò dẫn sợi tự động” vừa là dấu dừng</b>, 51/52 và 116/117 so với 216/217. Chi tiết ở <code>docs/tham-khao/knitpaint/</code></td><td>Vẫn <b>không merge</b> <code>claude/dat-writer-draft</code> khi chưa kiểm với <code>.dat</code> thật; khi kế thừa mã/dữ liệu từ kho MIT thì ghi nguồn và giữ license. Cần file <code>.dat</code> thật (P1 câu 15)</td></tr>
+<tr><td>03/12 23:05</td><td>Bảng mã mũi 0–255 có tên + nhóm; đối chiếu <code>knitout_to_dat_python</code></td><td>David duyệt (03/12): đưa bảng mã vào app thành bảng 0–255 gồm <b>41 mã có tên</b> chia 7 nhóm (Miss, Knit, Tuck, Transfer, Move, Cable, Feeder) cùng nhóm “Chưa gán”, song ngữ Việt/Anh. Nhãn <b>“chưa kiểm chứng” chỉ gắn cho mã nâng cao và cột Option Line</b>; các mã cơ bản <b>0, 1, 2, 3, 11, 12, 16</b> giữ sạch nhãn để đỡ rối giao diện. Có bảng Option Line (L1–L17, R1–R15) trong Cấu hình → Nâng cao, ưu tiên kiểm <b>R3 (cò sợi), R6 (độ chặt), L10 (lực kéo vải)</b>. Đối chiếu mã nguồn <code>knitout_to_dat_python</code> (MIT, Megan Hofmann/Northeastern ACT lab) với tài liệu bảng mã KnitPaint và bản nháp <code>.dat</code>: <b>chưa chạy thư viện, chỉ đọc mã</b>. Lệch chính: palette 768 byte cố định (bản nháp để toàn 0), thứ tự hàng đáy→đỉnh, bố cục Option Line, R1/R8/R11/L2/L13 khác ngữ nghĩa hoặc giá trị giữa hai nguồn, <b>mã 13 vừa là “cò dẫn sợi tự động” vừa là dấu dừng</b>, 51/52 và 116/117 so với 216/217. Chi tiết ở <code>docs/tham-khao/knitpaint/</code></td><td>Vẫn <b>không merge</b> <code>claude/dat-writer-draft</code> khi chưa kiểm với <code>.dat</code> thật; khi kế thừa mã/dữ liệu từ kho MIT thì ghi nguồn và giữ license. Cần file <code>.dat</code> thật (P1 câu 15)</td></tr>
 <tr><td>03/12</td><td>4 lệnh kiểu KnitPaint và AI gọi lệnh</td><td>David duyệt (03/12): làm 4 lệnh engine thuần có test: <b>Base Pattern Repeat</b> (Force phủ cả vùng; Clipper chỉ thay ô mang mã đích; Except List đảo danh sách), <b>Insert/Delete</b> hàng hoặc kim (nhân bản dòng sát bên), <b>Mask</b> khóa mã (riêng lớp màu và lớp mũi; mọi lệnh khác, kể cả AI, phải bỏ qua ô mang mã khóa; xóa dải có ô khóa thì chặn cả lệnh), <b>Color Change/Exchange/Except</b> (một hoặc nhiều cặp, By Line); thêm nét đứt 1x1/2x2. Mã mở rộng <b>0–255</b>. AI (bộ luật tiếng Việt, có thể cộng module ngoài) hiểu câu như “phủ bo 1x1 vào vùng bo cổ”, “thân dài thêm 2 cm”, “giữ logo, đổi nền sang xanh” và <b>lập kế hoạch</b> gồm danh sách lệnh; người dùng xem rồi mới áp dụng, hoàn tác được. Đổi cm → hàng dùng mật độ preset, <b>ghi rõ là tạm</b> (x5/x6). Giao diện chỉ có nút gọn trong tab Lệnh, không chép hộp thoại KnitPaint</td><td>Quy ước Force/Clipper là cách hiểu của KnitAI, chờ đối chiếu với KnitPaint thật; cần bảng mã 0–255 thật của xưởng (P1)</td></tr>
 <tr><td>03/12</td><td>Phần học từ KnitPaint để sau / không làm</td><td>Không làm ở MVP: mô phỏng 3D kim/cò sợi (để phần mềm hãng); ảnh vải thật kiểu vặn thừng (chỉ làm bản mô phỏng giản lược); tự tính chuyển kim và tự ra <code>.000</code> (để KnitPaint làm)</td><td>Giữ đúng nguyên tắc “AI không viết thẳng lệnh máy”; xem B5</td></tr>
 <tr><td>03/12</td><td>Cơ chế AI tích hợp</td><td>David chốt: không dùng AI trả phí mặc định; AI là <b>module cắm được</b> ở màn Cài đặt › Kết nối AI: Bộ luật tiếng Việt tích hợp (mặc định, luôn bật, miễn phí), Ollama trên máy, Google Gemini (gói miễn phí, cảnh báo dữ liệu có thể dùng để huấn luyện), Claude API (trả phí, chỉ bật khi xưởng đồng ý), dịch vụ tương thích OpenAI. Chọn module riêng cho “hiểu mô tả” và “giải thích lỗi”. AI chỉ hiểu ý và tư vấn; lưới, kiểm lỗi, BMP luôn do engine tất định. Kết quả module ngoài chỉ điền ý bộ luật còn thiếu, qua kiểm schema; lỗi thì quay về bộ luật và ghi lý do</td><td>Khóa API chỉ lưu ở máy chủ (<code>backend/data/ai_config.json</code> hoặc biến môi trường), không gửi về trình duyệt, không commit; app chạy đủ khi không kết nối module nào</td></tr>
@@ -264,7 +275,7 @@ h2{margin-top:30px}
 <tr><td>03/12</td><td>Khổ máy thật 48 inch (122 cm)</td><td>David xác nhận GD-H122S / WSG122SV khổ 48 inch = 122 cm. Khổ kim tạm đổi từ giả định 72 inch (504 / 864 kim) sang <b>7G = 336</b>, <b>12G = 576 kim</b>; vẫn giữ cờ <code>pending_workshop</code> chờ số kim thật trên màn hình máy. Thêm thông số máy (khổ, 16 bộ dẫn sợi, racking 2 inch) vào preset</td><td>Sửa A1, K1, P1 câu 12; lưới rộng hơn 336 kim (7G) / 576 kim (12G) bị chặn khi xuất</td></tr>
 <tr><td>03/12</td><td>Tách vùng trang phục ở màn Nạp ảnh</td><td>David duyệt: model <code>segformer_b2_clothes</code> bản ONNX lượng tử (~28 MB) chạy bằng <code>onnxruntime</code> trên CPU, không cần torch. Model chỉ tải về khi người dùng bấm, lưu ở <code>%AppData%\KnitAI\models</code>; ảnh gửi tới máy chủ KnitAI của xưởng, không ra Internet. Vùng chọn được cắt theo mặt nạ (điểm ngoài vùng tô màu trung vị của vùng), rồi qua engine lưới như ảnh thường. Gắn nhãn <i>AI tách vùng</i>. Ảnh người mặc chỉ lấy cảm hứng màu và họa tiết. Mô tả ảnh bằng Vision (Gemini/Ollama) để sau</td><td>IN6; rủi ro: giấy phép trọng số gốc ghi “other” (dựa trên SegFormer của NVIDIA), cần kiểm tra trước khi dùng thương mại</td></tr>
 </tbody></table></div>
-<details open><summary>Mâu thuẫn và rủi ro trong spec đang chờ David chốt (nguồn: <code>docs/sdlc/README.md</code>, nhánh <code>claude/project-thread-1qur48</code>)</summary>
+<details><summary>Mâu thuẫn và rủi ro trong spec đang chờ David chốt (nguồn: <code>docs/sdlc/README.md</code>, nhánh <code>claude/project-thread-1qur48</code>)</summary>
 <div class="wrap"><table class="t"><thead><tr><th>#</th><th>Vấn đề</th><th>Tình trạng sau bản 2.4</th></tr></thead><tbody>
 <tr><td>1</td><td>Spec trên <code>main</code> vẫn ghi 14G (khoảng 20 chỗ); bản 12G nằm ở PR #3, #4 chưa merge</td><td><span class="s warn">Chờ merge #3 rồi #4</span></td></tr>
 <tr><td>2</td><td>A3 (4 màn hình, Wizard) lệch prototype (Thư viện, Tạo mới, Studio 2 chế độ, Cài đặt, Xuất)</td><td><span class="s ok">Đã ghi vào A3, A5 (bản 2.4)</span></td></tr>
@@ -325,8 +336,8 @@ h2{margin-top:30px}
 <h2 id="b4">B4. Version đã thực hiện</h2>
 <p class="mute">Ghi lại từng mốc hoàn thành khi anh vibecode xong để dễ đối chiếu tiến độ và kiểm thử hồi quy.</p>
 <div class="wrap"><table class="t"><thead><tr><th>Version</th><th>Loại</th><th>Ngày giờ</th><th>Nội dung</th><th>Căn cứ</th><th>Trạng thái</th></tr></thead><tbody>
-<tr><td>v0.9-code-table <span class="tg new">Mới 03/12 23:05</span></td><td>Vibecode</td><td class="stamp">03/12/2026 23:05</td><td>Bảng mã mũi 0–255 có tên và nhóm (41 mã, 7 nhóm), nhãn chưa kiểm chứng đúng chỗ, bảng Option Line, tài liệu đối chiếu knitout_to_dat_python; <code>pytest</code> 286 pass, <code>npm run lint</code> và <code>build</code> qua</td><td>PR #20</td><td><span class="s rev">Chờ dùng thử</span></td></tr>
-<tr><td>v0.8-kp-tools <span class="tg new">Mới 03/12 22:55</span></td><td>Vibecode</td><td class="stamp">03/12/2026 22:55</td><td>4 lệnh kiểu KnitPaint (lặp mẫu Force/Clipper, chèn/xóa dòng, Mask khóa màu, đổi màu), AI lập kế hoạch gọi 4 lệnh, mã 0–255, tab Lệnh và công cụ Chọn vùng ở Studio; <code>pytest</code> 280 pass, <code>npm run lint</code> và <code>build</code> qua</td><td>PR #18</td><td><span class="s rev">Chờ dùng thử</span></td></tr>
+<tr><td>v0.9-code-table</td><td>Vibecode</td><td class="stamp">03/12/2026 23:05</td><td>Bảng mã mũi 0–255 có tên và nhóm (41 mã, 7 nhóm), nhãn chưa kiểm chứng đúng chỗ, bảng Option Line, tài liệu đối chiếu knitout_to_dat_python; <code>pytest</code> 286 pass, <code>npm run lint</code> và <code>build</code> qua</td><td>PR #20</td><td><span class="s rev">Chờ dùng thử</span></td></tr>
+<tr><td>v0.8-kp-tools</td><td>Vibecode</td><td class="stamp">03/12/2026 22:55</td><td>4 lệnh kiểu KnitPaint (lặp mẫu Force/Clipper, chèn/xóa dòng, Mask khóa màu, đổi màu), AI lập kế hoạch gọi 4 lệnh, mã 0–255, tab Lệnh và công cụ Chọn vùng ở Studio; <code>pytest</code> 280 pass, <code>npm run lint</code> và <code>build</code> qua</td><td>PR #18</td><td><span class="s rev">Chờ dùng thử</span></td></tr>
 <tr><td>v0.7-i18n</td><td>Vibecode</td><td class="stamp">03/12/2026 22:12</td><td>Theo đáp án phiếu: giao diện Việt + Anh (c8), lớp loại mũi riêng cho mẫu con (c13), tên file gói <code>12G-A1-TAYTREN</code> với ô “Mã bài” và “Loại sợi” (x23, c9), phiếu thông số xuất PDF; <code>pytest</code> 241 pass, <code>npm run lint</code> và <code>build</code> qua</td><td>PR #13, #14, #15, #16</td><td><span class="s rev">Chờ dùng thử</span></td></tr>
 <tr><td>v0.6-image-ai</td><td>Vibecode</td><td>03/12/2026 16:45</td><td>Image AI khe cắm thứ hai (A5): ComfyUI trên máy, Recraft, Gemini tạo ảnh; màn Cài đặt có nhãn TRẢ PHÍ, chọn module, giới hạn lượt/ngày; bước Mô tả có nút vẽ hình (chưa kết nối thì “Cần kết nối Image AI” + mở Cài đặt); ảnh AI qua engine lưới rồi mới thành 3 phương án; nhãn “Biến thể tự động (Bộ luật)” khi không dùng Image AI. <code>pytest -q</code>: 222 pass, 0 fail (13 test Image AI giả lập cả 3 module, sai khóa, lỗi mạng, quá giờ, hết lượt); <code>npm run lint</code> sạch; <code>npm run build</code> OK; chạy thử trên trình duyệt với ComfyUI giả lập: vẽ hình → 3 phương án 2 màu; chưa thử dịch vụ thật (cần GPU hoặc khóa trả phí)</td><td>IN4, A3 màn 6</td><td><span class="s rev">Chờ thử với ComfyUI/khóa thật</span></td></tr>
 <tr><td>v0.5-storage</td><td>Vibecode</td><td>03/12/2026 16:36</td><td>Lưu trữ local-first (A5): mỗi mẫu một thư mục, chỉ mục SQLite tự dựng lại, chọn thư mục thư viện trong Cài đặt, khóa mẫu giữa các máy, chuyển dữ liệu DB cũ (đã chuyển 9 mẫu trên máy David), gói xuất lưu kèm trong thư mục mẫu, gom <code>/api/library</code> về cùng kho. <code>pytest -q</code>: 207 pass, 0 fail; <code>npm run lint</code> sạch; <code>npm run build</code> OK; chạy thử: Thư viện hiện đủ 9 mẫu cũ, mở mẫu ghi khóa, màn Cài đặt hiện thư mục thư viện</td><td>EX6</td><td><span class="s rev">Chờ dùng thử 2 máy</span></td></tr>
@@ -342,14 +353,14 @@ h2{margin-top:30px}
 <h2 id="b5">B5. Phát triển tương lai (v1.5 và v2.x, sau khi MVP chạy ổn tại xưởng)</h2>
 <p>Chỉ triển khai các hạng mục bên dưới sau khi bản MVP đã dệt thành công ổn định tại xưởng nội bộ.</p>
 <p><b>Ghi nhận 03/12 (học từ KnitPaint, chưa làm):</b> mô phỏng 3D kim và cò sợi chạy (để phần mềm hãng làm); ảnh vải thật kiểu vặn thừng (MVP chỉ có mô phỏng giản lược); tự tính chuyển kim và tự xuất <code>.000</code> (để KnitPaint biên dịch, xem v2.3).</p>
-<details open><summary>v1.5 – Chương trình dệt &amp; mô phỏng luồng máy chạy cho bo cổ polo 12G</summary>
+<details><summary>v1.5 – Chương trình dệt &amp; mô phỏng luồng máy chạy cho bo cổ polo 12G</summary>
 <ul>
 <li><b>Mục tiêu:</b> người dùng nhập kích thước, chữ/logo, màu; app sinh chương trình dệt đầy đủ (lệnh mũi + cột chức năng) và mô phỏng luồng máy chạy để bắt lỗi trước khi lên máy.</li>
 <li><b>Cách làm:</b> lớp biểu diễn trung gian kiểu Knitout (.k) và trình xem 2D; bộ quy tắc sinh chương trình cho 1 khung sản phẩm hẹp; bộ mô phỏng kiểm tra giường kim, xe dệt, bộ dẫn sợi. AI chỉ hiểu ý và dựng hoa văn, không viết thẳng lệnh máy.</li>
 <li><b>Điều kiện bắt đầu:</b> MVP dệt thử đạt, có thợ lập trình KnitPaint đối chiếu từng chương trình mẫu; ước 2–3 tháng. Chưa xuất file máy (xem v2.3).</li>
 </ul>
 </details>
-<details open><summary>v2.1 – Cấu trúc mũi nổi (Vặn thừng, Rib, Đục lỗ) theo kiểu kéo-thả</summary>
+<details><summary>v2.1 – Cấu trúc mũi nổi (Vặn thừng, Rib, Đục lỗ) theo kiểu kéo-thả</summary>
 <div class="wrap"><table class="t"><thead><tr><th>Mã</th><th>Hạng mục</th><th>Cách tiếp cận khả thi</th><th>Điều kiện bắt đầu</th></tr></thead><tbody>
 <tr><td>V2-1</td><td>Thư viện khối mũi dựng sẵn (Stitch Stamps)</td><td>Tạo sẵn bộ khối ký hiệu chuẩn (Rib 1×1, 2×2, vặn thừng 2×2/3×3, mũi đục lỗ) để người dùng kéo thả vào mảnh vải thay vì bắt AI tự suy luận 3D.</td><td>Thợ máy cung cấp bộ ký hiệu màu chuẩn của KnitPaint</td></tr>
 <tr><td>V2-2</td><td>Nhận diện cấu trúc mũi từ ảnh vải</td><td>Ứng dụng hướng <i>Neural Inverse Knitting</i> (MIT CSAIL) tinh chỉnh trên kho cặp (ảnh vải thật ↔ lưới mũi) tích lũy được từ xưởng.</td><td>Có ít nhất 200–500 cặp mẫu thật</td></tr>
@@ -361,7 +372,7 @@ h2{margin-top:30px}
 <li>Thay bộ kiểm tra quy tắc dệt kim phẳng bằng bộ kiểm tra bước nổi sợi ngang/dọc (weave/float) đặc thù của máy dệt dây đai bản hẹp.</li>
 </ul>
 </details>
-<details open><summary>v2.3 – Cầu nối xuất file chuẩn .000 &amp; Định dạng mở Knitout (.k)</summary>
+<details><summary>v2.3 – Cầu nối xuất file chuẩn .000 &amp; Định dạng mở Knitout (.k)</summary>
 <ul>
 <li><b>Vì sao `.000` là đòn bẩy thương mại lớn:</b> Nhiều dòng máy Trung Quốc (như Weihuan chạy HQ-PDS / Raynen KnitCAD) đều hỗ trợ <b>Import `.000`</b> (decompile) rồi xuất ra <code>.PAT</code> + <code>.CNT</code>. Nếu xuất được <code>.000</code> đạt chuẩn, phần mềm có thể bỏ qua hoàn toàn bước mở APEX3 trên máy ảo Windows 10.</li>
 <li><b>Điều kiện thực hiện an toàn:</b> Cần có lớp biểu diễn trung gian (lưới lệnh Knit/Tuck/Miss/Transfer/Racking chuẩn hóa giống <code>Knitout (.k)</code>) và hợp tác kỹ sư lập trình máy dệt để kiểm định cơ khí (thanh dẫn sợi, tốc độ, lực kéo) trước khi chạy máy thật.</li>
@@ -393,7 +404,7 @@ h2{margin-top:30px}
 <tr><td>12</td><td>Máy WEI HUAN WSG122SV và JINHAO (Jomda) GD-H122S (khổ 48 inch = 122 cm, đã xác nhận): (1) đếm số kim thực tế hiện trên màn hình máy khi khởi động (dự kiến 7G ≈ 336, 12G ≈ 576 kim); (2) đo mật độ trên mẫu 10 × 10 cm (số cột × số hàng); (3) nạp thử 3 biến thể <code>.bmp</code> trong <code>samples/bmp/</code> (<code>8bit</code>, <code>8bit_idx1</code>, <code>24bit</code>) và ghi máy nhận hay báo lỗi.</td><td>Ảnh màn hình số kim, bảng mật độ 10 × 10 cm, kết quả nạp 3 file <code>.bmp</code></td><td><code>bed_needles</code>, K1, K2, EX4</td></tr>
 <tr><td>13</td><td>Máy WEI HUAN (ảnh 03/12 chưa cho thấy số kim giường): chụp màn hình <b>MACH. TUNE</b> và <b>FILE OPERATION</b>. Ở FILE OPERATION: máy nạp <code>.000</code> qua cổng nào (USB, LAN, khe đĩa), xem được danh sách file nào? Ở MACH. TUNE: có dòng số kim giường (kỳ vọng 336 / 576) và cỡ kim không?</td><td>2 ảnh màn hình; số kim giường từng máy</td><td><code>bed_needles</code>, K1, EX4</td></tr>
 <tr><td>14</td><td>Chuỗi <code>.SEQ</code>: “B12” trong tên <code>B12-TH.000</code> / <code>B12-TAY.000</code> nghĩa là gì (12G, mã mẫu, cỡ)? Ai tạo <code>.SEQ</code> và tên file đặt theo quy ước nào? Một sản phẩm thường gồm bao nhiêu file <code>.000</code> (thân, tay, bo cổ, bo gấu…)? Số <code>06376</code> ở Drive Information là gì?</td><td>Một bộ đủ <code>.SEQ</code> + các <code>.000</code> của một đơn; quy ước đặt tên</td><td>EX4, EX5</td></tr>
-<tr><td>15 <span class="tg new">Mới 03/12 23:05</span><span class="tg imp">Quan trọng</span></td><td>Khi lấy được <b>một file <code>.dat</code> thật</b> từ KnitPaint (đời cũ hoặc APEX) ở máy nhà hoặc xưởng, kiểm theo thứ tự: (1) <b>R3 cò dẫn sợi</b>: hàng một cò ghi mã gì, hai cò ghi thế nào, cò 11–16 mã hóa ra sao; (2) <b>R6 độ chặt</b>: giá trị trong dải 1–44 hay khác, <code>0</code> có phải “giữ mức trước”; (3) <b>L10 lực kéo vải</b>: đúng cột L10 không, giá trị 0–31 hay khác. Sau đó: hàng khai báo bề rộng (mã 1) và hai dấu dừng (mã 13) có thật không; thứ tự hàng đáy→đỉnh; palette 768 byte; mã 51/52 so với 1/2, 116/117 so với 216/217, 4/5/14/15, 91–95, 13/121; R11 presser (1 hay 101); L2/L3/L4 khi dùng mã 91–95. Danh sách đầy đủ ở <code>docs/tham-khao/knitpaint/doi-chieu-knitout-to-dat.md</code></td><td>1 file <code>.dat</code> thật kèm ảnh màn hình KnitPaint của cùng file; ghi tên phần mềm và phiên bản</td><td>EX4, v1.5 (B5), bảng mã 0–255</td></tr>
+<tr><td>15<span class="tg imp">Quan trọng</span></td><td>Khi lấy được <b>một file <code>.dat</code> thật</b> từ KnitPaint (đời cũ hoặc APEX) ở máy nhà hoặc xưởng, kiểm theo thứ tự: (1) <b>R3 cò dẫn sợi</b>: hàng một cò ghi mã gì, hai cò ghi thế nào, cò 11–16 mã hóa ra sao; (2) <b>R6 độ chặt</b>: giá trị trong dải 1–44 hay khác, <code>0</code> có phải “giữ mức trước”; (3) <b>L10 lực kéo vải</b>: đúng cột L10 không, giá trị 0–31 hay khác. Sau đó: hàng khai báo bề rộng (mã 1) và hai dấu dừng (mã 13) có thật không; thứ tự hàng đáy→đỉnh; palette 768 byte; mã 51/52 so với 1/2, 116/117 so với 216/217, 4/5/14/15, 91–95, 13/121; R11 presser (1 hay 101); L2/L3/L4 khi dùng mã 91–95. Danh sách đầy đủ ở <code>docs/tham-khao/knitpaint/doi-chieu-knitout-to-dat.md</code></td><td>1 file <code>.dat</code> thật kèm ảnh màn hình KnitPaint của cùng file; ghi tên phần mềm và phiên bản</td><td>EX4, v1.5 (B5), bảng mã 0–255</td></tr>
 </tbody></table></div>
 
 <h2 id="p2">P2. Từ điển mini ngành dệt kim phẳng cho BA &amp; QA</h2>
@@ -422,8 +433,9 @@ h2{margin-top:30px}
 <h2 id="p4">P4. Lịch sử các bản spec</h2>
 <details open><summary>Lịch sử các bản spec</summary>
 <div class="wrap"><table class="t"><thead><tr><th>Bản</th><th>Ngày giờ (UTC+7)</th><th>Thay đổi</th></tr></thead><tbody>
+<tr><td>2.17 <span class="tg new">Mới 04/12 12:40</span></td><td class="stamp">04/12/2026 12:40</td><td>Làm gọn bố cục: đầu trang tóm tắt 4 ô, mỗi mục là thẻ đóng mở mặc định đóng (kèm nút Mở hết/Thu hết), bảng biểu đồ và chi tiết tiến độ gập lại, chú giải tag gập lại, bỏ đoạn lịch sử bản lặp ở đầu trang, gỡ tag Mới đã cũ</td></tr>
 <tr><td>2.16 <span class="tg new">Mới 04/12 12:15</span></td><td class="stamp">04/12/2026 12:15</td><td>Gộp báo cáo “Đánh giá tổng thể KnitAI Studio” (02/12) vào P5 dạng cô đọng, bỏ phần lỗi thời (hiện trạng 02/12, kế hoạch tuần, nguồn); ghi giờ phút cho bảng lịch sử và Version; thêm chú giải và tag <i>Mới</i>/<i>Quan trọng</i> ở các mục chính; thêm mục P5 vào sơ đồ</td></tr>
-<tr><td>2.15 <span class="tg new">Mới 03/12 23:05</span></td><td class="stamp">03/12/2026 23:05</td><td>Ghi bảng mã mũi 0–255 có tên và nhóm, nhãn “chưa kiểm chứng” chỉ cho mã nâng cao và Option Line, đối chiếu <code>knitout_to_dat_python</code> với bản nháp <code>.dat</code>; P1 thêm câu 15 (kiểm .dat thật: R3, R6, L10); cập nhật A5, EX4, bảng version, tiến độ</td></tr>
+<tr><td>2.15</td><td class="stamp">03/12/2026 23:05</td><td>Ghi bảng mã mũi 0–255 có tên và nhóm, nhãn “chưa kiểm chứng” chỉ cho mã nâng cao và Option Line, đối chiếu <code>knitout_to_dat_python</code> với bản nháp <code>.dat</code>; P1 thêm câu 15 (kiểm .dat thật: R3, R6, L10); cập nhật A5, EX4, bảng version, tiến độ</td></tr>
 <tr><td>2.14</td><td class="stamp">03/12/2026 22:55</td><td>Ghi 4 lệnh kiểu KnitPaint (engine, API, AI lập kế hoạch, tab Lệnh ở Studio), mã 0–255 thay 0–39; cập nhật A3, EX1, A5, bảng version, tiến độ</td></tr>
 <tr><td>2.13</td><td class="stamp">03/12/2026 22:12</td><td>Ghi phần code theo đáp án phiếu đã merge: giao diện Việt + Anh, lớp loại mũi riêng (engine/API), tên file gói theo quy ước kèm ô “Mã bài”; cập nhật EX4, EX6, A5, bảng version</td></tr>
 <tr><td>2.12</td><td class="stamp">03/12/2026 14:49</td><td>Ghi đáp án phiếu khảo sát tối 03/12 vào A5; sửa IN5 (khung linh hoạt, chữ ≥ 3 mũi, tiếng Việt), K4 (hoãn), EX5 (PDF, khách, loại sợi); code gói xuất sinh phiếu PDF kèm loại sợi</td></tr>
@@ -645,25 +657,70 @@ body.sideopen #side{display:block;position:fixed;top:46px;left:0;right:0;bottom:
 #sidebtn{display:inline-block!important;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:3px 10px;cursor:pointer;font:inherit;font-size:14px;color:var(--ink);margin-right:10px}
 }
 </style>
+<style>
+.hero{margin:0 0 18px}
+.hero .meta{margin:0 0 12px;color:var(--mute);font-size:14px}
+.hero .meta button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:2px 10px;cursor:pointer;color:var(--ink);margin-left:4px}
+.hero .meta button:hover{border-color:var(--acc);color:var(--acc)}
+.sumgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.sumcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow)}
+.sumcard h3{margin:0 0 6px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.sumcard p{margin:0;font-size:14px;line-height:1.5}
+.sumcard.imp{border-left:4px solid var(--fail)}.sumcard.wait{border-left:4px solid #c98a1b}
+.hero .small{font-size:13px;margin:10px 0 0}
+details.pg{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:0 0 10px;padding:0 16px;box-shadow:var(--shadow)}
+details.pg>summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap;padding:13px 0;margin:0!important;border:0!important}
+details.pg>summary::-webkit-details-marker{display:none}
+details.pg>summary::before{content:"▸";color:var(--mute);width:1em;flex:none;transition:transform .15s}
+details.pg[open]>summary::before{transform:rotate(90deg)}
+details.pg[open]>summary{border-bottom:1px solid var(--line)!important;margin-bottom:14px!important}
+details.pg>summary h2{margin:0;padding:0;border:0;font-size:17px;line-height:1.3}
+details.pg>summary .sub{color:var(--mute);font-size:13px;font-weight:400}
+details.pg>summary:hover h2{color:var(--acc)}
+details.pg>*:last-child{margin-bottom:14px}
+details.mini{box-shadow:none;border-radius:8px;margin:8px 0;padding:0 12px}
+details.mini>summary{font-weight:600;font-size:14px;padding:8px 0;cursor:pointer}
+details.mini[open]>summary{margin-bottom:8px}
+details.pg details.mini{background:var(--bg)}
+@media(max-width:600px){details.pg{padding:0 12px}}
+#pg-dash h2{font-size:17px;margin:0 0 8px;border:0;padding:0}
+@media screen and (min-width:1300px){
+main{display:grid!important;grid-template-columns:minmax(0,1fr) 340px;column-gap:24px;max-width:1560px!important;align-items:start}
+main>*{grid-column:1}
+main>#pg-dash{grid-column:2;grid-row:1 / span 60;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;align-self:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow);margin:0}
+#pg-dash .dash{grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+#pg-dash .tile{padding:8px 10px}#pg-dash .tile b{font-size:19px;line-height:1.15;overflow-wrap:anywhere}#pg-dash .tile span{font-size:12px}
+#pg-dash .panels{grid-template-columns:1fr}
+#pg-dash .lv-grid{grid-template-columns:1fr}
+#pg-dash .lv-card{padding:10px 12px}
+}
+</style>
 <script>
 (() => {
   const $ = (q, r = document) => r.querySelector(q);
   const $$ = (q, r = document) => [...r.querySelectorAll(q)];
 
-  // 1. Gom mỗi h2 và nội dung sau nó thành một trang (section.pg)
+  // 1. Gom mỗi h2 và nội dung sau nó thành một thẻ đóng mở (details.pg); Dashboard giữ dạng section
   const main = $('main');
+  const blurb = {};
+  $$('#home a.lf').forEach((a) => { const sp = a.querySelector('span'); if (sp) blurb[a.getAttribute('href').slice(1)] = sp.textContent; });
   $$(':scope > h2', main).forEach((h) => {
-    const nodes = [h];
+    const nodes = [];
     let n = h.nextElementSibling;
     while (n && n.tagName !== 'H2' && !n.classList.contains('part') && n.id !== 'home') {
       nodes.push(n);
       n = n.nextElementSibling;
     }
-    const sec = document.createElement('section');
+    const plain = h.id === 'dash';
+    const sec = document.createElement(plain ? 'section' : 'details');
     sec.className = 'pg';
     sec.id = 'pg-' + h.id;
     h.before(sec);
-    sec.append(...nodes);
+    if (plain) { sec.append(h, ...nodes); return; }
+    const sm = document.createElement('summary');
+    sm.append(h);
+    if (blurb[h.id]) { const sb = document.createElement('span'); sb.className = 'sub'; sb.textContent = blurb[h.id]; sm.append(sb); }
+    sec.append(sm, ...nodes);
   });
 
   // 2. Dựng thanh sơ đồ bên trái (#side)
@@ -681,7 +738,7 @@ body.sideopen #side{display:block;position:fixed;top:46px;left:0;right:0;bottom:
   }
 
   // 3. Điều hướng cuộn liên tục: mọi mục nằm trên một trang, mục lục bên trái chỉ nhảy tới mục
-  const pages = $$('section.pg', main).filter((p) => p.id !== 'home');
+  const pages = $$('.pg', main).filter((p) => p.id !== 'home');
   const groupMap = { A: 'a1', B: 'b1', pl: 'p1', home: 'dash' };
 
   const spy = () => {
@@ -701,6 +758,7 @@ body.sideopen #side{display:block;position:fixed;top:46px;left:0;right:0;bottom:
     const el = document.getElementById(h) || document.getElementById('dash');
     const d = el.matches('details') ? el : el.querySelector(':scope > details') || el.closest('details');
     if (d) d.open = true;
+    for (let x = el.parentElement; x; x = x.parentElement) if (x.tagName === 'DETAILS') x.open = true;
     if (h === 'dash') window.scrollTo(0, 0);
     else {
       el.scrollIntoView({ block: 'start' });
@@ -729,6 +787,9 @@ body.sideopen #side{display:block;position:fixed;top:46px;left:0;right:0;bottom:
   });
   window.addEventListener('scroll', spy, { passive: true });
 
+  const setAll = (v) => $$('details.pg').forEach((d) => (d.open = v));
+  $('#expall')?.addEventListener('click', () => setAll(true));
+  $('#colall')?.addEventListener('click', () => setAll(false));
   window.addEventListener('beforeprint', () => {
     $$('details').forEach((d) => (d.open = true));
   });

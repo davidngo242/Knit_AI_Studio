@@ -79,17 +79,17 @@ h2{margin-top:30px}
 <main>
 <h1>Spec BA – KnitAI</h1>
 <div class="hero">
-<p class="meta">Bản <b>2.17</b> · cập nhật <b>04/12/2026 12:40</b> (giờ Việt Nam, UTC+7) · <a href="#p4">lịch sử bản</a> · <button type="button" id="expall">Mở hết</button> <button type="button" id="colall">Thu hết</button></p>
+<p class="meta">Bản <b>2.18</b> · cập nhật <b>04/12/2026 12:50</b> (giờ Việt Nam, UTC+7) · <a href="#p4">lịch sử bản</a> · <button type="button" id="expall">Mở hết</button> <button type="button" id="colall">Thu hết</button></p>
 <div class="sumgrid">
-<div class="sumcard"><h3>Mục tiêu</h3><p>Web app AI giúp người không thạo vẽ tạo mẫu dệt kim phẳng 7G và 12G, xuất file cho APEX3 / KnitPaint, HQ-PDS, Raynen. Chỉ dùng nội bộ xưởng.</p></div>
-<div class="sumcard"><h3>Đã có</h3><p>App dùng thử chạy local (v0.9): Studio 2 chế độ, AI dạng plugin, thư viện mẫu, 4 lệnh kiểu KnitPaint, bảng mã 0–255, phiếu PDF, giao diện Việt và Anh.</p></div>
-<div class="sumcard imp"><h3>Đã chốt <span class="tg imp">Quan trọng</span></h3><p>Không dùng API trả phí mặc định. Không tự ghi <code>.000</code>: xuất <code>.dat</code> mở trong KnitPaint. Lưu local-first. Mũ giày ngoài MVP.</p></div>
-<div class="sumcard wait"><h3>Đang chờ</h3><p>File <code>.dat</code> thật và bảng mã KnitPaint; mật độ thật 7G/12G; nạp thử BMP và <code>.dat</code> ở xưởng; dệt thử 3 mẫu UAT (<a href="#p3">P3</a>).</p></div>
+<div data-go="a1" class="sumcard"><h3>Mục tiêu</h3><p>Web app AI giúp người không thạo vẽ tạo mẫu dệt kim phẳng 7G và 12G, xuất file cho APEX3 / KnitPaint, HQ-PDS, Raynen. Chỉ dùng nội bộ xưởng.</p></div>
+<div data-go="b4" class="sumcard"><h3>Đã có</h3><p>App dùng thử chạy local (v0.9): Studio 2 chế độ, AI dạng plugin, thư viện mẫu, 4 lệnh kiểu KnitPaint, bảng mã 0–255, phiếu PDF, giao diện Việt và Anh.</p></div>
+<div data-go="a5" class="sumcard imp"><h3>Đã chốt <span class="tg imp">Quan trọng</span></h3><p>Không dùng API trả phí mặc định. Không tự ghi <code>.000</code>: xuất <code>.dat</code> mở trong KnitPaint. Lưu local-first. Mũ giày ngoài MVP.</p></div>
+<div data-go="p1" class="sumcard wait"><h3>Đang chờ</h3><p>File <code>.dat</code> thật và bảng mã KnitPaint; mật độ thật 7G/12G; nạp thử BMP và <code>.dat</code> ở xưởng; dệt thử 3 mẫu UAT (<a href="#p3">P3</a>).</p></div>
 </div>
-<p class="mute small">Mỗi mục bên dưới là một thẻ đóng mở: bấm tiêu đề để xem. Mục lục bên trái nhảy thẳng tới mục và tự mở thẻ.</p>
+<p class="mute small">Bấm vào ô tóm tắt hoặc ô số liệu để mở mục chi tiết tương ứng. Mỗi mục bên dưới là một thẻ đóng mở.</p>
 </div>
 <details id="legend" class="mini"><summary>Chú giải tag và cách ghi giờ</summary><ul>
-<li><span class="tg new">Mới dd/mm hh:mm</span> nội dung thêm hoặc đổi ở bản spec hiện hành (2.17) hoặc bản liền trước (2.16); thời điểm ghi kèm. Khi ra bản kế tiếp, tag ở những mục cũ hơn hai bản được gỡ, lịch sử vẫn nằm ở <a href="#p4">P4</a>.</li>
+<li><span class="tg new">Mới dd/mm hh:mm</span> nội dung thêm hoặc đổi ở bản spec hiện hành (2.18) hoặc bản liền trước (2.17); thời điểm ghi kèm. Khi ra bản kế tiếp, tag ở những mục cũ hơn hai bản được gỡ, lịch sử vẫn nằm ở <a href="#p4">P4</a>.</li>
 <li><span class="tg imp">Quan trọng</span> quyết định đã chốt, rủi ro hoặc việc chặn tiến độ mà người đọc cần biết trước khi làm tiếp (ví dụ không dùng API trả phí mặc định, không tự ghi file <code>.000</code>, chưa kiểm chứng với file thật của xưởng).</li>
 <li><b>Giờ phút:</b> mọi ngày giờ theo giờ Việt Nam (UTC+7), dạng <code>dd/mm/yyyy hh:mm</code>. Giờ ở bảng lịch sử và Version lấy từ giờ commit trong repo; riêng hai mốc 02/12 10:10 và 10:55 giữ nguyên như bản gốc, chưa quy đổi. Mục chưa rõ giờ ghi chỉ ngày.</li>
 </ul></details>
@@ -98,33 +98,33 @@ h2{margin-top:30px}
 <div class="mm"><a class="root" href="#dash"><b>KnitAI</b><span>Dashboard tổng quan</span></a><div class="brs">
 <div class="br ca"><a class="bn" href="#A"><b>A. Giải pháp</b><span>Thiết kế bản MVP</span></a><div class="lvs"><a class="lf" href="#a1"><b>A1. Sản phẩm</b><span>Mục tiêu, máy, đầu vào/ra</span></a><a class="lf" href="#a2"><b>A2. Luồng xử lý</b><span>6 bước, kiến trúc vibecode</span></a><a class="lf" href="#a3"><b>A3. Giao diện</b><span>UX dễ dùng, 6 màn hình, 2 chế độ Studio</span></a><a class="lf" href="#a4"><b>A4. Tính năng &amp; Rule</b><span>22 mục, 3 module</span></a><a class="lf" href="#a5"><b>A5. Quyết định</b><span>Đã chốt 02/12</span></a></div></div>
 <div class="br cb"><a class="bn" href="#B"><b>B. Tiến độ</b><span>Vibecode, kế hoạch</span></a><div class="lvs"><a class="lf" href="#b1"><b>B1. Tổng quan</b><span>Xong, tiếp theo, chờ</span></a><a class="lf" href="#b2"><b>B2. Đang làm</b><span>Đề xuất, đang code</span></a><a class="lf" href="#b3"><b>B3. Kế hoạch</b><span>Lộ trình 4 tuần, chờ xưởng</span></a><a class="lf" href="#b4"><b>B4. Version</b><span>v0.1 khởi tạo</span></a><a class="lf" href="#b5"><b>B5. Tương lai</b><span>v1.5 Chương trình, v2.x Mũi nổi, SaaS</span></a></div></div>
-<div class="br cp"><a class="bn" href="#pl"><b>Phụ lục</b><span>Khảo sát, thuật ngữ, UAT, đánh giá</span></a><div class="lvs"><a class="lf" href="#p1"><b>P1. Khảo sát xưởng</b><span>Shima Seiki &amp; Weihuan</span></a><a class="lf" href="#p2"><b>P2. Từ điển dệt</b><span>Thuật ngữ cho BA/QA</span></a><a class="lf" href="#p3"><b>P3. Bộ Test UAT</b><span>Nghiệm thu 3 mẫu thật</span></a><a class="lf" href="#p4"><b>P4. Lịch sử spec</b><span>Bản 1–2.17 (02–04/12/2026)</span></a><a class="lf" href="#p5"><b>P5. Đánh giá tổng thể</b><span>Khuyến nghị, đối thủ, rủi ro</span></a></div></div>
+<div class="br cp"><a class="bn" href="#pl"><b>Phụ lục</b><span>Khảo sát, thuật ngữ, UAT, đánh giá</span></a><div class="lvs"><a class="lf" href="#p1"><b>P1. Khảo sát xưởng</b><span>Shima Seiki &amp; Weihuan</span></a><a class="lf" href="#p2"><b>P2. Từ điển dệt</b><span>Thuật ngữ cho BA/QA</span></a><a class="lf" href="#p3"><b>P3. Bộ Test UAT</b><span>Nghiệm thu 3 mẫu thật</span></a><a class="lf" href="#p4"><b>P4. Lịch sử spec</b><span>Bản 1–2.18 (02–04/12/2026)</span></a><a class="lf" href="#p5"><b>P5. Đánh giá tổng thể</b><span>Khuyến nghị, đối thủ, rủi ro</span></a></div></div>
 </div></div></section>
 
 <h2 id="dash">Tổng quan</h2>
 <div class="dash">
-<div class="tile"><b>22</b><span>yêu cầu ở 3 module (20 MVP, 2 thử nghiệm tắt)</span></div>
-<div class="tile ok"><b>v0.1</b><span>bản spec khởi tạo 02/12/2026</span></div>
-<div class="tile rev"><b>3</b><span>mẫu dệt thật cần nghiệm thu UAT</span></div>
-<div class="tile"><b>1</b><span>việc đang thực hiện (B2)</span></div>
-<div class="tile warn"><b>4</b><span>việc chờ dữ liệu xưởng / thợ máy (B3)</span></div>
-<div class="tile ok"><b>4 tuần</b><span>mục tiêu hoàn thành bản MVP nội bộ</span></div>
+<div data-go="a4" class="tile"><b>22</b><span>yêu cầu ở 3 module (20 MVP, 2 thử nghiệm tắt)</span></div>
+<div data-go="b4" class="tile ok"><b>v0.1</b><span>bản spec khởi tạo 02/12/2026</span></div>
+<div data-go="p3" class="tile rev"><b>3</b><span>mẫu dệt thật cần nghiệm thu UAT</span></div>
+<div data-go="b2" class="tile"><b>1</b><span>việc đang thực hiện (B2)</span></div>
+<div data-go="b3" class="tile warn"><b>4</b><span>việc chờ dữ liệu xưởng / thợ máy (B3)</span></div>
+<div data-go="b3" class="tile ok"><b>4 tuần</b><span>mục tiêu hoàn thành bản MVP nội bộ</span></div>
 </div>
 <details class="mini"><summary>Biểu đồ yêu cầu theo module và mốc lộ trình</summary>
 <div class="panels">
-<div class="panel"><h3>Yêu cầu theo Module (A4)</h3>
+<div class="panel" data-go="a4"><h3>Yêu cầu theo Module (A4)</h3>
 <div class="bar"><span>1. Đầu vào &amp; AI</span><i><em style="width:27.3%"></em></i><b>6</b></div>
 <div class="bar"><span>2. Lõi &amp; Quy tắc dệt</span><i><em style="width:36.4%"></em><em class="off" style="width:9.1%"></em></i><b>10</b></div>
 <div class="bar"><span>3. Canvas &amp; Xuất file</span><i><em style="width:27.3%"></em></i><b>6</b></div>
 <div class="legend"><s style="background:var(--acc)"></s>bật trong MVP<s style="background:#c98a1b"></s>chờ thông số xưởng<s style="background:#9aa5b1"></s>thử nghiệm, tắt mặc định</div>
 </div>
-<div class="panel"><h3>Module 2 theo nhóm kỹ thuật</h3>
+<div class="panel" data-go="a4"><h3>Module 2 theo nhóm kỹ thuật</h3>
 <div class="bar"><span>Bù tỷ lệ &amp; Cỡ kim</span><i><em style="width:20%"></em></i><b>2</b></div>
 <div class="bar"><span>Màu sắc &amp; Sợi</span><i><em style="width:30%"></em></i><b>3</b></div>
 <div class="bar"><span>Làm sạch &amp; Kiểm lỗi</span><i><em style="width:30%"></em></i><b>3</b></div>
 <div class="bar"><span>Thử nghiệm (Auto-Fix)</span><i><em class="off" style="width:20%"></em></i><b>2</b></div>
 </div>
-<div class="panel"><h3>Mốc lộ trình dự kiến</h3><ul class="tl">
+<div class="panel" data-go="b3"><h3>Mốc lộ trình dự kiến</h3><ul class="tl">
 <li><time>Tuần 4</time><span><b>v1.0 MVP</b> Dệt thử 3 mẫu thật trên Shima Seiki, hiệu chỉnh hệ số</span></li>
 <li><time>Tuần 3</time><span><b>v0.4 UI</b> Web Canvas dễ dùng, thanh trượt chỉnh màu/mịn, mockup len</span></li>
 <li><time>Tuần 2</time><span><b>v0.3 Core</b> Python FastAPI chạy đủ 4 thuật toán + xuất BMP &amp; Spec</span></li>
@@ -433,8 +433,9 @@ h2{margin-top:30px}
 <h2 id="p4">P4. Lịch sử các bản spec</h2>
 <details open><summary>Lịch sử các bản spec</summary>
 <div class="wrap"><table class="t"><thead><tr><th>Bản</th><th>Ngày giờ (UTC+7)</th><th>Thay đổi</th></tr></thead><tbody>
+<tr><td>2.18 <span class="tg new">Mới 04/12 12:50</span></td><td class="stamp">04/12/2026 12:50</td><td>Ô tóm tắt đầu trang, ô số liệu và các khối tổng quan bấm được để mở mục chi tiết tương ứng (có hỗ trợ bàn phím)</td></tr>
 <tr><td>2.17 <span class="tg new">Mới 04/12 12:40</span></td><td class="stamp">04/12/2026 12:40</td><td>Làm gọn bố cục: đầu trang tóm tắt 4 ô, mỗi mục là thẻ đóng mở mặc định đóng (kèm nút Mở hết/Thu hết), bảng biểu đồ và chi tiết tiến độ gập lại, chú giải tag gập lại, bỏ đoạn lịch sử bản lặp ở đầu trang, gỡ tag Mới đã cũ</td></tr>
-<tr><td>2.16 <span class="tg new">Mới 04/12 12:15</span></td><td class="stamp">04/12/2026 12:15</td><td>Gộp báo cáo “Đánh giá tổng thể KnitAI Studio” (02/12) vào P5 dạng cô đọng, bỏ phần lỗi thời (hiện trạng 02/12, kế hoạch tuần, nguồn); ghi giờ phút cho bảng lịch sử và Version; thêm chú giải và tag <i>Mới</i>/<i>Quan trọng</i> ở các mục chính; thêm mục P5 vào sơ đồ</td></tr>
+<tr><td>2.16</td><td class="stamp">04/12/2026 12:15</td><td>Gộp báo cáo “Đánh giá tổng thể KnitAI Studio” (02/12) vào P5 dạng cô đọng, bỏ phần lỗi thời (hiện trạng 02/12, kế hoạch tuần, nguồn); ghi giờ phút cho bảng lịch sử và Version; thêm chú giải và tag <i>Mới</i>/<i>Quan trọng</i> ở các mục chính; thêm mục P5 vào sơ đồ</td></tr>
 <tr><td>2.15</td><td class="stamp">03/12/2026 23:05</td><td>Ghi bảng mã mũi 0–255 có tên và nhóm, nhãn “chưa kiểm chứng” chỉ cho mã nâng cao và Option Line, đối chiếu <code>knitout_to_dat_python</code> với bản nháp <code>.dat</code>; P1 thêm câu 15 (kiểm .dat thật: R3, R6, L10); cập nhật A5, EX4, bảng version, tiến độ</td></tr>
 <tr><td>2.14</td><td class="stamp">03/12/2026 22:55</td><td>Ghi 4 lệnh kiểu KnitPaint (engine, API, AI lập kế hoạch, tab Lệnh ở Studio), mã 0–255 thay 0–39; cập nhật A3, EX1, A5, bảng version, tiến độ</td></tr>
 <tr><td>2.13</td><td class="stamp">03/12/2026 22:12</td><td>Ghi phần code theo đáp án phiếu đã merge: giao diện Việt + Anh, lớp loại mũi riêng (engine/API), tên file gói theo quy ước kèm ô “Mã bài”; cập nhật EX4, EX6, A5, bảng version</td></tr>
@@ -455,7 +456,7 @@ h2{margin-top:30px}
 </tbody></table></div>
 </details>
 
-<h2 id="p5">P5. Đánh giá tổng thể (bản cô đọng) <span class="tg new">Mới 04/12 12:15</span><span class="tg imp">Quan trọng</span></h2>
+<h2 id="p5">P5. Đánh giá tổng thể (bản cô đọng)<span class="tg imp">Quan trọng</span></h2>
 <p class="mute">Gộp từ báo cáo “Đánh giá tổng thể KnitAI Studio” viết 02/12/2026 (bản gốc còn lưu: <a href="https://claude.ai/artifact/LLNe6A3rZ6QyZrVhsWzAk5">xem báo cáo</a>). Đã bỏ phần hiện trạng cũ (spec 2.3, 62 test), kế hoạch tuần và danh sách nguồn; số liệu thị trường là của 02/12 và chưa kiểm lại. Việc đã làm sau 02/12 được đối chiếu ở cột Tình trạng.</p>
 
 <div class="key"><ul>
@@ -695,6 +696,12 @@ main>#pg-dash{grid-column:2;grid-row:1 / span 60;position:sticky;top:12px;max-he
 #pg-dash .lv-card{padding:10px 12px}
 }
 </style>
+<style>
+[data-go]{cursor:pointer;transition:border-color .15s,box-shadow .15s}
+[data-go]:hover{border-color:var(--acc)!important;box-shadow:0 0 0 2px var(--revb)}
+[data-go]:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.sumcard[data-go] h3::after,.tile[data-go]>span::after{content:" →";color:var(--acc)}
+</style>
 <script>
 (() => {
   const $ = (q, r = document) => r.querySelector(q);
@@ -780,6 +787,18 @@ main>#pg-dash{grid-column:2;grid-row:1 / span 60;position:sticky;top:12px;max-he
     e.preventDefault();
     navigateTo(href.slice(1));
   });
+
+  // Ô tóm tắt và ô số liệu bấm được: nhảy tới mục chi tiết
+  document.addEventListener('click', (e) => {
+    const c = e.target.closest('[data-go]');
+    if (c && !e.target.closest('a,button,input,select,textarea,label,summary')) navigateTo(c.dataset.go);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const c = e.target.closest && e.target.closest('[data-go]');
+    if (c && c === e.target) { e.preventDefault(); navigateTo(c.dataset.go); }
+  });
+  $$('[data-go]').forEach((c) => { c.tabIndex = 0; c.setAttribute('role', 'link'); c.title = 'Mở mục chi tiết'; });
 
   window.addEventListener('hashchange', () => {
     const h = location.hash.slice(1);

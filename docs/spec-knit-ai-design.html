@@ -79,7 +79,7 @@ h2{margin-top:30px}
 <main>
 <h1>Spec BA – KnitAI</h1>
 <div class="hero">
-<p class="meta">Bản <b>2.18</b> · cập nhật <b>04/12/2026 12:50</b> (giờ Việt Nam, UTC+7) · <a href="#p4">lịch sử bản</a> · <button type="button" id="expall">Mở hết</button> <button type="button" id="colall">Thu hết</button></p>
+<p class="meta">Bản <b>2.19</b> · cập nhật <b>04/12/2026 13:00</b> (giờ Việt Nam, UTC+7) · <a href="#p4">lịch sử bản</a> · <button type="button" id="expall">Mở hết</button> <button type="button" id="colall">Thu hết</button></p>
 <div class="sumgrid">
 <div data-go="a1" class="sumcard"><h3>Mục tiêu</h3><p>Web app AI giúp người không thạo vẽ tạo mẫu dệt kim phẳng 7G và 12G, xuất file cho APEX3 / KnitPaint, HQ-PDS, Raynen. Chỉ dùng nội bộ xưởng.</p></div>
 <div data-go="b4" class="sumcard"><h3>Đã có</h3><p>App dùng thử chạy local (v0.9): Studio 2 chế độ, AI dạng plugin, thư viện mẫu, 4 lệnh kiểu KnitPaint, bảng mã 0–255, phiếu PDF, giao diện Việt và Anh.</p></div>
@@ -89,7 +89,7 @@ h2{margin-top:30px}
 <p class="mute small">Bấm vào ô tóm tắt hoặc ô số liệu để mở mục chi tiết tương ứng. Mỗi mục bên dưới là một thẻ đóng mở.</p>
 </div>
 <details id="legend" class="mini"><summary>Chú giải tag và cách ghi giờ</summary><ul>
-<li><span class="tg new">Mới dd/mm hh:mm</span> nội dung thêm hoặc đổi ở bản spec hiện hành (2.18) hoặc bản liền trước (2.17); thời điểm ghi kèm. Khi ra bản kế tiếp, tag ở những mục cũ hơn hai bản được gỡ, lịch sử vẫn nằm ở <a href="#p4">P4</a>.</li>
+<li><span class="tg new">Mới dd/mm hh:mm</span> nội dung thêm hoặc đổi ở bản spec hiện hành (2.19) hoặc bản liền trước (2.18); thời điểm ghi kèm. Khi ra bản kế tiếp, tag ở những mục cũ hơn hai bản được gỡ, lịch sử vẫn nằm ở <a href="#p4">P4</a>.</li>
 <li><span class="tg imp">Quan trọng</span> quyết định đã chốt, rủi ro hoặc việc chặn tiến độ mà người đọc cần biết trước khi làm tiếp (ví dụ không dùng API trả phí mặc định, không tự ghi file <code>.000</code>, chưa kiểm chứng với file thật của xưởng).</li>
 <li><b>Giờ phút:</b> mọi ngày giờ theo giờ Việt Nam (UTC+7), dạng <code>dd/mm/yyyy hh:mm</code>. Giờ ở bảng lịch sử và Version lấy từ giờ commit trong repo; riêng hai mốc 02/12 10:10 và 10:55 giữ nguyên như bản gốc, chưa quy đổi. Mục chưa rõ giờ ghi chỉ ngày.</li>
 </ul></details>
@@ -97,8 +97,8 @@ h2{margin-top:30px}
 <section class="pg" id="home"><h2>Sơ đồ tài liệu</h2><p class="mute">Bấm một nhánh để mở phần đó. Dùng ‹ Trước / Sau › hoặc phím ← → để đi lần lượt.</p>
 <div class="mm"><a class="root" href="#dash"><b>KnitAI</b><span>Dashboard tổng quan</span></a><div class="brs">
 <div class="br ca"><a class="bn" href="#A"><b>A. Giải pháp</b><span>Thiết kế bản MVP</span></a><div class="lvs"><a class="lf" href="#a1"><b>A1. Sản phẩm</b><span>Mục tiêu, máy, đầu vào/ra</span></a><a class="lf" href="#a2"><b>A2. Luồng xử lý</b><span>6 bước, kiến trúc vibecode</span></a><a class="lf" href="#a3"><b>A3. Giao diện</b><span>UX dễ dùng, 6 màn hình, 2 chế độ Studio</span></a><a class="lf" href="#a4"><b>A4. Tính năng &amp; Rule</b><span>22 mục, 3 module</span></a><a class="lf" href="#a5"><b>A5. Quyết định</b><span>Đã chốt 02/12</span></a></div></div>
-<div class="br cb"><a class="bn" href="#B"><b>B. Tiến độ</b><span>Vibecode, kế hoạch</span></a><div class="lvs"><a class="lf" href="#b1"><b>B1. Tổng quan</b><span>Xong, tiếp theo, chờ</span></a><a class="lf" href="#b2"><b>B2. Đang làm</b><span>Đề xuất, đang code</span></a><a class="lf" href="#b3"><b>B3. Kế hoạch</b><span>Lộ trình 4 tuần, chờ xưởng</span></a><a class="lf" href="#b4"><b>B4. Version</b><span>v0.1 khởi tạo</span></a><a class="lf" href="#b5"><b>B5. Tương lai</b><span>v1.5 Chương trình, v2.x Mũi nổi, SaaS</span></a></div></div>
-<div class="br cp"><a class="bn" href="#pl"><b>Phụ lục</b><span>Khảo sát, thuật ngữ, UAT, đánh giá</span></a><div class="lvs"><a class="lf" href="#p1"><b>P1. Khảo sát xưởng</b><span>Shima Seiki &amp; Weihuan</span></a><a class="lf" href="#p2"><b>P2. Từ điển dệt</b><span>Thuật ngữ cho BA/QA</span></a><a class="lf" href="#p3"><b>P3. Bộ Test UAT</b><span>Nghiệm thu 3 mẫu thật</span></a><a class="lf" href="#p4"><b>P4. Lịch sử spec</b><span>Bản 1–2.18 (02–04/12/2026)</span></a><a class="lf" href="#p5"><b>P5. Đánh giá tổng thể</b><span>Khuyến nghị, đối thủ, rủi ro</span></a></div></div>
+<div class="br cb"><a class="bn" href="#B"><b>B. Tiến độ</b><span>Vibecode, kế hoạch</span></a><div class="lvs"><a class="lf" href="#b1"><b>B1. Tổng quan</b><span>Xong, tiếp theo, chờ</span></a><a class="lf" href="#b2"><b>B2. Đang làm</b><span>Việc còn mở, mới nhất trước</span></a><a class="lf" href="#b3"><b>B3. Kế hoạch</b><span>Lộ trình 4 tuần, chờ xưởng</span></a><a class="lf" href="#b4"><b>B4. Version</b><span>Mới nhất v0.9, kèm giờ</span></a><a class="lf" href="#b5"><b>B5. Tương lai</b><span>v1.5 Chương trình, v2.x Mũi nổi, SaaS</span></a></div></div>
+<div class="br cp"><a class="bn" href="#pl"><b>Phụ lục</b><span>Khảo sát, thuật ngữ, UAT, đánh giá</span></a><div class="lvs"><a class="lf" href="#p1"><b>P1. Khảo sát xưởng</b><span>Shima Seiki &amp; Weihuan</span></a><a class="lf" href="#p2"><b>P2. Từ điển dệt</b><span>Thuật ngữ cho BA/QA</span></a><a class="lf" href="#p3"><b>P3. Bộ Test UAT</b><span>Nghiệm thu 3 mẫu thật</span></a><a class="lf" href="#p4"><b>P4. Lịch sử spec</b><span>Bản 1–2.19 (02–04/12/2026)</span></a><a class="lf" href="#p5"><b>P5. Đánh giá tổng thể</b><span>Khuyến nghị, đối thủ, rủi ro</span></a></div></div>
 </div></div></section>
 
 <h2 id="dash">Tổng quan</h2>
@@ -293,30 +293,41 @@ h2{margin-top:30px}
 <div class="part" id="B">B. Tiến độ phát triển<small>Đang làm, kế hoạch 4 tuần, version và hướng mở rộng</small></div>
 
 <h2 id="b1">B1. Tổng quan tiến độ</h2>
-<div class="key"><ul>
-<li><b>Đã xong (02/12/2026):</b> Đánh giá tính khả thi, phân loại dòng máy (Shima Seiki, Weihuan/Hengqiang/Raynen, Saehwa, Taining), chốt 2 cỡ kim chuẩn <b>7G &amp; 12G</b>, chốt chiến lược <code>.bmp</code> (MVP) → <code>.000</code> (v2.3) và cập nhật Spec BA bản 2.</li>
-<li><b>Đã làm (03/12/2026), chưa merge vào <code>main</code>:</b> backend ảnh→lưới, quét float, bảng lỗi Locate (PR #6, 94 test pass, CI xanh); BMP không nén (PR #5); thư viện SQLite, mẫu con, phiếu thông số và gói zip (nhánh <code>claude/project-thread-s95qbu</code>, 112 test pass chạy local); bộ ghi <code>.dat</code> nháp (nhánh <code>claude/dat-writer-draft</code>, 101 test pass, <b>chưa kiểm chứng</b>); tài liệu SDLC (nhánh <code>claude/project-thread-1qur48</code>). <b>Chưa có:</b> frontend thật, lớp AI plugin, nạp thử CAD, dữ liệu xưởng.</li>
-<li><b>Cập nhật 03/12 (chiều):</b> app dùng thử v0.4 đã chạy local; có launcher <code>KnitAI-Studio.exe</code> và shortcut Desktop (chạy từ mã nguồn, commit <code>778980a</code> mới ở máy local, chưa push); review QA nhánh <code>claude/qa-edge-tests</code> (136 test, đã sửa lỗi chỉ số màu âm, còn 3 lỗi mở); video giới thiệu khách 1:52. Bản cài setup đã đánh giá và <b>hoãn</b> theo David.</li>
-<li><b>Đang làm:</b> Chuẩn bị buổi khảo sát thực tế với kỹ thuật viên máy dệt Shima Seiki theo checklist <a href="#p1">Phụ lục P1</a>.</li>
-<li><b>Tiếp theo:</b> Xin 5–10 file <code>.bmp</code> chuẩn và bảng mật độ cỡ kim từ xưởng, sau đó bắt tay vibecode Backend Python (Tuần 2).</li>
-<li><b>Rủi ro cần kiểm soát sớm</b> <span class="tg imp">Quan trọng</span><b>:</b> Chưa có thông số màu/định dạng BMP chuẩn mà KnitPaint tại xưởng đang dùng (chặn <code>K1</code> và <code>EX4</code>). Bộ ghi <code>.dat</code> chưa so với file thật của xưởng; ngưỡng float và mật độ vẫn là số tạm.</li>
+<div class="tri">
+<div class="tricol ok"><h3>Đã xong <span class="mutei">mới nhất trước, giờ UTC+7</span></h3><ul class="tlv">
+<li><time>04/12 12:31</time><span>Spec 2.16–2.18: gộp đánh giá, bố cục gọn, ô bấm được <i>PR #21–#23</i></span></li>
+<li><time>03/12 23:05</time><span>Bảng mã mũi 0–255 có tên, đối chiếu <code>.dat</code> <i>PR #20</i></span></li>
+<li><time>03/12 22:55</time><span>4 lệnh kiểu KnitPaint, AI gọi lệnh <i>PR #18</i></span></li>
+<li><time>03/12 22:10</time><span>Giao diện Việt + Anh, lớp loại mũi, tên file, phiếu PDF <i>PR #13–#16</i></span></li>
+<li><time>03/12 19:40</time><span>Khổ 48 inch, tách vùng trang phục <i>PR #11</i></span></li>
+<li><time>03/12 16:47</time><span>App v0.4, thư viện, lưu local-first, Image AI <i>PR #7, #9, #10</i></span></li>
+<li><time>03/12 16:19</time><span>Backend ảnh→lưới, quét float, xuất BMP <i>PR #5, #6</i></span></li>
+<li><time>02/12 14:28</time><span>Khung monorepo, preset 7G/12G <i>PR #1</i></span></li>
 </ul></div>
+<div class="tricol wait"><h3>Đang chờ <span class="tg imp">Quan trọng</span></h3><ul class="tlv">
+<li><span>File <code>.dat</code> thật và bảng mã KnitPaint, để kiểm R3, R6, L10 và palette</span></li>
+<li><span>Mật độ thật 7G/12G và số kim giường (xưởng đo, đếm)</span></li>
+<li><span>Nạp thử BMP và <code>.dat</code> vào APEX3, HQ-PDS, Raynen</span></li>
+<li><span>David dùng thử app và duyệt</span></li>
+<li><span>Khảo sát xưởng dự kiến 05/12/2026, rồi dệt thử 3 mẫu UAT (<a href="#p3">P3</a>)</span></li>
+</ul></div>
+<div class="tricol risk"><h3>Rủi ro</h3><ul class="tlv">
+<li><span>Ngưỡng float, mật độ, mã mũi, bộ ghi <code>.dat</code> chưa kiểm chứng với file và máy thật</span></li>
+<li><span>Chưa đo người không thạo vẽ có thật sự cần app (<a href="#p5">P5</a>)</span></li>
+<li><span>Bản cài setup hoãn, đang chạy từ mã nguồn</span></li>
+</ul></div>
+</div>
 
 <h2 id="b2">B2. Đang thực hiện</h2>
-<p class="mute">Cập nhật trực tiếp các việc đang vibecode hoặc đang khảo sát tại đây. Khi xong thì chuyển sang bảng Version ở <a href="#b4">B4</a>.</p>
-<div class="wrap"><table class="t"><thead><tr><th>Ngày bắt đầu</th><th>Loại</th><th>Nội dung</th><th>Trạng thái</th></tr></thead><tbody>
-<tr><td>02/12/2026</td><td>Khảo sát BA</td><td>Phỏng vấn 1 buổi với kỹ thuật viên Shima Seiki để lấy bảng Gauge/mật độ và bộ file <code>.bmp</code> mẫu chuẩn (<a href="#p1">P1</a>)</td><td><span class="s rev">Đang chuẩn bị</span></td></tr>
-<tr><td>03/12/2026</td><td>Vibecode</td><td>Launcher mở app v0.4 bằng một cú bấm: <code>KnitAI-Studio.exe</code> + shortcut Desktop. Chạy từ mã nguồn (máy cần có Python/Node), commit <code>778980a</code> mới ở máy local, chưa push. Bản cài setup (PyInstaller + Inno Setup) đã đánh giá, hoãn theo David</td><td><span class="s rev">Chờ David dùng thử</span></td></tr>
-<tr><td>03/12/2026</td><td>QA</td><td>Review nhánh <code>claude/qa-edge-tests</code>: 136 test ca biên; đã sửa lỗi chỉ số màu âm. <b>Còn mở 3 việc:</b> endpoint xử lý ảnh chặn event loop, ảnh PNG giải nén quá lớn (nguy cơ treo/tràn bộ nhớ), truy vấn N+1. <i>Cập nhật 03/12: N+1 đã xử lý trong chỉ mục mới (v0.5, thẻ nằm sẵn trong dòng chỉ mục); event loop và ảnh giải nén quá lớn đã sửa ở PR #8 (đọc upload có giới hạn, chạy trong threadpool, chặn ảnh quá 40 MP). Cả 3 lỗi đã đóng.</i></td><td><span class="s warn">Còn 3 lỗi mở</span></td></tr>
-<tr><td>03/12/2026</td><td>Tài liệu</td><td>Video giới thiệu cho khách 1:52, lưu trong thư mục dự án (<code>video/knitai-gioi-thieu-khach-hang.mp4</code>), không nằm trong repo</td><td><span class="s rev">Chờ David xem</span></td></tr>
-<tr><td>03/12/2026</td><td>Vibecode</td><td>Backend ảnh→lưới (K2, K3, K5, K6, K7), quét float và bảng lỗi Locate (K8), API <code>/api/grid/from-image</code>, <code>/api/grid/check</code>: PR #6, 94 test pass, CI xanh</td><td><span class="s rev">Chờ David merge</span></td></tr>
-<tr><td>03/12/2026</td><td>Vibecode</td><td>Thư viện SQLite (EX6), mẫu con dựng sẵn (IN5 một phần), phiếu thông số HTML/PDF và gói zip (EX5): nhánh <code>claude/project-thread-s95qbu</code>, 112 test pass (chạy local, chưa có CI vì chưa mở PR)</td><td><span class="s rev">Chưa mở PR</span></td></tr>
-<tr><td>03/12/2026</td><td>Nghiên cứu</td><td>Bộ ghi <code>.dat</code> nháp (header 512 byte, palette, run-length theo <code>knitout_to_dat_python</code>, bảng lệnh mũi → mã màu): nhánh <code>claude/dat-writer-draft</code>, 101 test pass. <b>Chưa kiểm chứng với file <code>.dat</code> thật</b>; chưa có bước lưới màu → lệnh mũi; không dùng chạy máy. <b>Đối chiếu 03/12</b> với <code>knitout_to_dat_python</code> (đọc mã): header và run-length khớp; <b>lệch</b> palette (thư viện ghi 768 byte cố định, nháp ghi 0), chưa có bố cục hàng với Option Line, thứ tự hàng và vị trí Option Line nay đã suy ra được từ mã (chưa kiểm KnitPaint thật). Xem <code>docs/tham-khao/knitpaint/doi-chieu-knitout-to-dat.md</code></td><td><span class="s warn">Nháp, chưa kiểm chứng</span></td></tr>
-<tr><td>03/12/2026</td><td>Quy trình</td><td>SDLC nhiều vai: user story US-01..US-10, test plan, checklist QA, kịch bản người dùng cuối, skill <code>sdlc</code> (nhánh <code>claude/project-thread-1qur48</code>)</td><td><span class="s rev">Chưa mở PR</span></td></tr>
-<tr><td>02/12/2026</td><td>Vibecode</td><td>Bộ xuất BMP không nén (<code>EX4</code>): module <code>backend/engine/bmp_export.py</code> + test Pytest (62 pass toàn backend) + 9 file mẫu (<code>calibration</code>, bo cổ polo 12G, Jacquard 7G; mỗi mẫu 3 biến thể <code>_8bit</code>, <code>_8bit_idx1</code> mã màu bắt đầu từ 1, <code>_24bit</code>). Cần thợ máy nạp thử vào APEX3, HQ-PDS, Raynen và ghi lại biến thể nào mở đúng (hướng ảnh, kích thước, mã màu 0)</td><td><span class="s rev">Chờ nạp thử</span></td></tr>
-<tr><td>02/12/2026</td><td>Thiết kế UI/UX</td><td>Mockup 4 màn hình <code>docs/ui-ux/mockup.html</code> và phân tích yêu cầu <code>docs/ui-ux/phan-tich-yeu-cau.md</code>. 03/12: Studio toàn màn hình kiểu CAD, 2 chế độ Cơ bản/Chuyên sâu, palette mã 0–39, cột chức năng hai bên, bảng lỗi Locate, mẫu con kéo thả, chọn hình mảnh ở Wizard, xem song song lưới và vải. 03/12 (chiều): nâng thành <b>prototype tương tác</b> chạy trọn luồng trên dữ liệu giả lập: Thư viện (tìm, lọc, mở, biến tấu) → Tạo mới 3 bước (nạp ảnh thật xử lý ngay trên trình duyệt, kho mẫu, mô tả AI) → AI dựng lưới (resample, quantize, denoise, float) → chọn 1 trong 3 phương án → Studio → Xuất xưởng (checklist tính từ lưới, khóa tải khi có lỗi đỏ, gói <code>.zip</code> gồm BMP 8-bit thật, ảnh mô phỏng, phiếu thông số). Mỗi màn có panel “Giải thích màn hình” (mục đích, thành phần, trạng thái, nút thử trạng thái). Đề xuất mới chờ duyệt: màn chọn 3 phương án AI, hình mảnh cắt cổ/nách trên lưới. Còn dở: file phân tích chưa cập nhật; tên/ký hiệu mũi chờ bảng mã KnitPaint của xưởng; <code>.dat</code> chưa sinh</td><td><span class="s rev">Chờ David duyệt</span></td></tr>
-<tr><td class="stamp">04/12/2026 12:15</td><td>Tài liệu</td><td>Gộp báo cáo đánh giá tổng thể vào spec (P5), thêm giờ phút và tag <i>Mới</i>/<i>Quan trọng</i> (spec 2.16)</td><td><span class="s ok">Xong</span></td></tr>
-<tr><td>03/12/2026</td><td>Vibecode</td><td><b>App dùng thử nội bộ v0.4</b> theo prototype (quy trình SDLC 7 vai, tài liệu ở <code>docs/sdlc/</code>): 7 màn Thư viện, Tạo mới 3 bước (khung “AI hiểu là”, AI điền sẵn hình mảnh/cỡ kim/kích thước), Đang dựng (nhãn Engine từng bước), 3 phương án (lý do “AI khuyên dùng”), Studio (Cơ bản/Chuyên sâu, nút “AI giải thích”), Xuất xưởng (gói <code>.zip</code> từ máy chủ), Kết nối AI. Mất máy chủ vẫn tạo và sửa được, lưu/xuất bị khóa có nhắc</td><td><span class="s rev">Chờ David dùng thử</span></td></tr>
+<p class="mute">Chỉ việc còn mở, mới nhất trước. Việc xong chuyển sang <a href="#b1">B1</a> và <a href="#b4">B4</a>.</p>
+<div class="wrap"><table class="t"><thead><tr><th>Cập nhật (dd/mm, UTC+7)</th><th>Loại</th><th>Việc</th><th>Chờ ai</th><th>Trạng thái</th></tr></thead><tbody>
+<tr><td class="stamp">03/12 23:05</td><td>Nghiên cứu</td><td>Kiểm file <code>.dat</code> thật: R3, R6, L10, palette</td><td>David gửi file</td><td><span class="s warn">Chờ file</span></td></tr>
+<tr><td class="stamp">03/12 22:58</td><td>Quy trình</td><td>PR #19 do giao diện tự tạo (main vào nhánh thread cũ), cần đóng</td><td>David</td><td><span class="s warn">Chờ David</span></td></tr>
+<tr><td class="stamp">03/12 22:12</td><td>Nghiên cứu</td><td>Bộ ghi <code>.dat</code> nháp, nhánh <code>claude/dat-writer-draft</code>, không merge<details class="mini"><summary>Chi tiết</summary>Bộ ghi <code>.dat</code> nháp (header 512 byte, palette, run-length theo <code>knitout_to_dat_python</code>, bảng lệnh mũi → mã màu): nhánh <code>claude/dat-writer-draft</code>, 101 test pass. <b>Chưa kiểm chứng với file <code>.dat</code> thật</b>; chưa có bước lưới màu → lệnh mũi; không dùng chạy máy. <b>Đối chiếu 03/12</b> với <code>knitout_to_dat_python</code> (đọc mã): header và run-length khớp; <b>lệch</b> palette (thư viện ghi 768 byte cố định, nháp ghi 0), chưa có bố cục hàng với Option Line, thứ tự hàng và vị trí Option Line nay đã suy ra được từ mã (chưa kiểm KnitPaint thật). Xem <code>docs/tham-khao/knitpaint/doi-chieu-knitout-to-dat.md</code></details></td><td>Kiểm chứng</td><td><span class="s rev">Nháp</span></td></tr>
+<tr><td class="stamp">03/12 16:28</td><td>Vibecode</td><td>App dùng thử v0.4 đến v0.9: Studio, thư viện, AI, 4 lệnh, bảng mã<details class="mini"><summary>Chi tiết</summary><b>App dùng thử nội bộ v0.4</b> theo prototype (quy trình SDLC 7 vai, tài liệu ở <code>docs/sdlc/</code>): 7 màn Thư viện, Tạo mới 3 bước (khung “AI hiểu là”, AI điền sẵn hình mảnh/cỡ kim/kích thước), Đang dựng (nhãn Engine từng bước), 3 phương án (lý do “AI khuyên dùng”), Studio (Cơ bản/Chuyên sâu, nút “AI giải thích”), Xuất xưởng (gói <code>.zip</code> từ máy chủ), Kết nối AI. Mất máy chủ vẫn tạo và sửa được, lưu/xuất bị khóa có nhắc</details></td><td>David dùng thử</td><td><span class="s rev">Chờ David</span></td></tr>
+<tr><td class="stamp">03/12 16:19</td><td>Vibecode</td><td>Xuất BMP không nén (EX4) và 9 file mẫu <code>samples/bmp/</code></td><td>Thợ nạp thử</td><td><span class="s warn">Chờ nạp thử</span></td></tr>
+<tr><td class="stamp">03/12</td><td>Tài liệu</td><td>Video giới thiệu cho khách 1:52 (<code>video/knitai-gioi-thieu-khach-hang.mp4</code>, không nằm trong repo)</td><td>David xem</td><td><span class="s rev">Chờ David xem</span></td></tr>
+<tr><td class="stamp">02/12 10:10</td><td>Khảo sát BA</td><td>Phỏng vấn thợ máy, lấy bảng mật độ và file mẫu, dự kiến 05/12/2026 (<a href="#p1">P1</a>)</td><td>David + thợ máy</td><td><span class="s rev">Đang chuẩn bị</span></td></tr>
 </tbody></table></div>
 
 <h2 id="b3">B3. Kế hoạch triển khai (4 tuần MVP)</h2>
@@ -326,10 +337,10 @@ h2{margin-top:30px}
 <tr><td>Tuần 1: Xin 10–20 mẫu cũ của xưởng (ảnh vải + lưới màu) để làm bộ test chuẩn cho thuật toán</td><td>Dữ liệu</td><td>Thợ máy / Sale</td><td><span class="s warn">Chờ dữ liệu</span></td></tr>
 <tr><td>Tuần 1: Tìm thợ lập trình KnitPaint từng làm bo cổ polo 12G; xin 2–3 chương trình mẫu kèm cột chức năng và cho xem quy trình dựng (phục vụ v1.5)</td><td>Nghiệp vụ</td><td>Anh + Thợ máy</td><td><span class="s warn">Chờ lịch xưởng</span></td></tr>
 <tr><td>Tuần 1: Nạp thử ít nhất 1 gói BMP (<code>samples/bmp/</code>, 3 biến thể) vào KnitPaint/APEX3, HQ-PDS, Raynen; xin file <code>.dat</code> thật, bảng mã KnitPaint và ảnh tem máy để kiểm chứng bộ ghi <code>.dat</code></td><td>Nghiệp vụ</td><td>Anh + Thợ máy</td><td><span class="s warn">Chờ David / xưởng</span></td></tr>
-<tr><td>Tuần 2: Vibecode Backend Python FastAPI (<code>K2</code>, <code>K3</code>, <code>K4</code>, <code>K5</code>, <code>K6</code>, <code>K7</code>, <code>K8</code>) + bộ unit test Pytest</td><td>Backend</td><td>Anh (Vibecode)</td><td><span class="s rev">Đã code (PR #6 chưa merge; K4 chưa nối API)</span></td></tr>
-<tr><td>Tuần 2: Tích hợp API AI tạo/biến tấu mẫu và tách nền (<code>IN3</code>, <code>IN4</code>, <code>IN6</code>)</td><td>AI</td><td>Anh (Vibecode)</td><td><span class="s no">Chưa bắt đầu</span></td></tr>
-<tr><td>Tuần 3: Vibecode Frontend Next.js + HTML5 Canvas lưới chữ nhật, thanh trượt chỉnh thông số và Mockup len (<code>EX1</code>–<code>EX3</code>)</td><td>Frontend</td><td>Anh (Vibecode)</td><td><span class="s no">Chưa bắt đầu</span></td></tr>
-<tr><td>Tuần 3: Xây luồng xuất gói file <code>.bmp</code> + Tech Sheet PDF và kho lưu mẫu (<code>EX4</code>–<code>EX6</code>)</td><td>Fullstack</td><td>Anh (Vibecode)</td><td><span class="s rev">Backend đã code (PR #5, nhánh s95qbu), chưa có UI thật</span></td></tr>
+<tr><td>Tuần 2: Vibecode Backend Python FastAPI (<code>K2</code>, <code>K3</code>, <code>K4</code>, <code>K5</code>, <code>K6</code>, <code>K7</code>, <code>K8</code>) + bộ unit test Pytest</td><td>Backend</td><td>Anh (Vibecode)</td><td><span class="s ok">Đã merge (PR #6, 03/12 16:19); K4 chưa nối API</span></td></tr>
+<tr><td>Tuần 2: Tích hợp API AI tạo/biến tấu mẫu và tách nền (<code>IN3</code>, <code>IN4</code>, <code>IN6</code>)</td><td>AI</td><td>Anh (Vibecode)</td><td><span class="s rev">Đã code: Image AI (PR #10), tách vùng (PR #11); chờ thử</span></td></tr>
+<tr><td>Tuần 3: Vibecode Frontend Next.js + HTML5 Canvas lưới chữ nhật, thanh trượt chỉnh thông số và Mockup len (<code>EX1</code>–<code>EX3</code>)</td><td>Frontend</td><td>Anh (Vibecode)</td><td><span class="s rev">Đã code (PR #7), chờ David dùng thử</span></td></tr>
+<tr><td>Tuần 3: Xây luồng xuất gói file <code>.bmp</code> + Tech Sheet PDF và kho lưu mẫu (<code>EX4</code>–<code>EX6</code>)</td><td>Fullstack</td><td>Anh (Vibecode)</td><td><span class="s rev">Đã code: BMP (PR #5), phiếu PDF (PR #13), tên file (PR #14); chờ nạp thử</span></td></tr>
 <tr><td>Tuần 4: Dệt thử 3 mẫu thật tại xưởng (bo cổ chữ, Jacquard 2–3 màu, mẫu biến tấu) theo bộ UAT <a href="#p3">P3</a></td><td>Nghiệm thu</td><td>Anh + Thợ máy</td><td><span class="s warn">Chờ mẫu dệt thật</span></td></tr>
 </tbody></table></div>
 
@@ -339,13 +350,14 @@ h2{margin-top:30px}
 <tr><td>v0.9-code-table</td><td>Vibecode</td><td class="stamp">03/12/2026 23:05</td><td>Bảng mã mũi 0–255 có tên và nhóm (41 mã, 7 nhóm), nhãn chưa kiểm chứng đúng chỗ, bảng Option Line, tài liệu đối chiếu knitout_to_dat_python; <code>pytest</code> 286 pass, <code>npm run lint</code> và <code>build</code> qua</td><td>PR #20</td><td><span class="s rev">Chờ dùng thử</span></td></tr>
 <tr><td>v0.8-kp-tools</td><td>Vibecode</td><td class="stamp">03/12/2026 22:55</td><td>4 lệnh kiểu KnitPaint (lặp mẫu Force/Clipper, chèn/xóa dòng, Mask khóa màu, đổi màu), AI lập kế hoạch gọi 4 lệnh, mã 0–255, tab Lệnh và công cụ Chọn vùng ở Studio; <code>pytest</code> 280 pass, <code>npm run lint</code> và <code>build</code> qua</td><td>PR #18</td><td><span class="s rev">Chờ dùng thử</span></td></tr>
 <tr><td>v0.7-i18n</td><td>Vibecode</td><td class="stamp">03/12/2026 22:12</td><td>Theo đáp án phiếu: giao diện Việt + Anh (c8), lớp loại mũi riêng cho mẫu con (c13), tên file gói <code>12G-A1-TAYTREN</code> với ô “Mã bài” và “Loại sợi” (x23, c9), phiếu thông số xuất PDF; <code>pytest</code> 241 pass, <code>npm run lint</code> và <code>build</code> qua</td><td>PR #13, #14, #15, #16</td><td><span class="s rev">Chờ dùng thử</span></td></tr>
-<tr><td>v0.6-image-ai</td><td>Vibecode</td><td>03/12/2026 16:45</td><td>Image AI khe cắm thứ hai (A5): ComfyUI trên máy, Recraft, Gemini tạo ảnh; màn Cài đặt có nhãn TRẢ PHÍ, chọn module, giới hạn lượt/ngày; bước Mô tả có nút vẽ hình (chưa kết nối thì “Cần kết nối Image AI” + mở Cài đặt); ảnh AI qua engine lưới rồi mới thành 3 phương án; nhãn “Biến thể tự động (Bộ luật)” khi không dùng Image AI. <code>pytest -q</code>: 222 pass, 0 fail (13 test Image AI giả lập cả 3 module, sai khóa, lỗi mạng, quá giờ, hết lượt); <code>npm run lint</code> sạch; <code>npm run build</code> OK; chạy thử trên trình duyệt với ComfyUI giả lập: vẽ hình → 3 phương án 2 màu; chưa thử dịch vụ thật (cần GPU hoặc khóa trả phí)</td><td>IN4, A3 màn 6</td><td><span class="s rev">Chờ thử với ComfyUI/khóa thật</span></td></tr>
-<tr><td>v0.5-storage</td><td>Vibecode</td><td>03/12/2026 16:36</td><td>Lưu trữ local-first (A5): mỗi mẫu một thư mục, chỉ mục SQLite tự dựng lại, chọn thư mục thư viện trong Cài đặt, khóa mẫu giữa các máy, chuyển dữ liệu DB cũ (đã chuyển 9 mẫu trên máy David), gói xuất lưu kèm trong thư mục mẫu, gom <code>/api/library</code> về cùng kho. <code>pytest -q</code>: 207 pass, 0 fail; <code>npm run lint</code> sạch; <code>npm run build</code> OK; chạy thử: Thư viện hiện đủ 9 mẫu cũ, mở mẫu ghi khóa, màn Cài đặt hiện thư mục thư viện</td><td>EX6</td><td><span class="s rev">Chờ dùng thử 2 máy</span></td></tr>
-<tr><td>v0.4.1-launcher</td><td>Vibecode</td><td>03/12/2026</td><td>Launcher <code>KnitAI-Studio.exe</code> + shortcut Desktop mở app v0.4 chạy từ mã nguồn; chưa có bản cài setup (hoãn)</td><td>Commit <code>778980a</code> (local)</td><td><span class="s rev">Chờ dùng thử</span></td></tr>
-<tr><td>v0.4-app</td><td>Vibecode</td><td>03/12/2026 11:00</td><td>App dùng thử nội bộ: frontend 7 màn theo prototype + Kết nối AI; backend AI module cắm được, thư viện SQLite, gói xuất <code>.zip</code>. <code>pytest -q</code>: 127 pass, 0 fail; <code>npm run lint</code> sạch; <code>npm run build</code> OK; chạy thử trọn luồng trên trình duyệt (mô tả → 3 phương án → Studio → gói .zip 46 KB; biến tấu; Kết nối AI)</td><td>IN1–IN5, EX1–EX6</td><td><span class="s rev">Chờ dùng thử + nạp BMP</span></td></tr>
-<tr><td>v0.3-bmp</td><td>Vibecode</td><td>02/12/2026</td><td>Bộ xuất BMP không nén 8-bit indexed / 24-bit (<code>EX4</code>) + 9 file mẫu 7G/12G; <code>pytest -q</code>: 62 pass, 0 fail</td><td>EX4</td><td><span class="s rev">Chờ nạp thử CAD</span></td></tr>
-<tr><td>v0.3-spec</td><td>Spec BA</td><td>03/12/2026</td><td>Cập nhật theo kết quả 03/12: máy thật và luồng <code>.dat</code> → KnitPaint → <code>.000</code>, UI Studio 2 chế độ, lớp AI plugin không API trả phí, trạng thái backend, mâu thuẫn spec từ <code>docs/sdlc</code></td><td>Bản spec 2.6</td><td><span class="s rev">Chờ merge</span></td></tr>
-<tr><td>v0.2.1</td><td>Vibecode</td><td>02/12/2026</td><td>Khung monorepo: <code>frontend/</code> (Next.js + Tailwind, màn Wizard chọn cỡ kim), <code>backend/</code> (FastAPI <code>/api/machines</code>, engine stub), <code>presets/machines.json</code> preset 7G/12G (số liệu tạm <code>pending_workshop</code>); gộp cả CLAUDE.md và spec vào <code>docs/</code> (PR #2). Merge vào <code>main</code> 02/12/2026, CI xanh</td><td>PR #1, #2</td><td><span class="s ok">Đã merge</span></td></tr>
+<tr><td>v0.6.1-bed48</td><td>Vibecode</td><td class="stamp">03/12/2026 19:40</td><td>Khổ giường 48 inch (7G = 336, 12G = 576 kim) và tách vùng trang phục khi nạp ảnh</td><td>PR #11</td><td>Chờ dùng thử</td></tr>
+<tr><td>v0.6-image-ai</td><td>Vibecode</td><td class="stamp">03/12/2026 16:47</td><td>Image AI khe cắm thứ hai (A5): ComfyUI trên máy, Recraft, Gemini tạo ảnh; màn Cài đặt có nhãn TRẢ PHÍ, chọn module, giới hạn lượt/ngày; bước Mô tả có nút vẽ hình (chưa kết nối thì “Cần kết nối Image AI” + mở Cài đặt); ảnh AI qua engine lưới rồi mới thành 3 phương án; nhãn “Biến thể tự động (Bộ luật)” khi không dùng Image AI. <code>pytest -q</code>: 222 pass, 0 fail (13 test Image AI giả lập cả 3 module, sai khóa, lỗi mạng, quá giờ, hết lượt); <code>npm run lint</code> sạch; <code>npm run build</code> OK; chạy thử trên trình duyệt với ComfyUI giả lập: vẽ hình → 3 phương án 2 màu; chưa thử dịch vụ thật (cần GPU hoặc khóa trả phí)</td><td>IN4, A3 màn 6</td><td><span class="s rev">Chờ thử với ComfyUI/khóa thật</span></td></tr>
+<tr><td>v0.5-storage</td><td>Vibecode</td><td class="stamp">03/12/2026 16:39</td><td>Lưu trữ local-first (A5): mỗi mẫu một thư mục, chỉ mục SQLite tự dựng lại, chọn thư mục thư viện trong Cài đặt, khóa mẫu giữa các máy, chuyển dữ liệu DB cũ (đã chuyển 9 mẫu trên máy David), gói xuất lưu kèm trong thư mục mẫu, gom <code>/api/library</code> về cùng kho. <code>pytest -q</code>: 207 pass, 0 fail; <code>npm run lint</code> sạch; <code>npm run build</code> OK; chạy thử: Thư viện hiện đủ 9 mẫu cũ, mở mẫu ghi khóa, màn Cài đặt hiện thư mục thư viện</td><td>EX6</td><td><span class="s rev">Chờ dùng thử 2 máy</span></td></tr>
+<tr><td>v0.4.1-launcher</td><td>Vibecode</td><td class="stamp">03/12/2026 16:28</td><td>Launcher <code>KnitAI-Studio.exe</code> + shortcut Desktop mở app v0.4 chạy từ mã nguồn; chưa có bản cài setup (hoãn)</td><td>PR #7 (đã merge)</td><td><span class="s rev">Chờ dùng thử</span></td></tr>
+<tr><td>v0.4-app</td><td>Vibecode</td><td class="stamp">03/12/2026 11:00</td><td>App dùng thử nội bộ: frontend 7 màn theo prototype + Kết nối AI; backend AI module cắm được, thư viện SQLite, gói xuất <code>.zip</code>. <code>pytest -q</code>: 127 pass, 0 fail; <code>npm run lint</code> sạch; <code>npm run build</code> OK; chạy thử trọn luồng trên trình duyệt (mô tả → 3 phương án → Studio → gói .zip 46 KB; biến tấu; Kết nối AI)</td><td>IN1–IN5, EX1–EX6</td><td><span class="s rev">Chờ dùng thử + nạp BMP</span></td></tr>
+<tr><td>v0.3-bmp</td><td>Vibecode</td><td class="stamp">03/12/2026 16:19</td><td>Bộ xuất BMP không nén 8-bit indexed / 24-bit (<code>EX4</code>) + 9 file mẫu 7G/12G; <code>pytest -q</code>: 62 pass, 0 fail</td><td>EX4</td><td><span class="s rev">Chờ nạp thử CAD</span></td></tr>
+<tr><td>v0.3-spec</td><td>Spec BA</td><td class="stamp">03/12/2026</td><td>Cập nhật theo kết quả 03/12: máy thật và luồng <code>.dat</code> → KnitPaint → <code>.000</code>, UI Studio 2 chế độ, lớp AI plugin không API trả phí, trạng thái backend, mâu thuẫn spec từ <code>docs/sdlc</code></td><td>Bản spec 2.6</td><td><span class="s rev">Đã merge</span></td></tr>
+<tr><td>v0.2.1</td><td>Vibecode</td><td class="stamp">02/12/2026 14:28</td><td>Khung monorepo: <code>frontend/</code> (Next.js + Tailwind, màn Wizard chọn cỡ kim), <code>backend/</code> (FastAPI <code>/api/machines</code>, engine stub), <code>presets/machines.json</code> preset 7G/12G (số liệu tạm <code>pending_workshop</code>); gộp cả CLAUDE.md và spec vào <code>docs/</code> (PR #2). Merge vào <code>main</code> 02/12/2026, CI xanh</td><td>PR #1, #2</td><td><span class="s ok">Đã merge</span></td></tr>
 <tr><td>v0.2</td><td>Spec BA</td><td>02/12/2026 10:55</td><td>Cập nhật mở rộng đa dòng máy kim phẳng (bổ sung Weihuan dùng Hengqiang HQ-PDS / Raynen KnitCAD), khóa 2 bộ Preset cỡ kim chủ lực 7G và 14G, bổ sung đánh giá &amp; lộ trình tách file nhị phân <code>.000</code> sang v2.3</td><td>Bản spec 2</td><td><span class="s ok">Đã chốt</span></td></tr>
 <tr><td>v0.1</td><td>Spec BA</td><td>02/12/2026 10:10</td><td>Khởi tạo tài liệu Spec BA bản 1: phân loại 3 dòng máy (Shima Seiki, Saehwa, Taining), chốt phạm vi 22 yêu cầu MVP, kiến trúc Next.js + FastAPI, lộ trình 4 tuần và checklist khảo sát xưởng</td><td>Bản spec 1</td><td><span class="s ok">Đã chốt</span></td></tr>
 </tbody></table></div>
@@ -433,8 +445,9 @@ h2{margin-top:30px}
 <h2 id="p4">P4. Lịch sử các bản spec</h2>
 <details open><summary>Lịch sử các bản spec</summary>
 <div class="wrap"><table class="t"><thead><tr><th>Bản</th><th>Ngày giờ (UTC+7)</th><th>Thay đổi</th></tr></thead><tbody>
+<tr><td>2.19 <span class="tg new">Mới 04/12 13:00</span></td><td class="stamp">04/12/2026 13:00</td><td>B1 viết lại 3 cột (đã xong, đang chờ, rủi ro) kèm giờ merge thật từ GitHub; B2 chỉ còn việc mở, mới nhất trước, có giờ; B3 và B4 sửa trạng thái cũ (đã merge), thêm giờ; ô dài trong bảng tự rút còn 3 dòng, bấm Xem thêm</td></tr>
 <tr><td>2.18 <span class="tg new">Mới 04/12 12:50</span></td><td class="stamp">04/12/2026 12:50</td><td>Ô tóm tắt đầu trang, ô số liệu và các khối tổng quan bấm được để mở mục chi tiết tương ứng (có hỗ trợ bàn phím)</td></tr>
-<tr><td>2.17 <span class="tg new">Mới 04/12 12:40</span></td><td class="stamp">04/12/2026 12:40</td><td>Làm gọn bố cục: đầu trang tóm tắt 4 ô, mỗi mục là thẻ đóng mở mặc định đóng (kèm nút Mở hết/Thu hết), bảng biểu đồ và chi tiết tiến độ gập lại, chú giải tag gập lại, bỏ đoạn lịch sử bản lặp ở đầu trang, gỡ tag Mới đã cũ</td></tr>
+<tr><td>2.17</td><td class="stamp">04/12/2026 12:40</td><td>Làm gọn bố cục: đầu trang tóm tắt 4 ô, mỗi mục là thẻ đóng mở mặc định đóng (kèm nút Mở hết/Thu hết), bảng biểu đồ và chi tiết tiến độ gập lại, chú giải tag gập lại, bỏ đoạn lịch sử bản lặp ở đầu trang, gỡ tag Mới đã cũ</td></tr>
 <tr><td>2.16</td><td class="stamp">04/12/2026 12:15</td><td>Gộp báo cáo “Đánh giá tổng thể KnitAI Studio” (02/12) vào P5 dạng cô đọng, bỏ phần lỗi thời (hiện trạng 02/12, kế hoạch tuần, nguồn); ghi giờ phút cho bảng lịch sử và Version; thêm chú giải và tag <i>Mới</i>/<i>Quan trọng</i> ở các mục chính; thêm mục P5 vào sơ đồ</td></tr>
 <tr><td>2.15</td><td class="stamp">03/12/2026 23:05</td><td>Ghi bảng mã mũi 0–255 có tên và nhóm, nhãn “chưa kiểm chứng” chỉ cho mã nâng cao và Option Line, đối chiếu <code>knitout_to_dat_python</code> với bản nháp <code>.dat</code>; P1 thêm câu 15 (kiểm .dat thật: R3, R6, L10); cập nhật A5, EX4, bảng version, tiến độ</td></tr>
 <tr><td>2.14</td><td class="stamp">03/12/2026 22:55</td><td>Ghi 4 lệnh kiểu KnitPaint (engine, API, AI lập kế hoạch, tab Lệnh ở Studio), mã 0–255 thay 0–39; cập nhật A3, EX1, A5, bảng version, tiến độ</td></tr>
@@ -702,6 +715,22 @@ main>#pg-dash{grid-column:2;grid-row:1 / span 60;position:sticky;top:12px;max-he
 [data-go]:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .sumcard[data-go] h3::after,.tile[data-go]>span::after{content:" →";color:var(--acc)}
 </style>
+<style>
+.tri{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:0 0 12px}
+.tricol{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.tricol.ok{border-top:4px solid var(--ok)}.tricol.wait{border-top:4px solid #c98a1b}.tricol.risk{border-top:4px solid var(--fail)}
+.tricol h3{margin:0 0 8px;font-size:14px}.tricol .mutei{font-weight:400;color:var(--mute);font-size:12px;margin-left:6px}
+.tlv{list-style:none;margin:0;padding:0;max-width:none}
+.tlv li{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:5px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.45}
+.tlv li:first-child{border-top:0}
+.tlv li>span:only-child{grid-column:1 / -1}
+.tlv time{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tlv i{color:var(--mute);font-style:normal;font-size:12px;margin-left:4px}
+.clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
+.clamp.open{display:block;-webkit-line-clamp:unset}
+.more{display:block;margin-top:3px;border:0;background:none;color:var(--acc);font:inherit;font-size:12px;cursor:pointer;padding:0}
+@media print{.clamp{display:block}.more{display:none}}
+</style>
 <script>
 (() => {
   const $ = (q, r = document) => r.querySelector(q);
@@ -728,6 +757,20 @@ main>#pg-dash{grid-column:2;grid-row:1 / span 60;position:sticky;top:12px;max-he
     sm.append(h);
     if (blurb[h.id]) { const sb = document.createElement('span'); sb.className = 'sub'; sb.textContent = blurb[h.id]; sm.append(sb); }
     sec.append(sm, ...nodes);
+  });
+
+  // Ô dài trong bảng: rút còn 3 dòng, bấm Xem thêm để mở
+  $$('details.pg td').forEach((td) => {
+    if (td.cellIndex === 0 || td.closest('.lv-card,.panel,.tile')) return;
+    if (td.querySelector('table,details,ul,ol') || td.textContent.trim().length < 170) return;
+    const box = document.createElement('div');
+    box.className = 'clamp';
+    box.append(...td.childNodes);
+    td.append(box);
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'more'; b.textContent = 'Xem thêm ▾';
+    b.addEventListener('click', () => { const o = box.classList.toggle('open'); b.textContent = o ? 'Thu gọn ▴' : 'Xem thêm ▾'; });
+    td.append(b);
   });
 
   // 2. Dựng thanh sơ đồ bên trái (#side)

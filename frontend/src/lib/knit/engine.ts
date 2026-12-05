@@ -60,7 +60,7 @@ export type Source =
 
 export interface BuildInput {
   name: string; customer: string; gauge: GaugeInfo; piece: string; wcm: number; hcm: number; src: Source;
-  maxColors: number;
+  maxColors: number; productName?: string;
 }
 
 export function buildProject(o: BuildInput): Project {

@@ -1,5 +1,5 @@
 export type GaugeId = "7G" | "12G";
-export type PieceId = "polo" | "cuff" | "body" | "vest" | "uneck" | "vneck";
+export type PieceId = "polo" | "cuff" | "body" | "vest" | "uneck" | "vneck" | "front" | "back" | "sleeve" | "placket" | "hemband" | "scarf" | "free";
 export type Motif = "text" | "snow" | "diamond" | "stripe" | "check" | "heart" | "flower";
 export type RGB = [number, number, number];
 /** [hàng, kim, giá trị]: hàng 0 là hàng trên cùng trên màn hình. */

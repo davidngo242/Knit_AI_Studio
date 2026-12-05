@@ -11,6 +11,7 @@ import StudioView from "./views/StudioView";
 import ExportView from "./views/ExportView";
 import SettingsView from "./views/SettingsView";
 import { HELP } from "./help";
+import Guide, { openGuide } from "./Guide";
 import { API_URL } from "@/lib/api";
 import { LangProvider, useLang } from "@/lib/i18n";
 
@@ -64,6 +65,7 @@ function Shell() {
             <button className="btn sm" aria-pressed={lang === "vi"} onClick={() => setLang("vi")}>Tiếng Việt</button>
             <button className="btn sm" aria-pressed={lang === "en"} onClick={() => setLang("en")}>English</button>
           </div>
+          <button className="ghost" onClick={() => openGuide()}><Icon n="info" />{t("Tài liệu kỹ thuật")}</button>
           <button className="ghost" onClick={() => setHelpOpen((v) => !v)}><Icon n="info" />{t("Giải thích màn hình")}</button>
         </div>
       </aside>
@@ -72,6 +74,7 @@ function Shell() {
         <span className="sp" />
         <button onClick={() => setLang(lang === "vi" ? "en" : "vi")} aria-label={t("Ngôn ngữ")}>{lang === "vi" ? "EN" : "VI"}</button>
         <a href="#cai-dat" style={{ color: "inherit" }} aria-label={t("Kết nối AI")}><Icon n="plug" /></a>
+        <button onClick={() => openGuide()}><Icon n="info" />{t("Kỹ thuật")}</button>
         <button onClick={() => setHelpOpen((v) => !v)}><Icon n="info" />{t("Giải thích")}</button>
       </header>
 
@@ -107,6 +110,7 @@ function Shell() {
           <h3>{t("Chưa chốt")}</h3><ul>{help.o.map((x) => <li key={x}>{t(x)}</li>)}</ul>
         </aside>
       )}
+      <Guide />
       <div className={"toast" + (app.toastMsg ? " on" : "")} role="status" aria-live="polite">{app.toastMsg}</div>
     </div>
   );

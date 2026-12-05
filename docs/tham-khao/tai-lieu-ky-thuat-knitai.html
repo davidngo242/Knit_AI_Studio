@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tài liệu kỹ thuật KnitAI: 6 chương</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14161a);--ink:light-dark(#14161a,#e9ebef);--mute:light-dark(#5a606b,#a4aab5);--line:light-dark(#d8dbe0,#343843);--panel:light-dark(#f4f5f7,#1c1f26);
+--v:light-dark(#1d7a46,#5fd18f);--n:light-dark(#23559d,#8fb7f0);--s:light-dark(#9a6b00,#f2c43d);--x:light-dark(#c8102e,#ff6a7d)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.layout{display:grid;grid-template-columns:minmax(0,1fr);max-width:1180px;margin:0 auto;padding:0 max(16px,4vw)}
+@media(min-width:960px){.layout{grid-template-columns:250px minmax(0,1fr);gap:48px}nav.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:28px 0}}
+nav.toc{font-size:14px;padding:16px 0}
+nav.toc b{display:block;margin:0 0 8px}
+nav.toc a{display:block;color:var(--mute);text-decoration:none;padding:4px 0;border-left:2px solid transparent;padding-left:10px}
+nav.toc a:hover{color:var(--ink);border-left-color:var(--ink)}
+nav.toc a.sub{font-size:13px;padding-left:22px}
+main{padding:32px 0 80px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0 0 8px;letter-spacing:-.02em}
+h2{font-size:26px;margin:56px 0 6px;padding-top:16px;border-top:2px solid var(--ink);letter-spacing:-.01em;line-height:1.2}
+h3{font-size:18px;margin:28px 0 6px}
+h4{font-size:15px;margin:18px 0 4px}
+p{margin:8px 0}
+.meta{color:var(--mute);font-size:14px}
+.lead{font-size:17px;max-width:70ch}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:16px 0}
+.box.warn{border-left:4px solid var(--x)}
+.box.note{border-left:4px solid var(--n)}
+.tbl{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--panel);font-weight:600}
+code{font:13.5px ui-monospace,Menlo,Consolas,monospace;background:var(--panel);padding:1px 5px;border-radius:4px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto;font-size:13px}
+pre code{background:none;padding:0}
+.b{display:inline-block;font-size:11.5px;font-weight:700;border:1px solid;border-radius:999px;padding:0 8px;line-height:1.55;white-space:nowrap;vertical-align:1px}
+.b.v{color:var(--v)}.b.n{color:var(--n)}.b.s{color:var(--s)}.b.x{color:var(--x)}
+ul,ol{padding-left:22px;margin:8px 0}li{margin:3px 0}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:14px 0}
+.legend div{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px;background:var(--panel)}
+@media print{nav.toc{display:none}.layout{display:block}h2{break-before:page}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="Mục lục">
+<b>Mục lục</b>
+<a href="#doc">Giới thiệu và nhãn</a>
+<a href="#c1">1. Máy dệt kim phẳng</a>
+<a href="#c2">2. Các kiểu dệt</a>
+<a href="#c3">3. Sợi và mật độ</a>
+<a href="#c4">4. File và bảng mã</a>
+<a href="#c5">5. Quy trình CAD đến máy</a>
+<a href="#c6">6. Nguồn mở, dữ liệu, AI</a>
+<a href="#pl">Phụ lục</a>
+<a class="sub" href="#pl1">A. Điểm đã sửa so với NotebookLM</a>
+<a class="sub" href="#pl2">B. Bảng ngưỡng tổng hợp</a>
+<a class="sub" href="#pl3">C. Câu hỏi mở</a>
+</nav>
+
+<main>
+<header id="doc">
+<h1>Tài liệu kỹ thuật KnitAI Studio</h1>
+<p class="meta">Bản 1.1 · 05/12/2026 16:50 (giờ VN) · gộp và lọc từ 6 chương NotebookLM (33 nguồn). Bản markdown cùng nội dung cô đọng: <code>tai-lieu-ky-thuat-knitai.md</code>.</p>
+<p class="lead">Tài liệu chuẩn để David và Claude đọc khi phát triển KnitAI Studio lâu dài: máy dệt kim phẳng, kiểu dệt, sợi và mật độ, định dạng file, quy trình từ CAD đến máy, nguồn mở và AI. Mỗi ý có nhãn tin cậy. Số liệu xưởng và quyết định thiết kế nằm ở spec <code>docs/spec-knit-ai-design.html</code>; tài liệu này không lặp lại, chỉ dẫn sang.</p>
+
+<h3>Nhãn mức tin cậy</h3>
+<div class="legend">
+<div><span class="b v">Đã kiểm chứng</span><br>Thấy tận mắt hoặc có bằng chứng: máy thật, ảnh màn hình, lời David/thợ, tài liệu hãng hoặc trang web đã đọc, phép tính tự kiểm.</div>
+<div><span class="b n">Nguồn ngoài</span><br>Tài liệu hãng hoặc học thuật qua NotebookLM, chưa tự đọc bản gốc. Tham khảo, kiểm lại trước khi dựa vào để sinh file chạy máy.</div>
+<div><span class="b s">Spec nội bộ/giả định</span><br>Số hoặc quy tắc do dự án tự đặt (K1–K10, ngưỡng float, K<sub>row</sub>, A<sub>min</sub>, 336/576 kim). Không phải bằng chứng bên ngoài; chờ xưởng xác nhận.</div>
+<div><span class="b x">Nghi vấn/sai</span><br>Mâu thuẫn với dữ kiện đã biết, tự mâu thuẫn, hoặc không kiểm được. Không dùng làm căn cứ.</div>
+</div>
+<div class="box warn"><b>Vì sao đổi nhãn.</b> NotebookLM đã lấy lại spec của chính dự án (K1–K10, EX1–EX6, số PR, 336/576 kim, ngưỡng float, A<sub>min</sub>, K<sub>row</sub>) rồi gắn [A] như thể là bằng chứng ngoài. Ở đây các nội dung đó được ghi là spec nội bộ hoặc giả định. Trạng thái PR và "đã lập trình" đã bỏ vì sẽ lỗi thời; xem tiến độ ở spec B1–B4.</div>
+</header>
+
+<!-- ================= CHƯƠNG 1 ================= -->
+<section id="c1">
+<h2>Chương 1. Máy dệt kim phẳng: cấu tạo, cỡ kim, giường, dẫn sợi, racking</h2>
+
+<h3>1.1 Tóm tắt</h3>
+<p>Máy dệt kim phẳng vi tính giường chữ V gồm hai giường kim đối nhau, xe dệt (carriage) mang cam chạy qua lại, các đầu dẫn sợi trên ray, và cơ cấu sàng giường (racking) cho giường sau trượt ngang. Phần mềm KnitAI phải mã hóa được các giới hạn vật lý này để kiểm lỗi trước khi xuất file.</p>
+
+<h3>1.2 Thuật ngữ</h3>
+<div class="tbl"><table>
+<tr><th>Tiếng Việt</th><th>English</th><th>中文</th><th>Nhãn</th></tr>
+<tr><td>Máy dệt kim phẳng vi tính</td><td>Computerized flat knitting machine</td><td>电脑横机</td><td><span class="b n">Nguồn ngoài</span></td></tr>
+<tr><td>Giường kim chữ V</td><td>V-bed, needle bed</td><td>针床</td><td><span class="b n">Nguồn ngoài</span></td></tr>
+<tr><td>Cỡ kim (kim/inch)</td><td>Gauge</td><td>针型 / 针种</td><td><span class="b n">Nguồn ngoài</span></td></tr>
+<tr><td>Xe dệt, đầu đan</td><td>Carriage, knitting system</td><td>机头</td><td><span class="b n">Nguồn ngoài</span></td></tr>
+<tr><td>Đầu dẫn sợi</td><td>Yarn carrier / feeder</td><td>纱嘴</td><td><span class="b n">Nguồn ngoài</span></td></tr>
+<tr><td>Sàng giường</td><td>Racking</td><td>摇床</td><td><span class="b n">Nguồn ngoài</span></td></tr>
+<tr><td>Mũi dệt / bắt sợi / chuyển</td><td>Knit / tuck / transfer</td><td>成圈 / 集圈 / 翻针 (移针)</td><td><span class="b n">Nguồn ngoài</span></td></tr>
+<tr><td>Hàng ngắn</td><td>Short rows</td><td>局部编织</td><td><span class="b n">Nguồn ngoài</span></td></tr>
+<tr><td>Lưới ô màu (ảnh mẫu)</td><td>Pattern grid / bitmap</td><td>意匠图</td><td><span class="b n">Nguồn ngoài</span></td></tr>
+<tr><td>Dệt nguyên cái không đường may</td><td>WholeGarment / seamless</td><td>全成型 / 无缝</td><td><span class="b n">Nguồn ngoài</span></td></tr>
+</table></div>
+
+<h3>1.3 Nguyên lý</h3>
+<ul>
+<li><b>Dệt ngang.</b> Mỗi kim hoạt động độc lập; một hàng (course) do một sợi chạy qua khi xe dệt quét giường kim. Khác dệt dọc (warp) nơi mọi kim nâng cùng lúc. <span class="b n">Nguồn ngoài</span></li>
+<li><b>Xe dệt.</b> Mang cam điều khiển kim nâng/hạ để dệt, bắt sợi, chuyển mũi hoặc bỏ qua. Xe nhẹ và nhỏ có vùng đảo chiều ngắn, vùng chạy tốc độ tối đa dài hơn nên năng suất cao hơn. <span class="b n">Nguồn ngoài</span></li>
+<li><b>Dẫn sợi.</b> Vùng dệt không chứa được mọi đầu dẫn sợi cùng lúc: sợi không dùng phải ra khỏi vùng dệt, sợi mới được kẹp đưa vào bằng lệnh Yarn In / Yarn Out. Trong KnitPaint, các lệnh này nằm ở cột tùy chọn R8 bên phải bản vẽ. <span class="b n">Nguồn ngoài</span></li>
+<li><b>Sàng giường (racking).</b> Giường sau trượt ngang so với giường trước, tính bằng khe kim hoặc inch. Dùng để chuyển mũi lệch kim, vặn thừng, hiệu ứng lệch, dệt nhiều lớp. <span class="b n">Nguồn ngoài</span></li>
+<li><b>Hàng ngắn.</b> Chỉ dệt một đoạn kim rồi quay đầu xe, đẩy các hàng kế cận tách ra để tạo cong hoặc phồng (gót tất, ngực áo). <span class="b n">Nguồn ngoài</span></li>
+</ul>
+
+<h3>1.4 Máy thật ở xưởng</h3>
+<div class="tbl"><table>
+<tr><th>Dữ kiện</th><th>Giá trị</th><th>Nhãn</th></tr>
+<tr><td>Máy</td><td>WEI HUAN WSG122SV (bộ điều khiển Weihuan Ver 20111217, menu VER 20140608); JINHAO (Jomda) GD-H122S, nhà sản xuất Shaoxing Jinhao. Không phải máy Shima.</td><td><span class="b v">Đã kiểm chứng</span> ảnh màn hình 03/12 và David</td></tr>
+<tr><td>Khổ</td><td>48 inch / 122 cm (danh nghĩa)</td><td><span class="b v">Đã kiểm chứng</span> David xác nhận 03/12</td></tr>
+<tr><td>Cỡ kim dùng</td><td>7G và 12G (không phải 14G)</td><td><span class="b v">Đã kiểm chứng</span> David chốt 02/12</td></tr>
+<tr><td>Số kim giường</td><td>7G = 336, 12G = 576 (tính từ khổ × cỡ kim, chưa đếm thực tế)</td><td><span class="b s">Spec nội bộ/giả định</span></td></tr>
+<tr><td>Weihuan: hệ thống đầu đan, ray</td><td>2 hệ thống; 8 ray dẫn sợi, mỗi ray có vị trí trái/phải. David ghi "8 cò"; số cò thực dùng chưa chốt</td><td><span class="b v">Đã kiểm chứng</span> ảnh Y.CARR.POS</td></tr>
+<tr><td>Weihuan: PAT DEVELOPMENT</td><td>Kim 85–394 (~310 kim). Đây là <b>vùng mẫu đang khai báo</b>, không phải giới hạn giường (cách hiểu này là suy luận, chưa hỏi thợ)</td><td><span class="b v">Đã kiểm chứng</span> ảnh</td></tr>
+<tr><td>Weihuan: tốc độ H/M/L</td><td>0,65 / 0,45 / 0,35 m/s (start 0,15; error 0,22)</td><td><span class="b v">Đã kiểm chứng</span> ảnh</td></tr>
+<tr><td>Weihuan: nạp chương trình</td><td>Chuỗi <code>.SEQ</code> nối nhiều file <code>.000</code>, mỗi chi tiết một file (vd 357试机.SEQ = B12-TH.000 thân + B12-TAY.000 tay)</td><td><span class="b v">Đã kiểm chứng</span> ảnh</td></tr>
+<tr><td>GD-H122S: dẫn sợi, racking</td><td>16 bộ dẫn sợi, racking tối đa 2 inch. Chưa có bằng chứng cho WSG122SV (NotebookLM gộp chung hai máy)</td><td><span class="b v">Đã kiểm chứng</span> thông số David</td></tr>
+</table></div>
+<p class="meta">Ảnh gốc: <code>thong-so-may/weihuan-wsg122sv/anh-man-hinh-2026-12-03/</code> (repo: <code>docs/thong-so-may/</code>). Còn thiếu ảnh MACH. TUNE và FILE OPERATION để chốt số kim giường và cổng nạp file.</p>
+
+<h3>1.5 Thông số và công thức</h3>
+<ul>
+<li>Số kim giường: <code>N = W(inch) × G</code>. 48 × 7 = 336; 48 × 12 = 576. <span class="b v">Phép tính đúng</span>; số kim thật của máy có thể khác khổ danh nghĩa.</li>
+<li>Khe kim: <code>P(mm) = 25,4 / G</code>. 7G ≈ 3,63 mm; 12G ≈ 2,12 mm. <span class="b v">Phép tính đúng</span></li>
+<li>Quy đổi kích thước thực: <code>W(mm) = N / w × 10</code>, <code>H(mm) = H<sub>hàng</sub> / c × 10</code>, với w, c là số mũi và số hàng trên cm. Mật độ w, c của xưởng chưa có.</li>
+<li>Số hàng ảnh từ số kim: <code>N<sub>hàng</sub> = N<sub>kim</sub> × (c / w) × (cao ảnh / rộng ảnh)</code>. Đã tự kiểm lại, đúng. <span class="b v">Phép tính đúng</span></li>
+</ul>
+
+<h3>1.6 Áp dụng 7G và 12G</h3>
+<div class="tbl"><table>
+<tr><th></th><th>7G</th><th>12G</th><th>Nhãn</th></tr>
+<tr><td>Khe kim</td><td>≈ 3,63 mm</td><td>≈ 2,12 mm</td><td><span class="b v">Tính</span></td></tr>
+<tr><td>Số kim giường 48 inch</td><td>336</td><td>576</td><td><span class="b s">Giả định</span></td></tr>
+<tr><td>Sợi phù hợp</td><td>Sợi to, len dày</td><td>Sợi mảnh, vải mịn</td><td><span class="b n">Nguồn ngoài</span></td></tr>
+<tr><td>Họa tiết hợp</td><td>Mảng màu lớn, áo len dày</td><td>Nét chữ mảnh, logo, bo cổ</td><td><span class="b n">Nguồn ngoài</span></td></tr>
+<tr><td>Float tối đa dự kiến</td><td>3–5 mũi</td><td>5–7 mũi</td><td><span class="b s">Giả định</span> chờ xưởng</td></tr>
+</table></div>
+
+<h3>1.7 Điểm cần kiểm, mâu thuẫn</h3>
+<ul>
+<li>Chiều racking dương (giường sau sang trái hay phải): <b>chưa chốt</b>, đặc tả Knitout tự nêu là câu hỏi mở. <span class="b x">Nghi vấn</span> nếu ai khẳng định một chiều.</li>
+<li>Một luận án (Curtin) ghi mẫu hình nón dài 9 m làm tràn bộ nhớ máy vì dữ liệu mỗi hàng khác nhau nên không nén theo lặp được. Chưa biết giới hạn bộ nhớ của Weihuan. <span class="b n">Nguồn ngoài</span></li>
+<li>Số kim thật: NotebookLM đối lập "số kim cố định của Shima" với "dải 85–394 của Weihuan" như một mâu thuẫn; thực tế là hai đại lượng khác nhau (số kim giường và vùng mẫu). <span class="b x">Diễn giải sai</span></li>
+</ul>
+<p class="meta">Câu hỏi mở của chương: xem phụ lục C (N5, N6, N7).</p>
+</section>
+
+<!-- ================= CHƯƠNG 2 ================= -->
+<section id="c2">
+<h2>Chương 2. Các kiểu dệt: plain, rib, jacquard, intarsia, float, chuyển kim</h2>
+
+<h3>2.1 Tóm tắt</h3>
+<div class="tbl"><table>
+<tr><th>Kiểu</th><th>Bản chất</th><th>Điểm cần nhớ cho KnitAI</th><th>Nhãn</th></tr>
+<tr><td>Plain (mặt đơn)</td><td>Mọi mũi trên một giường (thường giường trước)</td><td>Nền của mọi kiểu khác</td><td><span class="b n">Nguồn ngoài</span></td></tr>
+<tr><td>Rib (bo, gân)</td><td>Hai giường, cột trước và cột sau xen kẽ</td><td>Co giãn ngang tốt. Trong KnitPaint bo và vặn thừng là mã mũi riêng, không phải "màu". Quyết định tách "lớp loại mũi" khỏi lưới màu là của dự án (c13)</td><td><span class="b n">Nguồn ngoài</span> <span class="b s">Spec</span></td></tr>
+<tr><td>Jacquard</td><td>2–4 màu trên một hàng; màu không dệt ở mặt trước được xử lý ở mặt sau: sợi nổi (float), bag đặc, mắt chim (birdseye) hoặc thang (ladder)</td><td>Mặt sau quyết định float có "khóa" hay không (mục 2.4)</td><td><span class="b n">Nguồn ngoài</span></td></tr>
+<tr><td>Intarsia</td><td>Mảng màu rời, mỗi mảng một đầu dẫn sợi, không sợi nổi mặt sau; biên giáp ranh khóa bằng edge tuck</td><td>Cần nhiều đầu dẫn sợi, tốn ray</td><td><span class="b n">Nguồn ngoài</span></td></tr>
+<tr><td>Float</td><td>Đoạn sợi chạy ngang mặt sau qua các kim không tham gia dệt</td><td>Quá dài thì giảm co giãn, dễ vướng; xử lý bằng tuck so le hoặc đổi cấu trúc mặt sau</td><td><span class="b n">Nguồn ngoài</span></td></tr>
+<tr><td>Chuyển kim + racking</td><td>Chuyển vòng giữa hai giường, có thể lệch vị trí nhờ racking</td><td>Nền của tăng/giảm mũi, vặn thừng</td><td><span class="b n">Nguồn ngoài</span></td></tr>
+</table></div>
+
+<h3>2.2 Thuật ngữ bổ sung</h3>
+<div class="tbl"><table>
+<tr><th>Tiếng Việt</th><th>English</th><th>中文</th></tr>
+<tr><td>Dệt phẳng / mặt đơn</td><td>Plain, single jersey</td><td>平针</td></tr>
+<tr><td>Dệt bo, gân</td><td>Rib</td><td>罗纹</td></tr>
+<tr><td>Dệt hoa nhiều màu</td><td>Jacquard</td><td>提花</td></tr>
+<tr><td>Dệt mảng màu rời</td><td>Intarsia</td><td>嵌花</td></tr>
+<tr><td>Dệt túi hai mặt đặc</td><td>Bag intarsia</td><td>袋状嵌花</td></tr>
+<tr><td>Sợi nổi</td><td>Float</td><td>浮线</td></tr>
+<tr><td>Mắt chim mặt sau</td><td>Birdseye</td><td>鸟眼 (kiểm lại với thợ)</td></tr>
+<tr><td>Cột mũi / hàng mũi</td><td>Wale / course</td><td>纵行 / 横列</td></tr>
+</table></div>
+<p class="meta">Bảng tiếng Trung cho các thuật ngữ này là kiến thức nền chuẩn, chưa đối chiếu với thợ máy xưởng (<span class="b n">Nguồn ngoài</span>). NotebookLM dịch nhầm "tuck" thành 提花 (đó là jacquard); đúng là 集圈.</p>
+
+<h3>2.3 Nguyên lý</h3>
+<h4>Rib 1x1 trong KnitScript</h4>
+<pre><code>with Carrier as c1, Gauge as 2:
+    with Sheet as s0:
+        in Leftward direction:
+            knit Front_Needles[0:width:2]   # kim chẵn giường trước
+            knit Back_Needles[1:width:2]    # kim lẻ giường sau</code></pre>
+<p>Multi-Sheet Gauge Support (Sheet s0 là mặt trước, s1 là mặt sau, s1 nằm sau s0) giữ cho ống bo không bị xoắn mà không phải tự tính từng lần chuyển mũi. <span class="b n">Nguồn ngoài</span></p>
+
+<h4>Lập kế hoạch chuyển mũi 3 pha</h4>
+<ol>
+<li><b>Collapse:</b> gom các mũi mục tiêu từ giường trước sang kim và móc giữ của giường sau.</li>
+<li><b>Shift:</b> racking theo giá trị chỉ định để căn lại vị trí tương quan.</li>
+<li><b>Expand:</b> chuyển các mũi từ giường sau trở lại kim mục tiêu trên giường trước.</li>
+</ol>
+<p>Thuật toán từ nghiên cứu biên dịch dệt kim 3D của Disney Research, được mô tả là đã chứng minh đúng về toán. <span class="b n">Nguồn ngoài</span>, chưa đọc bài gốc.</p>
+
+<h4>Intarsia túi 2 màu theo sổ tay Hengqiang</h4>
+<ol>
+<li>Intarsia view: nền mã 5 (tím), họa tiết mã 3 (vàng ô-liu).</li>
+<li>Bảng kiểu dệt 217: chọn <code>3: 2Colors → 6: bag</code>.</li>
+<li>Nhóm đầu dẫn sợi: cột 1 (mã 3) nhập <code>3-3+</code>, cột 2 (mã 5) nhập <code>5-5-</code>.</li>
+<li>Mô phỏng 3D: mặt trước nền tím họa tiết vàng, mặt sau đặc hoàn toàn nền vàng họa tiết tím.</li>
+</ol>
+<p><span class="b n">Nguồn ngoài</span> sổ tay Hengqiang, chưa tự đọc bản gốc. Jacquard trên Hengqiang cấu hình mặt sau qua bảng Jacquard Package Knitting Parameters và có tùy chọn Cancel Tuck-jacquard.</p>
+
+<h3>2.4 Float: đừng nhầm hai đại lượng</h3>
+<ul>
+<li><b>Float mặt sau</b> (đoạn sợi nổi, đo bằng số mũi): ngưỡng 3–5 (7G) và 5–7 (12G) của KnitAI nhắm tới. Các số này do dự án tự đặt, chưa có xác nhận xưởng. <span class="b s">Spec nội bộ/giả định</span></li>
+<li><b>Khoảng kéo sợi non-intarsia</b> của Hengqiang (mục 8.1.2.4 sổ tay): dưới 30 giữ nguyên, 30–80 tự chèn edge tuck hoặc edge transfer, trên 80 cảnh báo. Đây là quy tắc của bộ biên dịch cho khoảng cách đầu dẫn sợi phải kéo, không phải ngưỡng float mặt sau. Đơn vị (mũi hay bước kim) chưa rõ. <span class="b n">Nguồn ngoài</span></li>
+<li>NotebookLM xếp hai thứ này thành "mâu thuẫn"; thực chất chúng đo hai việc khác nhau, không loại trừ nhau. <span class="b x">Diễn giải sai</span></li>
+<li>Suy luận để kiểm (Claude, chưa có nguồn): 5 mũi × 3,63 mm ≈ 18 mm (7G) và 7 mũi × 2,12 mm ≈ 15 mm (12G), tức hai ngưỡng gần như cùng một chiều dài sợi nổi. Nếu xưởng xác nhận thì nên đặt ngưỡng theo mm rồi đổi ra mũi theo cỡ kim.</li>
+<li>Chọn mặt sau (bag, birdseye, ladder) đổi hẳn nghĩa của "float": cảnh báo float chỉ đúng khi mặt sau là sợi nổi thuần. <span class="b n">Nguồn ngoài</span>, hợp lý về logic.</li>
+</ul>
+
+<h3>2.5 Quy tắc kiểm được (liên quan kiểu dệt)</h3>
+<ul>
+<li>K5: mỗi hàng không quá K<sub>row</sub> màu, vượt thì chặn xuất và gợi ý gộp màu. <span class="b s">Spec nội bộ</span></li>
+<li>K8: quét RLE từng hàng và từng màu để tìm float dài hơn L<sub>max</sub>, tô đỏ trên canvas. <span class="b s">Spec nội bộ</span></li>
+<li>K9, K10 (tuck so le tự chèn, mặt sau birdseye tự sinh): tính năng thử nghiệm, cần thợ xác nhận tương thích máy. <span class="b s">Spec nội bộ</span></li>
+</ul>
+<p class="meta">Định nghĩa đầy đủ K1–K10 và EX1–EX6 ở spec; không lặp lại. Câu hỏi mở của chương: phụ lục C (N1, N3).</p>
+</section>
+
+<!-- ================= CHƯƠNG 3 ================= -->
+<section id="c3">
+<h2>Chương 3. Sợi và mật độ: chi số sợi theo cỡ kim, độ chặt, co rút</h2>
+
+<h3>3.1 Tóm tắt</h3>
+<p>Cỡ kim quy định khe kim và loại sợi dùng được; độ chặt vải do độ dài vòng (loop length) quyết định; mật độ w × c (mũi và hàng trên cm) cho biết lưới mũi tương ứng kích thước thật. Trong ba thứ này, xưởng mới chỉ có cỡ kim và khổ máy. <b>Mật độ và độ co chưa có số nào.</b></p>
+
+<h3>3.2 Nguyên lý</h3>
+<ul>
+<li>Khe kim tỷ lệ nghịch với cỡ kim: 7G khe rộng, hợp sợi to, xốp, mảng Jacquard hoặc intarsia lớn; 12G khe hẹp, bắt buộc sợi mảnh để tránh kẹt xe dệt hoặc đứt sợi, cho nét chữ và logo nhỏ. <span class="b n">Nguồn ngoài</span>, kiến thức nền chuẩn.</li>
+<li>Độ chặt vải điều khiển bằng độ dài vòng. Trong KnitPaint/SDS-ONE chỉnh bằng Loop Length Number gắn theo mã màu hoặc cột tùy chọn (R6 độ chặt, L10 lực kéo vải đang ưu tiên kiểm). Giá trị thật của xưởng chưa có (P1 câu 15). <span class="b n">Nguồn ngoài</span></li>
+<li>Hàng ngắn tạo hình 3D (gót tất, ngực áo) bằng cách chỉ vận hành một đoạn kim trong một lượt xe. <span class="b n">Nguồn ngoài</span></li>
+</ul>
+
+<h3>3.3 Công thức</h3>
+<ul>
+<li>Đổi sợi hoặc đổi cỡ kim: <b>kích thước vật lý</b> nhân theo tỉ lệ kích thước mũi (<code>D<sub>mới</sub> = D<sub>cũ</sub> × S<sub>đích</sub> / S<sub>gốc</sub></code>), còn <b>số mũi và số hàng</b> phải nhân theo tỉ lệ nghịch (<code>N<sub>đích</sub> = N<sub>gốc</sub> × S<sub>gốc</sub> / S<sub>đích</sub></code>). Chương 3 của NotebookLM viết công thức số mũi theo chiều thuận; đã sửa. <span class="b v">Phép tính đúng</span></li>
+<li>Công thức khe kim, số kim, quy đổi kích thước thực: xem 1.5.</li>
+</ul>
+
+<h3>3.4 Thông số</h3>
+<div class="tbl"><table>
+<tr><th>Đại lượng</th><th>Giá trị</th><th>Nhãn</th></tr>
+<tr><td>Mật độ w × c theo từng sợi (7G, 12G)</td><td>Chưa có. Anh ghi "48*7" và "48*12" ở phiếu: đó là khổ × cỡ kim, chưa phải mật độ trên 10 cm</td><td>Chưa có nguồn</td></tr>
+<tr><td>Độ co sau giặt hoặc hơ (wool, acrylic, cotton)</td><td>Chưa có công thức hay số liệu nào, cả trong nguồn NotebookLM</td><td>Chưa có nguồn</td></tr>
+<tr><td>Loop Length Number, R6, L10</td><td>Chưa có giá trị thật</td><td>Chờ <code>.dat</code> thật</td></tr>
+</table></div>
+
+<h3>3.5 Áp dụng 7G và 12G</h3>
+<p>Xem bảng 1.6. Điểm cần nhớ riêng ở chương này: ngưỡng float của KnitAI tăng theo cỡ kim vì khe kim hẹp hơn (gợi ý nên quy ra mm, xem 2.4); và muốn đổi mẫu giữa hai cỡ kim thì phải co ảnh theo tỉ lệ nghịch ở 3.3, không chỉ nhân kích thước.</p>
+
+<h3>3.6 Cách làm để có số</h3>
+<ol>
+<li>Dệt mẫu thử 7G và 12G với sợi xưởng hay dùng, đo w và c trên 10 cm sau khi nghỉ vải và sau khi giặt hoặc hơ.</li>
+<li>Ghi cùng lúc giá trị độ chặt (loop length) đã cài trên máy.</li>
+<li>Nhập vào cấu hình máy của KnitAI thay cho các giá trị tạm.</li>
+</ol>
+<p class="meta">Câu hỏi mở của chương: phụ lục C (N4), cùng x5, x6, d2 đã có trong Phiếu chốt.</p>
+</section>
+
+<!-- ================= CHƯƠNG 4 ================= -->
+<section id="c4">
+<h2>Chương 4. Định dạng file và bảng mã: Shima .dat/.000, BMP, Raynen, Hengqiang</h2>
+
+<h3>4.1 Ở xưởng (ưu tiên cao nhất)</h3>
+<ul>
+<li><code>.dat</code>: file thiết kế của KnitPaint (đời cũ), David dùng để vẽ. <code>.000</code>: file chương trình nạp máy, header "SHIMA SEIKI KNICAD", lệnh theo hàng. Chuỗi <code>.SEQ</code> nối các <code>.000</code> của một đơn. <span class="b v">Đã kiểm chứng</span> David và ảnh máy.</li>
+<li>Hướng chốt: KnitAI xuất <code>.dat</code>, mở trong KnitPaint rồi KnitPaint ra <code>.000</code>; <b>không tự biên dịch <code>.000</code></b>. <span class="b s">Quyết định của David</span></li>
+<li>NotebookLM mô tả <code>.000</code> là "bản đồ màu hoa văn" và <code>.999</code> là "dữ liệu gói/công nghệ" (theo luận án Curtin). Điều này <b>không khớp</b> quan sát xưởng (<code>.000</code> là chương trình máy) và chưa thấy <code>.999</code> ở xưởng. <span class="b x">Nghi vấn</span>; có thể là đời phần mềm khác, cần hỏi (phụ lục C, N2).</li>
+</ul>
+
+<h3>4.2 Sự thật đã kiểm chứng về định dạng các hãng (web, 02/12 và sau đó)</h3>
+<ul>
+<li>Shima <code>.dat</code>: ảnh run-length, mỗi mã màu là một lệnh, có cột tùy chọn hai bên. <code>.dat</code> sinh từ script ngoài mở được trong KnitPaint: Auto, Execute, mô phỏng, Knitting Assist rồi ra máy (hướng dẫn Wesleyan COMP116). MIT có công cụ dat2png và png2dat. <span class="b v">Đã kiểm chứng</span></li>
+<li>Thư viện <code>knitout_to_dat_python</code> (MIT, pre-alpha): đã <b>đọc mã</b>, chưa chạy. Lệch bản nháp <code>.dat</code> của dự án ở palette 768 byte cố định, thứ tự hàng, bố cục Option Line; mã 13 vừa là "cò dẫn sợi tự động" vừa là dấu dừng. Chi tiết: <code>docs/tham-khao/knitpaint/doi-chieu-knitout-to-dat.md</code>. <span class="b v">Đã kiểm chứng</span></li>
+<li>Shima Jacquard: "package" tự dịch hình màu thành mặt sau (mặc định 2 màu pique). KnitPaint-Online ra 09/2025; Shima đang làm NEURALKNIT.AI (09/2026). <span class="b v">Đã kiểm chứng</span></li>
+<li>Stoll M1plus nhập BMP, TIF, PCX, 1 pixel = 1 mũi. Raynen QiLi KnitCAD: file <code>.KNI</code>; mã máy <code>.001</code> kèm CNT/PAT/PRM/SET/YAR; mở được BMP và DAT; nhập BMP có bảng dịch màu sang mã Raynen. Hengqiang 制版 980 xuất CNT, PAT. <span class="b v">Đã kiểm chứng</span></li>
+<li>Chưa tìm được tài liệu công khai của Shima về nhập BMP. Sổ tay Hengqiang EN 2025 (87,8 MB) chưa đọc; trang hqcnc.cn bị proxy cloud chặn.</li>
+</ul>
+
+<h3>4.3 Từ NotebookLM, giữ có ghi chú</h3>
+<ul>
+<li>Hengqiang: <code>.kni</code> (thiết kế) biên dịch ra <code>.001</code>, có PAT Editor và De-compiler, tự đá sợi, pleating, cancel tuck. NotebookLM gán <code>.kni/.001</code> cho Hengqiang, còn kiểm chứng 02/12 gán cho Raynen; <b>chưa rõ hãng nào</b>, có thể hai hãng dùng tên giống nhau. <span class="b x">Chỗ gán hãng nghi vấn</span>; <span class="b n">chức năng nguồn ngoài</span>.</li>
+<li>Hengqiang tự gán đầu dẫn sợi theo mã màu khi không chỉ định:
+<div class="tbl"><table>
+<tr><th>Mã màu</th><td>231</td><td>233</td><td>235</td><td>237</td><td>241</td><td>243</td><td>245</td><td>247</td><td>211</td><td>213</td><td>215</td></tr>
+<tr><th>Đầu dẫn sợi</th><td>1</td><td>3</td><td>5</td><td>7</td><td>9</td><td>11</td><td>13</td><td>15</td><td>1</td><td>3</td><td>5</td></tr>
+</table></div>
+Chỉ áp dụng nếu bo mạch thật là Hengqiang; bo Weihuan (x2, David chưa chắc) có giao diện kiểu Shima và chưa có bảng này. <span class="b n">Nguồn ngoài</span> sổ tay Hengqiang.</li>
+<li>Bảng mã mũi KnitPaint 0–255 và Option Line: dùng tài liệu riêng <code>tham-khao/knitpaint/bang-ma-knitpaint-va-option-line.md</code>. Mã nâng cao và cột tùy chọn vẫn "chưa kiểm chứng" cho tới khi có <code>.dat</code> thật.</li>
+<li>BMP xuất: 8-bit indexed hoặc 24-bit không nén, 1 pixel = 1 mũi. NotebookLM nói "tương thích tuyệt đối với APEX3, HQ-PDS, KnitCAD": <b>chưa ai thử</b>, mã màu có thể bị CAD hiểu thành lệnh mũi. <span class="b x">Nghi vấn</span></li>
+<li>Quy ước tên file gói <code>&lt;7G|12G&gt;-&lt;mã bài&gt;-&lt;tên bài&gt;</code> (vd 12G-A1-TAYTREN; "B12" là 12G + mã mẫu). <span class="b s">Spec nội bộ</span>, David trả lời x23.</li>
+<li>Kiến trúc dữ liệu hai lớp (lớp mã màu mỹ thuật tách khỏi lớp loại mũi cơ khí) là quyết định thiết kế vì xưởng không có bảng mã màu cố định, không phải bằng chứng. <span class="b s">Spec nội bộ</span></li>
+</ul>
+
+<h3>4.4 Quy tắc kiểm được liên quan file</h3>
+<ul>
+<li>Chiều rộng ảnh (số mũi) không vượt số kim giường của hồ sơ máy; vượt thì chặn xuất. <span class="b s">Spec nội bộ</span></li>
+<li>Xuất BMP đúng 1 pixel = 1 mũi, không nén, không ép dithering. <span class="b s">Spec nội bộ</span></li>
+</ul>
+<p class="meta">Câu hỏi mở của chương: phụ lục C (N2, N8, N9) và c16, x1–x4, x13, x20, x22, d7, d9 đã có trong Phiếu chốt.</p>
+</section>
+
+<!-- ================= CHƯƠNG 5 ================= -->
+<section id="c5">
+<h2>Chương 5. Quy trình CAD đến máy và các lỗi hay gặp</h2>
+
+<h3>5.1 Chuỗi biên dịch nói chung</h3>
+<ol>
+<li>Cắt mẫu thành từng hàng dệt; hàng ngắn dệt cùng hàng lân cận.</li>
+<li>Xử lý biên mảnh dệt theo tình trạng chiếm kim; chèn khối cất/lấy sợi (stash/unstash) để giảm căng.</li>
+<li>Lập kế hoạch chuyển mũi 3 pha (mục 2.3); kiểm va chạm kim giường trước và sau theo racking; báo hàng và nguyên nhân khi lỗi.</li>
+<li>Sinh mã thấp: Knitout <code>.k</code>, <code>.001</code>, <code>.dat</code>, <code>.000</code>.</li>
+<li>Đảo chiều xe dệt giữa các lượt liên tiếp dùng cùng đầu dẫn sợi, nếu không sợi bị kéo căng thành float dài.</li>
+</ol>
+<p><span class="b n">Nguồn ngoài</span> (KnitScript, Disney Research, sổ tay Hengqiang).</p>
+
+<h3>5.2 Luồng thực tế ở xưởng</h3>
+<div class="box note">Thiết kế (KnitAI → <code>.dat</code>) → KnitPaint (Auto, Execute, mô phỏng, Knitting Assist) → <code>.000</code> cho từng chi tiết → <code>.SEQ</code> ghép chi tiết → nạp vào máy Weihuan. Cổng nạp: chưa có ảnh FILE OPERATION. <span class="b v">Đã kiểm chứng</span> ở mức quan sát; một số bước chưa thử.</div>
+
+<h3>5.3 Điểm cơ khí cần canh</h3>
+<ul>
+<li><code>in[hook]</code> của Knitout chỉ <b>đánh dấu</b> đầu dẫn sợi sẽ vào ở lượt dùng kế tiếp, không thả ngay; Hengqiang và Raynen tự quyết thời điểm kẹp hoặc đá sợi theo khoảng cách. NotebookLM gọi đây là "mâu thuẫn", nhưng là khác tầng (đặc tả file trung gian so với hành vi bộ biên dịch). Chỉ cần nhớ khi viết bộ xuất Knitout. <span class="b n">Nguồn ngoài</span></li>
+<li>Chiều racking dương: chưa chốt. NotebookLM chương 6 khẳng định "KnitScript và Shima quy ước dương = giường sau sang phải" chỉ dựa trên một dòng chú thích trong ví dụ code; không đủ làm bằng chứng. <span class="b x">Nghi vấn</span> Mỗi máy cần kiểm bằng thử thực tế hoặc tài liệu máy.</li>
+<li>Va chạm kim: bộ biên dịch Hengqiang tự quét xung đột giữa giường trước và sau theo racking và dừng biên dịch kèm số hàng. <span class="b n">Nguồn ngoài</span></li>
+<li>Tràn bộ nhớ điều khiển (ca nón 9 m, mục 1.7). Chỉ liên quan khi làm v1.5 hoặc mẫu rất dài. Ảnh Drive Information có số 06376, có lẽ là tổng số hàng. <span class="b n">Nguồn ngoài</span></li>
+</ul>
+
+<h3>5.4 Các lỗi hay gặp (đã lọc)</h3>
+<div class="tbl"><table>
+<tr><th>Lỗi</th><th>Nguyên nhân</th><th>Cách chặn (đề xuất)</th></tr>
+<tr><td>Float quá dài</td><td>Màu chạy qua nhiều kim không dệt ở mặt sau</td><td>Quét RLE theo L<sub>max</sub>; tuck so le hoặc đổi cấu trúc mặt sau</td></tr>
+<tr><td>Quá nhiều màu mỗi hàng</td><td>Vượt số đầu dẫn sợi dùng được</td><td>K<sub>row</sub> chặn xuất, gợi ý gộp màu theo ΔE</td></tr>
+<tr><td>Cụm 1–2 mũi lẻ</td><td>Giảm màu có dithering, ảnh nhiễu</td><td>Tắt Floyd–Steinberg; lọc cụm nhỏ (CCA), có bảo vệ nét liên tục</td></tr>
+<tr><td>Đâm kim khi racking</td><td>Chuyển mũi đồng thời trên kim đối ứng lệch racking</td><td>Quét va chạm trước khi ghi file</td></tr>
+<tr><td>Kéo sợi quá xa</td><td>Đầu dẫn sợi di chuyển hơn 80 theo quy tắc Hengqiang</td><td>Cảnh báo, chèn cắt sợi hoặc bắt sợi bổ sung</td></tr>
+<tr><td>Đứt nét chữ mảnh</td><td>Bộ lọc nhiễu xóa điểm thuộc nét 1 mũi</td><td>Mode filter 3×3 có kiểm tra đường nét liên tục</td></tr>
+</table></div>
+<p class="meta">Cột "cách chặn" là đề xuất của KnitAI, chưa thử trên máy. Câu hỏi mở của chương: phụ lục C (N1, N5, N6, N8).</p>
+</section>
+
+<!-- ================= CHƯƠNG 6 ================= -->
+<section id="c6">
+<h2>Chương 6. Nguồn mở, dữ liệu và AI có thể dùng</h2>
+
+<h3>6.1 Nguồn mở và nghiên cứu dùng được</h3>
+<div class="tbl"><table>
+<tr><th>Thành phần</th><th>Dùng để</th><th>Nhãn</th></tr>
+<tr><td>Knitout (<code>.k</code>, ASCII, lệnh dệt trung gian)</td><td>Định dạng trung gian, có nhiều công cụ</td><td><span class="b n">Nguồn ngoài</span></td></tr>
+<tr><td>KnitScript (DSL kiểu Python, biên dịch ra Knitout; có Multi-Sheet Gauge)</td><td>Tham khảo cách mô tả cấu trúc, v1.5</td><td><span class="b n">Nguồn ngoài</span></td></tr>
+<tr><td><code>virtual-knitting-machine</code>, <code>knit-graphs</code></td><td>Mô phỏng và kiểm đồ thị mũi dệt</td><td><span class="b n">Nguồn ngoài</span></td></tr>
+<tr><td><code>knitout_to_dat_python</code> (MIT)</td><td>Tham chiếu ghi <code>.dat</code>; khi kế thừa mã phải ghi nguồn, giữ license</td><td><span class="b v">Đã kiểm chứng</span> (đọc mã)</td></tr>
+<tr><td>Biên dịch dệt kim 3D của Disney Research</td><td>Phân mảnh hàng, DTW giới hạn co giãn, kế hoạch chuyển mũi 3 pha</td><td><span class="b n">Nguồn ngoài</span></td></tr>
+<tr><td>Huang và cộng sự: giảm màu và dithering theo năng lượng cảm nhận (ICM, khởi tạo Median-Cut)</td><td>Lấy ý tưởng trọng số biên; KnitAI tắt dithering</td><td><span class="b n">Nguồn ngoài</span></td></tr>
+<tr><td>yarnbank (đám mây sợi của Shima SDS-ONE APEX)</td><td>Biết để đối chiếu, chưa dùng</td><td><span class="b n">Nguồn ngoài</span></td></tr>
+</table></div>
+
+<h3>6.2 Từ ảnh đến lưới mũi</h3>
+<ol>
+<li><b>Thu nhỏ bất đẳng hướng:</b> lọc Bilateral để giữ biên, rồi INTER_AREA về lưới N<sub>kim</sub> × N<sub>hàng</sub>, tính theo tỉ lệ w/c của xưởng (công thức 1.5).</li>
+<li><b>Giảm màu:</b> chuyển sang CIELAB hoặc OKLab, gom K màu (2–8) bằng K-Means++ có trọng số biên. <b>Tắt Floyd–Steinberg</b>: dithering sinh hạt 1 pixel, buộc đổi sợi liên tục khi dệt.</li>
+<li><b>Khử cụm nhỏ (CCA):</b> thành phần liên thông 4 lân cận, cụm nhỏ hơn A<sub>min</sub> gộp vào màu bao quanh lớn nhất.</li>
+<li><b>Lọc Mode 3×3:</b> khử điểm đơn lẻ nhưng giữ điểm thuộc nét liên tục (chữ, viền logo).</li>
+<li><b>Quét float và giới hạn màu/hàng</b> (K8, K5), rồi xuất BMP.</li>
+</ol>
+<p>Đây là lựa chọn thiết kế hợp lý, không phải chuẩn của hãng. <span class="b s">Spec nội bộ</span> Các tham số (K, A<sub>min</sub>, cửa sổ 3×3) chờ kiểm bằng dệt thử. Khoảng cách màu ΔE trong CIELAB: <code>√((L₁−L₂)² + (a₁−a₂)² + (b₁−b₂)²)</code>, dùng cho gộp màu và (khi mở lại K4) ánh xạ bảng sợi.</p>
+
+<h3>6.3 Lớp AI</h3>
+<div class="box note">David chốt 03/12: không dùng API trả phí mặc định; AI dạng plugin gồm bộ luật tích hợp (mặc định), Ollama local, Gemini free tier, Claude API (tùy chọn sau). Công cụ kiểu KnitPaint được làm thành lệnh engine cho AI gọi, không chép hộp thoại. <span class="b s">Spec nội bộ, David chốt</span></div>
+
+<h3>6.4 Đã loại khỏi tài liệu</h3>
+<p>Chương 6 gốc viết nhiều về RAG hỗn hợp (Vector RAG, GraphRAG, đồ thị tri thức doanh nghiệp), tuân thủ EU AI Act và GDPR, đọc robots.txt và ai.txt. Phần này không áp dụng cho app nội bộ xưởng (David chốt 02/12: không làm SaaS, không bản thương mại) và không dựa trên nguồn dệt kim, nên bỏ. Nếu sau này cần chatbot tra cứu sổ tay thì một vector search đơn giản là đủ; mở lại khi có nhu cầu thật.</p>
+<p class="meta">Câu hỏi mở của chương: phụ lục C (N8, N9).</p>
+</section>
+
+<!-- ================= PHỤ LỤC ================= -->
+<section id="pl">
+<h2>Phụ lục</h2>
+
+<h3 id="pl1">A. Điểm đã sửa hoặc loại so với NotebookLM (23)</h3>
+<h4>Sai dữ kiện đã biết</h4>
+<ol>
+<li>"Shima SSG122SV" không có; máy là WEI HUAN WSG122SV (Weihuan).</li>
+<li>GD-H122S gọi là máy Shima (chương 4): đúng là JINHAO/Jomda (Shaoxing Jinhao).</li>
+<li><code>.000</code> bị mô tả là "bản đồ màu hoa văn" (chương 1, 4): ở xưởng là file chương trình máy, header "SHIMA SEIKI KNICAD".</li>
+<li><code>.dat</code> chỉ được ghi là "bộ ghi nháp nạp máy": <code>.dat</code> là file thiết kế của KnitPaint; bản nháp bộ ghi chưa kiểm chứng.</li>
+<li><code>.999</code> ("dữ liệu gói") và cặp <code>.000/.999</code> từ luận án Curtin: không khớp xưởng, hạ xuống nghi vấn.</li>
+<li>Gán <code>.kni/.001</code> cho Hengqiang trong khi kiểm chứng gán cho Raynen: để mở.</li>
+<li>"Tuck = 提花/集圈" (chương 5): 提花 là jacquard; tuck là 集圈.</li>
+</ol>
+<h4>Vòng lặp nguồn (spec của chính dự án bị gắn [A])</h4>
+<ol start="8">
+<li>336/576 kim: hạ xuống giả định.</li>
+<li>Ngưỡng float 3–5 và 5–7, mặc định 5.</li>
+<li>K<sub>row</sub> 2–4, A<sub>min</sub> 1–6, Mode 3×3, K = 2–8.</li>
+<li>K1–K10, EX1–EX6 cùng toàn bộ "trạng thái PR #1…#18, merged" (bỏ, dẫn sang spec).</li>
+<li>Quy ước tên file, "bản dùng thử v0.4", <code>pending_workshop</code>, tên nhánh <code>claude/dat-writer-draft</code> trong thân tài liệu.</li>
+<li>"Hậu quả kiến trúc: hai lớp dữ liệu" (chương 4): giữ ở dạng quyết định nội bộ, không phải bằng chứng.</li>
+</ol>
+<h4>Diễn giải sai hoặc tự mâu thuẫn</h4>
+<ol start="14">
+<li>"Mâu thuẫn" float 5 mũi so với 30/80 của Hengqiang: hai đại lượng khác nhau (2.4).</li>
+<li>"Mâu thuẫn" <code>in[hook]</code> so với Hengqiang: khác tầng (5.3).</li>
+<li>"Racking dương = giường sau sang phải" (chương 1, 6): chưa chốt; Knitout tự nêu là câu hỏi mở.</li>
+<li>Kim 85–394 của Weihuan bị so với "số kim cố định của Shima/Cixing" như một mâu thuẫn (chương 3, 4): đó là vùng mẫu, không phải giới hạn giường.</li>
+<li>Công thức đổi mật độ theo sợi viết ngược chiều cho số mũi (chương 3): đã sửa (3.3).</li>
+<li>Gộp 16 đầu dẫn sợi và racking 2 inch của GD-H122S sang WSG122SV và Weihuan: chỉ GD-H122S có bằng chứng.</li>
+<li>Khẳng định BMP "tương thích tuyệt đối" ba CAD: chưa thử.</li>
+<li>Số tự đặt của NotebookLM (A<sub>min</sub> 2–3 cho 7G, 4–6 cho 12G; L<sub>max</sub> cố định 4 và 6): bỏ.</li>
+</ol>
+<h4>Không liên quan hoặc lặp</h4>
+<ol start="22">
+<li>RAG/GraphRAG, EU AI Act, GDPR, robots.txt/ai.txt: bỏ (6.4).</li>
+<li>Bảng thuật ngữ, bảng 7G/12G, công thức khe kim xuất hiện ở cả 6 chương, gộp còn một chỗ; mô tả Bilateral/INTER_AREA/CIELAB/CCA nhắc 5 lần, gộp ở 6.2.</li>
+</ol>
+
+<h3 id="pl2">B. Bảng ngưỡng tổng hợp</h3>
+<div class="tbl"><table>
+<tr><th>Đại lượng</th><th>Giá trị đang dùng</th><th>Nhãn / ghi chú</th></tr>
+<tr><td>Float tối đa L<sub>max</sub></td><td>7G: 3–5; 12G: 5–7; mặc định K8 = 5</td><td><span class="b s">Giả định</span> chờ xưởng; nên theo cấu trúc mặt sau</td></tr>
+<tr><td>Số màu tối đa mỗi hàng K<sub>row</sub></td><td>2–4</td><td><span class="b s">Giả định</span> phụ thuộc số đầu dẫn sợi thật</td></tr>
+<tr><td>Cụm nhiễu nhỏ A<sub>min</sub></td><td>Thanh trượt 1–6 mũi</td><td><span class="b s">Spec nội bộ</span></td></tr>
+<tr><td>Lọc Mode</td><td>Cửa sổ 3×3, giữ điểm thuộc nét liên tục</td><td><span class="b s">Spec nội bộ</span></td></tr>
+<tr><td>Số màu sau giảm</td><td>K = 2–8</td><td><span class="b s">Spec nội bộ</span></td></tr>
+<tr><td>Kéo sợi non-intarsia (Hengqiang)</td><td>&lt;30 / 30–80 / &gt;80</td><td><span class="b n">Nguồn ngoài</span> (không phải float, xem 2.4)</td></tr>
+<tr><td>Mật độ w × c</td><td>Trống</td><td>Chưa có số, chờ dệt mẫu</td></tr>
+</table></div>
+<p>Việc nên làm trước khi tin vào bất kỳ ngưỡng nào ở trên: lấy được <code>.dat</code> thật, bộ <code>.SEQ</code> + <code>.000</code> và dệt mẫu thử 7G/12G để đo w × c, float, co rút.</p>
+
+<h3 id="pl3">C. Câu hỏi còn mở</h3>
+<p>Đã có trong Phiếu chốt từ trước: c1 (có 5G không), c11 (đẩy thẳng main), x5 và x6 (mật độ trên 10 cm), d2, x21 và x22 (ảnh MACH. TUNE và FILE OPERATION), file <code>.dat</code> thật (P1 câu 15) và bộ <code>.SEQ</code> + <code>.000</code> của một đơn (d9).</p>
+<p>Câu hỏi phát sinh từ việc lọc tài liệu, đã đưa vào Phiếu chốt ngày 05/12:</p>
+<div class="tbl"><table>
+<tr><th>#</th><th>Câu hỏi</th><th>Ai trả lời</th><th>Trong phiếu</th></tr>
+<tr><td>N1</td><td>Racking dương trên WEI HUAN và GD-H122S: giường sau sang trái hay phải? Menu máy có hiển thị chiều không?</td><td>Thợ máy</td><td>x24 (mới)</td></tr>
+<tr><td>N2</td><td>Thư mục KnitPaint ở xưởng có file <code>.999</code> không, chứa gì? Một đơn ra máy gồm những file nào ngoài <code>.SEQ</code> và <code>.000</code>?</td><td>David, thợ</td><td>gộp vào x23</td></tr>
+<tr><td>N3</td><td>Mặt sau Jacquard xưởng hay dùng cho 7G và 12G (sợi nổi, bag đặc, mắt chim, thang)? Float tối đa thợ chấp nhận, với wool và acrylic?</td><td>Thợ máy</td><td>gộp vào x8</td></tr>
+<tr><td>N4</td><td>Độ co sau giặt hoặc hơ theo từng sợi (wool, acrylic, cotton); có bảng đo cũ không?</td><td>Thợ máy, dữ liệu xưởng</td><td>x25 (mới)</td></tr>
+<tr><td>N5</td><td>Giới hạn bộ nhớ hoặc số hàng của bo Weihuan khi nạp <code>.000</code> dài; số 06376 trên Drive Information là gì?</td><td>Thợ máy</td><td>gộp vào x23</td></tr>
+<tr><td>N6</td><td>Số đầu dẫn sợi thực dùng được trên mỗi máy (8 hay 16) và số màu tối đa mỗi hàng thợ vẫn dệt ổn định</td><td>Thợ máy</td><td>gộp vào x7</td></tr>
+<tr><td>N7</td><td>Bo mạch điều khiển thật của WSG122SV và GD-H122S là hãng nào (để biết bảng mã màu → đầu dẫn sợi nào áp dụng)</td><td>David</td><td>gộp vào x2</td></tr>
+<tr><td>N8</td><td>Nạp <code>calibration_8bit.bmp</code> vào KnitPaint: mã màu hiện thành lệnh mũi hay giữ nguyên chỉ số?</td><td>David (làm thử)</td><td>d10 (mới)</td></tr>
+<tr><td>N9</td><td>Bản KnitPaint đang dùng là đời nào (tên, phiên bản) để đối chiếu bảng mã và định dạng <code>.dat</code></td><td>David</td><td>đã có ở x1</td></tr>
+</table></div>
+</section>
+
+<footer class="meta" style="margin-top:48px;border-top:1px solid var(--line);padding-top:12px">Nguồn: 6 chương NotebookLM lưu nguyên văn ở <code>tham-khao/notebooklm/chuong-1..6-*.md</code> (không sửa); project memory; spec <code>docs/spec-knit-ai-design.html</code>; <code>docs/thong-so-may/</code>; <code>tham-khao/knitpaint/</code>. Khi có dữ liệu xưởng mới, cập nhật nhãn từ "Spec nội bộ/giả định" sang "Đã kiểm chứng" tại đúng mục.</footer>
+</main>
+</div>
+</body>
+</html>

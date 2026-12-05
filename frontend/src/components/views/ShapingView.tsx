@@ -24,7 +24,7 @@ const RULES: [string, string][] = [
 const num = (v: string) => (v.trim() === "" ? NaN : Number(v.replace(",", ".")));
 
 function Shape({ p }: { p: ShapePiece }) {
-  const prof = p.profile ?? [];
+  const prof = useMemo(() => p.profile ?? [], [p.profile]);
   const W = p.widest, H = p.total_rows;
   const d = useMemo(() => {
     const out: string[] = [];

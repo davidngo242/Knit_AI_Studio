@@ -191,3 +191,30 @@ export async function exportPackage(body: PackageIn): Promise<{ blob: Blob; name
   }
   return { blob: await res.blob(), name: res.headers.get("X-Package-Name") || "goi-knitai.zip" };
 }
+
+/* ---- Tính dáng & nhảy size (spec 2.22) ---- */
+export interface ShapeMsg { level: "error" | "warn" | "info"; msg: string; params: Record<string, string | number>; text: string }
+export interface ShapeStep { kind: string; amount: number; every: number; times: number; side: string; msg: string; text: string }
+export interface ShapeSection { name: string; row_from: number; row_to: number; rows: number; needles_from: number; needles_to: number; steps: ShapeStep[] }
+export interface ShapePiece {
+  piece: string; label: string; cast_on: number; total_rows: number; widest: number; stitches_total: number; final_needles: number;
+  sections: ShapeSection[]; messages: ShapeMsg[]; profile?: number[][][];
+}
+export interface ShapePlan { pieces: ShapePiece[]; messages: ShapeMsg[]; text: string }
+export interface ShapeDefaults {
+  measurements: Record<string, number>; rules: Record<string, number | boolean>; grade_step: Record<string, number>;
+  sizes: string[]; base_size: string; density: { wales: number; courses: number; provisional: boolean }; max_needles: number | null;
+}
+export interface ShapeGrade {
+  base_size: string; sizes: string[]; measurements: Record<string, Record<string, number>>; plans: Record<string, ShapePlan>;
+  compare: { size: string; piece: string; label: string; cast_on: number; total_rows: number; d_cast_on: number; d_rows: number }[];
+}
+export interface ShapeBody {
+  preset_id: string; density?: { wales: number; courses: number }; measurements: Record<string, number>; rules: Record<string, number | boolean>;
+}
+export const shapeDefaults = (preset_id: string) => req<ShapeDefaults>(`/api/shaping/defaults?preset_id=${encodeURIComponent(preset_id)}`);
+export const shapePlan = (b: ShapeBody) => req<ShapePlan>("/api/shaping/plan", { method: "POST", body: JSON.stringify(b) });
+export const shapeGrade = (b: ShapeBody & { base_size: string; sizes: string[]; step: Record<string, number> }) =>
+  req<ShapeGrade>("/api/shaping/grade", { method: "POST", body: JSON.stringify(b) });
+export const shapeDensity = (b: { stitches: number; rows: number; width_cm: number; height_cm: number }) =>
+  req<{ wales: number; courses: number }>("/api/shaping/density", { method: "POST", body: JSON.stringify(b) });

@@ -8,6 +8,7 @@ import WizardView from "./views/WizardView";
 import ProcessingView from "./views/ProcessingView";
 import VariantsView from "./views/VariantsView";
 import StudioView from "./views/StudioView";
+import ShapingView from "./views/ShapingView";
 import ExportView from "./views/ExportView";
 import SettingsView from "./views/SettingsView";
 import { HELP } from "./help";
@@ -17,7 +18,7 @@ import { LangProvider, useLang } from "@/lib/i18n";
 
 const TITLES: Record<Route, string> = {
   "thu-vien": "Thư viện", "tao-moi": "Tạo mẫu mới", "dang-tao": "AI đang dựng", "phuong-an": "Chọn phương án",
-  studio: "Studio", xuat: "Xuất xưởng", "cai-dat": "Kết nối AI",
+  studio: "Studio", "tinh-dang": "Tính dáng & nhảy size", xuat: "Xuất xưởng", "cai-dat": "Kết nối AI",
 };
 const NAVMAP: Partial<Record<Route, Route>> = { "dang-tao": "tao-moi", "phuong-an": "tao-moi" };
 
@@ -45,6 +46,7 @@ function Shell() {
     ["thu-vien", "lib", t("Thư viện mẫu"), t("Mẫu của xưởng")],
     ["tao-moi", "plus", t("Tạo mẫu mới"), app.wz.src ? t("Đang ở bước {n}/3", { n: app.wz.step }) : t("3 bước, AI gợi ý")],
     ["studio", "pen", "Studio", app.doc ? app.doc.P.name : t("Chưa mở mẫu")],
+    ["tinh-dang", "sel", t("Tính dáng & nhảy size"), t("Số kim, số hàng, tăng giảm")],
     ["xuat", "down", t("Xuất xưởng"), app.exportedAt ? t("Đã tạo gói lúc {t}", { t: app.exportedAt }) : t("Kiểm tra và tải gói")],
   ];
   const help = HELP[route];
@@ -91,6 +93,7 @@ function Shell() {
         {route === "dang-tao" && <ProcessingView />}
         {route === "phuong-an" && <VariantsView />}
         {route === "studio" && <StudioView />}
+        {route === "tinh-dang" && <ShapingView />}
         {route === "xuat" && <ExportView />}
         {route === "cai-dat" && <SettingsView />}
       </main>

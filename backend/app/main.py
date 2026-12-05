@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import db
-from app.api import ai, commands, export, grid, library, machines, projects, settings, subpatterns
+from app.api import ai, commands, export, grid, library, machines, projects, settings, shaping, subpatterns
 
 log = logging.getLogger("knitai")
 
@@ -38,6 +38,7 @@ app.include_router(projects.router)
 app.include_router(export.router)
 app.include_router(library.router)
 app.include_router(subpatterns.router)
+app.include_router(shaping.router)
 app.include_router(settings.router)
 app.include_router(commands.router)
 

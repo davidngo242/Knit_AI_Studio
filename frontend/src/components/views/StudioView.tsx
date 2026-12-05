@@ -1,15 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Icon from "../Icon";
 import CommandsPanel from "../CommandsPanel";
+import ParamField from "../ParamField";
 import { freshWz, go, hhmm, useApp, vn } from "../store";
 import { aiExplain, type Advice } from "@/lib/api";
 import { CODES, pieceOf, stitchNameT } from "@/lib/knit/constants";
 import { CODE_GROUPS, CODE_MAP, OPTION_LINES, isUnverified } from "@/lib/knit/stitchCodes";
 import { autoTuck, computeGrid, isRibRow, isTuck } from "@/lib/knit/engine";
 import { simTo } from "@/lib/knit/render";
-import { saveDoc } from "@/lib/knit/docio";
+import { defaultRatio, saveDoc } from "@/lib/knit/docio";
 import { type Area, type Lock, type Step, NO_LOCK, MAX_CODE, applyCommands, bake, diffEdits, planCommands, toCanvas } from "@/lib/knit/commands";
 import { useLang } from "@/lib/i18n";
 import { checkGrid, rowNo, type Issue, type Level } from "@/lib/knit/checks";
@@ -17,6 +18,11 @@ import { GuideHint, openGuide } from "@/components/Guide";
 import { BACK_STYLES, type BackStyle, type Doc, type Edit, type GridResult, type Project } from "@/lib/knit/types";
 
 const CELL = 8;
+/* Thu phóng chỉ tác động lên lưới. z = số px cho một kim; 100% = 5 px. Các mức cố định để bấm −/+ ra số tròn. */
+const Z100 = 5, ZMIN = 2, ZMAX = 24;
+const ZLEVELS = [2, 2.5, 3, 4, 5, 6, 7.5, 10, 12.5, 15, 20, 24];
+const zpct = (z: number) => Math.round((z / Z100) * 100);
+const zstep = (z: number, dir: 1 | -1) => dir > 0 ? ZLEVELS.find((l) => l > z + 0.01) ?? ZMAX : [...ZLEVELS].reverse().find((l) => l < z - 0.01) ?? ZMIN;
 type Mode = "basic" | "expert";
 type View = "grid" | "wool" | "stitch" | "float" | "split";
 type Tool = "pen" | "bucket" | "pick" | "hand" | "stamp" | "sel";
@@ -278,12 +284,51 @@ function Studio() {
     x.fillStyle = "rgba(11,87,208,.12)"; x.fillRect(0, r * ch, o.width, ch);
   }, [hover, ch, g, view, z, lock, selA, baseArea, mode, P, H, W]);
 
+  /* thu phóng quanh một điểm (con trỏ chuột) để ô đang nhìn không chạy mất */
+  const zoomAnchor = useRef<{ ax: number; ay: number; cx: number; cy: number } | null>(null);
+  const zoomTo = useCallback((nz: number, at?: { clientX: number; clientY: number }) => {
+    const s = sc.current, c = cv.current;
+    nz = Math.max(ZMIN, Math.min(ZMAX, nz));
+    if (s && c) {
+      const sr = s.getBoundingClientRect(), cr = c.getBoundingClientRect();
+      const ax = at ? at.clientX - sr.left : s.clientWidth / 2, ay = at ? at.clientY - sr.top : s.clientHeight / 2;
+      zoomAnchor.current = { ax, ay, cx: (sr.left + ax - cr.left) / cr.width, cy: (sr.top + ay - cr.top) / cr.height };
+    }
+    setZ(nz);
+  }, []);
+  useLayoutEffect(() => {
+    const a = zoomAnchor.current, s = sc.current, c = cv.current;
+    if (!a || !s || !c) return;
+    zoomAnchor.current = null;
+    const sr = s.getBoundingClientRect(), cr = c.getBoundingClientRect();
+    s.scrollLeft += cr.left + a.cx * cr.width - (sr.left + a.ax);
+    s.scrollTop += cr.top + a.cy * cr.height - (sr.top + a.ay);
+  }, [z]);
+  /* Ctrl + lăn chuột / chụm hai ngón trên lưới: phóng lưới, chặn trình duyệt phóng cả trang.
+     React gắn onWheel dạng passive nên không chặn được; phải gắn trực tiếp với passive: false. */
+  const zRef = useRef(z);
+  useEffect(() => { zRef.current = z; }, [z]);
+  useEffect(() => {
+    const s = sc.current; if (!s) return;
+    const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      const f = Math.exp(-Math.max(-100, Math.min(100, e.deltaY)) * 0.0025);
+      zoomTo(Math.round(zRef.current * f * 10) / 10, e);
+    };
+    const stop = (e: Event) => e.preventDefault();
+    s.addEventListener("wheel", onWheel, { passive: false });
+    s.addEventListener("gesturestart", stop);
+    s.addEventListener("gesturechange", stop);
+    return () => { s.removeEventListener("wheel", onWheel); s.removeEventListener("gesturestart", stop); s.removeEventListener("gesturechange", stop); };
+  }, [zoomTo]);
+
   /* vừa màn khi mở / đổi chế độ */
   const fit = useCallback(() => {
     const s = sc.current; if (!s) return;
     const avail = s.clientWidth - (mode === "expert" ? 150 : 48), availH = s.clientHeight - 30;
     let nz = Math.min(avail / W, availH / ((H * set.ratio) / 100));
-    nz = Math.max(2, Math.min(24, Math.floor(nz * 10) / 10));
+    nz = Math.max(ZMIN, Math.min(ZMAX, Math.floor(nz * 10) / 10));
     setZ(nz);
   }, [mode, W, H, set.ratio]);
   useEffect(() => {
@@ -351,6 +396,10 @@ function Studio() {
   const keyRef = useRef<(e: KeyboardEvent) => void>(() => {});
   useEffect(() => {
     keyRef.current = (e: KeyboardEvent) => {
+      // Ctrl + / Ctrl − phóng lưới thay vì cả trang. Ctrl 0 để lại cho trình duyệt (đưa trang về 100%).
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && ["=", "+", "-", "_"].includes(e.key)) {
+        e.preventDefault(); zoomTo(zstep(z, e.key === "=" || e.key === "+" ? 1 : -1)); return;
+      }
       const tag = ((e.target as HTMLElement).tagName || "").toLowerCase();
       if (tag === "input" || tag === "textarea" || tag === "select") return;
       const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
@@ -410,11 +459,11 @@ function Studio() {
             <button aria-pressed={mode === "basic"} onClick={() => setMode("basic")}>{t("Cơ bản")}</button><button aria-pressed={mode === "expert"} onClick={() => setMode("expert")}>{t("Chuyên sâu")}</button>
           </div>
           <div className="seg" role="group" aria-label={t("Chế độ xem")}>{VIEWS.map(([v, lb]) => <button key={v} aria-pressed={view === v} onClick={() => setView(v)}>{t(lb)}</button>)}</div>
-          <div className="row" style={{ gap: 4 }} role="group" aria-label={t("Thu phóng")}>
-            <button className="tool" title={t("Thu nhỏ")} aria-label={t("Thu nhỏ")} onClick={() => setZ((v) => Math.max(2, v - 2))}><Icon n="minus" /></button>
-            <input type="range" min={2} max={24} value={Math.round(z)} aria-label={t("Mức phóng")} style={{ width: 90 }} onChange={(e) => setZ(+e.target.value)} />
-            <button className="tool" title={t("Phóng to")} aria-label={t("Phóng to")} onClick={() => setZ((v) => Math.min(24, v + 2))}><Icon n="plus" /></button>
-            <button className="btn sm" onClick={fit}>{t("Vừa màn")}</button>
+          <div className="zoombar" role="group" aria-label={t("Thu phóng lưới")}>
+            <button title={t("Thu nhỏ lưới (Ctrl −)")} aria-label={t("Thu nhỏ")} disabled={z <= ZMIN} onClick={() => zoomTo(zstep(z, -1))}><Icon n="minus" /></button>
+            <button className="zpct" title={t("Về 100%")} aria-label={t("Mức phóng {n}%, bấm để về 100%", { n: zpct(z) })} onClick={() => zoomTo(Z100)}>{zpct(z)}%</button>
+            <button title={t("Phóng to lưới (Ctrl +)")} aria-label={t("Phóng to")} disabled={z >= ZMAX} onClick={() => zoomTo(zstep(z, 1))}><Icon n="plus" /></button>
+            <button className="zfit" title={t("Vừa khung nhìn")} onClick={fit}>{t("Vừa màn")}</button>
           </div>
           <span className="sp" />
           <span className={"pill " + (g.list.length ? "warn" : "ok")}>{t("{n} đoạn float", { n: g.list.length })}</span>
@@ -433,7 +482,7 @@ function Studio() {
           </div>
           <div className="cad-main">
             {mode === "expert" && <div className="banner">{t("Chế độ Chuyên sâu: sửa trực tiếp từng mũi bằng mã 0–255 ở thanh dưới. Sửa sai có thể gây lỗi máy; engine kiểm lại sau mỗi lần sửa và khi xuất.")}</div>}
-            <div className="scroller" ref={sc} onWheel={(e) => { if (e.ctrlKey) setZ((v) => Math.max(2, Math.min(24, v + (e.deltaY < 0 ? 1 : -1)))); }}>
+            <div className="scroller" ref={sc}>
               <div className="gridwrap">
                 <div className="corner"><span>{t("Hàng")} ↑<br />{t("Kim")} →</span></div>
                 <div className="lfh" title={t("Cò sợi chính của hàng")}>{t("Cò")}</div>
@@ -515,18 +564,35 @@ function Studio() {
           <aside className="cad-right" aria-label={t("Bảng thuộc tính")}>
             <div className="rtabs" role="tablist">
               {([["quick", "Chỉnh nhanh"], ["cfg", "Cấu hình"], ["ai", "AI kiểm"], ["prop", "Mũi"], ...(mode === "expert" ? [["cmd", "Lệnh"]] : [])] as [Tab, string][]).map(([tb, l]) => (
-                <button key={tb} role="tab" aria-selected={tab === tb} onClick={() => setTab(tb)}>{t(l)}{tb === "ai" && <> <span className="chip" style={{ padding: "0 7px" }}>{cnt.err + cnt.warn}</span></>}</button>
+                <button key={tb} role="tab" aria-selected={tab === tb} onClick={() => setTab(tb)}>{t(l)}{tb === "ai" && cnt.err + cnt.warn > 0 && <span className={"tabn " + (cnt.err ? "err" : "warn")} aria-label={t("{n} mục cần xem", { n: cnt.err + cnt.warn })}>{cnt.err + cnt.warn}</span>}</button>
               ))}
             </div>
             {tab === "quick" && (
-              <div className="rpane" role="tabpanel"><div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-                <div className="ctl"><label htmlFor="sColors">{t("Số màu sợi")} <output>{set.colors}</output></label><input id="sColors" type="range" min={2} max={Math.max(2, Math.min(P.pal.length, G.maxColors))} value={set.colors} onChange={(e) => setSet("colors", +e.target.value)} /><small>{t("Gộp màu về màu gần nhất. Máy có tối đa {n} cò sợi.", { n: G.maxColors })}</small></div>
-                <div className="ctl"><label htmlFor="sClean">{t("Độ sạch nhiễu")} <output>{set.clean}</output></label><input id="sClean" type="range" min={0} max={8} value={set.clean} onChange={(e) => setSet("clean", +e.target.value)} /><small>{t("Xóa cụm lẻ nhỏ hơn N mũi.")}</small></div>
-                <div className="ctl"><label htmlFor="sFloat">{t("Ngưỡng float")} <GuideHint id="float" /> <output>{set.fl}</output></label><input id="sFloat" type="range" min={3} max={9} value={set.fl} onChange={(e) => setSet("fl", +e.target.value)} /><small>{t("Sợi trôi mặt sau dài hơn N mũi thì báo. Mặc định {gauge}: {fl} (khoảng {a}–{b}, số tạm).", { gauge: P.gauge, fl: G.fl, a: G.flRange[0], b: G.flRange[1] })}</small></div>
-                <div className="ctl"><label htmlFor="sBack">{t("Kiểu mặt sau")} <GuideHint id="mat-sau" /></label><select id="sBack" value={set.back ?? "float"} onChange={(e) => setSet("back", e.target.value as BackStyle)}>{BACK_STYLES.map(([k, l]) => <option key={k} value={k}>{t(l)}</option>)}</select><small>{set.back === "bag" ? t("Mặt sau đặc, không kiểm float.") : t("Mắt chim và thang tạm dùng cùng ngưỡng float, chờ thợ xác nhận.")}</small></div>
-                <div className="ctl"><label htmlFor="sRatio">{t("Tỷ lệ ô ngang/dọc")} <output>{vn((set.ratio / 100).toFixed(2))}</output></label><input id="sRatio" type="range" min={50} max={130} value={set.ratio} onChange={(e) => setSet("ratio", +e.target.value)} /><small>{t("Theo mật độ kim/hàng; chỉnh khi ảnh bị dẹt/phình sau khi dệt thử.")}</small></div>
+              <div className="rpane" role="tabpanel">
+                <section className="pgroup" aria-labelledby="pg-color">
+                  <h3 id="pg-color">{t("Màu và độ sạch")}</h3>
+                  <ParamField id="sColors" label={t("Số màu sợi")} value={set.colors} min={2} max={Math.max(2, Math.min(P.pal.length, G.maxColors))} unit={t("màu")}
+                    help={t("Gộp màu về màu gần nhất. Máy có tối đa {n} cò sợi.", { n: G.maxColors })} onChange={(v) => setSet("colors", v)} />
+                  <ParamField id="sClean" label={t("Độ sạch nhiễu")} value={set.clean} min={0} max={8} unit={t("mũi")}
+                    help={t("Xóa cụm lẻ nhỏ hơn N mũi.")} onChange={(v) => setSet("clean", v)} />
+                </section>
+                <section className="pgroup" aria-labelledby="pg-back">
+                  <h3 id="pg-back">{t("Mặt sau và sợi nổi")}</h3>
+                  <div className="pfield">
+                    <div className="pfield-head"><label htmlFor="sBack">{t("Kiểu mặt sau")}</label><GuideHint id="mat-sau" /></div>
+                    <select id="sBack" className="pselect" value={set.back ?? "float"} onChange={(e) => setSet("back", e.target.value as BackStyle)}>{BACK_STYLES.map(([k, l]) => <option key={k} value={k}>{t(l)}</option>)}</select>
+                    <p className="phelp">{set.back === "bag" ? t("Mặt sau đặc, không kiểm float.") : t("Mắt chim và thang tạm dùng cùng ngưỡng float, chờ thợ xác nhận.")}</p>
+                  </div>
+                  <ParamField id="sFloat" label={t("Ngưỡng float")} value={set.fl} min={3} max={9} def={G.fl} unit={t("mũi")} extra={<GuideHint id="float" />}
+                    help={t("Sợi trôi mặt sau dài hơn N mũi thì báo. Mặc định {gauge}: {fl} (khoảng {a}–{b}, số tạm).", { gauge: P.gauge, fl: G.fl, a: G.flRange[0], b: G.flRange[1] })} onChange={(v) => setSet("fl", v)} />
+                </section>
+                <section className="pgroup" aria-labelledby="pg-cell">
+                  <h3 id="pg-cell">{t("Tỷ lệ ô lưới")}</h3>
+                  <ParamField id="sRatio" label={t("Tỷ lệ ô ngang/dọc")} value={set.ratio} min={50} max={130} scale={100} def={defaultRatio(G)}
+                    help={t("Theo mật độ kim/hàng; chỉnh khi ảnh bị dẹt/phình sau khi dệt thử.")} onChange={(v) => setSet("ratio", v)} />
+                </section>
                 <button className="btn primary" style={{ width: "100%" }} onClick={() => { setAiFilter("all"); setAiSel(0); setTab("ai"); app.toast(t("Engine đã kiểm lại {n} hàng", { n: H })); }}>{t("Kiểm mũi lại")}</button>
-              </div></div>
+              </div>
             )}
             {tab === "cfg" && (
               <div className="rpane" role="tabpanel">
@@ -621,7 +687,7 @@ function Studio() {
         </div>
         <div className="cad-status" role="status">
           <span>{hover ? t("Kim {c} · Hàng {r}", { c: hover[1] + 1, r: H - hover[0] }) : t("Kim – · Hàng –")}</span>
-          <span>{t("Phóng {n}%", { n: Math.round((z / 5) * 100) })}</span>
+          <span>{t("Phóng {n}%", { n: zpct(z) })}</span>
           <span>{t("Tối đa {n} màu/hàng", { n: g.maxc })}{g.maxc > G.maxColors ? " " + t("(vượt)") : ""}</span>
           <span>{status || t(TN[tool])}</span>
         </div>

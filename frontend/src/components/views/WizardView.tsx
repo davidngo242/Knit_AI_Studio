@@ -5,7 +5,7 @@ import Icon from "../Icon";
 import { useLang, type TFn } from "@/lib/i18n";
 import { freshWz, go, useApp, vn, type Wizard } from "../store";
 import { ApiError, getProject, imageAi, imageGenerate, listProjects, type DesignIntent, type ImageAi, type ProjectSummary } from "@/lib/api";
-import { MOTN, PALN, PIECES, SAMPLES, pieceOf } from "@/lib/knit/constants";
+import { MOTN, PALN, PRODUCTS, SAMPLES, locatePiece, pieceOf } from "@/lib/knit/constants";
 import { drawDesign } from "@/lib/knit/design";
 import { gridSize, recolorCanvas, type Source } from "@/lib/knit/engine";
 import { docFromRecord, defaultRatio } from "@/lib/knit/docio";
@@ -15,7 +15,7 @@ import IntentPanel from "./IntentPanel";
 import SegmentPanel from "./SegmentPanel";
 import { useIntent } from "./useIntent";
 
-const STEPS = ["Nguồn hoa văn", "Nạp nội dung", "Hình mảnh & kích thước"]; // dịch khi hiển thị
+const STEPS = ["Nguồn hoa văn", "Nạp nội dung", "Sản phẩm & kích thước"]; // dịch khi hiển thị
 const MAX_MB = 15;
 
 function step2Error(w: Wizard, t: TFn) {
@@ -37,7 +37,8 @@ function step3Error(w: Wizard, G: GaugeInfo, t: TFn) {
 const recolors = (it: DesignIntent | null) => !!it && (!!it.palette_id || it.understood.some((u) => u.field === "colors" && u.source !== ""));
 
 function defaultName(w: Wizard, libIntent: DesignIntent | null, aiIntent: DesignIntent | null, t: TFn) {
-  const pc = pieceOf(w.piece);
+  const prod = PRODUCTS.find((p) => p.id === w.product), part = prod?.parts.find((p) => p.id === w.part);
+  const pc = { n: prod && part ? `${prod.n} · ${part.n}` : pieceOf(w.piece).n };
   let what = "";
   if (w.src === "image") what = w.imgLabel ? t(w.imgLabel.replace(/\.[a-z0-9]+$/i, "")) : t("ảnh");
   else if (w.src === "lib") what = (w.libMotif ? t(MOTN[w.libMotif]) : t("biến tấu")) + (libIntent?.palette_id ? " " + t(PALN[libIntent.palette_id]) : "");
@@ -91,11 +92,13 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
   const setErr = (k: string, m: string) => setWz((w) => ({ ...w, err: m ? { [k]: m } : {} }));
   const goStep = (n: number) => { setWz((w) => ({ ...w, step: n, err: {} })); go("tao-moi/" + n); };
 
-  const setPiece = (id: string, gauge?: GaugeId) => {
-    const pc = pieceOf(id);
-    setDims({ w: String(pc.w), h: String(pc.h) });
-    setWz((w) => ({ ...w, piece: pc.id, gauge: gauge ?? pc.g, wcm: pc.w, hcm: pc.h, aiFilled: [] }));
+  /* Bước 3: chọn Sản phẩm rồi Chi tiết; kích thước mặc định theo chi tiết, sửa được ở dưới. */
+  const setPart = (productId: string, partId: string) => {
+    const prod = PRODUCTS.find((p) => p.id === productId) ?? PRODUCTS[0], part = prod.parts.find((p) => p.id === partId) ?? prod.parts[0];
+    setDims({ w: String(part.w), h: String(part.h) });
+    setWz((w) => ({ ...w, product: prod.id, part: part.id, piece: part.piece, gauge: part.g ?? prod.g, wcm: part.w, hcm: part.h, aiFilled: [] }));
   };
+  const setProduct = (productId: string) => setPart(productId, (PRODUCTS.find((p) => p.id === productId) ?? PRODUCTS[0]).parts[0].id);
 
   /* ---------- nạp ảnh ---------- */
   const loadFile = (f?: File) => {
@@ -111,16 +114,16 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
     const cv = document.createElement("canvas");
     cv.width = 1200; cv.height = Math.round((1200 * sp.h) / sp.w);
     drawDesign(cv, { ...sp.spec, wcm: sp.w });
-    const pc = pieceOf(sp.piece);
+    const pc = pieceOf(sp.piece), loc = locatePiece(sp.piece);
     setDims({ w: String(pc.w), h: String(pc.h) });
-    setWz((w) => ({ ...w, img: cv, imgLabel: sp.n, imgFile: null, seg: null, segPick: null, segImg: null, sample: sp.id, imgMeta: t("Ảnh mẫu · {w}×{h} px", { w: cv.width, h: cv.height }), piece: pc.id, gauge: pc.g, wcm: pc.w, hcm: pc.h, err: {} }));
+    setWz((w) => ({ ...w, product: loc.product.id, part: loc.part.id, img: cv, imgLabel: sp.n, imgFile: null, seg: null, segPick: null, segImg: null, sample: sp.id, imgMeta: t("Ảnh mẫu · {w}×{h} px", { w: cv.width, h: cv.height }), piece: pc.id, gauge: pc.g, wcm: pc.w, hcm: pc.h, err: {} }));
   };
   const pickLib = async (it: ProjectSummary) => {
     setLibBusy(it.id);
     try {
       const d = docFromRecord(await getProject(it.id));
       setDims({ w: String(d.P.wcm), h: String(d.P.hcm) });
-      setWz((w) => ({ ...w, libId: it.id, libName: it.name, libMotif: d.P.motif ?? null, libP: d.P, piece: d.P.piece, gauge: d.P.gauge, wcm: d.P.wcm, hcm: d.P.hcm, customer: w.customer || d.P.customer, err: {} }));
+      setWz((w) => ({ ...w, libId: it.id, libName: it.name, libMotif: d.P.motif ?? null, libP: d.P, product: locatePiece(d.P.piece).product.id, part: locatePiece(d.P.piece).part.id, piece: d.P.piece, gauge: d.P.gauge, wcm: d.P.wcm, hcm: d.P.hcm, customer: w.customer || d.P.customer, err: {} }));
     } catch (e) {
       setErr("e2", e instanceof Error ? e.message : t("Không mở được mẫu gốc"));
     } finally {
@@ -145,7 +148,8 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
         if (it.gauge) filled.push("gauge");
         if (it.width_cm) filled.push("size");
         setDims({ w: String(wcm), h: String(hcm) });
-        setWz((w) => ({ ...w, piece: pc.id, gauge: g, wcm, hcm, aiFilled: filled }));
+        const loc = locatePiece(pc.id);
+        setWz((w) => ({ ...w, product: loc.product.id, part: loc.part.id, piece: pc.id, gauge: g, wcm, hcm, aiFilled: filled }));
       }
       return goStep(3);
     }
@@ -201,7 +205,7 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
     }
     app.setWz(() => ({ ...w, step: 3 }));
     app.setJob({
-      o: { name: w.name.trim(), customer: w.customer.trim(), gauge: G, piece: w.piece, wcm: w.wcm, hcm: w.hcm, src, maxColors: G.maxColors },
+      o: { name: w.name.trim(), customer: w.customer.trim(), gauge: G, piece: w.piece, wcm: w.wcm, hcm: w.hcm, src, maxColors: G.maxColors, productName: PRODUCTS.find((p) => p.id === w.product)?.n },
       P: null, variants: [], regen: 0, aiNote, done: false,
     });
     go("dang-tao");
@@ -361,15 +365,27 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
 
         {step === 3 && (
           <div>
-            <h2 style={{ fontSize: 19, marginBottom: 14 }}>{t("Hình mảnh, cỡ kim và kích thước")}</h2>
-            <div className="sec" style={{ marginTop: 0 }}>{t("Hình mảnh")} {aiTag("piece")}</div>
-            <div className="cards" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(140px,1fr))" }}>
-              {PIECES.map((pc) => (
-                <button key={pc.id} className="choice shape" aria-pressed={pc.id === wz.piece} onClick={() => setPiece(pc.id)}>
-                  <svg viewBox="0 0 60 60" aria-hidden="true" dangerouslySetInnerHTML={{ __html: pc.svg }} /><b>{t(pc.n)}</b><span>{pc.w}×{pc.h} cm · {pc.g}</span>
+            <h2 style={{ fontSize: 19, marginBottom: 14 }}>{t("Sản phẩm, chi tiết, cỡ kim và kích thước")}</h2>
+            <div className="sec" style={{ marginTop: 0 }}>{t("Sản phẩm")} {aiTag("piece")}</div>
+            <div className="cards" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(150px,1fr))" }}>
+              {PRODUCTS.map((pr) => (
+                <button key={pr.id} className="choice" aria-pressed={pr.id === wz.product} onClick={() => setProduct(pr.id)}>
+                  <b>{t(pr.n)}</b><span>{pr.g} · {t("{n} chi tiết", { n: pr.parts.length })}</span>
                 </button>
               ))}
             </div>
+            <div className="sec">{t("Chi tiết của sản phẩm")}</div>
+            <div className="cards" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(140px,1fr))" }}>
+              {(PRODUCTS.find((p) => p.id === wz.product) ?? PRODUCTS[0]).parts.map((pt) => {
+                const pc = pieceOf(pt.piece);
+                return (
+                  <button key={pt.id} className="choice shape" aria-pressed={pt.id === wz.part} onClick={() => setPart(wz.product, pt.id)}>
+                    <svg viewBox="0 0 60 60" aria-hidden="true" dangerouslySetInnerHTML={{ __html: pc.svg }} /><b>{t(pt.n)}</b><span>{pt.w}×{pt.h} cm</span>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="muted" style={{ fontSize: 13, margin: "8px 0 0" }}>{t("Kích thước và cỡ kim mặc định là gợi ý, sửa ở bên dưới. Hiện chỉ đặt khổ lưới; chưa dựng dáng (giảm nách, khoét cổ chính xác), phần đó thuộc v1.5. Thân trước cổ tròn, U, V, sát nách chỉ khoét cổ gần đúng để xem.")}</p>
             <div className="sec">{t("Cỡ kim")} {aiTag("gauge")}</div>
             <div className="cards" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))" }}>
               {(["7G", "12G"] as const).map((k) => {

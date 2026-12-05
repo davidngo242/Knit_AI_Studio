@@ -14,7 +14,41 @@ export const PIECES: {
   { id: "uneck", n: "Thân cổ U", g: "7G", w: 50, h: 62, shape: "u", rib: "hem", svg: '<path d="M18 8l-10 6v42h44V14l-10-6c0 14-24 14-24 0z"/><path d="M8 50h44"/>' },
   { id: "vneck", n: "Thân cổ V", g: "7G", w: 50, h: 62, shape: "v", rib: "hem", svg: '<path d="M18 8l-10 6v42h44V14l-10-6-12 18z"/><path d="M8 50h44"/>' },
 ];
+/* Chi tiết phẳng thêm cho bước "Sản phẩm → Chi tiết" (MVP chỉ đặt khổ lưới hình chữ nhật, chưa dựng dáng). */
+PIECES.push(
+  { id: "front", n: "Thân trước", g: "7G", w: 50, h: 62, shape: "rect", rib: "hem", svg: '<path d="M8 14l10-6h24l10 6v42H8z"/><path d="M8 50h44"/>' },
+  { id: "back", n: "Thân sau", g: "7G", w: 50, h: 62, shape: "rect", rib: "hem", svg: '<path d="M8 14l10-6h24l10 6v42H8z"/><path d="M8 50h44M18 8v6h24V8"/>' },
+  { id: "sleeve", n: "Tay áo", g: "7G", w: 20, h: 50, shape: "rect", rib: "hem", svg: '<path d="M18 6h24l6 48H12z"/><path d="M12 46h36"/>' },
+  { id: "placket", n: "Nẹp", g: "12G", w: 5, h: 55, shape: "rect", rib: "edge", svg: '<rect x="24" y="6" width="12" height="48" rx="2"/><path d="M24 14h12M24 46h12"/>' },
+  { id: "hemband", n: "Bo gấu", g: "12G", w: 50, h: 8, shape: "rect", rib: "edge", svg: '<rect x="6" y="22" width="48" height="16" rx="3"/><path d="M6 30h48"/>' },
+  { id: "scarf", n: "Khăn quàng", g: "7G", w: 20, h: 90, shape: "rect", rib: "edge", svg: '<rect x="22" y="4" width="16" height="52" rx="2"/><path d="M22 10h16M22 50h16"/>' },
+  { id: "free", n: "Tự đặt khổ", g: "7G", w: 30, h: 30, shape: "rect", rib: "edge", svg: '<rect x="10" y="10" width="40" height="40" rx="3" stroke-dasharray="4 3"/>' },
+);
 export const pieceOf = (id: string) => PIECES.find((p) => p.id === id) ?? PIECES[0];
+
+/** Một chi tiết của sản phẩm: dùng hình/khoét của `piece`, kích thước mặc định riêng (cm, gợi ý, sửa được). */
+export interface PartDef { id: string; n: string; piece: PieceId; w: number; h: number; g?: "7G" | "12G" }
+export interface ProductDef { id: string; n: string; g: "7G" | "12G"; parts: PartDef[] }
+const SLV: PartDef = { id: "sleeve", n: "Tay", piece: "sleeve", w: 20, h: 50 };
+const CUFF: PartDef = { id: "cuff", n: "Bo tay", piece: "cuff", w: 22, h: 6 };
+const NECK: PartDef = { id: "neck", n: "Bo cổ", piece: "polo", w: 40, h: 8 };
+const HEM: PartDef = { id: "hem", n: "Bo gấu", piece: "hemband", w: 50, h: 8 };
+const BACK: PartDef = { id: "back", n: "Thân sau", piece: "back", w: 50, h: 62 };
+/* Kích thước tạm, chưa có số xưởng (câu hỏi trong Phiếu chốt). Bộ mới xếp theo sản phẩm, mỗi sản phẩm nhiều chi tiết. */
+export const PRODUCTS: ProductDef[] = [
+  { id: "round", n: "Áo len cổ tròn", g: "7G", parts: [{ id: "front", n: "Thân trước", piece: "body", w: 50, h: 62 }, BACK, SLV, CUFF, NECK, HEM] },
+  { id: "polo", n: "Áo polo", g: "12G", parts: [{ id: "front", n: "Thân trước", piece: "front", w: 48, h: 62, g: "12G" }, { ...BACK, g: "12G" }, { ...SLV, g: "12G" }, { ...CUFF }, { ...NECK }, { id: "placket", n: "Nẹp", piece: "placket", w: 5, h: 55 }] },
+  { id: "vneck", n: "Áo cổ V", g: "7G", parts: [{ id: "front", n: "Thân trước", piece: "vneck", w: 50, h: 62 }, BACK, SLV, CUFF, NECK, HEM] },
+  { id: "uneck", n: "Áo cổ U", g: "7G", parts: [{ id: "front", n: "Thân trước", piece: "uneck", w: 50, h: 62 }, BACK, SLV, CUFF, NECK, HEM] },
+  { id: "vest", n: "Áo sát nách", g: "7G", parts: [{ id: "front", n: "Thân trước", piece: "vest", w: 46, h: 60 }, { ...BACK, w: 46, h: 60 }, NECK, HEM] },
+  { id: "cardigan", n: "Áo cardigan", g: "7G", parts: [{ id: "front", n: "Thân trước (mỗi bên)", piece: "front", w: 26, h: 62 }, BACK, SLV, CUFF, { id: "placket", n: "Nẹp", piece: "placket", w: 5, h: 62, g: "7G" }, HEM] },
+  { id: "other", n: "Khăn, khác", g: "7G", parts: [{ id: "scarf", n: "Khăn quàng", piece: "scarf", w: 20, h: 90 }, { id: "free", n: "Tự đặt khổ", piece: "free", w: 30, h: 30 }, { id: "neckband", n: "Bo cổ rời", piece: "polo", w: 40, h: 8 }] },
+];
+/** Sản phẩm và chi tiết đầu tiên khớp một hình mảnh cũ (AI hoặc mẫu cũ chỉ biết `piece`). */
+export function locatePiece(piece: string): { product: ProductDef; part: PartDef } {
+  for (const product of PRODUCTS) { const part = product.parts.find((p) => p.piece === piece); if (part) return { product, part }; }
+  return { product: PRODUCTS[0], part: PRODUCTS[0].parts[0] };
+}
 
 export const PALS: Record<string, string[]> = {
   navy: ["#1f3a5f", "#efe6d2", "#d9a441", "#b3362f"],

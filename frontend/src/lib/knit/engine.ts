@@ -230,7 +230,7 @@ export function computeGrid(P: Project, set: Settings, edits: Edit[], sedits: Ed
         const from = a[i - 1] + 1, to = a[i] - 1;
         let start = from;
         for (let x = from; x <= to + 1; x++) {
-          if (x > to || isTuck(S[r][x]) || m[r][x] < 0) { if (x - start > set.fl) list.push([r, start, x - 1]); start = x + 1; }
+          if (x > to || isTuck(S[r][x]) || m[r][x] < 0) { if (set.back !== "bag" && x - start > set.fl) list.push([r, start, x - 1]); start = x + 1; }
         }
       }
     }

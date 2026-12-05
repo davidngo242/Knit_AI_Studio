@@ -53,11 +53,16 @@ export interface Project {
   motif?: Motif;
 }
 
+/** Kiểu mặt sau (spec K8): bag là mặt sau đặc nên không kiểm float. Thiếu = sợi nổi. */
+export type BackStyle = "float" | "birdseye" | "ladder" | "bag";
+export const BACK_STYLES: [BackStyle, string][] = [["float", "Sợi nổi"], ["birdseye", "Mắt chim"], ["ladder", "Thang"], ["bag", "Bag đặc"]];
+
 export interface Settings {
   colors: number;
   clean: number;
   fl: number;
   ratio: number;
+  back?: BackStyle;
 }
 
 export interface Doc {

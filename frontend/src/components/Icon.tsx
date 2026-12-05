@@ -1,0 +1,35 @@
+const P: Record<string, React.ReactNode> = {
+  lib: (<><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></>),
+  plus: <path d="M12 5v14M5 12h14" />,
+  pen: <path d="M4 20l1-4L16 5l3 3L8 19z" />,
+  down: (<><path d="M12 3v12M7 10l5 5 5-5" /><path d="M5 21h14" /></>),
+  info: (<><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7.5v.5" /></>),
+  logo: <path d="M3 6l4.5 12L12 6l4.5 12L21 6" />,
+  search: (<><circle cx="11" cy="11" r="6" /><path d="M20 20l-4.5-4.5" /></>),
+  check: <path d="M5 12.5l4.5 4.5L19 7" />,
+  alert: (<><path d="M12 4l9 16H3z" /><path d="M12 10v4M12 17v.5" /></>),
+  back: <path d="M15 5l-7 7 7 7" />,
+  next: <path d="M9 5l7 7-7 7" />,
+  spark: <path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8z" />,
+  regen: (<><path d="M20 12a8 8 0 11-2.3-5.7" /><path d="M20 4v5h-5" /></>),
+  upload: (<><path d="M12 16V4M7 9l5-5 5 5" /><path d="M5 20h14" /></>),
+  save: (<><path d="M5 4h11l3 3v13H5z" /><path d="M8 4v5h7V4M8 20v-6h8v6" /></>),
+  plug: (<><path d="M9 7V3M15 7V3" /><path d="M6 7h12v4a6 6 0 01-12 0z" /><path d="M12 17v4" /></>),
+  trash: (<><path d="M4 7h16M9 7V4h6v3" /><path d="M6 7l1 13h10l1-13" /></>),
+  minus: <path d="M5 12h14" />,
+  bucket: (<><path d="M5 12l7-7 7 7-7 7z" /><path d="M20 16c0 2-2 3-2 3s-2-1-2-3" /></>),
+  pick: <path d="M14 4l6 6-3 1-7 7H6v-4l7-7z" />,
+  hand: <path d="M8 12V6a1.5 1.5 0 013 0v5M11 11V4.5a1.5 1.5 0 013 0V11M14 11V6a1.5 1.5 0 013 0v7a6 6 0 01-6 6H10a5 5 0 01-4-2l-2-3a1.5 1.5 0 012.3-1.8L8 14" />,
+  undo: (<><path d="M9 14L4 9l5-5" /><path d="M4 9h10a6 6 0 010 12h-3" /></>),
+  redo: (<><path d="M15 14l5-5-5-5" /><path d="M20 9H10a6 6 0 000 12h3" /></>),
+  sel: <rect x="4" y="4" width="16" height="16" rx="1" strokeDasharray="3 3" />,
+  panel: (<><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M15 4v16" /></>),
+};
+
+export default function Icon({ n, size, sw }: { n: keyof typeof P | string; size?: number; sw?: number }) {
+  return (
+    <svg className="i" viewBox="0 0 24 24" aria-hidden="true" style={size ? { width: size, height: size, strokeWidth: sw } : sw ? { strokeWidth: sw } : undefined}>
+      {P[n]}
+    </svg>
+  );
+}

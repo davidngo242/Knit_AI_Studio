@@ -1,0 +1,414 @@
+{
+ "_note": "Bảng mã mũi KnitPaint 0–255 (TẠM, chờ đối chiếu .dat thật). Mã cơ bản (basic=true) giữ sạch nhãn; mã còn lại hiển thị nhãn chưa kiểm chứng. Nguồn: docs/tham-khao/knitpaint/bang-ma-knitpaint-va-option-line.md và knitout_to_dat_python (MIT), xem docs/tham-khao/knitpaint/doi-chieu-knitout-to-dat.md.",
+ "groups": [
+  {
+   "id": "miss",
+   "vi": "Miss (bỏ mũi)",
+   "en": "Miss"
+  },
+  {
+   "id": "knit",
+   "vi": "Knit (dệt)",
+   "en": "Knit"
+  },
+  {
+   "id": "tuck",
+   "vi": "Tuck (bắt sợi)",
+   "en": "Tuck"
+  },
+  {
+   "id": "transfer",
+   "vi": "Transfer (chuyển mũi)",
+   "en": "Transfer"
+  },
+  {
+   "id": "move",
+   "vi": "Move (dịch mũi)",
+   "en": "Move"
+  },
+  {
+   "id": "cable",
+   "vi": "Cable (vặn thừng)",
+   "en": "Cable"
+  },
+  {
+   "id": "feeder",
+   "vi": "Feeder (cò dẫn sợi)",
+   "en": "Feeder"
+  }
+ ],
+ "codes": [
+  {
+   "code": 0,
+   "group": "miss",
+   "vi": "Trống (không dệt)",
+   "en": "Empty (no stitch)",
+   "color": "#ffffff",
+   "basic": true
+  },
+  {
+   "code": 1,
+   "group": "knit",
+   "vi": "Dệt mặt phải",
+   "en": "Front knit (jersey)",
+   "color": "#e5493a",
+   "basic": true
+  },
+  {
+   "code": 2,
+   "group": "knit",
+   "vi": "Dệt mặt trái",
+   "en": "Back knit (reverse jersey)",
+   "color": "#3e9b4f",
+   "basic": true
+  },
+  {
+   "code": 3,
+   "group": "knit",
+   "vi": "Dệt hai mặt",
+   "en": "Front and back knit",
+   "color": "#e7c43c",
+   "basic": true
+  },
+  {
+   "code": 4,
+   "group": "cable",
+   "vi": "Vặn thừng thường (nằm dưới)",
+   "en": "Cable stitch (downside)",
+   "color": "#36a18f",
+   "basic": false,
+   "note": "Cặp 4/5 và 14/15 còn nghi vấn, cần kiểm bằng file .dat thật.",
+   "noteEn": "The 4/5 and 14/15 pairs are doubtful and need checking against a real .dat file."
+  },
+  {
+   "code": 5,
+   "group": "cable",
+   "vi": "Vặn thừng thường (nằm trên)",
+   "en": "Cable stitch (upside)",
+   "color": "#3ebba7",
+   "basic": false,
+   "note": "Xem mã 4.",
+   "noteEn": "See code 4."
+  },
+  {
+   "code": 6,
+   "group": "transfer",
+   "vi": "Dệt phải + chuyển sang trái 1",
+   "en": "Front knit + transfer 1 left",
+   "color": "#f39c6b",
+   "basic": false
+  },
+  {
+   "code": 7,
+   "group": "transfer",
+   "vi": "Dệt phải + chuyển sang phải 1",
+   "en": "Front knit + transfer 1 right",
+   "color": "#d35400",
+   "basic": false
+  },
+  {
+   "code": 9,
+   "group": "move",
+   "vi": "Dệt trái + dịch phải 1 (không links)",
+   "en": "Back knit + move 1 right (no links)",
+   "color": "#e3893b",
+   "basic": false
+  },
+  {
+   "code": 11,
+   "group": "tuck",
+   "vi": "Bắt sợi mặt trước",
+   "en": "Front tuck",
+   "color": "#8e44ad",
+   "basic": true
+  },
+  {
+   "code": 12,
+   "group": "tuck",
+   "vi": "Bắt sợi mặt sau",
+   "en": "Back tuck",
+   "color": "#c39bd3",
+   "basic": true
+  },
+  {
+   "code": 13,
+   "group": "feeder",
+   "vi": "Điểm cò dẫn sợi tự động",
+   "en": "Auto yarn feeder point",
+   "color": "#9b7b3b",
+   "basic": false,
+   "note": "knitout_to_dat_python dùng mã 13 làm dấu dừng trái/phải của hàng dệt. Hai cách dùng lệch nhau, cần kiểm bằng file .dat thật.",
+   "noteEn": "knitout_to_dat_python uses code 13 as the left/right stopping mark of a pass. The two uses disagree and need checking against a real .dat file."
+  },
+  {
+   "code": 14,
+   "group": "cable",
+   "vi": "Vặn thừng mặt trước (nằm dưới)",
+   "en": "Front cable stitch (downside)",
+   "color": "#57c7b4",
+   "basic": false,
+   "note": "Xem mã 4.",
+   "noteEn": "See code 4."
+  },
+  {
+   "code": 15,
+   "group": "cable",
+   "vi": "Vặn thừng mặt trước (nằm trên)",
+   "en": "Front cable stitch (upside)",
+   "color": "#71d0c0",
+   "basic": false,
+   "note": "Xem mã 4.",
+   "noteEn": "See code 4."
+  },
+  {
+   "code": 16,
+   "group": "miss",
+   "vi": "Bỏ mũi (sợi chạy qua)",
+   "en": "Miss (yarn passes)",
+   "color": "#9aa5b1",
+   "basic": true
+  },
+  {
+   "code": 17,
+   "group": "knit",
+   "vi": "Dệt mặt trước (kick back)",
+   "en": "Front knit (kick back)",
+   "color": "#e3705f",
+   "basic": false
+  },
+  {
+   "code": 18,
+   "group": "knit",
+   "vi": "Dệt mặt sau (kick back)",
+   "en": "Back knit (kick back)",
+   "color": "#e88b7d",
+   "basic": false
+  },
+  {
+   "code": 20,
+   "group": "transfer",
+   "vi": "Chuyển kim trước → sau",
+   "en": "Transfer front to back",
+   "color": "#2e86de",
+   "basic": false,
+   "note": "Có trong knitout_to_dat_python và bản nháp của mình; tài liệu KnitPaint không liệt kê.",
+   "noteEn": "In knitout_to_dat_python and our draft; not listed in the KnitPaint reference."
+  },
+  {
+   "code": 30,
+   "group": "transfer",
+   "vi": "Chuyển kim sau → trước",
+   "en": "Transfer back to front",
+   "color": "#7fb3e8",
+   "basic": false,
+   "note": "Xem mã 20.",
+   "noteEn": "See code 20."
+  },
+  {
+   "code": 41,
+   "group": "tuck",
+   "vi": "Dệt trước + bắt sợi sau",
+   "en": "Front knit + back tuck",
+   "color": "#a85cc1",
+   "basic": false
+  },
+  {
+   "code": 42,
+   "group": "tuck",
+   "vi": "Bắt sợi trước + dệt sau",
+   "en": "Front tuck + back knit",
+   "color": "#b676cb",
+   "basic": false
+  },
+  {
+   "code": 51,
+   "group": "knit",
+   "vi": "Dệt mặt trước (không links)",
+   "en": "Front knit (without links)",
+   "color": "#eda69b",
+   "basic": false,
+   "note": "knitout_to_dat_python dùng 51/52 làm mã dệt trước/sau thông thường; tài liệu KnitPaint ghi là dệt tắt tự chuyển kim.",
+   "noteEn": "knitout_to_dat_python uses 51/52 as the plain front/back knit; the KnitPaint reference describes them as knit without auto-transfer."
+  },
+  {
+   "code": 52,
+   "group": "knit",
+   "vi": "Dệt mặt sau (không links)",
+   "en": "Back knit (without links)",
+   "color": "#b63420",
+   "basic": false,
+   "note": "Xem mã 51.",
+   "noteEn": "See code 51."
+  },
+  {
+   "code": 61,
+   "group": "move",
+   "vi": "Dệt phải + dịch trái 1",
+   "en": "Front knit + move 1 left",
+   "color": "#bb661b",
+   "basic": false
+  },
+  {
+   "code": 71,
+   "group": "move",
+   "vi": "Dệt phải + dịch phải 1",
+   "en": "Front knit + move 1 right",
+   "color": "#db771f",
+   "basic": false
+  },
+  {
+   "code": 88,
+   "group": "tuck",
+   "vi": "Bắt sợi cả hai mặt",
+   "en": "Front and back tuck",
+   "color": "#c490d5",
+   "basic": false
+  },
+  {
+   "code": 91,
+   "group": "move",
+   "vi": "Dệt trái + dịch phải 1",
+   "en": "Back knit + move 1 right",
+   "color": "#e79c5a",
+   "basic": false,
+   "note": "Chuỗi 91–95 còn nghi vấn, cần kiểm bằng file .dat thật.",
+   "noteEn": "The 91–95 series is doubtful and needs checking against a real .dat file."
+  },
+  {
+   "code": 92,
+   "group": "move",
+   "vi": "Dệt trái + dịch phải 2",
+   "en": "Back knit + move 2 right",
+   "color": "#ecaf79",
+   "basic": false,
+   "note": "Xem mã 91.",
+   "noteEn": "See code 91."
+  },
+  {
+   "code": 93,
+   "group": "move",
+   "vi": "Dệt trái + dịch phải 3",
+   "en": "Back knit + move 3 right",
+   "color": "#f0c198",
+   "basic": false,
+   "note": "Xem mã 91.",
+   "noteEn": "See code 91."
+  },
+  {
+   "code": 94,
+   "group": "move",
+   "vi": "Dệt trái + dịch phải 4",
+   "en": "Back knit + move 4 right",
+   "color": "#bb661b",
+   "basic": false,
+   "note": "Xem mã 91.",
+   "noteEn": "See code 91."
+  },
+  {
+   "code": 95,
+   "group": "move",
+   "vi": "Dệt trái + dịch phải 5",
+   "en": "Back knit + move 5 right",
+   "color": "#db771f",
+   "basic": false,
+   "note": "Xem mã 91.",
+   "noteEn": "See code 91."
+  },
+  {
+   "code": 101,
+   "group": "transfer",
+   "vi": "Chia mũi trước → sau (split)",
+   "en": "Split front to back",
+   "color": "#7db2e8",
+   "basic": false,
+   "note": "Theo knitout_to_dat_python; tài liệu KnitPaint không liệt kê.",
+   "noteEn": "From knitout_to_dat_python; not listed in the KnitPaint reference."
+  },
+  {
+   "code": 102,
+   "group": "transfer",
+   "vi": "Chia mũi sau → trước (split)",
+   "en": "Split back to front",
+   "color": "#9bc4ed",
+   "basic": false,
+   "note": "Xem mã 101.",
+   "noteEn": "See code 101."
+  },
+  {
+   "code": 116,
+   "group": "miss",
+   "vi": "Bỏ mũi mặt trước, có links",
+   "en": "Front miss (with links)",
+   "color": "#7e8ca0",
+   "basic": false,
+   "note": "Tài liệu KnitPaint ghi 116/117; knitout_to_dat_python dùng 216/217 cho miss trước/sau. Hai nguồn lệch nhau.",
+   "noteEn": "The KnitPaint reference lists 116/117; knitout_to_dat_python uses 216/217 for front/back miss. The two sources disagree."
+  },
+  {
+   "code": 117,
+   "group": "miss",
+   "vi": "Bỏ mũi mặt sau, có links",
+   "en": "Back miss (with links)",
+   "color": "#929eaf",
+   "basic": false,
+   "note": "Xem mã 116.",
+   "noteEn": "See code 116."
+  },
+  {
+   "code": 118,
+   "group": "knit",
+   "vi": "Dệt mặt trước (không tự chuyển kim)",
+   "en": "Front knit (non auto-transfer)",
+   "color": "#d43d25",
+   "basic": false,
+   "note": "Đi kèm cột L13.",
+   "noteEn": "Used together with column L13."
+  },
+  {
+   "code": 119,
+   "group": "knit",
+   "vi": "Dệt mặt sau (không tự chuyển kim)",
+   "en": "Back knit (non auto-transfer)",
+   "color": "#dd5540",
+   "basic": false,
+   "note": "Đi kèm cột L13.",
+   "noteEn": "Used together with column L13."
+  },
+  {
+   "code": 121,
+   "group": "feeder",
+   "vi": "Màu 1 + điểm cò tự động",
+   "en": "Colour 1 + auto yarn feeder point",
+   "color": "#b59045",
+   "basic": false
+  },
+  {
+   "code": 150,
+   "group": "cable",
+   "vi": "Mã nối vặn thừng",
+   "en": "Cable joint code",
+   "color": "#8cd9cc",
+   "basic": false
+  },
+  {
+   "code": 216,
+   "group": "miss",
+   "vi": "Bỏ mũi mặt trước (cò chạy riêng)",
+   "en": "Front miss (independent carrier move)",
+   "color": "#a7b1be",
+   "basic": false,
+   "note": "Theo knitout_to_dat_python; tài liệu KnitPaint không có mã này.",
+   "noteEn": "From knitout_to_dat_python; not in the KnitPaint reference."
+  },
+  {
+   "code": 217,
+   "group": "miss",
+   "vi": "Bỏ mũi mặt sau (cò chạy riêng)",
+   "en": "Back miss (independent carrier move)",
+   "color": "#bcc3cd",
+   "basic": false,
+   "note": "Theo knitout_to_dat_python; tài liệu KnitPaint không có mã này.",
+   "noteEn": "From knitout_to_dat_python; not in the KnitPaint reference."
+  }
+ ]
+}

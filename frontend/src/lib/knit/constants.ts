@@ -1,0 +1,108 @@
+/* Dữ liệu nền dùng chung. Số liệu máy lấy từ backend (/api/machines); bản dự phòng bên dưới
+   chỉ dùng khi chưa kết nối máy chủ và trùng với presets/machines.json. */
+import type { GaugeInfo, PieceId, Motif } from "./types";
+import { CODE_LIST } from "./stitchCodes";
+
+export const PIECES: {
+  id: PieceId; n: string; g: "7G" | "12G"; w: number; h: number;
+  shape: "rect" | "round" | "vest" | "u" | "v"; rib: "edge" | "hem"; svg: string;
+}[] = [
+  { id: "polo", n: "Bo cổ polo", g: "12G", w: 40, h: 8, shape: "rect", rib: "edge", svg: '<rect x="6" y="22" width="48" height="16" rx="3"/><path d="M6 26h48M6 34h48"/>' },
+  { id: "cuff", n: "Bo tay", g: "12G", w: 22, h: 6, shape: "rect", rib: "edge", svg: '<path d="M14 18h32l-3 26H17z"/><path d="M15 24h30"/>' },
+  { id: "body", n: "Thân áo cổ tròn", g: "7G", w: 50, h: 62, shape: "round", rib: "hem", svg: '<path d="M18 8c4 6 20 6 24 0l10 6v42H8V14z"/><path d="M8 50h44"/>' },
+  { id: "vest", n: "Áo sát nách", g: "7G", w: 46, h: 60, shape: "vest", rib: "hem", svg: '<path d="M20 8c3 7 17 7 20 0l4 2c-2 10 2 16 6 18v28H10V28c4-2 8-8 6-18z"/><path d="M10 50h40"/>' },
+  { id: "uneck", n: "Thân cổ U", g: "7G", w: 50, h: 62, shape: "u", rib: "hem", svg: '<path d="M18 8l-10 6v42h44V14l-10-6c0 14-24 14-24 0z"/><path d="M8 50h44"/>' },
+  { id: "vneck", n: "Thân cổ V", g: "7G", w: 50, h: 62, shape: "v", rib: "hem", svg: '<path d="M18 8l-10 6v42h44V14l-10-6-12 18z"/><path d="M8 50h44"/>' },
+];
+/* Chi tiết phẳng thêm cho bước "Sản phẩm → Chi tiết" (MVP chỉ đặt khổ lưới hình chữ nhật, chưa dựng dáng). */
+PIECES.push(
+  { id: "front", n: "Thân trước", g: "7G", w: 50, h: 62, shape: "rect", rib: "hem", svg: '<path d="M8 14l10-6h24l10 6v42H8z"/><path d="M8 50h44"/>' },
+  { id: "back", n: "Thân sau", g: "7G", w: 50, h: 62, shape: "rect", rib: "hem", svg: '<path d="M8 14l10-6h24l10 6v42H8z"/><path d="M8 50h44M18 8v6h24V8"/>' },
+  { id: "sleeve", n: "Tay áo", g: "7G", w: 20, h: 50, shape: "rect", rib: "hem", svg: '<path d="M18 6h24l6 48H12z"/><path d="M12 46h36"/>' },
+  { id: "placket", n: "Nẹp", g: "12G", w: 5, h: 55, shape: "rect", rib: "edge", svg: '<rect x="24" y="6" width="12" height="48" rx="2"/><path d="M24 14h12M24 46h12"/>' },
+  { id: "hemband", n: "Bo gấu", g: "12G", w: 50, h: 8, shape: "rect", rib: "edge", svg: '<rect x="6" y="22" width="48" height="16" rx="3"/><path d="M6 30h48"/>' },
+  { id: "scarf", n: "Khăn quàng", g: "7G", w: 20, h: 90, shape: "rect", rib: "edge", svg: '<rect x="22" y="4" width="16" height="52" rx="2"/><path d="M22 10h16M22 50h16"/>' },
+  { id: "free", n: "Tự đặt khổ", g: "7G", w: 30, h: 30, shape: "rect", rib: "edge", svg: '<rect x="10" y="10" width="40" height="40" rx="3" stroke-dasharray="4 3"/>' },
+);
+export const pieceOf = (id: string) => PIECES.find((p) => p.id === id) ?? PIECES[0];
+
+/** Một chi tiết của sản phẩm: dùng hình/khoét của `piece`, kích thước mặc định riêng (cm, gợi ý, sửa được). */
+export interface PartDef { id: string; n: string; piece: PieceId; w: number; h: number; g?: "7G" | "12G" }
+export interface ProductDef { id: string; n: string; g: "7G" | "12G"; parts: PartDef[] }
+const SLV: PartDef = { id: "sleeve", n: "Tay", piece: "sleeve", w: 20, h: 50 };
+const CUFF: PartDef = { id: "cuff", n: "Bo tay", piece: "cuff", w: 22, h: 6 };
+const NECK: PartDef = { id: "neck", n: "Bo cổ", piece: "polo", w: 40, h: 8 };
+const HEM: PartDef = { id: "hem", n: "Bo gấu", piece: "hemband", w: 50, h: 8 };
+const BACK: PartDef = { id: "back", n: "Thân sau", piece: "back", w: 50, h: 62 };
+/* Kích thước tạm, chưa có số xưởng (câu hỏi trong Phiếu chốt). Bộ mới xếp theo sản phẩm, mỗi sản phẩm nhiều chi tiết. */
+export const PRODUCTS: ProductDef[] = [
+  { id: "round", n: "Áo len cổ tròn", g: "7G", parts: [{ id: "front", n: "Thân trước", piece: "body", w: 50, h: 62 }, BACK, SLV, CUFF, NECK, HEM] },
+  { id: "polo", n: "Áo polo", g: "12G", parts: [{ id: "front", n: "Thân trước", piece: "front", w: 48, h: 62, g: "12G" }, { ...BACK, g: "12G" }, { ...SLV, g: "12G" }, { ...CUFF }, { ...NECK }, { id: "placket", n: "Nẹp", piece: "placket", w: 5, h: 55 }] },
+  { id: "vneck", n: "Áo cổ V", g: "7G", parts: [{ id: "front", n: "Thân trước", piece: "vneck", w: 50, h: 62 }, BACK, SLV, CUFF, NECK, HEM] },
+  { id: "uneck", n: "Áo cổ U", g: "7G", parts: [{ id: "front", n: "Thân trước", piece: "uneck", w: 50, h: 62 }, BACK, SLV, CUFF, NECK, HEM] },
+  { id: "vest", n: "Áo sát nách", g: "7G", parts: [{ id: "front", n: "Thân trước", piece: "vest", w: 46, h: 60 }, { ...BACK, w: 46, h: 60 }, NECK, HEM] },
+  { id: "cardigan", n: "Áo cardigan", g: "7G", parts: [{ id: "front", n: "Thân trước (mỗi bên)", piece: "front", w: 26, h: 62 }, BACK, SLV, CUFF, { id: "placket", n: "Nẹp", piece: "placket", w: 5, h: 62, g: "7G" }, HEM] },
+  { id: "other", n: "Khăn, khác", g: "7G", parts: [{ id: "scarf", n: "Khăn quàng", piece: "scarf", w: 20, h: 90 }, { id: "free", n: "Tự đặt khổ", piece: "free", w: 30, h: 30 }, { id: "neckband", n: "Bo cổ rời", piece: "polo", w: 40, h: 8 }] },
+];
+/** Sản phẩm và chi tiết đầu tiên khớp một hình mảnh cũ (AI hoặc mẫu cũ chỉ biết `piece`). */
+export function locatePiece(piece: string): { product: ProductDef; part: PartDef } {
+  for (const product of PRODUCTS) { const part = product.parts.find((p) => p.piece === piece); if (part) return { product, part }; }
+  return { product: PRODUCTS[0], part: PRODUCTS[0].parts[0] };
+}
+
+export const PALS: Record<string, string[]> = {
+  navy: ["#1f3a5f", "#efe6d2", "#d9a441", "#b3362f"],
+  noel: ["#b3262e", "#f5f1e6", "#2f6b3a", "#d9a441"],
+  sea: ["#1d4e89", "#f2f2ec", "#58a4b0", "#e9c46a"],
+  bw: ["#1d1d1f", "#f5f5f0", "#8a8f98", "#4a4a4f"],
+  pastel: ["#e9b8c8", "#fdf6e3", "#9cc9c9", "#b9a3dc"],
+  forest: ["#2f5d50", "#f0ead8", "#c9a227", "#8a3b2c"],
+  earth: ["#6b4226", "#f1e6cf", "#c0392b", "#2c3e50"],
+};
+export const PALN: Record<string, string> = {
+  navy: "xanh navy", noel: "Noel đỏ–trắng–xanh lá", sea: "tông biển", bw: "đen trắng",
+  pastel: "pastel nhạt", forest: "xanh rêu", earth: "nâu đất",
+};
+export const MOTN: Record<Motif, string> = {
+  text: "chữ/logo", snow: "bông tuyết", diamond: "họa tiết thoi", stripe: "sọc ngang",
+  check: "caro", heart: "trái tim", flower: "hoa nhí",
+};
+export const NAMED: [string, string][] = [
+  ["Xanh navy", "#1f3a5f"], ["Kem", "#efe6d2"], ["Vàng", "#d9a441"], ["Đỏ", "#b3362f"], ["Trắng", "#f6f5ef"],
+  ["Đen", "#1d1d1f"], ["Xanh lá", "#2f6b3a"], ["Xanh biển", "#1d4e89"], ["Xanh ngọc", "#58a4b0"], ["Hồng", "#e9b8c8"],
+  ["Xám", "#8a8f98"], ["Nâu", "#6b4226"], ["Cam", "#e07b39"], ["Tím", "#9b7fcf"], ["Xanh rêu", "#2f5d50"],
+  ["Be", "#d8c3a5"], ["Đỏ đô", "#8a1f2b"],
+];
+
+/* Mã màu lệnh mũi theo quy ước KnitPaint (TẠM, chờ bảng mã của xưởng): lấy từ stitch-codes.json qua stitchCodes.ts. */
+export const CODES: Record<number, [string, string]> = Object.fromEntries(CODE_LIST.map((c) => [c.code, [c.vi, c.color]]));
+export const stitchName = (k: number) => (CODES[k] ? CODES[k][0] : `Mã ${k} (chưa gán)`);
+/** Tên mũi theo ngôn ngữ đang chọn (t = hàm dịch). */
+export const stitchNameT = (k: number, t: (vi: string, vars?: Record<string, string | number>) => string) => (CODES[k] ? t(CODES[k][0]) : t("Mã {k} (chưa gán)", { k }));
+
+export const SAMPLES = [
+  { id: "s1", n: "Ảnh logo trên bo cổ", meta: "chụp điện thoại · 4 màu", spec: { motif: "text" as Motif, pal: PALS.navy, text: "KNIT", photo: true, seed: 3 }, w: 40, h: 8, piece: "polo" as PieceId },
+  { id: "s2", n: "Ảnh mảnh len bông tuyết", meta: "chụp mẫu khách gửi", spec: { motif: "snow" as Motif, pal: PALS.noel, photo: true, seed: 5 }, w: 40, h: 30, piece: "body" as PieceId },
+  { id: "s3", n: "Phác thảo hoa nhí", meta: "vẽ tay, scan", spec: { motif: "flower" as Motif, pal: PALS.pastel, photo: true, seed: 7 }, w: 40, h: 30, piece: "body" as PieceId },
+];
+
+/* 6 mẫu ví dụ để nạp vào thư viện trống (giống prototype). */
+export const LIB_SEEDS: { n: string; k: string; piece: PieceId; g: "7G" | "12G"; t: string[]; motif: Motif; pal: string; text?: string; exported: boolean }[] = [
+  { n: "Bo cổ polo logo KNIT", k: "Cửa hàng An Phát", piece: "polo", g: "12G", t: ["Bo cổ", "Logo"], motif: "text", pal: "navy", text: "KNIT", exported: true },
+  { n: "Bo cổ sọc 2 màu", k: "Cty Hải Âu", piece: "polo", g: "12G", t: ["Bo cổ", "Sọc"], motif: "stripe", pal: "forest", exported: true },
+  { n: "Jacquard bông tuyết Noel", k: "Shop Len Xanh", piece: "body", g: "7G", t: ["Jacquard", "Noel"], motif: "snow", pal: "noel", exported: true },
+  { n: "Thân áo họa tiết thoi", k: "Shop Len Xanh", piece: "body", g: "7G", t: ["Thân áo", "Thoi"], motif: "diamond", pal: "navy", exported: false },
+  { n: "Bo tay kẻ caro nhỏ", k: "Cty Hải Âu", piece: "cuff", g: "12G", t: ["Bo tay", "Caro"], motif: "check", pal: "earth", exported: true },
+  { n: "Áo sát nách hoa nhí", k: "Cửa hàng An Phát", piece: "vest", g: "7G", t: ["Sát nách", "Hoa"], motif: "flower", pal: "pastel", exported: false },
+];
+
+export const FALLBACK_GAUGES: Record<"7G" | "12G", GaugeInfo> = {
+  "7G": { id: "7G", label: "7G · len dày", npc: 2.8, rpc: 4.0, npi: 7, pitch: 3.63, fl: 4, flRange: [3, 5], maxN: 336, maxColors: 4, colorsDefault: 3, minCluster: 3, pending: true, products: ["Áo len dày", "Mảnh thân Jacquard"] },
+  "12G": { id: "12G", label: "12G · hàng mỏng, bo cổ", npc: 4.7, rpc: 6.7, npi: 12, pitch: 2.12, fl: 6, flRange: [5, 7], maxN: 576, maxColors: 4, colorsDefault: 3, minCluster: 2, pending: true, products: ["Bo cổ polo", "Bo tay", "Hàng mỏng"] },
+};
+
+export const MACHINES = [
+  { id: "hq_pds", label: "Hengqiang HQ-PDS" },
+  { id: "apex3", label: "Shima Seiki APEX3 / KnitPaint" },
+  { id: "raynen", label: "Raynen KnitCAD" },
+] as const;

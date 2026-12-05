@@ -1,0 +1,252 @@
+"""API xuất (EX4, EX5): gói cho thợ máy (/package), phiếu thông số (/techsheet) và gói nhiều profile (/pack): kiểm lại giới hạn cứng rồi đóng gói .zip.
+
+Gói gồm:
+  <tên>.bmp                BMP không nén, 1 pixel = 1 mũi, ghi bằng engine.bmp_export
+  <tên>-phieu-thong-so.pdf  Tech Sheet (PDF; lùi về .html nếu thiếu reportlab)
+  <tên>-mockup.png         ảnh mô phỏng gửi khách (nếu frontend gửi kèm)
+  <tên>-luoi.json          lưới + bảng màu dạng máy đọc được (để nhập lại / đối chiếu)
+
+Ô ngoài hình mảnh (cổ, nách) có giá trị -1 ở đầu vào; trong BMP ghi bằng một mã màu riêng
+ở cuối bảng màu, màu trắng. Mã này chờ xưởng chốt (P1).
+"""
+
+from __future__ import annotations
+
+import base64
+import binascii
+import html
+import io
+import json
+import re
+import time
+import zipfile
+from typing import Literal
+from urllib.parse import quote
+
+import numpy as np
+from fastapi import APIRouter, HTTPException, Query, Response
+from pydantic import BaseModel, Field
+
+from app import db
+from app.config import load_machines
+from engine.bmp_export import EXPORT_PROFILES, BmpExportError, encode_bmp
+from engine.export_pack import build_export_pack, build_package_sheet, export_basename, render_package_pdf, safe_name
+from engine.tech_sheet import build_tech_sheet, render_html, render_pdf
+
+router = APIRouter(prefix="/api/export", tags=["export"])
+
+HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
+OUTSIDE_RGB = (255, 255, 255)
+MACHINES = {"hq_pds": "Hengqiang HQ-PDS", "apex3": "Shima Seiki APEX3 / KnitPaint", "raynen": "Raynen KnitCAD"}
+
+
+class PackageRequest(BaseModel):
+    project_id: str | None = None
+    name: str = Field(min_length=1, max_length=120)
+    customer: str = Field("", max_length=120)
+    code: str = Field("", max_length=30, description="Mã bài, ghép vào tên file: 12G-A1-TAYTREN (phiếu x23)")
+    yarn_type: str = Field("", max_length=80, description="Loại sợi, không bắt buộc (phiếu khảo sát c15)")
+    piece: str = Field("", max_length=60)
+    gauge: Literal["7G", "12G"]
+    machine: Literal["hq_pds", "apex3", "raynen"] = "hq_pds"
+    wcm: float | None = Field(None, gt=0)
+    hcm: float | None = Field(None, gt=0)
+    grid: list[list[int]] = Field(min_length=1, description="grid[hàng][kim], hàng 0 ở trên; -1 = ngoài mảnh")
+    palette: list[str] = Field(min_length=1, max_length=256)
+    color_names: list[str] = Field(default_factory=list, max_length=256)
+    yarn_codes: list[str] = Field(default_factory=list, max_length=256)
+    float_limit: int | None = Field(None, ge=1)
+    float_count: int = Field(0, ge=0)
+    warnings: list[str] = Field(default_factory=list, max_length=20)
+    origin: str = Field("", max_length=300)
+    mockup_png: str | None = Field(None, max_length=12_000_000, description="data:image/png;base64,…")
+
+
+def _validate(req: PackageRequest) -> tuple[np.ndarray, dict]:
+    preset = load_machines().get(req.gauge)
+    if preset is None:
+        raise HTTPException(422, f"Không có preset {req.gauge}")
+    width = len(req.grid[0])
+    if width == 0 or any(len(r) != width for r in req.grid):
+        raise HTTPException(422, "Các hàng của lưới phải cùng số kim")
+    g = np.array(req.grid, dtype=np.int64)
+    if g.min() < -1 or g.max() >= len(req.palette):
+        raise HTTPException(422, "Lưới có mã màu ngoài bảng màu")
+    if not (g >= 0).any():
+        raise HTTPException(422, "Lưới không có mũi nào trong hình mảnh")
+    bad = [c for c in req.palette if not HEX.match(c)]
+    if bad:
+        raise HTTPException(422, f"Màu không hợp lệ: {bad[0]}")
+    max_n = preset.max_pattern_needles
+    if max_n and width > max_n:
+        what = "vùng kim dùng được" if preset.usable_needles else "khổ máy"
+        raise HTTPException(422, f"Lưới {width} kim vượt {what} {req.gauge} ({max_n} kim)")
+    hard_colors = preset.max_colors_per_row.range[1]
+    per_row = [len(set(r[r >= 0].tolist())) for r in g]
+    worst = max(per_row)
+    if worst > hard_colors:
+        row_no = len(per_row) - per_row.index(worst)
+        raise HTTPException(422, f"Hàng {row_no} dùng {worst} màu, vượt {hard_colors} cò sợi")
+    return g, {"preset": preset, "max_colors": worst}
+
+
+def _sheet_html(sheet: dict, created: str) -> str:
+    e = html.escape
+    d = sheet["density_per_10cm"]
+    tmp = " <em>(số tạm, chờ xưởng)</em>" if d["pending"] else ""
+    size = sheet["size_cm"]
+    rows = [
+        ("Mẫu", e(sheet["name"])),
+        ("Khách hàng", e(sheet["customer"] or "–")),
+        *([("Loại sợi", e(sheet["yarn_type"]))] if sheet.get("yarn_type") else []),
+        ("Hình mảnh", e(sheet["piece"] or "–") + (f" · {size[0]:g} × {size[1]:g} cm" if size else "")),
+        ("Máy / cỡ kim", e(sheet["machine"]) + " · " + e(sheet["gauge"])),
+        ("Mật độ / 10 cm", f"{d['wales']:g} kim × {d['courses']:g} hàng{tmp}"),
+        ("Lưới", f"{sheet['needles']} kim × {sheet['rows']} hàng · {sheet['stitches_inside']} mũi trong mảnh"),
+        ("Màu tối đa mỗi hàng", str(sheet["max_colors_per_row"])),
+        ("Float còn lại", f"{sheet['float_count']} đoạn &gt; {sheet['float_limit']} mũi" if sheet["float_limit"] else "–"),
+        ("Nguồn", e(sheet["origin"] or "–")),
+    ]
+    info = "".join(f"<tr><th>{k}</th><td>{v}</td></tr>" for k, v in rows)
+    cols = "".join(
+        f"<tr><td>{c['index']}</td><td><span class=sw style='background:{e(c['hex'])}'></span> {e(c['hex'])}</td>"
+        f"<td>{e(c['name'])}</td><td>Cò {c['carrier']}</td><td>{e(c['yarn_code'])}</td><td>{c['stitches']}</td></tr>"
+        for c in sheet["colours"]
+    )
+    warn = "".join(f"<li>{e(w)}</li>" for w in sheet["warnings"]) or "<li>Không có</li>"
+    return f"""<!DOCTYPE html><html lang="vi"><meta charset="utf-8">
+<title>Phiếu thông số · {e(sheet['name'])}</title>
+<style>body{{font:14px Arial,sans-serif;margin:32px;color:#14213a}}h1{{font-size:22px}}h2{{font-size:16px;margin-top:24px}}
+table{{border-collapse:collapse;margin:8px 0}}th,td{{border:1px solid #c9d3e3;padding:6px 10px;text-align:left}}th{{background:#eef3fb}}
+.sw{{display:inline-block;width:14px;height:14px;border:1px solid #888;vertical-align:-2px}}em{{color:#8a5a00}}
+@media print{{body{{margin:12mm}}}}</style>
+<h1>Phiếu thông số kỹ thuật</h1><table>{info}</table>
+<h2>Bảng màu sợi</h2><table><tr><th>Mã BMP</th><th>Màu</th><th>Tên</th><th>Cò</th><th>Mã sợi</th><th>Số mũi</th></tr>{cols}
+<tr><td>{len(sheet['colours'])}</td><td><span class=sw style='background:#ffffff'></span> #ffffff</td><td colspan=4>Ngoài hình mảnh, không dệt (mã chờ xưởng chốt)</td></tr></table>
+<h2>Cần lưu ý</h2><ul>{warn}</ul>
+<p style="color:#53627a">Tạo bởi KnitAI Studio lúc {e(created)}. BMP hàng 1 nằm dưới cùng ảnh. Định dạng chưa nạp thử trên máy: nạp thử 1 mẫu trước khi chạy hàng.</p>
+</html>"""
+
+
+@router.post("/package")
+def export_package(req: PackageRequest) -> Response:
+    g, ctx = _validate(req)
+    preset = ctx["preset"]
+    k = len(req.palette)
+    rgb = [tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) for h in req.palette]
+    bmp_grid = np.where(g < 0, k, g)
+    prof = EXPORT_PROFILES[req.machine]
+    try:
+        bmp = encode_bmp(bmp_grid, [*rgb, OUTSIDE_RGB], bit_depth=prof.bit_depth,
+                         index_offset=prof.index_offset, gauge=preset.needles_per_inch)
+    except BmpExportError as exc:
+        raise HTTPException(422, f"Không ghi được BMP: {exc}") from exc
+
+    created = time.strftime("%H:%M %d/%m/%Y")
+    warnings = list(req.warnings)
+    if preset.pending_workshop:
+        warnings.append("Mật độ, ngưỡng float và số cò là số tạm, chờ xưởng xác nhận (P1).")
+    sheet = build_package_sheet(
+        name=req.name, customer=req.customer, yarn_type=req.yarn_type, piece=req.piece, machine=MACHINES[req.machine],
+        gauge=req.gauge, grid=g, palette_hex=req.palette, color_names=req.color_names,
+        yarn_codes=req.yarn_codes, wales_per_10cm=preset.density_per_10cm.wales,
+        courses_per_10cm=preset.density_per_10cm.courses, pending=preset.pending_workshop,
+        size_cm=(req.wcm, req.hcm) if req.wcm and req.hcm else None, float_limit=req.float_limit,
+        float_count=req.float_count, warnings=warnings, origin=req.origin,
+    )
+    base = export_basename(req.gauge, req.code, req.name)
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr(f"{base}.bmp", bmp)
+        try:  # David chọn phiếu dạng PDF (c9); thiếu reportlab thì lùi về bản HTML in được
+            z.writestr(f"{base}-phieu-thong-so.pdf", render_package_pdf(sheet, created))
+        except ImportError:
+            z.writestr(f"{base}-phieu-thong-so.html", _sheet_html(sheet, created))
+        z.writestr(f"{base}-luoi.json", json.dumps(
+            {"sheet": sheet, "outside_index": k, "grid": g.tolist(), "machine_profile": prof.key},
+            ensure_ascii=False, separators=(",", ":")))
+        if req.mockup_png:
+            if not req.mockup_png.startswith("data:image/png;base64,"):
+                raise HTTPException(422, "Ảnh mô phỏng phải là PNG")
+            try:
+                z.writestr(f"{base}-mockup.png", base64.b64decode(req.mockup_png.split(",", 1)[1], validate=True))
+            except (binascii.Error, ValueError) as exc:
+                raise HTTPException(422, "Ảnh mô phỏng hỏng") from exc
+
+    if req.project_id and db.update_project(req.project_id, {"status": "Đã xuất"}):
+        db.save_export(req.project_id, f"{base}.zip", buf.getvalue())  # lưu bản gói vào thư mục mẫu
+    return Response(
+        buf.getvalue(), media_type="application/zip",
+        headers={"Content-Disposition": f'attachment; filename="{base}.zip"', "X-Package-Name": f"{base}.zip"},
+    )
+
+
+# --- Phiếu thông số HTML/PDF và gói nhiều profile CAD ---
+
+MAX_GRID_CELLS = 400_000
+
+
+class SheetRequest(BaseModel):
+    preset_id: str
+    grid: list[list[int]] = Field(min_length=1)
+    palette: list[str] = Field(min_length=1, max_length=256)
+    title: str = Field("", max_length=120)
+
+
+class PackRequest(SheetRequest):
+    profiles: list[str] = Field(default_factory=lambda: ["apex3"], min_length=1)
+    include_pdf: bool = True
+
+
+def _prepare(req: SheetRequest):
+    preset = load_machines().get(req.preset_id)
+    if preset is None:
+        raise HTTPException(status_code=404, detail=f"Không có preset '{req.preset_id}'")
+    width = len(req.grid[0])
+    if width == 0 or any(len(r) != width for r in req.grid):
+        raise HTTPException(status_code=422, detail="Các hàng của grid phải cùng độ dài > 0")
+    if len(req.grid) * width > MAX_GRID_CELLS:
+        raise HTTPException(status_code=422, detail="Lưới quá lớn")
+    if any(not HEX.match(c) for c in req.palette):
+        raise HTTPException(status_code=422, detail="Màu phải dạng #rrggbb")
+    grid = np.array(req.grid, dtype=int)
+    if grid.min() < 0 or grid.max() >= len(req.palette):
+        raise HTTPException(status_code=422, detail="Chỉ số màu phải nằm trong bảng màu")
+    return preset, grid, [c.lower() for c in req.palette]
+
+
+def _download(content: bytes, media: str, filename: str) -> Response:
+    return Response(content=content, media_type=media, headers={
+        "Content-Disposition": f"attachment; filename*=UTF-8''{quote(filename)}"})
+
+
+@router.post("/techsheet")
+def techsheet(req: SheetRequest, format: Literal["html", "pdf", "json"] = Query("html")) -> Response:
+    preset, grid, palette = _prepare(req)
+    sheet = build_tech_sheet(grid, palette, preset, req.title)
+    base = safe_name(req.title) + "_phieu-thong-so"
+    if format == "json":
+        sheet = {k: v for k, v in sheet.items() if k != "preview_png"}
+        return Response(content=json.dumps(sheet, ensure_ascii=False),
+                        media_type="application/json")
+    if format == "pdf":
+        try:
+            pdf = render_pdf(sheet)
+        except ImportError:
+            raise HTTPException(status_code=501, detail="Chưa cài reportlab nên chưa xuất được PDF")
+        return _download(pdf, "application/pdf", base + ".pdf")
+    return _download(render_html(sheet).encode("utf-8"), "text/html; charset=utf-8", base + ".html")
+
+
+@router.post("/pack")
+def pack(req: PackRequest) -> Response:
+    preset, grid, palette = _prepare(req)
+    bad = [p for p in req.profiles if p not in EXPORT_PROFILES]
+    if bad:
+        raise HTTPException(status_code=422, detail=f"Profile BMP không có: {', '.join(bad)}")
+    try:
+        data = build_export_pack(grid, palette, preset, req.title, tuple(dict.fromkeys(req.profiles)),
+                                 req.include_pdf)
+    except BmpExportError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+    return _download(data, "application/zip", safe_name(req.title) + ".zip")

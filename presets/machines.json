@@ -1,6 +1,6 @@
 {
   "$schema_version": 1,
-  "_note": "Hồ sơ máy & cỡ kim (spec K1). Các giá trị có pending_workshop=true là PLACEHOLDER, chờ khảo sát xưởng (spec P1 câu 2-5). Preset 12G thay cho 14G cũ theo xác nhận của David 02/12/2026 (xưởng chạy 7G và 12G); toàn bộ số liệu 12G, kể cả danh sách sản phẩm, là tạm lấy theo nhóm máy mịn. Không dùng để chạy máy thật trước khi xưởng xác nhận.",
+  "_note": "Hồ sơ máy & cỡ kim (spec K1). Các giá trị có pending_workshop=true là PLACEHOLDER, chờ khảo sát xưởng (spec P1 câu 2-5). Preset 12G thay cho 14G cũ theo xác nhận của David 02/12/2026 (xưởng chạy 7G và 12G); toàn bộ số liệu 12G, kể cả danh sách sản phẩm, là tạm lấy theo nhóm máy mịn. Không dùng để chạy máy thật trước khi xưởng xác nhận. Spec 2.21: usable_needles (vùng kim dùng được, vd Weihuan 85–394) là trường tuỳ chọn, chưa khai báo vì chưa có số xưởng; float_limits là ngưỡng theo kiểu mặt sau (khung, số tạm).",
   "presets": [
     {
       "id": "7G",
@@ -8,6 +8,21 @@
       "gauge": 7,
       "needles_per_inch": 7,
       "needle_pitch_mm": 3.63,
+      "bed_needles": {
+        "value": 336,
+        "range": [250, 400],
+        "pending_workshop": true,
+        "source": "Khổ 48 inch (122 cm) × 7 kim/inch ≈ 336 kim, chờ đếm số kim thực tế trên màn hình máy khi khởi động (P1 câu 12)"
+      },
+      "machine": {
+        "models": ["JINHAO (Jomda) GD-H122S", "WEI HUAN WSG122SV"],
+        "width_inch": 48,
+        "width_cm": 122,
+        "max_yarn_carriers": 16,
+        "max_racking_inch": 2,
+        "pending_workshop": true,
+        "source": "Thông số hãng GD-H122S (48 inch = 122 cm, tối đa 16 bộ dẫn sợi, racking tối đa 2 inch); WSG122SV cùng khổ 122 cm. Chờ xưởng xác nhận trên máy thật (P1 câu 12)"
+      },
       "products": ["Áo len dày", "Khăn quàng", "Mũ len", "Mảnh thân Jacquard"],
       "yarn_types": ["Len lông cừu dày", "Acrylic to", "Chenille"],
       "density_per_10cm": {
@@ -28,6 +43,20 @@
         "pending_workshop": true,
         "source": "Spec K1: 7G float ngắn 3–5 mũi, chờ ngưỡng L_max của xưởng (P1 câu 5)"
       },
+      "float_limits": {
+        "birdseye": {
+          "value": 4,
+          "range": [3, 5],
+          "pending_workshop": true,
+          "source": "Khung K8 (05/12): mặt sau mắt chim tạm bằng L_max sợi nổi, chờ thợ trả lời P1 câu 11 và N3"
+        },
+        "ladder": {
+          "value": 4,
+          "range": [3, 5],
+          "pending_workshop": true,
+          "source": "Khung K8 (05/12): mặt sau thang tạm bằng L_max sợi nổi, chờ thợ trả lời P1 câu 11 và N3"
+        }
+      },
       "min_cluster_stitches": {
         "value": 3,
         "range": [1, 6],
@@ -41,6 +70,21 @@
       "gauge": 12,
       "needles_per_inch": 12,
       "needle_pitch_mm": 2.12,
+      "bed_needles": {
+        "value": 576,
+        "range": [450, 700],
+        "pending_workshop": true,
+        "source": "Khổ 48 inch (122 cm) × 12 kim/inch ≈ 576 kim, chờ đếm số kim thực tế trên màn hình máy khi khởi động (P1 câu 12)"
+      },
+      "machine": {
+        "models": ["JINHAO (Jomda) GD-H122S", "WEI HUAN WSG122SV"],
+        "width_inch": 48,
+        "width_cm": 122,
+        "max_yarn_carriers": 16,
+        "max_racking_inch": 2,
+        "pending_workshop": true,
+        "source": "Thông số hãng GD-H122S (48 inch = 122 cm, tối đa 16 bộ dẫn sợi, racking tối đa 2 inch); WSG122SV cùng khổ 122 cm. Chờ xưởng xác nhận trên máy thật (P1 câu 12)"
+      },
       "products": ["Áo dệt kim mỏng", "Bo cổ polo sọc/chữ/logo", "Bo tay", "Mũ giày thể thao (shoe upper)"],
       "yarn_types": ["Cotton chải kỹ", "Visco", "Rayon", "Polyester mảnh", "Len mỏng"],
       "density_per_10cm": {
@@ -60,6 +104,20 @@
         "range": [5, 7],
         "pending_workshop": true,
         "source": "Tạm lấy theo nhóm máy mịn (spec K1 cũ ghi 14G float 5–7 mũi), chờ ngưỡng L_max của xưởng cho 12G (P1 câu 5)"
+      },
+      "float_limits": {
+        "birdseye": {
+          "value": 6,
+          "range": [5, 7],
+          "pending_workshop": true,
+          "source": "Khung K8 (05/12): mặt sau mắt chim tạm bằng L_max sợi nổi, chờ thợ trả lời P1 câu 11 và N3"
+        },
+        "ladder": {
+          "value": 6,
+          "range": [5, 7],
+          "pending_workshop": true,
+          "source": "Khung K8 (05/12): mặt sau thang tạm bằng L_max sợi nổi, chờ thợ trả lời P1 câu 11 và N3"
+        }
       },
       "min_cluster_stitches": {
         "value": 2,

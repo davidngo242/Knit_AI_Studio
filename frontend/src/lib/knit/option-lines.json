@@ -1,0 +1,245 @@
+{
+ "_note": "Cột Option Line KnitPaint (L bên trái, R bên phải). TẠM, chờ đối chiếu .dat thật. p1 = thứ tự ưu tiên kiểm chứng (1 = R3, 2 = R6, 3 = L10). status: both = hai nguồn khớp, doc = chỉ tài liệu KnitPaint, ref = chỉ knitout_to_dat_python, conflict = hai nguồn lệch.",
+ "lines": [
+  {
+   "side": "L",
+   "n": 1,
+   "vi": "Hướng chạy xe",
+   "en": "Carriage direction",
+   "doc": "",
+   "ref": "Ghi ngay trên ô nhãn: 6 = phải, 7 = trái, 1 = chưa chỉ định",
+   "status": "ref",
+   "p1": 0
+  },
+  {
+   "side": "L",
+   "n": 2,
+   "vi": "Bước racking (rack pitch)",
+   "en": "Racking pitch",
+   "doc": "Racking Position: dịch giường sau",
+   "ref": "Lượng racking (đã trừ 1 khi racking sang phải)",
+   "status": "conflict",
+   "p1": 0
+  },
+  {
+   "side": "L",
+   "n": 3,
+   "vi": "Căn racking (all-needle)",
+   "en": "Rack alignment",
+   "doc": "",
+   "ref": "0 = chuẩn, 1 = all-needle (lệch 1/4 bước)",
+   "status": "ref",
+   "p1": 0
+  },
+  {
+   "side": "L",
+   "n": 4,
+   "vi": "Hướng racking",
+   "en": "Rack direction",
+   "doc": "",
+   "ref": "10 = trái, 11 = phải",
+   "status": "ref",
+   "p1": 0
+  },
+  {
+   "side": "L",
+   "n": 5,
+   "vi": "Tốc độ dệt",
+   "en": "Knit speed",
+   "doc": "",
+   "ref": "Giá trị tốc độ + 10 (0 giữ nguyên)",
+   "status": "ref",
+   "p1": 0
+  },
+  {
+   "side": "L",
+   "n": 6,
+   "vi": "Tốc độ chuyển mũi",
+   "en": "Transfer speed",
+   "doc": "",
+   "ref": "Giống L5",
+   "status": "ref",
+   "p1": 0
+  },
+  {
+   "side": "L",
+   "n": 7,
+   "vi": "Dừng máy (pause)",
+   "en": "Pause",
+   "doc": "",
+   "ref": "20 = dừng",
+   "status": "ref",
+   "p1": 0
+  },
+  {
+   "side": "L",
+   "n": 10,
+   "vi": "Lực kéo vải khi dệt (Knit Takedown)",
+   "en": "Knit takedown",
+   "doc": "Mức lực kéo con lăn cho hàng dệt (GD-H122S có 31 mức)",
+   "ref": "Không có trong knitout_to_dat_python",
+   "status": "doc",
+   "p1": 3
+  },
+  {
+   "side": "L",
+   "n": 11,
+   "vi": "Lực kéo vải khi chuyển mũi (Transfer Takedown)",
+   "en": "Transfer takedown",
+   "doc": "Mức lực kéo cho hàng chuyển mũi",
+   "ref": "Không có trong knitout_to_dat_python",
+   "status": "doc",
+   "p1": 0
+  },
+  {
+   "side": "L",
+   "n": 12,
+   "vi": "Cờ AMiss/split",
+   "en": "AMiss/split flag",
+   "doc": "",
+   "ref": "10 = split hook",
+   "status": "ref",
+   "p1": 0
+  },
+  {
+   "side": "L",
+   "n": 13,
+   "vi": "Chế độ dệt đặc biệt / kiểu chuyển mũi",
+   "en": "Special knit mode / transfer type",
+   "doc": "Special Knit Mode (ống 1×1, kết hợp mã 118/119)",
+   "ref": "Transfer type: 0 không slider, 1 sang slider, 3 từ slider",
+   "status": "conflict",
+   "p1": 0
+  },
+  {
+   "side": "L",
+   "n": 14,
+   "vi": "Lượng đẩy sợi thun",
+   "en": "Elastic yarn advance",
+   "doc": "Mức 1–31 (khoảng 70% cho bo)",
+   "ref": "Không có",
+   "status": "doc",
+   "p1": 0
+  },
+  {
+   "side": "L",
+   "n": 17,
+   "vi": "Tinh chỉnh racking",
+   "en": "Racking adjustment",
+   "doc": "Vi bước 1–2",
+   "ref": "Không có",
+   "status": "doc",
+   "p1": 0
+  },
+  {
+   "side": "R",
+   "n": 1,
+   "vi": "Hướng chạy xe / lặp hàng",
+   "en": "Carriage direction / repeat",
+   "doc": "R1/R2: Jump Economizer / Repeat (lặp khối hàng)",
+   "ref": "R1 = hướng chạy (6 phải, 7 trái); không có R2",
+   "status": "conflict",
+   "p1": 0
+  },
+  {
+   "side": "R",
+   "n": 3,
+   "vi": "Cò dẫn sợi",
+   "en": "Yarn carrier",
+   "doc": "Bắt buộc ghi cò dẫn sợi (tối đa 16 cò)",
+   "ref": "Số cò 1–10; hai cò ghép chữ số; hàng chuyển mũi = 0",
+   "status": "both",
+   "p1": 1
+  },
+  {
+   "side": "R",
+   "n": 5,
+   "vi": "Hủy dệt / chỉ chạy xe",
+   "en": "Knit cancel / carriage move",
+   "doc": "",
+   "ref": "0 chuẩn, 1 hủy dệt, 2 chỉ chạy xe",
+   "status": "ref",
+   "p1": 0
+  },
+  {
+   "side": "R",
+   "n": 6,
+   "vi": "Độ chặt mũi (stitch size)",
+   "en": "Stitch size",
+   "doc": "Mã 1–44 trỏ bảng độ chặt của máy; 0 giữ mức trước",
+   "ref": "Stitch number của hàng",
+   "status": "both",
+   "p1": 2
+  },
+  {
+   "side": "R",
+   "n": 7,
+   "vi": "Drop sinker",
+   "en": "Drop sinker",
+   "doc": "",
+   "ref": "0 chuẩn, 11 drop sinker",
+   "status": "ref",
+   "p1": 0
+  },
+  {
+   "side": "R",
+   "n": 8,
+   "vi": "Đưa vào / rút cò sợi",
+   "en": "Yarn in / out",
+   "doc": "Yarn In / Yarn Out",
+   "ref": "Không có ở R8; knitout_to_dat_python dùng R15 (hook) và R10 (gripper)",
+   "status": "conflict",
+   "p1": 0
+  },
+  {
+   "side": "R",
+   "n": 9,
+   "vi": "Xử lý links",
+   "en": "Links process",
+   "doc": "",
+   "ref": "1 = bỏ qua xử lý links",
+   "status": "ref",
+   "p1": 0
+  },
+  {
+   "side": "R",
+   "n": 10,
+   "vi": "Kẹp và cắt sợi (gripper)",
+   "en": "Gripper and cutter",
+   "doc": "Kẹp/cắt sợi khi đổi sợi hoặc hết mảnh",
+   "ref": "Số cò khi đưa vào; 100 + số cò khi rút ra",
+   "status": "both",
+   "p1": 0
+  },
+  {
+   "side": "R",
+   "n": 11,
+   "vi": "Chân vịt ép mũi (presser)",
+   "en": "Stitch presser",
+   "doc": "1 = bật, 0 = tắt",
+   "ref": "101 = bật, 0 = tắt",
+   "status": "conflict",
+   "p1": 0
+  },
+  {
+   "side": "R",
+   "n": 13,
+   "vi": "Áp độ chặt cho chuyển mũi",
+   "en": "Apply stitch to transfer",
+   "doc": "",
+   "ref": "Có tên cột, chưa thấy dùng",
+   "status": "ref",
+   "p1": 0
+  },
+  {
+   "side": "R",
+   "n": 15,
+   "vi": "Thao tác hook",
+   "en": "Hook operation",
+   "doc": "",
+   "ref": "0 không; 10 đưa vào; 20 rút ra; 90 nhả hook",
+   "status": "ref",
+   "p1": 0
+  }
+ ]
+}

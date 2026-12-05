@@ -17,9 +17,9 @@ Phần 1 (3 mục đầu) là quy tắc chung. Phần 2 (mục cuối) là quy �
 - Phải chờ đồng ý trước khi:
   - Xóa file/dữ liệu.
   - Gửi ra ngoài: email, tin nhắn, đăng bài, gọi API ghi dữ liệu ra ngoài.
-  - `git push` hoặc merge vào `main`; force push (mọi nhánh); push lên nhánh không phải `claude/*`.
+  - Force push (mọi nhánh, tuyệt đối không với `main`).
   - Thao tác khó hoàn tác khác: migration DB, deploy, sửa cấu hình production.
-- Ngoại lệ, tự làm không cần hỏi: push nhánh `claude/*` (không force) và mở PR cho nhánh đó.
+- Ngoại lệ, tự làm không cần hỏi (David cho quyền 03/12/2026): push mọi nhánh (không force), mở PR và tự merge PR vào `main` khi đủ: CI xanh, `pytest -q` / `npm run lint` / `npm run build` pass, đã đọc `git diff` của PR không có file rác hay file khách. Không merge nhánh nháp chưa kiểm chứng (vd `claude/dat-writer-draft`) nếu David chưa chốt.
 - Yêu cầu đã nói rõ hành động (vd "commit rồi push") thì làm luôn, không hỏi lại.
 - Yêu cầu có thể hiểu theo nhiều cách dẫn tới kết quả khác nhau: hỏi tối đa 1 lượt, kèm đề xuất. Không có phản hồi thì chọn cách hợp lý nhất và ghi rõ giả định (riêng mục "Phải chờ đồng ý" phải dừng chờ).
 

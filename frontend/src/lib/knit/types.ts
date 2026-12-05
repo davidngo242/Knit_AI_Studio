@@ -1,0 +1,87 @@
+export type GaugeId = "7G" | "12G";
+export type PieceId = "polo" | "cuff" | "body" | "vest" | "uneck" | "vneck" | "front" | "back" | "sleeve" | "placket" | "hemband" | "scarf" | "free";
+export type Motif = "text" | "snow" | "diamond" | "stripe" | "check" | "heart" | "flower";
+export type RGB = [number, number, number];
+/** [hàng, kim, giá trị]: hàng 0 là hàng trên cùng trên màn hình. */
+export type Edit = [number, number, number];
+
+export interface GaugeInfo {
+  id: GaugeId;
+  label: string;
+  npc: number; // kim/cm
+  rpc: number; // hàng/cm
+  npi: number; // kim/inch
+  pitch: number; // khe kim mm
+  fl: number; // ngưỡng float mặc định
+  flRange: [number, number];
+  maxN: number; // khổ kim
+  maxColors: number; // giới hạn cứng màu/hàng (số cò)
+  colorsDefault: number;
+  minCluster: number;
+  pending: boolean;
+  products: string[];
+}
+
+export interface DesignSpec {
+  motif: Motif;
+  pal: string[];
+  text?: string | null;
+  photo?: boolean;
+  seed?: number;
+  wcm?: number;
+}
+
+export interface Project {
+  name: string;
+  customer: string;
+  gauge: GaugeId;
+  piece: PieceId;
+  wcm: number;
+  hcm: number;
+  W: number;
+  H: number;
+  base: number[][];
+  rgb: RGB[];
+  pal: string[];
+  names: string[];
+  mask: boolean[][];
+  sbase: number[][];
+  rib: "hem" | "edge";
+  ribN: number;
+  inside: number;
+  origin: string;
+  motif?: Motif;
+}
+
+/** Kiểu mặt sau (spec K8): bag là mặt sau đặc nên không kiểm float. Thiếu = sợi nổi. */
+export type BackStyle = "float" | "birdseye" | "ladder" | "bag";
+export const BACK_STYLES: [BackStyle, string][] = [["float", "Sợi nổi"], ["birdseye", "Mắt chim"], ["ladder", "Thang"], ["bag", "Bag đặc"]];
+
+export interface Settings {
+  colors: number;
+  clean: number;
+  fl: number;
+  ratio: number;
+  back?: BackStyle;
+}
+
+export interface Doc {
+  P: Project;
+  set: Settings;
+  edits: Edit[];
+  sedits: Edit[];
+  yarn: string[];
+  serverId: string | null;
+  status: "Nháp" | "Đã xuất";
+  tags: string[];
+}
+
+export interface GridResult {
+  m: number[][]; // -1 = ngoài mảnh
+  S: number[][]; // lớp mũi
+  list: [number, number, number][]; // float: [hàng, kim đầu, kim cuối]
+  maxc: number;
+  adj: [number, number][];
+  ribBad: number;
+  k: number;
+}

@@ -1,0 +1,295 @@
+/* Engine tất định chạy trên trình duyệt cho xem trước tức thì: ảnh → lưới mũi, kiểm float,
+   chèn mũi bắt sợi. Cùng thứ tự với engine Python: resample → quantize → denoise → float_check.
+   Không có AI ở đây: cùng đầu vào luôn cho cùng kết quả. */
+import { NAMED, pieceOf } from "./constants";
+import { drawDesign } from "./design";
+import type { DesignSpec, Edit, GaugeInfo, GridResult, Project, RGB, Settings } from "./types";
+
+export const hex2 = (h: string): RGB => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+export const rgb2hex = (a: number[]) => "#" + a.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
+const d2 = (a: number[], b: number[]) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
+export function colorName(rgb: number[]) {
+  let b = NAMED[0], bd = 1e9;
+  for (const n of NAMED) { const d = d2(rgb, hex2(n[1])); if (d < bd) { bd = d; b = n; } }
+  return b[0];
+}
+export const isTuck = (v: number) => v === 11 || v === 12;
+
+export function mk(w: number, h: number) {
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(w));
+  c.height = Math.max(1, Math.round(h));
+  return c;
+}
+
+/** u: trái→phải 0..1, v: dưới→trên 0..1 */
+export function insideShape(shape: string, u: number, v: number) {
+  const d = Math.abs(u - 0.5);
+  if (shape === "rect") return true;
+  if (v > 1 - 0.05 * (d / 0.5)) return false; // vai xuôi
+  if (shape === "round" && (d / 0.17) ** 2 + ((v - 1) / 0.09) ** 2 < 1) return false;
+  if (shape === "u" && (d / 0.19) ** 2 + ((v - 1) / 0.27) ** 2 < 1) return false;
+  if (shape === "v" && d < 0.17 && v > 1 - 0.32 * (1 - d / 0.17)) return false;
+  if (shape === "vest") {
+    if ((d / 0.17) ** 2 + ((v - 1) / 0.11) ** 2 < 1) return false;
+    if (v > 0.6) { const cut = 0.1 * Math.min(1, Math.sqrt((v - 0.6) / 0.12)); if (d > 0.5 - cut) return false; }
+  }
+  return true;
+}
+
+export function gridSize(G: GaugeInfo, wcm: number, hcm: number) {
+  return { W: Math.max(8, Math.round(wcm * G.npc)), H: Math.max(6, Math.round(hcm * G.rpc)) };
+}
+
+export const isRibRow = (P: Pick<Project, "rib" | "ribN" | "H">, r: number) =>
+  P.rib === "hem" ? r >= P.H - P.ribN : r < 2 || r >= P.H - 2;
+
+export function stitchBase(P: Pick<Project, "rib" | "ribN" | "H" | "W" | "mask">) {
+  const out: number[][] = [];
+  for (let r = 0; r < P.H; r++) {
+    const row: number[] = [];
+    for (let c = 0; c < P.W; c++) row.push(P.mask[r][c] ? (isRibRow(P, r) ? (c % 2 ? 2 : 1) : 1) : 0);
+    out.push(row);
+  }
+  return out;
+}
+
+export type Source =
+  | { kind: "image"; img: CanvasImageSource & { width: number; height: number }; label: string }
+  | { kind: "design"; spec: DesignSpec; label: string };
+
+export interface BuildInput {
+  name: string; customer: string; gauge: GaugeInfo; piece: string; wcm: number; hcm: number; src: Source;
+  maxColors: number; productName?: string;
+}
+
+export function buildProject(o: BuildInput): Project {
+  const G = o.gauge, pc = pieceOf(o.piece);
+  const { W, H } = gridSize(G, o.wcm, o.hcm);
+  const cw = Math.max(W * 3, Math.min(1200, Math.round(o.wcm * 22)));
+  const ch = Math.max(H * 3, Math.round((cw * o.hcm) / o.wcm));
+  const src = mk(cw, ch);
+  const sx0 = src.getContext("2d")!;
+  if (o.src.kind === "image") {
+    const im = o.src.img, ar = cw / ch, iar = im.width / im.height;
+    let sw, sh, sx, sy;
+    if (iar > ar) { sh = im.height; sw = sh * ar; sx = (im.width - sw) / 2; sy = 0; }
+    else { sw = im.width; sh = sw / ar; sx = 0; sy = (im.height - sh) / 2; }
+    sx0.fillStyle = "#fff"; sx0.fillRect(0, 0, cw, ch);
+    sx0.drawImage(im, sx, sy, sw, sh, 0, 0, cw, ch);
+  } else drawDesign(src, { ...o.src.spec, wcm: o.wcm });
+
+  // resample: hạ dần ½ về lưới 3× rồi bỏ phiếu đa số mỗi ô, tránh màu lai ở mép
+  const F = 3;
+  let cur = src;
+  while (cur.width / 2 > W * F * 2 && cur.height / 2 > H * F * 2) {
+    const n = mk(cur.width / 2, cur.height / 2), nx = n.getContext("2d")!;
+    nx.imageSmoothingQuality = "high"; nx.drawImage(cur, 0, 0, n.width, n.height); cur = n;
+  }
+  const sm = mk(W * F, H * F), smx = sm.getContext("2d", { willReadFrequently: true })!;
+  smx.imageSmoothingQuality = "high"; smx.drawImage(cur, 0, 0, W * F, H * F);
+  const data = smx.getImageData(0, 0, W * F, H * F).data;
+  const mask: boolean[][] = [];
+  for (let r = 0; r < H; r++) {
+    const row: boolean[] = [];
+    for (let c = 0; c < W; c++) row.push(insideShape(pc.shape, (c + 0.5) / W, (H - 1 - r) / (H - 1)));
+    mask.push(row);
+  }
+  const q = quantize(data, W, H, F, mask, o.maxColors);
+  const ribN = pc.rib === "hem" ? Math.round(4 * G.rpc) : 2;
+  const base = { rib: pc.rib, ribN, H, W, mask };
+  return {
+    name: o.name, customer: o.customer, gauge: G.id, piece: pc.id, wcm: o.wcm, hcm: o.hcm, W, H,
+    base: q.base, rgb: q.pal, pal: q.pal.map(rgb2hex), names: q.pal.map(colorName), mask,
+    sbase: stitchBase(base), rib: pc.rib, ribN, inside: mask.flat().filter(Boolean).length,
+    origin: o.src.label, motif: o.src.kind === "design" ? o.src.spec.motif : undefined,
+  };
+}
+
+export function quantize(data: Uint8ClampedArray, W: number, H: number, F: number, mask: boolean[][], K: number) {
+  const WW = W * F, px: number[] = [];
+  for (let y = 0; y < H * F; y++) {
+    const r = Math.floor(y / F);
+    for (let x = 0; x < WW; x++) if (mask[r][Math.floor(x / F)]) px.push((y * WW + x) * 4);
+  }
+  const get = (i: number): RGB => [data[i], data[i + 1], data[i + 2]];
+  const step = Math.max(1, Math.floor(px.length / 6000)), sample: RGB[] = [];
+  for (let j = 0; j < px.length; j += step) sample.push(get(px[j]));
+  // khởi tạo: chỉ chọn trong các nhóm màu đủ đông (bỏ màu lai ở mép), xa nhau nhất
+  const buck: Record<number, { n: number; s: number[] }> = {};
+  for (const p of sample) {
+    const k = (p[0] >> 4) * 256 + (p[1] >> 4) * 16 + (p[2] >> 4);
+    const b = buck[k] || (buck[k] = { n: 0, s: [0, 0, 0] });
+    b.n++; b.s[0] += p[0]; b.s[1] += p[1]; b.s[2] += p[2];
+  }
+  const minN = Math.max(3, sample.length * 0.006);
+  let cand = Object.values(buck).filter((b) => b.n >= minN).map((b) => ({ n: b.n, c: b.s.map((v) => v / b.n) }));
+  if (!cand.length) cand = [{ n: 1, c: sample[0] ? [...sample[0]] : [255, 255, 255] }];
+  cand.sort((a, b) => b.n - a.n);
+  let C: number[][] = [cand[0].c.slice()];
+  while (C.length < K) {
+    let far: number[] | null = null, fd = -1;
+    for (const o of cand) {
+      let m = 1e9;
+      for (const c of C) { const d = d2(o.c, c); if (d < m) m = d; }
+      const sc = m * Math.sqrt(o.n);
+      if (m > 1600 && sc > fd) { fd = sc; far = o.c; }
+    }
+    if (!far) break;
+    C.push(far.slice());
+  }
+  const near = (p: number[]) => {
+    let bi = 0, bd = 1e9;
+    for (let j = 0; j < C.length; j++) { const d = d2(p, C[j]); if (d < bd) { bd = d; bi = j; } }
+    return bi;
+  };
+  for (let it = 0; it < 8; it++) {
+    const sum = C.map(() => [0, 0, 0, 0]);
+    for (const p of sample) { const s = sum[near(p)]; s[0] += p[0]; s[1] += p[1]; s[2] += p[2]; s[3]++; }
+    C = C.map((c, j) => (sum[j][3] ? [sum[j][0] / sum[j][3], sum[j][1] / sum[j][3], sum[j][2] / sum[j][3]] : c));
+  }
+  // mỗi ô lưới lấy màu chiếm đa số trong F×F điểm ảnh
+  const lab: number[][] = [], cnt = C.map(() => 0);
+  for (let r = 0; r < H; r++) {
+    const row: number[] = [];
+    for (let c = 0; c < W; c++) {
+      if (!mask[r][c]) { row.push(-1); continue; }
+      const v = C.map(() => 0);
+      for (let dy = 0; dy < F; dy++) for (let dx = 0; dx < F; dx++) {
+        const i = ((r * F + dy) * WW + (c * F + dx)) * 4;
+        v[near([data[i], data[i + 1], data[i + 2]])]++;
+      }
+      let b = 0;
+      for (let j = 1; j < v.length; j++) if (v[j] > v[b]) b = j;
+      row.push(b); cnt[b]++;
+    }
+    lab.push(row);
+  }
+  const order = C.map((_, j) => j).filter((j) => cnt[j] > 0).sort((a, b) => cnt[b] - cnt[a]);
+  const remap: Record<number, number> = {};
+  order.forEach((j, k) => (remap[j] = k));
+  return {
+    base: lab.map((row) => row.map((l) => (l < 0 ? 0 : remap[l]))),
+    pal: order.map((j) => C[j].map(Math.round) as RGB),
+  };
+}
+
+export function mergeMap(rgb: RGB[], k: number) {
+  return rgb.map((c, i) => {
+    if (i < k) return i;
+    let b = 0, bd = 1e9;
+    for (let j = 0; j < k; j++) { const d = d2(c, rgb[j]); if (d < bd) { bd = d; b = j; } }
+    return b;
+  });
+}
+
+export function denoise(m: number[][], W: number, H: number, minSize: number) {
+  const seen = m.map((r) => r.map(() => false));
+  const D = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
+    if (seen[r][c] || m[r][c] < 0) continue;
+    const col = m[r][c], stack: [number, number][] = [[r, c]], cells: [number, number][] = [];
+    seen[r][c] = true;
+    while (stack.length) {
+      const p = stack.pop()!; cells.push(p);
+      for (const d of D) {
+        const a = p[0] + d[0], b = p[1] + d[1];
+        if (a >= 0 && a < H && b >= 0 && b < W && !seen[a][b] && m[a][b] === col) { seen[a][b] = true; stack.push([a, b]); }
+      }
+    }
+    if (cells.length < minSize) {
+      const nb: Record<number, number> = {};
+      for (const p of cells) for (const d of D) {
+        const a = p[0] + d[0], b = p[1] + d[1];
+        if (a >= 0 && a < H && b >= 0 && b < W && m[a][b] !== col && m[a][b] >= 0) nb[m[a][b]] = (nb[m[a][b]] || 0) + 1;
+      }
+      let best = -1, bn = -1;
+      for (const q in nb) if (nb[q] > bn) { bn = nb[q]; best = +q; }
+      if (best >= 0) for (const p of cells) m[p[0]][p[1]] = best;
+    }
+  }
+}
+
+export function computeGrid(P: Project, set: Settings, edits: Edit[], sedits: Edit[]): GridResult {
+  const W = P.W, H = P.H, k = Math.max(1, Math.min(set.colors, P.pal.length)), mm = mergeMap(P.rgb, k);
+  const m = P.base.map((row, r) => row.map((v, c) => (P.mask[r][c] ? mm[v] : -1)));
+  if (set.clean > 0) denoise(m, W, H, set.clean);
+  for (const e of edits) if (P.mask[e[0]]?.[e[1]] && e[2] < k) m[e[0]][e[1]] = e[2];
+  const S = P.sbase.map((x) => x.slice());
+  for (const e of sedits) if (P.mask[e[0]]?.[e[1]]) S[e[0]][e[1]] = e[2];
+  const list: [number, number, number][] = [];
+  let maxc = 0;
+  for (let r = 0; r < H; r++) {
+    const pos: Record<number, number[]> = {};
+    for (let c = 0; c < W; c++) { const v = m[r][c]; if (v >= 0) (pos[v] = pos[v] || []).push(c); }
+    const n = Object.keys(pos).length;
+    if (n > maxc) maxc = n;
+    for (const v in pos) {
+      const a = pos[v];
+      for (let i = 1; i < a.length; i++) {
+        const from = a[i - 1] + 1, to = a[i] - 1;
+        let start = from;
+        for (let x = from; x <= to + 1; x++) {
+          if (x > to || isTuck(S[r][x]) || m[r][x] < 0) { if (set.back !== "bag" && x - start > set.fl) list.push([r, start, x - 1]); start = x + 1; }
+        }
+      }
+    }
+  }
+  const adj: [number, number][] = [];
+  let ribBad = 0;
+  for (let r = 0; r < H; r++) for (let c = 1; c < W; c++) if (isTuck(S[r][c]) && isTuck(S[r][c - 1])) adj.push([r, c]);
+  for (let r = 0; r < H; r++) if (isRibRow(P, r)) for (let c = 0; c < W; c++) if (P.mask[r][c] && S[r][c] !== (c % 2 ? 2 : 1)) ribBad++;
+  return { m, S, list, maxc, adj, ribBad, k };
+}
+
+/** Chèn mũi bắt sợi chia đều float, không đặt 2 mũi bắt sợi cạnh nhau; lặp tối đa 4 lượt. */
+export function autoTuck(P: Project, set: Settings, edits: Edit[], sedits: Edit[]): Edit[] {
+  const add: Edit[] = [], cur = sedits.slice(), fl = set.fl;
+  for (let pass = 0; pass < 4; pass++) {
+    const g = computeGrid(P, set, edits, cur), S = g.S, n0 = add.length;
+    if (!g.list.length) break;
+    for (const f of g.list) {
+      const r = f[0], s = f[1], e = f[2], L = e - s + 1, n = Math.ceil((L - fl) / (fl + 1));
+      const base = Math.floor((L - n) / (n + 1)), extra = (L - n) % (n + 1);
+      let x = s;
+      const ok = (q: number) => q >= s && q <= e && !isTuck(S[r][q]) && !isTuck(S[r][q - 1]) && !isTuck(S[r][q + 1]);
+      for (let i = 0; i < n; i++) {
+        x += base + (i < extra ? 1 : 0);
+        const p = ok(x) ? x : ok(x - 1) ? x - 1 : ok(x + 1) ? x + 1 : -1;
+        if (p >= 0) { S[r][p] = 11; add.push([r, p, 11]); cur.push([r, p, 11]); }
+        x += 1;
+      }
+    }
+    if (add.length === n0) break;
+  }
+  return add;
+}
+
+/** Đổi màu một dự án theo bảng màu mới (dùng cho Biến tấu): giữ nguyên hình, chỉ thay màu. */
+export function recolorCanvas(P: Project, colors: string[] | null) {
+  const c = mk(P.W, P.H), x = c.getContext("2d")!;
+  const img = x.createImageData(P.W, P.H);
+  const pal = P.pal.map((h, i) => hex2(colors && colors[i] ? colors[i] : h));
+  for (let r = 0; r < P.H; r++) for (let cc = 0; cc < P.W; cc++) {
+    const i = (r * P.W + cc) * 4, v = P.mask[r][cc] ? pal[P.base[r][cc]] : [255, 255, 255];
+    img.data[i] = v[0]; img.data[i + 1] = v[1]; img.data[i + 2] = v[2]; img.data[i + 3] = 255;
+  }
+  x.putImageData(img, 0, 0);
+  return c;
+}
+
+/* --------- lưu / nạp dữ liệu dự án (gọn để lưu SQLite) --------- */
+export function serialize(doc: { P: Project; set: Settings; edits: Edit[]; sedits: Edit[]; yarn: string[] }) {
+  const { mask, sbase, ...rest } = doc.P;
+  void sbase;
+  return { v: 1, P: rest, mask: mask.map((r) => r.map((b) => (b ? "1" : "0")).join("")), set: doc.set, edits: doc.edits, sedits: doc.sedits, yarn: doc.yarn };
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function deserialize(data: any): { P: Project; set: Settings; edits: Edit[]; sedits: Edit[]; yarn: string[] } {
+  if (!data || data.v !== 1 || !data.P || !Array.isArray(data.mask)) throw new Error("Dữ liệu mẫu không đúng định dạng");
+  const mask: boolean[][] = data.mask.map((s: string) => Array.from(s).map((ch) => ch === "1"));
+  const P: Project = { ...data.P, mask, sbase: [] };
+  P.sbase = stitchBase(P);
+  return { P, set: data.set, edits: data.edits || [], sedits: data.sedits || [], yarn: data.yarn || [] };
+}

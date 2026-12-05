@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import io
+import re
+import unicodedata
+import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -21,9 +25,198 @@ def export_bmp(grid: np.ndarray, palette: np.ndarray, path: Path, bit_depth: int
     return path
 
 
-def build_tech_sheet(**fields) -> dict:
-    """Sinh dữ liệu Tech Sheet: dòng máy, cỡ kim, số kim × số hàng, bảng màu, cảnh báo (EX5).
+def build_package_sheet(
+    *,
+    name: str,
+    machine: str,
+    gauge: str,
+    grid: np.ndarray,
+    palette_hex: list[str],
+    color_names: list[str],
+    yarn_codes: list[str],
+    wales_per_10cm: float,
+    courses_per_10cm: float,
+    pending: bool,
+    customer: str = "",
+    yarn_type: str = "",
+    piece: str = "",
+    size_cm: tuple[float, float] | None = None,
+    float_limit: int | None = None,
+    float_count: int = 0,
+    warnings: list[str] | None = None,
+    origin: str = "",
+) -> dict:
+    """Sinh dữ liệu Tech Sheet (EX5): dòng máy, cỡ kim, mật độ, kim × hàng, bảng màu sợi, cảnh báo.
 
-    TODO(EX5).
+    ``grid`` dùng -1 cho ô ngoài hình mảnh. Số mũi mỗi màu đếm trên phần trong mảnh.
     """
-    raise NotImplementedError("EX5 build_tech_sheet chưa cài đặt")
+    g = np.asarray(grid)
+    rows, needles = g.shape
+    inside = g >= 0
+    colours = []
+    for i, hx in enumerate(palette_hex):
+        colours.append({
+            "index": i,
+            "hex": hx,
+            "name": color_names[i] if i < len(color_names) else "",
+            "carrier": i + 1,
+            "yarn_code": yarn_codes[i] if i < len(yarn_codes) else "",
+            "stitches": int((g == i).sum()),
+        })
+    per_row = [len(set(r[r >= 0].tolist())) for r in g]
+    return {
+        "name": name,
+        "customer": customer,
+        "yarn_type": yarn_type,
+        "piece": piece,
+        "machine": machine,
+        "gauge": gauge,
+        "size_cm": list(size_cm) if size_cm else None,
+        "density_per_10cm": {"wales": wales_per_10cm, "courses": courses_per_10cm, "pending": pending},
+        "needles": needles,
+        "rows": rows,
+        "stitches_inside": int(inside.sum()),
+        "max_colors_per_row": max(per_row) if per_row else 0,
+        "colours": colours,
+        "float_limit": float_limit,
+        "float_count": float_count,
+        "warnings": list(warnings or []),
+        "origin": origin,
+    }
+
+
+def export_basename(gauge: str, code: str, name: str) -> str:
+    """Tên gốc file xuất theo quy ước của xưởng: <cỡ kim>-<mã bài>-<Tên bài>, ví dụ 12G-A1-TAYTREN.
+
+    Chữ hoa, không dấu, bỏ khoảng trắng và ký tự lạ (David, phiếu khảo sát x23). Thiếu mã bài thì bỏ đoạn đó.
+    """
+    def clean(t: str, limit: int) -> str:
+        t = unicodedata.normalize("NFD", t.replace("đ", "d").replace("Đ", "D"))
+        t = "".join(c for c in t if unicodedata.category(c) != "Mn")
+        return re.sub(r"[^A-Za-z0-9]", "", t).upper()[:limit]
+
+    return "-".join(p for p in (clean(gauge, 4), clean(code, 20), clean(name, 40)) if p) or "KNITAI"
+
+
+def render_package_pdf(sheet: dict, created: str = "") -> bytes:
+    """Phiếu thông số của gói xuất (EX5) dạng PDF A4, từ dữ liệu của build_package_sheet.
+
+    David chọn PDF cho phiếu (phiếu khảo sát c9, 03/12). Không có font Unicode thì bỏ dấu để khỏi vỡ chữ.
+    """
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.units import mm
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+    from reportlab.pdfgen import canvas
+
+    from engine.preview import hex_to_rgb
+    from engine.tech_sheet import _find_font, _strip_marks
+
+    fpath = _find_font()
+    if fpath:
+        if "KnitSheet" not in pdfmetrics.getRegisteredFontNames():
+            pdfmetrics.registerFont(TTFont("KnitSheet", fpath))
+        font, T = "KnitSheet", (lambda t: str(t))
+    else:
+        font, T = "Helvetica", (lambda t: _strip_marks(str(t)))
+
+    buf = io.BytesIO()
+    c = canvas.Canvas(buf, pagesize=A4)
+    c.setTitle(T("Phiếu thông số – " + sheet["name"]))
+    W, H = A4
+    x0, y = 18 * mm, H - 20 * mm
+
+    def line(txt, size=10, dy=5.2 * mm, color=(0, 0, 0)):
+        nonlocal y
+        if y < 20 * mm:
+            c.showPage()
+            y = H - 20 * mm
+        c.setFillColorRGB(*color)
+        c.setFont(font, size)
+        c.drawString(x0, y, T(txt)[:120])
+        y -= dy
+
+    d = sheet["density_per_10cm"]
+    size = sheet["size_cm"]
+    line("Phiếu thông số kỹ thuật", 16, 7 * mm)
+    line(f'{sheet["name"]}  ·  {created}'.rstrip(" ·"), 9, 6 * mm, (.4, .4, .4))
+    line(f'Khách hàng: {sheet["customer"] or "–"}')
+    if sheet.get("yarn_type"):
+        line(f'Loại sợi: {sheet["yarn_type"]}')
+    line(f'Hình mảnh: {sheet["piece"] or "–"}' + (f' · {size[0]:g} × {size[1]:g} cm' if size else ""))
+    line(f'Máy / cỡ kim: {sheet["machine"]} · {sheet["gauge"]}')
+    line(f'Mật độ / 10 cm: {d["wales"]:g} kim × {d["courses"]:g} hàng' + (" (số tạm, chờ xưởng)" if d["pending"] else ""))
+    line(f'Lưới: {sheet["needles"]} kim × {sheet["rows"]} hàng · {sheet["stitches_inside"]} mũi trong mảnh')
+    line(f'Màu tối đa mỗi hàng: {sheet["max_colors_per_row"]}')
+    fl = sheet["float_limit"]
+    line("Float còn lại: " + (f'{sheet["float_count"]} đoạn > {fl} mũi' if fl else "–"), dy=7 * mm)
+    line("Bảng màu sợi", 12, 6 * mm)
+    for col in sheet["colours"]:
+        if y < 20 * mm:
+            c.showPage()
+            y = H - 20 * mm
+        r, g, b = hex_to_rgb(col["hex"])
+        c.setFillColorRGB(r / 255, g / 255, b / 255)
+        c.setStrokeColorRGB(.3, .3, .3)
+        c.rect(x0, y - 1 * mm, 4 * mm, 4 * mm, fill=1, stroke=1)
+        c.setFillColorRGB(0, 0, 0)
+        c.setFont(font, 9)
+        c.drawString(x0 + 6 * mm, y, T(
+            f'#{col["index"]}  {col["hex"]}  {col["name"]}  cò {col["carrier"]}  '
+            f'{col["yarn_code"]}  {col["stitches"]} mũi')[:110])
+        y -= 5 * mm
+    y -= 3 * mm
+    line("Cần lưu ý", 12, 6 * mm)
+    for w in sheet["warnings"] or ["Không có"]:
+        line(f"- {w}", 9, 4.6 * mm)
+    y -= 2 * mm
+    line("BMP: hàng 1 nằm dưới cùng ảnh. Nạp thử 1 mẫu trên máy trước khi chạy hàng.", 8.5, 5 * mm, (.4, .4, .4))
+    c.save()
+    return buf.getvalue()
+
+
+def build_tech_sheet(*args, **kwargs) -> dict:
+    """Sinh dữ liệu Tech Sheet (EX5). Xem engine.tech_sheet.build_tech_sheet."""
+    from engine.tech_sheet import build_tech_sheet as _build
+
+    return _build(*args, **kwargs)
+
+
+def safe_name(title: str) -> str:
+    """Tên file an toàn (ASCII, không dấu) từ tiêu đề mẫu."""
+    t = unicodedata.normalize("NFD", title.replace("đ", "d").replace("Đ", "D"))
+    t = "".join(c for c in t if unicodedata.category(c) != "Mn")
+    t = re.sub(r"[^A-Za-z0-9._-]+", "_", t).strip("._")
+    return t[:60] or "knitai"
+
+
+def build_export_pack(
+    grid: np.ndarray, palette_hex: list[str], preset, title: str = "",
+    profiles: tuple[str, ...] = ("apex3",), with_pdf: bool = True,
+) -> bytes:
+    """Gói .zip: BMP theo từng profile CAD + phiếu thông số HTML (+ PDF nếu có reportlab)."""
+    from engine.bmp_export import EXPORT_PROFILES, encode_bmp
+    from engine.preview import hex_to_rgb
+    from engine.tech_sheet import render_html, render_pdf
+
+    grid = np.asarray(grid)
+    unknown = [p for p in profiles if p not in EXPORT_PROFILES]
+    if unknown:
+        raise ValueError(f"Profile BMP không có: {', '.join(unknown)}")
+    sheet = build_tech_sheet(grid, palette_hex, preset, title)
+    base = safe_name(title)
+    colours = [hex_to_rgb(c) for c in palette_hex]
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        for key in profiles:
+            prof = EXPORT_PROFILES[key]
+            z.writestr(f"{base}_{key}.bmp", encode_bmp(
+                grid, colours, bit_depth=prof.bit_depth, index_offset=prof.index_offset,
+                gauge=preset.gauge))
+        z.writestr(f"{base}_phieu-thong-so.html", render_html(sheet))
+        if with_pdf:
+            try:
+                z.writestr(f"{base}_phieu-thong-so.pdf", render_pdf(sheet))
+            except ImportError:  # reportlab chưa cài: gói vẫn có bản HTML
+                pass
+    return buf.getvalue()

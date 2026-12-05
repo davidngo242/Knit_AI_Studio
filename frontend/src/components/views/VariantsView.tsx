@@ -35,7 +35,7 @@ export default function VariantsView() {
 
   const choose = async (v: Variant) => {
     setBusy(v.id);
-    const doc: Doc = { P, set: { ...v.set }, edits: [], sedits: v.sedits.slice(), yarn: [], serverId: null, status: "Nháp", tags: [pieceOf(P.piece).n, "Mới"] }; // nhãn lưu vào mẫu: giữ tiếng Việt
+    const doc: Doc = { P, set: { ...v.set }, edits: [], sedits: v.sedits.slice(), yarn: [], serverId: null, status: "Nháp", tags: [...(job.o.productName ? [job.o.productName] : []), pieceOf(P.piece).n, "Mới"] }; // nhãn lưu vào mẫu: giữ tiếng Việt
     let saved = false;
     if (app.online) {
       try { doc.serverId = await saveDoc(doc, G); saved = true; } catch { /* báo ở dưới */ }

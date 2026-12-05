@@ -28,7 +28,8 @@ export function checkGrid(P: Project, g: GridResult, set: Settings, G: GaugeInfo
   if (g.list.length) {
     const f = g.list[0];
     L.push({ l: "warn", t: t("Float dài"), d: t("{n} đoạn sợi ngầm dài hơn {fl} mũi, đầu tiên ở hàng {row}, kim {needle}.", { n: g.list.length, fl: set.fl, row: rowNo(P, f[0]), needle: f[1] + 1 }), act: "apply", kind: "float", params: { count: g.list.length, limit: set.fl, value: f[2] - f[1] + 1, row: rowNo(P, f[0]), needle: f[1] + 1 } });
-  } else L.push({ l: "ok", t: t("Float dài"), d: t("Không còn sợi ngầm vượt {fl} mũi.", { fl: set.fl }) });
+  } else if (set.back === "bag") L.push({ l: "ok", t: t("Float dài"), d: t("Mặt sau bag đặc, không kiểm float.") });
+  else L.push({ l: "ok", t: t("Float dài"), d: t("Không còn sợi ngầm vượt {fl} mũi.", { fl: set.fl }) });
   if (g.adj.length) {
     const a = g.adj[0];
     L.push({ l: "err", t: t("Mũi bắt sợi liền nhau"), d: t("{n} chỗ hai mũi bắt sợi liền nhau, đầu tiên ở hàng {row}, kim {needle}. Dễ thủng vải.", { n: g.adj.length, row: rowNo(P, a[0]), needle: a[1] + 1 }), act: "adj", kind: "adjacent_tuck", params: { count: g.adj.length, row: rowNo(P, a[0]), needle: a[1] + 1 } });

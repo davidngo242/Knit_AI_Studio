@@ -79,7 +79,7 @@ h2{margin-top:30px}
 <main>
 <h1>Spec BA – KnitAI</h1>
 <div class="hero">
-<p class="meta">Bản <b>2.19</b> · cập nhật <b>04/12/2026 13:00</b> (giờ Việt Nam, UTC+7) · <a href="#p4">lịch sử bản</a> · <button type="button" id="expall">Mở hết</button> <button type="button" id="colall">Thu hết</button></p>
+<p class="meta">Bản <b>2.20</b> · cập nhật <b>05/12/2026 16:35</b> (giờ Việt Nam, UTC+7) · <a href="#p4">lịch sử bản</a> · <button type="button" id="expall">Mở hết</button> <button type="button" id="colall">Thu hết</button></p>
 <div class="sumgrid">
 <div data-go="a1" class="sumcard"><h3>Mục tiêu</h3><p>Web app AI giúp người không thạo vẽ tạo mẫu dệt kim phẳng 7G và 12G, xuất file cho APEX3 / KnitPaint, HQ-PDS, Raynen. Chỉ dùng nội bộ xưởng.</p></div>
 <div data-go="b4" class="sumcard"><h3>Đã có</h3><p>App dùng thử chạy local (v0.9): Studio 2 chế độ, AI dạng plugin, thư viện mẫu, 4 lệnh kiểu KnitPaint, bảng mã 0–255, phiếu PDF, giao diện Việt và Anh.</p></div>
@@ -89,7 +89,7 @@ h2{margin-top:30px}
 <p class="mute small">Bấm vào ô tóm tắt hoặc ô số liệu để mở mục chi tiết tương ứng. Mỗi mục bên dưới là một thẻ đóng mở.</p>
 </div>
 <details id="legend" class="mini"><summary>Chú giải tag và cách ghi giờ</summary><ul>
-<li><span class="tg new">Mới dd/mm hh:mm</span> nội dung thêm hoặc đổi ở bản spec hiện hành (2.19) hoặc bản liền trước (2.18); thời điểm ghi kèm. Khi ra bản kế tiếp, tag ở những mục cũ hơn hai bản được gỡ, lịch sử vẫn nằm ở <a href="#p4">P4</a>.</li>
+<li><span class="tg new">Mới dd/mm hh:mm</span> nội dung thêm hoặc đổi ở bản spec hiện hành (2.20) hoặc bản liền trước (2.19); thời điểm ghi kèm. Khi ra bản kế tiếp, tag ở những mục cũ hơn hai bản được gỡ, lịch sử vẫn nằm ở <a href="#p4">P4</a>.</li>
 <li><span class="tg imp">Quan trọng</span> quyết định đã chốt, rủi ro hoặc việc chặn tiến độ mà người đọc cần biết trước khi làm tiếp (ví dụ không dùng API trả phí mặc định, không tự ghi file <code>.000</code>, chưa kiểm chứng với file thật của xưởng).</li>
 <li><b>Giờ phút:</b> mọi ngày giờ theo giờ Việt Nam (UTC+7), dạng <code>dd/mm/yyyy hh:mm</code>. Giờ ở bảng lịch sử và Version lấy từ giờ commit trong repo; riêng hai mốc 02/12 10:10 và 10:55 giữ nguyên như bản gốc, chưa quy đổi. Mục chưa rõ giờ ghi chỉ ngày.</li>
 </ul></details>
@@ -431,6 +431,7 @@ h2{margin-top:30px}
 <tr><td>Birdseye Backing</td><td>Kiểu dệt mặt sau chấm bi xen kẽ đều màu trên máy 2 giường để triệt tiêu sợi nổi mặt sau.</td><td>Dự kiến làm tự động ở <code>K10</code> (thử nghiệm).</td></tr>
 <tr><td>Panel (Mảnh phẳng)</td><td>Mảnh rời (thân trước, thân sau, tay, bo cổ) dệt phẳng rồi mới may ghép thành sản phẩm.</td><td>Làm thành các khung dựng sẵn ở <code>IN5</code>.</td></tr>
 </tbody></table></div>
+<p><span class="tg new">Mới 05/12 16:35</span> Tài liệu kỹ thuật chuẩn (máy, kiểu dệt, sợi/mật độ, file, quy trình CAD đến máy, nguồn mở/AI), kèm nhãn tin cậy và danh sách điểm đã sửa so với NotebookLM: <code>docs/tham-khao/tai-lieu-ky-thuat-knitai.md</code>. Các ngưỡng float, <i>K</i><sub>row</sub>, <i>A</i><sub>min</sub> và số kim 336/576 trong đó vẫn là giả định chờ xưởng.</p>
 
 <h2 id="p3">P3. Bộ Test Case chấp nhận (UAT) cho Tuần 4</h2>
 <p>Điều kiện để chốt hoàn thành bản MVP v1.0 là chạy đạt cả 5 kịch bản dưới đây, trong đó 3 kịch bản đầu phải được <b>nạp vào KnitPaint và dệt ra mảnh vải thật</b> tại xưởng.</p>
@@ -445,8 +446,9 @@ h2{margin-top:30px}
 <h2 id="p4">P4. Lịch sử các bản spec</h2>
 <details open><summary>Lịch sử các bản spec</summary>
 <div class="wrap"><table class="t"><thead><tr><th>Bản</th><th>Ngày giờ (UTC+7)</th><th>Thay đổi</th></tr></thead><tbody>
+<tr><td>2.20 <span class="tg new">Mới 05/12 16:35</span></td><td class="stamp">05/12/2026 16:35</td><td>Thêm tài liệu kỹ thuật gộp từ 6 chương NotebookLM: <code>docs/tham-khao/tai-lieu-ky-thuat-knitai.md</code> (đã lọc vòng lặp nguồn, sửa 23 điểm sai/lệch, nhãn tin cậy riêng, 9 câu hỏi mới chờ đưa vào Phiếu chốt). Chỉ thêm tham chiếu ở P2, không đổi thiết kế</td></tr>
 <tr><td>2.19 <span class="tg new">Mới 04/12 13:00</span></td><td class="stamp">04/12/2026 13:00</td><td>B1 viết lại 3 cột (đã xong, đang chờ, rủi ro) kèm giờ merge thật từ GitHub; B2 chỉ còn việc mở, mới nhất trước, có giờ; B3 và B4 sửa trạng thái cũ (đã merge), thêm giờ; ô dài trong bảng tự rút còn 3 dòng, bấm Xem thêm</td></tr>
-<tr><td>2.18 <span class="tg new">Mới 04/12 12:50</span></td><td class="stamp">04/12/2026 12:50</td><td>Ô tóm tắt đầu trang, ô số liệu và các khối tổng quan bấm được để mở mục chi tiết tương ứng (có hỗ trợ bàn phím)</td></tr>
+<tr><td>2.18</td><td class="stamp">04/12/2026 12:50</td><td>Ô tóm tắt đầu trang, ô số liệu và các khối tổng quan bấm được để mở mục chi tiết tương ứng (có hỗ trợ bàn phím)</td></tr>
 <tr><td>2.17</td><td class="stamp">04/12/2026 12:40</td><td>Làm gọn bố cục: đầu trang tóm tắt 4 ô, mỗi mục là thẻ đóng mở mặc định đóng (kèm nút Mở hết/Thu hết), bảng biểu đồ và chi tiết tiến độ gập lại, chú giải tag gập lại, bỏ đoạn lịch sử bản lặp ở đầu trang, gỡ tag Mới đã cũ</td></tr>
 <tr><td>2.16</td><td class="stamp">04/12/2026 12:15</td><td>Gộp báo cáo “Đánh giá tổng thể KnitAI Studio” (02/12) vào P5 dạng cô đọng, bỏ phần lỗi thời (hiện trạng 02/12, kế hoạch tuần, nguồn); ghi giờ phút cho bảng lịch sử và Version; thêm chú giải và tag <i>Mới</i>/<i>Quan trọng</i> ở các mục chính; thêm mục P5 vào sơ đồ</td></tr>
 <tr><td>2.15</td><td class="stamp">03/12/2026 23:05</td><td>Ghi bảng mã mũi 0–255 có tên và nhóm, nhãn “chưa kiểm chứng” chỉ cho mã nâng cao và Option Line, đối chiếu <code>knitout_to_dat_python</code> với bản nháp <code>.dat</code>; P1 thêm câu 15 (kiểm .dat thật: R3, R6, L10); cập nhật A5, EX4, bảng version, tiến độ</td></tr>

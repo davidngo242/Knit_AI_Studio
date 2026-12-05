@@ -182,6 +182,7 @@ h2{margin-top:30px}
 <h2 id="a3">A3. Giao diện &amp; Trải nghiệm (UI/UX)</h2>
 <div class="key"><ul>
 <li><b>Nguyên tắc thiết kế cốt lõi:</b> Người dùng mục tiêu <b>không phải họa sĩ và không biết Photoshop/KnitPaint</b>. Mọi thông số kỹ thuật phức tạp phải ẩn sau các nút chọn sẵn (Preset) và thanh trượt trực quan có phản hồi tức thì.</li>
+<li><span class="tg new">Mới 05/12 17:50</span> <b>Tài liệu kỹ thuật trong app:</b> nút “Tài liệu kỹ thuật” (thanh bên và thanh trên) mở popup cho người mới và kỹ thuật viên: máy và cỡ kim, kiểu dệt và mặt sau, float, sợi, file và bảng mã, quy trình, bảng ngưỡng. Mỗi ý có nhãn tin cậy bằng chữ dễ hiểu (Đã kiểm trên máy xưởng / Theo tài liệu hãng / Tạm tính, chờ xưởng / Chưa chắc). Nút “?” cạnh Ngưỡng float, Kiểu mặt sau và nút “Đọc hướng dẫn” ở cảnh báo float, khổ lưới mở đúng mục. Nguồn duy nhất: <code>docs/huong-dan/ky-thuat.md</code>; chưa có tiếng Anh.</li>
 <li><b>Cập nhật 03/12 (David chốt):</b> Studio chạy <b>toàn màn hình kiểu CAD</b> với <b>2 chế độ</b>: <b>Cơ bản</b> (AI/bộ luật tự kiểm mũi, thư viện mẫu con kéo thả) và <b>Chuyên sâu</b> (sửa từng mũi bằng palette mã mũi, gần với KnitPaint). Cả 2 chế độ đều có tư vấn và kiểm lỗi. Panel Cấu hình dạng danh sách dễ hiểu. Bảng lỗi Locate liệt kê hàng/kim và bấm để nhảy tới ô. Có <b>6 màn hình</b>: Thư viện, Tạo mới (3 bước), AI đang tạo + 3 phương án, Studio, Xuất xưởng, Cài đặt (kết nối AI). Hiện mới có <b>prototype tương tác dùng dữ liệu giả</b> (<a href="https://claude.ai/artifact/VYExaB4Fjpc2n1FCCr6k9b">xem prototype</a>); <b>app dùng thử v0.4</b> đã chạy local trên máy David (xem B4). Bảng mã mũi (nay 0–255, chỉ một phần có tên) <b>chưa đối chiếu với bảng mã KnitPaint thật</b>. Từ 2.14, chế độ Chuyên sâu có tab <b>Lệnh</b> với 4 lệnh kiểu KnitPaint (xem EX1 và A5).</li>
 </ul></div>
 <div class="wrap"><table class="t"><thead><tr><th>Màn hình / Khu vực</th><th>Thiết kế trải nghiệm cho người không chuyên</th><th>Hành động chính</th></tr></thead><tbody>
@@ -311,7 +312,7 @@ h2{margin-top:30px}
 <h2 id="b1">B1. Tổng quan tiến độ</h2>
 <div class="tri">
 <div class="tricol ok"><h3>Đã xong <span class="mutei">mới nhất trước, giờ UTC+7</span></h3><ul class="tlv">
-<li><time>05/12 17:20</time><span>Spec 2.21, code khung K1 vùng kim, K8 theo kiểu mặt sau, ô Kiểu mặt sau trong Studio và prototype <i>PR #27, #28, #30</i></span></li>
+<li><time>05/12 17:20</time><span>Spec 2.21, code khung K1 vùng kim, K8 theo kiểu mặt sau, ô Kiểu mặt sau, popup Tài liệu kỹ thuật trong app và prototype <i>PR #27, #28, #30, #31</i></span></li>
 <li><time>04/12 12:31</time><span>Spec 2.16–2.18: gộp đánh giá, bố cục gọn, ô bấm được <i>PR #21–#23</i></span></li>
 <li><time>03/12 23:05</time><span>Bảng mã mũi 0–255 có tên, đối chiếu <code>.dat</code> <i>PR #20</i></span></li>
 <li><time>03/12 22:55</time><span>4 lệnh kiểu KnitPaint, AI gọi lệnh <i>PR #18</i></span></li>

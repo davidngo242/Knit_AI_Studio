@@ -1,0 +1,128 @@
+import pytest
+from fastapi.testclient import TestClient
+
+from app.main import app
+from engine.shaping import (
+    Density, Measurements, Rules, density_from_swatch, grade, plan_body, plan_garment, plan_grading, plan_sleeve, schedule,
+)
+
+client = TestClient(app)
+D7 = Density(28, 40)
+
+
+def test_schedule_sums_and_even_intervals():
+    s = schedule(8, 48, 2)
+    assert sum(a * t for a, t in ((x["amount"], x["times"]) for x in s["steps"])) == 8
+    assert all(x["every"] % 2 == 0 for x in s["steps"])
+    assert s["rows_used"] <= 48 and not s["overflow"]
+
+
+def test_schedule_remainder_and_overflow():
+    s = schedule(5, 40, 2)  # 2+2+1
+    assert [o[1] for o in s["offsets"]] == [2, 2, 1]
+    o = schedule(5, 6, 1)
+    assert o["overflow"] is True
+    assert schedule(0, 10, 1)["offsets"] == []
+    with pytest.raises(ValueError):
+        schedule(3, 10, 0)
+
+
+def test_density_and_swatch():
+    assert D7.needles(50) == 140 and D7.rows(62) == 248
+    d = density_from_swatch(28, 40, 10, 10)
+    assert (d.wales, d.courses, d.provisional) == (28, 40, False)
+    with pytest.raises(ValueError):
+        density_from_swatch(0, 1, 1, 1)
+
+
+def test_body_profile_consistent_with_steps():
+    m = Measurements()
+    p = plan_body(m, D7, Rules(), front=True)
+    assert p.cast_on == 140 and p.widest == 140 and p.total_rows == 248
+    # hàng đầu đủ bề rộng, hàng cuối chỉ còn bậc gập vai cuối
+    assert p.profile[0] == [[0, 140]]
+    w = [sum(b - a for a, b in segs) for segs in p.profile]
+    assert w[24] == 140  # hết bo, chưa vào nách
+    # sau nách giảm đúng (W - vai)/2 mỗi bên: rộng ngoài ở ngay trước vai = 118
+    a_end = 248 - 12  # trước vai
+    assert p.profile[a_end - 1][0][0] == 11 and p.profile[a_end - 1][-1][1] == 140 - 11
+    # mọi hàng đối xứng quanh tâm
+    for segs in p.profile:
+        assert segs[0][0] + segs[-1][1] == 140
+    # cổ tách đôi ở hàng cuối, mỗi vai còn đúng số kim vai cuối
+    last = p.profile[-1]
+    assert len(last) == 2 and last[0][1] - last[0][0] == p.final_needles
+    assert p.mask().sum() == p.stitches_total
+
+
+def test_back_neck_shallower_than_front():
+    f = plan_body(Measurements(), D7, Rules(), True)
+    b = plan_body(Measurements(), D7, Rules(), False)
+    assert sum(1 for s in f.profile if len(s) == 2) > sum(1 for s in b.profile if len(s) == 2)
+
+
+def test_sleeve_increases_to_upper_arm():
+    p = plan_sleeve(Measurements(), D7, Rules())
+    assert p.cast_on == 26 and p.widest == 50
+    assert p.profile[0] == [[12, 38]]
+    row_underarm = 44 * 4 - 1
+    assert p.profile[row_underarm][0][1] - p.profile[row_underarm][0][0] == 50
+    assert p.final_needles == 26  # đỉnh = cap_top_width 9 cm
+
+
+def test_invalid_measurements():
+    with pytest.raises(ValueError):
+        Measurements(chest_width=-1)
+    errs = [x for x in Measurements(shoulder_width=60).check() if x.level == "error"]
+    assert errs
+    with pytest.raises(ValueError):
+        plan_body(Measurements(body_length=20), D7, Rules())
+    with pytest.raises(ValueError):
+        Rules(armhole_dec_step=0)
+
+
+def test_garment_flags_bed_overflow_and_provisional():
+    g = plan_garment(Measurements(chest_width=130), D7, max_needles=336)
+    assert any(m.level == "error" and "kim" in m.text for m in g["messages"] + g["pieces"][0].messages) or \
+        any("giường máy" in m.text for m in g["messages"])
+    assert any("số tạm" in m.text for m in g["messages"])
+
+
+def test_grade_steps_and_overrides():
+    t = grade(Measurements(), "M", ["S", "M", "L", "XL"])
+    assert t["M"].chest_width == 50 and t["L"].chest_width == 52.5 and t["S"].chest_width == 47.5 and t["XL"].chest_width == 55
+    t2 = grade(Measurements(), "M", ["S", "M", "L"], overrides={"L": {"chest_width": 54}})
+    assert t2["L"].chest_width == 54
+    with pytest.raises(ValueError):
+        grade(Measurements(), "XXL", ["S", "M"])
+    with pytest.raises(ValueError):
+        grade(Measurements(), "M", ["M", "M"])
+    with pytest.raises(ValueError):
+        grade(Measurements(), "M", ["S", "M"], step={"foo": 1})
+
+
+def test_grading_compare_monotonic():
+    r = plan_grading(Measurements(), "M", ["S", "M", "L", "XL"], D7)
+    front = [x for x in r["compare"] if x["piece"] == "body_front"]
+    assert [x["d_cast_on"] for x in front][1] == 0
+    assert [x["cast_on"] for x in front] == sorted(x["cast_on"] for x in front)
+
+
+def test_api_defaults_plan_grade_density():
+    d = client.get("/api/shaping/defaults?preset_id=12G").json()
+    assert d["density"]["provisional"] and d["max_needles"]
+    r = client.post("/api/shaping/plan", json={"preset_id": "7G"})
+    assert r.status_code == 200
+    j = r.json()
+    assert [p["piece"] for p in j["pieces"]] == ["body_front", "body_back", "sleeve"] and "Thân trước" in j["text"]
+    assert any("tạm" in m["text"] for m in j["messages"])
+    meas = client.post("/api/shaping/plan", json={"density": {"wales": 30, "courses": 44}}).json()
+    assert not any("Mật độ là số tạm" in m["text"] for m in meas["messages"])
+    assert client.post("/api/shaping/plan", json={"measurements": {"chest_width": -3}}).status_code == 422
+    assert client.post("/api/shaping/plan", json={"measurements": {"bogus": 3}}).status_code == 422
+    assert client.post("/api/shaping/plan", json={"preset_id": "99G"}).status_code == 404
+    g = client.post("/api/shaping/grade", json={"preset_id": "12G"})
+    assert g.status_code == 200 and set(g.json()["plans"]) == {"S", "M", "L", "XL"}
+    assert client.post("/api/shaping/grade", json={"base_size": "Q"}).status_code == 422
+    s = client.post("/api/shaping/density", json={"stitches": 28, "rows": 40, "width_cm": 10, "height_cm": 10})
+    assert s.json() == {"wales": 28.0, "courses": 40.0}

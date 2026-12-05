@@ -8,7 +8,7 @@ import type { BuildInput } from "@/lib/knit/engine";
 import type { Variant } from "@/lib/knit/variants";
 import type { Doc, GaugeId, GaugeInfo, Motif, PieceId, Project } from "@/lib/knit/types";
 
-export const ROUTES = ["thu-vien", "tao-moi", "dang-tao", "phuong-an", "studio", "xuat", "cai-dat"] as const;
+export const ROUTES = ["thu-vien", "tao-moi", "dang-tao", "phuong-an", "studio", "tinh-dang", "xuat", "cai-dat"] as const;
 export type Route = (typeof ROUTES)[number];
 
 function readHash(): string {

@@ -15,6 +15,13 @@ export const HELP: Record<Route, { t: string; p: string; c: string[]; ai: string
     ai: ["AI đọc câu mô tả tiếng Việt và rút ra họa tiết, màu, chữ, hình mảnh, cỡ kim, kích thước.", "Khung “AI hiểu là” cho thấy từng ý AI hiểu và module nào đã hiểu (bộ luật tích hợp hoặc module đã kết nối).", "Ý AI chưa hỗ trợ được báo lại, không đoán bừa."],
     o: ["Mật độ hàng 7G/12G còn là số tạm (P1 câu 3)."],
   },
+  "tinh-dang": {
+    t: "Tính dáng & nhảy size",
+    p: "Nhập số đo và mật độ, nhận số kim, số hàng, lịch tăng giảm và hình dáng từng mảnh; nhảy ra các size từ size gốc.",
+    c: ["Mật độ: lấy của preset (tạm) hoặc nhập từ miếng thử đã giặt.", "Số đo khổ phẳng (cm): ngực, dài, nách, vai, cổ, tay.", "Kết quả: hình dáng, bảng từng đoạn (hàng, kim, tăng giảm), cảnh báo.", "Nhảy size: bảng gia số mỗi size và so sánh kim/hàng."],
+    ai: ["Phần tính là toán tất định, không dùng AI."],
+    o: ["Mật độ là số tạm (phiếu x5/x6).", "Quy tắc giảm kim và gia số size là mặc định tạm, chờ bảng size và thói quen của xưởng."],
+  },
   "dang-tao": {
     t: "AI đang dựng lưới",
     p: "Cho thấy từng bước theo đúng thứ tự engine và ai làm bước nào.",

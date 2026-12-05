@@ -204,3 +204,30 @@ def test_api_check_validation():
     assert client.post("/api/grid/check", json={"preset_id": "7G", "grid": [[0, 1], [0]]}).status_code == 422
     assert client.post("/api/grid/check", json={"preset_id": "7G", "grid": []}).status_code == 422
     assert client.post("/api/grid/check", json={"preset_id": "x", "grid": [[0]]}).status_code == 404
+
+
+# ---- Spec 2.21: K8 theo kiểu mặt sau
+def test_float_check_follows_back_style():
+    import numpy as np
+    from app.config import load_machines
+    from engine.locate import CheckLimits, check_grid
+    p = load_machines().get("12G")
+    g = np.zeros((1, 20), dtype=int)
+    g[0, 0] = 1
+    g[0, 19] = 1  # màu 0 nằm kẹp, màu 1 trôi 18 mũi
+    flo = [i for i in check_grid(g, CheckLimits.from_preset(p)) if i.code == "FLOAT"]
+    assert flo
+    bag = CheckLimits.from_preset(p, "bag")
+    assert not bag.check_float and not [i for i in check_grid(g, bag) if i.code == "FLOAT"]
+    bird = [i for i in check_grid(g, CheckLimits.from_preset(p, "birdseye")) if i.code == "FLOAT"]
+    assert bird and "mắt chim" in bird[0].message
+
+
+def test_grid_check_api_accepts_back_style():
+    from fastapi.testclient import TestClient
+    from app.main import app
+    client = TestClient(app)
+    r = client.post("/api/grid/check", json={"preset_id": "12G", "grid": [[0] * 3 + [1] + [0] * 20 + [1]], "back_style": "bag"})
+    assert r.status_code == 200 and r.json()["back_style"] == "bag"
+    assert not [i for i in r.json()["issues"] if i["code"] == "FLOAT"]
+    assert client.post("/api/grid/check", json={"preset_id": "12G", "grid": [[0, 1]], "back_style": "x"}).status_code == 422

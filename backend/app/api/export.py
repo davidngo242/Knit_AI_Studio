@@ -77,8 +77,10 @@ def _validate(req: PackageRequest) -> tuple[np.ndarray, dict]:
     bad = [c for c in req.palette if not HEX.match(c)]
     if bad:
         raise HTTPException(422, f"Màu không hợp lệ: {bad[0]}")
-    if preset.bed_needles and width > preset.bed_needles.value:
-        raise HTTPException(422, f"Lưới {width} kim vượt khổ máy {req.gauge} ({preset.bed_needles.value} kim)")
+    max_n = preset.max_pattern_needles
+    if max_n and width > max_n:
+        what = "vùng kim dùng được" if preset.usable_needles else "khổ máy"
+        raise HTTPException(422, f"Lưới {width} kim vượt {what} {req.gauge} ({max_n} kim)")
     hard_colors = preset.max_colors_per_row.range[1]
     per_row = [len(set(r[r >= 0].tolist())) for r in g]
     worst = max(per_row)

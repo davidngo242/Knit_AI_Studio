@@ -8,7 +8,8 @@ router = APIRouter(prefix="/api/machines", tags=["machines"])
 
 def _out(p: MachinePreset) -> MachinePresetOut:
     return MachinePresetOut(
-        **p.model_dump(), pending=p.pending_workshop, aspect_ratio=p.stitch_aspect_ratio
+        **p.model_dump(), pending=p.pending_workshop, aspect_ratio=p.stitch_aspect_ratio,
+        max_needles=p.max_pattern_needles
     )
 
 

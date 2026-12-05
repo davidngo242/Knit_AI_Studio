@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "guide": "node scripts/build-guide.mjs",
+    "predev": "node scripts/build-guide.mjs",
+    "prebuild": "node scripts/build-guide.mjs"
   },
   "dependencies": {
     "next": "16.4.6",

@@ -13,6 +13,7 @@ import { saveDoc } from "@/lib/knit/docio";
 import { type Area, type Lock, type Step, NO_LOCK, MAX_CODE, applyCommands, bake, diffEdits, planCommands, toCanvas } from "@/lib/knit/commands";
 import { useLang } from "@/lib/i18n";
 import { checkGrid, rowNo, type Issue, type Level } from "@/lib/knit/checks";
+import { GuideHint, openGuide } from "@/components/Guide";
 import { BACK_STYLES, type BackStyle, type Doc, type Edit, type GridResult, type Project } from "@/lib/knit/types";
 
 const CELL = 8;
@@ -521,8 +522,8 @@ function Studio() {
               <div className="rpane" role="tabpanel"><div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
                 <div className="ctl"><label htmlFor="sColors">{t("Số màu sợi")} <output>{set.colors}</output></label><input id="sColors" type="range" min={2} max={Math.max(2, Math.min(P.pal.length, G.maxColors))} value={set.colors} onChange={(e) => setSet("colors", +e.target.value)} /><small>{t("Gộp màu về màu gần nhất. Máy có tối đa {n} cò sợi.", { n: G.maxColors })}</small></div>
                 <div className="ctl"><label htmlFor="sClean">{t("Độ sạch nhiễu")} <output>{set.clean}</output></label><input id="sClean" type="range" min={0} max={8} value={set.clean} onChange={(e) => setSet("clean", +e.target.value)} /><small>{t("Xóa cụm lẻ nhỏ hơn N mũi.")}</small></div>
-                <div className="ctl"><label htmlFor="sFloat">{t("Ngưỡng float")} <output>{set.fl}</output></label><input id="sFloat" type="range" min={3} max={9} value={set.fl} onChange={(e) => setSet("fl", +e.target.value)} /><small>{t("Sợi trôi mặt sau dài hơn N mũi thì báo. Mặc định {gauge}: {fl} (khoảng {a}–{b}, số tạm).", { gauge: P.gauge, fl: G.fl, a: G.flRange[0], b: G.flRange[1] })}</small></div>
-                <div className="ctl"><label htmlFor="sBack">{t("Kiểu mặt sau")}</label><select id="sBack" value={set.back ?? "float"} onChange={(e) => setSet("back", e.target.value as BackStyle)}>{BACK_STYLES.map(([k, l]) => <option key={k} value={k}>{t(l)}</option>)}</select><small>{set.back === "bag" ? t("Mặt sau đặc, không kiểm float.") : t("Mắt chim và thang tạm dùng cùng ngưỡng float, chờ thợ xác nhận.")}</small></div>
+                <div className="ctl"><label htmlFor="sFloat">{t("Ngưỡng float")} <GuideHint id="float" /> <output>{set.fl}</output></label><input id="sFloat" type="range" min={3} max={9} value={set.fl} onChange={(e) => setSet("fl", +e.target.value)} /><small>{t("Sợi trôi mặt sau dài hơn N mũi thì báo. Mặc định {gauge}: {fl} (khoảng {a}–{b}, số tạm).", { gauge: P.gauge, fl: G.fl, a: G.flRange[0], b: G.flRange[1] })}</small></div>
+                <div className="ctl"><label htmlFor="sBack">{t("Kiểu mặt sau")} <GuideHint id="mat-sau" /></label><select id="sBack" value={set.back ?? "float"} onChange={(e) => setSet("back", e.target.value as BackStyle)}>{BACK_STYLES.map(([k, l]) => <option key={k} value={k}>{t(l)}</option>)}</select><small>{set.back === "bag" ? t("Mặt sau đặc, không kiểm float.") : t("Mắt chim và thang tạm dùng cùng ngưỡng float, chờ thợ xác nhận.")}</small></div>
                 <div className="ctl"><label htmlFor="sRatio">{t("Tỷ lệ ô ngang/dọc")} <output>{vn((set.ratio / 100).toFixed(2))}</output></label><input id="sRatio" type="range" min={50} max={130} value={set.ratio} onChange={(e) => setSet("ratio", +e.target.value)} /><small>{t("Theo mật độ kim/hàng; chỉnh khi ảnh bị dẹt/phình sau khi dệt thử.")}</small></div>
                 <button className="btn primary" style={{ width: "100%" }} onClick={() => { setAiFilter("all"); setAiSel(0); setTab("ai"); app.toast(t("Engine đã kiểm lại {n} hàng", { n: H })); }}>{t("Kiểm mũi lại")}</button>
               </div></div>
@@ -578,6 +579,7 @@ function Studio() {
                       <div className="row">
                         {sel.act === "apply" && <button className="btn primary" onClick={applyTuck}>{t("Để engine chèn mũi bắt sợi")}</button>}
                         {sel.act === "adj" && <button className="btn" onClick={() => jump(g.adj[0][0], g.adj[0][1])}>{t("Xem trên lưới")}</button>}
+                        {(sel.kind === "float" || sel.kind === "bed_width") && <button className="btn" onClick={() => openGuide(sel.kind === "float" ? "float" : "may")}><Icon n="info" />{t("Đọc hướng dẫn")}</button>}
                         {sel.kind && sel.l !== "ok" && <button className="btn" onClick={() => explain(sel)}><Icon n="spark" />{t("AI giải thích")}</button>}
                       </div>
                       {advice && advice.key === advKey && (

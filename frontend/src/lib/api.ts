@@ -14,6 +14,8 @@ export type MachinePreset = {
   products: string[];
   density_per_10cm: { wales: number; courses: number; pending_workshop: boolean };
   bed_needles?: RangedValue | null;
+  usable_needles?: { first: number; last: number; pending_workshop: boolean; source: string } | null;
+  max_needles?: number | null;
   machine?: {
     models: string[]; width_inch: number; width_cm: number;
     max_yarn_carriers: number | null; max_racking_inch: number | null;
@@ -70,7 +72,7 @@ export function toGauge(m: MachinePreset): GaugeInfo {
     pitch: m.needle_pitch_mm,
     fl: m.float_max_stitches.value,
     flRange: m.float_max_stitches.range,
-    maxN: m.bed_needles?.value ?? fb.maxN,
+    maxN: m.max_needles ?? m.bed_needles?.value ?? fb.maxN,
     maxColors: m.max_colors_per_row.range[1],
     colorsDefault: m.max_colors_per_row.value,
     minCluster: m.min_cluster_stitches.value,

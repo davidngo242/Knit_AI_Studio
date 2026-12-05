@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+from typing import Literal
 
 import numpy as np
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
@@ -118,6 +119,8 @@ class CheckRequest(BaseModel):
     max_float: int | None = Field(None, ge=1, description="Ghi đè L_max (tuỳ chọn)")
     max_colors: int | None = Field(None, ge=1, description="Ghi đè K_row (tuỳ chọn)")
     min_cluster: int | None = Field(None, ge=1, description="Ghi đè A_min (tuỳ chọn)")
+    back_style: Literal["float", "birdseye", "ladder", "bag"] = Field(
+        "float", description="Kiểu mặt sau (K8): mỗi kiểu một ngưỡng float; bag không kiểm float")
 
 
 @router.post("/grid/check")
@@ -132,7 +135,7 @@ def grid_check(req: CheckRequest) -> dict:
     grid = np.array(req.grid, dtype=int)
     if grid.min() < 0:
         raise HTTPException(status_code=422, detail="Chỉ số màu phải >= 0")
-    limits = CheckLimits.from_preset(preset)
+    limits = CheckLimits.from_preset(preset, req.back_style)
     over = {k: v for k, v in (("max_float", req.max_float), ("max_colors", req.max_colors),
                               ("min_cluster", req.min_cluster)) if v is not None}
     if over:
@@ -147,5 +150,6 @@ def grid_check(req: CheckRequest) -> dict:
         "needles": grid.shape[1],
         "summary": summarize(issues),
         "thresholds_pending": limits.pending,
+        "back_style": limits.back_style,
         "issues": [i.to_dict() for i in issues],
     }

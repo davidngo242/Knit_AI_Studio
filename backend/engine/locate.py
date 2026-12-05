@@ -21,6 +21,7 @@ from engine.float_check import find_floats
 
 Severity = Literal["error", "warning", "verify"]
 SEVERITY_LABEL = {"error": "Lỗi", "warning": "Cảnh báo", "verify": "Cần xác minh"}
+BACK_STYLE_LABEL = {"float": "sợi nổi", "birdseye": "mắt chim", "ladder": "thang", "bag": "bag đặc"}
 _SEV_ORDER = {"error": 0, "warning": 1, "verify": 2}
 
 
@@ -32,16 +33,21 @@ class CheckLimits:
     max_colors_hard: int
     min_cluster: int        # A_min
     pending: bool = True    # ngưỡng còn là số tạm, chờ xưởng
+    back_style: str = "float"   # kiểu mặt sau (K8): float | birdseye | ladder | bag
+    check_float: bool = True    # False khi mặt sau đặc (bag): không kiểm float
 
     @classmethod
-    def from_preset(cls, preset) -> "CheckLimits":
+    def from_preset(cls, preset, back_style: str = "float") -> "CheckLimits":
+        fl = preset.float_limit_for(back_style)  # ValueError nếu kiểu lạ
         return cls(
-            max_float=preset.float_max_stitches.value,
-            max_float_hard=preset.float_max_stitches.range[1],
+            max_float=(fl or preset.float_max_stitches).value,
+            max_float_hard=(fl or preset.float_max_stitches).range[1],
             max_colors=preset.max_colors_per_row.value,
             max_colors_hard=preset.max_colors_per_row.range[1],
             min_cluster=preset.min_cluster_stitches.value,
-            pending=preset.pending_workshop,
+            pending=preset.pending_workshop or bool(fl and fl.pending_workshop),
+            back_style=back_style,
+            check_float=fl is not None,
         )
 
 
@@ -78,11 +84,12 @@ def check_grid(grid: np.ndarray, limits: CheckLimits) -> list[Issue]:
     issues: list[Issue] = []
 
     # 1) Float dài
-    for f in find_floats(grid, limits.max_float):
+    for f in (find_floats(grid, limits.max_float) if limits.check_float else []):
         sev = _level(f.length, limits.max_float, limits.max_float_hard, limits.pending)
+        style = "" if limits.back_style == "float" else f", mặt sau {BACK_STYLE_LABEL[limits.back_style]}"
         issues.append(Issue(
             sev or "warning", "FLOAT", f.row, f.start, f.length,
-            f"Sợi màu {f.color} trôi {f.length} mũi ở mặt sau (ngưỡng {limits.max_float}).",
+            f"Sợi màu {f.color} trôi {f.length} mũi ở mặt sau (ngưỡng {limits.max_float}{style}).",
             "Thêm mũi bắt sợi (tuck) giữa đoạn, chèn thêm 1 mũi cùng màu, hoặc đổi sang Birdseye.",
             f.color))
 

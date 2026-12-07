@@ -1,8 +1,8 @@
 # Trích xuất theo từng tài liệu: bộ 6 tài liệu kế hoạch G0 (06/12/2026)
 
-Cập nhật 07/12/2026 11:50 (giờ VN). Bản nguyên văn nằm ở thư mục chia sẻ của project, `tham-khao/g0-06-12/01..06` (chưa đưa vào repo). Bản tóm tắt gộp trong repo: `docs/tham-khao/bo-tai-lieu-g0-07-12.md`.
+Cập nhật 07/12/2026 14:10 (giờ VN); nhãn mục 03 đã đổi theo kết quả tự kiểm `pm.zip`. Bản nguyên văn nằm ở thư mục chia sẻ của project, `tham-khao/g0-06-12/01..06` (chưa đưa vào repo). Bản tóm tắt gộp trong repo: `docs/tham-khao/bo-tai-lieu-g0-07-12.md`.
 
-Nhãn: **[Lấy]** dùng được, đã đối chiếu repo hoặc ảnh máy · **[Nguồn ngoài]** từ `pm.zip` do NotebookLM phân tích, chưa tự kiểm, dùng làm đầu mối · **[Chờ duyệt]** đề xuất, David chưa chốt · **[Bỏ]** sai hoặc mâu thuẫn, không đưa vào.
+Nhãn: **[Lấy]** dùng được, đã đối chiếu repo hoặc ảnh máy · **[Đã tự kiểm]** đã đếm lại trên `pm.zip` gốc bằng script dùng một lần (07/12) · **[Nguồn ngoài]** do NotebookLM phân tích, chưa tự kiểm, dùng làm đầu mối · **[Chờ duyệt]** đề xuất, David chưa chốt · **[Bỏ]** sai hoặc mâu thuẫn, không đưa vào.
 
 ---
 ## 01. Tổng quan sản phẩm, kiến trúc, định vị 3 vùng
@@ -37,17 +37,17 @@ Nhãn: **[Lấy]** dùng được, đã đối chiếu repo hoặc ảnh máy ·
 ---
 ## 03. Đặc tả nhị phân `pm.zip` (185 tệp)
 
-**Toàn bộ là [Nguồn ngoài]**: đúng về số học nội bộ nhưng chưa đối chiếu với file gốc.
+**Phần cốt lõi [Đã tự kiểm] 07/12** (185 tệp, nén LZSS, header, palette 768 byte, bố cục RLE, Option Line mặc định, 27 mã bàn kim; script chạy trên laptop, kết quả do luồng Dev (local) báo). **Số đã sửa:** 142 mảnh và 52.297 hàng (gốc ghi 129 và 52.253); hàng khai báo bề rộng mã 1 chỉ ở 81/142 mảnh; mã 13 ở 41 mảnh (gốc ghi 25); Stitch Value dải 10–136 và #09–#11 không cố định; phân nhóm tệp mã máy theo offset chưa xác nhận.
 - Kiểm kê 12 định dạng: 90 `.000`, 17 `.SEQ`, 12 `.DAT` (+ `.FIF`, `.PID`, `.fls`, `.grp` mỗi loại 12), 9 `.2026`, 4 `.QFD`, 3 `.999`, 1 `.666`, 1 `.CHUADAO`.
 - `.DAT`: bọc nén `SDS LZSS COMPRESS Ver 1.00`; header 512 byte; palette 3 mặt phẳng P0/P1/P2 (768 byte) + 256 byte 0; ảnh RLE từ `0x600`, 4096 × 8192 pixel; bố cục đáy lên đỉnh.
 - Bố cục ngang: Option Line trái L20..L1 (`xL+0..39`), bàn kim, Option Line phải R1..R20 (`xR2-2..xR2+37`); cặp `[nhãn, giá trị]` ghi trái sang phải ở cả hai bên.
-- Thống kê Option Line trên 52.253 hàng: L7=13 (99,1%), L10=0, L12 = L11 + 10, R2=102 (77,4%), R3 chủ yếu 5 (dải 2–9), R6=5 (thân), R11=1 hoặc 4 (không dùng 101).
+- Thống kê Option Line (tỷ lệ tính trên bản cũ 52.253 hàng, chưa tính lại; giá trị mặc định đã xác nhận): L7=13 (99,1%), L10=0, L12 = L11 + 10, R2=102 (77,4%), R3 chủ yếu 5 (dải 2–9), R6=5 (thân), R11=1 hoặc 4 (không dùng 101).
 - 27 mã màu bàn kim, 7 mã cốt lõi: 1, 2, 3, 4, 6, 51, 52; mã 12 (Back Tuck) không có trong mẫu.
 - `.SEQ`: vỏ ASCII, `REPEAT=<NNN>`, dòng `<số> <tên.000> <số lượng>`, 10 byte `FF` cuối. `.QFD`: cố định 2.944 byte, xưởng gần như dùng một preset.
-- 104 tệp mã máy KNICAD chia 3 nhóm; nhóm C để lộ bảng Stitch Value 18 byte (44–136).
+- 104 tệp mã máy KNICAD; chia 3 nhóm chưa xác nhận; một số tệp để lộ bảng Stitch Value 18 byte (dải thực đo 10–136).
 
 **Bỏ:** coi Stitch Value là mật độ mũi/hàng (là độ chặt cam, không ghi đè `density_per_10cm`).
-**Cảnh báo:** nhãn "kiểm chứng 100% byte-level" chưa đúng; NotebookLM đọc văn bản, không tự mở file nhị phân. Cần `pm.zip` gốc để tự đếm lại (phiếu d12).
+**Cảnh báo:** nhãn "kiểm chứng 100% byte-level" của tài liệu gốc vẫn chưa đúng nguyên văn (có số lệch như trên). Phiếu d12 đã đóng với kết quả tự kiểm.
 **Bảo mật:** dữ liệu khách (6 mã hàng), chỉ để trong `customer/`, không commit.
 
 ---
@@ -74,7 +74,7 @@ Nhãn: **[Lấy]** dùng được, đã đối chiếu repo hoặc ảnh máy ·
 - [Lấy] Bảng trạng thái module (K1–K11, EX1–EX6, SH1) khớp spec và `main`; 302 test khớp spec 2.23.
 - [Lấy] Bảy rủi ro R1–R7 (mở file sai, sai mật độ, vỡ chữ 12G, tự biên dịch `.000`, người dùng không dùng nổi, một người phình phạm vi, Shima ra NEURALKNIT.AI).
 - [Lấy] Đóng PR #19 (đang mở, 83 commit, cũ): cần David đồng ý.
-- [Nguồn ngoài] Checklist `dat_format.py`: giải/nén LZSS, palette 768 byte từ `MAU 1.DAT`, Option Line mặc định xưởng, ghi đáy lên đỉnh. Chỉ dùng sau khi `pm.zip` được tự kiểm và c17 được duyệt.
+- [Nguồn ngoài] Checklist `dat_format.py`: giải/nén LZSS, palette 768 byte từ `MAU 1.DAT`, Option Line mặc định xưởng, ghi đáy lên đỉnh. `pm.zip` đã tự kiểm phần cốt lõi; vẫn chờ kết quả G0 và c17 trước khi làm.
 - [Lấy] Thêm profile 12G từ `.fls`: chỉ lấy `Gage` và `BedSize`, không coi `SES122Si` là máy thật.
 
 **Sửa:** nhánh `claude/dat-writer-draft` lạc hậu 81 commit, viết lại trên `main` thay vì cập nhật rồi merge. Bộ ghi chỉ cần ghi không nén nếu KnitPaint chấp nhận; LZSS cần khi đọc kho cũ.

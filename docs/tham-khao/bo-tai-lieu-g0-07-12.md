@@ -1,14 +1,15 @@
 # Bộ 6 tài liệu kế hoạch G0 (06/12/2026): thông tin dùng được
 
-Cập nhật 07/12/2026 13:00 (giờ VN); quyết định của David 07/12 12:42 ở mục 6 và 7. Nguồn: bộ 6 tài liệu David gửi (01 tổng quan, 02 hồ sơ máy, 03 đặc tả nhị phân `pm.zip`, 04 AI Co-pilot, 05 hiện trạng và rủi ro, 06 kế hoạch G0 và lộ trình 8 tuần). Bản đánh giá đầy đủ nằm ở báo cáo "Đánh giá bộ 6 tài liệu kế hoạch G0" (artifact riêng của project).
+Cập nhật 07/12/2026 14:10 (giờ VN); quyết định của David 07/12 12:42 ở mục 6 và 7; kết quả tự kiểm `pm.zip` ở mục 1. Nguồn: bộ 6 tài liệu David gửi (01 tổng quan, 02 hồ sơ máy, 03 đặc tả nhị phân `pm.zip`, 04 AI Co-pilot, 05 hiện trạng và rủi ro, 06 kế hoạch G0 và lộ trình 8 tuần). Bản đánh giá đầy đủ nằm ở báo cáo "Đánh giá bộ 6 tài liệu kế hoạch G0" (artifact riêng của project).
 
 ## 0. Nhãn tin cậy
 
-- **Nguồn ngoài, chưa tự kiểm**: số liệu từ `pm.zip` và `data.zip` do NotebookLM phân tích từ mẫu thật của xưởng. Tài liệu gốc ghi "đã kiểm chứng 100% byte-level", nhưng NotebookLM đọc văn bản, không tự mở file nhị phân; ta chưa có `pm.zip` trong project files nên chưa tự đếm lại. Các con số cộng khớp nhau (185 tệp, 52.253 hàng) nên dùng làm đầu mối, chưa dùng làm sự thật chốt.
+- **Đã tự kiểm (07/12/2026, script dùng một lần chạy trên laptop với `pm.zip` gốc; kết quả do luồng Dev (local) báo lại, tài liệu này chưa chạy lại)**: phần cốt lõi của tài liệu 03 đúng: 185 tệp, nén LZSS, header, palette 768 byte, bố cục RLE, Option Line mặc định, 27 mã bàn kim. Nhãn "kiểm chứng 100% byte-level" của tài liệu gốc vẫn chưa đúng nguyên văn vì một số số liệu lệch (xem mục 1, các dòng ghi "số đã sửa").
+- **Nguồn ngoài, chưa tự kiểm**: phần còn lại của `pm.zip` và toàn bộ `data.zip` (NotebookLM phân tích): quy luật size và tên file, cấu hình `.fls`, phân nhóm tệp mã máy theo offset (chưa xác nhận), gói cài.
 - **Đã đối chiếu repo**: khớp với code trên `main` hoặc với ảnh máy đã lưu ở `docs/thong-so-may/`.
 - **Đề xuất, chờ David duyệt**: chưa chốt, không áp dụng.
 
-## 1. Tổng kết `pm.zip` (nguồn ngoài, chưa tự kiểm)
+## 1. Tổng kết `pm.zip` (cốt lõi đã tự kiểm 07/12; số đã sửa ghi rõ bên dưới)
 
 185 tệp, 12 định dạng: 90 `.000`, 17 `.SEQ`, 12 `.DAT` (MAU 1–12) kèm 12 `.FIF`, 12 `.PID`, 12 `.fls`, 12 `.grp`, 9 `.2026`, 4 `.QFD`, 3 `.999`, 1 `.666`, 1 `.CHUADAO`. Mã hàng thật gồm 6 mã (26AT01, 26CL-007, AT04, AT05, F010, PL2335). Đây là dữ liệu khách của xưởng: chỉ để trong `customer/`, không commit.
 
@@ -18,10 +19,12 @@ Cập nhật 07/12/2026 13:00 (giờ VN); quyết định của David 07/12 12:4
 
 - Bọc ngoài bằng nén `SDS LZSS COMPRESS Ver 1.00` (chữ ký ASCII ở đầu, kích thước giải nén `uint32` ở `0x40`, luồng LZSS từ `0x44`).
 - Sau khi giải nén: header 512 byte (x_max 4095, y_max 8191), palette 1.024 byte (3 mặt phẳng P0/P1/P2 mỗi mặt 256 byte, cộng 256 byte 0), ảnh RLE từ `0x600` gồm các cặp `[mã màu, số lần lặp]`, tổng 4096 × 8192 pixel, run không vượt biên hàng.
-- Bố cục theo hàng: Option Line trái L20..L1 (mỗi cột 2 pixel, `xL+0..39`), bàn kim, Option Line phải R1..R20 (`xR2-2..xR2+37`). Mỗi cặp ghi `[nhãn, giá trị]` từ trái sang phải ở cả hai bên. Chiều dọc từ đáy lên đỉnh, sau mảnh có 1 hàng trống và 1 hàng khai báo bề rộng mã 1.
+- Bố cục theo hàng: Option Line trái L20..L1 (mỗi cột 2 pixel, `xL+0..39`), bàn kim, Option Line phải R1..R20 (`xR2-2..xR2+37`). Mỗi cặp ghi `[nhãn, giá trị]` từ trái sang phải ở cả hai bên. Chiều dọc từ đáy lên đỉnh, sau mảnh có 1 hàng trống; hàng khai báo bề rộng mã 1 chỉ có ở 81/142 mảnh (số đã sửa: tài liệu gốc coi là có ở mọi mảnh).
 - Thứ tự kênh màu R/G/B trong palette chưa chốt; dùng nguyên 768 byte trích từ `MAU 1.DAT` thay vì tự suy.
 
-### 1.2. Option Line thực tế (52.253 hàng, 129 mảnh)
+### 1.2. Option Line thực tế (đã tự kiểm: 142 mảnh, 52.297 hàng; tài liệu gốc ghi 129 mảnh, 52.253 hàng)
+
+Các giá trị mặc định dưới đây đã được xác nhận. Các tỷ lệ phần trăm tính trên con số cũ (52.253 hàng), chưa tính lại trên 52.297 hàng, nên chỉ dùng để thấy xu hướng.
 
 | Cột | Giá trị phổ biến | Ghi chú |
 |---|---|---|
@@ -36,13 +39,13 @@ Cập nhật 07/12/2026 13:00 (giờ VN); quyết định của David 07/12 12:4
 
 ### 1.3. Mã màu bàn kim
 
-27 mã khác 0. Bảy mã cốt lõi có ở cả 12 tệp: `3` (hai giường/bo/cast-off), `1` (giường trước), `2` (giường sau), `51`/`52` (chuyển mũi trước ↔ sau), `6`, `4`. Mã `12` (Back Tuck) không có trong 27 mã này; giữ trạng thái thử nghiệm cho K9 chứ không kết luận mã này không tồn tại. Mã `13` là vạch dừng, nằm trong bàn kim ở 25/129 mảnh.
+27 mã khác 0 (đã tự kiểm). Bảy mã cốt lõi có ở cả 12 tệp: `3` (hai giường/bo/cast-off), `1` (giường trước), `2` (giường sau), `51`/`52` (chuyển mũi trước ↔ sau), `6`, `4`. Mã `12` (Back Tuck) không có trong 27 mã này; giữ trạng thái thử nghiệm cho K9 chứ không kết luận mã này không tồn tại. Mã `13` là vạch dừng, nằm trong bàn kim ở 41/142 mảnh (số đã sửa: tài liệu gốc ghi 25/129).
 
 ### 1.4. `.SEQ`, `.QFD`, mã máy
 
 - `.SEQ`: vỏ ASCII `START … END`, ghi `REPEAT=<NNN>`, các dòng `<số> <tên.000> <số lượng>`, 10 byte `FF` ở cuối. Áo có tay gom `Back:1 + Front:1 + Sleeve:2`; áo sát nách gom `Front:1 + Back:1`. Phụ kiện (cổ, nẹp, trụ) không đưa vào `.SEQ`.
 - `.QFD`: cố định 2.944 byte, xưởng gần như dùng một preset duy nhất.
-- 104 tệp mã máy KNICAD chia 3 nhóm; 14 tệp nhóm C (`.2026`, `.999`, `.666`, `.CHUADAO`) để lộ bảng Stitch Value (bản ghi 18 byte, dải 44–136). Giá trị này là **độ chặt cam, không phải mật độ mũi/hàng trên 10 cm**; không dùng để ghi đè mật độ w × c.
+- 104 tệp mã máy KNICAD; việc chia 3 nhóm theo offset chưa xác nhận. Một số tệp (`.2026`, `.999`, `.666`, `.CHUADAO`) để lộ bảng Stitch Value (bản ghi 18 byte, dải thực đo 10–136; số đã sửa: tài liệu gốc ghi 44–136, và các kênh #09–#11 không cố định như tài liệu gốc nói). Giá trị này là **độ chặt cam, không phải mật độ mũi/hàng trên 10 cm**; không dùng để ghi đè mật độ w × c.
 
 ## 2. Quy luật sản xuất xưởng (nguồn ngoài, chưa tự kiểm; khớp hướng đã duyệt 05/12)
 
@@ -82,7 +85,7 @@ Lưu ý khi áp dụng: ngưỡng "AI hiểu 17/20" cần nói rõ đo trên c�
 - **c18 (đóng băng tính năng mới trên `main` tới khi có kết quả G0): ĐÃ CHỐT, đồng ý.** Vẫn cho sửa lỗi, đồng bộ tài liệu và việc giảm rủi ro G0 (script dùng một lần không vào `main`).
 - **c17 (xuất `.DAT` có Option Line mặc định xưởng trong MVP): TẠM HOÃN CHỐT TỚI SAU G0.** Không đưa bộ ghi `.DAT` vào `main` trước G0. Ở G0 nạp thử song song 9 file `.BMP` và 1 `.DAT` do script dùng một lần sinh; kết quả mở trên KnitPaint xưởng quyết định MVP xuất `.BMP`, `.DAT` hay cả hai.
 - **PR #19:** đã đóng, không merge (07/12).
-- **pm.zip (d12):** David sẽ chép vào `customer/` (đã bị `.gitignore` chặn, không commit); Claude tự đếm lại cấu trúc bằng script dùng một lần rồi đổi nhãn "chưa tự kiểm" ở mục 1 cho phần kiểm được.
+- **pm.zip (d12):** David sẽ chép vào `customer/` (đã bị `.gitignore` chặn, không commit); Claude tự đếm lại cấu trúc bằng script dùng một lần rồi đổi nhãn "chưa tự kiểm" ở mục 1 cho phần kiểm được. **Xong 07/12 14:10**: đã tự kiểm phần cốt lõi, số lệch đã sửa ở mục 1; phiếu d12 đóng. File `.DAT` thử cho bước A2 đã sinh ở `customer/_out` trên laptop (chưa mở KnitPaint).
 - **Mốc G1 "AI hiểu 17/20 câu tiếng Việt":** đo bắt buộc trên bộ luật tích hợp (mặc định, offline) trước; nếu bật plugin LLM thì đo thêm một lượt riêng để đối chiếu.
 
 ## 7. Lộ trình 8 tuần điều chỉnh (đề xuất của Claude, David đồng ý điều chỉnh tuần đệm và giảm tải tuần 3, 4, 7–8)

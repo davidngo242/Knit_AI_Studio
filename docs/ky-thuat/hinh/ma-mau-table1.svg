@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 148" style="font-family:Segoe UI,Arial,sans-serif;font-size:12px">
+<rect x="2" y="2" width="34" height="34" fill="#000000" stroke="#5a6675"/>
+<text x="42" y="16" font-weight="700" fill="currentColor">0</text><text x="42" y="32" fill="#5a6675">#000000</text>
+<text x="2" y="54" fill="currentColor">Miss / nền</text>
+<rect x="152" y="2" width="34" height="34" fill="#ff0000" stroke="#5a6675"/>
+<text x="192" y="16" font-weight="700" fill="currentColor">1</text><text x="192" y="32" fill="#5a6675">#ff0000</text>
+<text x="152" y="54" fill="currentColor">Front knit</text>
+<rect x="302" y="2" width="34" height="34" fill="#00ff00" stroke="#5a6675"/>
+<text x="342" y="16" font-weight="700" fill="currentColor">2</text><text x="342" y="32" fill="#5a6675">#00ff00</text>
+<text x="302" y="54" fill="currentColor">Back knit</text>
+<rect x="452" y="2" width="34" height="34" fill="#ffff00" stroke="#5a6675"/>
+<text x="492" y="16" font-weight="700" fill="currentColor">3</text><text x="492" y="32" fill="#5a6675">#ffff00</text>
+<text x="452" y="54" fill="currentColor">Dệt 2 giường</text>
+<rect x="602" y="2" width="34" height="34" fill="#0000ff" stroke="#5a6675"/>
+<text x="642" y="16" font-weight="700" fill="currentColor">4</text><text x="642" y="32" fill="#5a6675">#0000ff</text>
+<text x="602" y="54" fill="currentColor">Cable (dưới)</text>
+<rect x="752" y="2" width="34" height="34" fill="#ff00ff" stroke="#5a6675"/>
+<text x="792" y="16" font-weight="700" fill="currentColor">5</text><text x="792" y="32" fill="#5a6675">#ff00ff</text>
+<text x="752" y="54" fill="currentColor">Cable (trên)</text>
+<rect x="2" y="76" width="34" height="34" fill="#00ffff" stroke="#5a6675"/>
+<text x="42" y="90" font-weight="700" fill="currentColor">6</text><text x="42" y="106" fill="#5a6675">#00ffff</text>
+<text x="2" y="128" fill="currentColor">Front knit + move 1P</text>
+<rect x="152" y="76" width="34" height="34" fill="#ff67bd" stroke="#5a6675"/>
+<text x="192" y="90" font-weight="700" fill="currentColor">11</text><text x="192" y="106" fill="#5a6675">#ff67bd</text>
+<text x="152" y="128" fill="currentColor">Front tuck</text>
+<rect x="302" y="76" width="34" height="34" fill="#906cb4" stroke="#5a6675"/>
+<text x="342" y="90" font-weight="700" fill="currentColor">12</text><text x="342" y="106" fill="#5a6675">#906cb4</text>
+<text x="302" y="128" fill="currentColor">Back tuck</text>
+<rect x="452" y="76" width="34" height="34" fill="#51ffde" stroke="#5a6675"/>
+<text x="492" y="90" font-weight="700" fill="currentColor">16</text><text x="492" y="106" fill="#5a6675">#51ffde</text>
+<text x="452" y="128" fill="currentColor">No needle selection</text>
+<rect x="602" y="76" width="34" height="34" fill="#7f0000" stroke="#5a6675"/>
+<text x="642" y="90" font-weight="700" fill="currentColor">99</text><text x="642" y="106" fill="#5a6675">#7f0000</text>
+<text x="602" y="128" fill="currentColor">Links process</text>
+</svg>

@@ -50,6 +50,8 @@ Bảy mã cốt lõi có ở cả 12 file `pm.zip`: 3, 1, 2, 51, 52, 6, 4 [Đã 
 
 - File `KnitPaint/Table1.cot` (2048 byte) = 512 byte đầu + 256 mục × (R, G, B, mỗi kênh `uint16 LE`). [Đã kiểm chứng]
 - Khớp 209/219 ô màu mẫu trong help. Một số mã: 0 `#000000`, 1 `#ff0000`, 2 `#00ff00`, 3 `#ffff00`, 4 `#0000ff`, 5 `#ff00ff`, 6 `#00ffff`, 11 `#ff67bd`, 12 `#906cb4`, 16 `#51ffde`, 99 `#7f0000`.
+![Hình 2.1. Màu hiển thị mặc định (Table 1) của một số mã, lấy từ Table1.cot của bộ cài; tên lệnh theo Color No. List. Màu chỉ để nhìn, nghĩa nằm ở số mã.](hinh/ma-mau-table1.svg)
+
 - Palette trong `.PAK` (sau khi đảo byte) khớp Table 1 ở 244–250/256 mục.
 - Bảng đầy đủ: `bang-mau-table1.csv` ở thư mục chia sẻ (ngoài git).
 - `samples/bmp/calibration_8bit.bmp` của repo dùng bảng màu riêng, không ô nào trùng Table 1 (chỉ số 0 là trắng, KnitPaint là đen). Khi thử nạp BMP nên có thêm biến thể dùng Table 1 để tách biến "màu hay chỉ số" (N8).

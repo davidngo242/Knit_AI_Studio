@@ -6,6 +6,7 @@ paragraphs, blockquotes, **bold**, `code`, [links](x).
 """
 from __future__ import annotations
 
+import base64
 import html
 import re
 from pathlib import Path
@@ -57,6 +58,17 @@ def inline(t: str) -> str:
     return re.sub(r"\x00(\d+)\x00", lambda m: codes[int(m.group(1))], t)
 
 
+MIME = {".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml"}
+
+
+def figure(path: str, caption: str) -> str:
+    """Inline an image of docs/ky-thuat/ as a data URI, with its caption."""
+    f = SRC / path
+    data = base64.b64encode(f.read_bytes()).decode("ascii")
+    return (f'<figure><img src="data:{MIME[f.suffix.lower()]};base64,{data}" alt="{html.escape(caption)}" loading="lazy">'
+            f"<figcaption>{inline(caption)}</figcaption></figure>")
+
+
 def convert(md: str, sec: str) -> str:
     out: list[str] = []
     lines = md.splitlines()
@@ -95,6 +107,15 @@ def convert(md: str, sec: str) -> str:
                     items[-1] += " " + lines[i].strip()
                     i += 1
             out.append(f"<{tag}>" + "".join(f"<li>{inline(x)}</li>" for x in items) + f"</{tag}>")
+            continue
+        if ln.startswith("!["):
+            figs = []
+            while i < len(lines) and lines[i].startswith("!["):
+                m2 = re.match(r"!\[(.*)\]\(([^)]+)\)\s*$", lines[i])
+                figs.append(figure(m2.group(2), m2.group(1)))
+                i += 1
+            cls = "gal" if len(figs) > 1 else "one"
+            out.append(f'<div class="{cls}">' + "".join(figs) + "</div>")
             continue
         if ln.startswith(">"):
             buf = []
@@ -143,6 +164,12 @@ code{font:13px Consolas,monospace;background:var(--nob);padding:1px 5px;border-r
 a{color:var(--acc)}
 .s{display:inline-block;padding:0 7px;border-radius:4px;font-size:12.5px;font-weight:600;white-space:nowrap}
 .fail{color:var(--fail);background:var(--failb)}.warn{color:var(--warn);background:var(--warnb)}.rev{color:var(--rev);background:var(--revb)}.no{color:var(--no);background:var(--nob)}.ok{color:var(--ok);background:var(--okb)}
+figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px}
+figure img{display:block;width:100%;height:auto;background:#fff;border-radius:4px;image-rendering:auto}
+figure img[src^="data:image/png"]{image-rendering:pixelated}
+figcaption{font-size:13.5px;color:var(--mute);margin-top:8px;max-width:80ch}
+.one{margin:6px 0 16px;max-width:900px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px;margin:6px 0 16px}
 .top{position:fixed;right:16px;bottom:16px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:10px 16px;color:var(--ink);text-decoration:none}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-weight:400}.stack td:empty{display:none}}
 @media print{nav,.top{display:none}body{background:#fff}}

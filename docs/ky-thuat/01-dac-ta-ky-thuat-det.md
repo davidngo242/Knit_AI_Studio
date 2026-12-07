@@ -12,6 +12,8 @@ Bản 1.0, 07/12/2026 19:00 (giờ VN). Nhãn tin cậy: xem `README.md`. Thay c
 - Hàng ngắn (short rows): chỉ dệt một đoạn kim rồi quay đầu, tạo độ cong/phồng.
 - Hệ thống đầu đan (system): một xe có thể mang 2–6 bộ cam; mỗi lượt chạy làm được nhiều hàng. Cách chia hàng cho hệ thống do Option Line R4 quyết định (file 02).
 
+![Hình 1.1. Mặt cắt máy dệt kim phẳng 2 giường chữ V: sơ đồ nguyên lý do KnitAI vẽ theo mô tả ở mục 1.1, không theo tỉ lệ, không phải bản vẽ của hãng.](hinh/v-bed.svg)
+
 ### 1.2 Máy thật ở xưởng
 
 | Dữ kiện | Giá trị | Nhãn |
@@ -28,6 +30,14 @@ Bản 1.0, 07/12/2026 19:00 (giờ VN). Nhãn tin cậy: xem `README.md`. Thay c
 | Phần mềm | SDS-ONE KnitPaint (help bản A-56, bộ cài A-51 lite do Shaoxing Jinhao đóng gói); máy xưởng không có tên trong danh sách Select Machine của help | [Đã kiểm chứng] đọc bộ cài 07/12 |
 
 Ảnh gốc: `docs/thong-so-may/`.
+
+Ảnh màn hình thật của WEI HUAN WSG122SV (David chụp 03/12/2026; xoay thẳng và thu nhỏ, nội dung giữ nguyên):
+
+![Hình 1.2. Khởi động: bộ điều khiển Weihuan, Ver 20111217.](hinh/may-01-khoi-dong.jpg)
+![Hình 1.3. SEQUENTIAL KNIT: 357试机.SEQ gồm B12-TH.000 và B12-TAY.000, mỗi chi tiết một file .000.](hinh/may-03-seq.jpg)
+![Hình 1.4. Y. CARR. POS: 8 ray (RAIL 1–8), hai hệ thống (--1 P--, --2 P--), mỗi hệ cột L/R; ray 3–8 bên L của hệ 1 đang có giá trị.](hinh/may-05-y-carr-pos.jpg)
+![Hình 1.5. PAT. DEVELOPMENT: dòng 1 ghi CODE 2, SET 85, RESET 394, START 1. Cách hiểu "vùng mẫu kim 85–394" là suy luận, chưa hỏi thợ.](hinh/may-06-pat-dev.jpg)
+![Hình 1.6. SPEED: tốc độ H/M/L 0,65/0,45/0,35 m/s.](hinh/may-07-speed.jpg)
 
 ### 1.3 Công thức [Đã kiểm chứng phép tính]
 - Số kim giường: `N = W(inch) × G`. 48 × 7 = 336; 48 × 12 = 576.
@@ -57,6 +67,8 @@ Collapse (gom mũi về giường sau) → Shift (racking) → Expand (trả v�
 - Hai đại lượng không thay nhau được.
 - Suy luận chưa có nguồn: 5 mũi × 3,63 mm ≈ 18 mm (7G) và 7 mũi × 2,12 mm ≈ 15 mm (12G) gần cùng chiều dài sợi nổi. Nếu xưởng xác nhận, nên đặt ngưỡng theo mm rồi đổi ra mũi theo cỡ kim.
 - Kiểu mặt sau đổi nghĩa float: sợi nổi (float) dùng Lmax; birdseye và ladder có ngưỡng riêng (đang tạm bằng Lmax); bag đặc thì không kiểm float.
+
+![Hình 1.7. Ví dụ K8 chạy thật: lưới 3 hàng × 16 kim (2 màu) đưa vào find_floats với Lmax = 4; khung đỏ là kết quả engine trả về.](hinh/float-k8.svg)
 
 ## 3. Sợi, mật độ, độ chặt
 
@@ -110,6 +122,8 @@ Thuần toán, không đụng `.DAT`/`.000`. Code: `backend/engine/shaping.py` (
 - Kim = số đo (cm, khổ phẳng nửa vòng) × mật độ kim / 10; hàng = số đo × mật độ hàng / 10; làm tròn số chẵn để hai bên đối xứng. [Đã kiểm chứng phép tính]
 - Mỗi bên giảm (kim ngoài − kim vai) / 2: gập đầu nách một lần rồi rải đều phần còn lại trên chiều cao nách, nhịp hàng chẵn. Cổ gập giữa một lần rồi giảm hai bên; vai giảm bậc, bậc cuối gập hết. [Nội bộ/giả định] chờ thói quen xưởng (P1 câu 16–18)
 - Lịch ghi dạng "giảm/tăng s kim mỗi k hàng × n lần".
+![Hình 1.8. Hình dáng thân trước, thân sau, tay do engine SH1 tính với số đo mặc định (size M tạm) và mật độ preset 7G tạm 28 × 40 / 10 cm. Chỉ minh họa cách tính, chưa phải dáng áo của xưởng.](hinh/tinh-dang-size-m.svg)
+
 - Nhảy size: size i = size gốc + (i − vị trí size gốc) × gia số từng số đo; ghi đè được bằng số đo thật. [Nội bộ/giả định]
 - Rủi ro: sai 5% mật độ thì cả bộ size lệch; cần miếng thử đo mật độ cho từng loại sợi.
 - Quy luật xưởng (nguồn ngoài, chưa tự kiểm): thân và tay nhảy từng size; cổ và nẹp gộp 2–3 size một file; hai chuẩn tên file `<Mã>-<B|F|S|N|T>-<Size>` và `<Mã>-<TH|TAY|CO|TRU|NEP>`.

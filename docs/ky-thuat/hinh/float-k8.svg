@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 816 152" style="font-family:Segoe UI,Arial,sans-serif;font-size:13px">
+<text x="0" y="16" fill="#1c2530">Kim 0 → 15. Ô đỏ viền: đoạn float dài hơn Lmax = 4 do engine (K8) tìm ra</text>
+<rect x="0" y="34" width="24" height="24" fill="#1f3a6b" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="26" y="34" width="24" height="24" fill="#1f3a6b" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="52" y="34" width="24" height="24" fill="#f2efe6" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="78" y="34" width="24" height="24" fill="#f2efe6" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="104" y="34" width="24" height="24" fill="#f2efe6" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="130" y="34" width="24" height="24" fill="#f2efe6" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="156" y="34" width="24" height="24" fill="#f2efe6" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="182" y="34" width="24" height="24" fill="#f2efe6" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="208" y="34" width="24" height="24" fill="#1f3a6b" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="234" y="34" width="24" height="24" fill="#1f3a6b" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="260" y="34" width="24" height="24" fill="#f2efe6" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="286" y="34" width="24" height="24" fill="#f2efe6" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="312" y="34" width="24" height="24" fill="#1f3a6b" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="338" y="34" width="24" height="24" fill="#1f3a6b" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="364" y="34" width="24" height="24" fill="#1f3a6b" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="390" y="34" width="24" height="24" fill="#1f3a6b" stroke="#9aa5b1" stroke-width=".5"/>
+<text x="424" y="51" fill="#1c2530">Hàng 0: màu navy trôi 6 kim</text>
+<rect x="0" y="60" width="24" height="24" fill="#1f3a6b" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="26" y="60" width="24" height="24" fill="#f2efe6" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="52" y="60" width="24" height="24" fill="#f2efe6" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="78" y="60" width="24" height="24" fill="#1f3a6b" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="104" y="60" width="24" height="24" fill="#1f3a6b" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="130" y="60" width="24" height="24" fill="#f2efe6" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="156" y="60" width="24" height="24" fill="#f2efe6" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="182" y="60" width="24" height="24" fill="#1f3a6b" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="208" y="60" width="24" height="24" fill="#1f3a6b" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="234" y="60" width="24" height="24" fill="#f2efe6" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="260" y="60" width="24" height="24" fill="#f2efe6" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="286" y="60" width="24" height="24" fill="#1f3a6b" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="312" y="60" width="24" height="24" fill="#1f3a6b" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="338" y="60" width="24" height="24" fill="#f2efe6" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="364" y="60" width="24" height="24" fill="#f2efe6" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="390" y="60" width="24" height="24" fill="#1f3a6b" stroke="#9aa5b1" stroke-width=".5"/>
+<text x="424" y="77" fill="#1c2530">Hàng 1: không có float > 4</text>
+<rect x="0" y="86" width="24" height="24" fill="#1f3a6b" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="26" y="86" width="24" height="24" fill="#1f3a6b" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="52" y="86" width="24" height="24" fill="#1f3a6b" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="78" y="86" width="24" height="24" fill="#1f3a6b" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="104" y="86" width="24" height="24" fill="#f2efe6" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="130" y="86" width="24" height="24" fill="#f2efe6" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="156" y="86" width="24" height="24" fill="#f2efe6" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="182" y="86" width="24" height="24" fill="#f2efe6" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="208" y="86" width="24" height="24" fill="#f2efe6" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="234" y="86" width="24" height="24" fill="#f2efe6" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="260" y="86" width="24" height="24" fill="#f2efe6" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="286" y="86" width="24" height="24" fill="#1f3a6b" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="312" y="86" width="24" height="24" fill="#1f3a6b" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="338" y="86" width="24" height="24" fill="#1f3a6b" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="364" y="86" width="24" height="24" fill="#1f3a6b" stroke="#9aa5b1" stroke-width=".5"/>
+<rect x="390" y="86" width="24" height="24" fill="#1f3a6b" stroke="#9aa5b1" stroke-width=".5"/>
+<text x="424" y="103" fill="#1c2530">Hàng 2: màu navy trôi 7 kim</text>
+<rect x="51" y="33" width="156" height="26" fill="none" stroke="#d11" stroke-width="2.5"/>
+<rect x="103" y="85" width="182" height="26" fill="none" stroke="#d11" stroke-width="2.5"/>
+</svg>

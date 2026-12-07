@@ -1,0 +1,1 @@
+needles=72 rows=86 colours_after_quantize=4 floats_over_4=122

@@ -10,6 +10,7 @@ Bản 1.0, 07/12/2026 19:00 (giờ VN). Gom tri thức kỹ thuật đang rải 
 | 02 | [Bảng mã mũi và Option Line](02-bang-ma-va-option-line.md) | Gán mã mũi, đọc hoặc ghi cột tùy chọn, so bảng mã của app với KnitPaint |
 | 03 | [Định dạng file](03-dinh-dang-file.md) | Viết hoặc đọc `.DAT`, `.PAK`, BMP; hiểu file xưởng nạp máy |
 | 04 | [Đặc tả phần mềm](04-dac-ta-phan-mem.md) | Sửa engine, API, hồ sơ máy, lớp AI, lưu trữ |
+| 05 | [Câu hỏi chờ chốt](05-cau-hoi-chot.md) | Xem câu hỏi kỹ thuật còn mở (để cuối cùng) |
 
 Bản đọc dễ một file: `tai-lieu-ky-thuat.html` (sinh bằng `python scripts/build_ky_thuat_html.py`; sửa `.md` rồi chạy lại). Hình ở `hinh/`: ảnh máy thật lấy từ `docs/thong-so-may/`, hình dữ liệu do engine chạy thật, sơ đồ có ghi rõ là sơ đồ; sinh lại bằng `python scripts/build_ky_thuat_figures.py` (cần cài `backend/requirements.txt`).
 
@@ -29,7 +30,7 @@ Mỗi ý ghi nguồn (đường dẫn file, mục spec, trang help). Kết luậ
 
 - Kiến thức kỹ thuật mới (kết quả dệt thử, `.DAT` thật, trả lời của thợ về máy) ghi vào đây trước, rồi spec chỉ ghi quyết định hoặc trạng thái và trỏ sang.
 - Đổi thuật toán hoặc thông số máy 7G/12G: sửa file 01 hoặc 04, đồng thời cập nhật spec theo `CLAUDE.md` (A5 cho quyết định, B4 cho mốc, P4 cho lịch sử).
-- Câu hỏi còn mở: ghi ở mục "Câu hỏi mở" của file liên quan **và** đưa vào Phiếu chốt; không hỏi lẻ.
+- Câu hỏi còn mở: ghi vào file 05 (luôn để cuối) **và** đưa vào Phiếu chốt; không hỏi lẻ.
 - Không chép nguyên văn help hay tài liệu hãng vào đây. Bản trích nguyên văn nằm ngoài git (thư mục chia sẻ `tham-khao/knitpaint/`); ở đây chỉ tóm tắt kèm nguồn.
 - Dữ liệu khách (`.DAT`, `.000`, ảnh) không vào repo; chỉ ghi số liệu tổng hợp.
 

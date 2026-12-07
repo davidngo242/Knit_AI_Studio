@@ -20,6 +20,7 @@ FILES = [
     ("bang-ma", "02-bang-ma-va-option-line.md", "02. Bảng mã & Option Line"),
     ("dinh-dang", "03-dinh-dang-file.md", "03. Định dạng file"),
     ("phan-mem", "04-dac-ta-phan-mem.md", "04. Phần mềm"),
+    ("cau-hoi", "05-cau-hoi-chot.md", "05. Câu hỏi chờ chốt"),
 ]
 LINKS = {f: k for k, f, _ in FILES}
 BADGES = {
@@ -195,6 +196,7 @@ def build() -> str:
             "Mã mũi theo loại máy, Option Line, bảng 256 màu, chỗ lệch với app",
             ".DAT, .PAK, .000, .SEQ, BMP của KnitAI, hãng khác",
             "Kiến trúc, engine K1–K11, lệnh, SH1, xuất gói, API, AI, lưu trữ",
+            "Câu hỏi kỹ thuật còn mở, để cuối cùng",
         ]))
     return f"""<!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">

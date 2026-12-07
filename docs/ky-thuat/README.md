@@ -1,0 +1,45 @@
+# Tài liệu kỹ thuật phần mềm dệt kim máy KnitAI
+
+Bản 1.0, 07/12/2026 19:00 (giờ VN). Gom tri thức kỹ thuật đang rải ở spec (A2, A4, A5, P2, P5) và `docs/tham-khao/` về một chỗ, tách theo đúng loại: kỹ thuật dệt, bảng mã, định dạng file, phần mềm.
+
+## Mục lục
+
+| # | File | Đọc khi |
+|---|---|---|
+| 01 | [Đặc tả kỹ thuật dệt](01-dac-ta-ky-thuat-det.md) | Cần hiểu máy, kiểu dệt, float, sợi, mật độ, quy trình ra máy, ngưỡng kiểm |
+| 02 | [Bảng mã mũi và Option Line](02-bang-ma-va-option-line.md) | Gán mã mũi, đọc hoặc ghi cột tùy chọn, so bảng mã của app với KnitPaint |
+| 03 | [Định dạng file](03-dinh-dang-file.md) | Viết hoặc đọc `.DAT`, `.PAK`, BMP; hiểu file xưởng nạp máy |
+| 04 | [Đặc tả phần mềm](04-dac-ta-phan-mem.md) | Sửa engine, API, hồ sơ máy, lớp AI, lưu trữ |
+
+## Nhãn tin cậy (dùng chung cả bộ)
+
+| Nhãn | Nghĩa |
+|---|---|
+| **[Đã kiểm chứng]** | Có bằng chứng: máy thật, ảnh màn hình, lời David/thợ, file đã tự đọc, phép tính tự kiểm, help hãng đã tự đọc |
+| **[Nguồn ngoài]** | Tài liệu hãng hoặc học thuật qua bên thứ ba (NotebookLM, tài liệu G0), chưa tự đọc bản gốc |
+| **[Nội bộ/giả định]** | Số hoặc quy tắc do dự án tự đặt, chờ xưởng xác nhận (`pending_workshop` trong code) |
+| **[Nghi vấn]** | Mâu thuẫn với dữ kiện đã biết hoặc không kiểm được; không dùng làm căn cứ |
+| **[Chưa biết]** | Chưa có nguồn nào; ghi rõ để khỏi đoán |
+
+Mỗi ý ghi nguồn (đường dẫn file, mục spec, trang help). Kết luận do suy luận thì ghi "suy luận".
+
+## Quy tắc cập nhật
+
+- Kiến thức kỹ thuật mới (kết quả dệt thử, `.DAT` thật, trả lời của thợ về máy) ghi vào đây trước, rồi spec chỉ ghi quyết định hoặc trạng thái và trỏ sang.
+- Đổi thuật toán hoặc thông số máy 7G/12G: sửa file 01 hoặc 04, đồng thời cập nhật spec theo `CLAUDE.md` (A5 cho quyết định, B4 cho mốc, P4 cho lịch sử).
+- Câu hỏi còn mở: ghi ở mục "Câu hỏi mở" của file liên quan **và** đưa vào Phiếu chốt; không hỏi lẻ.
+- Không chép nguyên văn help hay tài liệu hãng vào đây. Bản trích nguyên văn nằm ngoài git (thư mục chia sẻ `tham-khao/knitpaint/`); ở đây chỉ tóm tắt kèm nguồn.
+- Dữ liệu khách (`.DAT`, `.000`, ảnh) không vào repo; chỉ ghi số liệu tổng hợp.
+
+## Nguồn đã gộp
+
+| Nguồn | Gộp vào |
+|---|---|
+| `docs/tham-khao/tai-lieu-ky-thuat-knitai.md` (+ bản `.html`), 05/12 | 01, 03 |
+| Spec A4 (K1–K11, SH1, EX4, bảng "Nguồn gốc ngưỡng"), P2 (thuật ngữ, điều rút ra về file) | 01, 02, 03, 04 |
+| `docs/tham-khao/bo-tai-lieu-g0-07-12.md` (kết quả tự kiểm `pm.zip`) | 02, 03 |
+| `docs/tham-khao/knitpaint/doi-chieu-knitout-to-dat.md`, `bang-ma-knitpaint-va-option-line.md` | 02, 03 |
+| Báo cáo đọc bộ cài SDS-ONE KnitPaint 07/12 (help CHM, Table1, 737 `.PAK`), thư mục chia sẻ `tham-khao/knitpaint/` | 02, 03 |
+| Mã nguồn `backend/engine/`, `backend/app/`, `presets/machines.json` (main `b933147`) | 04 |
+
+Các file nguồn trên giữ nguyên để tra lịch sử; khi khác nhau thì bộ này là bản mới hơn.

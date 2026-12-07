@@ -1,0 +1,99 @@
+# 03. Định dạng file
+
+Bản 1.0, 07/12/2026 19:00 (giờ VN). Nhãn tin cậy: xem `README.md`. Gom từ spec P2 ("Định dạng file: điều rút ra"), A5, `tham-khao/tai-lieu-ky-thuat-knitai.md` mục 4, `tham-khao/bo-tai-lieu-g0-07-12.md` mục 1, `tham-khao/knitpaint/doi-chieu-knitout-to-dat.md`, báo cáo đọc bộ cài KnitPaint 07/12 và `backend/engine/bmp_export.py`.
+
+## 1. Họ file Shima SDS-ONE KnitPaint
+
+Vai trò theo help (`KnitPaintE.chm/Supplement/extension.htm`, `Standard/Save.htm`, `Standard/Open.htm`). [Đã kiểm chứng]
+
+| Đuôi | Vai trò | KnitAI |
+|---|---|---|
+| `.DAT` | Bản vẽ gốc (original drawing) | Có thể ghi (sau G0, mục 2) |
+| `.PID` | Ảnh thu nhỏ cho danh mục ảnh; cần cùng tên `.DAT` khi mở bằng picture directory | Chưa cần: mở thẳng `.DAT` không cần `.PID` (suy luận) |
+| `.FIF` | Kích thước màn hình, vị trí, bảng màu | Không ghi |
+| `.FLS`, `.FLG` | Thông tin loại máy (FLS cho Paint, FLG cho KnitPaint) | Chỉ đọc tham khảo Gage, BedSize |
+| `.QFD` | Auto Process Parameters + cài đặt automatic software | Không ghi (hoãn, David 07/12) |
+| `.QUS` | Giá trị lần trước của cài đặt automatic software | |
+| `.AKD` | Vị trí điều khiển (với FIRST, SWG-X, New SWG-V, New SES-S WG thì nằm trong `.000`) | |
+| `.000` | Dữ liệu dệt (kết quả Auto Process), header "SHIMA SEIKI KNICAD" | **Không ghi** ở mọi giai đoạn trước khi có thỏa thuận/kiểm định của hãng |
+| `.101`, `.201`, `.666`, `.999` | Pattern, control, yarn adjustment, adjustment data | Không ghi |
+| `.SEQ` | Schedule: ghép nhiều `.000` | Không ghi (hoãn bộ sinh `.SEQ`) |
+| `.PAK`, `.PDL` | Package base pattern, danh sách thư mục package | Chỉ đọc tham khảo (mục 3) |
+| `.COT`, `.PLT` | Bảng màu, palette đã sắp | Table 1: file 02 mục 3 |
+
+"Save As New Group" lưu cùng tên trong một thư mục: `abc.DAT`, `abc.fls`, `abc.FIF`, `abc.PID` (và `abc.FLG`); lưu lại thì thêm nhánh 001, 002. Help **không** mô tả cấu trúc nhị phân của file nào: bố cục dưới đây là tự đọc file.
+
+## 2. `.DAT`
+
+### 2.1 Lớp bọc ngoài (file thật của xưởng) [Đã kiểm chứng] tự kiểm `pm.zip` 07/12
+- Chữ ký ASCII `SDS LZSS COMPRESS Ver 1.00` ở đầu; kích thước giải nén `uint32` ở `0x40`; luồng LZSS từ `0x44`.
+- knitout_to_dat_python ghi `.DAT` không bọc LZSS và vẫn được báo là mở được trong KnitPaint [Nguồn ngoài]. Bản không nén có mở được trên KnitPaint của xưởng không: thử ở G0.
+
+### 2.2 Sau giải nén
+| Vùng | Nội dung | Nguồn |
+|---|---|---|
+| `0x000`–`0x1FF` | Header: `uint16 LE` x_min, y_min, x_max, y_max ở `0x00`–`0x06`; số 1000 ở `0x08` và `0x10`; còn lại 0. File xưởng: x_max 4095, y_max 8191 | [Đã kiểm chứng] `pm.zip`; khớp knitout_to_dat |
+| `0x200`–`0x5FF` | Palette 1.024 byte: 3 mặt phẳng × 256 byte + 256 byte 0 | [Đã kiểm chứng] `pm.zip`. Thứ tự kênh chưa chốt; khi ghi dùng nguyên 768 byte trích từ `MAU 1.DAT`. `.PAK` cho thấy dạng R[256] G[256] B[256] (mục 3) |
+| từ `0x600` | Ảnh RLE: cặp `[mã màu, số lần lặp]`, run ≤ 255, không vắt qua hàng, không trailer | [Đã kiểm chứng] |
+
+### 2.3 Bố cục bản vẽ
+- Hàng đầu file là **hàng thấp nhất** (đáy → đỉnh). [Đã kiểm chứng] `pm.zip`
+- Một hàng (theo knitout_to_dat): lề 10 + 20 cột Option Line trái (mỗi cột 2 pixel) + đệm 4 + dấu 13 + vùng kim + dấu 13 + đệm 4 + 20 cột Option Line phải + lề 10. File xưởng: L20..L1 ở `xL+0..39`, R1..R20 ở `xR2-2..xR2+37`; mỗi cặp `[nhãn, giá trị]` ghi trái sang phải ở cả hai bên.
+- Chiều dọc (knitout_to_dat): đệm 5 hàng đáy, 3 hàng khởi động, các lượt dệt, 3 hàng kết, 1 hàng trống, hàng khai báo bề rộng (mã 1), đệm 6 hàng đỉnh. Trong `pm.zip` hàng bề rộng chỉ có ở 81/142 mảnh. [Đã kiểm chứng] số mảnh
+- Giá trị Option Line mặc định của xưởng: file 02 mục 4.
+
+### 2.4 Trạng thái
+- Bộ ghi `.DAT` chưa có trên main; nhánh `claude/dat-writer-draft` không merge (David 07/12), sau G0 viết mới sạch. Ở G0 dùng script dùng một lần, không vào main.
+- Kế thừa mã knitout_to_dat_python (MIT, pre-alpha v0.0.4) phải giữ LICENSE và ghi nguồn.
+
+## 3. `.PAK` (package base pattern)
+
+737 file trong `KnitPaint/.../SHAPE/` của bộ cài (Doubling 396, PPK 60, PC1 32, PF0 30, nhóm FUS/IFFUS/UFUS, CKIC/DKIC...). Đọc toàn bộ 07/12; chỉ mục từng file ở thư mục chia sẻ (`pak-chi-muc.csv`). Không nén, không mã hóa. [Đã kiểm chứng] trừ chỗ ghi khác.
+
+| Vùng | Nội dung |
+|---|---|
+| `0x000` | `uint16 LE` x1, y1, x2, y2; số 1000 ở `0x08` (cùng kiểu header `.DAT`) |
+| `0x040` | `Package File` (729 file) hoặc `NewSDS Package File` |
+| `0x200`–`0x4FF` | Palette R[256], G[256], B[256], mỗi mặt lưu dạng word 16-bit đảo byte; sau khi đảo, 244–250/256 mục trùng Table 1 |
+| từ `0x600` | Raster không nén, mỗi hàng 2W byte (W = x2 − x1 + 1) |
+| Option Line | Mỗi cột 4 byte: trái `[nền, giá trị, nền, số thanh]`, phải `[nền, số thanh, nền, giá trị]`; vùng mẫu giữa thanh L1 và R1 |
+
+- 414 file 1 đoạn, 323 file 2 đoạn (mẫu cơ sở + mẫu nén).
+- [Chưa biết]: mỗi điểm là 1 hay 2 byte; vì sao số hàng đọc được chỉ khoảng H/2.
+- Kiểm chéo help: thanh tô màu L3 = 10, R3 = 10/11/12, R1 = 11/12/6/7, L1 = 6/7 khớp mô tả package; L20 chứa số package.
+- Giá trị: mẫu thật của Shima về cách vẽ giảm kim, doubling, fuse kèm Option Line; dùng đối chiếu khi làm tính dáng v1.5 và khi viết bộ ghi `.DAT`. Không thay được `.DAT` thật (không RLE, không hàng khởi động/kết). Không cần cho G0.
+
+## 4. File chạy máy và lịch
+
+- `.SEQ`: vỏ ASCII `START … END`, `REPEAT=<NNN>`, các dòng `<số> <tên.000> <số lượng>`, 10 byte `FF` cuối. Áo có tay: `Back:1 + Front:1 + Sleeve:2`; sát nách `Front:1 + Back:1`; cổ, nẹp, trụ không vào `.SEQ`. [Đã kiểm chứng] vỏ; quy luật gom [Nguồn ngoài]
+- `.QFD`: cố định 2.944 byte; xưởng gần như dùng một preset. [Nguồn ngoài]
+- 104 tệp mã máy KNICAD; một số (`.2026`, `.999`, `.666`, `.CHUADAO`) có bảng Stitch Value (bản ghi 18 byte, dải 10–136). Phân nhóm theo offset chưa xác nhận. [Đã kiểm chứng] dải; nhóm [Nguồn ngoài]
+- `.fls`: 12/12 file ghi `Gage=12`, máy ảo `SES122Si`, MaxCarrier = 8. [Đã kiểm chứng]
+- `.MCN` trong bộ cài (109 file cấu hình máy, chủ yếu FIRST, SWG-V, SWG-X): có `MACH`, `GAGE` (mã số), `CARR`; không có bảng giải nghĩa nên không rút được cỡ kim/khổ. [Chưa biết]
+
+## 5. BMP do KnitAI xuất (EX4)
+
+Code: `backend/engine/bmp_export.py`. [Đã kiểm chứng] đọc mã
+- BMP Windows, `BITMAPINFOHEADER` 40 byte, `BI_RGB` (không nén), đúng 1 pixel = 1 mũi; không co giãn, không làm mịn, không dithering.
+- 8-bit indexed: lưới chứa chỉ số bảng màu, luôn ghi đủ 256 mục màu. 24-bit: ghi màu BGR của từng mũi.
+- Hàng lưu từ dưới lên, đệm bội số 4 byte. Cạnh tối đa 10.000.
+- Profile: `apex3` (Shima APEX3/KnitPaint, 8-bit), `hq_pds` (Hengqiang, 8-bit), `raynen` (Raynen KnitCAD, 8-bit), `rgb24` (24-bit chung).
+- **Chưa nạp thử vào CAD nào.** Chưa biết KnitPaint/Paint giữ chỉ số hay gán lại (N8). SDS-ONE Paint mở được BMP ở chế độ FC (RGB) hoặc CT (256 màu); KnitPaint không nhắc BMP trong help. [Đã kiểm chứng] help
+- Rủi ro: mã 1, 2 dùng làm "màu sợi" có thể bị CAD hiểu thành lệnh mũi nếu thợ nạp vào lớp chương trình. Cần bảng ánh xạ theo hãng do thợ chốt khi nạp thử.
+
+## 6. Hãng khác [Đã kiểm chứng] web 02/12 trừ chỗ ghi khác
+
+| Hãng | File | Nhập ảnh |
+|---|---|---|
+| Stoll M1plus / CREATE PLUS | | BMP/TIF/PCX, 1 pixel = 1 mũi, tự giảm màu; CREATE PLUS 2.10 nhập bmp/jpg/png |
+| Raynen QiLi KnitCAD | `.KNI`; máy `.001` + CNT/PAT/PRM/SET/YAR | Mở BMP và DAT; nhập BMP có bảng dịch màu sang mã Raynen |
+| Hengqiang 制版 980 | Xuất CNT, PAT | [Chưa biết] sổ tay EN 2025 chưa đọc |
+| Knitout (`.k`) | Văn bản lệnh dệt trung gian | Nguồn mở; tham khảo cho v1.5 |
+
+NotebookLM gán `.kni/.001` cho Hengqiang, kiểm chứng 02/12 gán cho Raynen: [Nghi vấn] có thể cả hai dùng tên giống nhau.
+
+## 7. Nguyên tắc
+
+1. Với Shima, `.DAT` hợp hơn BMP (có bằng chứng `.DAT` từ script ngoài mở được trong KnitPaint). Với Hengqiang, Raynen, BMP vẫn là cửa vào chính.
+2. Không tự ghi file chạy máy (`.000`, `.001`, CNT/PAT) trước khi có thỏa thuận hoặc kiểm định của hãng.
+3. Không dùng palette hay giá trị Option Line trong code chạy cho tới khi có `.DAT` thật mở thử thành công.

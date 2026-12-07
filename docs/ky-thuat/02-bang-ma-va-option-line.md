@@ -2,11 +2,17 @@
 
 Bản 1.0, 07/12/2026 19:00 (giờ VN). Nhãn tin cậy: xem `README.md`. Gom từ: bảng mã David đưa (`tham-khao/knitpaint/bang-ma-knitpaint-va-option-line.md`), đối chiếu knitout_to_dat_python (`tham-khao/knitpaint/doi-chieu-knitout-to-dat.md`), kết quả tự kiểm `pm.zip` (`tham-khao/bo-tai-lieu-g0-07-12.md` mục 1), đọc help SDS-ONE KnitPaint và 737 `.PAK` (07/12, báo cáo ở thư mục chia sẻ `tham-khao/knitpaint/phan-tich-bo-cai-knitpaint.md`). Bảng của app: `frontend/src/lib/knit/stitch-codes.json`, `option-lines.json`.
 
+> **Ý chính**
+> - Số trong bản vẽ KnitPaint là **lệnh mũi**; màu chỉ để nhìn.
+> - Bảng mã và nghĩa từng cột Option Line **đổi theo loại máy** chọn ở Select Machine. Loại máy ở xưởng chưa biết (câu x39).
+> - 7 mã có ở cả 12 file thật của xưởng: 1, 2, 3, 4, 6, 51, 52.
+> - Bảng mã của app đang lệch ở 6/7 (move, không phải transfer), 20/30 và 80/90, 101/102, R6, R7, R11. Sửa sau G0 (mục 6).
+
 ## 1. Nguyên tắc
 
 1. **Mã màu là lệnh mũi.** Trong bản vẽ KnitPaint mỗi số 0–255 là một thao tác kim. Màu hiển thị chỉ để nhìn: help ghi đổi màu trong bảng không đổi chức năng của mã (`KnitPaintE.chm/BottomMenu/Color_Meter.htm`). [Đã kiểm chứng]
-2. **Bảng mã và Option Line phụ thuộc loại máy** chọn ở Select Machine. Help có bảng riêng cho SSG/SIG, SES, New SES, FIRST, SWG-V, New SWG-V, SWG-X, LAPIS, SPL, SWG021/041, New SES-S WG, New SES-C WG, Intarsia/Jacquard. Cùng một cột có thể khác nghĩa (L13 = "Used Bed" ở FIRST/SWG-X, "Auto transfer" ở máy WG, không có ở SSG/SIG). [Đã kiểm chứng] help
-3. Máy xưởng không có tên trong help. Dữ liệu thật `pm.zip` dùng máy ảo `SES122Si`; suy luận: gần nhất là họ SES/SSG. Loại máy chọn trong KnitPaint ở xưởng: **[Chưa biết]**, đã đưa vào câu hỏi mở.
+2. **Bảng mã và Option Line phụ thuộc loại máy.** Loại máy chọn ở Select Machine. Help có bảng riêng cho SSG/SIG, SES, New SES, FIRST, SWG-V, New SWG-V, SWG-X, LAPIS, SPL, SWG021/041, New SES-S WG, New SES-C WG, Intarsia/Jacquard. Cùng một cột có thể khác nghĩa (L13 = "Used Bed" ở FIRST/SWG-X, "Auto transfer" ở máy WG, không có ở SSG/SIG). [Đã kiểm chứng] help
+3. **Máy xưởng không có tên trong help.** Dữ liệu thật `pm.zip` dùng máy ảo `SES122Si`; suy luận: gần nhất là họ SES/SSG. Loại máy chọn trong KnitPaint ở xưởng: **[Chưa biết]**, đã đưa vào câu hỏi mở.
 4. **Bản vẽ gốc dùng chỉ mục, không dùng số vật lý.** R3 là tổ hợp cò 1–127; số cò thật và số lần lặp (R1/R2) nhập ở hộp thoại Auto Process Parameter, lưu trong `.QFD`. Mô hình "R3 = số cò, R1 = hướng chạy" của knitout_to_dat_python là mô hình khác (gần với dữ liệu sau Auto Process). [Đã kiểm chứng] help `SSG_SIG/R03/SG_R3_col1.htm`, `SSG_SIG/R01/SG_R1,2_col1.htm`
 5. Giá trị 6/7 vẽ trên R1/L1 là chế độ **Direction** của lệnh Draw Option Line (6 phải, 7 trái), không phải nghĩa của cột. [Đã kiểm chứng] help `Knit_menu/Draw_Option_Line.htm`
 

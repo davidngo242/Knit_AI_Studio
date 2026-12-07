@@ -2,6 +2,12 @@
 
 Bản 1.0, 07/12/2026 19:00 (giờ VN). Nhãn tin cậy: xem `README.md`. Gom từ spec P2 ("Định dạng file: điều rút ra"), A5, `tham-khao/tai-lieu-ky-thuat-knitai.md` mục 4, `tham-khao/bo-tai-lieu-g0-07-12.md` mục 1, `tham-khao/knitpaint/doi-chieu-knitout-to-dat.md`, báo cáo đọc bộ cài KnitPaint 07/12 và `backend/engine/bmp_export.py`.
 
+> **Ý chính**
+> - `.DAT` của xưởng nén LZSS; giải nén ra header 512 byte, bảng màu, ảnh RLE; hàng đầu file là hàng **đáy**.
+> - `.PAK` là mẫu package dựng sẵn của Shima, không nén: dùng tham khảo cho tính dáng và bộ ghi `.DAT`, không cần cho G0.
+> - KnitAI **không ghi** `.000`, `.SEQ`, `.QFD` và file chạy máy của hãng khác.
+> - BMP của KnitAI: 1 pixel = 1 mũi, 8-bit có bảng màu hoặc 24-bit; **chưa nạp thử vào CAD nào**.
+
 ## 1. Họ file Shima SDS-ONE KnitPaint
 
 Vai trò theo help (`KnitPaintE.chm/Supplement/extension.htm`, `Standard/Save.htm`, `Standard/Open.htm`). [Đã kiểm chứng]

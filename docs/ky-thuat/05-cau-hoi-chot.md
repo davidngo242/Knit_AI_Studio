@@ -2,6 +2,12 @@
 
 Bản 1.0, 07/12/2026 19:40 (giờ VN). Mọi câu hỏi kỹ thuật còn mở của bộ tài liệu dồn về đây, để cuối cùng. David và thợ trả lời trên Phiếu chốt KnitAI (artifact của project); mã câu trong ngoặc là mã trên phiếu. Spec BA có danh sách tương ứng ở P1 (cuối spec).
 
+> **Ý chính**
+> - Mọi câu hỏi kỹ thuật còn mở dồn về đây; mã trong ngoặc là mã câu trên Phiếu chốt KnitAI.
+> - 10 câu về máy, chủ yếu chờ **thợ máy** trả lời.
+> - 5 câu về bảng mã và file, phần lớn chờ **David nạp thử ở G0**.
+> - 3 câu về phần mềm chờ **David quyết**.
+
 ## 1. Kỹ thuật dệt và máy
 
 | # | Câu hỏi | Ai trả lời |

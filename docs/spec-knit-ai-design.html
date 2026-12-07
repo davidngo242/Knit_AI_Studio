@@ -64,8 +64,8 @@ h2{margin-top:30px}
 .tl time{color:var(--mute);font-variant-numeric:tabular-nums}
 .flow{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;margin:0 0 14px;padding:0;list-style:none;max-width:none}
 .flow li{flex:1 1 155px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px;position:relative}
-.flow li b{display:block;font-size:14px;margin-bottom:2px}
-.flow li code{font-size:12px}
+.flow li>b:first-child{display:block;font-size:15px;margin-bottom:2px}
+.flow li code{font-size:13px;overflow-wrap:anywhere}
 .grp td{background:var(--nob);font-weight:700;font-size:13px;color:var(--mute)}
 .lv{white-space:nowrap}
 @media (max-width:600px){.bar{grid-template-columns:115px 1fr 30px}}
@@ -789,24 +789,26 @@ main>#pg-dash{grid-column:2;grid-row:1 / span 60;position:sticky;top:12px;max-he
 </style>
 <style>
 /* 2.29: trình bày kiểu tài liệu kỹ thuật (Ý chính, giãn dòng, ảnh) */
-body{font-size:16px;line-height:1.7}
+body{font-size:15px;line-height:1.65}
+details.pg,details.pg table,details.pg td,details.pg th,details.pg li,details.pg p,details.pg ul.facts li,details.pg .key.sum li,details.pg summary~*{font-size:15px}
+details.pg thead th{font-size:12px}details.pg .grp td{font-size:13px}details.pg figcaption{font-size:13px}
 details.pg p,details.pg li{max-width:76ch}
 details.pg li{margin-bottom:6px}
 .key.sum{background:light-dark(#e8f1fa,#172839);border:1px solid color-mix(in srgb,var(--acc) 35%,transparent);border-left:5px solid var(--acc);border-radius:10px;padding:12px 18px 4px;margin:4px 0 20px;box-shadow:none;max-width:82ch}
 .key.sum .kt{display:block;color:var(--acc);text-transform:uppercase;letter-spacing:.06em;font-size:12.5px;margin-bottom:4px}
 .key.sum ul{margin:0;padding-left:20px}.key.sum li{margin-bottom:8px}
-details.pg table{font-size:14.5px;line-height:1.6}
+details.pg table{line-height:1.6}
 details.pg thead th{text-transform:uppercase;letter-spacing:.04em;font-size:12px;background:var(--nob)}
 details.pg tbody tr:nth-child(even)>td{background:color-mix(in srgb,var(--nob) 40%,transparent)}
 table.dec{table-layout:fixed}.dec td{overflow-wrap:anywhere}.dec :is(td,th):nth-child(1){width:84px}.dec :is(td,th):nth-child(2){width:24%}.dec :is(td,th):nth-child(4){width:30%}
 ul.facts{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;max-width:none}
-ul.facts li{max-width:none;margin:0;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:8px;padding:10px 12px;font-size:14.5px;line-height:1.55}
+ul.facts li{max-width:none;margin:0;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:8px;padding:10px 12px;line-height:1.55}
 details.pg figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
 details.pg figure img{display:block;width:100%;height:auto;background:#fff;border-radius:6px}
 details.pg figcaption{font-size:13.5px;line-height:1.5;color:var(--mute);margin-top:8px}
 details.pg .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:12px;margin:10px 0 8px}
 details.pg .one{margin:10px 0 16px;max-width:900px}
-@media(max-width:600px){body{font-size:15.5px}}
+
 </style>
 <script>
 (() => {
@@ -834,6 +836,7 @@ details.pg .one{margin:10px 0 16px;max-width:900px}
     sm.append(h);
     if (blurb[h.id]) { const sb = document.createElement('span'); sb.className = 'sub'; sb.textContent = blurb[h.id]; sm.append(sb); }
     sec.append(sm, ...nodes);
+    sec.open = true; // mặc định mở hết, người dùng tự thu gọn
   });
 
   // Ô dài trong bảng: rút còn 3 dòng, bấm Xem thêm để mở

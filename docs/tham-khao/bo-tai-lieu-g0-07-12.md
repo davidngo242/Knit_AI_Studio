@@ -1,6 +1,6 @@
 # Bộ 6 tài liệu kế hoạch G0 (06/12/2026): thông tin dùng được
 
-Cập nhật 07/12/2026 11:40 (giờ VN). Nguồn: bộ 6 tài liệu David gửi (01 tổng quan, 02 hồ sơ máy, 03 đặc tả nhị phân `pm.zip`, 04 AI Co-pilot, 05 hiện trạng và rủi ro, 06 kế hoạch G0 và lộ trình 8 tuần). Bản đánh giá đầy đủ nằm ở báo cáo "Đánh giá bộ 6 tài liệu kế hoạch G0" (artifact riêng của project).
+Cập nhật 07/12/2026 13:00 (giờ VN); quyết định của David 07/12 12:42 ở mục 6 và 7. Nguồn: bộ 6 tài liệu David gửi (01 tổng quan, 02 hồ sơ máy, 03 đặc tả nhị phân `pm.zip`, 04 AI Co-pilot, 05 hiện trạng và rủi ro, 06 kế hoạch G0 và lộ trình 8 tuần). Bản đánh giá đầy đủ nằm ở báo cáo "Đánh giá bộ 6 tài liệu kế hoạch G0" (artifact riêng của project).
 
 ## 0. Nhãn tin cậy
 
@@ -76,7 +76,26 @@ Lưu ý khi áp dụng: ngưỡng "AI hiểu 17/20" cần nói rõ đo trên c�
 - 8 cò làm chặn cứng: dữ liệu thật dùng R3 tới 9.
 - Nhập bảng Stitch Value vào mật độ w × c.
 
-## 6. Hai điểm chờ David quyết (chưa chốt)
+## 6. Quyết định của David (07/12/2026 12:42)
 
-1. Xuất `.DAT` có ghi Option Line mặc định xưởng trong MVP ("Tầng 1.5"). Trái với spec 2.3 hiện tại (MVP chỉ hoa văn + BMP).
-2. Đóng băng tính năng mới tới hết G0, kèm định nghĩa: vẫn cho sửa lỗi, đồng bộ tài liệu và việc giảm rủi ro G0; SH1 chỉ hoàn thiện, không thêm tính năng.
+- **Chốt đồng ý:** bỏ Docker Compose (giữ launcher và `start.ps1`); `MaxCarrier=8` của `SES122Si` không phải giới hạn cứng, đổi sang cảnh báo vàng theo hồ sơ máy; profile 12G từ `.fls` chỉ tham khảo `Gage` và `BedSize`; N7 chỉ còn mở cho GD-H122S; Stitch Value tách hẳn khỏi `density_per_10cm`; bộ luật tích hợp là AI mặc định; tắt Mức A trên nhánh Vector/Font 12G, chỉ bật ở nhánh Ảnh chụp 7G; giữ `checks.ts` (sau G0 chỉ thêm test dùng chung với Python); hoãn Workshop Memory và Ollama/Qwen3-VL/Gemma 4; không cập nhật hay merge `claude/dat-writer-draft` (sau G0 nếu làm `.DAT` sẽ viết mới trên `main`); hoãn Stitch-Table Parser, template `.QFD`, bộ sinh `.SEQ` khỏi lát bo cổ 12G.
+- **c18 (đóng băng tính năng mới trên `main` tới khi có kết quả G0): ĐÃ CHỐT, đồng ý.** Vẫn cho sửa lỗi, đồng bộ tài liệu và việc giảm rủi ro G0 (script dùng một lần không vào `main`).
+- **c17 (xuất `.DAT` có Option Line mặc định xưởng trong MVP): TẠM HOÃN CHỐT TỚI SAU G0.** Không đưa bộ ghi `.DAT` vào `main` trước G0. Ở G0 nạp thử song song 9 file `.BMP` và 1 `.DAT` do script dùng một lần sinh; kết quả mở trên KnitPaint xưởng quyết định MVP xuất `.BMP`, `.DAT` hay cả hai.
+- **PR #19:** đã đóng, không merge (07/12).
+- **pm.zip (d12):** David sẽ chép vào `customer/` (đã bị `.gitignore` chặn, không commit); Claude tự đếm lại cấu trúc bằng script dùng một lần rồi đổi nhãn "chưa tự kiểm" ở mục 1 cho phần kiểm được.
+- **Mốc G1 "AI hiểu 17/20 câu tiếng Việt":** đo bắt buộc trên bộ luật tích hợp (mặc định, offline) trước; nếu bật plugin LLM thì đo thêm một lượt riêng để đối chiếu.
+
+## 7. Lộ trình 8 tuần điều chỉnh (đề xuất của Claude, David đồng ý điều chỉnh tuần đệm và giảm tải tuần 3, 4, 7–8)
+
+| Giai đoạn | Nội dung |
+|---|---|
+| Tuần 1–2 (G0) | Nhịp 1 (3–5 ngày, một buổi ở xưởng): nạp thử 9 BMP + 1 `.DAT` (script một lần), chụp MACH. TUNE và FILE OPERATION, hỏi N1–N9. Nhịp 2: dệt 2 miếng 10 × 10 cm mỗi cỡ kim, giặt/hơ, để ổn định ít nhất 24 giờ rồi đo. Tự kiểm `pm.zip`. Họp duyệt G0 (Go, Pivot hoặc Stop). Không thêm tính năng trên `main`. |
+| Tuần 3 | Chỉ 2 việc: nhánh Vector/Font pixel cho bo cổ 12G (không khử răng cưa, nét tối thiểu 2 kim, có dấu) và, nếu c17 đồng ý sau G0, bộ ghi `.DAT` tối thiểu viết mới trên `main`. |
+| Tuần 4 | Nạp số G0 vào `machines.json`; thêm test dùng chung giữa luật Python và `checks.ts`; UX 3 phương án Cơ bản; lưu vết sửa tay. Bỏ Stitch-Table Parser, `.QFD`, `.SEQ`. |
+| Tuần 5 | Lớp AI hiểu tiếng Việt; đo 17/20 trên bộ luật tích hợp trước; hoàn thiện Mockup và phiếu thông số. |
+| Tuần 6 (G1) | UAT-01..05 với ít nhất 3 lượt dệt thật. |
+| Tuần 7 (đệm) | Sửa theo kết quả G1; nếu G1 đạt thì dùng để chuẩn bị tuần 8. |
+| Tuần 8 | Chỉ: `dat2png` số hóa kho `.DAT` cũ và biến tấu một mẫu. Plugin hãng thứ hai, tối ưu Jacquard 7G chờ có dữ liệu 7G. |
+| Sau tuần 8 (G2) | Mở v1.5 chỉ khi xưởng dùng hằng tuần và có thợ lập trình KnitPaint đối chiếu. |
+
+Hai script dùng một lần phục vụ G0 (kiểm `pm.zip`; sinh `.DAT` thử gồm bản không nén và bản nén LZSS để đối chứng) chỉ làm khi David báo đã chép `pm.zip` vào `customer/`; không vào `main`.

@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "node --import ./tests/register.mjs --test tests/*.test.ts",
     "guide": "node scripts/build-guide.mjs",
     "predev": "node scripts/build-guide.mjs",
     "prebuild": "node scripts/build-guide.mjs"

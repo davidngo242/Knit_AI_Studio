@@ -14,7 +14,7 @@ Cập nhật 07/12/2026 19:00 (giờ VN). Mỗi loại tri thức có **một n�
 
 ## 2. Tài liệu kỹ thuật (mới, nguồn chính cho tri thức kỹ thuật)
 
-`ky-thuat/`: xem `ky-thuat/README.md`.
+`ky-thuat/`: xem `ky-thuat/README.md`. Bản đọc dễ một file: `ky-thuat/tai-lieu-ky-thuat.html` (sinh từ các file `.md` bằng `python scripts/build_ky_thuat_html.py`; sửa `.md` rồi chạy lại, không sửa tay file HTML).
 
 | File | Nội dung |
 |---|---|

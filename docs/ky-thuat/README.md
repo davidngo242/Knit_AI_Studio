@@ -11,6 +11,8 @@ Bản 1.0, 07/12/2026 19:00 (giờ VN). Gom tri thức kỹ thuật đang rải 
 | 03 | [Định dạng file](03-dinh-dang-file.md) | Viết hoặc đọc `.DAT`, `.PAK`, BMP; hiểu file xưởng nạp máy |
 | 04 | [Đặc tả phần mềm](04-dac-ta-phan-mem.md) | Sửa engine, API, hồ sơ máy, lớp AI, lưu trữ |
 
+Bản đọc dễ một file: `tai-lieu-ky-thuat.html` (sinh bằng `python scripts/build_ky_thuat_html.py`; sửa `.md` rồi chạy lại).
+
 ## Nhãn tin cậy (dùng chung cả bộ)
 
 | Nhãn | Nghĩa |

@@ -36,6 +36,8 @@ Thứ tự bắt buộc (`backend/engine/__init__.py`, `PIPELINE_ORDER`); đảo
 
 Module ngoài pipeline: `commands.py` (4 lệnh), `subpatterns.py` (mẫu con), `shaping.py` (SH1), `preview.py` (ảnh xem trước nearest, không làm mịn).
 
+![Hình 4.1. Engine chạy thật trên một ảnh thử tự tạo (nền đỏ, hình ê-líp kem, sao navy, dải vàng, cộng nhiễu như ảnh chụp). Từ trái sang: ảnh vào; K2 về lưới 72 kim × 86 hàng (mật độ 7G tạm); K3 giảm còn 4 màu; K5 ép tối đa 3 màu/hàng rồi K6, K7 khử nhiễu, khung đỏ là các đoạn float dài hơn 4 kim do K8 báo (122 đoạn, phần lớn là sợi kem và navy trôi qua hình sao). Hình cho thấy vì sao ảnh nhiều mảng xen nhau cần kiểu mặt sau khác hoặc chỉnh mẫu.](hinh/pipeline-engine.png)
+
 ## 4. Thuật toán
 
 | Mã | Cách làm (theo code) | Tham số | Trạng thái |

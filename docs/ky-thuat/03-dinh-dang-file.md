@@ -39,6 +39,8 @@ Vai trò theo help (`KnitPaintE.chm/Supplement/extension.htm`, `Standard/Save.ht
 ### 2.3 Bố cục bản vẽ
 - Hàng đầu file là **hàng thấp nhất** (đáy → đỉnh). [Đã kiểm chứng] `pm.zip`
 - Một hàng (theo knitout_to_dat): lề 10 + 20 cột Option Line trái (mỗi cột 2 pixel) + đệm 4 + dấu 13 + vùng kim + dấu 13 + đệm 4 + 20 cột Option Line phải + lề 10. File xưởng: L20..L1 ở `xL+0..39`, R1..R20 ở `xR2-2..xR2+37`; mỗi cặp `[nhãn, giá trị]` ghi trái sang phải ở cả hai bên.
+![Hình 3.1. Bố cục một hàng `.DAT` theo knitout_to_dat_python: sơ đồ, vùng kim vẽ thu ngắn.](hinh/dat-mot-hang.svg)
+
 - Chiều dọc (knitout_to_dat): đệm 5 hàng đáy, 3 hàng khởi động, các lượt dệt, 3 hàng kết, 1 hàng trống, hàng khai báo bề rộng (mã 1), đệm 6 hàng đỉnh. Trong `pm.zip` hàng bề rộng chỉ có ở 81/142 mảnh. [Đã kiểm chứng] số mảnh
 - Giá trị Option Line mặc định của xưởng: file 02 mục 4.
 
@@ -77,6 +79,9 @@ Code: `backend/engine/bmp_export.py`. [Đã kiểm chứng] đọc mã
 - BMP Windows, `BITMAPINFOHEADER` 40 byte, `BI_RGB` (không nén), đúng 1 pixel = 1 mũi; không co giãn, không làm mịn, không dithering.
 - 8-bit indexed: lưới chứa chỉ số bảng màu, luôn ghi đủ 256 mục màu. 24-bit: ghi màu BGR của từng mũi.
 - Hàng lưu từ dưới lên, đệm bội số 4 byte. Cạnh tối đa 10.000.
+![Hình 3.2. Mẫu BMP hiệu chuẩn của repo `samples/bmp/polo_collar_12g_8bit.bmp` (190 × 40 mũi, phóng to 4 lần, mỗi ô vuông là một mũi). Mẫu tự sinh bằng script, không phải mẫu xưởng.](hinh/mau-polo_collar_12g_8bit.png)
+![Hình 3.3. `samples/bmp/jacquard_7g_8bit.bmp` (110 × 80 mũi, 4 màu, phóng to 5 lần).](hinh/mau-jacquard_7g_8bit.png)
+
 - Profile: `apex3` (Shima APEX3/KnitPaint, 8-bit), `hq_pds` (Hengqiang, 8-bit), `raynen` (Raynen KnitCAD, 8-bit), `rgb24` (24-bit chung).
 - **Chưa nạp thử vào CAD nào.** Chưa biết KnitPaint/Paint giữ chỉ số hay gán lại (N8). SDS-ONE Paint mở được BMP ở chế độ FC (RGB) hoặc CT (256 màu); KnitPaint không nhắc BMP trong help. [Đã kiểm chứng] help
 - Rủi ro: mã 1, 2 dùng làm "màu sợi" có thể bị CAD hiểu thành lệnh mũi nếu thợ nạp vào lớp chương trình. Cần bảng ánh xạ theo hãng do thợ chốt khi nạp thử.

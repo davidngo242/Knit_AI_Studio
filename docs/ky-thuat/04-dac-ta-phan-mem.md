@@ -2,6 +2,13 @@
 
 Bản 1.0, 07/12/2026 19:00 (giờ VN), theo mã nguồn trên `main` (`b933147`). Yêu cầu và tiêu chí chấp nhận nằm ở spec A4; file này ghi **cách hệ thống làm**. Khi code đổi, sửa file này cùng PR.
 
+> **Ý chính**
+> - AI chỉ hiểu ý và tư vấn; lưới, kiểm lỗi, BMP luôn do engine tất định tạo ra.
+> - Engine chạy theo thứ tự cố định: về lưới (K2) → giảm màu (K3–K5) → khử nhiễu (K6, K7) → kiểm float (K8) → xuất.
+> - Lỗi có 3 mức: Lỗi, Cảnh báo, Cần xác minh (vượt ngưỡng còn là số tạm).
+> - Mỗi mẫu là một thư mục file; SQLite chỉ là chỉ mục, hỏng thì dựng lại.
+> - Đang đóng băng tính năng mới tới khi có kết quả cổng G0; vẫn sửa lỗi và đồng bộ tài liệu.
+
 ## 1. Kiến trúc
 
 | Lớp | Công nghệ | Thư mục |
@@ -23,6 +30,8 @@ Nguyên tắc: AI chỉ hiểu ý và tư vấn; lưới, kiểm lỗi, BMP luô
 - **Mẫu (dự án)**: một thư mục gồm `pattern.json` (lưới, bảng màu, thông số), `thumb.png`, `exports/`. Đây là dữ liệu gốc.
 
 ## 3. Pipeline engine
+
+Ảnh vào → K2 về lưới → K3–K5 giảm màu → K6, K7 khử nhiễu → K8 kiểm float → Xuất BMP, phiếu, gói
 
 Thứ tự bắt buộc (`backend/engine/__init__.py`, `PIPELINE_ORDER`); đảo thứ tự sinh viền màu giả và báo float sai:
 

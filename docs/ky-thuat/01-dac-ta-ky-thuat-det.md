@@ -2,6 +2,13 @@
 
 Bản 1.0, 07/12/2026 19:00 (giờ VN). Nhãn tin cậy: xem `README.md`. Thay cho `docs/tham-khao/tai-lieu-ky-thuat-knitai.md` mục 1–3, 5, 7 (05/12) và phần kỹ thuật ở spec K1, K8, K11, P2.
 
+> **Ý chính**
+> - Xưởng có 2 máy khổ 48 inch: WEI HUAN WSG122SV và JINHAO GD-H122S; chỉ dùng 7G và 12G (336 / 576 kim theo công thức, chưa đếm trên máy).
+> - Dữ liệu thật hiện có (`pm.zip`) toàn là 12G; chưa có dữ liệu thật 7G.
+> - Float mặt sau (K8, đếm bằng mũi) và quãng kéo carrier intarsia (K11) là hai đại lượng khác nhau, không thay nhau được.
+> - Mật độ w × c và độ co sau giặt **chưa biết**: phải dệt miếng thử. Preset 28 × 40 (7G) và 47 × 67 (12G) là số tạm.
+> - KnitAI không tự biên dịch `.000`: thiết kế đi qua KnitPaint rồi mới ra máy (mục 4.2).
+
 ## 1. Máy dệt kim phẳng giường chữ V
 
 ### 1.1 Nguyên lý [Nguồn ngoài; kiến thức nền chuẩn]

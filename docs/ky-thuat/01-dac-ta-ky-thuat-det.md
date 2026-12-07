@@ -1,0 +1,152 @@
+# 01. Đặc tả kỹ thuật dệt kim phẳng
+
+Bản 1.0, 07/12/2026 19:00 (giờ VN). Nhãn tin cậy: xem `README.md`. Thay cho `docs/tham-khao/tai-lieu-ky-thuat-knitai.md` mục 1–3, 5, 7 (05/12) và phần kỹ thuật ở spec K1, K8, K11, P2.
+
+## 1. Máy dệt kim phẳng giường chữ V
+
+### 1.1 Nguyên lý [Nguồn ngoài; kiến thức nền chuẩn]
+- Dệt ngang: mỗi kim hoạt động độc lập; một hàng (course) do một sợi chạy qua khi xe dệt (carriage) quét giường kim.
+- Hai giường kim trước/sau đối nhau hình chữ V. Cam trên xe dệt điều khiển kim: dệt (knit), bắt sợi (tuck), chuyển mũi (transfer), bỏ qua (miss).
+- Đầu dẫn sợi (carrier) chạy trên ray, vào/ra vùng dệt bằng lệnh Yarn In/Yarn Out; bộ kẹp (gripper) và dao cắt giữ đầu sợi.
+- Sàng giường (racking): giường sau trượt ngang so với giường trước, tính bằng bước kim (pitch); dùng cho chuyển mũi lệch, vặn thừng, hiệu ứng lệch.
+- Hàng ngắn (short rows): chỉ dệt một đoạn kim rồi quay đầu, tạo độ cong/phồng.
+- Hệ thống đầu đan (system): một xe có thể mang 2–6 bộ cam; mỗi lượt chạy làm được nhiều hàng. Cách chia hàng cho hệ thống do Option Line R4 quyết định (file 02).
+
+### 1.2 Máy thật ở xưởng
+
+| Dữ kiện | Giá trị | Nhãn |
+|---|---|---|
+| Máy | WEI HUAN WSG122SV (bộ điều khiển Weihuan Ver 20111217, menu VER 20140608); JINHAO (Jomda) GD-H122S của Shaoxing Jinhao | [Đã kiểm chứng] ảnh máy 03/12, David |
+| Khổ | 48 inch / 122 cm danh nghĩa | [Đã kiểm chứng] David 03/12 |
+| Cỡ kim | 7G và 12G (không có 14G); cỡ khác chỉ thêm qua cấu hình | [Đã kiểm chứng] David 02/12 |
+| Số kim giường | 7G = 336, 12G = 576 (= khổ × cỡ kim), chưa đếm trên máy | [Nội bộ/giả định] |
+| WSG122SV | 2 hệ thống đầu đan; 8 ray dẫn sợi, mỗi ray có vị trí trái/phải; tốc độ H/M/L 0,65/0,45/0,35 m/s | [Đã kiểm chứng] ảnh máy |
+| WSG122SV vùng mẫu | PAT DEVELOPMENT kim 85–394 (310 kim): vùng mẫu đang khai báo, không phải giới hạn giường | [Đã kiểm chứng] ảnh; cách hiểu "vùng mẫu" là suy luận chưa hỏi thợ |
+| GD-H122S | 16 bộ dẫn sợi, racking tối đa 2 inch; không gộp sang WSG122SV | [Đã kiểm chứng] thông số David đưa |
+| Nạp chương trình | Mỗi chi tiết một file `.000`, ghép bằng `.SEQ` (ví dụ 357试机.SEQ = B12-TH.000 thân + B12-TAY.000 tay) | [Đã kiểm chứng] ảnh máy |
+| Dữ liệu thật `pm.zip` | 12/12 file `.fls` ghi `Gage=12`, máy ảo `SES122Si`: toàn bộ là 12G, chưa có dữ liệu thật 7G | [Đã kiểm chứng] tự kiểm 07/12 (`tham-khao/bo-tai-lieu-g0-07-12.md` mục 1) |
+| Phần mềm | SDS-ONE KnitPaint (help bản A-56, bộ cài A-51 lite do Shaoxing Jinhao đóng gói); máy xưởng không có tên trong danh sách Select Machine của help | [Đã kiểm chứng] đọc bộ cài 07/12 |
+
+Ảnh gốc: `docs/thong-so-may/`.
+
+### 1.3 Công thức [Đã kiểm chứng phép tính]
+- Số kim giường: `N = W(inch) × G`. 48 × 7 = 336; 48 × 12 = 576.
+- Khe kim: `P(mm) = 25,4 / G`. 7G ≈ 3,63 mm; 12G ≈ 2,12 mm.
+- Kích thước thực: `W(mm) = N_kim / w × 10`, `H(mm) = N_hàng / c × 10` (w, c là mũi và hàng trên 1 cm).
+- Số hàng ảnh từ số kim: `N_hàng = N_kim × (c / w) × (cao ảnh / rộng ảnh)`.
+- Đổi sợi/cỡ kim: kích thước vật lý tỉ lệ thuận với kích thước mũi; số mũi tỉ lệ nghịch: `N_đích = N_gốc × S_gốc / S_đích`.
+
+## 2. Kiểu dệt
+
+| Kiểu | Bản chất | Điểm cần nhớ cho KnitAI | Nhãn |
+|---|---|---|---|
+| Plain (mặt đơn) | Mọi mũi trên một giường | Nền của mọi kiểu khác | [Nguồn ngoài] |
+| Rib (bo) | Hai giường xen kẽ (1x1: kim chẵn trước, lẻ sau) | Là **mã mũi**, không phải màu: lớp loại mũi tách khỏi lớp màu (David chốt c13) | [Nguồn ngoài]; quyết định [Đã kiểm chứng] |
+| Jacquard | 2–4 màu một hàng; màu không lên mặt trước đi mặt sau | Mặt sau quyết định nghĩa của float (mục 2.2). KnitPaint có "package" tự dịch hình màu thành mặt sau | [Nguồn ngoài] |
+| Intarsia | Mảng màu rời, mỗi mảng một đầu dẫn sợi, không float | Tốn ray; biên giáp ranh khóa bằng edge tuck | [Nguồn ngoài] |
+| Bag intarsia 2 màu | Mặt trước nền + họa tiết, mặt sau đặc đảo màu | Hengqiang: kiểu dệt 217, nhóm sợi `3-3+` / `5-5-` | [Nguồn ngoài] sổ tay Hengqiang |
+| Chuyển mũi + racking | Chuyển vòng giữa hai giường, có thể lệch nhờ racking | Nền của tăng/giảm kim, vặn thừng | [Nguồn ngoài] |
+| Doubling, fuse, kick back | Giảm kim chồng mũi, xử lý mép | Có mẫu package thật trong `.PAK` (file 03 mục 3) | [Đã kiểm chứng] tồn tại; nghĩa chi tiết [Chưa biết] |
+
+### 2.1 Lập kế hoạch chuyển mũi 3 pha [Nguồn ngoài; chưa đọc bài gốc]
+Collapse (gom mũi về giường sau) → Shift (racking) → Expand (trả về giường trước). Theo nghiên cứu biên dịch dệt kim 3D của Disney Research. Chỉ dùng khi làm v1.5.
+
+### 2.2 Float: hai đại lượng khác nhau
+- **Float mặt sau**: đoạn sợi nổi tính bằng số mũi. KnitAI kiểm bằng K8 (file 04). Ngưỡng ở mục 5. [Nội bộ/giả định]
+- **Quãng kéo carrier** (Hengqiang, mục 8.1.2.4 sổ tay): dưới 30 giữ nguyên, 30–80 tự chèn edge tuck/edge transfer, trên 80 báo lỗi. Là khoảng đầu dẫn sợi phải kéo, đơn vị (mũi hay bước kim) chưa rõ. KnitAI ghi thành K11, hoãn code. [Nguồn ngoài]
+- Hai đại lượng không thay nhau được.
+- Suy luận chưa có nguồn: 5 mũi × 3,63 mm ≈ 18 mm (7G) và 7 mũi × 2,12 mm ≈ 15 mm (12G) gần cùng chiều dài sợi nổi. Nếu xưởng xác nhận, nên đặt ngưỡng theo mm rồi đổi ra mũi theo cỡ kim.
+- Kiểu mặt sau đổi nghĩa float: sợi nổi (float) dùng Lmax; birdseye và ladder có ngưỡng riêng (đang tạm bằng Lmax); bag đặc thì không kiểm float.
+
+## 3. Sợi, mật độ, độ chặt
+
+- Cỡ kim quy định khe kim và loại sợi: 7G sợi to, mảng màu lớn; 12G sợi mảnh, giữ nét chữ/logo nhỏ. Sợi quá to cho cỡ kim gây kẹt xe, đứt sợi. [Nguồn ngoài]
+- Độ chặt do **độ dài vòng** quyết định. Trong bản vẽ KnitPaint chỉnh qua Option Line R6 (số độ chặt 1–70, hoặc 1–120 khi có set-up), lực kéo vải qua L10/L11 (1–31). [Đã kiểm chứng] help KnitPaint, file 02.
+- **Stitch Value** trong tệp mã máy của xưởng (bản ghi 18 byte, dải thực đo 10–136) là **độ chặt cam**, không phải mật độ mũi/hàng trên 10 cm. Không dùng để ghi đè `density_per_10cm`. [Đã kiểm chứng] tự kiểm `pm.zip` 07/12; David chốt 07/12.
+- Mật độ w × c theo từng sợi và độ co sau giặt/hơ: **[Chưa biết]**. Phải dệt miếng thử. Preset đang dùng 7G 28 × 40, 12G 47 × 67 trên 10 cm là ước lượng tạm. [Nội bộ/giả định]
+
+## 4. Quy trình CAD đến máy
+
+### 4.1 Chuỗi biên dịch nói chung [Nguồn ngoài]
+1. Cắt mẫu thành hàng dệt; hàng ngắn dệt cùng hàng lân cận.
+2. Xử lý biên mảnh theo tình trạng chiếm kim; chèn stash/unstash sợi giảm căng.
+3. Lập kế hoạch chuyển mũi 3 pha; kiểm va chạm kim theo racking.
+4. Sinh mã thấp: Knitout `.k`, `.dat`, `.000`.
+5. Đảo chiều xe giữa các lượt liên tiếp cùng đầu dẫn sợi, nếu không sẽ thành float dài.
+
+### 4.2 Luồng ở xưởng [Đã kiểm chứng ở mức quan sát; một số bước chưa thử]
+Thiết kế (KnitAI → BMP hoặc `.DAT`) → KnitPaint (Auto Process, mô phỏng, Knitting Assist) → `.000` từng chi tiết → `.SEQ` ghép chi tiết → nạp máy Weihuan.
+Trong KnitPaint, bản vẽ gốc dùng **chỉ mục** (ví dụ R3 là tổ hợp cò 1–127) và số thật hỏi ở hộp thoại Auto Process Parameter, lưu trong `.QFD` (file 02 mục 4, file 03 mục 1).
+KnitAI **không tự biên dịch `.000`** ở mọi giai đoạn trước khi có thỏa thuận hoặc kiểm định của hãng (spec A5 02/12, 03/12).
+
+### 4.3 Điểm cơ khí cần canh
+- `in[hook]` của Knitout chỉ đánh dấu đầu dẫn sợi sẽ vào ở lượt kế tiếp; Hengqiang/Raynen tự quyết thời điểm kẹp/đá sợi. Khác tầng, không mâu thuẫn. [Nguồn ngoài]
+- Chiều racking dương (giường sau sang trái hay phải): **[Chưa biết]**, mỗi máy phải thử (N1).
+- Tràn bộ nhớ điều khiển với mẫu rất dài, mỗi hàng khác nhau (luận án Curtin). Giới hạn của Weihuan [Chưa biết] (N5). [Nguồn ngoài]
+
+### 4.4 Lỗi hay gặp
+Float quá dài; quá nhiều màu một hàng so với số đầu dẫn sợi; cụm 1–2 mũi lẻ do dithering; va chạm kim khi racking; kéo carrier quá xa; nét chữ mảnh bị lọc nhiễu làm đứt. Mỗi lỗi có một quy tắc kiểm ở file 04 mục 4.
+
+## 5. Bảng ngưỡng và nguồn gốc
+
+| Đại lượng | Giá trị đang dùng | Nguồn |
+|---|---|---|
+| Float tối đa Lmax | 7G: 3–5 (preset 4); 12G: 5–7 (preset 6); mặc định K8 = 5; theo kiểu mặt sau | [Nội bộ/giả định] chờ xưởng (P1 câu 5, 11; N3) |
+| Số màu mỗi hàng Krow | 2–4 (preset 3) | [Nội bộ/giả định]; David x15: tối đa 4 màu |
+| Số cò tối đa | MaxCarrier = 8 của máy ảo SES122Si chỉ là **cảnh báo vàng**, không chặn cứng; R3 thực tế dùng tới 9 | [Đã kiểm chứng] `pm.zip`; David chốt 07/12 |
+| Cụm nhiễu Amin | thanh trượt 1–6 mũi (preset 7G = 3) | [Nội bộ] thiết kế |
+| Lọc Mode | cửa sổ 3×3, giữ điểm thuộc nét liên tục | [Nội bộ] thiết kế |
+| Số màu sau giảm K | 2–8 | [Nội bộ] thiết kế |
+| Số kim giường | 336 / 576 | [Nội bộ/giả định] chưa đếm |
+| Vùng kim dùng được Weihuan | 85–394 (310 kim) | [Đã kiểm chứng] ảnh; cách hiểu chưa hỏi thợ |
+| Quãng carrier intarsia (K11) | <30 / 30–80 / >80 | [Nguồn ngoài] sổ tay Hengqiang |
+| Nét chữ tối thiểu | 3 mũi/hàng trở lên; chữ đậm nét 2 mũi | [Đã kiểm chứng] David x11, x17 |
+| Demo 12G float 6 | chữ cao 14 hàng luôn float dài, chữ đậm 7 hàng mới đạt | [Đã kiểm chứng] demo 02/12 |
+| Mật độ w × c | ước lượng tạm, chưa có số thật | [Chưa biết] |
+
+## 6. Tính dáng và nhảy size (kiến thức nền của SH1)
+
+Thuần toán, không đụng `.DAT`/`.000`. Code: `backend/engine/shaping.py` (file 04 mục 7).
+- Kim = số đo (cm, khổ phẳng nửa vòng) × mật độ kim / 10; hàng = số đo × mật độ hàng / 10; làm tròn số chẵn để hai bên đối xứng. [Đã kiểm chứng phép tính]
+- Mỗi bên giảm (kim ngoài − kim vai) / 2: gập đầu nách một lần rồi rải đều phần còn lại trên chiều cao nách, nhịp hàng chẵn. Cổ gập giữa một lần rồi giảm hai bên; vai giảm bậc, bậc cuối gập hết. [Nội bộ/giả định] chờ thói quen xưởng (P1 câu 16–18)
+- Lịch ghi dạng "giảm/tăng s kim mỗi k hàng × n lần".
+- Nhảy size: size i = size gốc + (i − vị trí size gốc) × gia số từng số đo; ghi đè được bằng số đo thật. [Nội bộ/giả định]
+- Rủi ro: sai 5% mật độ thì cả bộ size lệch; cần miếng thử đo mật độ cho từng loại sợi.
+- Quy luật xưởng (nguồn ngoài, chưa tự kiểm): thân và tay nhảy từng size; cổ và nẹp gộp 2–3 size một file; hai chuẩn tên file `<Mã>-<B|F|S|N|T>-<Size>` và `<Mã>-<TH|TAY|CO|TRU|NEP>`.
+
+## 7. Thuật ngữ
+
+| Thuật ngữ | Nghĩa | Gắn với |
+|---|---|---|
+| Gauge (cỡ kim) | Số kim trên 1 inch; số nhỏ sợi to, số lớn vải mịn | Số kim cho một kích thước cm |
+| Wale (cột mũi) | Cột mũi chạy dọc vải; đếm theo chiều ngang | Chiều rộng lưới N_kim |
+| Course (hàng mũi) | Một hàng vòng sợi sau một lượt xe | Chiều cao lưới N_hàng |
+| Yarn carrier (cò, đầu dẫn sợi) | Cần đưa sợi qua giường kim | Giới hạn số màu/hàng Krow |
+| Float (sợi nổi) | Đoạn sợi không dệt, kéo trôi mặt sau qua nhiều kim | K8 |
+| Vùng kim dùng được | Đoạn kim cho phép dệt mẫu (ví dụ 85–394) | K1 kiểm khổ |
+| Back style (kiểu mặt sau) | float, birdseye (mắt chim), ladder (thang), bag đặc | Ngưỡng K8 |
+| Jacquard | Hoa văn nhiều màu trên một hàng, sợi chưa dùng chạy mặt sau | Nhóm mẫu chính của MVP |
+| Intarsia | Mảng màu lớn rời, mỗi mảng một cuộn sợi, không float | Cảnh báo vùng màu quá rộng, K11 |
+| Birdseye backing | Mặt sau chấm xen kẽ trên máy 2 giường để triệt float | K10 (thử nghiệm) |
+| Panel (mảnh phẳng) | Mảnh rời (thân, tay, bo cổ) dệt phẳng rồi may ghép | Khung IN5, SH1 |
+| Racking | Sàng giường sau so với giường trước | Option Line L2–L4 |
+| Option Line | Các cột điều khiển hai bên bản vẽ KnitPaint (L1–L20, R1–R20) | File 02 |
+| Package | Mẫu cơ sở dựng sẵn của KnitPaint (`.PAK`) mà Auto Process thay vào | File 03 mục 3 |
+| Stitch Value | Độ chặt cam trong dữ liệu máy | Không phải mật độ |
+
+## 8. Câu hỏi mở (đã hoặc cần đưa vào Phiếu chốt)
+
+| # | Câu hỏi | Ai trả lời |
+|---|---|---|
+| N1 | Chiều racking dương trên WSG122SV và GD-H122S | Thợ máy |
+| N2 | Thư mục KnitPaint ở xưởng có `.999` không; một đơn gồm những file nào | David/thợ |
+| N3 | Kiểu mặt sau Jacquard hay dùng cho 7G/12G; float tối đa theo kiểu và loại sợi | Thợ máy |
+| N4 | Độ co sau giặt/hơ theo từng sợi | Thợ máy |
+| N5 | Giới hạn bộ nhớ/số hàng của bo Weihuan | Thợ máy |
+| N6 | Số đầu dẫn sợi thực dùng (8 hay 16) và số màu/hàng dệt ổn định | Thợ máy |
+| N7 | Bo mạch thật của WSG122SV và GD-H122S (để biết bảng mã nào áp dụng) | David |
+| N8 | BMP nạp vào KnitPaint/Paint giữ chỉ số màu hay gán lại | David làm thử |
+| Mới | KnitPaint ở xưởng chọn loại máy nào trong Select Machine; Gauge, Bed Length đang chọn gì | David/thợ |
+| x5, x6 | Mật độ w × c trên 10 cm theo sợi | Dệt miếng thử |
+
+Đã đóng 07/12: N9 (SDS-ONE KnitPaint, help A-56, bộ cài A-51).

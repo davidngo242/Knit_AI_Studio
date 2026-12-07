@@ -1,5 +1,7 @@
 # Tài liệu kỹ thuật KnitAI: máy dệt kim phẳng, kiểu dệt, sợi, file, quy trình CAD đến máy, nguồn mở/AI
 
+> **07/12/2026 19:00:** nội dung đã gộp và cập nhật vào bộ `docs/ky-thuat/` (01 đặc tả kỹ thuật dệt, 03 định dạng file). File này giữ làm nguồn lịch sử (danh sách điểm đã sửa so với NotebookLM ở mục 8); khi khác nhau thì theo `docs/ky-thuat/`.
+
 Bản 1.0, 05/12/2026 16:30 (giờ VN). Gộp và lọc từ 6 chương NotebookLM (`tham-khao/notebooklm/chuong-1..6`, giữ nguyên văn, không sửa). Dùng để David và Claude đọc khi phát triển KnitAI Studio. Số liệu của xưởng và quyết định thiết kế nằm ở spec (`docs/spec-knit-ai-design.html`); tài liệu này chỉ ghi kiến thức kỹ thuật và mức tin cậy của từng ý.
 
 ## 0. Cách đọc

@@ -1,0 +1,35 @@
+# Bản đồ tài liệu KnitAI Studio
+
+Cập nhật 07/12/2026 19:00 (giờ VN). Mỗi loại tri thức có **một nơi chính**; nơi khác chỉ trỏ tới, không chép lại.
+
+## 1. Cho David, người dùng và BA (giữ như hiện tại)
+
+| Tài liệu | Nơi | Dùng để |
+|---|---|---|
+| Phiếu chốt KnitAI (khảo sát, câu hỏi mở) | Artifact riêng của project (Phiếu chốt) | Mọi câu hỏi còn mở dồn vào đây, David và thợ trả lời theo đợt |
+| Spec BA + tiến độ | `spec-knit-ai-design.html` (nguồn chính) và trang spec online | Mục tiêu, phạm vi, yêu cầu và tiêu chí chấp nhận (A1–A4), quyết định (A5), tiến độ (B1–B5), khảo sát xưởng và UAT (P1–P5) |
+| User story, kịch bản, kế hoạch test | `sdlc/` | BA, test, QA, kịch bản người dùng |
+| Hướng dẫn sử dụng trong app | `huong-dan/ky-thuat.md` (popup "Hướng dẫn" trong app) | Giải thích cho thợ khi dùng app |
+| Thiết kế giao diện | `ui-ux/` | Mockup, phân tích yêu cầu UI |
+
+## 2. Tài liệu kỹ thuật (mới, nguồn chính cho tri thức kỹ thuật)
+
+`ky-thuat/`: xem `ky-thuat/README.md`. Bản đọc dễ một file: `ky-thuat/tai-lieu-ky-thuat.html` (sinh từ các file `.md` bằng `python scripts/build_ky_thuat_html.py`; sửa `.md` rồi chạy lại, không sửa tay file HTML).
+
+| File | Nội dung |
+|---|---|
+| `ky-thuat/01-dac-ta-ky-thuat-det.md` | Máy dệt kim phẳng, cỡ kim, kiểu dệt, float, sợi và mật độ, quy trình CAD đến máy, bảng ngưỡng, công thức tính dáng, thuật ngữ |
+| `ky-thuat/02-bang-ma-va-option-line.md` | Mã màu là lệnh mũi, bảng mã theo loại máy, Option Line, bảng 256 màu, bảng mã Hengqiang, chỗ lệch với app |
+| `ky-thuat/03-dinh-dang-file.md` | `.DAT`, `.PAK`, `.000`, `.SEQ`, `.QFD`, `.PID`, `.FIF`; BMP của KnitAI; định dạng hãng khác |
+| `ky-thuat/04-dac-ta-phan-mem.md` | Kiến trúc, dữ liệu, pipeline engine, thuật toán K1–K11, lệnh, tính dáng SH1, xuất gói, hồ sơ máy, API, lớp AI, lưu trữ, test |
+
+Ranh giới với spec: spec ghi **cần gì và đã chốt gì** (yêu cầu, AC, quyết định, tiến độ). `ky-thuat/` ghi **biết gì và làm thế nào** (kiến thức dệt, định dạng, thuật toán), kèm nhãn tin cậy và nguồn.
+
+## 3. Nguồn và bằng chứng (không phải nơi chính)
+
+| Thư mục | Nội dung |
+|---|---|
+| `tham-khao/` | Bản lọc và đối chiếu theo từng đợt (NotebookLM 6 chương, bộ 6 tài liệu G0, knitout_to_dat_python, bảng mã của David). Giữ làm lịch sử và trích dẫn; khi có kiến thức mới thì cập nhật `ky-thuat/` |
+| `thong-so-may/` | Ảnh, video và thông số máy thật (quy tắc bằng chứng 03/12) |
+| Thư mục chia sẻ của project `tham-khao/knitpaint/` (ngoài git) | Báo cáo đọc bộ cài SDS-ONE KnitPaint, trích nguyên văn help, bảng màu, chỉ mục `.PAK` |
+| `customer/` (ngoài git) | Dữ liệu và mẫu của xưởng, khách: không commit |

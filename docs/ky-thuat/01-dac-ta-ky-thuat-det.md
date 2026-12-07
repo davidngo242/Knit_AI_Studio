@@ -148,19 +148,4 @@ Thuần toán, không đụng `.DAT`/`.000`. Code: `backend/engine/shaping.py` (
 | Package | Mẫu cơ sở dựng sẵn của KnitPaint (`.PAK`) mà Auto Process thay vào | File 03 mục 3 |
 | Stitch Value | Độ chặt cam trong dữ liệu máy | Không phải mật độ |
 
-## 8. Câu hỏi mở (đã hoặc cần đưa vào Phiếu chốt)
-
-| # | Câu hỏi | Ai trả lời |
-|---|---|---|
-| N1 | Chiều racking dương trên WSG122SV và GD-H122S | Thợ máy |
-| N2 | Thư mục KnitPaint ở xưởng có `.999` không; một đơn gồm những file nào | David/thợ |
-| N3 | Kiểu mặt sau Jacquard hay dùng cho 7G/12G; float tối đa theo kiểu và loại sợi | Thợ máy |
-| N4 | Độ co sau giặt/hơ theo từng sợi | Thợ máy |
-| N5 | Giới hạn bộ nhớ/số hàng của bo Weihuan | Thợ máy |
-| N6 | Số đầu dẫn sợi thực dùng (8 hay 16) và số màu/hàng dệt ổn định | Thợ máy |
-| N7 | Bo mạch thật của WSG122SV và GD-H122S (để biết bảng mã nào áp dụng) | David |
-| N8 | BMP nạp vào KnitPaint/Paint giữ chỉ số màu hay gán lại | David làm thử |
-| Mới | KnitPaint ở xưởng chọn loại máy nào trong Select Machine; Gauge, Bed Length đang chọn gì | David/thợ |
-| x5, x6 | Mật độ w × c trên 10 cm theo sợi | Dệt miếng thử |
-
-Đã đóng 07/12: N9 (SDS-ONE KnitPaint, help A-56, bộ cài A-51).
+Câu hỏi còn mở về kỹ thuật dệt và máy: xem [05. Câu hỏi chờ chốt](05-cau-hoi-chot.md).

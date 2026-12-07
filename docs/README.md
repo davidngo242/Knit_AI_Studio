@@ -22,6 +22,7 @@ Cập nhật 07/12/2026 19:00 (giờ VN). Mỗi loại tri thức có **một n�
 | `ky-thuat/02-bang-ma-va-option-line.md` | Mã màu là lệnh mũi, bảng mã theo loại máy, Option Line, bảng 256 màu, bảng mã Hengqiang, chỗ lệch với app |
 | `ky-thuat/03-dinh-dang-file.md` | `.DAT`, `.PAK`, `.000`, `.SEQ`, `.QFD`, `.PID`, `.FIF`; BMP của KnitAI; định dạng hãng khác |
 | `ky-thuat/04-dac-ta-phan-mem.md` | Kiến trúc, dữ liệu, pipeline engine, thuật toán K1–K11, lệnh, tính dáng SH1, xuất gói, hồ sơ máy, API, lớp AI, lưu trữ, test |
+| `ky-thuat/05-cau-hoi-chot.md` | Câu hỏi kỹ thuật chờ chốt (để cuối, khớp mã câu trên Phiếu chốt) |
 
 Ranh giới với spec: spec ghi **cần gì và đã chốt gì** (yêu cầu, AC, quyết định, tiến độ). `ky-thuat/` ghi **biết gì và làm thế nào** (kiến thức dệt, định dạng, thuật toán), kèm nhãn tin cậy và nguồn.
 

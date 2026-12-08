@@ -79,7 +79,7 @@ h2{margin-top:30px}
 <main>
 <h1>Spec BA – KnitAI</h1>
 <div class="hero">
-<p class="meta">Bản <b>2.35</b> · cập nhật <b>08/12/2026 16:00</b> (giờ Việt Nam, UTC+7) · <a href="#p4">lịch sử bản</a> · <button type="button" id="expall">Mở hết</button> <button type="button" id="colall">Thu hết</button></p>
+<p class="meta">Bản <b>2.36</b> · cập nhật <b>08/12/2026 17:00</b> (giờ Việt Nam, UTC+7) · <a href="#p4">lịch sử bản</a> · <button type="button" id="expall">Mở hết</button> <button type="button" id="colall">Thu hết</button></p>
 <div class="sumgrid">
 <div data-go="a1" class="sumcard"><h3>Mục tiêu</h3><p>Web app AI giúp người không thạo vẽ tạo mẫu dệt kim phẳng 7G và 12G, xuất file cho APEX3 / KnitPaint, HQ-PDS, Raynen. Chỉ dùng nội bộ xưởng.</p></div>
 <div data-go="b4" class="sumcard"><h3>Đã có</h3><p>App dùng thử chạy local (v0.9): Studio 2 chế độ, AI dạng plugin, thư viện mẫu, 4 lệnh kiểu KnitPaint, bảng mã 0–255, phiếu PDF, giao diện Việt và Anh.</p></div>
@@ -156,6 +156,19 @@ h2{margin-top:30px}
 <tr><td>Bộ luật kiểm float, cò, mật độ là bộ kiểm tra ở tầng hoa văn.</td><td>AI biết ít về dệt kim: cần dữ liệu thật của xưởng (kho <code>.DAT</code> cũ, lỗi đã gặp và cách sửa). Kho mẫu cũ là tài sản quý nhất.</td></tr>
 <tr><td>G0 chính là bước kiểm xem bộ kiểm tra có khớp máy thật không.</td><td>Người vẫn phải duyệt bước cuối trước khi lên máy.</td></tr>
 </tbody></table></div>
+<h3 id="bo-nao">Bộ não KnitAI: xưởng sở hữu, model cắm vào được <span class="tg new">Mới 08/12 17:00</span></h3>
+<p>“Bộ não riêng” không có nghĩa là tự huấn luyện một model từ đầu (cần hàng triệu ví dụ và rất nhiều GPU, không hợp với một xưởng). Bộ não gồm <b>3 phần do xưởng sở hữu</b>; model chỉ là phần cắm vào và thay được.</p>
+<div class="wrap"><table class="t full"><thead><tr><th>Phần</th><th>Gồm gì</th><th>Vì sao quan trọng</th></tr></thead><tbody>
+<tr><td><b>1. Kho tri thức</b></td><td><code>docs/ky-thuat</code>, bảng mã, hồ sơ máy, các lỗi đã gặp và cách sửa, kho <code>.DAT</code> cũ đã gắn nhãn. AI nào cũng tra cứu kho này (RAG).</td><td>Rẻ, làm được ngay sau G0, và là thứ quý nhất.</td></tr>
+<tr><td><b>2. Bộ công cụ và bộ kiểm tra</b></td><td>Các lệnh engine KnitAI (vẽ, kiểm float, xuất <code>.bmp</code>, sau này <code>.dat</code>) đóng thành một <b>MCP server</b>.</td><td>Claude, Gemini và model chạy local (Ollama) cùng gọi chung một bộ lệnh, cùng một luật.</td></tr>
+<tr><td><b>3. Bộ nhớ xưởng</b></td><td>Mỗi lần thợ sửa mẫu hoặc máy báo lỗi thì ghi lại.</td><td>Dần dần thành dữ liệu riêng mà không ai khác có.</td></tr>
+</tbody></table></div>
+<div class="wrap"><table class="t full"><thead><tr><th>Model</th><th>Dùng cho</th></tr></thead><tbody>
+<tr><td>Claude hoặc Gemini qua API</td><td>Việc khó: lập kế hoạch, sửa mẫu phức tạp.</td></tr>
+<tr><td>Model local nhỏ qua Ollama</td><td>Việc đơn giản và dữ liệu nhạy cảm của khách.</td></tr>
+<tr><td>Tinh chỉnh model local (LoRA)</td><td>Chỉ khi đã có vài nghìn ví dụ chuẩn (ảnh → lưới mũi đúng); dự kiến sau G2.</td></tr>
+</tbody></table></div>
+<p><b>Thứ tự:</b> kho tri thức và MCP server sau G0, gom dữ liệu xưởng song song, tinh chỉnh model sau cùng. Không huấn luyện trước khi có dữ liệu sạch và bộ kiểm tra, vì không đo được tốt hay dở. <b>Việc làm ngay, không tốn gì:</b> gom kho mẫu <code>.DAT</code> cũ cùng ghi chú “mẫu này dệt có lỗi gì” (Phiếu chốt d14). Đây là hướng đi, không phải yêu cầu MVP, và không phá đóng băng tính năng trước G0.</p>
 <h3>Thứ tự làm</h3>
 <ol class="flow">
 <li><b>G0, G1</b>Hiệu chỉnh bộ kiểm tra với máy thật; MVP đạt</li>
@@ -402,9 +415,10 @@ h2{margin-top:30px}
 <div class="part" id="B">B. Tiến độ phát triển<small>Đang làm, kế hoạch 4 tuần, version và hướng mở rộng</small></div>
 
 <h2 id="b1">B1. Tổng quan tiến độ</h2>
-<aside class="key sum"><b class="kt">Ý chính</b><ul><li>Mới nhất: spec 2.35 (08/12 16:00); app dùng thử bản v0.9 chạy local.</li><li>Đang chờ: <code>.dat</code> thật và bảng mã KnitPaint, mật độ thật 7G/12G, nạp thử BMP và <code>.dat</code>, David dùng thử app.</li><li>Rủi ro lớn nhất: ngưỡng, mật độ, mã mũi <b>chưa kiểm chứng</b> với máy và file thật.</li></ul></aside>
+<aside class="key sum"><b class="kt">Ý chính</b><ul><li>Mới nhất: spec 2.36 (08/12 17:00); app dùng thử bản v0.9 chạy local.</li><li>Đang chờ: <code>.dat</code> thật và bảng mã KnitPaint, mật độ thật 7G/12G, nạp thử BMP và <code>.dat</code>, David dùng thử app.</li><li>Rủi ro lớn nhất: ngưỡng, mật độ, mã mũi <b>chưa kiểm chứng</b> với máy và file thật.</li></ul></aside>
 <div class="tri">
 <div class="tricol ok"><h3>Đã xong <span class="mutei">mới nhất trước, giờ UTC+7</span></h3><ul class="tlv">
+<li><time>08/12 17:00</time><span>Spec 2.36, Tầm nhìn thêm “Bộ não KnitAI”, Phiếu chốt thêm d14</span></li>
 <li><time>08/12 16:00</time><span>Spec 2.35, thêm mục Tầm nhìn (AI làm và tự kiểm từng bước)</span></li>
 <li><time>08/12 14:40</time><span>Spec 2.34, chốt c21: AI tạo motif và biến tấu từ kho làm sau G0</span></li>
 <li><time>08/12 12:50</time><span>Spec 2.33, mốc “Giai đoạn 2” đổi thành “sau G2” chờ chốt (c21)</span></li>
@@ -561,6 +575,7 @@ h2{margin-top:30px}
 <h2 id="p4">P4. Lịch sử các bản spec</h2>
 <details open><summary>Lịch sử các bản spec</summary>
 <div class="wrap"><table class="t"><thead><tr><th>Bản</th><th>Ngày giờ (UTC+7)</th><th>Thay đổi</th></tr></thead><tbody>
+<tr><td>2.36 <span class="tg new">Mới 08/12 17:00</span></td><td class="stamp">08/12/2026 17:00</td><td>Theo David (08/12): mục Tầm nhìn thêm phần “Bộ não KnitAI” (kho tri thức + RAG, bộ lệnh và kiểm tra thành MCP server, bộ nhớ xưởng; model cắm vào, LoRA sau G2); Phiếu chốt thêm d14 (kho .DAT cũ kèm ghi chú lỗi).</td></tr>
 <tr><td>2.35 <span class="tg new">Mới 08/12 16:00</span></td><td class="stamp">08/12/2026 16:00</td><td>Theo David (08/12): thêm mục “Tầm nhìn: AI làm và tự kiểm từng bước thiết kế” trước Lộ trình (bộ kiểm tra theo tầng, chỗ đã khớp và còn hở, thứ tự làm).</td></tr>
 <tr><td>2.34 <span class="tg new">Mới 08/12 14:40</span></td><td class="stamp">08/12/2026 14:40</td><td>David chốt c21 (08/12): AI tạo motif và biến tấu từ kho làm sau G0, trong lúc chuẩn bị G1, coi là thử nghiệm.</td></tr>
 <tr><td>2.33 <span class="tg new">Mới 08/12 12:50</span></td><td class="stamp">08/12/2026 12:50</td><td>Bảng rủi ro: AI tạo motif và biến tấu từ kho tạm ghi “sau G2, thử nghiệm”, chờ David chốt (Phiếu chốt c21).</td></tr>

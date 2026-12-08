@@ -465,10 +465,11 @@ function Studio() {
             <button title={t("Phóng to lưới (Ctrl +)")} aria-label={t("Phóng to")} disabled={z >= ZMAX} onClick={() => zoomTo(zstep(z, 1))}><Icon n="plus" /></button>
             <button className="zfit" title={t("Vừa khung nhìn")} onClick={fit}>{t("Vừa màn")}</button>
           </div>
-          <span className="sp" />
-          <span className={"pill " + (g.list.length ? "warn" : "ok")}>{t("{n} đoạn float", { n: g.list.length })}</span>
-          <button className="btn sm" onClick={save} disabled={saving}><Icon n="save" />{saving ? t("Đang lưu…") : t("Lưu")}</button>
-          <a className="btn sm primary" href="#xuat">{t("Xuất xưởng")}<Icon n="next" /></a>
+          <div className="cad-act">
+            <span className={"pill " + (g.list.length ? "warn" : "ok")}>{t("{n} đoạn float", { n: g.list.length })}</span>
+            <button className="btn sm" onClick={save} disabled={saving}><Icon n="save" />{saving ? t("Đang lưu…") : t("Lưu")}</button>
+            <a className="btn sm primary" href="#xuat">{t("Xuất xưởng")}<Icon n="next" /></a>
+          </div>
         </div>
         <div className={"cad-body" + (mode === "basic" ? " basic" : "") + (rclosed ? " rclosed" : "")}>
           <div className="cad-tools" role="toolbar" aria-label={t("Công cụ")} aria-orientation="vertical">

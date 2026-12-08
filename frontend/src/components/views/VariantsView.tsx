@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Icon from "../Icon";
-import { useLang } from "@/lib/i18n";
+import { ApiError } from "@/lib/api";
+import { useLang, type TFn } from "@/lib/i18n";
 import { freshWz, go, hhmm, useApp } from "../store";
 import { makeVariants, type Variant } from "@/lib/knit/variants";
 import { renderGrid } from "@/lib/knit/render";
@@ -15,6 +16,23 @@ function Preview({ P, v, G }: { P: Project; v: Variant; G: GaugeInfo }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => { if (ref.current) renderGrid(ref.current, P, v.g, G, 420); }, [P, v, G]);
   return <canvas ref={ref} aria-label={t("Xem trước phương án {id}", { id: v.id })} role="img" />;
+}
+
+export function chooseSaveToast(
+  name: string,
+  online: boolean | null,
+  saved: boolean,
+  saveErr: unknown,
+  t: TFn,
+): string {
+  if (saved) return t("Đã tạo “{name}” và lưu nháp vào thư viện", { name });
+  if (!online || (saveErr instanceof ApiError && saveErr.status === 0)) {
+    return t("Đã tạo “{name}”. Chưa lưu được vì chưa kết nối máy chủ.", { name });
+  }
+  const detail = saveErr instanceof Error && saveErr.message.trim()
+    ? t(saveErr.message.trim())
+    : t("Không lưu được");
+  return t("Đã tạo “{name}”, nhưng chưa lưu được: {err}", { name, err: detail });
 }
 
 export default function VariantsView() {
@@ -37,8 +55,9 @@ export default function VariantsView() {
     setBusy(v.id);
     const doc: Doc = { P, set: { ...v.set }, edits: [], sedits: v.sedits.slice(), yarn: [], serverId: null, status: "Nháp", tags: [...(job.o.productName ? [job.o.productName] : []), pieceOf(P.piece).n, "Mới"] }; // nhãn lưu vào mẫu: giữ tiếng Việt
     let saved = false;
+    let saveErr: unknown = null;
     if (app.online) {
-      try { doc.serverId = await saveDoc(doc, G); saved = true; } catch { /* báo ở dưới */ }
+      try { doc.serverId = await saveDoc(doc, G); saved = true; } catch (e) { saveErr = e; }
     }
     app.setDoc(doc);
     app.setSavedAt(saved ? hhmm() : null);
@@ -46,7 +65,7 @@ export default function VariantsView() {
     app.setWz(() => freshWz());
     setBusy(null);
     go("studio");
-    app.toast(saved ? t("Đã tạo “{name}” và lưu nháp vào thư viện", { name: P.name }) : t("Đã tạo “{name}”. Chưa lưu được vì chưa kết nối máy chủ.", { name: P.name }));
+    app.toast(chooseSaveToast(P.name, app.online, saved, saveErr, t));
   };
 
   return (

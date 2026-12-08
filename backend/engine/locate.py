@@ -95,7 +95,7 @@ def check_grid(grid: np.ndarray, limits: CheckLimits) -> list[Issue]:
 
     # 2) Số màu mỗi hàng
     for y in range(grid.shape[0]):
-        n = len(np.unique(grid[y]))
+        n = len(np.unique(grid[y][grid[y] >= 0]))  # ô ngoài mảnh không tính là màu
         sev = _level(n, limits.max_colors, limits.max_colors_hard, limits.pending)
         if sev:
             issues.append(Issue(

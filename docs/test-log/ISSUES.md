@@ -2,8 +2,8 @@
 
 | Mã | Loại | Mức độ | Trạng thái | Tiêu đề |
 |---|---|---|---|---|
-| AG-001 | Bug | Cao | Mới | Thanh đầu Studio cắt nút Lưu và đẩy nút Xuất xưởng ra khỏi màn hình ở 1280px |
-| AG-002 | Bug | Cao | Mới | Engine Python không bỏ qua ô ngoài mảnh (-1) khi quét float và đếm màu/hàng |
+| AG-001 | Bug | Cao | Đang xử lý (UI-001) | Thanh đầu Studio cắt nút Lưu và đẩy nút Xuất xưởng ra khỏi màn hình ở 1280px |
+| AG-002 | Bug | Cao | Đã sửa PR #53 | Engine Python không bỏ qua ô ngoài mảnh (-1) khi quét float và đếm màu/hàng |
 | AG-003 | Bug | Cao | Mới | Frontend không chặn (chỉ báo warn) khi float vượt giới hạn cứng của cỡ kim |
 | AG-004 | Bug | Trung bình | Mới | Frontend dùng ngưỡng cứng 4 thay vì ngưỡng mặc định 3 cho số màu/hàng |
 | AG-005 | Bug | Trung bình | Mới | Frontend computeGrid không sắp xếp g.list theo (row, start) nên báo sai kim đầu tiên |
@@ -34,7 +34,7 @@
   - Đo DOM E2E 7G: `viewport 1280x712`, `Lưu: x=1256.30, width=77.17 (right=1333.47 > 1280)`, `Xuất xưởng: x=1343.47, width=123.98 (right=1467.45 > 1280)`.
   - Ảnh: `docs/test-log/img/ag-001-studio-7g-1280.png`, `docs/test-log/img/ag-001-studio-12g-1280.png`.
 - Gợi ý giải pháp: Cho phép `.cad-top` xuống dòng gọn hoặc đặt `min-width:0` / thu gọn padding & nhóm nút chế độ ở ngưỡng `1200px–1440px` để `Lưu` và `Xuất xưởng` luôn nằm trọn trong khung nhìn.
-- Trạng thái: Mới
+- Trạng thái: Đang xử lý (phiếu UI-001)
 
 ### AG-002 Engine Python không bỏ qua ô ngoài mảnh (-1) khi quét float và đếm màu/hàng
 - Ngày giờ (giờ VN), máy (laptop/PC): 08/12/2026 09:43 (UTC+7), VM Linux (Antigravity devbox)
@@ -51,7 +51,7 @@
   - Pytest strict xfail: `XFAIL tests/test_knit_checks_log.py::test_xfail_ag002_find_floats_ignores_outside_mask_minus_one`, `XFAIL tests/test_knit_checks_log.py::test_xfail_ag002_locate_check_grid_ignores_outside_mask_minus_one`, `XFAIL tests/test_shared_checks.py::test_shared_knit_check_case_python[shaped_mask_minus_one_gap_7g]`.
   - Parity script: `shaped_mask_minus_one_gap_7g | Py maxc=3 | TS maxc=2 | Py floats=1 ['FLOAT:error', 'SMALL_CLUSTER:verify'] | TS floats=0`.
 - Gợi ý giải pháp: Chuẩn hóa quy ước `-1` = ngoài mảnh trong `find_floats`, `find_small_clusters`, `locate.check_grid` (bỏ qua `< 0`, ngắt đoạn float qua `-1`) và cho phép `/api/grid/check` nhận `-1` giống `/api/export/package`.
-- Trạng thái: Mới
+- Trạng thái: Đã sửa PR #53
 
 ### AG-003 Frontend không chặn (chỉ báo warn) khi float vượt giới hạn cứng của cỡ kim
 - Ngày giờ (giờ VN), máy (laptop/PC): 08/12/2026 09:44 (UTC+7), VM Linux (Antigravity devbox)

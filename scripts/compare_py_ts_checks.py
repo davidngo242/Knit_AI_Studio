@@ -95,7 +95,7 @@ def main() -> int:
             for f in (find_floats(grid, lim.max_float) if lim.check_float else [])
         ]
         py_issues = check_grid(grid, lim)
-        py_maxc = max((len(np.unique(r)) for r in grid), default=0)
+        py_maxc = max((len(np.unique(r[r >= 0])) for r in grid), default=0)
         py_block = any(i.severity == "error" for i in py_issues)
         py_issue_codes = sorted({f"{i.code}:{i.severity}" for i in py_issues})
 

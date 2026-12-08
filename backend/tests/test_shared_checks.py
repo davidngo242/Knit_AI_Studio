@@ -15,21 +15,8 @@ from engine.locate import CheckLimits, check_grid
 SHARED_CASES_PATH = Path(__file__).resolve().parents[2] / "tests" / "shared" / "knit_check_cases.json"
 SHARED_CASES = json.loads(SHARED_CASES_PATH.read_text(encoding="utf-8"))["cases"]
 
-XFAIL_CASES = {
-    "shaped_mask_minus_one_gap_7g": "AG-002: Python find_floats/locate treat -1 outside-shape mask as a real yarn colour",
-}
 
-
-def _params():
-    out = []
-    for case in SHARED_CASES:
-        reason = XFAIL_CASES.get(case["id"])
-        marks = [pytest.mark.xfail(strict=True, reason=reason)] if reason else []
-        out.append(pytest.param(case, id=case["id"], marks=marks))
-    return out
-
-
-@pytest.mark.parametrize("case", _params())
+@pytest.mark.parametrize("case", SHARED_CASES, ids=[c["id"] for c in SHARED_CASES])
 def test_shared_knit_check_case_python(case):
     preset = load_machines().get(case["gauge"])
     assert preset is not None
@@ -40,9 +27,11 @@ def test_shared_knit_check_case_python(case):
 
     floats = find_floats(grid, limits.max_float) if limits.check_float else []
     issues = check_grid(grid, limits)
+
+    div_kind = (case.get("divergence") or {}).get("kind")
     expected = case["expected"]
 
-    actual_max_colors = max((len(np.unique(row)) for row in grid), default=0)
+    actual_max_colors = max((len(np.unique(row[row >= 0])) for row in grid), default=0)
     assert actual_max_colors == expected["max_colors_per_row"]
 
     actual_spans = [{"row": f.row, "start": f.start, "length": f.length} for f in floats]
@@ -51,3 +40,16 @@ def test_shared_knit_check_case_python(case):
 
     row_color_errors = [i for i in issues if i.code == "ROW_COLORS" and i.severity == "error"]
     assert bool(row_color_errors) is expected["exceeds_hard_color_limit"]
+
+    # Check documented divergences on Python's side explicitly
+    if div_kind == "small_cluster_check":
+        assert any(i.code == "SMALL_CLUSTER" for i in issues)
+    elif div_kind == "float_hard_severity":
+        assert any(i.code == "FLOAT" and i.severity == "error" for i in issues)
+    elif div_kind == "row_colors_soft_limit":
+        assert any(i.code == "ROW_COLORS" and i.severity == "verify" for i in issues)
+    elif div_kind == "row_numbering_and_hard_severity":
+        float_issues = [i for i in issues if i.code == "FLOAT"]
+        assert [(i.row, i.severity) for i in float_issues] == [(2, "error"), (1, "verify")]
+    elif div_kind == "float_sort_order":
+        assert [f.start for f in floats] == [1, 8]

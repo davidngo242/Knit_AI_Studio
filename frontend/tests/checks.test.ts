@@ -83,6 +83,30 @@ function makeSettings(gauge: GaugeId, overrides: Partial<Settings> = {}): Settin
 const byTitle = (issues: ReturnType<typeof checkGrid>, title: string) =>
   issues.find((item) => item.t === title);
 
+test("empty grids (0x0, 0x2, 2x0) do not throw and return baseline issues", () => {
+  const G = FALLBACK_GAUGES["7G"];
+  for (const [grid, W, H] of [
+    [[], 0, 0],
+    [[[], []], 0, 2],
+    [[], 2, 0],
+  ] as [number[][], number, number][]) {
+    const P = makeProject(grid, { gauge: "7G", W, H });
+    const set = makeSettings("7G");
+    const g = computeGrid(P, set, [], []);
+    assert.equal(g.maxc, 0);
+    assert.deepEqual(g.list, []);
+    assert.deepEqual(g.adj, []);
+    assert.equal(g.ribBad, 0);
+
+    const issues = checkGrid(P, g, set, G, false, 0);
+    assert.equal(byTitle(issues, "Khổ lưới với máy")?.l, "ok");
+    assert.equal(byTitle(issues, "Số màu mỗi hàng")?.l, "ok");
+    assert.equal(byTitle(issues, "Bo 1×1")?.l, "ok");
+    assert.equal(byTitle(issues, "Float dài")?.l, "ok");
+    assert.equal(byTitle(issues, "Định dạng BMP với phần mềm máy")?.l, "info");
+  }
+});
+
 for (const gauge of ["7G", "12G"] as GaugeId[]) {
   test(`single stitch (1x1) on ${gauge}: clean when knit stitch=1, rib warning when stitch=2`, () => {
     const G = FALLBACK_GAUGES[gauge];
@@ -100,16 +124,18 @@ for (const gauge of ["7G", "12G"] as GaugeId[]) {
     assert.equal(byTitle(cleanIssues, "Bo 1×1")?.l, "ok");
     assert.equal(byTitle(cleanIssues, "Float dài")?.l, "ok");
 
+    // On row 0, col 0 (even col), rib expects stitch code 1; stitch code 2 causes ribBad=1
     const badRibGrid = computeGrid(P, set, [], [[0, 0, 2]]);
     assert.equal(badRibGrid.ribBad, 1);
-    const ribIssue = byTitle(checkGrid(P, badRibGrid, set, G, false, 0), "Bo 1×1");
+    const ribIssues = checkGrid(P, badRibGrid, set, G, false, 0);
+    const ribIssue = byTitle(ribIssues, "Bo 1×1");
     assert.equal(ribIssue?.l, "warn");
     assert.equal(ribIssue?.kind, "rib");
     assert.equal(ribIssue?.params?.count, 1);
   });
 }
 
-test("7G float exact threshold (4 -> ok) and soft exceedance (5 -> warn)", () => {
+test("7G float boundaries: exact threshold 4 (ok), 5 (warn), 6 (warn > hard range)", () => {
   const G = FALLBACK_GAUGES["7G"];
   const set = makeSettings("7G");
 
@@ -126,9 +152,17 @@ test("7G float exact threshold (4 -> ok) and soft exceedance (5 -> warn)", () =>
   assert.equal(iss5?.act, "apply");
   assert.equal(iss5?.kind, "float");
   assert.deepEqual(iss5?.params, { count: 1, limit: 4, value: 5, row: 1, needle: 2 });
+
+  // checks.ts does not escalate floats above G.flRange[1] (5) to "err"
+  const over6 = makeProject([[0, 1, 1, 1, 1, 1, 1, 0]], { gauge: "7G" });
+  const g6 = computeGrid(over6, set, [], []);
+  assert.deepEqual(g6.list, [[0, 1, 6]]);
+  const iss6 = byTitle(checkGrid(over6, g6, set, G, false, 0), "Float dài");
+  assert.equal(iss6?.l, "warn");
+  assert.equal(iss6?.params?.value, 6);
 });
 
-test("12G float exact threshold (6 -> ok) and soft exceedance (7 -> warn)", () => {
+test("12G float boundaries: exact threshold 6 (ok), 7 (warn), 8 (warn)", () => {
   const G = FALLBACK_GAUGES["12G"];
   const set = makeSettings("12G");
 
@@ -143,11 +177,16 @@ test("12G float exact threshold (6 -> ok) and soft exceedance (7 -> warn)", () =
   const iss7 = byTitle(checkGrid(over7, g7, set, G, false, 0), "Float dài");
   assert.equal(iss7?.l, "warn");
   assert.deepEqual(iss7?.params, { count: 1, limit: 6, value: 7, row: 1, needle: 2 });
+
+  const over8 = makeProject([[0, 1, 1, 1, 1, 1, 1, 1, 1, 0]], { gauge: "12G" });
+  const g8 = computeGrid(over8, set, [], []);
+  assert.deepEqual(g8.list, [[0, 1, 8]]);
+  assert.equal(byTitle(checkGrid(over8, g8, set, G, false, 0), "Float dài")?.l, "warn");
 });
 
-test("back styles: bag suppresses floats in computeGrid, birdseye/ladder check floats", () => {
+test("back styles: bag suppresses floats in computeGrid, birdseye/ladder still check floats", () => {
   const G = FALLBACK_GAUGES["7G"];
-  const P = makeProject([[0, 1, 1, 1, 1, 1, 0]], { gauge: "7G" });
+  const P = makeProject([[0, 1, 1, 1, 1, 1, 1, 0]], { gauge: "7G" });
 
   for (const back of ["float", "birdseye", "ladder"] as BackStyle[]) {
     const set = makeSettings("7G", { back });
@@ -162,6 +201,11 @@ test("back styles: bag suppresses floats in computeGrid, birdseye/ladder check f
   const bagIssue = byTitle(checkGrid(P, gBag, bagSet, G, false, 0), "Float dài");
   assert.equal(bagIssue?.l, "ok");
   assert.equal(bagIssue?.d, "Mặt sau bag đặc, không kiểm float.");
+
+  // Edge case: if caller passes non-empty g.list with back="bag", checkGrid prioritizes g.list.length
+  const prePopulated: GridResult = { ...gBag, list: [[0, 1, 6]] };
+  const bagConflict = byTitle(checkGrid(P, prePopulated, bagSet, G, false, 0), "Float dài");
+  assert.equal(bagConflict?.l, "warn");
 });
 
 test("tuck stitches split floats; adjacent tucks (11/12) emit blocking error", () => {
@@ -169,17 +213,20 @@ test("tuck stitches split floats; adjacent tucks (11/12) emit blocking error", (
   const P = makeProject([[0, 1, 1, 1, 1, 1, 1, 0]], { gauge: "7G" });
   const set = makeSettings("7G");
 
+  // Single tuck at needle 4 splits 6-stitch gap into gaps of 3 and 2 (both <= 4)
   const split = computeGrid(P, set, [], [[0, 4, 11]]);
   assert.deepEqual(split.list, []);
   assert.deepEqual(split.adj, []);
   assert.equal(byTitle(checkGrid(P, split, set, G, false, 0), "Float dài")?.l, "ok");
 
+  // autoTuck inserts non-adjacent tuck stitches to clear floats
   const autoEdits = autoTuck(P, set, [], []);
   assert.ok(autoEdits.length >= 1);
   const afterAuto = computeGrid(P, set, [], autoEdits);
   assert.deepEqual(afterAuto.list, []);
   assert.deepEqual(afterAuto.adj, []);
 
+  // Adjacent tucks (11 then 12) trigger err with kind="adjacent_tuck"
   const adjSedits: Edit[] = [
     [0, 3, 11],
     [0, 4, 12],
@@ -213,9 +260,15 @@ test("bed width limits for 7G (336) and 12G (576)", () => {
   }
 });
 
-test("row colors exceeding hard limit (5 > 4) emits blocking err", () => {
+test("row colors check compares against G.maxColors (4) and flags 5+ colors as err", () => {
   const G = FALLBACK_GAUGES["12G"];
   const set = makeSettings("12G");
+
+  const p4 = makeProject([[0, 1, 2, 3]], { gauge: "12G", paletteSize: 4 });
+  const g4 = computeGrid(p4, set, [], []);
+  assert.equal(g4.maxc, 4);
+  assert.equal(byTitle(checkGrid(p4, g4, set, G, false, 0), "Số màu mỗi hàng")?.l, "ok");
+
   const p5 = makeProject([[0, 1, 2, 3, 4]], { gauge: "12G", paletteSize: 5 });
   const g5 = computeGrid(p5, set, [], []);
   assert.equal(g5.maxc, 5);
@@ -225,7 +278,7 @@ test("row colors exceeding hard limit (5 > 4) emits blocking err", () => {
   assert.deepEqual(errCol?.params, { value: 5, limit: 4 });
 });
 
-test("shaped piece (-1 cutout), expert manual edits count, and English translation output", () => {
+test("shaped piece, expert manual edits count, and English translation output", () => {
   const G = FALLBACK_GAUGES["7G"];
   const P = makeProject(
     [
@@ -328,3 +381,4 @@ test(
     assert.equal(gauge.floatLimits?.birdseye?.value, 9);
   },
 );
+

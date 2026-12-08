@@ -23,6 +23,11 @@ Phần 1 (3 mục đầu) là quy tắc chung. Phần 2 (mục cuối) là quy �
 - Yêu cầu đã nói rõ hành động (vd "commit rồi push") thì làm luôn, không hỏi lại.
 - Yêu cầu có thể hiểu theo nhiều cách dẫn tới kết quả khác nhau: hỏi tối đa 1 lượt, kèm đề xuất. Không có phản hồi thì chọn cách hợp lý nhất và ghi rõ giả định (riêng mục "Phải chờ đồng ý" phải dừng chờ).
 
+## Gom nhánh và PR (David duyệt 08/12/2026, tiết kiệm phút CI)
+- Repo bật tự xóa nhánh sau khi merge. CI bỏ qua PR chỉ sửa `docs/**` hoặc `*.md` và tự hủy lượt chạy cũ khi nhánh có push mới.
+- Tài liệu (spec, phiếu, `ISSUES.md`) gom khoảng 1 PR mỗi ngày, không mở PR riêng cho từng sửa nhỏ.
+- Antigravity gom 2–3 phiếu UI nhỏ vào 1 PR (tối đa 3), không gom phiếu dùng chung file với phiếu đang chờ merge. Khi chạy tay chỉ kiểm phần liên quan file đã sửa; bộ test đầy đủ để CI chạy.
+
 ## Báo cáo (tác vụ nhiều bước hoặc có thay đổi repo/hệ thống)
 - Trước khi báo xong: kiểm tra `git status` và `git diff` để đảm bảo không sót file rác hoặc sửa ngoài phạm vi.
 - Báo theo 3 mục: Đã làm gì / Kiểm tra thế nào / Còn dang dở.

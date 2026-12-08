@@ -21,16 +21,21 @@ def find_floats(grid: np.ndarray, max_float: int) -> list[FloatRun]:
     Một sợi màu c trên hàng y trôi ở mặt sau khi giữa hai mũi liền kề màu c có các
     mũi màu khác. Đoạn trôi dài = số mũi khác màu nằm giữa. Phần trước mũi đầu và
     sau mũi cuối của màu c không tính (sợi bắt đầu/kết thúc ở đó, không bắc qua).
+    Ô ngoài hình mảnh (< 0) không phải sợi và cắt đoạn float, giống computeGrid ở frontend.
     Kết quả sắp theo (row, start).
     """
     grid = np.asarray(grid)
     out: list[FloatRun] = []
     for y in range(grid.shape[0]):
         row = grid[y]
-        for c in np.unique(row):
+        for c in np.unique(row[row >= 0]):
             pos = np.flatnonzero(row == c)
-            gaps = np.diff(pos) - 1
-            for i in np.flatnonzero(gaps > max_float):
-                out.append(FloatRun(row=y, start=int(pos[i] + 1), length=int(gaps[i]), color=int(c)))
+            for i in np.flatnonzero(np.diff(pos) - 1 > max_float):
+                start, end = int(pos[i]) + 1, int(pos[i + 1])
+                cuts = start + np.flatnonzero(row[start:end] < 0)
+                for stop in (*cuts.tolist(), end):
+                    if stop - start > max_float:
+                        out.append(FloatRun(row=y, start=start, length=stop - start, color=int(c)))
+                    start = stop + 1
     out.sort(key=lambda f: (f.row, f.start, f.color))
     return out

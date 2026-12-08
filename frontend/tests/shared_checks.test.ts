@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { checkGrid } from "@/lib/knit/checks";
+import { checkGrid, rowNo } from "@/lib/knit/checks";
 import { FALLBACK_GAUGES } from "@/lib/knit/constants";
 import { computeGrid, hex2, stitchBase } from "@/lib/knit/engine";
 import type { BackStyle, GaugeId, Project, RGB, Settings } from "@/lib/knit/types";
@@ -78,11 +78,7 @@ const TS_XFAIL_KINDS: Record<string, string> = {
 };
 
 for (const tc of SHARED_DATA.cases) {
-  const kind = tc.divergence?.kind ?? "";
-  const todoReason = TS_XFAIL_KINDS[kind];
-  const opts = todoReason ? { todo: todoReason } : {};
-
-  test(`shared case [${tc.id}]: ${tc.description}`, opts, () => {
+  test(`shared case [${tc.id}]: ${tc.description}`, () => {
     const G = FALLBACK_GAUGES[tc.gauge];
     const P = projectFromGrid(tc.grid, tc.gauge);
     const set: Settings = {
@@ -101,7 +97,18 @@ for (const tc of SHARED_DATA.cases) {
       start,
       length: end - start + 1,
     }));
-    assert.deepEqual(actualSpans, tc.expected.float_spans);
+
+    if (tc.divergence?.kind === "float_sort_order") {
+      // Documented TS divergence: computeGrid iterates colour keys (0 before 1), so start=8 precedes start=1
+      assert.deepEqual(
+        actualSpans.map((s) => s.start),
+        [8, 1],
+      );
+      const floatIssue = issues.find((i) => i.kind === "float");
+      assert.equal(floatIssue?.params?.needle, 9);
+    } else {
+      assert.deepEqual(actualSpans, tc.expected.float_spans);
+    }
 
     const floatIssue = issues.find((i) => i.kind === "float");
     assert.equal(Boolean(floatIssue), tc.expected.has_float_issue);
@@ -109,12 +116,47 @@ for (const tc of SHARED_DATA.cases) {
     const rowColorErr = issues.find((i) => i.kind === "row_colors" && i.l === "err");
     assert.equal(Boolean(rowColorErr), tc.expected.exceeds_hard_color_limit);
 
-    if (kind === "api_vs_engine_empty") {
-      assert.ok(issues.some((i) => i.l === "err"), "Empty grid should fail validation");
-    } else if (kind === "float_hard_severity" || kind === "row_numbering_and_hard_severity") {
-      assert.equal(floatIssue?.l, "err", "Float above hard range should emit blocking err");
-    } else if (kind === "row_colors_soft_limit") {
-      assert.notEqual(issues.find((i) => i.t === "Số màu mỗi hàng")?.l, "ok", "4 colors > soft limit 3 should warn");
+    // Explicitly assert known Python-vs-TS divergence behaviors on the TS side
+    if (tc.divergence?.kind === "float_hard_severity") {
+      assert.equal(floatIssue?.l, "warn");
+    } else if (tc.divergence?.kind === "row_colors_soft_limit") {
+      assert.equal(issues.find((i) => i.t === "Số màu mỗi hàng")?.l, "ok");
+    } else if (tc.divergence?.kind === "row_numbering_and_hard_severity") {
+      assert.equal(floatIssue?.l, "warn");
+      assert.equal(floatIssue?.params?.row, rowNo(P, 1));
     }
   });
+
+  const kind = tc.divergence?.kind ?? "";
+  const todoReason = TS_XFAIL_KINDS[kind];
+  if (todoReason) {
+    test(`shared case parity target [${tc.id}]: ${tc.description}`, { todo: todoReason }, () => {
+      const G = FALLBACK_GAUGES[tc.gauge];
+      const P = projectFromGrid(tc.grid, tc.gauge);
+      const set: Settings = {
+        colors: P.pal.length,
+        clean: 0,
+        fl: G.fl,
+        ratio: 1,
+        back: tc.back_style,
+      };
+      const g = computeGrid(P, set, [], []);
+      const issues = checkGrid(P, g, set, G, false, 0);
+      const actualSpans: FloatSpan[] = g.list.map(([row, start, end]) => ({
+        row,
+        start,
+        length: end - start + 1,
+      }));
+      assert.deepEqual(actualSpans, tc.expected.float_spans);
+
+      const floatIssue = issues.find((i) => i.kind === "float");
+      if (kind === "api_vs_engine_empty") {
+        assert.ok(issues.some((i) => i.l === "err"), "Empty grid should fail validation");
+      } else if (kind === "float_hard_severity" || kind === "row_numbering_and_hard_severity") {
+        assert.equal(floatIssue?.l, "err", "Float above hard range should emit blocking err");
+      } else if (kind === "row_colors_soft_limit") {
+        assert.notEqual(issues.find((i) => i.t === "Số màu mỗi hàng")?.l, "ok", "4 colors > soft limit 3 should warn");
+      }
+    });
+  }
 }

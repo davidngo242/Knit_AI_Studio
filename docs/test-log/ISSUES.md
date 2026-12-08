@@ -49,6 +49,11 @@
 | AG-045 | Tài liệu tự mâu thuẫn | Trung bình | Mới | Bố cục 2 pixel của cột Option Line trái mâu thuẫn giữa dat-mot-hang.svg ([nhãn, giá trị]), doi-chieu-knitout-to-dat.md:29 ([giá trị, nhãn]), .PAK (03:67) và mô tả pm.zip (03:47) |
 | AG-046 | Tài liệu tự mâu thuẫn | Trung bình | Mới | G1-EVAL.md yêu cầu đo cả câu lệnh/tư vấn qua /api/ai/parse; agent/README.md sót PR #67; 05-cau-hoi-chot.md còn mở P1 câu 15; spec #t2 đếm sai số mục MVP/hoãn (8/1 vs 7/2) |
 | AG-047 | Đề xuất sửa | Thấp | Mới | Gộp chi tiết nhỏ đợt 2: intent.py/service.py còn 6 Piece cũ, commands_schema.py ghi "4 lệnh" (thực tế 6 op), sdlc/01 & 06 còn thông tin cũ, test-log-prompt chưa ghi luật main 08/12, MachinePicker.tsx thừa |
+| AG-048 | Tài liệu lệch code | Cao | Mới | Spec A4/A5 (EX6, .lock, IN5, EX4) lệch năng lực thật của code (không lưu ảnh gốc, thiếu nhả khóa trên UI, font 5×7 chỉ ASCII 1 mũi nhưng lại ghi chưa có khung mảnh, khóa cứng BMP 24-bit) và thiếu nhiều tính năng code đang chạy |
+| AG-049 | Tài liệu lệch code | Cao | Mới | Code làm ngược hoặc chưa thi hành quyết định A5: presets/machines.json vẫn đưa "mũ giày" vào 12G và gộp 16 cò GD-H122S sang WSG122SV (không có cảnh báo vàng MaxCarrier); phiếu thông số thiếu khoảng kim bắt đầu–kết thúc |
+| AG-050 | Tài liệu lệch code | Trung bình | Mới | Số liệu 7G–12G và thuật toán trong spec lệch presets/machines.json và code: K8 mặc định 5 (preset 4 và 6), A3 "polo 12G còn lại 7G" lệch PIECES/PRODUCTS, FALLBACK_GAUGES lệch machines.json, K3 ghi OKLab nhưng code chỉ dùng CIELAB |
+| AG-051 | Tài liệu tự mâu thuẫn | Trung bình | Mới | Spec 2.38 mâu thuẫn nội bộ về ngày giờ/phiên bản ở B2, B4, P4 (v0.4-app 11:00 trên v0.3-bmp 16:19; v0.3-spec trích 2.6 thay 2.7; B2 để 08/12 cuối bảng; P4 lệch giờ commit); lỗi JS groupMap.pl, thanh Dashboard Auto-Fix và P5 cũ |
+| AG-052 | Tài liệu lệch code | Trung bình | Mới | Đối chiếu đóng băng tính năng tới G0 (c18): không có feature mới phá c18, nhưng PR #66 đã sửa stitch-codes.json/option-lines.json trước G0 (trái mục "Việc hoãn tới sau G0" spec:250) và PR #47/#49/#61 đã làm xong test dùng chung trước mốc Tuần 4 |
 
 ---
 
@@ -1146,4 +1151,145 @@
   - `docs/tasks/antigravity-test-log-prompt.md:12`: `Nhánh ag/test-log-YYYYMMDD từ main. Không push main`
   - `rg -n "MachinePicker" frontend/src/` chỉ khớp `frontend/src/components/MachinePicker.tsx:6:export default function MachinePicker() {`.
 - Gợi ý giải pháp: Đồng bộ `Piece` ở `intent.py` cùng lúc sửa `AG-024`; cập nhật docstring số lệnh ở `commands_schema.py`/`api/commands.py`; thêm banner lịch sử (hoặc cập nhật) cho `docs/sdlc/01` & `06`; cập nhật luật push `ISSUES.md` ở `antigravity-test-log-prompt.md`; xóa hoặc giữ rõ lý do cho `MachinePicker.tsx`.
+- Trạng thái: Mới
+
+### AG-048 Spec A4/A5 (EX6, .lock, IN5, EX4) lệch năng lực thật của code (không lưu ảnh gốc, thiếu nhả khóa trên UI, font 5×7 chỉ ASCII 1 mũi nhưng lại ghi chưa có khung mảnh, khóa cứng BMP 24-bit) và thiếu nhiều tính năng code đang chạy
+- Ngày giờ (giờ VN), máy: 08/12/2026 18:19, devbox (review tài liệu đợt 2 - spec)
+- Loại: Tài liệu lệch code
+- Mức độ: Cao
+- Mức tin cậy nguồn: (3) code đang chạy (`frontend/src/lib/knit/engine.ts`, `docio.ts`, `constants.ts`, `design.ts`, `localParse.ts`, `frontend/src/lib/api.ts`, `ExportView.tsx`, `SettingsView.tsx`, `backend/app/api/projects.py`, `export.py`, `library.py`, `settings.py`, `backend/engine/subpatterns.py`) > (4) đặc tả nội bộ (`docs/spec-knit-ai-design.html`).
+- Vị trí: `docs/spec-knit-ai-design.html:329,362,364,397,474` vs `frontend/src/lib/knit/engine.ts:283-287`, `frontend/src/lib/knit/docio.ts:8-16,35-47`, `frontend/src/lib/api.ts:173-174`, `backend/app/api/projects.py:98-111`, `backend/app/db.py:48`, `backend/engine/subpatterns.py:23,111,120`, `frontend/src/lib/knit/constants.ts:6-46,83-97`, `frontend/src/components/views/ExportView.tsx:117`, `backend/app/api/export.py:43-62`, `frontend/src/lib/knit/design.ts:4-40`, `frontend/src/lib/knit/localParse.ts:7`, `frontend/src/components/views/SettingsView.tsx:189`, `backend/app/api/library.py:106-160`
+- Cách tái hiện:
+  ```bash
+  sed -n '283,287p' frontend/src/lib/knit/engine.ts
+  rg -n "lockProject|/lock" frontend/src/ backend/app/api/projects.py
+  sed -n '23p;111p;120p' backend/engine/subpatterns.py
+  sed -n '116,118p' frontend/src/components/views/ExportView.tsx
+  rg -n "drawDesign|localParse|seedLibrary|reindexStorage" frontend/src/
+  ```
+- Thực tế / Mong đợi:
+  - Thực tế (đối chiếu hai chiều mục a giữa spec A4/A5/B4 và code chạy thật):
+    1. **`EX6` (`:364`, trạng thái `Có (PR #7)`)**: Spec ghi `"Lưu dự án kèm ảnh gốc, lưới, ghi chú khách và thẻ"`, nhưng `serialize()` (`frontend/src/lib/knit/engine.ts:283-287`) và `docToInput()` (`docio.ts:8-16`) chỉ lưu lưới lượng tử hóa (`P.base`, `mask`, `edits`, `sedits`) và ảnh thu nhỏ `thumb.png`, **không lưu file ảnh gốc** đã tải lên.
+    2. **Khóa mẫu `.lock` (`A5:397`, `B4:474`)**: Backend có cả `POST /{pid}/lock` và `DELETE /{pid}/lock` (`backend/app/api/projects.py:98-111`), nhưng frontend (`frontend/src/lib/api.ts:173-174`, `LibraryView.tsx:63,67`) chỉ gọi `POST /lock` khi mở mẫu và **không hề có lời gọi `DELETE /{pid}/lock`** khi đóng mẫu, đổi mẫu hay rời Studio — mẫu sẽ kẹt trạng thái khóa tới 12 giờ (`LOCK_STALE_SECONDS = 12 * 3600`, `db.py:48`) cho tới khi máy khác bấm mở cưỡng bức.
+    3. **`IN5` (`:329`)**: AC yêu cầu `"nét tối thiểu 3 mũi/hàng, chữ đậm nét 2 mũi, có tiếng Việt có dấu (x11, x17)"`, nhưng `backend/engine/subpatterns.py:23,111,120` (`_FONT_5X7`, `build_text`) chỉ có **nét 1 mũi** và từ chối mọi ký tự ngoài ASCII (`"chỉ A–Z, 0–9, khoảng trắng"`). Ở chiều ngược lại, cột Trạng thái vẫn ghi `"chưa có khung theo mảnh"` trong khi `frontend/src/lib/knit/constants.ts:6-46` đã có sẵn 13 mảnh `PIECES` / 7 sản phẩm `PRODUCTS` kèm hình khoét cổ/nách.
+    4. **`EX4` (`:362`)**: Spec ghi `"Xuất .bmp không nén (8-bit có bảng màu hoặc 24-bit)"`, nhưng trên màn Xuất xưởng (`ExportView.tsx:117`) tùy chọn `24-bit` bị khóa cứng (`<option value="24" disabled>{t("24-bit (chờ P1)")}</option>`) và `PackageRequest` (`backend/app/api/export.py:43-62`) không nhận `bit_depth` (24-bit mới có ở `engine/bmp_export.py` và `/api/export/pack`).
+    5. **Tính năng đang chạy trong code nhưng spec chưa ghi**: bộ sinh hoa văn thủ tục offline `drawDesign()` (`frontend/src/lib/knit/design.ts`, 7 motif `text, snow, diamond, stripe, check, heart, flower`); bộ phân tích câu tiếng Việt dự phòng trên trình duyệt `localParse()` (`localParse.ts`) khi backend offline; tự nạp 6 mẫu ví dụ `seedLibrary()`/`LIB_SEEDS` (`docio.ts:35-47`, `constants.ts:90-97`) và 3 ảnh mẫu `SAMPLES` (`constants.ts:83-87`); nút `"Quét lại thư viện"` (`POST /api/settings/storage/reindex`, `SettingsView.tsx:189`); và nhóm 7 endpoint `/api/library` (nhân bản `duplicate`, lọc thẻ `/tags`, `backend/app/api/library.py`, spec chỉ nhắc 1 câu ở A5 `:397`).
+  - Mong đợi: Spec A4/A5/B4 phản ánh đúng những phần code đã làm xong vs còn thiếu (không lưu ảnh gốc ở EX6, chưa nhả `.lock`, font 5×7 chưa hỗ trợ tiếng Việt/nét 2–3 mũi, 24-bit đang khóa trên UI Xuất xưởng) và ghi nhận các tính năng đang chạy thực tế (`drawDesign`, `localParse`, `seedLibrary`, `reindex`).
+- Bằng chứng:
+  - `docs/spec-knit-ai-design.html:364`: `EX6 ... Lưu dự án kèm ảnh gốc, lưới, ghi chú khách và thẻ ... Có (PR #7)` vs `frontend/src/lib/knit/engine.ts:286`: `return { v: 1, P: rest, mask: ..., set: doc.set, edits: doc.edits, sedits: doc.sedits, yarn: doc.yarn };` (không có ảnh gốc).
+  - `backend/app/api/projects.py:107`: `@router.delete("/{pid}/lock", status_code=204)` vs `rg -n "lockProject|/lock" frontend/src/` không có bất kỳ lời gọi `DELETE` nào.
+  - `docs/spec-knit-ai-design.html:329`: `nét tối thiểu 3 mũi/hàng, chữ đậm nét 2 mũi, có tiếng Việt có dấu (x11, x17) ... chưa có khung theo mảnh` vs `backend/engine/subpatterns.py:111,120`: `Chữ 7 hàng (font 5×7), nét 1 mũi ... chỉ A–Z, 0–9, khoảng trắng` và `frontend/src/lib/knit/constants.ts:6-46` có 13 `PIECES` / 7 `PRODUCTS`.
+  - `docs/spec-knit-ai-design.html:362`: `Xuất .bmp không nén (8-bit có bảng màu hoặc 24-bit)` vs `frontend/src/components/views/ExportView.tsx:117`: `<option value="24" disabled>{t("24-bit (chờ P1)")}</option>`.
+- Gợi ý giải pháp: Cập nhật trạng thái chi tiết cho `EX6`, `IN5`, `EX4` trong spec A4 và bổ sung mô tả `drawDesign`/`localParse`/`seedLibrary`/`reindex`; ghi nhận việc thiếu gọi `DELETE /api/projects/{pid}/lock` để xử lý sau khi gỡ khóa hoặc làm bug fix UI/store.
+- Trạng thái: Mới
+
+### AG-049 Code làm ngược hoặc chưa thi hành quyết định A5: presets/machines.json vẫn đưa "mũ giày" vào 12G và gộp 16 cò GD-H122S sang WSG122SV (không có cảnh báo vàng MaxCarrier); phiếu thông số thiếu khoảng kim bắt đầu–kết thúc
+- Ngày giờ (giờ VN), máy: 08/12/2026 18:19, devbox (review tài liệu đợt 2 - spec)
+- Loại: Tài liệu lệch code
+- Mức độ: Cao
+- Mức tin cậy nguồn: (1) thông số máy thật xưởng (`docs/thong-so-may/README.md:10`, `docs/spec-knit-ai-design.html:275`) + (4) quyết định đã chốt của David trong A5 (`docs/spec-knit-ai-design.html:388,402,409`) > (3) file cấu hình và code xuất hiện tại (`presets/machines.json`, `backend/engine/export_pack.py`, `backend/app/api/export.py`, `backend/engine/locate.py`, `frontend/src/lib/knit/checks.ts`).
+- Vị trí: `docs/spec-knit-ai-design.html:268,275,388,402,409` vs `presets/machines.json:18-24,69,80-88`, `backend/engine/export_pack.py:67-85,153-168`, `backend/app/api/export.py:98-115`, `backend/engine/locate.py:41-48,96-105`, `frontend/src/lib/knit/constants.ts:101`
+- Cách tái hiện:
+  ```bash
+  sed -n '18,24p;69p;80,88p' presets/machines.json
+  sed -n '101p' frontend/src/lib/knit/constants.ts
+  sed -n '67,85p' backend/engine/export_pack.py
+  rg -n "max_yarn_carriers|khoảng kim" backend/ frontend/src/
+  ```
+- Thực tế / Mong đợi:
+  - Thực tế (đối chiếu mục d — các quyết định đã chốt ở A5 với code thực tế):
+    1. **Làm ngược quyết định `A5:388` (02/12 — "Mũ giày (shoe upper) trong MVP: Đưa ra ngoài MVP, xét lại từ v1.5")**: `presets/machines.json:69` vẫn đặt tên preset 12G là `"Máy kim 12 (12G) – hàng mỏng, bo cổ polo, mũ giày"` và dòng `:88` vẫn liệt kê `"Mũ giày thể thao (shoe upper)"` trong `products` (tạo luôn mâu thuẫn với `FALLBACK_GAUGES["12G"]` ở `constants.ts:101` đã gỡ mũ giày).
+    2. **Gộp thông số 16 cò của GD-H122S sang WSG122SV và chưa có cảnh báo vàng theo `A5:409`**: `presets/machines.json:18-24,80-86` gộp chung `"models": ["JINHAO (Jomda) GD-H122S", "WEI HUAN WSG122SV"]` dưới cùng `"max_yarn_carriers": 16` và `"max_racking_inch": 2`, trái với bằng chứng ảnh máy thật ở `A1:275` (`WSG122SV: 8 ray dẫn sợi`, `GD-H122S: 16 bộ dẫn sợi`) và `bo-tai-lieu-g0-07-12.md:60` (`"không gộp thông số sang WSG122SV"`). Đồng thời trường `max_yarn_carriers` chỉ được khai báo ở `backend/app/schemas.py:35` mà **không hề được dùng** trong `locate.py`, `export.py` hay `checks.ts` (chưa có cảnh báo vàng số cò theo hồ sơ máy như `A5:409`).
+    3. **Chưa thi hành quyết định `A5:402` (03/12 — "Phiếu thông số liệt kê ray/cò sợi dùng và khoảng kim bắt đầu–kết thúc của từng chi tiết")**: `build_package_sheet` (`backend/engine/export_pack.py:67-85`), `render_package_pdf` (`:101-175`), `_sheet_html` (`backend/app/api/export.py:98-115`), và `tech_sheet.py` chỉ ghi tổng số kim `needles × rows`, hoàn toàn không có thông tin `"khoảng kim bắt đầu–kết thúc"`.
+  - Mong đợi: `presets/machines.json` bỏ `"mũ giày"` khỏi `12G` cho đúng `A5:388`, tách riêng thông số hai máy xưởng (`WSG122SV` 8 ray vs `GD-H122S` 16 bộ dẫn sợi — ghi rõ phạm vi dòng máy), và cập nhật rõ trong spec hoặc code đối với phần `"khoảng kim bắt đầu–kết thúc"` (`A5:402`) và cảnh báo vàng `max_yarn_carriers` (`A5:409`).
+- Bằng chứng:
+  - `docs/spec-knit-ai-design.html:388`: `Mũ giày (shoe upper) trong MVP | Đưa ra ngoài MVP, xét lại từ v1.5` vs `presets/machines.json:69,88`: `"label": "Máy kim 12 (12G) – hàng mỏng, bo cổ polo, mũ giày"` · `"products": [..., "Mũ giày thể thao (shoe upper)"]`.
+  - `docs/spec-knit-ai-design.html:275`: `WSG122SV: ... 8 ray dẫn sợi ... GD-H122S: 16 bộ dẫn sợi, racking tối đa 2 inch` vs `presets/machines.json:18,21-22`: `"models": ["JINHAO (Jomda) GD-H122S", "WEI HUAN WSG122SV"]`, `"max_yarn_carriers": 16`, `"max_racking_inch": 2`.
+  - `docs/spec-knit-ai-design.html:402`: `Phiếu thông số liệt kê ray/cò sợi dùng và khoảng kim bắt đầu–kết thúc của từng chi tiết` vs `backend/engine/export_pack.py:67-85`: chỉ trả `"needles": needles, "rows": rows`, không có trường khoảng kim.
+- Gợi ý giải pháp: Sửa `presets/machines.json` (gỡ `"mũ giày"`, tách/ghi rõ thông số riêng từng model máy); đối chiếu lại `A5:402` và `A5:409` để hoặc ghi chú "làm sau G0" trong spec, hoặc bổ sung sau khi chốt số kim thật tại G0.
+- Trạng thái: Mới
+
+### AG-050 Số liệu 7G–12G và thuật toán trong spec lệch presets/machines.json và code: K8 mặc định 5 (preset 4 và 6), A3 "polo 12G còn lại 7G" lệch PIECES/PRODUCTS, FALLBACK_GAUGES lệch machines.json, K3 ghi OKLab nhưng code chỉ dùng CIELAB
+- Ngày giờ (giờ VN), máy: 08/12/2026 18:19, devbox (review tài liệu đợt 2 - spec)
+- Loại: Tài liệu lệch code
+- Mức độ: Trung bình
+- Mức tin cậy nguồn: (3) code và cấu hình đang chạy (`presets/machines.json`, `frontend/src/lib/knit/constants.ts`, `WizardView.tsx`, `backend/engine/quantize.py`) > (4) tài liệu đặc tả nội bộ (`docs/spec-knit-ai-design.html`).
+- Vị trí: `docs/spec-knit-ai-design.html:311,337,340,346,704` vs `presets/machines.json:26,41,69,88,103`, `frontend/src/lib/knit/constants.ts:1-2,10-46,99-102`, `frontend/src/components/views/WizardView.tsx:96-100,144-145`, `backend/engine/quantize.py:32-42`
+- Cách tái hiện:
+  ```bash
+  sed -n '40,44p;102,106p' presets/machines.json
+  sed -n '1,2p;10,25p;38,46p;99,102p' frontend/src/lib/knit/constants.ts
+  sed -n '96,101p;144,146p' frontend/src/components/views/WizardView.tsx
+  python3 -c 'import re; L=open("docs/spec-knit-ai-design.html").readlines(); [print(i, re.sub("<[^>]+>","",L[i-1]).strip()[:180]) for i in (311,340,346,704)]'
+  ```
+- Thực tế / Mong đợi:
+  - Thực tế (đối chiếu mục b — số liệu thuật toán và thông số 7G–12G giữa spec, `presets/machines.json` và engine):
+    1. **Ngưỡng mặc định `K8`**: Spec `A4 K8` (`:346`) và `P1 #5` (`:704`) ghi `L > L_max (mặc định 5)`, nhưng `presets/machines.json:41,103` và `constants.ts:100-101` đặt `7G = 4` (`[3, 5]`), `12G = 6` (`[5, 7]`) — không có preset nào mặc định `5` (cùng nguyên nhân với `AG-034` ở file `01`, nhưng tồn tại trực tiếp trong spec).
+    2. **Cỡ kim mặc định theo chi tiết/sản phẩm**: Spec `A3` (`:311`) ghi `"Cỡ kim và kích thước mặc định (polo 12G, còn lại 7G)"`. Trong `frontend/src/lib/knit/constants.ts`, `PRODUCTS` (`:38-46`) đặt `prod.g = "12G"` chỉ cho `Áo polo`, còn `Khăn, khác` (`prod.g = "7G"`) chứa `Bo cổ rời` (`piece: "polo"`, không có `part.g`), nên khi bấm chọn tay ở `WizardView.tsx:99` (`gauge: part.g ?? prod.g`) thì `Bo cổ rời` lại mang cỡ **`7G`** thay vì `12G`; ngược lại mảng `PIECES` (`:10-25`) gán `g: "12G"` cho 4 chi tiết (`polo`, `cuff`, `placket`, `hemband`), khiến luồng AI tự điền ở `WizardView.tsx:144-145` (`pc.g`) lại chọn **`12G`** cho cùng các chi tiết đó.
+    3. **`FALLBACK_GAUGES` không trùng `presets/machines.json`**: `constants.ts:1-2` khẳng định `"bản dự phòng bên dưới ... trùng với presets/machines.json"`, nhưng `FALLBACK_GAUGES` (`:100-101`) lệch cả `label` lẫn `products` (`7G` chỉ có 2 sản phẩm thay vì 4; `12G` đã bỏ `"mũ giày"` trong khi `machines.json:69,88` vẫn còn).
+    4. **Không gian màu `K3`**: Spec `A4 K3` (`:340`) ghi `"không gian màu CIELAB/OKLab"`, thực tế `backend/engine/quantize.py:32-42` chỉ đổi sang **CIELAB** (`cv2.COLOR_RGB2LAB`, không có OKLab).
+  - Mong đợi: Các số liệu cốt lõi còn lại của 7G/12G (`pitch` 3,63/2,12 mm, `bed_needles` 336/576, khổ 48 inch/122 cm, mật độ 28×40 và 47×67, `max_colors_per_row` 3 `[2,4]`, `float_limits` 4/6, `min_cluster` 3/2 `[1,6]`) đều đã khớp; cần sửa 4 chỗ lệch trên để spec, `presets/machines.json` và `constants.ts` đồng nhất 100%.
+- Bằng chứng:
+  - `docs/spec-knit-ai-design.html:346`: `tìm đoạn sợi trôi mặt sau L > Lmax (mặc định 5)` vs `presets/machines.json:41,103`: `"value": 4` (7G) và `"value": 6` (12G).
+  - `docs/spec-knit-ai-design.html:311`: `Cỡ kim và kích thước mặc định (polo 12G, còn lại 7G)` vs `frontend/src/lib/knit/constants.ts:10-11,22-23,45`: `polo/cuff/placket/hemband` đều `g: "12G"`, nhưng `other` (`g: "7G"`) chứa `neckband` (`piece: "polo"`) không có `g`.
+  - `frontend/src/lib/knit/constants.ts:1-2,100-101`: `trùng với presets/machines.json` vs `products: ["Áo len dày", "Mảnh thân Jacquard"]` (7G) khác `presets/machines.json:26` (`4` mục).
+  - `docs/spec-knit-ai-design.html:340`: `Chuyển ảnh sang không gian màu CIELAB/OKLab` vs `backend/engine/quantize.py:32`: `cv2.COLOR_RGB2LAB`.
+- Gợi ý giải pháp: Sửa `K8` trong spec thành `7G: 4 (3–5), 12G: 6 (5–7)`; bỏ `/OKLab` ở `K3`; gắn `g: "12G"` cho `neckband` (hoặc đồng bộ quy tắc `PRODUCTS` với `PIECES`); và đồng bộ `FALLBACK_GAUGES` với `presets/machines.json`.
+- Trạng thái: Mới
+
+### AG-051 Spec 2.38 mâu thuẫn nội bộ về ngày giờ/phiên bản ở B2, B4, P4 (v0.4-app 11:00 trên v0.3-bmp 16:19; v0.3-spec trích 2.6 thay 2.7; B2 để 08/12 cuối bảng; P4 lệch giờ commit); lỗi JS groupMap.pl, thanh Dashboard Auto-Fix và P5 cũ
+- Ngày giờ (giờ VN), máy: 08/12/2026 18:19, devbox (review tài liệu đợt 2 - spec)
+- Loại: Tài liệu tự mâu thuẫn
+- Mức độ: Trung bình
+- Mức tin cậy nguồn: (3) lịch sử `git log` của chính repo và mã JS nhúng trong `docs/spec-knit-ai-design.html` > (4) các bảng nội dung ghi tay trong `docs/spec-knit-ai-design.html`.
+- Vị trí: `docs/spec-knit-ai-design.html:82,94,101,109,111-112,121,127,348,445-451,472,476-478,554-556,569-570,573,585-586,607,610,984,1060-1100`
+- Cách tái hiện:
+  ```bash
+  sed -n '94p;101p;109p;111,112p;121p;127p;348p' docs/spec-knit-ai-design.html
+  sed -n '445,451p;472p;476,478p;607p;610p;984p;1094,1100p' docs/spec-knit-ai-design.html
+  TZ=Asia/Ho_Chi_Minh git log --format="%h %ad %s" --date=format-local:'%d/%m/%Y %H:%M' --grep="Spec 2\." -n 15
+  ```
+- Thực tế / Mong đợi:
+  - Thực tế (bổ sung các mâu thuẫn nội bộ mục c chưa có trong `AG-031`, `AG-033`, `AG-038`):
+    1. **Bảng `B4` (`:468-482`) đảo ngày giờ, trỏ sai số bản spec và thiếu badge**: Dòng `:476` `v0.4-app` ghi `03/12/2026 11:00` lại nằm **trên** dòng `:477` `v0.3-bmp` ghi `03/12/2026 16:19` (ngược hơn 5 giờ). Dòng `:478` `v0.3-spec` ghi căn cứ `Bản spec 2.6`, nhưng nội dung (`luồng .dat → KnitPaint → .000, UI Studio 2 chế độ, trạng thái backend, mâu thuẫn spec từ docs/sdlc`) khớp **`Bản spec 2.7`** ở `P4:585`, không phải `2.6` (`:586`). Dòng `:472` `v0.6.1-bed48` thiếu `<span class="s rev">` ở cột Trạng thái.
+    2. **Bảng `B2` (`:445-452`) sai thứ tự `"mới nhất trước"` và giữ mục đã đóng**: Dòng `:445` ghi `"Chỉ việc còn mở, mới nhất trước"`, nhưng dòng mới nhất **`08/12`** (`Cổng G0`, `:451`) lại đặt ở **cuối bảng** sau 4 dòng `03/12`. Dòng `:447` vẫn ghi `"Kiểm file .dat thật: R3, R6, L10, palette | Chờ file"` dù `B1:426` và `Lộ trình:233` đã ghi tự kiểm `pm.zip` xong (12 file `.DAT` 12G); dòng `:449` vẫn để nhánh `claude/dat-writer-draft` ở `B2` dù `Lộ trình:249` và `A5:407` đã bỏ nhánh này.
+    3. **Giờ bảng `P4` lệch giờ commit thật trái quy tắc `:94`**: Dòng `:94` ghi `"Giờ ở bảng lịch sử và Version lấy từ giờ commit trong repo"`, nhưng đối chiếu `git log` (UTC+7) thấy nhiều dòng lệch đáng kể: `2.38` commit `16:48` (spec `:82,554` ghi `17:10`), `2.37` commit `16:21` (`:555` ghi `16:30`), `2.36` commit `16:17` (`:556` ghi `17:00`), `2.22` commit `17:31` (`:570` ghi `18:00`), `2.19` commit `12:42` (`:573` ghi `13:00`).
+    4. **Lỗi điều hướng JS, nhãn Sơ đồ/Dashboard tĩnh và biểu đồ `Module 2`**:
+       - `groupMap` (`:984`) ánh xạ `pl: 'p1'` nên bấm nhánh `Phụ lục` trên mục lục nhảy xuống tận cuối tài liệu (`#p1`) thay vì mục đầu nhánh (`#p2`, do bản `2.28` đã dời P1 xuống cuối).
+       - Sơ đồ `:101` vẫn ghi `A5. Quyết định — Đã chốt 02/12` dù A5 cập nhật tới `08/12`; các ô Dashboard tĩnh `:109,111-112` giữ số cũ (`v0.1`, `1 việc B2`, `4 việc B3` thay vì `v0.9-code-table`, `5`, `6`).
+       - Thanh thứ 4 của bảng `Module 2 theo nhóm kỹ thuật` (`:127`) ghi nhãn `Thử nghiệm (Auto-Fix)`, nhưng khóa nhóm tương ứng rút từ `#t2` (`:348`, cắt phần `(...)`) là `Thử nghiệm, tắt mặc định ở MVP` → điều kiện `k in groups` ở JS `:1099` luôn `false` (thanh này không bao giờ được JS cập nhật); đồng thời chú giải `:121` có màu cam `chờ thông số xưởng` nhưng JS `:1094-1096` không vẽ đoạn màu cam nào.
+       - `P5` (`:607,610`) vẫn ghi tiêu đề cột `"Tình trạng tới 04/12 12:15"` và mục cắt lát bo cổ 12G là `"Chưa chốt"` (trái `Lộ trình:213,238` và `A5:409`).
+  - Mong đợi: Thứ tự thời gian ở B2/B4/P4 nhất quán và khớp giờ commit (hoặc sửa quy tắc `:94`), `v0.3-spec` trỏ đúng `2.7`, `groupMap.pl` trỏ `'p2'`, khóa nhóm biểu đồ Module 2 khớp `#t2`, và `P5` cập nhật mốc hiện hành.
+- Bằng chứng:
+  - `docs/spec-knit-ai-design.html:476-478`: `v0.4-app | ... | 03/12/2026 11:00` nằm trên `v0.3-bmp | ... | 03/12/2026 16:19`; `v0.3-spec | ... | Bản spec 2.6` (nội dung trùng `P4:585` bản `2.7`).
+  - `docs/spec-knit-ai-design.html:445,447,451`: `Chỉ việc còn mở, mới nhất trước.` nhưng `:447` là `03/12 23:05` còn `:451` là `08/12`.
+  - `docs/spec-knit-ai-design.html:94,554-556`: `lấy từ giờ commit trong repo` vs `git log`: `ce28cfd 08/12/2026 16:48 Spec 2.38`, `4dd897b 08/12/2026 16:21 Spec 2.37`, `1b825a4 08/12/2026 16:17 Spec 2.36`.
+  - `docs/spec-knit-ai-design.html:127,348,984,1099`: `const groupMap = { A: 'a1', B: 'b1', pl: 'p1', home: 'dash' };` · `<span>Thử nghiệm (Auto-Fix)</span>` vs `<tr class="grp"><td colspan="5">Thử nghiệm, tắt mặc định ở MVP (2)</td></tr>`.
+- Gợi ý giải pháp: Sắp xếp lại B2 (đưa `08/12` lên đầu, dọn mục đã đóng), sửa thứ tự/căn cứ/badge ở B4, đồng bộ giờ P4 theo `git log` (hoặc chỉnh chú thích `:94`), đổi `pl: 'p2'`, đồng bộ tên nhóm `Thử nghiệm` giữa `:127` và `:348`, và cập nhật bảng `P5`.
+- Trạng thái: Mới
+
+### AG-052 Đối chiếu đóng băng tính năng tới G0 (c18): không có feature mới phá c18, nhưng PR #66 đã sửa stitch-codes.json/option-lines.json trước G0 (trái mục "Việc hoãn tới sau G0" spec:250) và PR #47/#49/#61 đã làm xong test dùng chung trước mốc Tuần 4
+- Ngày giờ (giờ VN), máy: 08/12/2026 18:19, devbox (review tài liệu đợt 2 - spec)
+- Loại: Tài liệu lệch code
+- Mức độ: Trung bình
+- Mức tin cậy nguồn: (3) lịch sử commit thật trên `main` (`git log cb740fb..HEAD`) > (4) bảng `"Việc hoãn tới sau G0"` và lộ trình trong `docs/spec-knit-ai-design.html`, `docs/ky-thuat/02-bang-ma-va-option-line.md`.
+- Vị trí: `docs/spec-knit-ai-design.html:239,250,408-409`, `docs/ky-thuat/02-bang-ma-va-option-line.md:103,108` vs commits `17dbf90` (PR #66), `e710d29` (PR #47), `bea8265` (PR #49), `57c7ddd` (PR #61)
+- Cách tái hiện:
+  ```bash
+  TZ=Asia/Ho_Chi_Minh git log cb740fb..HEAD --date=format-local:'%d/%m/%Y %H:%M' --format='%h %ad %s' -- backend/ frontend/ presets/ scripts/ .github/
+  git show --stat 17dbf90
+  sed -n '239p;250p;408,409p' docs/spec-knit-ai-design.html
+  sed -n '103p;108p' docs/ky-thuat/02-bang-ma-va-option-line.md
+  ```
+- Thực tế / Mong đợi:
+  - Thực tế (đối chiếu mục e — tuân thủ đóng băng tính năng `c18` từ mốc `cb740fb` `07/12/2026 12:45`):
+    1. **Đánh giá chung về `c18`**: Toàn bộ commit chạm code sau `cb740fb` đều là sửa lỗi (`d12fab7` AG-002, `4fae110` UI-001, `9887b18` AG-004/005/009, `b64d079` AG-010/022, `17dbf90` AG-014..019), test (`e710d29`, `bea8265`), và CI/docs (`ae5e0db`, `57c7ddd`, `9fa3c61..ce28cfd`). **Không có commit nào thêm tính năng sản phẩm mới** vi phạm tinh thần đóng băng `c18` (`A5:408`: `"Vẫn cho sửa lỗi, đồng bộ tài liệu và việc giảm rủi ro G0"`).
+    2. **Tuy nhiên, 2 hạng mục trong bảng `"Việc hoãn tới sau G0"` và lộ trình Tuần 4 của spec đã bị thực hiện trước G0 mà spec chưa cập nhật**:
+       - Commit `17dbf90` (`08/12/2026 14:25`, PR #66: `fix: align stitch-code labels and Option Line R6/R7/R11 with KnitPaint help (AG-014..AG-019)`) đã sửa trực tiếp `frontend/src/lib/knit/stitch-codes.json` và `option-lines.json` (đổi nhãn `6/7`, `20/30`, `101/102`, `216/217`; thêm mã `8, 80, 90`; sửa `R6, R7, R11`), trong khi `spec:250` (`Việc hoãn tới sau G0`) vẫn liệt kê chính việc này là hoãn tới sau G0 (`Sửa bảng mã và Option Line (6/7, R7, R11 và các mã lệch trong stitch-codes.json, option-lines.json) | Đợi có .dat thật kiểm lại (P1 câu 15)`), và `02-bang-ma-va-option-line.md:108` vẫn ghi `"Chỉ làm sau khi biết loại máy KnitPaint ở xưởng và có .DAT mở thử thành công (cổng G0)"`.
+       - Các commit `e710d29` (PR #47, `08/12 09:48`), `bea8265` (PR #49), `57c7ddd` (PR #61) đã hoàn thành bộ test dùng chung giữa Python và `checks.ts` (`tests/shared/knit_check_cases.json`, `test_shared_checks.py`, `shared_checks.test.ts`, chạy trong CI), trong khi `spec:239` (Tuần 4) và `A5:409` vẫn ghi `"sau G0 thêm test dùng chung với Python"`.
+  - Mong đợi: Cập nhật `spec:250` (thu hẹp phần còn hoãn tới sau G0: tách theo loại máy, `R3/R4/R8/R16`, `L13/L14`, hướng chuyển `20/30` và `80/90` — khớp `02-bang-ma-va-option-line.md:103`) và đánh dấu xong phần test dùng chung Python/`checks.ts` ở `spec:239`, `A5:409`.
+- Bằng chứng:
+  - `docs/spec-knit-ai-design.html:250`: `Sửa bảng mã và Option Line (6/7, R7, R11 và các mã lệch trong stitch-codes.json, option-lines.json) | Đợi có .dat thật kiểm lại (P1 câu 15)` vs commit `17dbf90` (`08/12 14:25`, PR #66) sửa `frontend/src/lib/knit/stitch-codes.json` (+82/-45 cùng `option-lines.json`).
+  - `docs/spec-knit-ai-design.html:239,409`: `Tuần 4 ... test dùng chung giữa luật Python và checks.ts` · `Giữ checks.ts, sau G0 thêm test dùng chung với Python.` vs commits `e710d29` (PR #47), `bea8265` (PR #49), `57c7ddd` (PR #61).
+- Gợi ý giải pháp: Claude cập nhật 3 dòng trên trong `docs/spec-knit-ai-design.html` (`:239,250,409`) và rà lại xem các bản sửa `stitch-codes.json`/`option-lines.json` có cần chờ kết quả G0 trước khi sửa tiếp các mã còn lại hay không.
 - Trạng thái: Mới

@@ -1,6 +1,6 @@
 {
   "$schema_version": 1,
-  "description": "Shared deterministic knit-check test cases (float, row colors, back styles, boundary grids) executed by both Python (pytest) and TypeScript (node:test) to detect parity drift.",
+  "description": "Shared deterministic knit-check test cases (float, row colors, back styles, boundary grids) executed by both Python (pytest) and TypeScript (node:test) to detect parity drift and track AG issues.",
   "cases": [
     {
       "id": "empty_0x0_7g",
@@ -15,6 +15,7 @@
         "exceeds_hard_color_limit": false
       },
       "divergence": {
+        "issue": "AG-008",
         "kind": "api_vs_engine_empty",
         "python_behavior": "engine.find_floats and engine.locate.check_grid accept 0x0 ndarray and return []; POST /api/grid/check rejects grid=[] with 422.",
         "ts_behavior": "computeGrid and checkGrid accept W=0, H=0 and return ok checks + bmp_untested info."
@@ -33,6 +34,7 @@
         "exceeds_hard_color_limit": false
       },
       "divergence": {
+        "issue": "AG-011",
         "kind": "small_cluster_check",
         "python_behavior": "locate.check_grid emits SMALL_CLUSTER (verify, size=1 < min_cluster=3).",
         "ts_behavior": "checks.ts does not report small clusters; all grid checks pass (ok + bmp_untested info)."
@@ -51,6 +53,7 @@
         "exceeds_hard_color_limit": false
       },
       "divergence": {
+        "issue": "AG-011",
         "kind": "small_cluster_check",
         "python_behavior": "locate.check_grid emits SMALL_CLUSTER (verify, size=1 < min_cluster=2).",
         "ts_behavior": "checks.ts does not report small clusters."
@@ -95,6 +98,7 @@
         "exceeds_hard_color_limit": false
       },
       "divergence": {
+        "issue": "AG-003",
         "kind": "float_hard_severity",
         "python_behavior": "locate.check_grid returns severity='error' (blocking) when float > max_float_hard (5).",
         "ts_behavior": "checks.ts always emits level='warn' (non-blocking) for any float regardless of flRange[1]."
@@ -139,6 +143,7 @@
         "exceeds_hard_color_limit": false
       },
       "divergence": {
+        "issue": "AG-003",
         "kind": "float_hard_severity",
         "python_behavior": "locate.check_grid returns severity='error' (blocking) when float > max_float_hard (7).",
         "ts_behavior": "checks.ts always emits level='warn' (non-blocking)."
@@ -202,6 +207,7 @@
         "exceeds_hard_color_limit": false
       },
       "divergence": {
+        "issue": "AG-003",
         "kind": "float_hard_severity",
         "python_behavior": "Both length-6 floats exceed 7G hard float limit (5) and emit severity='error'.",
         "ts_behavior": "checks.ts emits level='warn' (non-blocking) for floats regardless of flRange[1]."
@@ -227,6 +233,7 @@
         "exceeds_hard_color_limit": false
       },
       "divergence": {
+        "issue": "AG-003 / AG-006",
         "kind": "row_numbering_and_hard_severity",
         "python_behavior": "locate.check_grid uses 0-indexed top-down row (1 and 2) and marks row 2 (length 6) as error.",
         "ts_behavior": "checks.ts converts first float row=1 to 1-indexed bottom-up rowNo(P, 1) = H - 1 = 2 and marks warn."
@@ -297,6 +304,7 @@
         "exceeds_hard_color_limit": false
       },
       "divergence": {
+        "issue": "AG-004",
         "kind": "row_colors_soft_limit",
         "python_behavior": "locate.check_grid flags ROW_COLORS (verify/warning) because 4 > max_colors (3).",
         "ts_behavior": "checks.ts checks g.maxc <= G.maxColors where G.maxColors = range[1] = 4, so it reports ok."
@@ -344,6 +352,7 @@
         "exceeds_hard_color_limit": false
       },
       "divergence": {
+        "issue": "AG-005",
         "kind": "float_sort_order",
         "python_behavior": "find_floats sorts output by (row, start, color), so start=1 comes first.",
         "ts_behavior": "computeGrid iterates colour keys in numeric order (0 before 1), pushing start=8 before start=1; checks.ts reports g.list[0] (needle 9) as the first float."

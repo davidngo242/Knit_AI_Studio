@@ -186,6 +186,30 @@ def test_api_check_overrides_and_summary():
     assert summarize(check_grid(np.array(grid), CheckLimits.from_preset(load_machines().get("7G"))))["error"] == 1
 
 
+def test_ag002_find_floats_ignores_outside_mask_minus_one():
+    grid = np.array([[-1, 0, 1, 1, -1, -1, 1, 1, 0, -1]])
+    assert find_floats(grid, max_float=4) == []
+
+
+def test_ag002_locate_check_grid_ignores_outside_mask_minus_one():
+    lim = CheckLimits.from_preset(load_machines().get("7G"))
+    grid = np.array([[-1, 0, 1, 1, -1, -1, 1, 1, 0, -1]])
+    issues = [i for i in check_grid(grid, lim) if i.code in {"FLOAT", "ROW_COLORS"}]
+    assert issues == []
+
+
+@pytest.mark.xfail(strict=True, reason="AG-006: locate.check_grid uses 0-based top-down row instead of 1-based bottom-up row")
+def test_xfail_ag006_locate_row_numbering_is_bottom_up_1based():
+    lim = CheckLimits.from_preset(load_machines().get("7G"))
+    grid = np.array([
+        [0, 1, 1, 1, 1, 1, 0],  # top screen row = knitting row 3 (1-based bottom-up)
+        [0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0, 0, 0],
+    ])
+    float_issues = [i for i in check_grid(grid, lim) if i.code == "FLOAT"]
+    assert float_issues[0].row == 3
+
+
 # ---------------------------------------------------------------------------
 # 2. Stitch code table & Option Line integrity
 # ---------------------------------------------------------------------------
@@ -297,6 +321,12 @@ def test_sample_grids_float_audit():
     assert len(find_floats(jacq_grid, 5)) == 385
 
 
+@pytest.mark.xfail(strict=True, reason="AG-007: samples/bmp/README.md claims jacquard_7g has float <= 5, actual grid has 385 floats > 5")
+def test_xfail_ag007_jacquard_7g_sample_keeps_floats_le_5():
+    jacq_grid, _ = jacquard_7g()
+    assert find_floats(jacq_grid, 5) == []
+
+
 @pytest.mark.parametrize("width", [1, 2, 3, 4, 5])
 def test_24bit_row_padding_bytes_are_zero(width):
     palette = [(10, 20, 30), (40, 50, 60)]
@@ -361,3 +391,43 @@ def test_export_package_1x1_with_outside_cell():
     assert (info.width, info.height, info.bit_depth, info.compression) == (2, 1, 8, BI_RGB)
     img = Image.open(io.BytesIO(bmp))
     assert np.asarray(img).tolist() == [[1, 0]]
+
+
+@pytest.mark.parametrize("gauge,expected_ppm", [("7G", 276), ("12G", 472)])
+def test_export_pack_and_package_7g_and_12g(gauge, expected_ppm):
+    r_pack = client.post(
+        "/api/export/pack",
+        json={
+            "preset_id": gauge,
+            "grid": [[0, 1, 0], [1, 0, 1]],
+            "palette": ["#112233", "#eeddcc"],
+            "title": f"Pack_{gauge}",
+            "profiles": ["apex3", "hq_pds", "raynen", "rgb24"],
+            "include_pdf": False,
+        },
+    )
+    assert r_pack.status_code == 200
+    z_pack = zipfile.ZipFile(io.BytesIO(r_pack.content))
+    for key, prof in EXPORT_PROFILES.items():
+        info = read_bmp_info(z_pack.read(f"Pack_{gauge}_{key}.bmp"))
+        assert info.bit_depth == prof.bit_depth and info.compression == BI_RGB
+
+    r_pkg = client.post(
+        "/api/export/package",
+        json={
+            "name": f"Shaped {gauge}",
+            "gauge": gauge,
+            "machine": "hq_pds",
+            "grid": [[-1, 0, 1], [0, 1, 0]],
+            "palette": ["#1f3a5f", "#efe6d2"],
+        },
+    )
+    assert r_pkg.status_code == 200
+    z_pkg = zipfile.ZipFile(io.BytesIO(r_pkg.content))
+    bmp_name = [n for n in z_pkg.namelist() if n.endswith(".bmp")][0]
+    info_pkg = read_bmp_info(z_pkg.read(bmp_name))
+    assert (info_pkg.width, info_pkg.height, info_pkg.bit_depth, info_pkg.compression) == (3, 2, 8, BI_RGB)
+    assert (info_pkg.x_ppm, info_pkg.y_ppm) == (expected_ppm, expected_ppm)
+    img = Image.open(io.BytesIO(z_pkg.read(bmp_name)))
+    assert np.asarray(img).tolist() == [[2, 0, 1], [0, 1, 0]]
+

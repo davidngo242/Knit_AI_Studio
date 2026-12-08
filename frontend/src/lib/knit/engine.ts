@@ -235,6 +235,7 @@ export function computeGrid(P: Project, set: Settings, edits: Edit[], sedits: Ed
       }
     }
   }
+  list.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
   const adj: [number, number][] = [];
   let ribBad = 0;
   for (let r = 0; r < H; r++) for (let c = 1; c < W; c++) if (isTuck(S[r][c]) && isTuck(S[r][c - 1])) adj.push([r, c]);

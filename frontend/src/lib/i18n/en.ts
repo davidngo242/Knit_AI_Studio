@@ -159,6 +159,7 @@ export const EN: Record<string, string> = {
   "Còn lỗi chặn ở danh sách bên trái. Sửa xong mới tải được gói.": "Blocking errors remain in the list on the left. Fix them to download the package.",
   "Có dùng dịch vụ trả phí hay không là quyết định của xưởng.": "Whether to use paid services is the workshop's decision.",
   "Có gói": "Has a plan",
+  "Có hàng dùng {n} màu, vượt mức mặc định {def} màu/hàng (tối đa {max} cò sợi).": "A row uses {n} colours, above the default {def} colours/row (max {max} yarn carriers).",
   "Có hàng dùng {n} màu, vượt {max} cò sợi. Giảm số màu.": "A row uses {n} colours, over the {max} yarn carriers. Reduce the colour count.",
   "Có thay đổi chưa lưu": "Unsaved changes",
   "Công cụ": "Tools",

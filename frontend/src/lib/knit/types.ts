@@ -5,6 +5,11 @@ export type RGB = [number, number, number];
 /** [hàng, kim, giá trị]: hàng 0 là hàng trên cùng trên màn hình. */
 export type Edit = [number, number, number];
 
+export interface FloatLimit {
+  value: number;
+  range: [number, number];
+}
+
 export interface GaugeInfo {
   id: GaugeId;
   label: string;
@@ -14,6 +19,7 @@ export interface GaugeInfo {
   pitch: number; // khe kim mm
   fl: number; // ngưỡng float mặc định
   flRange: [number, number];
+  floatLimits?: Partial<Record<BackStyle, FloatLimit>>;
   maxN: number; // khổ kim
   maxColors: number; // giới hạn cứng màu/hàng (số cò)
   colorsDefault: number;

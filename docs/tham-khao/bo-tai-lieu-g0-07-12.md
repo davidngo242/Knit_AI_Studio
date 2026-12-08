@@ -61,13 +61,9 @@ Các giá trị mặc định dưới đây đã được xác nhận. Các tỷ
 - Số cò: 8 trong `.fls` (`MaxCarrier=8`) là cấu hình máy ảo của KnitPaint, không phải giới hạn thật của máy.
 - Gói cài `data.zip` (SDS-ONE KnitPaint, thời Windows XP): không chạy `setup.bat`, không nạp `reg_new.reg` trên Windows hiện đại; chỉ đọc làm tài liệu, không đưa lên git.
 
-## 4. Cổng kiểm G0/G1/G2 (đề xuất, chờ David duyệt)
+## 4. Cổng kiểm G0/G1/G2
 
-| Cổng | Thời điểm | Đạt | Dừng hoặc thu hẹp |
-|---|---|---|---|
-| G0 | tuần 1–2 | ít nhất 1 CAD xưởng mở đúng `.BMP`/`.DAT`; có mật độ w × c đo thật và thời gian gốc | không CAD nào mở đúng: dừng nhánh xuất máy, giữ mockup |
-| G1 / UAT | tuần 6 | dệt đạt 3 mẫu; sale tạo mockup dưới 5 phút, bo cổ dưới 10 phút; tiết kiệm ít nhất 30%; AI hiểu 17/20 câu tiếng Việt | phải sửa tay gần như vẽ lại: dừng mở rộng |
-| G2 | sau tuần 8 | xưởng dùng hằng tuần và có thợ lập trình KnitPaint đối chiếu | chưa đạt: không mở tầng chương trình v1.5 |
+Định nghĩa và tiêu chí của MVP, G0, G1, G2, v1.5 nằm ở một nơi: spec, mục "Lộ trình & các cổng kiểm chứng", bảng "Thuật ngữ" (`docs/spec-knit-ai-design.html#thuat-ngu`). Bảng đề xuất gốc của bộ tài liệu đã được thay bằng bảng đó; không chép lại ở đây.
 
 Lưu ý khi áp dụng: ngưỡng "AI hiểu 17/20" cần nói rõ đo trên cấu hình nào (bộ luật tích hợp hay có LLM). Phiếu ghi nhận thực địa G0 và 5 kịch bản UAT-01..05 có trong tài liệu 06; UAT hiện có ở spec P3.
 

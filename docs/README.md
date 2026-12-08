@@ -2,6 +2,8 @@
 
 Cập nhật 07/12/2026 19:00 (giờ VN). Mỗi loại tri thức có **một nơi chính**; nơi khác chỉ trỏ tới, không chép lại.
 
+**Thuật ngữ MVP, G0, G1, G2, v1.5:** chỉ định nghĩa ở spec, mục "Lộ trình & các cổng kiểm chứng", bảng "Thuật ngữ" (`spec-knit-ai-design.html#thuat-ngu`). Tài liệu khác chỉ trỏ về đó.
+
 ## 1. Cho David, người dùng và BA (giữ như hiện tại)
 
 | Tài liệu | Nơi | Dùng để |

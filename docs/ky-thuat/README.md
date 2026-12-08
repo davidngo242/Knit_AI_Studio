@@ -2,6 +2,8 @@
 
 Bản 1.0, 07/12/2026 19:00 (giờ VN). Gom tri thức kỹ thuật đang rải ở spec (A2, A4, A5, P2, P5) và `docs/tham-khao/` về một chỗ, tách theo đúng loại: kỹ thuật dệt, bảng mã, định dạng file, phần mềm.
 
+Các từ MVP, G0, G1, G2, v1.5 trong tài liệu này hiểu theo bảng "Thuật ngữ" ở spec (`../spec-knit-ai-design.html#thuat-ngu`), không định nghĩa lại ở đây.
+
 ## Mục lục
 
 | # | File | Đọc khi |

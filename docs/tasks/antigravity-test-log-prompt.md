@@ -18,6 +18,7 @@ Bạn là agent TEST cho KnitAI Studio (github.com/davidngo242/Knit_AI_Studio). 
 a) Chạy toàn bộ test hiện có (backend pytest, frontend nếu có), ghi kết quả gốc.
 b) Chạy app (scripts\start.ps1), thử luồng chính: tạo mẫu, kiểm lỗi mũi, xuất BMP 7G/12G.
 c) Viết thêm test cho chỗ chưa có (kiểm lỗi mũi, xuất BMP, bảng mã). Test fail vì bug thì giữ test, đánh xfail kèm mã issue.
+d) Tìm lỗi UI: đi qua mọi màn ở 1366x768, 1920x1080 và 390x844, cả tiếng Việt lẫn English. Soát: tràn ngang, nút bị cắt, chữ chưa dịch, trạng thái rỗng/lỗi/đang tải, vùng bấm nhỏ, tên bị cắt. Mỗi lỗi một mục, kèm ảnh. Lỗi đã có phiếu trong docs/tasks/ui/ thì không ghi lại.
 
 3. FILE LOG docs/test-log/ISSUES.md
 - Bảng tóm tắt đầu file: Mã | Loại | Mức độ | Trạng thái | Tiêu đề. Cập nhật khi thêm mục.

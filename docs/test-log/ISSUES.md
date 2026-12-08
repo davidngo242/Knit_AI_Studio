@@ -3,7 +3,7 @@
 | Mã | Loại | Mức độ | Trạng thái | Tiêu đề |
 |---|---|---|---|---|
 | AG-001 | Bug | Cao | Đang xử lý (UI-001) | Thanh đầu Studio cắt nút Lưu và đẩy nút Xuất xưởng ra khỏi màn hình ở 1280px |
-| AG-002 | Bug | Cao | Mới | Engine Python không bỏ qua ô ngoài mảnh (-1) khi quét float và đếm màu/hàng |
+| AG-002 | Bug | Cao | Đã sửa PR #53 | Engine Python không bỏ qua ô ngoài mảnh (-1) khi quét float và đếm màu/hàng |
 | AG-003 | Bug | Cao | Mới | Frontend không chặn (chỉ báo warn) khi float vượt giới hạn cứng của cỡ kim |
 | AG-004 | Bug | Trung bình | Mới | Frontend dùng ngưỡng cứng 4 thay vì ngưỡng mặc định 3 cho số màu/hàng |
 | AG-005 | Bug | Trung bình | Mới | Frontend computeGrid không sắp xếp g.list theo (row, start) nên báo sai kim đầu tiên |
@@ -51,7 +51,7 @@
   - Pytest strict xfail: `XFAIL tests/test_knit_checks_log.py::test_xfail_ag002_find_floats_ignores_outside_mask_minus_one`, `XFAIL tests/test_knit_checks_log.py::test_xfail_ag002_locate_check_grid_ignores_outside_mask_minus_one`, `XFAIL tests/test_shared_checks.py::test_shared_knit_check_case_python[shaped_mask_minus_one_gap_7g]`.
   - Parity script: `shaped_mask_minus_one_gap_7g | Py maxc=3 | TS maxc=2 | Py floats=1 ['FLOAT:error', 'SMALL_CLUSTER:verify'] | TS floats=0`.
 - Gợi ý giải pháp: Chuẩn hóa quy ước `-1` = ngoài mảnh trong `find_floats`, `find_small_clusters`, `locate.check_grid` (bỏ qua `< 0`, ngắt đoạn float qua `-1`) và cho phép `/api/grid/check` nhận `-1` giống `/api/export/package`.
-- Trạng thái: Mới
+- Trạng thái: Đã sửa PR #53
 
 ### AG-003 Frontend không chặn (chỉ báo warn) khi float vượt giới hạn cứng của cỡ kim
 - Ngày giờ (giờ VN), máy (laptop/PC): 08/12/2026 09:44 (UTC+7), VM Linux (Antigravity devbox)

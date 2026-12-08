@@ -31,13 +31,7 @@ def test_shared_knit_check_case_python(case):
     div_kind = (case.get("divergence") or {}).get("kind")
     expected = case["expected"]
 
-    if div_kind == "outside_mask_minus_one":
-        # Documented divergence: Python treats -1 as a colour index instead of masking it out.
-        assert max((len(np.unique(row)) for row in grid), default=0) == 3
-        assert any(f.color == 0 and f.length == 6 for f in floats)
-        return
-
-    actual_max_colors = max((len(np.unique(row)) for row in grid), default=0)
+    actual_max_colors = max((len(np.unique(row[row >= 0])) for row in grid), default=0)
     assert actual_max_colors == expected["max_colors_per_row"]
 
     actual_spans = [{"row": f.row, "start": f.start, "length": f.length} for f in floats]

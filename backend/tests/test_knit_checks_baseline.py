@@ -166,13 +166,13 @@ def test_small_cluster_boundary_and_disabled():
     assert [i for i in check_grid(np.array([[0, 1, 0]]), lim_off) if i.code == "SMALL_CLUSTER"] == []
 
 
-def test_negative_outside_mask_behavior_documented():
-    # Document current Python behavior: engine functions do not skip -1, while /api/grid/check rejects < 0.
+def test_negative_outside_mask_is_not_yarn():
+    # AG-002 fixed: -1 is outside the piece, it neither counts as a colour nor lets a float run across it.
     grid = np.array([[-1, 0, 1, 1, -1, -1, 1, 1, 0, -1]])
-    floats = find_floats(grid, max_float=4)
-    assert any(f.color == 0 and f.length == 6 for f in floats)
+    assert find_floats(grid, max_float=4) == []
     r = client.post("/api/grid/check", json={"preset_id": "7G", "grid": grid.tolist()})
-    assert r.status_code == 422
+    assert r.status_code == 200
+    assert not [i for i in r.json()["issues"] if i["code"] in ("FLOAT", "ROW_COLORS")]
 
 
 def test_api_check_overrides_and_summary():

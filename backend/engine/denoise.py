@@ -14,7 +14,7 @@ def find_small_clusters(grid: np.ndarray, min_stitches: int) -> list[dict]:
     """
     grid = np.asarray(grid)
     out: list[dict] = []
-    for color in np.unique(grid):
+    for color in np.unique(grid[grid >= 0]):  # < 0: ngoài hình mảnh
         mask = (grid == color).astype(np.uint8)
         n, labels = cv2.connectedComponents(mask, connectivity=4)
         for lab_id in range(1, n):
@@ -44,7 +44,7 @@ def remove_small_clusters(grid: np.ndarray, min_stitches: int) -> np.ndarray:
             if not np.all(grid[comp] == c["color"]):
                 continue  # đã bị đổi ở lượt này
             ring = cv2.dilate(comp.astype(np.uint8), np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]],
-                                                              np.uint8)).astype(bool) & ~comp
+                                                              np.uint8)).astype(bool) & ~comp & (grid >= 0)
             if not ring.any():
                 continue
             vals, cnt = np.unique(grid[ring], return_counts=True)

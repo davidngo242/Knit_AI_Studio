@@ -4,7 +4,7 @@
 
 | Mã | Màn | Trạng thái | Việc |
 |---|---|---|---|
-| [UI-001](UI-001.md) | Studio | Review | Thanh công cụ tràn ngang ở màn laptop |
+| [UI-001](UI-001.md) | Studio | Xong (PR 54) | Thanh công cụ tràn ngang ở màn laptop |
 | [UI-002](UI-002.md) | Khung app trên điện thoại | Không làm | Thanh trên và thanh điều hướng dưới bị vỡ |
 | [UI-003](UI-003.md) | Studio trên điện thoại | Không làm | Điều khiển chiếm quá nửa màn, lưới bị ép |
 | [UI-004](UI-004.md) | Thư viện (tiếng Anh) | Giao | Nhãn sản phẩm, chi tiết còn tiếng Việt |

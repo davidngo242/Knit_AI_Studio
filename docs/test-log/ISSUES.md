@@ -58,6 +58,10 @@
 | AG-054 | Tài liệu lệch code | Cao | Mới | Test plan (`03-test-plan-e2e.md`), QA checklist và kịch bản end-user thiếu độ phủ 7 nhóm tính năng đã merge và có 7 ca/bước không chạy được trên app hiện tại (T-LIB-1, T-NEW-1/2, T-STU-1, T-CHK-1/4, T-EXP-3, T-SET-5, 07-end-user, thư mục results/) |
 | AG-055 | Tài liệu lệch code | Trung bình | Mới | Hướng dẫn trong app (`docs/huong-dan/ky-thuat.md`) còn 4 điểm lệch giao diện/số liệu hiện tại (bổ sung AG-028): bảng ngưỡng sai dải thanh trượt & mật độ, tự mâu thuẫn nhãn `[[xuong]]` ở vùng 85–394 và GD-H122S, thiếu UI sửa hồ sơ máy, tên nút ở `docs/README.md` sai |
 | AG-056 | Dữ kiện chưa có nguồn | Trung bình | Mới | Đối chiếu `docs/tham-khao/*` với 7 ảnh máy `weihuan-wsg122sv`: đọc nhầm `05-y-carr-pos.jpg` thành "8 ray mỗi bên" (thực tế 8 ray trái/phải), khổ 48 inch & 336/576 chưa có trong 7 ảnh, và nhiều mục `[Đã kiểm chứng]`/`[Lấy]` thiếu bằng chứng gốc trong repo |
+| AG-057 | Tài liệu tự mâu thuẫn | Trung bình | Mới | Liên kết/đường dẫn tới file không tồn tại (`docs/sdlc/results/`, `backend/data/knitai.db`, `docs/ky-thuat/02`, `g1-eval.md`, 39 link `file://`), `docs/README.md` bỏ sót `docs/tasks/` và `docs/test-log/`, và 3 cặp bản sao trùng nội dung đã lệch nhau |
+| AG-058 | Tài liệu tự mâu thuẫn | Trung bình | Mới | Thuật ngữ, đơn vị và con số viết không thống nhất giữa các tài liệu: bo cổ `40×8 cm` (12G) ghi `189×44` vs `188×54`, `10 MB` vs `15 MB`, `cò sợi`/`bộ dẫn sợi`/`đầu dẫn sợi`, `mặt phải`/`mặt trước`, tên nút hướng dẫn, và `14G`/`504-864` còn sót |
+| AG-059 | Tài liệu lệch code | Trung bình | Mới | `docs/ui-ux/mockup.html` và `phan-tich-yeu-cau.md` lệch mạnh giao diện thật (thiếu `#cai-dat`, `#tinh-dang`, tab Lệnh, SegFormer, mã 0–255, i18n, wizard 2 tầng, vẫn ghi tablet/sáng-tối); kiểm tra phiếu UI-001..005 xác nhận không có phiếu xong chưa đóng và chỉ rõ nguyên nhân UI-004 (`VariantsView.tsx:56` + `LibraryView.tsx:134`) |
+| AG-060 | Tài liệu lệch code | Thấp | Mới | Đối chiếu quy ước `CLAUDE.md` với tài liệu và lịch sử commit: quy tắc commit/comment tiếng Anh, quy tắc gom 1 PR tài liệu/ngày (4 PR spec trong 43 phút chiều 08/12), mục lục/quyền đẩy `ISSUES.md` ở `CLAUDE.md` và `docs/tasks/START.md` chưa đồng bộ |
 
 ---
 
@@ -1420,4 +1424,133 @@
   - `docs/tham-khao/tai-lieu-ky-thuat-knitai.md:34,92-93`: `JINHAO (Jomda) GD-H122S, nhà sản xuất Shaoxing Jinhao | [Đã kiểm chứng] ảnh màn hình 03/12 + David` · `KnitPaint-Online ra 09/2025; Shima làm NEURALKNIT.AI (09/2026). [Đã kiểm chứng]` · `Stoll M1plus ... Raynen QiLi KnitCAD ... Hengqiang 制版 980 xuất CNT, PAT. [Đã kiểm chứng]`.
   - `docs/tham-khao/trich-xuat-bo-6-tai-lieu-g0.md:19,28,76`: `**Chờ duyệt:** ... (spec A5, phiếu c18); ... (spec A5, phiếu c17).` · `[Lấy] GD-H122S: 48 inch, 16 bộ dẫn sợi, racking 2 inch, 31 mức kéo vải` · `[Lấy] Đóng PR #19 (đang mở, 83 commit, cũ): cần David đồng ý.` vs `bo-tai-lieu-g0-07-12.md:81-83`: `c18 ... ĐÃ CHỐT, đồng ý.` · `c17 ... TẠM HOÃN CHỐT TỚI SAU G0.` · `PR #19: đã đóng, không merge (07/12).`
 - Gợi ý giải pháp: Claude sửa lỗi `"8 ray mỗi bên"` ở `bo-tai-lieu-g0-07-12.md:59` và `trich-xuat-bo-6-tai-lieu-g0.md:27`, thêm ghi chú bản lưu thời điểm đầu 07/12 cho `trich-xuat-bo-6-tai-lieu-g0.md`, và rà lại nhãn `[Đã kiểm chứng]` khi đối chiếu ngược `docs/ky-thuat/01` & `03`.
+- Trạng thái: Mới
+
+### AG-057 Đường dẫn không tồn tại, `docs/README.md` bỏ sót `docs/tasks/` & `docs/test-log/`, và 3 cặp bản sao trùng nội dung đã lệch nhau
+- Ngày giờ (giờ VN), máy: 08/12/2026 18:41, devbox (review tài liệu đợt 4)
+- Loại: Tài liệu tự mâu thuẫn
+- Mức độ: Trung bình
+- Mức tin cậy nguồn: (3) cây file thật trong repo (`git ls-files`) > (4) các tài liệu nội bộ trong `docs/`.
+- Vị trí: `docs/README.md:7-28`, `docs/sdlc/03-test-plan-e2e.md:100`, `05-enduser-scenarios.md:36`, `03-dev.md:5`, `06-review.md:4`, `docs/tasks/agent/README.md:8-9`, `docs/spec-knit-ai-design.html:538,695,698-710`, `docs/tham-khao/tai-lieu-ky-thuat-knitai.md:3` vs `.html`, `docs/ky-thuat/01..05.md` vs `tai-lieu-ky-thuat.html`, `docs/sdlc/README.md:13-24`, `docs/tasks/ag-reports/2026-12-07-test-baseline.md`
+- Cách tái hiện:
+  ```bash
+  ls -1 docs/
+  rg -n "docs/tasks|test-log" docs/README.md || echo "KHONG CO"
+  ls -d docs/sdlc/results backend/data docs/ky-thuat/02 docs/test-log/g1-eval.md 2>&1
+  head -n 6 docs/tham-khao/tai-lieu-ky-thuat-knitai.md
+  rg -n "07/12/2026 19:00|nguồn lịch sử|docs/ky-thuat" docs/tham-khao/tai-lieu-ky-thuat-knitai.html || echo "KHONG CO BANNER"
+  rg -c "file://" docs/tasks/ag-reports/2026-12-07-test-baseline.md
+  ```
+- Thực tế / Mong đợi:
+  - Thực tế (đối chiếu mục a — liên kết gãy, file không tồn tại và bản sao lệch nhau trên toàn bộ `docs/`):
+    1. **Đường dẫn/file bị nhắc nhưng không tồn tại trong repo**:
+       - `docs/sdlc/results/` (được nhắc ở `03-test-plan-e2e.md:100` và `05-enduser-scenarios.md:36`) — không tồn tại.
+       - `backend/data/knitai.db` và `backend/data/` (`docs/sdlc/03-dev.md:5`, `06-review.md:4`) — app đã chuyển sang lưu local-first ở `%AppData%\KnitAI`.
+       - `docs/ky-thuat/02` (đường dẫn cụt thiếu tên file `02-bang-ma-va-option-line.md` ở `docs/tasks/agent/README.md:9` và `docs/spec-knit-ai-design.html:695`).
+       - `docs/test-log/g1-eval.md` (`docs/tasks/agent/README.md:8` — phiếu `G1-EVAL` đang ở trạng thái `Giao`, chưa tạo file).
+       - Ngoài ra, bổ sung số đếm chính xác cho `AG-038`: `docs/tasks/ag-reports/2026-12-07-test-baseline.md` chứa **39 liên kết `file:///c:/Users/...`** chết trên máy khác (không phải 13).
+    2. **`docs/README.md` (Bản đồ tài liệu) bỏ sót 2 thư mục lớn đang hoạt động**: `docs/` có 9 thư mục con nhưng `docs/README.md` hoàn toàn không liệt kê `docs/tasks/` (hệ thống giao việc `START.md`, phiếu `UI-xxx`, `agent/*`) và `docs/test-log/` (`ISSUES.md`).
+    3. **3 cặp bản sao trùng nội dung nhưng đã phân kỳ**:
+       - `docs/tham-khao/tai-lieu-ky-thuat-knitai.md` vs `.html`: bản `.md:3` đã có banner `"07/12/2026 19:00: nội dung đã gộp và cập nhật vào bộ docs/ky-thuat/... File này giữ làm nguồn lịch sử"`, nhưng bản `.html` (vẫn được `docs/spec-knit-ai-design.html:538` trỏ tới là `"bản 6 chương đầy đủ"`) **không có bất kỳ banner thay thế nào**.
+       - `docs/ky-thuat/01..05.md` vs `docs/ky-thuat/tai-lieu-ky-thuat.html`: bản HTML chưa được dựng lại bằng `scripts/build_ky_thuat_html.py` sau PR `#66` (`AG-030`), nên vẫn giữ nội dung trước khi cập nhật bảng mã `AG-014..019` ở `02-bang-ma-va-option-line.md:103`.
+       - `docs/sdlc/README.md:13-24` vs `docs/spec-knit-ai-design.html:698-710` (bảng 10 mâu thuẫn spec): hai bản sao cùng một danh sách nhưng `sdlc/README.md` vẫn giữ nguyên trạng thái 03/12 (`"Spec trên main vẫn ghi 14G; chưa merge"`, `"Chốt 03/12 chưa vào spec"`), lệch với cột tình trạng trong spec (bổ sung chi tiết phân kỳ 2 bản sao cho `AG-035`).
+  - Mong đợi: Thêm `docs/tasks/` và `docs/test-log/` vào `docs/README.md`; gắn banner thay thế vào `tai-lieu-ky-thuat-knitai.html` (và đổi liên kết ở `spec:538` sang `docs/ky-thuat/tai-lieu-ky-thuat.html` sau khi dựng lại); dọn đường dẫn cụt/không tồn tại và thay bản sao bảng mâu thuẫn ở `sdlc/README.md` bằng liên kết một nguồn.
+- Bằng chứng:
+  - `docs/tham-khao/tai-lieu-ky-thuat-knitai.md:3`: `> **07/12/2026 19:00:** nội dung đã gộp và cập nhật vào bộ docs/ky-thuat/ ... File này giữ làm nguồn lịch sử` vs `docs/tham-khao/tai-lieu-ky-thuat-knitai.html` (0 dòng khớp banner) và `docs/spec-knit-ai-design.html:538`: `docs/tham-khao/tai-lieu-ky-thuat-knitai.html (bản 6 chương đầy đủ, mở bằng trình duyệt)`.
+  - `docs/sdlc/03-dev.md:5`: `thư viện SQLite (backend/data/knitai.db, không commit)` · `docs/sdlc/03-test-plan-e2e.md:100`: `docs/sdlc/results/` · `docs/spec-knit-ai-design.html:695`: `docs/ky-thuat/02`.
+  - `docs/sdlc/README.md:15-16`: `Spec trên main vẫn ghi 14G; bản 2.3 ... Chưa merge` · `Chốt 03/12 của David chưa vào spec` vs `docs/spec-knit-ai-design.html:700`.
+- Gợi ý giải pháp: Claude cập nhật `docs/README.md`, chạy lại `python scripts/build_ky_thuat_html.py`, gắn banner lịch sử lên `tai-lieu-ky-thuat-knitai.html` và trỏ `spec:538` về `docs/ky-thuat/`.
+- Trạng thái: Mới
+
+### AG-058 Thuật ngữ, đơn vị và con số viết không thống nhất xuyên suốt `docs/` (`189×44` vs `188×54`, `10 MB` vs `15 MB`, `cò sợi`/`bộ dẫn sợi`/`đầu dẫn sợi`, `mặt phải`/`mặt trước`, `14G`/`504-864` còn sót)
+- Ngày giờ (giờ VN), máy: 08/12/2026 18:41, devbox (review tài liệu đợt 4)
+- Loại: Tài liệu tự mâu thuẫn
+- Mức độ: Trung bình
+- Mức tin cậy nguồn: (3) code và công thức mật độ đang chạy (`40 × 4,7 = 188`, `8 × 6,7 = 53,6 ≈ 54`; `WizardView.tsx:19`) > (4) các tài liệu nội bộ trong `docs/`.
+- Vị trí: `docs/ui-ux/phan-tich-yeu-cau.md:39,92` vs `docs/sdlc/04-test.md:13`, `docs/tasks/ag-reports/2026-12-07-test-baseline.md:46`; `docs/sdlc/01-ba-user-stories.md:15` vs `01-ba-yeu-cau.md:50`; `docs/ky-thuat/01-dac-ta-ky-thuat-det.md:17,34,62-64`, `docs/huong-dan/ky-thuat.md:39,41`, `frontend/src/components/views/StudioView.tsx:523,576`; `docs/spec-knit-ai-design.html:134,395,674,700`
+- Cách tái hiện:
+  ```bash
+  rg -n "189\s*[×x]\s*44|188\s*[×x]\s*54" docs/
+  rg -n "10 MB|15 MB" docs/
+  rg -c "cò sợi|bộ dẫn sợi|đầu dẫn sợi" docs/ frontend/src/
+  rg -n "mặt phải|mặt trước" docs/huong-dan/ky-thuat.md docs/ky-thuat/01-dac-ta-ky-thuat-det.md frontend/src/components/views/StudioView.tsx
+  rg -n "14G|504|864" docs/spec-knit-ai-design.html docs/sdlc/README.md
+  ```
+- Thực tế / Mong đợi:
+  - Thực tế (đối chiếu mục b — cùng một đại lượng/thuật ngữ nhưng viết khác nhau giữa các tài liệu):
+    1. **Kích thước lưới bo cổ polo `40 × 8 cm` ở `12G`**: `docs/ui-ux/phan-tich-yeu-cau.md:39,92` ghi **`189 × 44`**, trong khi `docs/sdlc/04-test.md:13`, `docs/tasks/ag-reports/2026-12-07-test-baseline.md:46` và phép tính theo preset hiện hành (`40 × 4,7 = 188`, `8 × 6,7 = 53,6 ≈ 54`) là **`188 × 54`** (chênh 10 hàng do bộ mật độ cũ trước khi đổi preset).
+    2. **Giới hạn dung lượng ảnh tải lên**: `01-ba-user-stories.md:15` và `03-test-plan-e2e.md:30` ghi **`10 MB`**, trong khi `01-ba-yeu-cau.md:50` và code `WizardView.tsx:19` dùng **`15 MB`**.
+    3. **Yarn carrier gọi bằng 3 thuật ngữ khác nhau không có bảng quy đổi**: `cò sợi` (trong giao diện `StudioView.tsx:576`, `checks.ts:23`, `bo-tai-lieu-g0-07-12.md`), `bộ dẫn sợi` (trong `spec`, `01-dac-ta:34`), và `đầu dẫn sợi` (trong `ky-thuat.md`, `tai-lieu-ky-thuat-knitai.md`, `01-dac-ta:17,63` — ngay trong cùng một file `01-dac-ta-ky-thuat-det.md` dùng cả `đầu dẫn sợi` lẫn `bộ dẫn sợi`).
+    4. **Front bed / mặt vải chính lẫn 2 cách gọi**: giao diện Studio (`StudioView.tsx:523`: `"mặt phải hình chữ V, mặt trái gạch ngang"`) và bảng mã dùng **`mặt phải / mặt trái`**, trong khi `docs/huong-dan/ky-thuat.md:39,41`, `01-dac-ta-ky-thuat-det.md:62,64` và `spec:628` dùng **`mặt trước / mặt sau`**.
+    5. **Con số cũ còn sót**: ngoài các mục đã nêu ở `AG-025` (hàng 0 đáy vs đỉnh), `AG-034`/`AG-050` (`L_max = 5` vs `4/6`), và `AG-035` (`14G`), vẫn còn sót cụ thể **`bed_needles 504/864`** ở `docs/spec-knit-ai-design.html:395` (thay vì `336/576` cho khổ 48 inch), và `14G` ở `spec:134,674,700`, `sdlc/README.md:15`; còn tên nút hướng dẫn trong app thì viết khác nhau giữa `docs/README.md:14` (`popup "Hướng dẫn"`), desktop `KnitApp.tsx:70` (`"Tài liệu kỹ thuật"`), và mobile `:79` (`"Kỹ thuật"`).
+  - Mong đợi: Chốt một bảng thuật ngữ ngắn (1 tên chuẩn + chú thích đồng nghĩa nếu cần) tại `docs/ky-thuat/01-dac-ta-ky-thuat-det.md` hoặc mục `#thuat-ngu` của spec, và đồng bộ các con số ví dụ (`188×54`, `15 MB`, `336/576`).
+- Bằng chứng:
+  - `docs/ui-ux/phan-tich-yeu-cau.md:39,92`: `bo cổ 40×8 cm ở 12G ≈ 189 × 44` · `trên lưới 189 × 44` vs `docs/sdlc/04-test.md:13`: `lưới 188 kim × 54 hàng (AC2.4)` và `2026-12-07-test-baseline.md:46`: `POST /api/export/package (188×54, 12G)`.
+  - `docs/ky-thuat/01-dac-ta-ky-thuat-det.md:17,34`: `Đầu dẫn sợi (carrier)` vs `16 bộ dẫn sợi` vs `StudioView.tsx:576`: `tối đa {n} cò sợi`.
+  - `docs/huong-dan/ky-thuat.md:39,41`: `mặt trước ... mặt sau` vs `StudioView.tsx:523`: `mặt phải hình chữ V, mặt trái gạch ngang`.
+  - `docs/spec-knit-ai-design.html:395`: `Thêm khổ kim bed_needles vào preset (7G 504, 12G 864, chờ xưởng)`.
+- Gợi ý giải pháp: Claude bổ sung bảng chuẩn thuật ngữ ngắn (carrier, mặt vải, cỡ kim, mật độ ví dụ) và rà cập nhật các file cũ đang còn số `189×44`, `10 MB`, `504/864`.
+- Trạng thái: Mới
+
+### AG-059 `docs/ui-ux/mockup.html` và `phan-tich-yeu-cau.md` lệch mạnh giao diện thật; kiểm tra phiếu `UI-001..005` xác nhận không có phiếu xong chưa đóng và chỉ rõ nguyên nhân `UI-004`
+- Ngày giờ (giờ VN), máy: 08/12/2026 18:41, devbox (review tài liệu đợt 4)
+- Loại: Tài liệu lệch code
+- Mức độ: Trung bình
+- Mức tin cậy nguồn: (3) code frontend đang chạy (`frontend/src/components/`, `frontend/src/app/globals.css`, `frontend/src/lib/i18n/en.ts`) > (4) tài liệu thiết kế `docs/ui-ux/mockup.html`, `docs/ui-ux/phan-tich-yeu-cau.md`, `docs/tasks/ui/README.md`, `UI-001..005.md`.
+- Vị trí: `docs/ui-ux/phan-tich-yeu-cau.md:4,14,16-25,93,95`, `docs/ui-ux/mockup.html:16,319-522,857,1108` vs `frontend/src/components/store.tsx:11`, `frontend/src/components/views/VariantsView.tsx:56`, `LibraryView.tsx:132-134`, `StudioView.tsx:457,567`, `KnitApp.tsx:60`, `frontend/src/app/globals.css:11,187`, `docs/tasks/ui/UI-004.md:5`, `UI-005.md:5`
+- Cách tái hiện:
+  ```bash
+  sed -n '4p;14p;16,25p;93p;95p' docs/ui-ux/phan-tich-yeu-cau.md
+  rg -n 'id="v-|pane-|pieceCards|prefers-color-scheme' docs/ui-ux/mockup.html
+  sed -n '11p' frontend/src/components/store.tsx
+  sed -n '56p' frontend/src/components/views/VariantsView.tsx
+  sed -n '132,135p' frontend/src/components/views/LibraryView.tsx
+  sed -n '60p' frontend/src/components/KnitApp.tsx
+  sed -n '457p' frontend/src/components/views/StudioView.tsx
+  sed -n '185,188p' frontend/src/app/globals.css
+  ```
+- Thực tế / Mong đợi:
+  - Thực tế (đối chiếu mục c — mockup vs giao diện thật và trạng thái toàn bộ phiếu `UI-xxx` / `agent/*`):
+    1. **Mockup `docs/ui-ux/` lệch mạnh so với app thật ở số màn hình và chức năng**:
+       - `phan-tich-yeu-cau.md:4,16-25` mô tả **4 màn** (`S1..S4`), bản `mockup.html` thực tế có **6 view** (`v-thu-vien`, `v-tao-moi`, `v-dang-tao`, `v-phuong-an`, `v-studio`, `v-xuat`), còn app thật có **8 route** (`store.tsx:11`): `mockup.html` hoàn toàn **thiếu 2 màn** là `#cai-dat` (`SettingsView` — Kết nối AI & Lưu trữ) và `#tinh-dang` (`ShapingView` — Tính dáng & nhảy size).
+       - `mockup.html` thiếu 7 khu vực đã có trên app thật: tab `Lệnh` (`pane-cmd`) và công cụ Chọn vùng (`sel`), bảng mã `0–255` + Option Line (mockup chỉ có 4 tab `quick/cfg/ai/prop`), Wizard 2 tầng `Sản phẩm → Chi tiết` (mockup chỉ có danh sách phẳng `pieceCards`), tách vùng SegFormer (`SegmentPanel`), nút đổi ngôn ngữ `Tiếng Việt / English`, nút `Tài liệu kỹ thuật`, và ô `Mã bài`/`Loại sợi` ở Xuất xưởng.
+       - Ở chiều ngược lại, `phan-tich-yeu-cau.md:14,93` vẫn ghi yêu cầu thiết kế cho **tablet** (`ô bấm ≥ 44 px`), trái quyết định desktop-only 08/12 (`spec A5:411`); còn `:95` ghi `"Hai giao diện sáng/tối (mockup đã có)"`, thực tế cả `mockup.html:16` và `globals.css:11` chỉ dùng `@media (prefers-color-scheme:dark)` tự theo OS chứ không có nút chuyển sáng/tối trong app.
+    2. **Kết quả đối chiếu trạng thái 5 phiếu UI (`docs/tasks/ui/README.md`) và 3 phiếu agent (`docs/tasks/agent/README.md`) — KHÔNG có phiếu nào đã làm xong mà chưa đóng**:
+       - `UI-001` (`Xong (PR 54)`), `UI-002`/`UI-003` (`Không làm` theo PR `#57`), `CODE-AUDIT` (`Xong (PR 64)`), `BUG-001` (`Đợt 1 xong (PR 59)`), `G1-EVAL` (`Giao`, file `docs/test-log/g1-eval.md` chưa có): tất cả khớp thực tế.
+       - **`UI-004` (`Giao`) xác nhận CHƯA LÀM và đã định vị nguyên nhân gốc**: `en.ts:81,360,396,472,609` đã có sẵn bản dịch cho `"Bo cổ polo"`, `"Mới"`, `"Khăn, khác"`, `"Thân cổ V"`, `"Áo sát nách"`, và `LibraryView.tsx:132-133` đã dịch `pieceOf(it.piece).n` và `Nháp`/`Đã xuất`. Tuy nhiên, `VariantsView.tsx:56` tự sinh mảng thẻ hệ thống `tags: [...(job.o.productName ? [job.o.productName] : []), pieceOf(P.piece).n, "Mới"]` lưu tiếng Việt, và `LibraryView.tsx:134` hiển thị thẳng `<span className="chip">{tg}</span>` **không qua `t(...)`** — đó là nguyên nhân các nhãn hệ thống nêu trong `UI-004.md:5` vẫn hiện tiếng Việt khi bật English.
+       - **`UI-005` (`Giao`) xác nhận CHƯA LÀM**: `KnitApp.tsx:60` (`<small>{sub}</small>`) và `StudioView.tsx:457` (`<b>{P.name}</b>`) chưa có thuộc tính `title`; `globals.css:187` (`.files li span:first-child`) vẫn dùng `overflow-wrap:anywhere` làm gãy giữa từ ở danh sách file Xuất xưởng.
+  - Mong đợi: Gắn ghi chú đầu `docs/ui-ux/phan-tich-yeu-cau.md` (và `mockup.html`) rằng đây là mockup duyệt đợt đầu 02/12 (app thật đã mở rộng lên 8 màn hình, desktop-only) để tránh hiểu nhầm với UI hiện tại; giữ nguyên trạng thái `Giao` của `UI-004` và `UI-005`.
+- Bằng chứng:
+  - `docs/ui-ux/phan-tich-yeu-cau.md:4,14,93,95`: `mockup.html (4 màn hình, dữ liệu giả)` · `ô bấm ≥ 44 px (dùng được trên tablet ở xưởng)` · `Hai giao diện sáng/tối (mockup đã có).` vs `frontend/src/components/store.tsx:11`: `ROUTES = ["thu-vien", "tao-moi", "dang-tao", "phuong-an", "studio", "tinh-dang", "xuat", "cai-dat"]` và `spec:411`: `KnitAI chỉ dùng trên máy tính (David chốt).`
+  - `frontend/src/components/views/VariantsView.tsx:56`: `tags: [...(job.o.productName ? [job.o.productName] : []), pieceOf(P.piece).n, "Mới"]` và `frontend/src/components/views/LibraryView.tsx:134`: `<span className="tags">{it.tags.map((tg) => <span className="chip" key={tg}>{tg}</span>)}</span>` (xác nhận lỗi `UI-004.md:5` còn mở).
+  - `frontend/src/components/KnitApp.tsx:60`, `StudioView.tsx:457`, `globals.css:187`: thiếu `title` và còn `overflow-wrap:anywhere` (xác nhận lỗi `UI-005.md:5` còn mở).
+- Gợi ý giải pháp: Claude thêm banner đánh dấu lịch sử 02/12 cho `docs/ui-ux/phan-tich-yeu-cau.md`; ghi chú thêm `VariantsView.tsx:56` (nguồn sinh mảng `tags`) khi xử lý `UI-004`.
+- Trạng thái: Mới
+
+### AG-060 Đối chiếu quy ước `CLAUDE.md` với tài liệu và lịch sử commit: quy tắc ngôn ngữ commit/comment, gom 1 PR tài liệu/ngày, và quy tắc đẩy `ISSUES.md` ở `CLAUDE.md` / `START.md` chưa đồng bộ
+- Ngày giờ (giờ VN), máy: 08/12/2026 18:41, devbox (review tài liệu đợt 4)
+- Loại: Tài liệu lệch code
+- Mức độ: Thấp
+- Mức tin cậy nguồn: (3) lịch sử `git log` và mã nguồn thật trong repo > (4) quy ước trong `CLAUDE.md` và `docs/tasks/START.md`.
+- Vị trí: `CLAUDE.md:11,22,28,40-41`, `docs/tasks/START.md:18,21` vs commits `386d6f3` (PR #72), `1b825a4` (PR #73), `4dd897b` (PR #74), `ce28cfd` (PR #75) và comment tiếng Việt trong `backend/`, `frontend/src/`
+- Cách tái hiện:
+  ```bash
+  sed -n '11p;22p;28p;40,42p' CLAUDE.md
+  sed -n '18p;21p' docs/tasks/START.md
+  TZ=Asia/Ho_Chi_Minh git log --since='2026-12-08 00:00' --date=format-local:'%d/%m/%Y %H:%M' --format='%h %ad %s' -- docs/spec-knit-ai-design.html
+  rg -n 'id="(t1|t2|t3|b2|b3|b4|p3)"' docs/spec-knit-ai-design.html
+  ```
+- Thực tế / Mong đợi:
+  - Thực tế (đối chiếu mục d — kiểm tra tuân thủ `CLAUDE.md`):
+    - **Các quy ước `CLAUDE.md` ĐÃ TUÂN THỦ tốt**: toàn bộ 7 ID gốc (`#t1, #t2, #t3, #b2, #b3, #b4, #p3`) trong `docs/spec-knit-ai-design.html` còn nguyên vẹn (`CLAUDE.md:42`); không dùng LaTeX `$...$` trong spec; không có file khách (`customer/`, `.000`, `.dat` thật) bị commit vào git (`CLAUDE.md:45`); `frontend/AGENTS.md` được giữ nguyên (`CLAUDE.md:12,44`).
+    - **4 điểm đang lệch quy ước `CLAUDE.md`**:
+      1. `CLAUDE.md:11` ghi `"Commit, comment, tên biến theo quy ước repo (mặc định tiếng Anh)"`, nhưng thực tế hầu hết comment/docstring trong `backend/`, `frontend/src/` và nhiều commit message gần đây (`4799a35`..`ce28cfd`) viết bằng tiếng Việt — quy ước ghi trong `CLAUDE.md:11` chưa phản ánh quy ước thực tế của repo.
+      2. `CLAUDE.md:28` quy định `"Tài liệu (spec, phiếu, ISSUES.md) gom khoảng 1 PR mỗi ngày, không mở PR riêng cho từng sửa nhỏ"`, nhưng trong ngày 08/12 đã mở **8 PR riêng cho spec**, trong đó riêng buổi chiều mở liên tiếp **4 PR spec trong vòng 43 phút**: `#72` (16:05), `#73` (16:17), `#74` (16:21), `#75` (16:48).
+      3. `CLAUDE.md:40` yêu cầu `"khi xong mốc mới thêm dòng vào B4 kèm ngày giờ và kết quả test"`, nhưng nhiều mốc lớn đã xong sau 03/12 (`PR #28`, `PR #33`, `PR #36`) chưa được ghi vào B4 (xem thêm `AG-033`); đồng thời `CLAUDE.md:22,40-41` chưa cập nhật quyền đẩy thẳng `ISSUES.md` lên `main` (duyệt 08/12) và còn ghi `B1–B4`, `P1–P4` (xem thêm `AG-038`).
+      4. `docs/tasks/START.md:18,21` vẫn bắt buộc làm `"test-log"` qua nhánh `ag/test-log-YYYYMMDD` + PR (`"Không push main"`), chưa đồng bộ quyết định 08/12 cho phép ghi `ISSUES.md` thẳng vào `main` (tương tự `antigravity-test-log-prompt.md` ở `AG-047`).
+  - Mong đợi: Đồng bộ `CLAUDE.md` (chốt lại quy ước tiếng Việt cho comment/commit spec nếu đó là chuẩn thực tế; cập nhật ngoại lệ đẩy thẳng `ISSUES.md` lên `main`; gom các sửa spec nhỏ trong ngày thành 1 PR) và đồng bộ `docs/tasks/START.md:18,21`.
+- Bằng chứng:
+  - `CLAUDE.md:11,28`: `- Commit, comment, tên biến theo quy ước repo (mặc định tiếng Anh).` · `- Tài liệu (spec, phiếu, ISSUES.md) gom khoảng 1 PR mỗi ngày, không mở PR riêng cho từng sửa nhỏ.` vs `git log`: `386d6f3 08/12/2026 16:05 Spec 2.35 ... (#72)`, `1b825a4 08/12/2026 16:17 Spec 2.36 ... (#73)`, `4dd897b 08/12/2026 16:21 Spec 2.37 ... (#74)`, `ce28cfd 08/12/2026 16:48 Spec 2.38 ... (#75)`.
+  - `docs/tasks/START.md:18,21`: `- "test-log": theo docs/tasks/antigravity-test-log-prompt.md (mục 1 đến 4; nhánh ag/test-log-YYYYMMDD).` · `Không push main, không force push, không tự merge.`
+- Gợi ý giải pháp: Claude cập nhật `CLAUDE.md` và `docs/tasks/START.md` trong đợt gom PR tài liệu kế tiếp để đồng bộ quy trình làm việc hiện hành.
 - Trạng thái: Mới

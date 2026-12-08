@@ -54,6 +54,10 @@
 | AG-050 | Tài liệu lệch code | Trung bình | Mới | Số liệu 7G–12G và thuật toán trong spec lệch presets/machines.json và code: K8 mặc định 5 (preset 4 và 6), A3 "polo 12G còn lại 7G" lệch PIECES/PRODUCTS, FALLBACK_GAUGES lệch machines.json, K3 ghi OKLab nhưng code chỉ dùng CIELAB |
 | AG-051 | Tài liệu tự mâu thuẫn | Trung bình | Mới | Spec 2.38 mâu thuẫn nội bộ về ngày giờ/phiên bản ở B2, B4, P4 (v0.4-app 11:00 trên v0.3-bmp 16:19; v0.3-spec trích 2.6 thay 2.7; B2 để 08/12 cuối bảng; P4 lệch giờ commit); lỗi JS groupMap.pl, thanh Dashboard Auto-Fix và P5 cũ |
 | AG-052 | Tài liệu lệch code | Trung bình | Mới | Đối chiếu đóng băng tính năng tới G0 (c18): không có feature mới phá c18, nhưng PR #66 đã sửa stitch-codes.json/option-lines.json trước G0 (trái mục "Việc hoãn tới sau G0" spec:250) và PR #47/#49/#61 đã làm xong test dùng chung trước mốc Tuần 4 |
+| AG-053 | Tài liệu tự mâu thuẫn | Cao | Mới | `01-ba-user-stories.md` và `01-ba-yeu-cau.md` tự mâu thuẫn nhau và lệch Spec 2.38/code ở 6 điểm (10 MB vs 15 MB, US-04 Image AI, US-06 tẩy/chữ, US-08/K9 Auto-Tuck, US-10 HTML/24-bit, nút "Nạp 6 mẫu ví dụ") và có nhiều AC định tính chưa kiểm được |
+| AG-054 | Tài liệu lệch code | Cao | Mới | Test plan (`03-test-plan-e2e.md`), QA checklist và kịch bản end-user thiếu độ phủ 7 nhóm tính năng đã merge và có 7 ca/bước không chạy được trên app hiện tại (T-LIB-1, T-NEW-1/2, T-STU-1, T-CHK-1/4, T-EXP-3, T-SET-5, 07-end-user, thư mục results/) |
+| AG-055 | Tài liệu lệch code | Trung bình | Mới | Hướng dẫn trong app (`docs/huong-dan/ky-thuat.md`) còn 4 điểm lệch giao diện/số liệu hiện tại (bổ sung AG-028): bảng ngưỡng sai dải thanh trượt & mật độ, tự mâu thuẫn nhãn `[[xuong]]` ở vùng 85–394 và GD-H122S, thiếu UI sửa hồ sơ máy, tên nút ở `docs/README.md` sai |
+| AG-056 | Dữ kiện chưa có nguồn | Trung bình | Mới | Đối chiếu `docs/tham-khao/*` với 7 ảnh máy `weihuan-wsg122sv`: đọc nhầm `05-y-carr-pos.jpg` thành "8 ray mỗi bên" (thực tế 8 ray trái/phải), khổ 48 inch & 336/576 chưa có trong 7 ảnh, và nhiều mục `[Đã kiểm chứng]`/`[Lấy]` thiếu bằng chứng gốc trong repo |
 
 ---
 
@@ -1292,4 +1296,128 @@
   - `docs/spec-knit-ai-design.html:250`: `Sửa bảng mã và Option Line (6/7, R7, R11 và các mã lệch trong stitch-codes.json, option-lines.json) | Đợi có .dat thật kiểm lại (P1 câu 15)` vs commit `17dbf90` (`08/12 14:25`, PR #66) sửa `frontend/src/lib/knit/stitch-codes.json` (+82/-45 cùng `option-lines.json`).
   - `docs/spec-knit-ai-design.html:239,409`: `Tuần 4 ... test dùng chung giữa luật Python và checks.ts` · `Giữ checks.ts, sau G0 thêm test dùng chung với Python.` vs commits `e710d29` (PR #47), `bea8265` (PR #49), `57c7ddd` (PR #61).
 - Gợi ý giải pháp: Claude cập nhật 3 dòng trên trong `docs/spec-knit-ai-design.html` (`:239,250,409`) và rà lại xem các bản sửa `stitch-codes.json`/`option-lines.json` có cần chờ kết quả G0 trước khi sửa tiếp các mã còn lại hay không.
+- Trạng thái: Mới
+
+### AG-053 `01-ba-user-stories.md` và `01-ba-yeu-cau.md` tự mâu thuẫn nhau và lệch Spec 2.38/code ở 6 điểm, kèm nhiều AC định tính chưa kiểm được
+- Ngày giờ (giờ VN), máy: 08/12/2026 18:40, devbox (review tài liệu đợt 3)
+- Loại: Tài liệu tự mâu thuẫn
+- Mức độ: Cao
+- Mức tin cậy nguồn: (3) code đang chạy (`WizardView.tsx`, `LibraryView.tsx`, `StudioView.tsx`, `ExportView.tsx`, `checks.ts`) > (4) Spec 2.38 (`docs/spec-knit-ai-design.html`) và tài liệu BA (`docs/sdlc/01-ba-user-stories.md`, `01-ba-yeu-cau.md`).
+- Vị trí: `docs/sdlc/01-ba-user-stories.md:15,26-27,38,42,51-52,61,66,69,73`, `docs/sdlc/01-ba-yeu-cau.md:33,44,50,57` vs `docs/spec-knit-ai-design.html:396`, `frontend/src/components/views/WizardView.tsx:19,107,167,271`, `LibraryView.tsx:34-42`, `StudioView.tsx:28-30`, `ExportView.tsx:117`
+- Cách tái hiện:
+  ```bash
+  sed -n '15p;26,27p;38p;42p;51,52p;61p;66p;69p;73p' docs/sdlc/01-ba-user-stories.md
+  sed -n '33p;44p;50p;57p' docs/sdlc/01-ba-yeu-cau.md
+  sed -n '19p;107p;167p;271p' frontend/src/components/views/WizardView.tsx
+  sed -n '33,42p' frontend/src/components/views/LibraryView.tsx
+  sed -n '117p' frontend/src/components/views/ExportView.tsx
+  ```
+- Thực tế / Mong đợi:
+  - Thực tế (6 điểm mâu thuẫn giữa 2 tài liệu BA với nhau và với Spec 2.38/code, cộng với nhóm AC khó kiểm định):
+    1. **Giới hạn dung lượng và định dạng ảnh tải lên**: `01-ba-user-stories.md:15` (`US-02 AC1`) ghi `.png/.jpg ≤ 10 MB`, mâu thuẫn trực tiếp `01-ba-yeu-cau.md:50` (`AC2.2`: `PNG/JPG/WEBP/BMP ≤ 15 MB`) và code `WizardView.tsx:19,107,271` (`MAX_MB = 15`, nhận `png/jpeg/webp/bmp`).
+    2. **Luồng mô tả và Image AI (`US-04`)**: `01-ba-user-stories.md:26-27` (`US-04 AC1/AC2`) yêu cầu khi chưa kết nối AI sinh ảnh thì ô mô tả hiện `"cần kết nối AI trong Cài đặt"`, và khi có kết nối dùng `(Gemini/Ollama/Claude)` để sinh ảnh. Trái với Spec A5 (`docs/spec-knit-ai-design.html:396`) và code (`WizardView.tsx`): Image AI là khe cắm riêng gồm `ComfyUI / Recraft / Gemini tạo ảnh` (không dùng Ollama/Claude), và khi chưa kết nối Image AI người dùng vẫn dùng ô mô tả để bộ luật sinh hoa văn offline.
+    3. **Công cụ Studio và gói xuất (`US-06`, `US-10`)**: `01-ba-user-stories.md:38` yêu cầu Studio có `tẩy, gõ chữ pixel` (code `StudioView.tsx:28-30` không có, bổ sung cho `AG-042`); `US-10 AC2/AC5` (`:66,69`) yêu cầu phiếu thông số `(HTML in được)` và xuất cả `8-bit` lẫn `24-bit` nếu P1 chưa chốt, trái Spec A5 `c9` (phiếu PDF) và `ExportView.tsx:117` (khóa `disabled` lựa chọn `24-bit (chờ P1)`).
+    4. **Phạm vi Auto-Tuck (`K9`)**: `01-ba-user-stories.md:73` đặt `Auto-Tuck (K9, tắt mặc định)` ở mục `Ngoài phạm vi 04/12`, nhưng `01-ba-yeu-cau.md:33` lại đưa `"tự chèn mũi bắt sợi"` vào bảng yêu cầu `Engine theo luật` (và code đang chạy mặc định ở Phương án B, xem `AG-027`).
+    5. **Trạng thái thư viện rỗng (`AC1.3`)**: `01-ba-yeu-cau.md:44` yêu cầu `"Thư viện rỗng lần đầu có nút 'Nạp 6 mẫu ví dụ'"`, nhưng `LibraryView.tsx:34-42` tự động gọi `seedLibrary(gauges)` nạp ngầm 6 mẫu ngay khi thư viện trống mà không có nút bấm.
+    6. **Nhiều AC mang tính định tính, chưa có tiêu chí kiểm tự động và thiếu story cho các tính năng đã code**: `US-06 AC5` (`:42`: `"tiếng dễ hiểu, không ký hiệu toán"`), `US-08 AC2` (`:51`: `"nói bằng tiếng người"`), `US-09 AC5` (`:61`: `"hộp xác nhận lần đầu"` — không đồng bộ quyết định A5 `:396` chỉ gửi mô tả + bảng màu, không gửi ảnh khách). Đồng thời `01-ba-user-stories.md` thiếu hoàn toàn user story cho SegFormer tách vùng, 4 lệnh KnitPaint (`PR #18`), bảng mã `0–255` + Option Line (`PR #20`), song ngữ Việt/Anh (`c8`), và Tính dáng `SH1` (`PR #36`).
+  - Mong đợi: Thống nhất một chuẩn duy nhất giữa `01-ba-user-stories.md`, `01-ba-yeu-cau.md` và Spec 2.38; chuyển các AC định tính sang tiêu chí đo kiểm được và đánh dấu rõ phiên bản/phạm vi cho các story sau mốc 04/12.
+- Bằng chứng:
+  - `docs/sdlc/01-ba-user-stories.md:15`: `- AC1: Tải .png/.jpg ≤ 10 MB thành công; định dạng khác hoặc file hỏng hiện lỗi tiếng Việt, không treo.` vs `docs/sdlc/01-ba-yeu-cau.md:50`: `- **AC2.2** Ảnh: kéo thả hoặc chọn PNG/JPG/WEBP/BMP ≤ 15 MB...` và `frontend/src/components/views/WizardView.tsx:19`: `const MAX_MB = 15;`.
+  - `docs/sdlc/01-ba-user-stories.md:26-27`: `- AC1: Không có kết nối AI sinh ảnh: ô mô tả hiện rõ "cần kết nối AI trong Cài đặt", không tự bịa kết quả.` / `- AC2: Có kết nối (Gemini/Ollama/Claude): sinh được ảnh nền, đi tiếp như US-02.` vs `docs/spec-knit-ai-design.html:396`: `Module: ComfyUI trên máy (miễn phí, cần GPU), Recraft và Gemini tạo ảnh (nhãn <b>TRẢ PHÍ</b>)... chỉ gửi mô tả và bảng màu, không gửi ảnh/mẫu của xưởng.`
+  - `docs/sdlc/01-ba-user-stories.md:38,66,69,73`: `bút, tô vùng, tẩy, gõ chữ pixel` · `phiếu thông số (HTML in được)` · `nếu chưa chốt thì xuất cả hai (8-bit idx và 24-bit)` · `Ngoài phạm vi 04/12 ... Auto-Tuck (K9, tắt mặc định)` vs `docs/sdlc/01-ba-yeu-cau.md:33,44`: `tự chèn mũi bắt sợi | Engine theo luật` · `AC1.3 Thư viện rỗng lần đầu có nút "Nạp 6 mẫu ví dụ".` và `frontend/src/components/views/LibraryView.tsx:37-39`: `if (!all.length) { await seedLibrary(gauges); ... }`.
+- Gợi ý giải pháp: Claude đồng bộ `01-ba-user-stories.md` và `01-ba-yeu-cau.md` theo Spec 2.38 (hoặc gắn banner ghi rõ mốc 04/12 đã đóng để khỏi hiểu nhầm là tiêu chí kiểm thử hiện hành).
+- Trạng thái: Mới
+
+### AG-054 Test plan (`03-test-plan-e2e.md`), QA checklist và kịch bản end-user thiếu độ phủ 7 nhóm tính năng đã merge và có 7 ca/bước không chạy được trên app hiện tại
+- Ngày giờ (giờ VN), máy: 08/12/2026 18:40, devbox (review tài liệu đợt 3)
+- Loại: Tài liệu lệch code
+- Mức độ: Cao
+- Mức tin cậy nguồn: (3) code đang chạy trên `main` (`LibraryView.tsx`, `WizardView.tsx`, `StudioView.tsx`, `ExportView.tsx`, `checks.ts`, `store.tsx`) > (4) tài liệu kiểm thử `docs/sdlc/03-test-plan-e2e.md`, `04-qa-review-checklist.md`, `05-enduser-scenarios.md`, `07-end-user.md`.
+- Vị trí: `docs/sdlc/03-test-plan-e2e.md:13,20,29-30,48,59,62,74,82,100`, `docs/sdlc/05-enduser-scenarios.md:36`, `docs/sdlc/07-end-user.md:5-6` vs `frontend/src/components/views/LibraryView.tsx:34-42`, `WizardView.tsx:19,167`, `StudioView.tsx:28-30`, `ExportView.tsx:117`, `frontend/src/lib/knit/checks.ts:22-25`
+- Cách tái hiện:
+  ```bash
+  sed -n '13p;20p;29,30p;48p;59p;62p;74p;82p;100p' docs/sdlc/03-test-plan-e2e.md
+  sed -n '5,8p' docs/sdlc/07-end-user.md
+  ls -la docs/sdlc/results 2>&1
+  sed -n '22,26p' frontend/src/lib/knit/checks.ts
+  sed -n '28,30p' frontend/src/components/views/StudioView.tsx
+  sed -n '117p' frontend/src/components/views/ExportView.tsx
+  ```
+- Thực tế / Mong đợi:
+  - Thực tế:
+    - **A. Thiếu độ phủ hoàn toàn** trong `03-test-plan-e2e.md`, `04-qa-review-checklist.md` và `05-enduser-scenarios.md` cho **7 nhóm tính năng đã merge lên `main`**: (1) Tách vùng trang phục SegFormer (`SegmentPanel`), (2) 4 lệnh KnitPaint + tab Lệnh + AI lập kế hoạch lệnh (`CommandsPanel`), (3) Bảng mã mũi `0–255` + Option Line, (4) Giao diện song ngữ Việt/Anh (`c8`), (5) Lưu trữ local-first (chọn thư mục, `.lock`, `.trash`, `reindex`), (6) Module Tính dáng & nhảy size (`#tinh-dang`, `ShapingView`), (7) Wizard 2 tầng `Sản phẩm → Chi tiết` và chọn kiểu mặt sau `back_style`. *(Lưu ý: `E2E-D` cảnh báo reload chưa lưu ĐÃ có trong code tại `store.tsx:143-147` via `beforeunload`.)*
+    - **B. 7 ca/bước KHÔNG CHẠY ĐƯỢC hoặc cho kết quả khác kỳ vọng trên app hiện tại**:
+      1. `T-LIB-1` (`03-test-plan-e2e.md:20`): `"Mở app lần đầu → Trạng thái rỗng + nút Tạo mới"` — không tái hiện được khi backend chạy vì `LibraryView.tsx:34-42` tự động gọi `seedLibrary()` nạp sẵn 6 mẫu.
+      2. `T-NEW-1` (`:29`): `"Tải png hợp lệ, chọn 12G 120×40"` — Wizard bước 3 chỉ cho nhập kích thước theo **cm** (`wcm × hcm`), không có ô nhập trực tiếp `120×40` (kim × hàng).
+      3. `T-NEW-2` (`:30`): kiểm ảnh `> 10 MB` báo lỗi — code `WizardView.tsx:19,107` đặt `MAX_MB = 15`, nên ảnh 11–14 MB vẫn được chấp nhận, không báo lỗi.
+      4. `T-STU-1` (`:48`): `"Vẽ chấm, tô vùng, tẩy, gõ chữ"` — Studio (`StudioView.tsx:28-30`) không có công cụ `tẩy` và `gõ chữ`.
+      5. `T-CHK-1` (`:13,59`) và `T-CHK-4` (`:62`): `T-CHK-1` giả định `Lmax = 5` (preset hiện là `4` ở 7G và `6` ở 12G); `T-CHK-4` kỳ vọng `"4 màu trong 1 hàng, giới hạn 3 → Mức Chặn"`, nhưng `checks.ts:22-25` chỉ báo **Cảnh báo (`warn`)** khi `4 > colorsDefault (3)` và chỉ báo **Chặn (`err`)** khi `> maxColors (4)`.
+      6. `T-EXP-3` (`:82`) và `T-SET-5` (`:74`): `T-EXP-3` yêu cầu kiểm cả BMP `24-bit`, nhưng `ExportView.tsx:117` khóa cứng `disabled` tùy chọn `24-bit (chờ P1)`; `T-SET-5` kiểm `"Gửi ảnh qua module ngoài lần đầu → Có hộp xác nhận"`, nhưng `WizardView.tsx:167` chỉ gửi mô tả + bảng màu (không gửi ảnh).
+      7. `07-end-user.md:5-6` và thư mục kết quả `docs/sdlc/results/`: `07-end-user.md` ghi `"Chụp/Tải ảnh"` (UI hiện là `"Chụp / Tải ảnh có sẵn"`) và `"Chọn Bo cổ polo, 12G"` (UI hiện yêu cầu chọn 2 tầng `Sản phẩm → Chi tiết`); cả `03-test-plan-e2e.md:100` và `05-enduser-scenarios.md:36` yêu cầu ghi kết quả vào `docs/sdlc/results/` nhưng thư mục này không tồn tại trong repo.
+  - Mong đợi: Cập nhật bộ test plan, QA checklist và kịch bản end-user khớp giao diện/ngưỡng hiện tại, bổ sung ca kiểm cho 7 nhóm tính năng mới và thống nhất nơi lưu báo cáo test (`docs/tasks/ag-reports/` hay `docs/sdlc/results/`).
+- Bằng chứng:
+  - `docs/sdlc/03-test-plan-e2e.md:20,29-30,48,62,74,82,100`: `T-LIB-1 | Mở app lần đầu | Trạng thái rỗng + nút Tạo mới` · `T-NEW-1 | chọn 12G 120×40` · `T-NEW-2 | > 10 MB` · `T-STU-1 | Vẽ chấm, tô vùng, tẩy, gõ chữ` · `T-CHK-4 | Lưới 4 màu trong 1 hàng, giới hạn 3 | Mức Chặn` · `T-SET-5 | Gửi ảnh qua module ngoài lần đầu` · `T-EXP-3 | (8-bit idx và 24-bit)` · `ghi rõ trong docs/sdlc/results/`.
+  - `frontend/src/lib/knit/checks.ts:22-25`: `g.maxc > G.maxColors ? { l: "err", ... } : g.maxc > G.colorsDefault ? { l: "warn", ... }` (4 màu với `colorsDefault=3, maxColors=4` trả `warn`, không phải `err`).
+  - `docs/sdlc/07-end-user.md:5-6`: `2. Tạo mẫu mới › Chụp/Tải ảnh › kéo ảnh vào › Tiếp tục.` / `3. Chọn Bo cổ polo, 12G...`
+- Gợi ý giải pháp: Claude cập nhật lại `03-test-plan-e2e.md`, `04-qa-review-checklist.md`, `05-enduser-scenarios.md` và `07-end-user.md` sau khi hoàn thành rà soát G0, đồng thời bỏ hoặc tạo rõ đường dẫn lưu kết quả test.
+- Trạng thái: Mới
+
+### AG-055 Hướng dẫn trong app (`docs/huong-dan/ky-thuat.md`) còn 4 điểm lệch giao diện/số liệu hiện tại (bổ sung AG-028)
+- Ngày giờ (giờ VN), máy: 08/12/2026 18:40, devbox (review tài liệu đợt 3)
+- Loại: Tài liệu lệch code
+- Mức độ: Trung bình
+- Mức tin cậy nguồn: (1) ảnh máy xưởng `docs/thong-so-may/weihuan-wsg122sv/` > (3) code đang chạy (`StudioView.tsx`, `KnitApp.tsx`, `export_pack.py`, `tech_sheet.py`, `build-guide.mjs`) > (4) tài liệu `docs/huong-dan/ky-thuat.md`, `docs/README.md`.
+- Vị trí: `docs/huong-dan/ky-thuat.md:9,27,30,105-114`, `docs/README.md:14` vs `frontend/src/components/views/StudioView.tsx:575-578,608`, `frontend/src/components/KnitApp.tsx:70,79`, `backend/engine/tech_sheet.py:128`
+- Cách tái hiện:
+  ```bash
+  sed -n '9p;27p;30p;103,114p' docs/huong-dan/ky-thuat.md
+  sed -n '14p' docs/README.md
+  sed -n '575,578p;608p' frontend/src/components/views/StudioView.tsx
+  sed -n '70p;79p' frontend/src/components/KnitApp.tsx
+  ```
+- Thực tế / Mong đợi:
+  - Thực tế (đối chiếu mục c — phần tên nút `"Tài liệu kỹ thuật"`, `"Kiểu mặt sau"`, 4 kiểu `Sợi nổi / Mắt chim / Thang / Bag đặc`, tab `"AI kiểm"`, 3 nút `?` trỏ đúng `#mat-sau`/`#float`/`#may` và file build `guide.generated.json` đều khớp; tuy nhiên phát hiện thêm **4 điểm lệch mới** chưa ghi ở `AG-028`):
+    1. **Bảng ngưỡng đang dùng (`ky-thuat.md:107-108,112`) sai so với thanh trượt và số liệu app đang chạy**: tài liệu ghi `Số màu sau khi giảm | 2–8`, nhưng trên Studio (`StudioView.tsx:575`) thanh `Số màu sợi` bị chặn trên ở `Math.min(P.pal.length, G.maxColors)` = **tối đa 4 màu**; tài liệu ghi `Cụm nhiễu nhỏ nhất | 1–6 mũi`, nhưng thanh `Độ sạch nhiễu` (`StudioView.tsx:577`) chạy **`0–8 mũi`** (`0 = tắt`); tài liệu ghi `Mật độ mũi và hàng trên cm | chưa có số`, nhưng trên giao diện Studio (`StudioView.tsx:608`) và phiếu xuất (`tech_sheet.py:128`) app đang dùng số tạm **`2,8×4,0` (7G)** và **`4,7×6,7` (12G)** chứ không bỏ trống.
+    2. **Tự mâu thuẫn nhãn tin cậy cho vùng kim Weihuan `85–394`**: `ky-thuat.md:110` gắn `[[xuong]]` (`"Đã kiểm trên máy xưởng"`) cho `Vùng kim Weihuan | 85–394 (310 kim)`, nhưng chính dòng `:30` của file này lại ghi `"Vùng 85–394 hiện hiểu là vùng mẫu đang khai báo, chưa hỏi thợ. [[tam]]"`.
+    3. **Gắn sai nhãn `[[xuong]]` cho thông số hãng GD-H122S**: `ky-thuat.md:27` gắn `[[xuong]]` cho `"JINHAO (Jomda) GD-H122S | Khổ 48 inch, 16 bộ dẫn sợi, racking tối đa 2 inch (thông số hãng, chưa có bằng chứng cho WSG122SV)"`, trái trực tiếp định nghĩa `[[xuong]]` ở `:9` (`"Thấy tận mắt trên máy hoặc ảnh máy xưởng"`) và `docs/thong-so-may/` không có ảnh GD-H122S (nhãn đúng là `[[hang]]`).
+    4. **Hướng dẫn thao tác không tồn tại trên UI và sai tên nút ở `docs/README.md`**: `ky-thuat.md:114` ghi `"thợ máy hoặc quản trị sửa trong hồ sơ máy"`, nhưng trong app không có màn hình chỉnh sửa `presets/machines.json`; đồng thời `docs/README.md:14` ghi tên nút là `popup "Hướng dẫn"` trong khi nút thật trên app là `"Tài liệu kỹ thuật"` (`KnitApp.tsx:70`, mobile là `"Kỹ thuật"` ở `:79`).
+  - Mong đợi: Cập nhật bảng ngưỡng (`:107-112`) đúng dải thanh trượt và mật độ tạm đang hiển thị, đổi nhãn `:27` sang `[[hang]]` và thống nhất `:30`/`:110`, nói rõ sửa `presets/machines.json` trên máy chủ, và sửa `docs/README.md:14` khớp tên nút thật (sau khi sửa `ky-thuat.md` cần chạy lại `build-guide.mjs`).
+- Bằng chứng:
+  - `docs/huong-dan/ky-thuat.md:107-108,112`: `| Cụm nhiễu nhỏ nhất | 1–6 mũi | [[tam]] |` · `| Số màu sau khi giảm | 2–8 | [[tam]] |` · `| Mật độ mũi và hàng trên cm | chưa có số | [[tam]] |` vs `StudioView.tsx:575,577,608`: `min={2} max={Math.max(2, Math.min(P.pal.length, G.maxColors))}` (`G.maxColors = 4`), `min={0} max={8}`, `({vn(G.rpc.toFixed(1))} hàng/cm) số tạm, chờ xưởng`.
+  - `docs/huong-dan/ky-thuat.md:27,30,110`: `JINHAO (Jomda) GD-H122S | ... (thông số hãng...) | [[xuong]]` · `Vùng 85–394 hiện hiểu là vùng mẫu đang khai báo, chưa hỏi thợ. [[tam]]` vs `| Vùng kim Weihuan | 85–394 (310 kim) | [[xuong]] |`.
+  - `docs/huong-dan/ky-thuat.md:114`: `thợ máy hoặc quản trị sửa trong hồ sơ máy.` và `docs/README.md:14`: `huong-dan/ky-thuat.md (popup "Hướng dẫn" trong app)` vs `KnitApp.tsx:70`: `{t("Tài liệu kỹ thuật")}`.
+- Gợi ý giải pháp: Claude gộp sửa cùng đợt xử lý `AG-028` rồi chạy lại `node frontend/scripts/build-guide.mjs`.
+- Trạng thái: Mới
+
+### AG-056 Đối chiếu `docs/tham-khao/*` với 7 ảnh máy `weihuan-wsg122sv`: đọc nhầm `05-y-carr-pos.jpg` thành "8 ray mỗi bên", khổ 48 inch & 336/576 chưa có trong ảnh, nhiều mục `[Đã kiểm chứng]`/`[Lấy]` thiếu bằng chứng gốc
+- Ngày giờ (giờ VN), máy: 08/12/2026 18:40, devbox (review tài liệu đợt 3)
+- Loại: Dữ kiện chưa có nguồn
+- Mức độ: Trung bình
+- Mức tin cậy nguồn: (1) 7 ảnh màn hình máy thật `docs/thong-so-may/weihuan-wsg122sv/anh-man-hinh-2026-12-03/01..07.jpg` và `docs/thong-so-may/README.md` > (2) Help KnitPaint `docs/tham-khao/knitpaint/` > (4) tài liệu tham khảo `docs/tham-khao/bo-tai-lieu-g0-07-12.md`, `trich-xuat-bo-6-tai-lieu-g0.md`, `tai-lieu-ky-thuat-knitai.md`.
+- Vị trí: `docs/tham-khao/bo-tai-lieu-g0-07-12.md:59`, `docs/tham-khao/trich-xuat-bo-6-tai-lieu-g0.md:19,27-28,74,76,100-102`, `docs/tham-khao/tai-lieu-ky-thuat-knitai.md:34,90,92-93,112-113` vs `docs/thong-so-may/weihuan-wsg122sv/anh-man-hinh-2026-12-03/01-khoi-dong.jpg`..`07-speed.jpg`, `docs/thong-so-may/README.md:10,13`, `docs/ky-thuat/01-dac-ta-ky-thuat-det.md:32`
+- Cách tái hiện:
+  ```bash
+  ls -la docs/thong-so-may/weihuan-wsg122sv/anh-man-hinh-2026-12-03/
+  sed -n '7,13p' docs/thong-so-may/README.md
+  sed -n '59p;80,85p' docs/tham-khao/bo-tai-lieu-g0-07-12.md
+  sed -n '19p;27,28p;74p;76p;100,102p' docs/tham-khao/trich-xuat-bo-6-tai-lieu-g0.md
+  sed -n '34p;90,93p;112,113p' docs/tham-khao/tai-lieu-ky-thuat-knitai.md
+  # Mở trực tiếp ảnh 05-y-carr-pos.jpg để đối chiếu bảng RAIL 1..8
+  ```
+- Thực tế / Mong đợi:
+  - Thực tế (đã kiểm trực tiếp cả 7 ảnh `01-khoi-dong.jpg`..`07-speed.jpg` trong `docs/thong-so-may/weihuan-wsg122sv/anh-man-hinh-2026-12-03/`):
+    - **Phần khớp 100% ảnh máy thật**: `01` (`浙江伟焕机械制造有限公司`, `Ver 20111217`), `02` (`VER 20140608`, 6 mục menu), `03` (`357试机.SEQ`: `01 B12-TH.000`, `02 B12-TAY.000`, `SET 005 / CNT UP 009`), `04` (`06376`, `B.LW R 00.50P`, hàng `F`/`B`), `06` (`NO. 1`, `CODE 2`, `SET 85`, `RESET 394`, `START 1`), `07` (`H 0.65`, `M 0.45`, `L 0.35`, `START 0.15`, `ERROR 0.22`, `U. LOW OFF 0.022 m/s`). **Khổ 48 inch (122 cm)** và **tổng số kim giường 336/576** không xuất hiện trên cả 7 ảnh (đúng với `docs/thong-so-may/README.md:13`: còn thiếu `MACH. TUNE + FILE OPERATION`).
+    - **3 sai lệch / thiếu bằng chứng trong `docs/tham-khao/*`**:
+      1. **Đọc nhầm ảnh `05-y-carr-pos.jpg` thành `"8 ray mỗi bên"` (= 16 ray)**: Trên ảnh thật `05-y-carr-pos.jpg`, bảng `Y. CARR. POS` chỉ có đúng **8 hàng `RAIL 1`..`RAIL 8`** với hai hệ `--1 P--` và `--2 P--`, mỗi hệ có cột vị trí trái (`L`) và phải (`R`) (`--1 P-- L` có `03..08`, riêng `08:18`, 3 cột kia `--:--`) — khớp `docs/thong-so-may/README.md:10` (`8 ray x trái/phải`) và `docs/ky-thuat/01:32` (`8 ray dẫn sợi, mỗi ray có vị trí trái/phải`). Tuy nhiên `bo-tai-lieu-g0-07-12.md:59` và `trich-xuat-bo-6-tai-lieu-g0.md:27` lại ghi `"8 ray dẫn sợi mỗi bên"` / `"8 ray mỗi bên"` và khẳng định `"Khớp 7 ảnh máy đã lưu"`.
+      2. **Nhiều mục gắn `[Đã kiểm chứng]` trong `tai-lieu-ky-thuat-knitai.md` không có bằng chứng lưu trong `docs/thong-so-may/` hoặc `docs/tham-khao/knitpaint/`**:
+         - `:34` gắn `[Đã kiểm chứng] ảnh màn hình 03/12 + David` cho cả thông tin máy `JINHAO (Jomda) GD-H122S, nhà sản xuất Shaoxing Jinhao` (7 ảnh 03/12 chỉ là máy Weihuan, không có ảnh GD-H122S).
+         - `:90,92-93` gắn `[Đã kiểm chứng]` cho các dữ kiện về `Wesleyan COMP116`, `Shima Jacquard package mặc định 2 màu pique`, `KnitPaint-Online ra 09/2025`, `NEURALKNIT.AI (09/2026)`, `Stoll M1plus`, `Raynen QiLi KnitCAD (.KNI, .001, CNT/PAT/PRM/SET/YAR)`, `Hengqiang 制版 980 xuất CNT, PAT` nhưng không dẫn nguồn/URL hay bản lưu kiểm chứng trong repo (và ngày `KnitPaint-Online 09/2025` còn lệch với `spec P5` ghi `06/2025`; mốc `NEURALKNIT.AI (09/2026)` là tương lai so với thời điểm tra cứu web 02/12 nếu tính năm 2025/2026 cần đối chiếu gốc).
+         - `:112-113` gắn `[Đã kiểm chứng ở mức quan sát]` cho chuỗi `Thiết kế (KnitAI → .dat) → KnitPaint ...` dù bước `KnitAI → .dat → KnitPaint` chưa từng chạy thử ở xưởng.
+      3. **Gắn `[Lấy]` thiếu bằng chứng và giữ trạng thái lỗi thời trong `trich-xuat-bo-6-tai-lieu-g0.md`**: `:28` gắn `[Lấy]` (`"đã đối chiếu repo hoặc ảnh máy"`) cho `GD-H122S: ... 31 mức kéo vải` dù `docs/thong-so-may/` không có tài liệu gốc GD-H122S (31 mức là từ bảng Option Line L10 của KnitPaint); `:19,74,76,100-102` vẫn để `c17, c18` là `"Chờ duyệt"`, `"Đóng PR #19 (đang mở...): cần David đồng ý"` và `"302 test khớp spec 2.23"`, mâu thuẫn với `bo-tai-lieu-g0-07-12.md:81-83` (cùng ngày 07/12 14:10) đã chốt `c18`, hoãn `c17` và đóng PR #19.
+  - Mong đợi: Sửa `"8 ray mỗi bên"` thành `"8 ray, mỗi ray có vị trí trái/phải"` theo ảnh `05-y-carr-pos.jpg`; gắn đúng nhãn `[Nguồn ngoài]` hoặc dẫn nguồn gốc cụ thể cho các mục chưa có bằng chứng trong `docs/thong-so-may/` hay Help KnitPaint; cập nhật trạng thái `c17`/`c18`/PR `#19` hoặc đánh dấu `trich-xuat-bo-6-tai-lieu-g0.md` là bản lưu thời điểm 07/12 trước khi David chốt.
+- Bằng chứng:
+  - Ảnh thật `docs/thong-so-may/weihuan-wsg122sv/anh-man-hinh-2026-12-03/05-y-carr-pos.jpg` (chỉ có 8 hàng `RAIL 1..8`, 2 hệ `--1 P--` / `--2 P--`, cột `L`/`R`) và `docs/thong-so-may/README.md:10`: `05 Y.CARR.POS: 2 hệ thống (--1 P-- và --2 P--), 8 ray x trái/phải; dẫn sợi 3–8 đang dùng.` vs `docs/tham-khao/bo-tai-lieu-g0-07-12.md:59`: `8 ray dẫn sợi mỗi bên` và `docs/tham-khao/trich-xuat-bo-6-tai-lieu-g0.md:27`: `8 ray mỗi bên ... Khớp 7 ảnh máy đã lưu.`
+  - `docs/tham-khao/tai-lieu-ky-thuat-knitai.md:34,92-93`: `JINHAO (Jomda) GD-H122S, nhà sản xuất Shaoxing Jinhao | [Đã kiểm chứng] ảnh màn hình 03/12 + David` · `KnitPaint-Online ra 09/2025; Shima làm NEURALKNIT.AI (09/2026). [Đã kiểm chứng]` · `Stoll M1plus ... Raynen QiLi KnitCAD ... Hengqiang 制版 980 xuất CNT, PAT. [Đã kiểm chứng]`.
+  - `docs/tham-khao/trich-xuat-bo-6-tai-lieu-g0.md:19,28,76`: `**Chờ duyệt:** ... (spec A5, phiếu c18); ... (spec A5, phiếu c17).` · `[Lấy] GD-H122S: 48 inch, 16 bộ dẫn sợi, racking 2 inch, 31 mức kéo vải` · `[Lấy] Đóng PR #19 (đang mở, 83 commit, cũ): cần David đồng ý.` vs `bo-tai-lieu-g0-07-12.md:81-83`: `c18 ... ĐÃ CHỐT, đồng ý.` · `c17 ... TẠM HOÃN CHỐT TỚI SAU G0.` · `PR #19: đã đóng, không merge (07/12).`
+- Gợi ý giải pháp: Claude sửa lỗi `"8 ray mỗi bên"` ở `bo-tai-lieu-g0-07-12.md:59` và `trich-xuat-bo-6-tai-lieu-g0.md:27`, thêm ghi chú bản lưu thời điểm đầu 07/12 cho `trich-xuat-bo-6-tai-lieu-g0.md`, và rà lại nhãn `[Đã kiểm chứng]` khi đối chiếu ngược `docs/ky-thuat/01` & `03`.
 - Trạng thái: Mới

@@ -73,8 +73,6 @@ const TS_XFAIL_KINDS: Record<string, string> = {
   api_vs_engine_empty: "xfail AG-008: empty 0x0 grid passes all checks as ok on TS",
   float_hard_severity: "xfail AG-003: float > hard limit stays warn instead of err on TS",
   row_numbering_and_hard_severity: "xfail AG-003/AG-006: float > hard limit stays warn on TS",
-  row_colors_soft_limit: "xfail AG-004: 4 colors in row passes ok instead of warning on TS",
-  float_sort_order: "xfail AG-005: g.list is ordered by colour key rather than (row, start)",
 };
 
 for (const tc of SHARED_DATA.cases) {
@@ -98,29 +96,23 @@ for (const tc of SHARED_DATA.cases) {
       length: end - start + 1,
     }));
 
-    if (tc.divergence?.kind === "float_sort_order") {
-      // Documented TS divergence: computeGrid iterates colour keys (0 before 1), so start=8 precedes start=1
-      assert.deepEqual(
-        actualSpans.map((s) => s.start),
-        [8, 1],
-      );
-      const floatIssue = issues.find((i) => i.kind === "float");
-      assert.equal(floatIssue?.params?.needle, 9);
-    } else {
-      assert.deepEqual(actualSpans, tc.expected.float_spans);
-    }
+    assert.deepEqual(actualSpans, tc.expected.float_spans);
 
     const floatIssue = issues.find((i) => i.kind === "float");
     assert.equal(Boolean(floatIssue), tc.expected.has_float_issue);
+    if (tc.id === "unsorted_color_float_order_7g") {
+      assert.equal(floatIssue?.params?.needle, 2);
+    }
 
     const rowColorErr = issues.find((i) => i.kind === "row_colors" && i.l === "err");
     assert.equal(Boolean(rowColorErr), tc.expected.exceeds_hard_color_limit);
+    if (tc.id === "row_colors_4_soft_vs_hard_12g") {
+      assert.equal(issues.find((i) => i.t === "Số màu mỗi hàng")?.l, "warn");
+    }
 
-    // Explicitly assert known Python-vs-TS divergence behaviors on the TS side
+    // Explicitly assert known remaining Python-vs-TS divergence behaviors on the TS side
     if (tc.divergence?.kind === "float_hard_severity") {
       assert.equal(floatIssue?.l, "warn");
-    } else if (tc.divergence?.kind === "row_colors_soft_limit") {
-      assert.equal(issues.find((i) => i.t === "Số màu mỗi hàng")?.l, "ok");
     } else if (tc.divergence?.kind === "row_numbering_and_hard_severity") {
       assert.equal(floatIssue?.l, "warn");
       assert.equal(floatIssue?.params?.row, rowNo(P, 1));
@@ -154,8 +146,6 @@ for (const tc of SHARED_DATA.cases) {
         assert.ok(issues.some((i) => i.l === "err"), "Empty grid should fail validation");
       } else if (kind === "float_hard_severity" || kind === "row_numbering_and_hard_severity") {
         assert.equal(floatIssue?.l, "err", "Float above hard range should emit blocking err");
-      } else if (kind === "row_colors_soft_limit") {
-        assert.notEqual(issues.find((i) => i.t === "Số màu mỗi hàng")?.l, "ok", "4 colors > soft limit 3 should warn");
       }
     });
   }

@@ -4,6 +4,7 @@ import type { GaugeId, GaugeInfo, Motif, PieceId } from "./knit/types";
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
 
 type RangedValue = { value: number; range: [number, number]; pending_workshop: boolean; source: string };
+type FloatLimitPreset = { value: number; range: [number, number]; pending_workshop?: boolean; source?: string };
 
 export type MachinePreset = {
   id: string;
@@ -23,6 +24,7 @@ export type MachinePreset = {
   } | null;
   max_colors_per_row: RangedValue;
   float_max_stitches: RangedValue;
+  float_limits?: Record<string, FloatLimitPreset> | null;
   min_cluster_stitches: RangedValue;
   pending: boolean;
   aspect_ratio: number;
@@ -63,6 +65,11 @@ export const fetchMachines = () => req<MachinePreset[]>("/api/machines");
 export function toGauge(m: MachinePreset): GaugeInfo {
   const id = m.id as GaugeId;
   const fb = FALLBACK_GAUGES[id] ?? FALLBACK_GAUGES["7G"];
+  const floatLimits: GaugeInfo["floatLimits"] = m.float_limits && Object.keys(m.float_limits).length
+    ? Object.fromEntries(
+        Object.entries(m.float_limits).map(([k, v]) => [k, { value: v.value, range: [v.range[0], v.range[1]] as [number, number] }]),
+      )
+    : fb.floatLimits;
   return {
     id,
     label: id === "7G" ? "7G · len dày" : id === "12G" ? "12G · hàng mỏng, bo cổ" : m.label,
@@ -72,6 +79,7 @@ export function toGauge(m: MachinePreset): GaugeInfo {
     pitch: m.needle_pitch_mm,
     fl: m.float_max_stitches.value,
     flRange: m.float_max_stitches.range,
+    floatLimits,
     maxN: m.max_needles ?? m.bed_needles?.value ?? fb.maxN,
     maxColors: m.max_colors_per_row.range[1],
     colorsDefault: m.max_colors_per_row.value,

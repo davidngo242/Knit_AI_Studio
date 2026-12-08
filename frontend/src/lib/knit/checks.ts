@@ -19,9 +19,11 @@ export function checkGrid(P: Project, g: GridResult, set: Settings, G: GaugeInfo
     ? { l: "ok", t: t("Khổ lưới với máy"), d: t("Lưới {w} kim × {h} hàng nằm trong khổ máy {gauge} ({max} kim).", { w: P.W, h: P.H, gauge: P.gauge, max: G.maxN }) }
     : { l: "err", t: t("Khổ lưới với máy"), d: t("Lưới {w} kim vượt khổ máy {max} kim.", { w: P.W, max: G.maxN }), kind: "bed_width", params: { value: P.W, limit: G.maxN } });
   if (pc.shape !== "rect") L.push({ l: "ok", t: t("Hình mảnh"), d: t("Đã khoét {piece}: {n} ô ngoài hình mảnh không dệt.", { piece: t(pc.n).toLowerCase(), n: P.W * P.H - P.inside }) });
-  L.push(g.maxc <= G.maxColors
-    ? { l: "ok", t: t("Số màu mỗi hàng"), d: t("Tối đa {n} màu/hàng, trong giới hạn {max} cò sợi.", { n: g.maxc, max: G.maxColors }) }
-    : { l: "err", t: t("Số màu mỗi hàng"), d: t("Có hàng dùng {n} màu, vượt {max} cò sợi. Giảm số màu.", { n: g.maxc, max: G.maxColors }), kind: "row_colors", params: { value: g.maxc, limit: G.maxColors } });
+  L.push(g.maxc > G.maxColors
+    ? { l: "err", t: t("Số màu mỗi hàng"), d: t("Có hàng dùng {n} màu, vượt {max} cò sợi. Giảm số màu.", { n: g.maxc, max: G.maxColors }), kind: "row_colors", params: { value: g.maxc, limit: G.maxColors } }
+    : g.maxc > G.colorsDefault
+      ? { l: "warn", t: t("Số màu mỗi hàng"), d: t("Có hàng dùng {n} màu, vượt mức mặc định {def} màu/hàng (tối đa {max} cò sợi).", { n: g.maxc, def: G.colorsDefault, max: G.maxColors }), kind: "row_colors", params: { value: g.maxc, limit: G.colorsDefault } }
+      : { l: "ok", t: t("Số màu mỗi hàng"), d: t("Tối đa {n} màu/hàng, trong giới hạn {max} cò sợi.", { n: g.maxc, max: G.maxColors }) });
   L.push(g.ribBad
     ? { l: "warn", t: t("Bo 1×1"), d: t("Bo lệch {n} mũi so với thứ tự mặt phải/trái xen kẽ. Kiểm lại hàng bo.", { n: g.ribBad }), kind: "rib", params: { count: g.ribBad } }
     : { l: "ok", t: t("Bo 1×1"), d: t("Mặt phải/trái xen kẽ đúng.") });

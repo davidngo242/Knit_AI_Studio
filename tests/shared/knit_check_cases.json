@@ -302,12 +302,6 @@
         "float_spans": [],
         "has_float_issue": false,
         "exceeds_hard_color_limit": false
-      },
-      "divergence": {
-        "issue": "AG-004",
-        "kind": "row_colors_soft_limit",
-        "python_behavior": "locate.check_grid flags ROW_COLORS (verify/warning) because 4 > max_colors (3).",
-        "ts_behavior": "checks.ts checks g.maxc <= G.maxColors where G.maxColors = range[1] = 4, so it reports ok."
       }
     },
     {
@@ -350,12 +344,6 @@
         ],
         "has_float_issue": true,
         "exceeds_hard_color_limit": false
-      },
-      "divergence": {
-        "issue": "AG-005",
-        "kind": "float_sort_order",
-        "python_behavior": "find_floats sorts output by (row, start, color), so start=1 comes first.",
-        "ts_behavior": "computeGrid iterates colour keys in numeric order (0 before 1), pushing start=8 before start=1; checks.ts reports g.list[0] (needle 9) as the first float."
       }
     }
   ]

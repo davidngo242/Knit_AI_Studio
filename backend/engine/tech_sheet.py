@@ -107,7 +107,7 @@ def render_html(sheet: dict) -> str:
         f'<td>{c["feeder"]}{"*" if sheet["pending"] else ""}</td><td>{c["stitches"]}</td>'
         f'<td>{c["percent"]}%</td><td>{c["rows_used"]}</td></tr>' for c in sheet["colours"])
     issue_rows = "".join(
-        f'<tr><td>{_e(i["severity_label"])}</td><td>{_e(i["code"])}</td><td>{i["row"] + 1}</td>'
+        f'<tr><td>{_e(i["severity_label"])}</td><td>{_e(i["code"])}</td><td>{i["knit_row"]}</td>'
         f'<td>{i["needle"] + 1 if i["needle"] >= 0 else "–"}</td><td>{_e(i["message"])}</td></tr>'
         for i in ch["issues"])
     more = (f'<p class="muted">Còn {ch["issues_total"] - len(ch["issues"])} lỗi nữa chưa liệt kê.</p>'
@@ -229,7 +229,7 @@ def render_pdf(sheet: dict) -> bytes:
          f'  ·  Lỗi {s["error"]}  Cảnh báo {s["warning"]}  Cần xác minh {s["verify"]}',
          color=(0, .45, .15) if ch["ok"] else (.7, 0, 0))
     for i in ch["issues"][:12]:
-        loc = f'hàng {i["row"] + 1}' + (f', kim {i["needle"] + 1}' if i["needle"] >= 0 else "")
+        loc = f'hàng {i["knit_row"]}' + (f', kim {i["needle"] + 1}' if i["needle"] >= 0 else "")
         line(f'- [{i["severity_label"]}] {loc}: {i["message"]}', 8.5, 4.4 * mm)
     if ch["issues_total"] > min(12, len(ch["issues"])):
         line(f'... còn {ch["issues_total"] - min(12, len(ch["issues"]))} mục nữa (xem bản HTML)', 8.5, 6 * mm)

@@ -101,3 +101,34 @@ def test_api_pack_and_errors():
     assert client.post("/api/export/pack", json={**body(), "palette": PAL[:2]}).status_code == 422
     assert client.post("/api/export/techsheet", json={**body(), "palette": ["red"]}).status_code == 422
     assert client.post("/api/export/techsheet", json={**body(), "grid": [[0, 1], [0]]}).status_code == 422
+
+
+def test_ag006_sheet_rows_are_bottom_up_1based():
+    # GRID row index 2 (top-down) is knitting row 6 - 2 = 4 counted from the bottom of the image.
+    s = build_tech_sheet(GRID, PAL, P7, "Áo thử")
+    flo = [i for i in s["check"]["issues"] if i["code"] == "FLOAT"]
+    assert flo and flo[0]["row"] == 2 and flo[0]["knit_row"] == 4
+    h = render_html(s)
+    assert '<td>FLOAT</td><td>4</td>' in h
+
+
+def test_ag044_package_pdf_lists_outside_piece_row(monkeypatch):
+    from reportlab.pdfgen import canvas
+
+    from engine.export_pack import build_package_sheet, render_package_pdf
+
+    drawn: list[str] = []
+    orig = canvas.Canvas.drawString
+
+    def spy(self, x, y, text, *a, **kw):
+        drawn.append(text)
+        return orig(self, x, y, text, *a, **kw)
+
+    monkeypatch.setattr(canvas.Canvas, "drawString", spy)
+    sheet = build_package_sheet(
+        name="Thử", machine="WSG", gauge="7G", grid=np.array([[0, 1], [-1, 0]]),
+        palette_hex=["#000000", "#ff0000"], color_names=["Đen", "Đỏ"], yarn_codes=["", ""],
+        wales_per_10cm=30, courses_per_10cm=40, pending=True)
+    assert render_package_pdf(sheet).startswith(b"%PDF")
+    outside = [t for t in drawn if "#ffffff" in t]
+    assert len(outside) == 1 and outside[0].startswith("#2 ")

@@ -166,19 +166,19 @@
    "n": 6,
    "vi": "Độ chặt mũi (stitch size)",
    "en": "Stitch size",
-   "doc": "Mã 1–44 trỏ bảng độ chặt của máy; 0 giữ mức trước",
-   "ref": "Stitch number của hàng",
+   "doc": "0 = số 5; 1–70 (không set-up) hoặc 1–120 (có set-up) theo Help SSG/SIG",
+   "ref": "Dữ liệu thật: 5 ở thân; 13/14/15/21/24 ở bo, bắt mũi, chuyển mũi; .PAK có thêm 99, 100, 255",
    "status": "both",
    "p1": 2
   },
   {
    "side": "R",
    "n": 7,
-   "vi": "Drop sinker",
-   "en": "Drop sinker",
-   "doc": "",
-   "ref": "0 chuẩn, 11 drop sinker",
-   "status": "ref",
+   "vi": "Set-up needle / cast-off",
+   "en": "Set-up needle / cast-off",
+   "doc": "Help SSG/SIG: 11/21 = set-up needle ON/OFF, 12 = cast-off",
+   "ref": "Nhãn cũ 'drop sinker, 11' chưa có nguồn xác nhận; nghĩa phụ thuộc loại máy (chờ G0)",
+   "status": "conflict",
    "p1": 0
   },
   {
@@ -216,9 +216,9 @@
    "n": 11,
    "vi": "Chân vịt ép mũi (presser)",
    "en": "Stitch presser",
-   "doc": "1 = bật, 0 = tắt",
-   "ref": "101 = bật, 0 = tắt",
-   "status": "conflict",
+   "doc": "Help SSG/SIG: 1 = SP ON, 2/3 = ON + tắt 1 hệ, 4 = OFF, 5, 6 theo máy",
+   "ref": "12 file .DAT xưởng chỉ có 1 hoặc 4; không có 101",
+   "status": "both",
    "p1": 0
   },
   {

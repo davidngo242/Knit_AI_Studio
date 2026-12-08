@@ -98,7 +98,9 @@ Bố cục cột trong file: file 03 mục 2 và 3. Cột "SSG/SIG" theo help `A
 - Bag intarsia 2 màu: kiểu dệt 217 (`3: 2Colors → 6: bag`), nhóm sợi cột 1 `3-3+`, cột 2 `5-5-`.
 - Lưu ý: 231, 232, 243, 247 trong KnitPaint có nghĩa khác (mục 2). Không dùng chung bảng giữa hai hãng.
 
-## 6. Việc cần sửa trong app (sau G0, đang đóng băng tính năng)
+## 6. Việc cần sửa trong app
+
+**08/12/2026 (bản sửa bug AG-014..019):** mục 1 đã làm (trừ mã 99 và 122–124, chưa rõ nghĩa); mục 2 đã sửa R6, R7, R11. Còn chờ G0: tách theo loại máy, R3, R4, R8, R16, L13/L14, hướng chuyển của 20/30 và 80/90.
 
 1. `stitch-codes.json`: 6/7 đổi "transfer" thành "move"; 20/30 là "knit + transfer", thêm 80/90 transfer thuần; 101/102 là "split knit"; thêm 8, 99; bỏ ghi chú "không có trong tài liệu" của 216/217 (ghi rõ chỉ LAPIS, SWG021/041).
 2. `option-lines.json`: tách theo loại máy; sửa R7, R11 (4 = OFF), dải R6; thêm R4, R8, R16; L13/L14 chỉ cho loại máy có cột đó.

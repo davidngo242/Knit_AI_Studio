@@ -23,7 +23,7 @@ Nguyên tắc: AI chỉ hiểu ý và tư vấn; lưới, kiểm lỗi, BMP luô
 
 ## 2. Mô hình dữ liệu
 
-- **Lưới màu**: mảng 2D `int` (số hàng × số kim); phần tử là chỉ số trong bảng màu sợi; **hàng 0 là hàng dệt đầu tiên** (`engine/__init__.py`).
+- **Lưới màu**: mảng 2D `int` (số hàng × số kim); phần tử là chỉ số trong bảng màu sợi; **hàng 0 của mảng là hàng trên cùng màn hình** (frontend, API, `bmp_export` lật khi ghi BMP), tức hàng dệt cuối cùng. **Số hàng hiển thị cho người dùng** (Studio, thông báo API, phiếu thông số): hàng 1 = hàng dệt đầu tiên ở dưới cùng ảnh, đếm từ dưới lên = số hàng − chỉ số mảng (`locate.knit_row_no`, `checks.ts rowNo`). Riêng `subpatterns.build_text` và `shaping` (profile) còn dùng thứ tự dệt (phần tử 0 = hàng dệt đầu tiên): phải lật dọc trước khi ghép vào lưới màn hình.
 - **Bảng màu**: danh sách mã hex; chỉ số là mã sợi/màu, không phải mã mũi.
 - **Lớp loại mũi** (`stitch_codes`): tách khỏi lớp màu (David chốt c13). Mẫu con có `kind = color` (khe màu) hoặc `kind = stitch` (bo, vặn thừng ghi mã mũi 0–255).
 - **Mã mũi 0–255**: 41 mã có tên, 7 nhóm (Miss, Knit, Tuck, Transfer, Move, Cable, Feeder) và nhóm "Chưa gán"; nguồn duy nhất `frontend/src/lib/knit/stitch-codes.json`; Option Line ở `option-lines.json`. Chỗ lệch với KnitPaint: file 02 mục 6.

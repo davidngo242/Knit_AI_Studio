@@ -55,12 +55,13 @@ class CheckLimits:
 class Issue:
     severity: Severity
     code: str            # FLOAT | ROW_COLORS | SMALL_CLUSTER
-    row: int             # hàng dệt, đánh số từ 0
+    row: int             # chỉ số hàng trong lưới (từ 0, hàng 0 = hàng trên cùng màn hình)
     needle: int          # kim bắt đầu (từ 0); -1 nếu cả hàng
     length: int          # số kim liên quan
     message: str
     suggestion: str
     color: int | None = None
+    knit_row: int = 0    # số hàng hiển thị cho thợ: hàng 1 = hàng dệt đầu tiên (dưới cùng ảnh)
 
     def to_dict(self) -> dict:
         d = asdict(self)
@@ -76,11 +77,22 @@ def _level(value: int, soft: int, hard: int, pending: bool) -> Severity | None:
     return None
 
 
+def knit_row_no(n_rows: int, row: int) -> int:
+    """Đổi chỉ số hàng của lưới (0 = trên cùng màn hình) ra số hàng hiển thị cho thợ máy:
+    hàng 1 = hàng dệt đầu tiên ở dưới cùng ảnh, đếm từ dưới lên (khớp rowNo ở frontend)."""
+    return n_rows - row
+
+
 def check_grid(grid: np.ndarray, limits: CheckLimits) -> list[Issue]:
-    """Kiểm float, số màu mỗi hàng và ô lẻ/cụm nhiễu. Kết quả sắp theo mức rồi hàng."""
+    """Kiểm float, số màu mỗi hàng và ô lẻ/cụm nhiễu. Kết quả sắp theo mức rồi hàng.
+
+    `grid[0]` là hàng trên cùng màn hình; `Issue.row` giữ chỉ số đó, còn `Issue.knit_row`
+    và nội dung thông báo dùng số hàng dệt (hàng 1 ở dưới cùng, đếm từ dưới lên).
+    """
     grid = np.asarray(grid)
     if grid.ndim != 2:
         raise ValueError("grid phải là mảng 2D (hàng × kim)")
+    n_rows = grid.shape[0]
     issues: list[Issue] = []
 
     # 1) Float dài
@@ -91,7 +103,7 @@ def check_grid(grid: np.ndarray, limits: CheckLimits) -> list[Issue]:
             sev or "warning", "FLOAT", f.row, f.start, f.length,
             f"Sợi màu {f.color} trôi {f.length} mũi ở mặt sau (ngưỡng {limits.max_float}{style}).",
             "Thêm mũi bắt sợi (tuck) giữa đoạn, chèn thêm 1 mũi cùng màu, hoặc đổi sang Birdseye.",
-            f.color))
+            f.color, knit_row_no(n_rows, f.row)))
 
     # 2) Số màu mỗi hàng
     for y in range(grid.shape[0]):
@@ -100,8 +112,9 @@ def check_grid(grid: np.ndarray, limits: CheckLimits) -> list[Issue]:
         if sev:
             issues.append(Issue(
                 sev, "ROW_COLORS", y, -1, grid.shape[1],
-                f"Hàng {y} dùng {n} màu, vượt số cò sợi {limits.max_colors}.",
-                f"Gộp màu ít dùng về màu gần nhất để còn ≤ {limits.max_colors} màu/hàng."))
+                f"Hàng {knit_row_no(n_rows, y)} dùng {n} màu, vượt số cò sợi {limits.max_colors}.",
+                f"Gộp màu ít dùng về màu gần nhất để còn ≤ {limits.max_colors} màu/hàng.",
+                knit_row=knit_row_no(n_rows, y)))
 
     # 3) Ô lẻ / cụm nhiễu
     if limits.min_cluster > 1:
@@ -111,7 +124,8 @@ def check_grid(grid: np.ndarray, limits: CheckLimits) -> list[Issue]:
             issues.append(Issue(
                 sev, "SMALL_CLUSTER", c["row"], c["needle"], c["size"],
                 f"{kind} màu {c['color']} (ngưỡng tối thiểu {limits.min_cluster} mũi).",
-                "Gộp vào màu xung quanh hoặc vẽ lại cho đủ lớn.", c["color"]))
+                "Gộp vào màu xung quanh hoặc vẽ lại cho đủ lớn.", c["color"],
+                knit_row_no(n_rows, c["row"])))
 
     issues.sort(key=lambda i: (_SEV_ORDER[i.severity], i.row, i.needle))
     return issues

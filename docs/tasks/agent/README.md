@@ -1,0 +1,13 @@
+# Phiếu việc cho Antigravity ngoài UI và test-log
+
+Đợt 1 (08/12/2026, David duyệt): trong lúc `main` đóng băng tới G0, Antigravity nhận thêm 3 loại việc. Claude chỉ review. Phiếu UI nằm ở [`../ui/README.md`](../ui/README.md); log test theo [`../antigravity-test-log-prompt.md`](../antigravity-test-log-prompt.md). Prompt chung: [`../antigravity-tasks-prompt.md`](../antigravity-tasks-prompt.md).
+
+| Mã | Việc | Trạng thái | Kết quả |
+|---|---|---|---|
+| [BUG-001](BUG-001.md) | Sửa lỗi AG mức Thấp/Trung bình (frontend), gom 2–3 mục mỗi PR | Giao | PR `ag/bug-xxx` |
+| [G1-EVAL](G1-EVAL.md) | Soạn 20 câu hỏi mẫu cho cổng G1 và đo bộ luật mặc định | Giao | `docs/test-log/g1-eval.md` |
+| [CODE-AUDIT](CODE-AUDIT.md) | Đối chiếu bảng mã trong code với `docs/ky-thuat/02`, chỉ ghi lệch | Giao | mục "Tài liệu lệch code" trong `ISSUES.md` |
+
+Trạng thái: Giao, Đang làm, Review, Xong, Không làm. Chỉ Claude đổi trạng thái.
+
+**Luật chung:** mỗi lúc chỉ chạy MỘT việc (dùng chung thư mục laptop); phiếu UI đang giao có file nào thì BUG-001 không đụng file đó. Không sửa lõi engine (`backend/engine/`: quét float, bảng mã, xuất BMP/.DAT) và không sửa `stitch-codes.json`, `option-lines.json`: để Claude. Không dùng logo, ảnh hay file khách (c19); chỉ mẫu tự vẽ trong `samples/`.

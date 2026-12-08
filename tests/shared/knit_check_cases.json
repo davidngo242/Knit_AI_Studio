@@ -1,0 +1,358 @@
+{
+  "$schema_version": 1,
+  "description": "Shared deterministic knit-check test cases (float, row colors, back styles, boundary grids) executed by both Python (pytest) and TypeScript (node:test) to detect parity drift.",
+  "cases": [
+    {
+      "id": "empty_0x0_7g",
+      "description": "Empty 0x0 grid on 7G",
+      "gauge": "7G",
+      "back_style": "float",
+      "grid": [],
+      "expected": {
+        "max_colors_per_row": 0,
+        "float_spans": [],
+        "has_float_issue": false,
+        "exceeds_hard_color_limit": false
+      },
+      "divergence": {
+        "kind": "api_vs_engine_empty",
+        "python_behavior": "engine.find_floats and engine.locate.check_grid accept 0x0 ndarray and return []; POST /api/grid/check rejects grid=[] with 422.",
+        "ts_behavior": "computeGrid and checkGrid accept W=0, H=0 and return ok checks + bmp_untested info."
+      }
+    },
+    {
+      "id": "single_stitch_1x1_7g",
+      "description": "Single stitch (1x1) on 7G",
+      "gauge": "7G",
+      "back_style": "float",
+      "grid": [[0]],
+      "expected": {
+        "max_colors_per_row": 1,
+        "float_spans": [],
+        "has_float_issue": false,
+        "exceeds_hard_color_limit": false
+      },
+      "divergence": {
+        "kind": "small_cluster_check",
+        "python_behavior": "locate.check_grid emits SMALL_CLUSTER (verify, size=1 < min_cluster=3).",
+        "ts_behavior": "checks.ts does not report small clusters; all grid checks pass (ok + bmp_untested info)."
+      }
+    },
+    {
+      "id": "single_stitch_1x1_12g",
+      "description": "Single stitch (1x1) on 12G",
+      "gauge": "12G",
+      "back_style": "float",
+      "grid": [[0]],
+      "expected": {
+        "max_colors_per_row": 1,
+        "float_spans": [],
+        "has_float_issue": false,
+        "exceeds_hard_color_limit": false
+      },
+      "divergence": {
+        "kind": "small_cluster_check",
+        "python_behavior": "locate.check_grid emits SMALL_CLUSTER (verify, size=1 < min_cluster=2).",
+        "ts_behavior": "checks.ts does not report small clusters."
+      }
+    },
+    {
+      "id": "7g_float_exact_threshold_4",
+      "description": "7G float gap exactly equal to L_max=4 (boundary: no float issue)",
+      "gauge": "7G",
+      "back_style": "float",
+      "grid": [[0, 1, 1, 1, 1, 0]],
+      "expected": {
+        "max_colors_per_row": 2,
+        "float_spans": [],
+        "has_float_issue": false,
+        "exceeds_hard_color_limit": false
+      }
+    },
+    {
+      "id": "7g_float_over_soft_5",
+      "description": "7G float gap=5 (> L_max=4, <= hard limit 5)",
+      "gauge": "7G",
+      "back_style": "float",
+      "grid": [[0, 1, 1, 1, 1, 1, 0]],
+      "expected": {
+        "max_colors_per_row": 2,
+        "float_spans": [{"row": 0, "start": 1, "length": 5}],
+        "has_float_issue": true,
+        "exceeds_hard_color_limit": false
+      }
+    },
+    {
+      "id": "7g_float_over_hard_6",
+      "description": "7G float gap=6 (> hard limit 5)",
+      "gauge": "7G",
+      "back_style": "float",
+      "grid": [[0, 1, 1, 1, 1, 1, 1, 0]],
+      "expected": {
+        "max_colors_per_row": 2,
+        "float_spans": [{"row": 0, "start": 1, "length": 6}],
+        "has_float_issue": true,
+        "exceeds_hard_color_limit": false
+      },
+      "divergence": {
+        "kind": "float_hard_severity",
+        "python_behavior": "locate.check_grid returns severity='error' (blocking) when float > max_float_hard (5).",
+        "ts_behavior": "checks.ts always emits level='warn' (non-blocking) for any float regardless of flRange[1]."
+      }
+    },
+    {
+      "id": "12g_float_exact_threshold_6",
+      "description": "12G float gap exactly equal to L_max=6 (boundary: no float issue)",
+      "gauge": "12G",
+      "back_style": "float",
+      "grid": [[0, 1, 1, 1, 1, 1, 1, 0]],
+      "expected": {
+        "max_colors_per_row": 2,
+        "float_spans": [],
+        "has_float_issue": false,
+        "exceeds_hard_color_limit": false
+      }
+    },
+    {
+      "id": "12g_float_over_soft_7",
+      "description": "12G float gap=7 (> L_max=6, <= hard limit 7)",
+      "gauge": "12G",
+      "back_style": "float",
+      "grid": [[0, 1, 1, 1, 1, 1, 1, 1, 0]],
+      "expected": {
+        "max_colors_per_row": 2,
+        "float_spans": [{"row": 0, "start": 1, "length": 7}],
+        "has_float_issue": true,
+        "exceeds_hard_color_limit": false
+      }
+    },
+    {
+      "id": "12g_float_over_hard_8",
+      "description": "12G float gap=8 (> hard limit 7)",
+      "gauge": "12G",
+      "back_style": "float",
+      "grid": [[0, 1, 1, 1, 1, 1, 1, 1, 1, 0]],
+      "expected": {
+        "max_colors_per_row": 2,
+        "float_spans": [{"row": 0, "start": 1, "length": 8}],
+        "has_float_issue": true,
+        "exceeds_hard_color_limit": false
+      },
+      "divergence": {
+        "kind": "float_hard_severity",
+        "python_behavior": "locate.check_grid returns severity='error' (blocking) when float > max_float_hard (7).",
+        "ts_behavior": "checks.ts always emits level='warn' (non-blocking)."
+      }
+    },
+    {
+      "id": "leading_trailing_not_float_7g",
+      "description": "Leading/trailing stitches before first or after last occurrence do not create floats",
+      "gauge": "7G",
+      "back_style": "float",
+      "grid": [[1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1]],
+      "expected": {
+        "max_colors_per_row": 2,
+        "float_spans": [],
+        "has_float_issue": false,
+        "exceeds_hard_color_limit": false
+      }
+    },
+    {
+      "id": "adjacent_same_color_no_float",
+      "description": "Contiguous blocks of two colors have zero gap and zero floats",
+      "gauge": "7G",
+      "back_style": "float",
+      "grid": [[0, 0, 0, 1, 1, 1]],
+      "expected": {
+        "max_colors_per_row": 2,
+        "float_spans": [],
+        "has_float_issue": false,
+        "exceeds_hard_color_limit": false
+      }
+    },
+    {
+      "id": "two_floats_same_color_7g",
+      "description": "Two separate float spans of the same color on one row",
+      "gauge": "7G",
+      "back_style": "float",
+      "grid": [[0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0]],
+      "expected": {
+        "max_colors_per_row": 2,
+        "float_spans": [
+          {"row": 0, "start": 1, "length": 5},
+          {"row": 0, "start": 7, "length": 5}
+        ],
+        "has_float_issue": true,
+        "exceeds_hard_color_limit": false
+      }
+    },
+    {
+      "id": "two_colors_overlapping_floats_7g",
+      "description": "Two colors floating over overlapping spans on the same row",
+      "gauge": "7G",
+      "back_style": "float",
+      "grid": [[0, 1, 2, 2, 2, 2, 2, 0, 1]],
+      "expected": {
+        "max_colors_per_row": 3,
+        "float_spans": [
+          {"row": 0, "start": 1, "length": 6},
+          {"row": 0, "start": 2, "length": 6}
+        ],
+        "has_float_issue": true,
+        "exceeds_hard_color_limit": false
+      },
+      "divergence": {
+        "kind": "float_hard_severity",
+        "python_behavior": "Both length-6 floats exceed 7G hard float limit (5) and emit severity='error'.",
+        "ts_behavior": "checks.ts emits level='warn' (non-blocking) for floats regardless of flRange[1]."
+      }
+    },
+    {
+      "id": "multi_row_floats_7g",
+      "description": "Multiple rows with floats on rows 1 and 2 (0-indexed top-down)",
+      "gauge": "7G",
+      "back_style": "float",
+      "grid": [
+        [0, 0, 1, 1, 0, 0, 1, 1],
+        [0, 1, 1, 1, 1, 1, 0, 0],
+        [0, 1, 1, 1, 1, 1, 1, 0]
+      ],
+      "expected": {
+        "max_colors_per_row": 2,
+        "float_spans": [
+          {"row": 1, "start": 1, "length": 5},
+          {"row": 2, "start": 1, "length": 6}
+        ],
+        "has_float_issue": true,
+        "exceeds_hard_color_limit": false
+      },
+      "divergence": {
+        "kind": "row_numbering_and_hard_severity",
+        "python_behavior": "locate.check_grid uses 0-indexed top-down row (1 and 2) and marks row 2 (length 6) as error.",
+        "ts_behavior": "checks.ts converts first float row=1 to 1-indexed bottom-up rowNo(P, 1) = H - 1 = 2 and marks warn."
+      }
+    },
+    {
+      "id": "back_style_bag_skips_float_7g",
+      "description": "Bag back style disables float detection on long gap",
+      "gauge": "7G",
+      "back_style": "bag",
+      "grid": [[0, 1, 1, 1, 1, 1, 1, 1, 1, 0]],
+      "expected": {
+        "max_colors_per_row": 2,
+        "float_spans": [],
+        "has_float_issue": false,
+        "exceeds_hard_color_limit": false
+      }
+    },
+    {
+      "id": "back_style_birdseye_12g",
+      "description": "Birdseye back style checks float with L_max=6 on 12G",
+      "gauge": "12G",
+      "back_style": "birdseye",
+      "grid": [[0, 1, 1, 1, 1, 1, 1, 1, 0]],
+      "expected": {
+        "max_colors_per_row": 2,
+        "float_spans": [{"row": 0, "start": 1, "length": 7}],
+        "has_float_issue": true,
+        "exceeds_hard_color_limit": false
+      }
+    },
+    {
+      "id": "back_style_ladder_7g",
+      "description": "Ladder back style checks float with L_max=4 on 7G",
+      "gauge": "7G",
+      "back_style": "ladder",
+      "grid": [[0, 1, 1, 1, 1, 1, 0]],
+      "expected": {
+        "max_colors_per_row": 2,
+        "float_spans": [{"row": 0, "start": 1, "length": 5}],
+        "has_float_issue": true,
+        "exceeds_hard_color_limit": false
+      }
+    },
+    {
+      "id": "row_colors_3_within_soft",
+      "description": "3 colors in a row fits both soft (3) and hard (4) feeder limits",
+      "gauge": "7G",
+      "back_style": "float",
+      "grid": [[0, 1, 2, 0, 1, 2]],
+      "expected": {
+        "max_colors_per_row": 3,
+        "float_spans": [],
+        "has_float_issue": false,
+        "exceeds_hard_color_limit": false
+      }
+    },
+    {
+      "id": "row_colors_4_soft_vs_hard_12g",
+      "description": "4 colors in a row exceeds soft default (3) but fits hard limit (4)",
+      "gauge": "12G",
+      "back_style": "float",
+      "grid": [[0, 1, 2, 3, 0, 1, 2, 3]],
+      "expected": {
+        "max_colors_per_row": 4,
+        "float_spans": [],
+        "has_float_issue": false,
+        "exceeds_hard_color_limit": false
+      },
+      "divergence": {
+        "kind": "row_colors_soft_limit",
+        "python_behavior": "locate.check_grid flags ROW_COLORS (verify/warning) because 4 > max_colors (3).",
+        "ts_behavior": "checks.ts checks g.maxc <= G.maxColors where G.maxColors = range[1] = 4, so it reports ok."
+      }
+    },
+    {
+      "id": "row_colors_5_exceeds_hard_12g",
+      "description": "5 colors in a row exceeds hard feeder limit (4) on both Python and TS",
+      "gauge": "12G",
+      "back_style": "float",
+      "grid": [[0, 1, 2, 3, 4]],
+      "expected": {
+        "max_colors_per_row": 5,
+        "float_spans": [],
+        "has_float_issue": false,
+        "exceeds_hard_color_limit": true
+      }
+    },
+    {
+      "id": "shaped_mask_minus_one_gap_7g",
+      "description": "Outside-shape cells (-1) between same-color stitches (e.g. V-neck/round neckline)",
+      "gauge": "7G",
+      "back_style": "float",
+      "grid": [[-1, 0, 1, 1, -1, -1, 1, 1, 0, -1]],
+      "expected": {
+        "max_colors_per_row": 2,
+        "float_spans": [],
+        "has_float_issue": false,
+        "exceeds_hard_color_limit": false
+      },
+      "divergence": {
+        "kind": "outside_mask_minus_one",
+        "python_behavior": "find_floats/locate.check_grid treat -1 as a real yarn colour: max_colors=3 and reports color 0 floating 6 stitches across the neckline gap.",
+        "ts_behavior": "computeGrid ignores m[r][x] < 0 for colour counting (maxc=2) and resets float run at m[r][x] < 0 (0 floats)."
+      }
+    },
+    {
+      "id": "unsorted_color_float_order_7g",
+      "description": "Float of color 1 appears earlier (col 1) than float of color 0 (col 8)",
+      "gauge": "7G",
+      "back_style": "float",
+      "grid": [[1, 2, 2, 2, 2, 2, 1, 0, 2, 2, 2, 2, 2, 0]],
+      "expected": {
+        "max_colors_per_row": 3,
+        "float_spans": [
+          {"row": 0, "start": 1, "length": 5},
+          {"row": 0, "start": 8, "length": 5}
+        ],
+        "has_float_issue": true,
+        "exceeds_hard_color_limit": false
+      },
+      "divergence": {
+        "kind": "float_sort_order",
+        "python_behavior": "find_floats sorts output by (row, start, color), so start=1 comes first.",
+        "ts_behavior": "computeGrid iterates colour keys in numeric order (0 before 1), pushing start=8 before start=1; checks.ts reports g.list[0] (needle 9) as the first float."
+      }
+    }
+  ]
+}

@@ -4,7 +4,7 @@
 |---|---|---|---|---|
 | AG-001 | Bug | Cao | Đã sửa PR #54 | Thanh đầu Studio cắt nút Lưu và đẩy nút Xuất xưởng ra khỏi màn hình ở 1280px |
 | AG-002 | Bug | Cao | Đã sửa PR #53 | Engine Python không bỏ qua ô ngoài mảnh (-1) khi quét float và đếm màu/hàng |
-| AG-003 | Bug | Cao | Mới | Frontend không chặn (chỉ báo warn) khi float vượt giới hạn cứng của cỡ kim |
+| AG-003 | Bug | Cao | Đã sửa (PR claude/fix-ag003) | Frontend không chặn (chỉ báo warn) khi float vượt giới hạn cứng của cỡ kim |
 | AG-004 | Bug | Trung bình | Đã sửa PR #59 | Frontend dùng ngưỡng cứng 4 thay vì ngưỡng mặc định 3 cho số màu/hàng |
 | AG-005 | Bug | Trung bình | Đã sửa PR #59 | Frontend computeGrid không sắp xếp g.list theo (row, start) nên báo sai kim đầu tiên |
 | AG-006 | Bug | Trung bình | Mới | Đánh số hàng không nhất quán giữa locate.py, tech_sheet.py và frontend/export.py |
@@ -15,9 +15,9 @@
 | AG-011 | Bug | Trung bình | Mới | Tập luật kiểm và thuật toán denoise giữa Python và TypeScript chưa đồng bộ |
 | AG-012 | Đề xuất sửa | Thấp | Mới | Lệch nhãn nút tự chèn mũi bắt sợi giữa Studio và màn Xuất xưởng |
 | AG-013 | Thiếu test | Thấp | Mới | CI chưa chạy frontend unit test và chưa test được scripts/start.ps1 trên VM Linux |
-| AG-014 | Tài liệu lệch code | Trung bình | Đã sửa (PR này) | Mã 6/7 gán nhóm và nhãn transfer thay vì move (và dùng cho hàng chéo vặn thừng) |
+| AG-014 | Tài liệu lệch code | Trung bình | Đã sửa PR #66 | Mã 6/7 gán nhóm và nhãn transfer thay vì move (và dùng cho hàng chéo vặn thừng) |
 | AG-015 | Tài liệu lệch code | Cao | Đã sửa nhãn, thêm 80/90; hướng chuyển chờ G0 | Mã 20/30 ghi là transfer thuần (thiếu knit +) và bảng mã thiếu cặp transfer thuần 80/90 |
-| AG-016 | Tài liệu lệch code | Trung bình | Đã sửa (PR này) | Mã 101/102 ghi nhãn split F→B/B→F và ghi chú "không liệt kê" lệch với Help "Front/back split knit" |
+| AG-016 | Tài liệu lệch code | Trung bình | Đã sửa PR #66 | Mã 101/102 ghi nhãn split F→B/B→F và ghi chú "không liệt kê" lệch với Help "Front/back split knit" |
 | AG-017 | Tài liệu lệch code | Trung bình | Sửa một phần: thêm 8, 80, 90; còn 99, 122–124 | Thiếu nhiều mã KnitPaint trong stitch-codes.json (8, 99, 122–124, nhóm transfer/move, package) và 61/71 không có ở bảng 02 |
 | AG-018 | Tài liệu lệch code | Nghi vấn | Mới | Nhãn và ghi chú phạm vi dòng máy của mã 9, 17/18, 91–95, 118/119, 216/217 lệch với Help KnitPaint |
 | AG-019 | Tài liệu lệch code | Cao | Sửa R6, R7, R11; R3 chờ G0 | Nghĩa và dải giá trị các cột Option Line R3, R6, R7, R11 trong option-lines.json lệch Help SSG/SIG và pm.zip |
@@ -77,7 +77,7 @@
 - Bằng chứng:
   - Node test todo xfail: `not ok ... # TODO xfail AG-003: checks.ts always emits warn for floats without checking G.flRange[1]`, `'warn' !== 'err'`.
 - Gợi ý giải pháp: Sau khi xưởng chốt giới hạn cứng `L_max` ở G0, thống nhất giữa `locate.py` và `checks.ts` xem vượt `flRange[1]` là lỗi chặn (`err`) hay chỉ cảnh báo.
-- Trạng thái: Mới
+- Trạng thái: Đã sửa (PR claude/fix-ag003)
 
 ### AG-004 Frontend dùng ngưỡng cứng 4 thay vì ngưỡng mặc định 3 cho số màu/hàng
 - Ngày giờ (giờ VN), máy (laptop/PC): 08/12/2026 09:44 (UTC+7), VM Linux (Antigravity devbox)
@@ -257,7 +257,7 @@
   - `stitch-codes.json:94-97`: `"code": 6, "group": "transfer", "vi": "Dệt phải + chuyển sang trái 1", "en": "Front knit + transfer 1 left"`.
   - `02-bang-ma-va-option-line.md:30`: `| 6, 7 | Front knit + **move** 1P trái/phải | 6 có | ghi "transfer" | **Lệch**: help gọi là move; cần sửa nhãn |`.
 - Gợi ý giải pháp: Sau G0 khi đối chiếu bản KnitPaint thật ở xưởng, đổi nhóm/nhãn mã `6`/`7` sang `move` và rà lại mã dùng trong `cable_simple` cùng khóa `en.ts`.
-- Trạng thái: Đã sửa (PR này)
+- Trạng thái: Đã sửa PR #66
 
 ### AG-015 Mã 20/30 ghi là transfer thuần (thiếu knit +) và bảng mã thiếu cặp transfer thuần 80/90
 - Ngày giờ (giờ VN), máy (laptop/PC): 08/12/2026 12:35 (UTC+7), VM Linux (hostname: `devbox`)
@@ -291,7 +291,7 @@
   - `stitch-codes.json:318-325`: `"code": 101, "en": "Split front to back", "note": "Theo knitout_to_dat_python; tài liệu KnitPaint không liệt kê."`.
   - `02-bang-ma-va-option-line.md:44`: `| 101, 102 | Front/back **split knit** (nhóm 101, 102, 106–109, 126–129) | | ghi "split F→B" | Sửa nhãn |`.
 - Gợi ý giải pháp: Sau G0, sửa nhãn `101/102` theo bảng KnitPaint xưởng và cập nhật lại ghi chú nguồn cho khớp Help.
-- Trạng thái: Đã sửa (PR này)
+- Trạng thái: Đã sửa PR #66
 
 ### AG-017 Thiếu nhiều mã KnitPaint trong stitch-codes.json (8, 99, 122–124, nhóm transfer/move, package) và 61/71 không có ở bảng 02
 - Ngày giờ (giờ VN), máy (laptop/PC): 08/12/2026 12:35 (UTC+7), VM Linux (hostname: `devbox`)

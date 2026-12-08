@@ -95,13 +95,8 @@
         "max_colors_per_row": 2,
         "float_spans": [{"row": 0, "start": 1, "length": 6}],
         "has_float_issue": true,
-        "exceeds_hard_color_limit": false
-      },
-      "divergence": {
-        "issue": "AG-003",
-        "kind": "float_hard_severity",
-        "python_behavior": "locate.check_grid returns severity='error' (blocking) when float > max_float_hard (5).",
-        "ts_behavior": "checks.ts always emits level='warn' (non-blocking) for any float regardless of flRange[1]."
+        "exceeds_hard_color_limit": false,
+        "float_error": true
       }
     },
     {
@@ -140,13 +135,8 @@
         "max_colors_per_row": 2,
         "float_spans": [{"row": 0, "start": 1, "length": 8}],
         "has_float_issue": true,
-        "exceeds_hard_color_limit": false
-      },
-      "divergence": {
-        "issue": "AG-003",
-        "kind": "float_hard_severity",
-        "python_behavior": "locate.check_grid returns severity='error' (blocking) when float > max_float_hard (7).",
-        "ts_behavior": "checks.ts always emits level='warn' (non-blocking)."
+        "exceeds_hard_color_limit": false,
+        "float_error": true
       }
     },
     {
@@ -204,13 +194,8 @@
           {"row": 0, "start": 2, "length": 6}
         ],
         "has_float_issue": true,
-        "exceeds_hard_color_limit": false
-      },
-      "divergence": {
-        "issue": "AG-003",
-        "kind": "float_hard_severity",
-        "python_behavior": "Both length-6 floats exceed 7G hard float limit (5) and emit severity='error'.",
-        "ts_behavior": "checks.ts emits level='warn' (non-blocking) for floats regardless of flRange[1]."
+        "exceeds_hard_color_limit": false,
+        "float_error": true
       }
     },
     {
@@ -230,13 +215,14 @@
           {"row": 2, "start": 1, "length": 6}
         ],
         "has_float_issue": true,
-        "exceeds_hard_color_limit": false
+        "exceeds_hard_color_limit": false,
+        "float_error": true
       },
       "divergence": {
-        "issue": "AG-003 / AG-006",
-        "kind": "row_numbering_and_hard_severity",
-        "python_behavior": "locate.check_grid uses 0-indexed top-down row (1 and 2) and marks row 2 (length 6) as error.",
-        "ts_behavior": "checks.ts converts first float row=1 to 1-indexed bottom-up rowNo(P, 1) = H - 1 = 2 and marks warn."
+        "issue": "AG-006",
+        "kind": "row_numbering",
+        "python_behavior": "locate.check_grid uses 0-indexed top-down row (1 and 2) and marks row 2 (length 6) as error (blocking).",
+        "ts_behavior": "checks.ts converts first float row=1 to 1-indexed bottom-up rowNo(P, 1) = H - 1 = 2 and marks err (blocking), same as Python."
       }
     },
     {

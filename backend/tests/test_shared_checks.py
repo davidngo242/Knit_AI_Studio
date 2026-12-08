@@ -41,14 +41,15 @@ def test_shared_knit_check_case_python(case):
     row_color_errors = [i for i in issues if i.code == "ROW_COLORS" and i.severity == "error"]
     assert bool(row_color_errors) is expected["exceeds_hard_color_limit"]
 
+    if "float_error" in expected:
+        assert any(i.code == "FLOAT" and i.severity == "error" for i in issues) is expected["float_error"]
+
     # Check documented divergences on Python's side explicitly
     if div_kind == "small_cluster_check":
         assert any(i.code == "SMALL_CLUSTER" for i in issues)
-    elif div_kind == "float_hard_severity":
-        assert any(i.code == "FLOAT" and i.severity == "error" for i in issues)
     elif div_kind == "row_colors_soft_limit":
         assert any(i.code == "ROW_COLORS" and i.severity == "verify" for i in issues)
-    elif div_kind == "row_numbering_and_hard_severity":
+    elif div_kind == "row_numbering":
         float_issues = [i for i in issues if i.code == "FLOAT"]
         assert [(i.row, i.severity) for i in float_issues] == [(2, "error"), (1, "verify")]
     elif div_kind == "float_sort_order":

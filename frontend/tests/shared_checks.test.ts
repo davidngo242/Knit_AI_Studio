@@ -25,6 +25,7 @@ interface SharedCase {
     float_spans: FloatSpan[];
     has_float_issue: boolean;
     exceeds_hard_color_limit: boolean;
+    float_error?: boolean;
   };
   divergence?: {
     issue?: string;
@@ -71,8 +72,7 @@ function projectFromGrid(grid: number[][], gauge: GaugeId): Project {
 
 const TS_XFAIL_KINDS: Record<string, string> = {
   api_vs_engine_empty: "xfail AG-008: empty 0x0 grid passes all checks as ok on TS",
-  float_hard_severity: "xfail AG-003: float > hard limit stays warn instead of err on TS",
-  row_numbering_and_hard_severity: "xfail AG-003/AG-006: float > hard limit stays warn on TS",
+  row_numbering: "xfail AG-006: row numbering differs between Python (0-based top-down) and TS (1-based bottom-up)",
 };
 
 for (const tc of SHARED_DATA.cases) {
@@ -111,10 +111,10 @@ for (const tc of SHARED_DATA.cases) {
     }
 
     // Explicitly assert known remaining Python-vs-TS divergence behaviors on the TS side
-    if (tc.divergence?.kind === "float_hard_severity") {
-      assert.equal(floatIssue?.l, "warn");
-    } else if (tc.divergence?.kind === "row_numbering_and_hard_severity") {
-      assert.equal(floatIssue?.l, "warn");
+    if ("float_error" in tc.expected) {
+      assert.equal(floatIssue?.l === "err", tc.expected.float_error);
+    }
+    if (tc.divergence?.kind === "row_numbering") {
       assert.equal(floatIssue?.params?.row, rowNo(P, 1));
     }
   });
@@ -141,11 +141,8 @@ for (const tc of SHARED_DATA.cases) {
       }));
       assert.deepEqual(actualSpans, tc.expected.float_spans);
 
-      const floatIssue = issues.find((i) => i.kind === "float");
       if (kind === "api_vs_engine_empty") {
         assert.ok(issues.some((i) => i.l === "err"), "Empty grid should fail validation");
-      } else if (kind === "float_hard_severity" || kind === "row_numbering_and_hard_severity") {
-        assert.equal(floatIssue?.l, "err", "Float above hard range should emit blocking err");
       }
     });
   }

@@ -25,6 +25,21 @@
 | AG-021 | Tài liệu lệch code | Nghi vấn | Mới | Bảng màu hiển thị stitch-codes.json và BMP xuất không khớp Table1.cot mặc định của KnitPaint |
 | AG-022 | Tài liệu lệch code | Thấp | Mới | Nhãn tiếng Việt/Anh không thống nhất (mặt phải/trước) và có khóa trùng/thừa bị ghi đè trong en.ts |
 | AG-023 | Tài liệu lệch code | Nghi vấn | Mới | autoTuck và AI giải thích dùng mã 11 (Front tuck) cho float mặt sau trong khi tài liệu tham khảo nêu mã 12 (Back tuck) |
+| AG-024 | Bug | Cao | Mới | API POST /api/projects từ chối 7 loại chi tiết mới của Wizard (Sản phẩm → Chi tiết) bằng HTTP 422 |
+| AG-025 | Tài liệu lệch code | Cao | Mới | Quy ước hàng 0 của lưới màu mâu thuẫn giữa đặc tả/engine (đáy→đỉnh) với BMP export/API/frontend (trên→dưới) |
+| AG-026 | Tài liệu lệch code | Cao | Mới | Thứ tự thực thi K5 (ép số màu/hàng) và K6–K7 (khử nhiễu) trong api/grid.py đảo so với đặc tả 04, spec A2 và engine/__init__.py |
+| AG-027 | Tài liệu lệch code | Cao | Mới | K9 (Auto-Tuck) ghi "Chưa code / Thử nghiệm, tắt mặc định" nhưng đã code và chạy mặc định ở Phương án B |
+| AG-028 | Tài liệu lệch code | Cao | Mới | Popup hướng dẫn trong app (docs/huong-dan/ky-thuat.md) lệch quyết định c17 về .dat, gán sai nhãn [[xuong]], và sai hành vi kiểm khổ/AI kiểm |
+| AG-029 | Tài liệu tự mâu thuẫn | Cao | Mới | bo-tai-lieu-g0-07-12.md ghi sai nghĩa mã 51/52 ("chuyển mũi trước ↔ sau") trái với Help KnitPaint ("Front/Back knit without links") |
+| AG-030 | Tài liệu tự mâu thuẫn | Trung bình | Mới | 02-bang-ma-va-option-line.md tự mâu thuẫn sau PR #66, file 04 còn ghi 41 mã (thực tế 44), và tai-lieu-ky-thuat.html chưa dựng lại |
+| AG-031 | Tài liệu tự mâu thuẫn | Trung bình | Mới | spec-knit-ai-design.html tự mâu thuẫn về số yêu cầu (23 vs 24), Dashboard JS đếm nhầm MVP, mốc UAT (Tuần 4 vs Tuần 6), PR #19 và Stitch Value |
+| AG-032 | Tài liệu lệch code | Trung bình | Mới | 04-dac-ta-phan-mem.md lệch code ở test runner frontend, index_offset của profile BMP, Mức A, và ghi chú K3 "trọng số biên"/OKLab |
+| AG-033 | Tài liệu lệch code | Trung bình | Mới | Spec A2/A3/A4/B1/B4 và help.ts lệch code về endpoint api/ai-generate, số màn hình (6/7 vs 8), trạng thái IN1–IN3, mốc B4 và lưu trữ/phiếu xuất |
+| AG-034 | Tài liệu lệch code | Trung bình | Mới | Bảng ngưỡng "Giá trị đang dùng" trong 01-dac-ta-ky-thuat-det.md (K8 mặc định 5, MaxCarrier=8, vùng kim 85–394, Amin 12G) không khớp preset và code |
+| AG-035 | Tài liệu tự mâu thuẫn | Trung bình | Mới | Bảng P1 (24 câu khảo sát & 10 mâu thuẫn spec) và docs/sdlc/, docs/ui-ux/ còn giữ nhiều mục đã chốt/đã đóng (14G, điện thoại/tablet, N9, P1 câu 1/8/9/14/15) |
+| AG-036 | Thiếu tài liệu | Trung bình | Mới | README.md gốc thiếu hướng dẫn start.ps1/KnitAI-Studio.exe, npm test và 10/13 biến môi trường đang dùng; frontend/README.md còn nguyên mẫu mặc định |
+| AG-037 | Dữ kiện chưa có nguồn | Nghi vấn | Mới | Bố cục palette .PAK (0x200–0x4FF vs "word 16-bit") ở file 03 không khớp kích thước byte, và tuyên bố Import .000 → .PAT+.CNT ở B5 v2.3 chưa có nguồn đối chứng |
+| AG-038 | Đề xuất sửa | Thấp | Mới | Gộp chi tiết nhỏ/trùng lặp: Sơ đồ P4 ghi 2.21, thứ tự giờ P4, dòng A5 cũ chưa chú thích thay thế, trùng x39, thiếu B5/P5 ở CLAUDE.md, link file:// chết |
 
 ---
 
@@ -418,4 +433,445 @@
   - `rules.py:244`: `"Bấm “Để AI chèn mũi bắt sợi”: engine chia đều mũi bắt sợi (mã 11)..."`.
   - `02-bang-ma-va-option-line.md:33`: `| 11, 12 | Front tuck, back tuck | | khớp | 12 không có trong pm.zip; K9 vẫn thử nghiệm |`.
 - Gợi ý giải pháp: Giữ nguyên mã `11` chờ xưởng xác nhận K9 khi dệt thử ở G0 xem máy dùng `11` hay `12` cho mũi bắt sợi mặt sau Jacquard.
+- Trạng thái: Mới
+
+### AG-024 API POST /api/projects từ chối 7 loại chi tiết mới của Wizard (Sản phẩm → Chi tiết) bằng HTTP 422
+- Ngày giờ (giờ VN), máy (laptop/PC): 08/12/2026 17:30 (UTC+7), VM Linux (hostname: `devbox`)
+- Loại: Bug
+- Mức độ: Cao
+- Mức tin cậy nguồn đối chứng: Code đang chạy (bậc 3) tự mâu thuẫn giữa frontend và backend; Spec A3 (bậc 4) đứng về phía danh sách chi tiết mới của frontend.
+- Vị trí: `backend/app/api/projects.py:22`, `frontend/src/lib/knit/types.ts:2`, `frontend/src/lib/knit/constants.ts:18-26,38-46`, `frontend/src/lib/knit/docio.ts:12`, `frontend/src/components/views/ExportView.tsx:64`, `docs/spec-knit-ai-design.html:311` (A3 mục 1)
+- Cách tái hiện:
+  - Chạy lệnh đọc/kiểm:
+    ```bash
+    python3 -c 'import sys; sys.path.insert(0, "backend"); from app.api.projects import ProjectIn
+    for pc in ["front","back","sleeve","placket","hemband","scarf","free"]:
+        try: ProjectIn(name="T",gauge="12G",piece=pc,wcm=48,hcm=62,needles=100,rows=100,data={}); print(pc,"OK")
+        except Exception as e: print(pc,"422:",e.errors()[0]["msg"])'
+    ```
+  - Hoặc trong Wizard bước 3 chọn `Áo polo` → `Thân trước` (`piece="front"`), `Thân sau` (`back`), `Tay` (`sleeve`), `Nẹp` (`placket`), `Bo gấu` (`hemband`), `Khăn quàng` (`scarf`) hoặc `Tự đặt khổ` (`free`) rồi bấm `Chọn và mở Studio` / `Lưu` / `Tạo gói .zip`.
+- Thực tế / Mong đợi (dẫn mục spec):
+  - Thực tế: Frontend gửi `P.piece` nằm trong 13 `PieceId`, nhưng `ProjectIn` ở `backend/app/api/projects.py:22` chỉ chấp nhận 6 giá trị cũ, nên cả 7 chi tiết mới đều bị từ chối với HTTP 422; vì `ExportView.tsx:64` gọi `saveDoc()` trước khi gọi `/api/export/package`, các chi tiết này vừa không lưu được vào Thư viện vừa không xuất được `.zip`.
+  - Mong đợi (Spec A3 mục 1, `docs/spec-knit-ai-design.html:311`): Người dùng chọn Sản phẩm → Chi tiết (thân trước/sau, tay, bo, nẹp, khăn...) rồi lưu vào thư viện và xuất xưởng bình thường.
+- Bằng chứng:
+  - Phía 1 (`frontend/src/lib/knit/types.ts:2` + `docio.ts:12` + `spec` A3 `:311`):
+    - `types.ts:2`: `export type PieceId = "polo" | "cuff" | "body" | "vest" | "uneck" | "vneck" | "front" | "back" | "sleeve" | "placket" | "hemband" | "scarf" | "free";`
+    - `docio.ts:12`: `name: P.name.slice(0, 120), customer: P.customer.slice(0, 120), gauge: P.gauge, piece: P.piece,`
+    - `docs/spec-knit-ai-design.html:311`: `Bước 3 chọn Sản phẩm (áo cổ tròn, polo, cổ V, cổ U, sát nách, cardigan, khăn) rồi Chi tiết (thân trước/sau, tay, bo, nẹp…).`
+  - Phía 2 (`backend/app/api/projects.py:22`):
+    - `piece: Literal["polo", "cuff", "body", "vest", "uneck", "vneck"]`
+  - Output tái hiện: cả 7 giá trị `front, back, sleeve, placket, hemband, scarf, free` đều trả `422: Input should be 'polo', 'cuff', 'body', 'vest', 'uneck' or 'vneck'`.
+- Gợi ý giải pháp: Mở rộng `Literal[...]` của trường `piece` trong `backend/app/api/projects.py:22` (và kiểm tra `test_projects_export.py`) khớp đủ 13 giá trị `PieceId` của frontend.
+- Trạng thái: Mới
+
+### AG-025 Quy ước hàng 0 của lưới màu mâu thuẫn giữa đặc tả/engine (đáy→đỉnh) với BMP export/API/frontend (trên→dưới)
+- Ngày giờ (giờ VN), máy (laptop/PC): 08/12/2026 17:30 (UTC+7), VM Linux (hostname: `devbox`)
+- Loại: Tài liệu lệch code
+- Mức độ: Cao
+- Mức tin cậy nguồn đối chứng: Code đang chạy (bậc 3) tự mâu thuẫn giữa hai nhóm module; tài liệu nội bộ `04` (bậc 4) chỉ ghi quy ước đáy→đỉnh. (Liên quan nhưng khác `AG-006`: `AG-006` chỉ ghi nhận lệch đánh số hiển thị; mục này là mâu thuẫn **hệ tọa độ mô hình dữ liệu hàng 0** giữa các module và đặc tả.)
+- Vị trí: `docs/ky-thuat/04-dac-ta-phan-mem.md:26`, `backend/engine/__init__.py:10-11`, `backend/engine/subpatterns.py:111-112`, `backend/engine/shaping.py:8`, `backend/engine/bmp_export.py:111-112,142`, `backend/app/api/export.py:54`, `backend/app/api/grid.py:73,86`, `frontend/src/lib/knit/types.ts:5`
+- Cách tái hiện:
+  ```bash
+  rg -n "hàng 0|row 0|lật dọc|bottom-up" docs/ky-thuat/04-dac-ta-phan-mem.md backend/engine/__init__.py backend/engine/subpatterns.py backend/engine/shaping.py backend/engine/bmp_export.py backend/app/api/export.py frontend/src/lib/knit/types.ts
+  ```
+- Thực tế / Mong đợi (dẫn mục spec):
+  - Thực tế: Tài liệu `04` mục 2 (`:26`), `engine/__init__.py`, `subpatterns.py` (lật ngược chữ `[::-1]` ở dòng 129) và `shaping.py` quy ước **hàng 0 = hàng dệt đầu tiên (đáy mảnh)**; ngược lại `bmp_export.py` (lật `body[::-1]` ở dòng 142 để ghi BMP đáy→đỉnh), `api/export.py`, `api/grid.py` (đọc trực tiếp ảnh PIL không lật) và `frontend` quy ước **hàng 0 = hàng trên cùng trên màn hình**. Nếu đưa kết quả của `subpatterns.build_text` hoặc `shaping.Plan.mask()` thẳng vào `bmp_export.encode_bmp` hoặc `preview.render_png`, chữ/dáng áo sẽ bị lật ngược đầu.
+  - Mong đợi (`04-dac-ta-phan-mem.md` mục 2): Có một quy ước trục dọc thống nhất cho lưới dữ liệu, hoặc tài liệu phải ghi rõ module nào dùng tọa độ màn hình (trên→đưới) và module nào dùng tọa độ dệt (đáy→đỉnh) cùng điểm chuyển đổi.
+- Bằng chứng:
+  - Phía 1 (Đáy → đỉnh):
+    - `docs/ky-thuat/04-dac-ta-phan-mem.md:26`: `- **Lưới màu**: mảng 2D \`int\` (số hàng × số kim); phần tử là chỉ số trong bảng màu sợi; **hàng 0 là hàng dệt đầu tiên** (\`engine/__init__.py\`).`
+    - `backend/engine/__init__.py:11`: `mỗi phần tử là chỉ số màu trong bảng màu sợi; hàng 0 là hàng dệt đầu tiên.`
+    - `backend/engine/subpatterns.py:111-112`: `Hàng 0 ở trên cùng của chữ nhưng lưới dệt đánh số từ hàng dệt đầu tiên, nên chữ được lật dọc để đọc đúng chiều sau khi dệt.`
+    - `backend/engine/shaping.py:8`: `- Hàng 0 là hàng dệt đầu tiên (đáy gấu/bo tay);`
+  - Phía 2 (Trên → dưới):
+    - `backend/engine/bmp_export.py:111-112`: `` ``grid[row][needle]`` holds a palette index; row 0 is the top row as seen on screen (it is written last, BMP being bottom-up). ``
+    - `backend/app/api/export.py:54`: `grid: list[list[int]] = Field(min_length=1, description="grid[hàng][kim], hàng 0 ở trên; -1 = ngoài mảnh")`
+    - `frontend/src/lib/knit/types.ts:5`: `/** [hàng, kim, giá trị]: hàng 0 là hàng trên cùng trên màn hình. */`
+- Gợi ý giải pháp: Ghi rõ quy ước tọa độ theo từng tầng trong `04-dac-ta-phan-mem.md` (và `engine/__init__.py`), đồng thời thống nhất hàm chuyển đổi trước khi nối `subpatterns`/`shaping` với `bmp_export` và Studio sau G0.
+- Trạng thái: Mới
+
+### AG-026 Thứ tự thực thi K5 (ép số màu/hàng) và K6–K7 (khử nhiễu) trong api/grid.py đảo so với đặc tả 04, spec A2 và engine/__init__.py
+- Ngày giờ (giờ VN), máy (laptop/PC): 08/12/2026 17:30 (UTC+7), VM Linux (hostname: `devbox`)
+- Loại: Tài liệu lệch code
+- Mức độ: Cao
+- Mức tin cậy nguồn đối chứng: Code đang chạy `backend/app/api/grid.py` (bậc 3) > Spec A2 và `docs/ky-thuat/04-dac-ta-phan-mem.md` (bậc 4).
+- Vị trí: `backend/app/api/grid.py:86-98`, `backend/engine/resample.py:8,46-52`, `backend/engine/__init__.py:3-8`, `docs/ky-thuat/04-dac-ta-phan-mem.md:7,34,40-42,55`, `docs/spec-knit-ai-design.html:291` (A2 bước 4)
+- Cách tái hiện:
+  ```bash
+  sed -n '86,98p' backend/app/api/grid.py && sed -n '3,9p' backend/engine/__init__.py && sed -n '34,45p' docs/ky-thuat/04-dac-ta-phan-mem.md
+  ```
+- Thực tế / Mong đợi (dẫn mục spec):
+  - Thực tế: Trong `api/grid.py:86-97`, pipeline chạy thực tế theo thứ tự **`K2 (resample_to_grid) → K3 (quantize_lab) → merge_similar_colors → K6 (remove_small_clusters) → K7 (mode_filter_preserve_lines) → K5 (enforce_row_color_limit) → K8 (check_grid)`**, cố ý đặt **K5 sau K6–K7** để bước khử nhiễu không làm hàng vượt lại giới hạn cò sợi. Ngoài ra `resample.py:46-51` có bước thu sơ bộ `INTER_AREA` về `≤ 4×` lưới đích (`PRESHRINK = 4`) trước khi chạy `bilateralFilter` — không được ghi ở `04` mục 4 K2 (`:55`). Trong khi đó `04-dac-ta-phan-mem.md`, `engine/__init__.py` và Spec A2 đều ghi cứng thứ tự `K3–K5` trước rồi mới `K6, K7`.
+  - Mong đợi (`04-dac-ta-phan-mem.md:3`): Tài liệu đặc tả phần mềm phải phản ánh đúng thứ tự thực thi thật của pipeline trong code (hoặc nêu rõ vì sao K5 chạy sau K6–K7 ở `api/grid.py`).
+- Bằng chứng:
+  - Phía 1 (Code đang chạy — bậc 3):
+    - `backend/app/api/grid.py:91-97`:
+      `# Khử nhiễu (K6, K7) trước, ép số màu/hàng (K5) sau cùng để không bị lọc làm vượt cò sợi.`
+      `if denoise: grid = remove_small_clusters(grid, limits.min_cluster)`
+      `if smooth: grid = mode_filter_preserve_lines(grid)`
+      `if enforce_row_limit: grid = enforce_row_color_limit(grid, palette, limits.max_colors)`
+    - `backend/engine/resample.py:46-51`: `th, tw = rows * PRESHRINK, needles * PRESHRINK` → `cv2.resize(..., INTER_AREA)` → `cv2.bilateralFilter(img, d=5, sigmaColor=40, sigmaSpace=5)`.
+  - Phía 2 (Tài liệu nội bộ — bậc 4):
+    - `docs/ky-thuat/04-dac-ta-phan-mem.md:7`: `Engine chạy theo thứ tự cố định: về lưới (K2) → giảm màu (K3–K5) → khử nhiễu (K6, K7) → kiểm float (K8) → xuất.` (và `:34,41-42`).
+    - `docs/spec-knit-ai-design.html:291`: `4. Giảm màu & Lọc: Gom màu CIELAB (K-Means++ / bảng sợi), ép K_row, lọc CCA + Mode Filter`
+    - `backend/engine/__init__.py:5-6`: `2. quantize – giảm màu CIELAB, ép màu/hàng (K3, K4, K5)` / `3. denoise – khử nhiễu CCA + Mode filter (K6, K7)`.
+- Gợi ý giải pháp: Cập nhật `docs/ky-thuat/04-dac-ta-phan-mem.md`, `backend/engine/__init__.py` và Spec A2 mô tả đúng thứ tự thực thi `K2 (preshrink 4× → bilateral → INTER_AREA) → K3 (+ merge_similar_colors) → K6–K7 → K5 → K8`.
+- Trạng thái: Mới
+
+### AG-027 K9 (Auto-Tuck) ghi "Chưa code / Thử nghiệm, tắt mặc định" nhưng đã code và chạy mặc định ở Phương án B
+- Ngày giờ (giờ VN), máy (laptop/PC): 08/12/2026 17:30 (UTC+7), VM Linux (hostname: `devbox`)
+- Loại: Tài liệu lệch code
+- Mức độ: Cao
+- Mức tin cậy nguồn đối chứng: Code đang chạy ở frontend (bậc 3) > Spec A4, `docs/ky-thuat/04-dac-ta-phan-mem.md` và `docs/sdlc/01-ba-user-stories.md` (bậc 4). (Bổ sung khía cạnh khác với `AG-023`: `AG-023` chỉ so mã `11` vs `12`; mục này là sai lệch trạng thái "chưa code / tắt mặc định".)
+- Vị trí: `frontend/src/lib/knit/engine.ts:247-267`, `frontend/src/lib/knit/variants.ts:15,21`, `frontend/src/lib/knit/docio.ts:43`, `frontend/src/components/views/StudioView.tsx:150,646`, `frontend/src/components/views/ExportView.tsx:50,103`, `docs/spec-knit-ai-design.html:348-349` (A4 K9), `docs/ky-thuat/04-dac-ta-phan-mem.md:62`, `docs/sdlc/01-ba-user-stories.md:73`
+- Cách tái hiện:
+  ```bash
+  rg -n "autoTuck" frontend/src/ && rg -n "K9" docs/spec-knit-ai-design.html docs/ky-thuat/04-dac-ta-phan-mem.md docs/sdlc/01-ba-user-stories.md
+  ```
+- Thực tế / Mong đợi (dẫn mục spec):
+  - Thực tế: Spec A4 (`:348-349`) xếp K9 vào nhóm `"Thử nghiệm, tắt mặc định ở MVP"`, trạng thái `"Chưa code"` và ghi `"Chỉ bật sau khi thợ máy xác nhận tương thích với KnitPaint"`; `04-dac-ta-phan-mem.md:62` cũng ghi `"Chưa code, thử nghiệm"`. Tuy nhiên trong code đang chạy, hàm `autoTuck` đã được cài đặt ở `frontend/src/lib/knit/engine.ts:247-267` (chia đều mũi mã `11` — không so le hàng chẵn/lẻ, chưa có ở backend Python) và **chạy mặc định** ở Phương án B (`variants.ts:15,21`, thường được gắn nhãn `"AI khuyên dùng"`), trong `seedLibrary` (`docio.ts:43`), đồng thời có nút kích hoạt trực tiếp ở cả Studio (`StudioView.tsx:646`) lẫn Xuất xưởng (`ExportView.tsx:103`).
+  - Mong đợi: Tài liệu (Spec A4 K9 và `04-dac-ta-phan-mem.md`) phản ánh trung thực trạng thái bản `autoTuck` hiện có trên frontend (tạm, chưa so le, chưa có ở backend Python) hoặc chốt xem có giữ bật mặc định ở Phương án B trước G0 hay không.
+- Bằng chứng:
+  - Phía 1 (Code đang chạy — bậc 3):
+    - `frontend/src/lib/knit/engine.ts:247`: `export function autoTuck(P: Project, set: Settings, edits: Edit[], sedits: Edit[]): Edit[] {`
+    - `frontend/src/lib/knit/variants.ts:15,21`: `{ id: "B", n: "Cân bằng, dễ dệt", d: "Gộp tối đa 3 màu, làm sạch nhiễu, engine tự chèn mũi bắt sợi cho float dài.", ..., tuck: true, ... }` và `if (v.tuck && g.list.length) { v.sedits = autoTuck(P, v.set, [], []); ... }`
+  - Phía 2 (Spec & tài liệu nội bộ — bậc 4):
+    - `docs/spec-knit-ai-design.html:348-349`: `<tr class="grp"><td colspan="5">Thử nghiệm, tắt mặc định ở MVP (2)</td></tr>` / `<tr><td>K9</td><td>Tự động chèn mũi bắt sợi (Auto-Tuck)</td><td>... Chỉ bật sau khi thợ máy xác nhận tương thích với KnitPaint.</td>...<td>Chưa code</td></tr>`
+    - `docs/ky-thuat/04-dac-ta-phan-mem.md:62`: `| K9 | Auto-tuck so le | | Chưa code, thử nghiệm |`
+    - `docs/sdlc/01-ba-user-stories.md:73`: `Ngoài phạm vi 04/12 ... Auto-Tuck (K9, tắt mặc định).`
+- Gợi ý giải pháp: Ghi rõ ở A4 K9 và `04` mục 4 rằng bản `autoTuck` chia đều (mã `11`, chỉ trên trình duyệt, chưa so le và chưa xuất ra file máy) đã chạy ở Phương án B / Studio / Xuất xưởng như bản thử nghiệm, còn bản so le chính thức cho tầng chương trình chờ G0 xác nhận (xem thêm `AG-023`).
+- Trạng thái: Mới
+
+### AG-028 Popup hướng dẫn trong app (docs/huong-dan/ky-thuat.md) lệch quyết định c17 về .dat, gán sai nhãn [[xuong]], và sai hành vi kiểm khổ/AI kiểm
+- Ngày giờ (giờ VN), máy (laptop/PC): 08/12/2026 17:30 (UTC+7), VM Linux (hostname: `devbox`)
+- Loại: Tài liệu lệch code
+- Mức độ: Cao
+- Mức tin cậy nguồn đối chứng: Code đang chạy (`presets/machines.json`, `checks.ts`, `locate.py` — bậc 3) và Spec A5/01/03 mới hơn (bậc 4) > `docs/huong-dan/ky-thuat.md` (bậc 4 cũ, đang được dựng thẳng vào `frontend/src/lib/guide/guide.generated.json` hiển thị cho người xưởng trong app).
+- Vị trí: `docs/huong-dan/ky-thuat.md:3,30,76,78,84,86,92` (đối chiếu `docs/spec-knit-ai-design.html:270,407`, `docs/ky-thuat/01-dac-ta-ky-thuat-det.md:97`, `docs/ky-thuat/03-dinh-dang-file.md:54`, `presets/machines.json:3,11-15,73-77`, `backend/app/schemas.py:95-99`, `frontend/src/lib/knit/checks.ts:16-41`, `backend/engine/locate.py:79-117`, `docs/README.md:19,35`)
+- Cách tái hiện:
+  ```bash
+  sed -n '3p;30p;76p;78p;84p;86p;92p' docs/huong-dan/ky-thuat.md && rg -n "usable_needles" presets/machines.json
+  ```
+- Thực tế / Mong đợi (dẫn mục spec):
+  - Thực tế: Tài liệu hiển thị trực tiếp trong popup "Tài liệu kỹ thuật" của app có 4 điểm sai/lỗi thời:
+    1. Dòng `76` và `84` ghi `"Hướng chốt: KnitAI xuất .dat..."` và `"Luồng ở xưởng: thiết kế (KnitAI) → .dat → KnitPaint..."` kèm nhãn **`[[xuong]]`** ("Đã kiểm trên máy xưởng"), trái với quyết định `c17` 07/12 (hoãn `.dat` tới sau G0, chưa có bộ ghi `.dat` trên `main`, MVP xuất `.bmp`) và chưa từng nạp thử `.dat` của KnitAI vào KnitPaint xưởng.
+    2. Dòng `30` khẳng định `"KnitAI kiểm khổ mẫu theo vùng này [85–394, tức 310 kim], không theo cả giường"`, nhưng `presets/machines.json` hiện không khai báo `usable_needles`, nên code thực tế đang kiểm theo `bed_needles` (`336`/`576` kim).
+    3. Dòng `86, 92` liệt kê tab `"AI kiểm"` báo `"Kéo sợi quá xa hoặc nét chữ mảnh bị đứt do lọc nhiễu"`, trong khi `checks.ts` và `locate.py` không có hai kiểm tra này (K11 đã hoãn code ở `04:64`).
+    4. Dòng `3` trỏ `"bản đầy đủ cho nhà phát triển ở docs/tham-khao/tai-lieu-ky-thuat-knitai.md"` (đã thành nguồn lịch sử, thay bằng `docs/ky-thuat/` theo `docs/README.md:19,35`), và dòng `78` nói bảng mã chưa kiểm chứng tới khi có `.dat` thật (chưa cập nhật việc đã tự kiểm 12 file `.DAT` của `pm.zip` và đọc Help KnitPaint ngày 07/12).
+  - Mong đợi: Hướng dẫn trong app phải khớp hành vi app hiện tại và quyết định mới nhất ở Spec A5 và `docs/ky-thuat/`, không gắn nhãn `[[xuong]]` cho luồng `.dat` chưa có/chưa thử.
+- Bằng chứng:
+  - Phía 1 (Code đang chạy — bậc 3 & Spec/01/03 mới — bậc 4):
+    - `docs/spec-knit-ai-design.html:407` (A5 c17): `Hoãn chốt tới sau G0 (David 07/12 12:42). Không đưa bộ ghi .dat vào main trước G0.`
+    - `docs/ky-thuat/01-dac-ta-ky-thuat-det.md:97`: `Thiết kế (KnitAI → BMP hoặc .DAT) → KnitPaint (Auto Process, mô phỏng, Knitting Assist)`
+    - `presets/machines.json:3`: `usable_needles (vùng kim dùng được, vd Weihuan 85–394) là trường tuỳ chọn, chưa khai báo vì chưa có số xưởng`
+    - `docs/ky-thuat/04-dac-ta-phan-mem.md:64`: `| K11 | Quãng kéo carrier intarsia <30 / 30–80 / >80 | | Hoãn code (chờ N7) |`
+  - Phía 2 (`docs/huong-dan/ky-thuat.md` — nguồn của `guide.generated.json`):
+    - `:3`: `bản đầy đủ cho nhà phát triển ở docs/tham-khao/tai-lieu-ky-thuat-knitai.md.`
+    - `:30`: `Vùng kim dùng được: máy chỉ dệt trong một đoạn kim (ví dụ bảng PAT DEVELOPMENT của Weihuan ghi kim 85 đến 394, tức 310 kim). KnitAI kiểm khổ mẫu theo vùng này, không theo cả giường.`
+    - `:76`: `Hướng chốt: KnitAI xuất .dat, mở trong KnitPaint rồi KnitPaint ra .000. KnitAI **không tự biên dịch .000**. [[xuong]]`
+    - `:84`: `Luồng ở xưởng: thiết kế (KnitAI) → .dat → KnitPaint (Auto, Execute, mô phỏng, Knitting Assist) → .000 từng chi tiết → .SEQ ghép chi tiết → nạp máy Weihuan. ... [[xuong]]`
+    - `:86,92`: `Lỗi hay gặp, KnitAI báo ở tab "AI kiểm":` ... `- Kéo sợi quá xa hoặc nét chữ mảnh bị đứt do lọc nhiễu.`
+- Gợi ý giải pháp: Cập nhật `docs/huong-dan/ky-thuat.md` khớp `docs/ky-thuat/01..04` và Spec 2.38 (gỡ nhãn `[[xuong]]` khỏi luồng `.dat`, sửa mô tả kiểm khổ thành "kiểm theo `usable_needles` nếu đã khai báo, hiện dùng `bed_needles`", bỏ 2 mục chưa có ở tab AI kiểm, trỏ sang `docs/ky-thuat/`), sau đó chạy lại `npm run guide`.
+- Trạng thái: Mới
+
+### AG-029 bo-tai-lieu-g0-07-12.md ghi sai nghĩa mã 51/52 ("chuyển mũi trước ↔ sau") trái với Help KnitPaint ("Front/Back knit without links")
+- Ngày giờ (giờ VN), máy (laptop/PC): 08/12/2026 17:30 (UTC+7), VM Linux (hostname: `devbox`)
+- Loại: Tài liệu tự mâu thuẫn
+- Mức độ: Cao
+- Mức tin cậy nguồn đối chứng: Help KnitPaint trong `docs/tham-khao/knitpaint/` (bậc 2) và code `stitch-codes.json` (bậc 3) > `docs/tham-khao/bo-tai-lieu-g0-07-12.md` (bậc 4/5).
+- Vị trí: `docs/tham-khao/bo-tai-lieu-g0-07-12.md:42` (đối chiếu `docs/tham-khao/knitpaint/bang-ma-knitpaint-va-option-line.md:22`, `docs/tham-khao/knitpaint/doi-chieu-knitout-to-dat.md:62`, `docs/ky-thuat/02-bang-ma-va-option-line.md:40`, `frontend/src/lib/knit/stitch-codes.json:238-255`)
+- Cách tái hiện:
+  ```bash
+  sed -n '42p' docs/tham-khao/bo-tai-lieu-g0-07-12.md && sed -n '22p' docs/tham-khao/knitpaint/bang-ma-knitpaint-va-option-line.md && sed -n '40p' docs/ky-thuat/02-bang-ma-va-option-line.md
+  ```
+- Thực tế / Mong đợi (dẫn mục spec):
+  - Thực tế: `bo-tai-lieu-g0-07-12.md:42` chú thích hai mã cốt lõi `51`/`52` trong 12 file `.DAT` xưởng là **`(chuyển mũi trước ↔ sau)`** — tức nhầm sang thao tác transfer (`20/30` hoặc `80/90`). Theo Help KnitPaint (`bang-ma-knitpaint-va-option-line.md:22`, `02-bang-ma-va-option-line.md:40`) và `stitch-codes.json:238-255`, `51`/`52` là **Front/Back knit without links** (đan giường trước/sau *tắt tự động chuyển kim*, không phải lệnh chuyển mũi).
+  - Mong đợi: Ghi đúng nghĩa `51`/`52` theo Help KnitPaint để tránh nhầm lẫn nghiêm trọng khi thiết kế bộ ghi `.DAT` sau G0.
+- Bằng chứng:
+  - Phía 1 (Help KnitPaint — bậc 2 & Code — bậc 3):
+    - `docs/tham-khao/knitpaint/bang-ma-knitpaint-va-option-line.md:22`: `| **KNIT** | \`51\` / \`52\` | Front / Back knit (without links) | Đan trước / sau **tắt tự động chuyển kim** |`
+    - `docs/ky-thuat/02-bang-ma-va-option-line.md:40`: `| 51, 52 | Front/back knit **without links** | có (cả 12 file) | khớp | knitout_to_dat dùng như dệt thường; help đứng về phía app |`
+    - `frontend/src/lib/knit/stitch-codes.json:240-241,250-251`: `"vi": "Dệt mặt trước (không links)"`, `"vi": "Dệt mặt sau (không links)"`.
+  - Phía 2 (`bo-tai-lieu-g0-07-12.md` — bậc 4/5):
+    - `docs/tham-khao/bo-tai-lieu-g0-07-12.md:42`: `Bảy mã cốt lõi có ở cả 12 tệp: \`3\` (hai giường/bo/cast-off), \`1\` (giường trước), \`2\` (giường sau), \`51\`/\`52\` (chuyển mũi trước ↔ sau), \`6\`, \`4\`.`
+- Gợi ý giải pháp: Sửa chú thích `51`/`52` tại `docs/tham-khao/bo-tai-lieu-g0-07-12.md:42` thành `(dệt trước/sau không links)`.
+- Trạng thái: Mới
+
+### AG-030 02-bang-ma-va-option-line.md tự mâu thuẫn sau PR #66, file 04 còn ghi 41 mã (thực tế 44), và tai-lieu-ky-thuat.html chưa dựng lại
+- Ngày giờ (giờ VN), máy (laptop/PC): 08/12/2026 17:30 (UTC+7), VM Linux (hostname: `devbox`)
+- Loại: Tài liệu tự mâu thuẫn
+- Mức độ: Trung bình
+- Mức tin cậy nguồn đối chứng: Code đang chạy sau PR #66 `17dbf90` (bậc 3) và `02-bang-ma-va-option-line.md:103` > các bảng cũ trong `02`, `04`, spec và bản HTML chưa dựng lại (bậc 4).
+- Vị trí: `docs/ky-thuat/02-bang-ma-va-option-line.md:9,30-31,34,37,43-44,48,85-87,90,103-108`, `docs/ky-thuat/04-dac-ta-phan-mem.md:29`, `docs/spec-knit-ai-design.html:250,309`, `docs/ky-thuat/tai-lieu-ky-thuat.html` (đối chiếu `frontend/src/lib/knit/stitch-codes.json`, `option-lines.json`, `scripts/build_ky_thuat_html.py`)
+- Cách tái hiện:
+  ```bash
+  python3 -c 'import json; print("codes:", len(json.load(open("frontend/src/lib/knit/stitch-codes.json"))["codes"]))'
+  python3 -c 'import sys, difflib; sys.path.insert(0,"scripts"); import build_ky_thuat_html as b; print("html_match:", b.build()==b.OUT.read_text("utf-8"))'
+  sed -n '9p;30,31p;34p;37p;43,44p;48p;85,87p;90p;103,108p' docs/ky-thuat/02-bang-ma-va-option-line.md
+  ```
+- Thực tế / Mong đợi (dẫn mục spec):
+  - Thực tế: PR #66 (`17dbf90`) đã sửa `6/7`, `20/30`, `101/102`, `216/217`, thêm `8, 80, 90` (nâng tổng lên **44 mã**) và sửa `R6, R7, R11`, đồng thời thêm dòng cập nhật ở mục 6 (`02:103`). Tuy nhiên:
+    1. `02-bang-ma-va-option-line.md` tự mâu thuẫn giữa mục 6 (`:103` ghi `"mục 1 đã làm ... mục 2 đã sửa R6, R7, R11"`) với `Ý chính` (`:9` vẫn ghi `"đang lệch ở 6/7 ... 20/30 và 80/90, 101/102, R6, R7, R11. Sửa sau G0"`), bảng mục 2 (`:30,31,37,44,48` vẫn ghi trạng thái cũ `"transfer"`, `"thiếu"`, `"không có trong tài liệu"`), và bảng mục 4 (`:85,86,87,90` vẫn ghi `R6 "1–44"`, `R7 "11 = drop sinker"`, `R11 "1 bật/0 tắt"`, và `R8 "thiếu"` dù `option-lines.json:185-193` đã có `R8`).
+    2. `02:103` ghi `"trừ mã 99 và 122–124, chưa rõ nghĩa"`, mâu thuẫn ngay trong cùng file ở `:43` (`99 | Links process code`) và `:34` (`121–124 = màu 1–4 + điểm cò`).
+    3. `04-dac-ta-phan-mem.md:29` vẫn ghi `41 mã có tên` (thực tế `stitch-codes.json` đang có **44 mã**).
+    4. `spec-knit-ai-design.html:250` (`#lotrinh` Việc hoãn sau G0) vẫn ghi hoãn sửa `6/7, R7, R11`, và `:309` (A3) vẫn ghi `"Bảng mã mũi trong app chưa đối chiếu với KnitPaint thật"`.
+    5. `docs/ky-thuat/tai-lieu-ky-thuat.html` chưa được chạy lại bằng `python scripts/build_ky_thuat_html.py` (diff 17 dòng), nên thiếu cả đoạn trỏ bảng Thuật ngữ của `docs/ky-thuat/README.md:5` lẫn dòng cập nhật `08/12/2026` của `02:103`.
+  - Mong đợi (`docs/ky-thuat/README.md:17`, `docs/README.md:19`): Bảng mục 2, 4 và Ý chính của file `02`, số lượng mã ở file `04`, mục hoãn ở spec phải đồng bộ với code sau PR #66, và `tai-lieu-ky-thuat.html` phải khớp output của `build_ky_thuat_html.py`.
+- Bằng chứng:
+  - Phía 1 (Code — bậc 3 & `02:103`):
+    - `stitch-codes.json` có 44 mục; `option-lines.json:169,179,185-193,219` đã có `R6 (1–70/1–120)`, `R7 (set-up needle/cast-off)`, `R8`, `R11 (4 = OFF)`.
+    - `02-bang-ma-va-option-line.md:103`: `**08/12/2026 (bản sửa bug AG-014..019):** mục 1 đã làm (trừ mã 99 và 122–124, chưa rõ nghĩa); mục 2 đã sửa R6, R7, R11.`
+  - Phía 2 (Các chỗ cũ còn sót — bậc 4):
+    - `02-bang-ma-va-option-line.md:9`: `Bảng mã của app đang lệch ở 6/7 (move, không phải transfer), 20/30 và 80/90, 101/102, R6, R7, R11. Sửa sau G0 (mục 6).`
+    - `02-bang-ma-va-option-line.md:30,37,85,86,87,90`: `6, 7 | ... | ghi "transfer" | **Lệch**`; `20, 30 | ... | ghi "transfer F→B/B→F"`; `R6 | ... | "1–44" | Lệch dải`; `R7 | ... | "11 = drop sinker"`; `R8 | ... | thiếu | Thiếu`; `R11 | ... | "1 bật/0 tắt" hoặc "101 bật"`.
+    - `04-dac-ta-phan-mem.md:29`: `- **Mã mũi 0–255**: 41 mã có tên, 7 nhóm...`
+    - `spec-knit-ai-design.html:250`: `Sửa bảng mã và Option Line (6/7, R7, R11 và các mã lệch trong stitch-codes.json, option-lines.json)`
+    - `build_ky_thuat_html.build() == OUT.read_text("utf-8")` → `False`.
+- Gợi ý giải pháp: Đồng bộ cột "App"/"Đánh giá" và "Ý chính" trong `02-bang-ma-va-option-line.md`, sửa `41` → `44` ở `04:29`, cập nhật `spec:250,309`, rồi chạy lại `python scripts/build_ky_thuat_html.py`.
+- Trạng thái: Mới
+
+### AG-031 spec-knit-ai-design.html tự mâu thuẫn về số yêu cầu (23 vs 24), Dashboard JS đếm nhầm MVP, mốc UAT (Tuần 4 vs Tuần 6), PR #19 và Stitch Value
+- Ngày giờ (giờ VN), máy (laptop/PC): 08/12/2026 17:30 (UTC+7), VM Linux (hostname: `devbox`)
+- Loại: Tài liệu tự mâu thuẫn
+- Mức độ: Trung bình
+- Mức tin cậy nguồn đối chứng: Dữ liệu tự kiểm `pm.zip` (bậc 1) + trạng thái GitHub PR #19 + bảng yêu cầu gốc `#t1/#t2/#t3` và quyết định mới hơn trong cùng file `docs/spec-knit-ai-design.html` (bậc 4).
+- Vị trí: `docs/spec-knit-ai-design.html:101,108,113,120,129-136,196,214,223,241,255,282,357,365,409,448,539,541,566-567,610,1058-1079`
+- Cách tái hiện:
+  ```bash
+  python3 -c 'import re; t=open("docs/spec-knit-ai-design.html").read()
+  for k in ("t1","t2","t3"):
+      m=re.search(rf"<div id=\"{k}\">(.*?)</details></div>",t,re.S)
+      r=re.findall(r"<tr><td>([^<]+)</td>",m.group(1)); print(k,len(r),r)'
+  gh pr view 19 --json number,state,closedAt
+  sed -n '129,136p;409p;448p;539p;541p;1058,1080p' docs/spec-knit-ai-design.html
+  ```
+- Thực tế / Mong đợi (dẫn mục spec):
+  - Thực tế: Trong cùng bản spec 2.38 có 4 mâu thuẫn nội bộ:
+    1. **Số yêu cầu & Dashboard JS đếm sai MVP**: Sơ đồ (`:101`), Dashboard tĩnh (`:108,120`), A1 (`:282`), A4 (`:357`), P5 (`:610`) ghi **23 yêu cầu** (Module 3 có **6**), nhưng bảng `#t3` thực tế có **7 dòng** (`EX1..EX6` + `SH1`, tổng **24**). Script Dashboard (`:1058-1079`) tính `total = 24`, `off = 2` (`K9, K10`) rồi hiển thị `(total - off)` = **`22 MVP`**, gộp nhầm cả 2 mục `Hoãn` (`K4`, `K11`) và 1 mục `Trước v1.5` (`SH1`) thành MVP.
+    2. **Lộ trình 4 tuần cũ sót lại ở Dashboard và tiêu đề P3**: Khối "Mốc lộ trình dự kiến" trong Dashboard (`:129-136`) vẫn ghi `Tuần 4 | v1.0 MVP Dệt thử 3 mẫu thật trên Shima Seiki`, và tiêu đề P3 (`:541`) vẫn ghi `P3. Bộ Test Case chấp nhận (UAT) cho Tuần 4` — trái với tile `:113` (`8 tuần lộ trình tới G2 (G1 ở tuần 6)`) và toàn bộ mục `#lotrinh` (`:196,214,223,241`: G1 / UAT ở **Tuần 6**).
+    3. **PR #19 vừa ghi "đã đóng" vừa để mở ở B2**: B2 (`:448`) vẫn liệt kê `PR #19 ... cần đóng | David | Chờ David`, trái với `#lotrinh` (`:255`: `đóng PR #19`), A5 (`:409`: `PR #19 đã đóng`), P4 (`:567`), `bo-tai-lieu-g0-07-12.md:83` và GitHub (`gh pr view 19`: `CLOSED` từ `2026-12-07T05:43:16Z`).
+    4. **Dải Stitch Value ở A5 (`44–136`) lệch dữ liệu `pm.zip` đã tự kiểm (`10–136`)**: A5 (`:409`) ghi `Stitch Value (44–136)`, trái với dữ liệu thực đo `10–136` ngay trong P2 (`:539`), P4 (`:566`), `01-dac-ta-ky-thuat-det.md:84`, `03-dinh-dang-file.md:78` và `bo-tai-lieu-g0-07-12.md:48` (`dải thực đo 10–136; số đã sửa: tài liệu gốc ghi 44–136`).
+  - Mong đợi (`CLAUDE.md:40`): Spec nhất quán số đếm, bỏ việc đã xong khỏi B2, cập nhật tiêu đề P3/timeline theo lộ trình 8 tuần (G1 ở tuần 6) và dùng đúng số đo `pm.zip` (`10–136`).
+- Bằng chứng:
+  - `#t1` = 6 (`IN1..IN6`), `#t2` = 11 (`K1..K11`), `#t3` = 7 (`EX1..EX6, SH1`) → tổng 24; đối chiếu `:357` (`Module 3 ... (6 yêu cầu)`) và `:1079` (`(total - off) + ' MVP, ' + off + ' thử nghiệm tắt'`).
+  - `:130`: `<li><time>Tuần 4</time><span><b>v1.0 MVP</b> Dệt thử 3 mẫu thật trên Shima Seiki, hiệu chỉnh hệ số</span></li>` và `:541`: `<h2 id="p3">P3. Bộ Test Case chấp nhận (UAT) cho Tuần 4</h2>` vs `:223`: `<b>G1</b> (UAT) | Tuần 6`.
+  - `:448`: `<tr><td class="stamp">03/12 22:58</td><td>Quy trình</td><td>PR #19 do giao diện tự tạo (main vào nhánh thread cũ), cần đóng</td><td>David</td><td><span class="s warn">Chờ David</span></td></tr>` vs `:409`: `PR #19 đã đóng` và `gh pr view 19` (`"state":"CLOSED"`).
+  - `:409`: `Stitch Value (44–136) là độ chặt cam` vs `:539`: `Stitch Value 10–136`.
+- Gợi ý giải pháp: Sửa công thức đếm ở script Dashboard (`:1058-1079`) để tách riêng `Hoãn` và `Trước v1.5`, cập nhật số lượng Module 3 (`7` hoặc tách `SH1` khỏi đếm MVP), đổi tiêu đề P3 và timeline Dashboard sang lộ trình 8 tuần (G1 tuần 6), bỏ dòng PR #19 khỏi B2 và sửa `44–136` → `10–136` ở A5 `:409`.
+- Trạng thái: Mới
+
+### AG-032 04-dac-ta-phan-mem.md lệch code ở test runner frontend, index_offset của profile BMP, Mức A, và ghi chú K3 "trọng số biên"/OKLab
+- Ngày giờ (giờ VN), máy (laptop/PC): 08/12/2026 17:30 (UTC+7), VM Linux (hostname: `devbox`)
+- Loại: Tài liệu lệch code
+- Mức độ: Trung bình
+- Mức tin cậy nguồn đối chứng: Code đang chạy và cấu hình CI (bậc 3) > `docs/ky-thuat/04-dac-ta-phan-mem.md` và Spec A4 (bậc 4).
+- Vị trí: `docs/ky-thuat/04-dac-ta-phan-mem.md:56,97,128,138`, `docs/spec-knit-ai-design.html:340` (đối chiếu `frontend/package.json:10`, `.github/workflows/ci.yml:47`, `tests/shared/knit_check_cases.json`, `backend/engine/bmp_export.py:49,53-58`, `backend/engine/quantize.py:12-18`, `backend/app/ai/`)
+- Cách tái hiện:
+  ```bash
+  sed -n '56p;97p;128p;138p' docs/ky-thuat/04-dac-ta-phan-mem.md
+  sed -n '49,58p' backend/engine/bmp_export.py
+  grep -n '"test"' frontend/package.json && grep -n 'npm test' .github/workflows/ci.yml
+  rg -n "Mức A|muc_a|level_a" backend/ frontend/ || echo "0 matches"
+  ```
+- Thực tế / Mong đợi (dẫn mục spec):
+  - Thực tế: `04-dac-ta-phan-mem.md` (ghi ở `:3`: *"file này ghi cách hệ thống làm. Khi code đổi, sửa file này cùng PR"*) có 4 điểm lệch code hiện tại:
+    1. Dòng `138` ghi `"Frontend chưa có test runner; sau G0 thêm test dùng chung luật kiểm với Python"`, trong khi `frontend/package.json:10` đã có script `"test"` (`node:test`), `.github/workflows/ci.yml:47` đã chạy `npm test`, và bộ test dùng chung `tests/shared/knit_check_cases.json` + `frontend/tests/shared_checks.test.ts` + `backend/tests/test_shared_checks.py` đã nằm trên `main`.
+    2. Dòng `97` ghi `"mỗi profile có index_offset riêng"`, nhưng `backend/engine/bmp_export.py:49,53-58` gán mặc định `index_offset = 0` giống hệt nhau cho cả 3 profile 8-bit (`apex3`, `hq_pds`, `raynen`; `rgb24` là 24-bit).
+    3. Dòng `128` đặt câu `"Mức A (tự sửa) tắt ở nhánh Vector/Font 12G, chỉ bật ở nhánh Ảnh chụp 7G (David 07/12)"` ngay trong mục 11 "Lớp AI (`backend/app/ai/`)" như hành vi hiện tại, dù chưa có bất kỳ cài đặt `Mức A` hay nhánh Vector/Font 12G nào trong `backend/` hay `frontend/`.
+    4. Dòng `56` ghi `"Spec ghi 'trọng số biên': code hiện không có trọng số này"`, nhưng Spec A4 K3 (`docs/spec-knit-ai-design.html:340`) thực tế không còn cụm `"trọng số biên"` (chỉ còn ở file lịch sử `docs/tham-khao/tai-lieu-ky-thuat-knitai.md:80`), trong khi Spec A4 K3 lại ghi `"CIELAB/OKLab"` còn `quantize.py:12-18` chỉ dùng `CIELAB` (`cv2.COLOR_RGB2LAB`).
+  - Mong đợi: `04-dac-ta-phan-mem.md` phản ánh đúng mã nguồn hiện trên `main` (tách rõ phần đã code với quyết định sau G0) và Spec A4 K3 khớp không gian màu `CIELAB`.
+- Bằng chứng:
+  - Phía 1 (Code đang chạy — bậc 3):
+    - `frontend/package.json:10`: `"test": "node --import ./tests/register.mjs --test tests/*.test.ts",` và `.github/workflows/ci.yml:47`: `- run: npm test`.
+    - `backend/engine/bmp_export.py:49,54-57`: `index_offset: int = 0` và `"apex3": ExportProfile(..., 8)`, `"hq_pds": ExportProfile(..., 8)`, `"raynen": ExportProfile(..., 8)`, `"rgb24": ExportProfile(..., 24)`.
+    - `rg "Mức A|muc_a|level_a" backend/ frontend/` → 0 kết quả.
+    - `backend/engine/quantize.py:15`: `lab = cv2.cvtColor(arr, cv2.COLOR_RGB2LAB)...`
+  - Phía 2 (Tài liệu nội bộ — bậc 4):
+    - `docs/ky-thuat/04-dac-ta-phan-mem.md:138`: `- Frontend chưa có test runner; sau G0 thêm test dùng chung luật kiểm với Python.`
+    - `docs/ky-thuat/04-dac-ta-phan-mem.md:97`: `(file 03 mục 5, mỗi profile có index_offset riêng)`
+    - `docs/ky-thuat/04-dac-ta-phan-mem.md:128`: `- Mức A (tự sửa) tắt ở nhánh Vector/Font 12G, chỉ bật ở nhánh Ảnh chụp 7G (David 07/12).`
+    - `docs/ky-thuat/04-dac-ta-phan-mem.md:56`: `Spec ghi "trọng số biên": code hiện không có trọng số này` vs `docs/spec-knit-ai-design.html:340`: `Chuyển ảnh sang không gian màu CIELAB/OKLab và gom về K màu (2–8 màu)`
+- Gợi ý giải pháp: Cập nhật 4 mục trên trong `04-dac-ta-phan-mem.md` (cập nhật cả hash commit chuẩn ở dòng `:3`), sửa `CIELAB/OKLab` → `CIELAB` ở Spec A4 K3, và dựng lại `tai-lieu-ky-thuat.html`.
+- Trạng thái: Mới
+
+### AG-033 Spec A2/A3/A4/B1/B4 và help.ts lệch code về endpoint api/ai-generate, số màn hình (6/7 vs 8), trạng thái IN1–IN3, mốc B4 và lưu trữ/phiếu xuất
+- Ngày giờ (giờ VN), máy (laptop/PC): 08/12/2026 17:30 (UTC+7), VM Linux (hostname: `devbox`)
+- Loại: Tài liệu lệch code
+- Mức độ: Trung bình
+- Mức tin cậy nguồn đối chứng: Code đang chạy (bậc 3) > Spec và văn bản trợ giúp `frontend/src/components/help.ts` (bậc 4).
+- Vị trí: `docs/spec-knit-ai-design.html:101,289,309-318,325-327,421,465-482`, `frontend/src/components/help.ts:6,43,49` (đối chiếu `backend/app/api/ai.py:30,186`, `backend/app/api/grid.py:39`, `backend/app/api/export.py:162`, `backend/app/db.py:3-15`, `frontend/src/components/KnitApp.tsx:19-22,91-98`, `frontend/src/components/views/WizardView.tsx:104-112,193-196,262-323`, `frontend/src/components/views/StudioView.tsx:646`, `frontend/src/components/views/ExportView.tsx:126`)
+- Cách tái hiện:
+  ```bash
+  rg -n "ai-generate" backend/ docs/spec-knit-ai-design.html
+  rg -n "route ===" frontend/src/components/KnitApp.tsx
+  sed -n '6p;43p;49p' frontend/src/components/help.ts
+  sed -n '325,327p;466,470p' docs/spec-knit-ai-design.html
+  ```
+- Thực tế / Mong đợi (dẫn mục spec):
+  - Thực tế:
+    1. Spec A2 bước 2 (`:289`) nêu endpoint `api/ai-generate`, nhưng route này không tồn tại trong backend (code dùng `POST /api/ai/parse`, `POST /api/ai/image/generate`, `POST /api/grid/from-image`).
+    2. Số màn hình mâu thuẫn giữa 3 nơi: Sơ đồ (`:101`) & A3 (`:309`) ghi `6 màn hình chính`; bảng A3 (`:310-318`) có `7` dòng (gộp `AI đang tạo & 3 phương án`, bỏ sót `Tính dáng & nhảy size`); B1 (`:421`) ghi `7 màn`; trong khi `KnitApp.tsx:19-22,91-98` đang chạy **8 route/màn hình** (`thu-vien`, `tao-moi`, `dang-tao`, `phuong-an`, `studio`, `tinh-dang`, `xuat`, `cai-dat`).
+    3. Spec A4 (`:325-327`) vẫn ghi trạng thái `Chưa code` cho cả `IN1`, `IN2`, `IN3`, dù app đã có nạp ảnh PNG/JPG/WEBP/BMP (`WizardView.tsx:104-112`) và luồng Biến tấu mẫu cũ (`WizardView.tsx:193-196,293-323`, chính B4 `:476` ghi đã chạy thử `biến tấu`) — đúng ra là `Một phần` (chỉ thiếu kéo 4 góc, SVG/PDF/phác thảo nét bút, và biến tấu ngoài đổi màu).
+    4. B4 (`:465-482`) dừng ở `v0.9-code-table (03/12/2026 23:05, PR #20)` dù nhiều mốc lớn đã merge sau đó (K1 vùng kim + K8 mặt sau PR #28, SH1 Tính dáng PR #36, bộ test dùng chung Python/TS + CI `npm test` PR #47/#61, sửa bảng mã AG-014..019 PR #66).
+    5. Popup `"Giải thích màn hình"` (`frontend/src/components/help.ts`) vẫn giữ mô tả cũ v0.4: `:6` ghi `"Dữ liệu lưu trên máy chủ của xưởng (SQLite)"` (đã chuyển local-first mỗi mẫu một thư mục ở `db.py:3-15`), `:43` ghi tên nút cũ `"Để AI chèn mũi bắt sợi"` (nút thật ở `StudioView.tsx:646` là `"Để engine chèn mũi bắt sợi"`), `:49` ghi `"phiếu thông số HTML"` (gói xuất thật ở `api/export.py:162` và `ExportView.tsx:126` là `-phieu-thong-so.pdf`, chỉ lùi về HTML nếu thiếu reportlab).
+  - Mong đợi (`CLAUDE.md:38-40`): Spec A2/A3/A4/B1/B4 và trợ giúp trong app `help.ts` khớp đúng route, số màn hình, trạng thái tính năng và cơ chế lưu/xuất hiện hành.
+- Bằng chứng:
+  - `docs/spec-knit-ai-design.html:289`: `<code>api/ai-generate</code>` vs `backend/app/api/ai.py:30,186` (`/api/ai/parse`, `/api/ai/image/generate`).
+  - `docs/spec-knit-ai-design.html:309`: `6 màn hình chính:` vs `:421`: `7 màn` vs `KnitApp.tsx:91-98` (8 route).
+  - `docs/spec-knit-ai-design.html:325-327`: `IN1 ... Chưa code`, `IN2 ... Chưa code`, `IN3 ... Chưa code` vs `WizardView.tsx:106,193-196`.
+  - `frontend/src/components/help.ts:6`: `"Dữ liệu lưu trên máy chủ của xưởng (SQLite)."` · `:43`: `“Để AI chèn mũi bắt sợi”` · `:49`: `"Gói .zip: BMP 8-bit, phiếu thông số HTML, ảnh mô phỏng PNG, lưới JSON."` vs `db.py:3-15`, `StudioView.tsx:646`, `api/export.py:162`.
+- Gợi ý giải pháp: Sửa tên API ở A2, thống nhất số màn hình ở A3/B1 (thêm màn Tính dáng), cập nhật trạng thái `Một phần` cho IN1–IN3, bổ sung các mốc lớn sau PR #20 vào B4 (hoặc ghi chú rõ tiêu chí ghi mốc B4), và cập nhật 3 câu cũ trong `frontend/src/components/help.ts` (kèm `en.ts`).
+- Trạng thái: Mới
+
+### AG-034 Bảng ngưỡng "Giá trị đang dùng" trong 01-dac-ta-ky-thuat-det.md (K8 mặc định 5, MaxCarrier=8, vùng kim 85–394, Amin 12G) không khớp preset và code
+- Ngày giờ (giờ VN), máy (laptop/PC): 08/12/2026 17:30 (UTC+7), VM Linux (hostname: `devbox`)
+- Loại: Tài liệu lệch code
+- Mức độ: Trung bình
+- Mức tin cậy nguồn đối chứng: Code đang chạy và `presets/machines.json` (bậc 3) > bảng tổng hợp trong `docs/ky-thuat/01-dac-ta-ky-thuat-det.md` và Spec A4 K8 (bậc 4).
+- Vị trí: `docs/ky-thuat/01-dac-ta-ky-thuat-det.md:111-120`, `docs/spec-knit-ai-design.html:346` (A4 K8), `presets/machines.json:3,21,41,61,83,103,123`, `backend/engine/float_check.py:18`, `backend/app/ai/rules.py:239`, `backend/app/schemas.py:95-99`
+- Cách tái hiện:
+  ```bash
+  sed -n '111,124p' docs/ky-thuat/01-dac-ta-ky-thuat-det.md
+  rg -n "max_float|float_max_stitches|min_cluster_stitches|usable_needles|max_yarn_carriers" presets/machines.json backend/engine/float_check.py backend/app/ai/rules.py
+  ```
+- Thực tế / Mong đợi (dẫn mục spec):
+  - Thực tế: Dưới cột **`Giá trị đang dùng`** của mục 5 (`01-dac-ta-ky-thuat-det.md:111-120`), có 4 điểm không khớp preset/code đang chạy:
+    1. Dòng `113` (và Spec A4 K8 `:346`) ghi `"mặc định K8 = 5"`, nhưng trong code `find_floats(grid, max_float)` không có mặc định `5`, `presets/machines.json:41,103` dùng `4` (7G) và `6` (12G), `rules.py:239` dùng `(4 if g == "7G" else 6)` — không đâu trong app dùng mặc định `5`.
+    2. Dòng `115` đặt `"MaxCarrier = 8 của máy ảo SES122Si chỉ là cảnh báo vàng, không chặn cứng"` dưới cột "Giá trị đang dùng", nhưng code không có cơ chế cảnh báo vàng ở mốc 8 cò (`max_colors_per_row` đang là 3/4, còn `machine.max_yarn_carriers: 16` chưa được dùng để kiểm tra; hơn nữa `presets/machines.json:18-21,80-83` đang đặt chung `max_yarn_carriers: 16` cho cả 2 model trong khi `01:34` lưu ý không gộp sang WSG122SV).
+    3. Dòng `120` đặt `"Vùng kim dùng được Weihuan | 85–394 (310 kim)"` trong bảng "Giá trị đang dùng", trong khi `presets/machines.json:3` xác nhận chưa khai báo `usable_needles` nên app đang dùng `336`/`576` kim.
+    4. Dòng `116` ghi `"Cụm nhiễu Amin | thanh trượt 1–6 mũi (preset 7G = 3)"`, bỏ sót preset `12G = 2` (`presets/machines.json:123`).
+  - Mong đợi: Cột "Giá trị đang dùng" chỉ ghi đúng giá trị đang chạy trong `presets/machines.json` và engine; dữ kiện tham khảo/quyết định chưa cài đặt vào code cần tách cột hoặc ghi rõ "chưa bật trong preset".
+- Bằng chứng:
+  - Phía 1 (Code/Preset đang chạy — bậc 3):
+    - `presets/machines.json:41,103`: 7G `"float_max_stitches": {"value": 4, "range": [3, 5]}`, 12G `"value": 6, "range": [5, 7]`.
+    - `presets/machines.json:61,123`: 7G `"min_cluster_stitches": {"value": 3}`, 12G `"value": 2`.
+    - `presets/machines.json:3`: `usable_needles ... là trường tuỳ chọn, chưa khai báo vì chưa có số xưởng`.
+    - `backend/engine/float_check.py:18`: `def find_floats(grid: np.ndarray, max_float: int) -> list[FloatRun]:` (không có mặc định `5`).
+  - Phía 2 (`01-dac-ta-ky-thuat-det.md` & Spec A4 — bậc 4):
+    - `01-dac-ta-ky-thuat-det.md:113`: `| Float tối đa Lmax | 7G: 3–5 (preset 4); 12G: 5–7 (preset 6); mặc định K8 = 5; theo kiểu mặt sau |`
+    - `01-dac-ta-ky-thuat-det.md:115`: `| Số cò tối đa | MaxCarrier = 8 của máy ảo SES122Si chỉ là **cảnh báo vàng**, không chặn cứng; R3 thực tế dùng tới 9 |`
+    - `01-dac-ta-ky-thuat-det.md:116`: `| Cụm nhiễu Amin | thanh trượt 1–6 mũi (preset 7G = 3) |`
+    - `01-dac-ta-ky-thuat-det.md:120`: `| Vùng kim dùng được Weihuan | 85–394 (310 kim) |`
+    - `docs/spec-knit-ai-design.html:346`: `tìm đoạn sợi trôi mặt sau L > L_max (mặc định 5)`
+- Gợi ý giải pháp: Bỏ `"mặc định K8 = 5"`, bổ sung `12G = 2` cho `Amin`, và ghi rõ `MaxCarrier = 8` (quyết định) và `85–394` (`usable_needles` chưa bật trong preset) không phải ngưỡng đang thực thi trong `presets/machines.json`.
+- Trạng thái: Mới
+
+### AG-035 Bảng P1 (24 câu khảo sát & 10 mâu thuẫn spec) và docs/sdlc/, docs/ui-ux/ còn giữ nhiều mục đã chốt/đã đóng (14G, điện thoại/tablet, N9, P1 câu 1/8/9/14/15)
+- Ngày giờ (giờ VN), máy (laptop/PC): 08/12/2026 17:30 (UTC+7), VM Linux (hostname: `devbox`)
+- Loại: Tài liệu tự mâu thuẫn
+- Mức độ: Trung bình
+- Mức tin cậy nguồn đối chứng: Ảnh máy thật + `pm.zip` (bậc 1), Help KnitPaint (bậc 2), và quyết định A5 mới hơn trong spec (bậc 4) > các câu hỏi mở cũ ở P1, `05-cau-hoi-chot.md`, `docs/sdlc/`, `docs/ui-ux/` (bậc 4 cũ).
+- Vị trí: `docs/spec-knit-ai-design.html:229,433,654,672,679-680,685-686,698-710`, `docs/ky-thuat/05-cau-hoi-chot.md:21,26`, `docs/sdlc/README.md:13-24`, `docs/sdlc/03-test-plan-e2e.md:11`, `docs/sdlc/04-qa-review-checklist.md:19`, `docs/ui-ux/phan-tich-yeu-cau.md:14,63,93`
+- Cách tái hiện:
+  ```bash
+  sed -n '672p;679,680p;685,686p;700p;706,707p' docs/spec-knit-ai-design.html
+  rg -n "điện thoại|tablet|390×844" docs/spec-knit-ai-design.html docs/sdlc/ docs/ui-ux/
+  sed -n '21p;26p' docs/ky-thuat/05-cau-hoi-chot.md
+  ```
+- Thực tế / Mong đợi (dẫn mục spec):
+  - Thực tế:
+    1. Bảng `"Mâu thuẫn và rủi ro trong spec đang chờ David chốt"` ở P1 (`docs/spec-knit-ai-design.html:698-710`, chép từ `docs/sdlc/README.md:13-24`) vẫn để trạng thái mở cho các mục đã chốt xong từ lâu: mục `#1` (`:700`: `"Spec trên main vẫn ghi 14G... Chờ merge #3 rồi #4"`), mục `#7` (`:706`: `"04/12... Chờ David chốt"`), mục `#8` (`:707`: `"đề xuất SQLite... chờ chốt"` — đã thay bằng local-first ở A5 `:397`).
+    2. Quyết định A5 ngày 08/12 (`:411`: `"Chỉ hỗ trợ máy tính ... Không thiết kế, kiểm thử hay sửa lỗi giao diện điện thoại"`) mâu thuẫn với `docs/sdlc/03-test-plan-e2e.md:11` (`390×844 (điện thoại)`), `docs/sdlc/04-qa-review-checklist.md:19` (`điện thoại dùng được màn Thư viện/Tạo mới`), và `docs/ui-ux/phan-tich-yeu-cau.md:14,63,93` (`dùng được trên tablet ở xưởng`).
+    3. Nhiều câu hỏi đã đóng hoặc đã có dữ liệu kiểm chứng vẫn giữ nguyên dạng chưa trả lời:
+       - `N9` đã đóng ngày 07/12 (`05-cau-hoi-chot.md:26`: `SDS-ONE KnitPaint, help A-56, bộ cài A-51`), nhưng `spec:229,433` vẫn ghi `Hỏi phiên bản KnitPaint ... nhóm câu N1–N9` và P1 câu 1 (`:672`) vẫn hỏi nguyên câu về phần mềm/phiên bản Shima.
+       - Bo mạch WSG122SV đã xác nhận là bo Weihuan qua ảnh khởi động 03/12 (`docs/thong-so-may/README.md:6`, `bo-tai-lieu-g0-07-12.md:59`: `N7 chỉ còn mở cho GD-H122S`), nhưng P1 câu 9 (`:680`), P5 (`:654`) và `05-cau-hoi-chot.md:21` (N7) vẫn hỏi bo mạch của **WSG122SV / Weihuan**.
+       - P1 câu 8 (`:679`) vẫn hỏi về máy `Taining` dù A1/A5 (`:265,374`) đã chốt loại Taining; P1 câu 14 (`:685`) vẫn hỏi `"B12 nghĩa là gì? Ai tạo .SEQ?"` dù A5 (`:401`, đáp án x23) đã ghi `"B12 là 12G + mã mẫu; người vẽ tạo .SEQ"`; P1 câu 15 (`:686`) vẫn hỏi `"R6 dải 1–44 hay khác"` và `"R11 (1 hay 101)"` dù tự kiểm `pm.zip` + Help (`02-bang-ma-va-option-line.md:85,90`) đã xác nhận `R6 = 1–70/1–120` và `R11 = 1 hoặc 4, không có 101`.
+  - Mong đợi: Các mục đã chốt/đã đóng ở P1, `05-cau-hoi-chot.md`, `docs/sdlc/` và `docs/ui-ux/` được đánh dấu đã xử lý hoặc cập nhật theo quyết định mới nhất để không làm David/thợ máy hỏi lại việc đã xong.
+- Bằng chứng:
+  - Phía 1 (Bằng chứng máy thật/Help/quyết định mới):
+    - `docs/thong-so-may/README.md:6`: `01 khởi động: bộ điều khiển Weihuan (浙江伟焕机械制造有限公司), Ver 20111217.`
+    - `docs/tham-khao/bo-tai-lieu-g0-07-12.md:59`: `câu hỏi bo mạch còn mở chỉ với GD-H122S.`
+    - `docs/ky-thuat/05-cau-hoi-chot.md:26`: `Đã đóng 07/12: N9 (SDS-ONE KnitPaint, help A-56, bộ cài A-51).`
+    - `docs/spec-knit-ai-design.html:411`: `KnitAI chỉ dùng trên máy tính (David chốt). Không thiết kế, kiểm thử hay sửa lỗi giao diện điện thoại.`
+    - `docs/spec-knit-ai-design.html:401`: `“B12” là 12G + mã mẫu; người vẽ tạo .SEQ`
+  - Phía 2 (Các câu hỏi/checklist cũ còn sót):
+    - `docs/spec-knit-ai-design.html:229`: `Hỏi phiên bản KnitPaint, bo mạch GD-H122S, nhóm câu N1–N9`
+    - `docs/spec-knit-ai-design.html:680`: `Các máy Weihuan (và máy kim phẳng khác) tại xưởng đang lắp bo mạch Hengqiang (HQ-PDS) hay Raynen (KnitCAD)?`
+    - `docs/spec-knit-ai-design.html:700`: `Spec trên main vẫn ghi 14G (khoảng 20 chỗ); bản 12G nằm ở PR #3, #4 chưa merge | Chờ merge #3 rồi #4`
+    - `docs/ky-thuat/05-cau-hoi-chot.md:21`: `| N7 (x2) | Bo mạch thật của WSG122SV và GD-H122S (để biết bảng mã nào áp dụng) |`
+    - `docs/sdlc/03-test-plan-e2e.md:11`: `Chromium 1366×768 và 390×844 (điện thoại)` · `04-qa-review-checklist.md:19`: `điện thoại dùng được màn Thư viện/Tạo mới.`
+- Gợi ý giải pháp: Đánh dấu trạng thái đã trả lời/đã đóng cho các câu P1 và 10 mâu thuẫn cũ (giữ nguyên STT để không hỏng tham chiếu `P1 câu ...`), sửa N7 ở `05-cau-hoi-chot.md:21` chỉ còn `GD-H122S`, và bỏ yêu cầu điện thoại/tablet khỏi `docs/sdlc/` (hoặc gắn nhãn hồ sơ lịch sử v0.4).
+- Trạng thái: Mới
+
+### AG-036 README.md gốc thiếu hướng dẫn start.ps1/KnitAI-Studio.exe, npm test và 10/13 biến môi trường đang dùng; frontend/README.md còn nguyên mẫu mặc định
+- Ngày giờ (giờ VN), máy (laptop/PC): 08/12/2026 17:30 (UTC+7), VM Linux (hostname: `devbox`)
+- Loại: Thiếu tài liệu
+- Mức độ: Trung bình
+- Mức tin cậy nguồn đối chứng: Code đang chạy và cấu hình CI (bậc 3) > `README.md` và `frontend/README.md` (bậc 4).
+- Vị trí: `README.md:1-51`, `frontend/README.md:1-37` (đối chiếu `scripts/start.ps1`, `KnitAI-Studio.exe`, `frontend/package.json:10`, `.github/workflows/ci.yml:47`, `frontend/src/lib/api.ts:4`, `backend/app/db.py:17-20`, `backend/app/ai/providers.py:56,66,91,102,216`, `backend/app/ai/image.py:59,71,92,228`, `backend/app/ai/segment.py:63`, `backend/engine/tech_sheet.py:153`)
+- Cách tái hiện:
+  ```bash
+  rg -n "KNITAI_|NEXT_PUBLIC_|API_KEY" backend/app/ backend/engine/ frontend/src/ README.md
+  head -n 25 frontend/README.md
+  ```
+- Thực tế / Mong đợi (dẫn mục spec):
+  - Thực tế:
+    1. `README.md` gốc chỉ ghi cách chạy tay (`uvicorn` + `npm run dev`), thiếu cách chạy chính thức trên Windows (`KnitAI-Studio.exe`, `scripts/start.ps1 [-Rebuild]`, `scripts/stop.ps1`), thiếu lệnh `npm test` ở phần frontend, và sơ đồ cấu trúc (`:7-16`) bỏ qua `docs/`, `samples/`, `scripts/`, `tests/`.
+    2. Bảng `Biến môi trường` (`README.md:39-45`) chỉ liệt kê 3 biến (`KNITAI_PRESETS_PATH`, `KNITAI_CORS_ORIGINS`, `NEXT_PUBLIC_API_URL`), thiếu 10 biến `KNITAI_*` đang đọc trong code (`KNITAI_APP_DIR`, `KNITAI_DB_PATH`, `KNITAI_LIBRARY_DIR`, `KNITAI_AI_CONFIG_PATH`, `KNITAI_AI_PROVIDER`, `KNITAI_AI_TIMEOUT`, `KNITAI_IMAGE_AI_CONFIG_PATH`, `KNITAI_IMAGE_AI_TIMEOUT`, `KNITAI_SEG_MODEL_PATH`, `KNITAI_PDF_FONT`) và các khóa tùy chọn (`GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, `RECRAFT_API_KEY`). Ngoài ra `README.md:45` ghi mặc định `NEXT_PUBLIC_API_URL` là `http://localhost:8000` còn `frontend/src/lib/api.ts:4` đặt mặc định `http://127.0.0.1:8000`.
+    3. `frontend/README.md` còn nguyên văn template `create-next-app` (nhắc font `Geist` và deploy `Vercel`), không liên quan đến dự án.
+  - Mong đợi: `README.md` liệt kê đủ cách chạy chuẩn, lệnh test frontend/backend và các biến môi trường chính; `frontend/README.md` mô tả đúng giao diện KnitAI (hoặc trỏ về `README.md` gốc và `frontend/AGENTS.md`).
+- Bằng chứng:
+  - Phía 1 (Code đang chạy — bậc 3): `frontend/src/lib/api.ts:4` (`process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000"`), `frontend/package.json:10` (`"test": ...`), `backend/app/db.py:18-20` (`KNITAI_APP_DIR`, `KNITAI_DB_PATH`, `KNITAI_LIBRARY_DIR`), `providers.py:91,102,216`, `image.py:92,228`, `segment.py:63`, `tech_sheet.py:153`.
+  - Phía 2 (`README.md` & `frontend/README.md` — bậc 4): `README.md:43-45` chỉ có 3 biến môi trường; `frontend/README.md:21,34` ghi `This project uses next/font to automatically optimize and load Geist` và `Deploy on Vercel`.
+- Gợi ý giải pháp: Bổ sung mục chạy Windows (`KnitAI-Studio.exe` / `scripts/start.ps1`), lệnh `npm test`, và bảng biến môi trường đầy đủ vào `README.md`; thay nội dung boilerplate ở `frontend/README.md`.
+- Trạng thái: Mới
+
+### AG-037 Bố cục palette .PAK (0x200–0x4FF vs "word 16-bit") ở file 03 không khớp kích thước byte, và tuyên bố Import .000 → .PAT+.CNT ở B5 v2.3 chưa có nguồn đối chứng
+- Ngày giờ (giờ VN), máy (laptop/PC): 08/12/2026 17:30 (UTC+7), VM Linux (hostname: `devbox`)
+- Loại: Dữ kiện chưa có nguồn
+- Mức độ: Nghi vấn
+- Mức tin cậy nguồn đối chứng: Phép tính kích thước địa chỉ trong chính `03-dinh-dang-file.md` (bậc 4 tự mâu thuẫn, không có file `.PAK` trong git để kiểm chứng trực tiếp); ảnh máy thật Weihuan trong `docs/thong-so-may/README.md` (bậc 1) so với tuyên bố chưa có nguồn ở Spec B5 v2.3 (bậc 4).
+- Vị trí: `docs/ky-thuat/03-dinh-dang-file.md:65-66`, `docs/spec-knit-ai-design.html:510` (B5 v2.3) (đối chiếu `docs/thong-so-may/README.md:8`, `docs/ky-thuat/03-dinh-dang-file.md:100-101`)
+- Cách tái hiện:
+  ```bash
+  sed -n '61,68p;97,103p' docs/ky-thuat/03-dinh-dang-file.md
+  sed -n '510p' docs/spec-knit-ai-design.html && sed -n '6,8p' docs/thong-so-may/README.md
+  ```
+- Thực tế / Mong đợi (dẫn mục spec):
+  - Thực tế:
+    1. **Kích thước palette `.PAK` không khớp phép tính byte (`03-dinh-dang-file.md:65-66`)**: Vùng địa chỉ `0x200–0x4FF` dài `0x300 = 768 byte` (3 mặt phẳng × 256 byte, mỗi mục 1 byte), khớp với raster bắt đầu tại `0x600` (`:66`). Tuy nhiên dòng `:65` mô tả `"Palette R[256], G[256], B[256], mỗi mặt lưu dạng word 16-bit đảo byte"` — nếu hiểu mỗi mục màu là word 16-bit (2 byte) thì 3 × 256 × 2 = **1.536 byte** (`0x600`), tràn ra `0x200–0x7FF` và đè lên vùng raster từ `0x600`! (Khả năng cao ý tác giả là 256 byte/mặt lưu thành 128 word 16-bit bị đảo cặp byte chẵn/lẻ, nhưng câu văn hiện tại dễ hiểu sai thành 2 byte/mục và không có `.PAK` trong repo để tự kiểm).
+    2. **Tuyên bố về `Import .000 → .PAT + .CNT` ở Spec B5 v2.3 (`:510`) chưa có nguồn đối chứng và dễ nhầm với máy Weihuan của xưởng**: Dòng `:510` khẳng định `"Nhiều dòng máy Trung Quốc (như Weihuan chạy HQ-PDS / Raynen KnitCAD) đều hỗ trợ Import .000 (decompile) rồi xuất ra .PAT + .CNT"`. Trong khi đó: (a) ảnh máy thật `docs/thong-so-may/README.md:8` cho thấy WEI HUAN WSG122SV tại xưởng chạy trực tiếp `.000` (SHIMA SEIKI KNICAD) ghép bằng `.SEQ`, không phải `.PAT + .CNT`; (b) `03-dinh-dang-file.md:100-101` chỉ xác nhận Raynen mở `BMP` và `DAT` (chưa xác nhận decompile `.000`), còn sổ tay Hengqiang EN 2025 đang ghi `[Chưa biết]` vì chưa đọc bản gốc.
+  - Mong đợi: Làm rõ chính xác cấu trúc byte của palette `.PAK` (`1 byte/mục, đảo từng cặp 2 byte` hay địa chỉ khác) đối chiếu lại báo cáo `.PAK` ngoài git, và gắn nhãn `[Nguồn ngoài / Chưa kiểm chứng]` (hoặc bỏ ví dụ Weihuan) cho tuyên bố `Import .000 → .PAT + .CNT` ở B5 v2.3.
+- Bằng chứng:
+  - Phía 1 (Tính toán byte & bằng chứng máy xưởng — bậc 1):
+    - `0x4FF - 0x200 + 1 = 0x300 = 768 byte`; còn `3 × 256 × 2 = 1.536 byte` (`0x200..0x7FF` đè `0x600`).
+    - `docs/thong-so-may/README.md:8`: `03 Sequential Knit: 357试机.SEQ = B12-TH.000 (thân) + B12-TAY.000 (tay).`
+    - `docs/ky-thuat/03-dinh-dang-file.md:100-101`: `Raynen QiLi KnitCAD | .KNI; máy .001 + CNT/PAT/PRM/SET/YAR | Mở BMP và DAT` và `Hengqiang 制版 980 | Xuất CNT, PAT | [Chưa biết] sổ tay EN 2025 chưa đọc`.
+  - Phía 2 (Câu văn nghi vấn):
+    - `docs/ky-thuat/03-dinh-dang-file.md:65-66`: `| 0x200–0x4FF | Palette R[256], G[256], B[256], mỗi mặt lưu dạng word 16-bit đảo byte; sau khi đảo, 244–250/256 mục trùng Table 1 |` và `| từ 0x600 | Raster không nén, mỗi hàng 2W byte (W = x2 − x1 + 1) |`.
+    - `docs/spec-knit-ai-design.html:510`: `Nhiều dòng máy Trung Quốc (như Weihuan chạy HQ-PDS / Raynen KnitCAD) đều hỗ trợ <b>Import \`.000\`</b> (decompile) rồi xuất ra <code>.PAT</code> + <code>.CNT</code>.`
+- Gợi ý giải pháp: Claude kiểm lại script đọc `.PAK` ở thư mục chia sẻ để ghi rõ số byte/mục tại `03:65` (ví dụ `768 byte = 3×256 byte, mỗi cặp 2 byte liền kề bị đảo endian`), và sửa lại câu ở B5 v2.3 (`:510`) kèm nguồn/nhãn tin cậy rõ ràng (đồng thời đổi `` `.000` `` Markdown sang `<code>.000</code>`).
+- Trạng thái: Mới
+
+### AG-038 Gộp chi tiết nhỏ/trùng lặp: Sơ đồ P4 ghi 2.21, thứ tự giờ P4, dòng A5 cũ chưa chú thích thay thế, trùng x39, thiếu B5/P5 ở CLAUDE.md, link file:// chết
+- Ngày giờ (giờ VN), máy (laptop/PC): 08/12/2026 17:30 (UTC+7), VM Linux (hostname: `devbox`)
+- Loại: Đề xuất sửa
+- Mức độ: Thấp
+- Mức tin cậy nguồn đối chứng: Đối chiếu chéo giữa các file nội bộ (bậc 4) và đường dẫn thật trong repo (bậc 3). (Mục duy nhất mức Thấp cho cả đợt theo luật gộp.)
+- Vị trí: `docs/spec-knit-ai-design.html:103,394-395,555-556,569-570,580-583,617`, `docs/tham-khao/tai-lieu-ky-thuat-knitai.md:92`, `docs/ky-thuat/05-cau-hoi-chot.md:23,32`, `CLAUDE.md:40-41`, `docs/tasks/ag-reports/2026-12-07-test-baseline.md:13-21,78,95`
+- Cách tái hiện:
+  ```bash
+  sed -n '103p;394,395p;554,557p;569,571p;580,584p;617p' docs/spec-knit-ai-design.html
+  sed -n '23p;32p' docs/ky-thuat/05-cau-hoi-chot.md
+  sed -n '40,41p' CLAUDE.md
+  rg -n "file:///home/antigravity" docs/
+  ```
+- Thực tế / Mong đợi (dẫn mục spec):
+  - Thực tế (6 chi tiết nhỏ):
+    1. `docs/spec-knit-ai-design.html:103` (Sơ đồ tài liệu) vẫn ghi `P4. Lịch sử spec — Bản 1–2.21 (02–05/12/2026)` dù bản hiện hành là `2.38 (08/12/2026)`.
+    2. Bảng P4 (`:555-556, 569-570, 580-583`) có 3 chỗ giờ đảo ngược giữa các phiên bản liền kề: `2.37` (`08/12 16:30`) đứng trên `2.36` (`08/12 17:00`); `2.23` (`05/12 17:40`) đứng trên `2.22` (`05/12 18:00`); `2.12` (`03/12 14:49`) & `2.11` (`03/12 14:10`) đứng trên `2.10` (`03/12 16:46`) & `2.9` (`03/12 16:36`).
+    3. Trong A5 (xếp theo chủ đề, không theo ngày), dòng `:394` vẫn ghi khóa API lưu ở `backend/data/ai_config.json` (code hiện lưu `%AppData%\KnitAI\ai_config.json`, `providers.py:90`) và dòng `:395` vẫn ghi `bed_needles 7G 504, 12G 864` (đã đổi sang `336 / 576` ở dòng `:404`) nhưng chưa có chú thích "đã thay bởi dòng dưới" như dòng `:397`.
+    4. Ngày ra mắt `KnitPaint-Online` lệch tháng giữa `spec` P5 (`:617`: `06/2025`) và `docs/tham-khao/tai-lieu-ky-thuat-knitai.md:92` (`09/2025`).
+    5. `docs/ky-thuat/05-cau-hoi-chot.md:23` và `:32` liệt kê trùng câu `x39` ở cả mục 1 và mục 2; `CLAUDE.md:40-41` ghi `Phần B (B1–B4)` và `Phụ lục (P1–P4)`, bỏ sót `B5` và `P5` (trong khi `docs/README.md:12` ghi đủ `B1–B5`, `P1–P5`).
+    6. `docs/tasks/ag-reports/2026-12-07-test-baseline.md:13-21,78,95` chứa 13 liên kết tuyệt đối `file:///home/antigravity/davidngo242/Knit_AI_Studio/...` trỏ đường dẫn VM Linux (hỏng khi mở trên GitHub hoặc máy Windows).
+  - Mong đợi: Các nhãn tổng quan, thứ tự giờ, chú thích thay thế và đường dẫn tương đối nhất quán giữa các tài liệu.
+- Bằng chứng:
+  - `docs/spec-knit-ai-design.html:103`: `<b>P4. Lịch sử spec</b><span>Bản 1–2.21 (02–05/12/2026)</span>` vs `:82`: `Bản <b>2.38</b> · cập nhật <b>08/12/2026 17:10</b>`.
+  - `docs/spec-knit-ai-design.html:555-556`: `2.37 ... 08/12/2026 16:30` nằm trên `2.36 ... 08/12/2026 17:00`.
+  - `docs/spec-knit-ai-design.html:394`: `backend/data/ai_config.json` · `:395`: `bed_needles vào preset (7G 504, 12G 864, chờ xưởng)`.
+  - `docs/spec-knit-ai-design.html:617`: `Shima KnitPaint-Online (06/2025)` vs `docs/tham-khao/tai-lieu-ky-thuat-knitai.md:92`: `KnitPaint-Online ra 09/2025`.
+  - `docs/ky-thuat/05-cau-hoi-chot.md:23,32`: cả hai dòng đều bắt đầu bằng `| x39 |`.
+  - `CLAUDE.md:40-41`: `Phần B (B1–B4)` / `Phụ lục (P1–P4)` vs `docs/README.md:12`: `tiến độ (B1–B5), khảo sát xưởng và UAT (P1–P5)`.
+  - `docs/tasks/ag-reports/2026-12-07-test-baseline.md:13`: `[tests/shared/knit_check_cases.json](file:///home/antigravity/davidngo242/Knit_AI_Studio/tests/shared/knit_check_cases.json)`.
+- Gợi ý giải pháp: Khi Claude sửa tài liệu ở lượt dọn tiếp theo, cập nhật gọn các chi tiết trên (sửa Sơ đồ P4, kiểm lại giờ commit ở P4, chú thích thay thế ở A5 `:394-395`, gộp `x39` một chỗ, bổ sung `B5`/`P5` ở `CLAUDE.md`, và đổi `file://` thành đường dẫn tương đối nếu cần giữ báo cáo baseline).
 - Trạng thái: Mới

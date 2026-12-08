@@ -27,6 +27,7 @@ interface SharedCase {
     exceeds_hard_color_limit: boolean;
   };
   divergence?: {
+    issue?: string;
     kind: string;
     python_behavior: string;
     ts_behavior: string;
@@ -67,6 +68,14 @@ function projectFromGrid(grid: number[][], gauge: GaugeId): Project {
     origin: "shared-json",
   };
 }
+
+const TS_XFAIL_KINDS: Record<string, string> = {
+  api_vs_engine_empty: "xfail AG-008: empty 0x0 grid passes all checks as ok on TS",
+  float_hard_severity: "xfail AG-003: float > hard limit stays warn instead of err on TS",
+  row_numbering_and_hard_severity: "xfail AG-003/AG-006: float > hard limit stays warn on TS",
+  row_colors_soft_limit: "xfail AG-004: 4 colors in row passes ok instead of warning on TS",
+  float_sort_order: "xfail AG-005: g.list is ordered by colour key rather than (row, start)",
+};
 
 for (const tc of SHARED_DATA.cases) {
   test(`shared case [${tc.id}]: ${tc.description}`, () => {
@@ -117,4 +126,37 @@ for (const tc of SHARED_DATA.cases) {
       assert.equal(floatIssue?.params?.row, rowNo(P, 1));
     }
   });
+
+  const kind = tc.divergence?.kind ?? "";
+  const todoReason = TS_XFAIL_KINDS[kind];
+  if (todoReason) {
+    test(`shared case parity target [${tc.id}]: ${tc.description}`, { todo: todoReason }, () => {
+      const G = FALLBACK_GAUGES[tc.gauge];
+      const P = projectFromGrid(tc.grid, tc.gauge);
+      const set: Settings = {
+        colors: P.pal.length,
+        clean: 0,
+        fl: G.fl,
+        ratio: 1,
+        back: tc.back_style,
+      };
+      const g = computeGrid(P, set, [], []);
+      const issues = checkGrid(P, g, set, G, false, 0);
+      const actualSpans: FloatSpan[] = g.list.map(([row, start, end]) => ({
+        row,
+        start,
+        length: end - start + 1,
+      }));
+      assert.deepEqual(actualSpans, tc.expected.float_spans);
+
+      const floatIssue = issues.find((i) => i.kind === "float");
+      if (kind === "api_vs_engine_empty") {
+        assert.ok(issues.some((i) => i.l === "err"), "Empty grid should fail validation");
+      } else if (kind === "float_hard_severity" || kind === "row_numbering_and_hard_severity") {
+        assert.equal(floatIssue?.l, "err", "Float above hard range should emit blocking err");
+      } else if (kind === "row_colors_soft_limit") {
+        assert.notEqual(issues.find((i) => i.t === "Số màu mỗi hàng")?.l, "ok", "4 colors > soft limit 3 should warn");
+      }
+    });
+  }
 }

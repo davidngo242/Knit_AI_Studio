@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
+import { toGauge, type MachinePreset } from "@/lib/api";
 import { translate } from "@/lib/i18n";
 import { checkGrid, rowNo } from "@/lib/knit/checks";
 import { FALLBACK_GAUGES } from "@/lib/knit/constants";
@@ -7,6 +11,10 @@ import { autoTuck, computeGrid, hex2, stitchBase } from "@/lib/knit/engine";
 import type { BackStyle, Edit, GaugeId, GridResult, PieceId, Project, RGB, Settings } from "@/lib/knit/types";
 
 const SAMPLE_HEX = ["#1f3a5f", "#efe6d2", "#d9a441", "#b3362f", "#2f6b3a", "#9b7fcf"];
+const THIS_DIR = path.dirname(fileURLToPath(import.meta.url));
+const MACHINES_JSON = JSON.parse(
+  fs.readFileSync(path.resolve(THIS_DIR, "../../presets/machines.json"), "utf8"),
+) as { presets: (MachinePreset & { float_limits?: Record<string, { value: number; range: [number, number] }> })[] };
 
 function makeProject(
   grid: number[][],
@@ -292,3 +300,85 @@ test("shaped piece, expert manual edits count, and English translation output", 
   assert.equal(enIssues[0].t, "Grid width vs machine");
   assert.ok(enIssues.some((i) => i.t === "Manual edits" && i.d.includes("5 stitches/cells")));
 });
+
+// ---- xfail (todo) tests for known AG bugs ----
+
+test(
+  "float exceeding hard range (7G gap=6, 12G gap=8) should block export as err",
+  { todo: "xfail AG-003: checks.ts always emits warn for floats without checking G.flRange[1]" },
+  () => {
+    const g7 = FALLBACK_GAUGES["7G"];
+    const p7 = makeProject([[0, 1, 1, 1, 1, 1, 1, 0]], { gauge: "7G" });
+    const iss7 = byTitle(checkGrid(p7, computeGrid(p7, makeSettings("7G"), [], []), makeSettings("7G"), g7, false, 0), "Float dài");
+    assert.equal(iss7?.l, "err");
+
+    const g12 = FALLBACK_GAUGES["12G"];
+    const p12 = makeProject([[0, 1, 1, 1, 1, 1, 1, 1, 1, 0]], { gauge: "12G" });
+    const iss12 = byTitle(checkGrid(p12, computeGrid(p12, makeSettings("12G"), [], []), makeSettings("12G"), g12, false, 0), "Float dài");
+    assert.equal(iss12?.l, "err");
+  },
+);
+
+test(
+  "4 colors in one row (> soft default 3, <= hard 4) should emit warn/info matching backend locate.py",
+  { todo: "xfail AG-004: toGauge sets G.maxColors to range[1] (4) so checks.ts passes 4 colors as ok" },
+  () => {
+    const G = FALLBACK_GAUGES["12G"];
+    const set = makeSettings("12G");
+    const P = makeProject([[0, 1, 2, 3]], { gauge: "12G", paletteSize: 4 });
+    const colIssue = byTitle(checkGrid(P, computeGrid(P, set, [], []), set, G, false, 0), "Số màu mỗi hàng");
+    assert.notEqual(colIssue?.l, "ok");
+  },
+);
+
+test(
+  "computeGrid should sort g.list by (row, start) so checks.ts reports the earliest needle",
+  { todo: "xfail AG-005: engine.ts computeGrid iterates colour keys (0 before 1), reporting needle 9 instead of 2" },
+  () => {
+    const G = FALLBACK_GAUGES["7G"];
+    const set = makeSettings("7G");
+    const P = makeProject([[1, 2, 2, 2, 2, 2, 1, 0, 2, 2, 2, 2, 2, 0]], { gauge: "7G" });
+    const g = computeGrid(P, set, [], []);
+    assert.deepEqual(g.list, [
+      [0, 1, 5],
+      [0, 8, 12],
+    ]);
+    assert.equal(byTitle(checkGrid(P, g, set, G, false, 0), "Float dài")?.params?.needle, 2);
+  },
+);
+
+test(
+  "empty grids (0x0, 0x2, 2x0) should not pass all checks as ok, and bag mode should suppress pre-populated float list",
+  { todo: "xfail AG-008: checks.ts accepts empty 0x0 grid as ok and checks g.list.length before set.back==='bag'" },
+  () => {
+    const G = FALLBACK_GAUGES["7G"];
+    const emptyP = makeProject([], { gauge: "7G", W: 0, H: 0 });
+    const emptySet = makeSettings("7G");
+    const emptyRes = computeGrid(emptyP, emptySet, [], []);
+    const emptyIssues = checkGrid(emptyP, emptyRes, emptySet, G, false, 0);
+    assert.ok(emptyIssues.some((i) => i.l === "err"));
+
+    const pBag = makeProject([[0, 1, 1, 1, 1, 1, 0]], { gauge: "7G" });
+    const bagSet = makeSettings("7G", { back: "bag" });
+    const prePopulated: GridResult = { ...computeGrid(pBag, bagSet, [], []), list: [[0, 1, 5]] };
+    assert.equal(byTitle(checkGrid(pBag, prePopulated, bagSet, G, false, 0), "Float dài")?.l, "ok");
+  },
+);
+
+test(
+  "toGauge should preserve per-back-style float_limits from MachinePreset",
+  { todo: "xfail AG-009: frontend/src/lib/api.ts toGauge drops float_limits for birdseye/ladder" },
+  () => {
+    const base7g = MACHINES_JSON.presets.find((p) => p.id === "7G")!;
+    const modified: MachinePreset & { float_limits: Record<string, { value: number; range: [number, number] }> } = {
+      ...base7g,
+      float_limits: {
+        birdseye: { value: 9, range: [6, 12] },
+        ladder: { value: 5, range: [4, 7] },
+      },
+    };
+    const gauge = toGauge(modified) as unknown as { floatLimits?: Record<string, { value: number }> };
+    assert.equal(gauge.floatLimits?.birdseye?.value, 9);
+  },
+);
+

@@ -19,7 +19,7 @@ Bạn là agent SỬA UI cho KnitAI Studio (github.com/davidngo242/Knit_AI_Studi
 - Mọi chuỗi hiển thị bọc bằng t() và thêm bản tiếng Anh vào en.ts.
 - Luật tránh đè nhau: khi một phiếu đang giao, Claude không sửa các file trong phiếu đó.
 
-3. LÀM VÀ KIỂM (kiểm gọn: phiếu desktop chỉ kiểm ở 1366x768, phiếu điện thoại chỉ ở 390x844, dùng giao diện English vì chữ dài hơn; lint và build chạy một lần; không kiểm lặp nhiều vòng)
+3. LÀM VÀ KIỂM (kiểm gọn: app chỉ dùng trên máy tính, chỉ kiểm ở 1366x768, không làm giao diện điện thoại; dùng giao diện English vì chữ dài hơn; lint và build chạy một lần; không kiểm lặp nhiều vòng)
 a) Chạy app (scripts\start.ps1), chụp ảnh "trước" đúng cỡ màn phiếu ghi.
 b) Sửa. Trong frontend/: npm run lint và npm run build phải pass. Chỉ chạy kiểm tra liên quan file đã sửa; bộ test đầy đủ để CI chạy.
 c) Chạy scripts\stop.ps1 rồi scripts\start.ps1 -Rebuild, kiểm đủ tiêu chí đạt, chụp ảnh "sau". Lưu docs/test-log/img/ui-xxx-truoc.png và ui-xxx-sau.png.

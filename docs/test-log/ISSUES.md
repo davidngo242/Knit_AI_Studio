@@ -5,12 +5,12 @@
 | AG-001 | Bug | Cao | Đã sửa PR #54 | Thanh đầu Studio cắt nút Lưu và đẩy nút Xuất xưởng ra khỏi màn hình ở 1280px |
 | AG-002 | Bug | Cao | Đã sửa PR #53 | Engine Python không bỏ qua ô ngoài mảnh (-1) khi quét float và đếm màu/hàng |
 | AG-003 | Bug | Cao | Mới | Frontend không chặn (chỉ báo warn) khi float vượt giới hạn cứng của cỡ kim |
-| AG-004 | Bug | Trung bình | Mới | Frontend dùng ngưỡng cứng 4 thay vì ngưỡng mặc định 3 cho số màu/hàng |
-| AG-005 | Bug | Trung bình | Mới | Frontend computeGrid không sắp xếp g.list theo (row, start) nên báo sai kim đầu tiên |
+| AG-004 | Bug | Trung bình | Đã sửa PR #59 | Frontend dùng ngưỡng cứng 4 thay vì ngưỡng mặc định 3 cho số màu/hàng |
+| AG-005 | Bug | Trung bình | Đã sửa PR #59 | Frontend computeGrid không sắp xếp g.list theo (row, start) nên báo sai kim đầu tiên |
 | AG-006 | Bug | Trung bình | Mới | Đánh số hàng không nhất quán giữa locate.py, tech_sheet.py và frontend/export.py |
 | AG-007 | Tài liệu lệch code | Trung bình | Mới | Mẫu samples/bmp/jacquard_7g_*.bmp ghi float <= 5 nhưng thực tế có 385 đoạn > 5 |
 | AG-008 | Bug | Thấp | Mới | checks.ts báo ok toàn bộ cho lưới rỗng 0x0 và ưu tiên g.list trước chế độ bag |
-| AG-009 | Bug | Thấp | Mới | Frontend toGauge bỏ qua float_limits riêng theo kiểu mặt sau từ machines.json |
+| AG-009 | Bug | Thấp | Đã sửa PR #59 | Frontend toGauge bỏ qua float_limits riêng theo kiểu mặt sau từ machines.json |
 | AG-010 | Bug | Thấp | Mới | VariantsView báo nhầm lỗi mất kết nối khi saveDoc thất bại lúc server đang online |
 | AG-011 | Bug | Trung bình | Mới | Tập luật kiểm và thuật toán denoise giữa Python và TypeScript chưa đồng bộ |
 | AG-012 | Đề xuất sửa | Thấp | Mới | Lệch nhãn nút tự chèn mũi bắt sợi giữa Studio và màn Xuất xưởng |
@@ -94,7 +94,7 @@
   - Node test todo xfail: `not ok ... # TODO xfail AG-004: 4 colors in row passes ok instead of warning on TS`.
   - Parity script: `row_colors_4_soft_vs_hard_12g | Py ['ROW_COLORS:verify', ...] | TS col=ok`.
 - Gợi ý giải pháp: Để `GaugeInfo` giữ cả `colorsDefault` (`value`) và `maxColors` (`range[1]`), cho `checks.ts` báo `warn`/`info` khi `g.maxc > G.colorsDefault` và `err` khi `g.maxc > G.maxColors`.
-- Trạng thái: Mới
+- Trạng thái: Đã sửa PR #59
 
 ### AG-005 Frontend computeGrid không sắp xếp g.list theo (row, start) nên báo sai kim đầu tiên
 - Ngày giờ (giờ VN), máy (laptop/PC): 08/12/2026 09:44 (UTC+7), VM Linux (Antigravity devbox)
@@ -110,7 +110,7 @@
 - Bằng chứng:
   - Node test todo xfail: `not ok ... # TODO xfail AG-005: g.list is ordered by colour key rather than (row, start)`, `actual: [8, 1]`, `expected: [1, 8]`.
 - Gợi ý giải pháp: Sắp xếp `list.sort((a, b) => a[0] - b[0] || a[1] - b[1])` cuối `computeGrid` (hoặc theo thứ tự `rowNo` nếu hiển thị từ dưới lên).
-- Trạng thái: Mới
+- Trạng thái: Đã sửa PR #59
 
 ### AG-006 Đánh số hàng không nhất quán giữa locate.py, tech_sheet.py và frontend/export.py
 - Ngày giờ (giờ VN), máy (laptop/PC): 08/12/2026 09:44 (UTC+7), VM Linux (Antigravity devbox)
@@ -175,7 +175,7 @@
 - Bằng chứng:
   - Node test todo xfail: `not ok ... # TODO xfail AG-009: frontend/src/lib/api.ts toGauge drops float_limits for birdseye/ladder`.
 - Gợi ý giải pháp: Thêm trường `floatLimits` vào `MachinePreset`/`GaugeInfo` ở `api.ts` và `types.ts`, đồng bộ với `CheckLimits.from_preset`.
-- Trạng thái: Mới
+- Trạng thái: Đã sửa PR #59
 
 ### AG-010 VariantsView báo nhầm lỗi mất kết nối khi saveDoc thất bại lúc server đang online
 - Ngày giờ (giờ VN), máy (laptop/PC): 08/12/2026 09:41 (UTC+7), VM Linux (Antigravity devbox)

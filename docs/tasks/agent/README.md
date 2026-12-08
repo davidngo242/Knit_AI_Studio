@@ -4,9 +4,9 @@
 
 | Mã | Việc | Trạng thái | Kết quả |
 |---|---|---|---|
-| [BUG-001](BUG-001.md) | Sửa lỗi AG mức Thấp/Trung bình (frontend), gom 2–3 mục mỗi PR | Giao | PR `ag/bug-xxx` |
+| [BUG-001](BUG-001.md) | Sửa lỗi AG mức Thấp/Trung bình (frontend), gom 2–3 mục mỗi PR | Đợt 1 xong (PR 59) | PR `ag/bug-xxx` |
 | [G1-EVAL](G1-EVAL.md) | Soạn 20 câu hỏi mẫu cho cổng G1 và đo bộ luật mặc định | Giao | `docs/test-log/g1-eval.md` |
-| [CODE-AUDIT](CODE-AUDIT.md) | Đối chiếu bảng mã trong code với `docs/ky-thuat/02`, chỉ ghi lệch | Giao | mục "Tài liệu lệch code" trong `ISSUES.md` |
+| [CODE-AUDIT](CODE-AUDIT.md) | Đối chiếu bảng mã trong code với `docs/ky-thuat/02`, chỉ ghi lệch | Xong (PR 64) | mục "Tài liệu lệch code" trong `ISSUES.md` |
 
 Trạng thái: Giao, Đang làm, Review, Xong, Không làm. Chỉ Claude đổi trạng thái.
 

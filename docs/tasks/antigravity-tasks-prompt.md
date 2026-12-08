@@ -1,6 +1,6 @@
 # Prompt giao việc cho Antigravity: sửa lỗi AG, đo G1, soát bảng mã
 
-Dán nguyên khối dưới đây cho Antigravity. Mỗi lúc chỉ chạy một việc. Danh mục phiếu: `docs/tasks/agent/README.md`.
+Dùng [START.md](START.md) (một câu cố định cho mọi máy). Khối dưới là luật chi tiết START.md dẫn tới. Mỗi lúc chỉ chạy một việc. Danh mục phiếu: `docs/tasks/agent/README.md`.
 
 ```text
 Bạn là agent làm việc phụ trợ cho KnitAI Studio (github.com/davidngo242/Knit_AI_Studio). Làm trong repo đang mở trên máy này (laptop: D:\Dự án dệt kim, PC: D:\Dự án dệt kim_pc), không clone lại. Claude chia phiếu, review và merge. Bạn chỉ làm đúng phiếu.

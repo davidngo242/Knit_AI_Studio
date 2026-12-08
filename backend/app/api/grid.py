@@ -133,8 +133,8 @@ def grid_check(req: CheckRequest) -> dict:
     if len(req.grid) * width > MAX_GRID_CELLS:
         raise HTTPException(status_code=422, detail="Lưới quá lớn")
     grid = np.array(req.grid, dtype=int)
-    if grid.min() < 0:
-        raise HTTPException(status_code=422, detail="Chỉ số màu phải >= 0")
+    if grid.min() < -1:
+        raise HTTPException(status_code=422, detail="Chỉ số màu phải >= 0, hoặc -1 cho ô ngoài mảnh")
     limits = CheckLimits.from_preset(preset, req.back_style)
     over = {k: v for k, v in (("max_float", req.max_float), ("max_colors", req.max_colors),
                               ("min_cluster", req.min_cluster)) if v is not None}

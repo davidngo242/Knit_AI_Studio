@@ -326,11 +326,6 @@
         "float_spans": [],
         "has_float_issue": false,
         "exceeds_hard_color_limit": false
-      },
-      "divergence": {
-        "kind": "outside_mask_minus_one",
-        "python_behavior": "find_floats/locate.check_grid treat -1 as a real yarn colour: max_colors=3 and reports color 0 floating 6 stitches across the neckline gap.",
-        "ts_behavior": "computeGrid ignores m[r][x] < 0 for colour counting (maxc=2) and resets float run at m[r][x] < 0 (0 floats)."
       }
     },
     {

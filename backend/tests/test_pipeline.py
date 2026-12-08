@@ -231,3 +231,27 @@ def test_grid_check_api_accepts_back_style():
     assert r.status_code == 200 and r.json()["back_style"] == "bag"
     assert not [i for i in r.json()["issues"] if i["code"] == "FLOAT"]
     assert client.post("/api/grid/check", json={"preset_id": "12G", "grid": [[0, 1]], "back_style": "x"}).status_code == 422
+
+
+def test_outside_piece_cells_are_not_yarn():
+    """AG-002: -1 (ngoài hình mảnh) không tính màu, không tính cụm, và cắt đoạn float."""
+    from engine.denoise import find_small_clusters, remove_small_clusters
+
+    g = np.array([[-1, 0, 1, 1, -1, -1, 1, 1, 0, -1]])
+    assert find_floats(g, 4) == []
+    assert find_floats(g, 1) == [FloatRun(0, 2, 2, 0), FloatRun(0, 6, 2, 0)]
+    assert not [i for i in check_grid(g, LIM) if i.code == "ROW_COLORS"]
+    assert all(c["color"] >= 0 for c in find_small_clusters(g, 4))
+    lone = np.array([[-1, -1, -1], [-1, 1, -1], [-1, -1, -1]])
+    assert (remove_small_clusters(lone, 4) == lone).all()
+
+
+def test_grid_check_api_accepts_outside_cells():
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+
+    client = TestClient(app)
+    ok = client.post("/api/grid/check", json={"preset_id": "7G", "grid": [[-1, 0, 0, 0, 0, -1]]})
+    assert ok.status_code == 200
+    assert client.post("/api/grid/check", json={"preset_id": "7G", "grid": [[-2, 0]]}).status_code == 422

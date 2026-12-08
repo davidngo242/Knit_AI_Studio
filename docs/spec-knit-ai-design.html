@@ -79,7 +79,7 @@ h2{margin-top:30px}
 <main>
 <h1>Spec BA – KnitAI</h1>
 <div class="hero">
-<p class="meta">Bản <b>2.36</b> · cập nhật <b>08/12/2026 17:00</b> (giờ Việt Nam, UTC+7) · <a href="#p4">lịch sử bản</a> · <button type="button" id="expall">Mở hết</button> <button type="button" id="colall">Thu hết</button></p>
+<p class="meta">Bản <b>2.37</b> · cập nhật <b>08/12/2026 16:30</b> (giờ Việt Nam, UTC+7) · <a href="#p4">lịch sử bản</a> · <button type="button" id="expall">Mở hết</button> <button type="button" id="colall">Thu hết</button></p>
 <div class="sumgrid">
 <div data-go="a1" class="sumcard"><h3>Mục tiêu</h3><p>Web app AI giúp người không thạo vẽ tạo mẫu dệt kim phẳng 7G và 12G, xuất file cho APEX3 / KnitPaint, HQ-PDS, Raynen. Chỉ dùng nội bộ xưởng.</p></div>
 <div data-go="b4" class="sumcard"><h3>Đã có</h3><p>App dùng thử chạy local (v0.9): Studio 2 chế độ, AI dạng plugin, thư viện mẫu, 4 lệnh kiểu KnitPaint, bảng mã 0–255, phiếu PDF, giao diện Việt và Anh.</p></div>
@@ -415,26 +415,17 @@ h2{margin-top:30px}
 <div class="part" id="B">B. Tiến độ phát triển<small>Đang làm, kế hoạch 4 tuần, version và hướng mở rộng</small></div>
 
 <h2 id="b1">B1. Tổng quan tiến độ</h2>
-<aside class="key sum"><b class="kt">Ý chính</b><ul><li>Mới nhất: spec 2.36 (08/12 17:00); app dùng thử bản v0.9 chạy local.</li><li>Đang chờ: <code>.dat</code> thật và bảng mã KnitPaint, mật độ thật 7G/12G, nạp thử BMP và <code>.dat</code>, David dùng thử app.</li><li>Rủi ro lớn nhất: ngưỡng, mật độ, mã mũi <b>chưa kiểm chứng</b> với máy và file thật.</li></ul></aside>
+<aside class="key sum"><b class="kt">Ý chính</b><ul><li>Mới nhất: spec 2.37 (08/12 16:30); app dùng thử bản v0.9 chạy local.</li><li>Đang chờ: <code>.dat</code> thật và bảng mã KnitPaint, mật độ thật 7G/12G, nạp thử BMP và <code>.dat</code>, David dùng thử app.</li><li>Rủi ro lớn nhất: ngưỡng, mật độ, mã mũi <b>chưa kiểm chứng</b> với máy và file thật.</li></ul></aside>
 <div class="tri">
-<div class="tricol ok"><h3>Đã xong <span class="mutei">mới nhất trước, giờ UTC+7</span></h3><ul class="tlv">
-<li><time>08/12 17:00</time><span>Spec 2.36, Tầm nhìn thêm “Bộ não KnitAI”, Phiếu chốt thêm d14</span></li>
-<li><time>08/12 16:00</time><span>Spec 2.35, thêm mục Tầm nhìn (AI làm và tự kiểm từng bước)</span></li>
-<li><time>08/12 14:40</time><span>Spec 2.34, chốt c21: AI tạo motif và biến tấu từ kho làm sau G0</span></li>
-<li><time>08/12 12:50</time><span>Spec 2.33, mốc “Giai đoạn 2” đổi thành “sau G2” chờ chốt (c21)</span></li>
-<li><time>08/12 12:40</time><span>Spec 2.32, bảng thuật ngữ MVP/G0/G1/G2/v1.5 duy nhất, sửa các chỗ định nghĩa lệch</span></li>
-<li><time>08/12 11:45</time><span>Spec 2.31, chốt x28–x31 (màu dùng chung, tên file linh hoạt), code sau G0</span></li>
-<li><time>07/12 20:56</time><span>Spec 2.30, thêm mục “Lộ trình &amp; các cổng” (G0, G1, G2, 8 tuần, việc hoãn) ngay sau Dashboard.</span></li>
-<li><time>07/12 20:10</time><span>Spec 2.29, trình bày lại: khung Ý chính mỗi mục, gọn chữ A1–A4, ảnh máy và hình engine.</span></li>
-<li><time>07/12 19:40</time><span>Spec 2.28, câu hỏi chờ chốt (P1 và bảng mâu thuẫn) dồn xuống cuối tài liệu.</span></li>
-<li><time>07/12 19:00</time><span>Spec 2.27, tách tri thức kỹ thuật sang bộ <code>docs/ky-thuat/</code> (4 file) và bản đồ <code>docs/README.md</code>; đọc hết 737 file <code>.PAK</code>.</span></li>
-<li><time>07/12 14:10</time><span>Spec 2.26, tự kiểm <code>pm.zip</code> xong (cốt lõi đúng; sửa 142 mảnh/52.297 hàng, mã 13 ở 41 mảnh, Stitch Value 10–136); phiếu d12 đóng; đã sinh 2 file <code>.dat</code> thử cho A2 (chưa mở KnitPaint)</span></li>
-<li><time>07/12 13:00</time><span>Spec 2.25, David chốt c18 (đóng băng tính năng tới hết G0), hoãn c17 (<code>.dat</code>) tới sau G0; ghi các điểm đồng ý Sửa/Bỏ/Hoãn và lộ trình 8 tuần điều chỉnh</span></li>
-<li><time>07/12 11:40</time><span>Spec 2.24, ghi nhận bộ 6 tài liệu kế hoạch G0 (nguồn ngoài, chưa tự kiểm): A5 hai điểm chờ duyệt, P1 câu 19–23, P2 trỏ tài liệu mới <code>docs/tham-khao/bo-tai-lieu-g0-07-12.md</code></span></li>
-<li><time>05/12 17:40</time><span>Spec 2.23, module Tính dáng &amp; nhảy size (engine <code>shaping.py</code>, API, màn hình song ngữ), 11 test mới, 302 test pass</span></li>
-<li><time>05/12 18:00</time><span>Spec 2.22, wizard chọn Sản phẩm rồi Chi tiết, prototype, phiếu x28–x32 <i>PR #33</i></span></li>
-<li><time>05/12 17:20</time><span>Spec 2.21, code khung K1 vùng kim, K8 theo kiểu mặt sau, ô Kiểu mặt sau, popup Tài liệu kỹ thuật trong app và prototype <i>PR #27, #28, #30, #31</i></span></li>
-<li><time>04/12 12:31</time><span>Spec 2.16–2.18: gộp đánh giá, bố cục gọn, ô bấm được <i>PR #21–#23</i></span></li>
+<div class="tricol ok"><h3>Đã xong <span class="mutei">tiến độ làm sản phẩm, mới nhất trước, giờ UTC+7; log các bản spec nằm ở <a href="#p4">P4</a></span></h3><ul class="tlv">
+<li><time>08/12 16:30</time><span>David chốt hướng: màu sợi dùng chung giữa các chi tiết một sản phẩm, tên file xuất linh hoạt, AI tạo motif và biến tấu từ kho làm sau G0; thêm mục Tầm nhìn (Bộ não KnitAI), bảng thuật ngữ MVP/G0/G1/G2/v1.5 và câu d14 (kho <code>.DAT</code> cũ kèm ghi chú lỗi)</span></li>
+<li><time>07/12 20:56</time><span>Chốt lộ trình 8 tuần và các cổng G0, G1, G2; David chốt đóng băng tính năng mới tới hết G0 (c18), hoãn xuất <code>.dat</code> (c17) tới sau G0</span></li>
+<li><time>07/12 19:00</time><span>Bộ tài liệu kỹ thuật <code>docs/ky-thuat/</code> (4 file) và bản đồ <code>docs/README.md</code>; đọc hết 737 file <code>.PAK</code></span></li>
+<li><time>07/12 14:10</time><span>Tự kiểm <code>pm.zip</code> xong (cốt lõi đúng; sửa 142 mảnh, 52.297 hàng, mã 13 ở 41 mảnh, Stitch Value 10–136); sinh 2 file <code>.dat</code> thử cho A2, chưa mở bằng KnitPaint</span></li>
+<li><time>07/12 11:40</time><span>Nhận và đánh giá bộ 6 tài liệu kế hoạch G0 (nguồn ngoài, chưa tự kiểm), lưu ở <code>docs/tham-khao/bo-tai-lieu-g0-07-12.md</code></span></li>
+<li><time>05/12 18:00</time><span>Wizard chọn Sản phẩm rồi Chi tiết, prototype, phiếu x28–x32 <i>PR #33</i></span></li>
+<li><time>05/12 17:40</time><span>Module Tính dáng &amp; nhảy size (engine <code>shaping.py</code>, API, màn hình song ngữ), 11 test mới, 302 test pass</span></li>
+<li><time>05/12 17:20</time><span>Code khung K1 vùng kim, K8 theo kiểu mặt sau, ô Kiểu mặt sau, popup Tài liệu kỹ thuật trong app và prototype <i>PR #28, #30, #31</i></span></li>
 <li><time>03/12 23:05</time><span>Bảng mã mũi 0–255 có tên, đối chiếu <code>.dat</code> <i>PR #20</i></span></li>
 <li><time>03/12 22:55</time><span>4 lệnh kiểu KnitPaint, AI gọi lệnh <i>PR #18</i></span></li>
 <li><time>03/12 22:10</time><span>Giao diện Việt + Anh, lớp loại mũi, tên file, phiếu PDF <i>PR #13–#16</i></span></li>
@@ -449,7 +440,7 @@ h2{margin-top:30px}
 <li><span>Nạp thử BMP và <code>.dat</code> vào APEX3, HQ-PDS, Raynen</span></li>
 <li><span>David dùng thử app và duyệt</span></li>
 <li><span>Số liệu K1 (vùng kim) và K8 (ngưỡng theo mặt sau) từ xưởng; trả lời N1–N9 trong Phiếu chốt</span></li>
-<li><span>Khảo sát xưởng dự kiến 05/12/2026, rồi dệt thử 3 mẫu UAT (<a href="#p3">P3</a>)</span></li>
+<li><span>Cổng G0 ở xưởng (chờ David mang file thử, lịch ở Phiếu chốt c20), rồi dệt thử 3 mẫu UAT ở G1 (<a href="#p3">P3</a>)</span></li>
 </ul></div>
 <div class="tricol risk"><h3>Rủi ro</h3><ul class="tlv">
 <li><span>Ngưỡng float, mật độ, mã mũi, bộ ghi <code>.dat</code> chưa kiểm chứng với file và máy thật</span></li>
@@ -575,6 +566,7 @@ h2{margin-top:30px}
 <h2 id="p4">P4. Lịch sử các bản spec</h2>
 <details open><summary>Lịch sử các bản spec</summary>
 <div class="wrap"><table class="t"><thead><tr><th>Bản</th><th>Ngày giờ (UTC+7)</th><th>Thay đổi</th></tr></thead><tbody>
+<tr><td>2.37 <span class="tg new">Mới 08/12 16:30</span></td><td class="stamp">08/12/2026 16:30</td><td>Theo David (08/12): B1 “Đã xong” chỉ ghi tiến độ làm sản phẩm, bỏ các dòng log bản spec (đã có ở P4); sửa dòng chờ “Khảo sát xưởng 05/12” thành cổng G0.</td></tr>
 <tr><td>2.36 <span class="tg new">Mới 08/12 17:00</span></td><td class="stamp">08/12/2026 17:00</td><td>Theo David (08/12): mục Tầm nhìn thêm phần “Bộ não KnitAI” (kho tri thức + RAG, bộ lệnh và kiểm tra thành MCP server, bộ nhớ xưởng; model cắm vào, LoRA sau G2); Phiếu chốt thêm d14 (kho .DAT cũ kèm ghi chú lỗi).</td></tr>
 <tr><td>2.35 <span class="tg new">Mới 08/12 16:00</span></td><td class="stamp">08/12/2026 16:00</td><td>Theo David (08/12): thêm mục “Tầm nhìn: AI làm và tự kiểm từng bước thiết kế” trước Lộ trình (bộ kiểm tra theo tầng, chỗ đã khớp và còn hở, thứ tự làm).</td></tr>
 <tr><td>2.34 <span class="tg new">Mới 08/12 14:40</span></td><td class="stamp">08/12/2026 14:40</td><td>David chốt c21 (08/12): AI tạo motif và biến tấu từ kho làm sau G0, trong lúc chuẩn bị G1, coi là thử nghiệm.</td></tr>

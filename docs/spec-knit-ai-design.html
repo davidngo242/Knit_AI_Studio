@@ -79,7 +79,7 @@ h2{margin-top:30px}
 <main>
 <h1>Spec BA – KnitAI</h1>
 <div class="hero">
-<p class="meta">Bản <b>2.32</b> · cập nhật <b>08/12/2026 12:40</b> (giờ Việt Nam, UTC+7) · <a href="#p4">lịch sử bản</a> · <button type="button" id="expall">Mở hết</button> <button type="button" id="colall">Thu hết</button></p>
+<p class="meta">Bản <b>2.33</b> · cập nhật <b>08/12/2026 12:50</b> (giờ Việt Nam, UTC+7) · <a href="#p4">lịch sử bản</a> · <button type="button" id="expall">Mở hết</button> <button type="button" id="colall">Thu hết</button></p>
 <div class="sumgrid">
 <div data-go="a1" class="sumcard"><h3>Mục tiêu</h3><p>Web app AI giúp người không thạo vẽ tạo mẫu dệt kim phẳng 7G và 12G, xuất file cho APEX3 / KnitPaint, HQ-PDS, Raynen. Chỉ dùng nội bộ xưởng.</p></div>
 <div data-go="b4" class="sumcard"><h3>Đã có</h3><p>App dùng thử chạy local (v0.9): Studio 2 chế độ, AI dạng plugin, thư viện mẫu, 4 lệnh kiểu KnitPaint, bảng mã 0–255, phiếu PDF, giao diện Việt và Anh.</p></div>
@@ -372,9 +372,10 @@ h2{margin-top:30px}
 <div class="part" id="B">B. Tiến độ phát triển<small>Đang làm, kế hoạch 4 tuần, version và hướng mở rộng</small></div>
 
 <h2 id="b1">B1. Tổng quan tiến độ</h2>
-<aside class="key sum"><b class="kt">Ý chính</b><ul><li>Mới nhất: spec 2.32 (08/12 12:40); app dùng thử bản v0.9 chạy local.</li><li>Đang chờ: <code>.dat</code> thật và bảng mã KnitPaint, mật độ thật 7G/12G, nạp thử BMP và <code>.dat</code>, David dùng thử app.</li><li>Rủi ro lớn nhất: ngưỡng, mật độ, mã mũi <b>chưa kiểm chứng</b> với máy và file thật.</li></ul></aside>
+<aside class="key sum"><b class="kt">Ý chính</b><ul><li>Mới nhất: spec 2.33 (08/12 12:50); app dùng thử bản v0.9 chạy local.</li><li>Đang chờ: <code>.dat</code> thật và bảng mã KnitPaint, mật độ thật 7G/12G, nạp thử BMP và <code>.dat</code>, David dùng thử app.</li><li>Rủi ro lớn nhất: ngưỡng, mật độ, mã mũi <b>chưa kiểm chứng</b> với máy và file thật.</li></ul></aside>
 <div class="tri">
 <div class="tricol ok"><h3>Đã xong <span class="mutei">mới nhất trước, giờ UTC+7</span></h3><ul class="tlv">
+<li><time>08/12 12:50</time><span>Spec 2.33, mốc “Giai đoạn 2” đổi thành “sau G2” chờ chốt (c21)</span></li>
 <li><time>08/12 12:40</time><span>Spec 2.32, bảng thuật ngữ MVP/G0/G1/G2/v1.5 duy nhất, sửa các chỗ định nghĩa lệch</span></li>
 <li><time>08/12 11:45</time><span>Spec 2.31, chốt x28–x31 (màu dùng chung, tên file linh hoạt), code sau G0</span></li>
 <li><time>07/12 20:56</time><span>Spec 2.30, thêm mục “Lộ trình &amp; các cổng” (G0, G1, G2, 8 tuần, việc hoãn) ngay sau Dashboard.</span></li>
@@ -528,6 +529,7 @@ h2{margin-top:30px}
 <h2 id="p4">P4. Lịch sử các bản spec</h2>
 <details open><summary>Lịch sử các bản spec</summary>
 <div class="wrap"><table class="t"><thead><tr><th>Bản</th><th>Ngày giờ (UTC+7)</th><th>Thay đổi</th></tr></thead><tbody>
+<tr><td>2.33 <span class="tg new">Mới 08/12 12:50</span></td><td class="stamp">08/12/2026 12:50</td><td>Bảng rủi ro: AI tạo motif và biến tấu từ kho tạm ghi “sau G2, thử nghiệm”, chờ David chốt (Phiếu chốt c21).</td></tr>
 <tr><td>2.32 <span class="tg new">Mới 08/12 12:40</span></td><td class="stamp">08/12/2026 12:40</td><td>Theo David (08/12): gom MVP, G0, G1, G2, v1.5 thành một bảng thuật ngữ duy nhất ở đầu mục Lộ trình, kèm sơ đồ cổng nằm trên đường tới MVP; sửa các chỗ lệch ở A1, A5 (mốc 4 tuần, “tầng 1.5”, “xuất .dat mở trong KnitPaint”), rủi ro (“giai đoạn”).</td></tr>
 <tr><td>2.31 <span class="tg new">Mới 08/12 11:45</span></td><td class="stamp">08/12/2026 11:45</td><td>Theo David (08/12): x28–x31 chốt bảng màu sợi dùng chung cho các chi tiết của một sản phẩm, tên file xuất linh hoạt; code làm sau G0 (IN5).</td></tr>
 <tr><td>2.30 <span class="tg new">Mới 07/12 20:56</span></td><td class="stamp">07/12/2026 20:56</td><td>Theo David (07/12): thêm mục “Lộ trình &amp; các cổng kiểm chứng” ngay sau Dashboard: G0 là gì và làm gì, tiêu chí G0/G1/G2, lộ trình 8 tuần, việc hoãn sau G0, trạng thái hiện tại. Nội dung lấy từ bộ 6 tài liệu G0 và quyết định 07/12 12:42; tiêu chí cổng ghi rõ là đề xuất chờ duyệt.</td></tr>
@@ -613,7 +615,7 @@ h2{margin-top:30px}
 <tr><td>Khung + chữ + logo vector ra lưới và file (bo cổ 12G)</td><td>Cao</td><td>3–4 tuần</td><td>Làm ngay trong MVP</td></tr>
 <tr><td>Ảnh chụp vải ra lưới Jacquard 7G; AI hiểu ý (tiếng Việt ra thông số); mô phỏng vân len</td><td>Cao / trung bình–cao / cao</td><td>2–3 tuần / 1–2 tuần / 1 tuần</td><td>MVP</td></tr>
 <tr><td>Đọc kho <code>.dat</code> cũ để số hóa thư viện</td><td>Trung bình–cao (MIT đã có công cụ <code>dat2png</code>)</td><td>1 tuần thử</td><td>Thử sớm, mở khóa biến tấu từ kho</td></tr>
-<tr><td>AI tạo motif bằng mô hình ảnh; AI biến tấu từ kho</td><td>Trung bình–thấp / trung bình</td><td>2 tuần thử / 3–4 tuần</td><td>Giai đoạn 2, coi là thử nghiệm</td></tr>
+<tr><td>AI tạo motif bằng mô hình ảnh; AI biến tấu từ kho</td><td>Trung bình–thấp / trung bình</td><td>2 tuần thử / 3–4 tuần</td><td>Sau G2, coi là thử nghiệm <span class="s warn">chờ David chốt (c21)</span></td></tr>
 <tr><td>Xuất đa hãng (Hengqiang, Raynen)</td><td>Trung bình</td><td>1 tuần mỗi hãng</td><td>Sau khi chốt hãng đầu tiên</td></tr>
 <tr><td>Chương trình bo cổ 12G (knitout, ghi <code>.dat</code>, KnitPaint xử lý)</td><td>Trung bình</td><td>2–3 tháng</td><td>Sau cổng G2, cần thợ lập trình KnitPaint đối chiếu</td></tr>
 <tr><td>Tự mô phỏng máy chạy</td><td>Làm được, giá trị thêm thấp</td><td>Nhiều tháng</td><td>Báo cáo khuyên chỉ làm trình xem đơn giản; xem dòng 5 ở trên</td></tr>

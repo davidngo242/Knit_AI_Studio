@@ -15,12 +15,12 @@
 | AG-011 | Bug | Trung bình | Mới | Tập luật kiểm và thuật toán denoise giữa Python và TypeScript chưa đồng bộ |
 | AG-012 | Đề xuất sửa | Thấp | Mới | Lệch nhãn nút tự chèn mũi bắt sợi giữa Studio và màn Xuất xưởng |
 | AG-013 | Thiếu test | Thấp | Mới | CI chưa chạy frontend unit test và chưa test được scripts/start.ps1 trên VM Linux |
-| AG-014 | Tài liệu lệch code | Trung bình | Mới | Mã 6/7 gán nhóm và nhãn transfer thay vì move (và dùng cho hàng chéo vặn thừng) |
-| AG-015 | Tài liệu lệch code | Cao | Mới | Mã 20/30 ghi là transfer thuần (thiếu knit +) và bảng mã thiếu cặp transfer thuần 80/90 |
-| AG-016 | Tài liệu lệch code | Trung bình | Mới | Mã 101/102 ghi nhãn split F→B/B→F và ghi chú "không liệt kê" lệch với Help "Front/back split knit" |
-| AG-017 | Tài liệu lệch code | Trung bình | Mới | Thiếu nhiều mã KnitPaint trong stitch-codes.json (8, 99, 122–124, nhóm transfer/move, package) và 61/71 không có ở bảng 02 |
+| AG-014 | Tài liệu lệch code | Trung bình | Đã sửa (PR này) | Mã 6/7 gán nhóm và nhãn transfer thay vì move (và dùng cho hàng chéo vặn thừng) |
+| AG-015 | Tài liệu lệch code | Cao | Đã sửa nhãn, thêm 80/90; hướng chuyển chờ G0 | Mã 20/30 ghi là transfer thuần (thiếu knit +) và bảng mã thiếu cặp transfer thuần 80/90 |
+| AG-016 | Tài liệu lệch code | Trung bình | Đã sửa (PR này) | Mã 101/102 ghi nhãn split F→B/B→F và ghi chú "không liệt kê" lệch với Help "Front/back split knit" |
+| AG-017 | Tài liệu lệch code | Trung bình | Sửa một phần: thêm 8, 80, 90; còn 99, 122–124 | Thiếu nhiều mã KnitPaint trong stitch-codes.json (8, 99, 122–124, nhóm transfer/move, package) và 61/71 không có ở bảng 02 |
 | AG-018 | Tài liệu lệch code | Nghi vấn | Mới | Nhãn và ghi chú phạm vi dòng máy của mã 9, 17/18, 91–95, 118/119, 216/217 lệch với Help KnitPaint |
-| AG-019 | Tài liệu lệch code | Cao | Mới | Nghĩa và dải giá trị các cột Option Line R3, R6, R7, R11 trong option-lines.json lệch Help SSG/SIG và pm.zip |
+| AG-019 | Tài liệu lệch code | Cao | Sửa R6, R7, R11; R3 chờ G0 | Nghĩa và dải giá trị các cột Option Line R3, R6, R7, R11 trong option-lines.json lệch Help SSG/SIG và pm.zip |
 | AG-020 | Tài liệu lệch code | Nghi vấn | Mới | Các cột Option Line L1, L3, L4, L12–L14, R1/R2, R8, R10, R13, R15 lệch mô hình/dòng máy và thiếu R4, R16, L20 |
 | AG-021 | Tài liệu lệch code | Nghi vấn | Mới | Bảng màu hiển thị stitch-codes.json và BMP xuất không khớp Table1.cot mặc định của KnitPaint |
 | AG-022 | Tài liệu lệch code | Thấp | Mới | Nhãn tiếng Việt/Anh không thống nhất (mặt phải/trước) và có khóa trùng/thừa bị ghi đè trong en.ts |
@@ -257,7 +257,7 @@
   - `stitch-codes.json:94-97`: `"code": 6, "group": "transfer", "vi": "Dệt phải + chuyển sang trái 1", "en": "Front knit + transfer 1 left"`.
   - `02-bang-ma-va-option-line.md:30`: `| 6, 7 | Front knit + **move** 1P trái/phải | 6 có | ghi "transfer" | **Lệch**: help gọi là move; cần sửa nhãn |`.
 - Gợi ý giải pháp: Sau G0 khi đối chiếu bản KnitPaint thật ở xưởng, đổi nhóm/nhãn mã `6`/`7` sang `move` và rà lại mã dùng trong `cable_simple` cùng khóa `en.ts`.
-- Trạng thái: Mới
+- Trạng thái: Đã sửa (PR này)
 
 ### AG-015 Mã 20/30 ghi là transfer thuần (thiếu knit +) và bảng mã thiếu cặp transfer thuần 80/90
 - Ngày giờ (giờ VN), máy (laptop/PC): 08/12/2026 12:35 (UTC+7), VM Linux (hostname: `devbox`)
@@ -274,7 +274,7 @@
   - `stitch-codes.json:188-195`: `"code": 20, "group": "transfer", "vi": "Chuyển kim trước → sau", "note": "...tài liệu KnitPaint không liệt kê."`; thiếu hẳn `"code": 80` và `"code": 90` trong danh sách 41 mã.
   - `02-bang-ma-va-option-line.md:37`: `| 20, 30 | Front/back knit + transfer | | ghi "transfer F→B/B→F" | **Lệch**: transfer thuần (không dệt) là **80, 90** |`.
 - Gợi ý giải pháp: Chờ kiểm tra file `.DAT` thật từ xưởng ở G0 để chốt nghĩa `20/30` và bổ sung `80/90` cùng ký hiệu vẽ trong `StudioView`.
-- Trạng thái: Mới
+- Trạng thái: Đã sửa nhãn, thêm 80/90; hướng chuyển chờ G0
 
 ### AG-016 Mã 101/102 ghi nhãn split F→B/B→F và ghi chú "không liệt kê" lệch với Help "Front/back split knit"
 - Ngày giờ (giờ VN), máy (laptop/PC): 08/12/2026 12:35 (UTC+7), VM Linux (hostname: `devbox`)
@@ -291,7 +291,7 @@
   - `stitch-codes.json:318-325`: `"code": 101, "en": "Split front to back", "note": "Theo knitout_to_dat_python; tài liệu KnitPaint không liệt kê."`.
   - `02-bang-ma-va-option-line.md:44`: `| 101, 102 | Front/back **split knit** (nhóm 101, 102, 106–109, 126–129) | | ghi "split F→B" | Sửa nhãn |`.
 - Gợi ý giải pháp: Sau G0, sửa nhãn `101/102` theo bảng KnitPaint xưởng và cập nhật lại ghi chú nguồn cho khớp Help.
-- Trạng thái: Mới
+- Trạng thái: Đã sửa (PR này)
 
 ### AG-017 Thiếu nhiều mã KnitPaint trong stitch-codes.json (8, 99, 122–124, nhóm transfer/move, package) và 61/71 không có ở bảng 02
 - Ngày giờ (giờ VN), máy (laptop/PC): 08/12/2026 12:35 (UTC+7), VM Linux (hostname: `devbox`)
@@ -308,7 +308,7 @@
 - Bằng chứng:
   - Đếm trực tiếp danh sách `"code"` trong `stitch-codes.json:41-412` được 41 mã; đối chiếu dòng 23–52 của `02-bang-ma-va-option-line.md`.
 - Gợi ý giải pháp: Sau G0 khi biết đúng loại máy ở Select Machine, bổ sung các mã thiếu thực sự cần thiết (`8, 80, 90, 99`, `122–124`...) và kiểm tra lại nguồn của `61/71`.
-- Trạng thái: Mới
+- Trạng thái: Sửa một phần: thêm 8, 80, 90; còn 99, 122–124
 
 ### AG-018 Nhãn và ghi chú phạm vi dòng máy của mã 9, 17/18, 91–95, 118/119, 216/217 lệch với Help KnitPaint
 - Ngày giờ (giờ VN), máy (laptop/PC): 08/12/2026 12:35 (UTC+7), VM Linux (hostname: `devbox`)
@@ -345,7 +345,7 @@
 - Bằng chứng:
   - `option-lines.json:145-223` đối chiếu `02-bang-ma-va-option-line.md:16,82,85,86,90,104`.
 - Gợi ý giải pháp: Chờ G0 chốt loại máy và mô hình bản vẽ gốc vs `.QFD`/Auto Process rồi sửa `R3, R6, R7, R11` trong `option-lines.json`.
-- Trạng thái: Mới
+- Trạng thái: Sửa R6, R7, R11; R3 chờ G0
 
 ### AG-020 Các cột Option Line L1, L3, L4, L12–L14, R1/R2, R8, R10, R13, R15 lệch mô hình/dòng máy và thiếu R4, R16, L20
 - Ngày giờ (giờ VN), máy (laptop/PC): 08/12/2026 12:35 (UTC+7), VM Linux (hostname: `devbox`)

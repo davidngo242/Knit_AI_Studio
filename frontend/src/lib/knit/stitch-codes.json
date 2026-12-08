@@ -92,19 +92,33 @@
   },
   {
    "code": 6,
-   "group": "transfer",
-   "vi": "Dệt phải + chuyển sang trái 1",
-   "en": "Front knit + transfer 1 left",
+   "group": "move",
+   "vi": "Dệt phải + dịch sang trái 1",
+   "en": "Front knit + move 1 left",
    "color": "#f39c6b",
-   "basic": false
+   "basic": false,
+   "note": "Help KnitPaint gọi là move (dịch), không phải transfer; mã 6 có ở cả 12 file .DAT xưởng. Hướng trái/phải theo Help, chưa thử trên máy.",
+   "noteEn": "KnitPaint help calls this move, not transfer; code 6 appears in all 12 workshop .DAT files. Left/right per help, not yet tested on a machine."
   },
   {
    "code": 7,
-   "group": "transfer",
-   "vi": "Dệt phải + chuyển sang phải 1",
-   "en": "Front knit + transfer 1 right",
+   "group": "move",
+   "vi": "Dệt phải + dịch sang phải 1",
+   "en": "Front knit + move 1 right",
    "color": "#d35400",
-   "basic": false
+   "basic": false,
+   "note": "Xem mã 6.",
+   "noteEn": "See code 6."
+  },
+  {
+   "code": 8,
+   "group": "move",
+   "vi": "Dệt sau + dịch sang trái 1",
+   "en": "Back knit + move 1 left",
+   "color": "#7d3c98",
+   "basic": false,
+   "note": "Help KnitPaint: Back knit + move 1P trái. Chưa có trong 12 file .DAT xưởng.",
+   "noteEn": "KnitPaint help: Back knit + move 1P left. Not in the 12 workshop .DAT files."
   },
   {
    "code": 9,
@@ -187,18 +201,18 @@
   {
    "code": 20,
    "group": "transfer",
-   "vi": "Chuyển kim trước → sau",
-   "en": "Transfer front to back",
+   "vi": "Dệt trước + chuyển mũi",
+   "en": "Front knit + transfer",
    "color": "#2e86de",
    "basic": false,
-   "note": "Có trong knitout_to_dat_python và bản nháp của mình; tài liệu KnitPaint không liệt kê.",
-   "noteEn": "In knitout_to_dat_python and our draft; not listed in the KnitPaint reference."
+   "note": "Help KnitPaint: Front knit + transfer (vừa dệt vừa chuyển), không phải transfer thuần (thuần là 80/90). Hướng chuyển chưa rõ, chờ G0.",
+   "noteEn": "KnitPaint help: Front knit + transfer (knits and transfers); pure transfer is 80/90. Transfer direction unknown until G0."
   },
   {
    "code": 30,
    "group": "transfer",
-   "vi": "Chuyển kim sau → trước",
-   "en": "Transfer back to front",
+   "vi": "Dệt sau + chuyển mũi",
+   "en": "Back knit + transfer",
    "color": "#7fb3e8",
    "basic": false,
    "note": "Xem mã 20.",
@@ -257,12 +271,32 @@
    "basic": false
   },
   {
+   "code": 80,
+   "group": "transfer",
+   "vi": "Chuyển mũi thuần (không dệt)",
+   "en": "Pure transfer (no knit)",
+   "color": "#1f6fb2",
+   "basic": false,
+   "note": "Help KnitPaint: 80/90 là transfer thuần. Hướng trước→sau hay sau→trước chưa rõ, chờ G0.",
+   "noteEn": "KnitPaint help: 80/90 are pure transfer. Front-to-back vs back-to-front unknown until G0."
+  },
+  {
    "code": 88,
    "group": "tuck",
    "vi": "Bắt sợi cả hai mặt",
    "en": "Front and back tuck",
    "color": "#c490d5",
    "basic": false
+  },
+  {
+   "code": 90,
+   "group": "transfer",
+   "vi": "Chuyển mũi thuần (không dệt), cặp với 80",
+   "en": "Pure transfer (no knit), pair of 80",
+   "color": "#5a9bd4",
+   "basic": false,
+   "note": "Xem mã 80.",
+   "noteEn": "See code 80."
   },
   {
    "code": 91,
@@ -317,18 +351,18 @@
   {
    "code": 101,
    "group": "transfer",
-   "vi": "Chia mũi trước → sau (split)",
-   "en": "Split front to back",
+   "vi": "Dệt chia mũi trước (split knit)",
+   "en": "Front split knit",
    "color": "#7db2e8",
    "basic": false,
-   "note": "Theo knitout_to_dat_python; tài liệu KnitPaint không liệt kê.",
-   "noteEn": "From knitout_to_dat_python; not listed in the KnitPaint reference."
+   "note": "Help KnitPaint: Front/back split knit (nhóm 101, 102, 106–109, 126–129). Nhãn cũ 'split F→B' lấy từ knitout_to_dat_python.",
+   "noteEn": "KnitPaint help: Front/back split knit (group 101, 102, 106–109, 126–129). Old label 'split F→B' came from knitout_to_dat_python."
   },
   {
    "code": 102,
    "group": "transfer",
-   "vi": "Chia mũi sau → trước (split)",
-   "en": "Split back to front",
+   "vi": "Dệt chia mũi sau (split knit)",
+   "en": "Back split knit",
    "color": "#9bc4ed",
    "basic": false,
    "note": "Xem mã 101.",
@@ -397,8 +431,8 @@
    "en": "Front miss (independent carrier move)",
    "color": "#a7b1be",
    "basic": false,
-   "note": "Theo knitout_to_dat_python; tài liệu KnitPaint không có mã này.",
-   "noteEn": "From knitout_to_dat_python; not in the KnitPaint reference."
+   "note": "Help KnitPaint có mã này (miss + cò chạy riêng) nhưng chỉ cho LAPIS, SWG021/041; chưa biết máy xưởng có dùng được không.",
+   "noteEn": "Present in KnitPaint help (miss + independent carrier) but only for LAPIS, SWG021/041; unknown if workshop machines support it."
   },
   {
    "code": 217,
@@ -407,8 +441,8 @@
    "en": "Back miss (independent carrier move)",
    "color": "#bcc3cd",
    "basic": false,
-   "note": "Theo knitout_to_dat_python; tài liệu KnitPaint không có mã này.",
-   "noteEn": "From knitout_to_dat_python; not in the KnitPaint reference."
+   "note": "Help KnitPaint có mã này (miss + cò chạy riêng) nhưng chỉ cho LAPIS, SWG021/041; chưa biết máy xưởng có dùng được không.",
+   "noteEn": "Present in KnitPaint help (miss + independent carrier) but only for LAPIS, SWG021/041; unknown if workshop machines support it."
   }
  ]
 }

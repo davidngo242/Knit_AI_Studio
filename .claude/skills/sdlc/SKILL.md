@@ -5,11 +5,12 @@ description: Quy trình SDLC nhiều vai cho KnitAI (BA, Design, Dev, Test, QA, 
 
 # SDLC nhiều vai cho KnitAI Studio
 
-Mỗi tính năng đi qua 7 vai theo thứ tự. Mỗi vai có đầu vào, đầu ra, cổng chuyển (gate). Chưa qua gate thì không sang vai sau. Quy tắc chung vẫn theo `CLAUDE.md` (tiếng Việt ngắn gọn, không push main, không sửa/nới test cho qua).
+Mỗi tính năng đi qua 7 vai theo thứ tự. Mỗi vai có đầu vào, đầu ra, cổng chuyển (gate). Chưa qua gate thì không sang vai sau. Quy tắc chung vẫn theo `CLAUDE.md` (tiếng Việt ngắn gọn, không force push, không sửa/nới test cho qua; việc push/merge PR theo mục "Mức xác nhận" của `CLAUDE.md`).
 
 Tài liệu nền: `docs/spec-knit-ai-design.html` (nguồn chính), `docs/sdlc/` (user story, test plan, checklist, kịch bản End-user).
 
 ## Cách chạy bằng subagent
+Chỉ chạy đủ 7 subagent khi David bảo ("chạy quy trình", "nghiệm thu", "review"). Mặc định tự đi qua checklist của vai Test và Reviewer, không spawn subagent (tốn hạn mức).
 Mỗi vai là một subagent riêng (Agent tool, `general-purpose`), chạy tuần tự (Test và QA có thể song song). Prompt cho subagent phải có: tên vai, tính năng (mã US-xx), đường dẫn tài liệu vào, tài liệu phải ghi ra, gate. Subagent Test/Reviewer **không được sửa code của Dev**: chỉ báo lỗi, Dev sửa. Vai Dev là vai duy nhất sửa `backend/` và `frontend/`.
 Việc nhỏ (fix lặt vặt) thì một mình làm nhưng vẫn tự đi qua checklist của vai Test và Reviewer.
 

@@ -61,6 +61,48 @@ def test_project_rejects_bad_input():
     assert client.post("/api/projects", json=project(name="")).status_code == 422
 
 
+@pytest.mark.parametrize("piece", ["polo", "cuff", "body", "vest", "uneck", "vneck",
+                                   "front", "back", "sleeve", "placket", "hemband", "scarf", "free"])
+def test_project_accepts_every_wizard_piece(piece):
+    """AG-024: every PieceId of the frontend Wizard must be accepted by POST /api/projects."""
+    r = client.post("/api/projects", json=project(piece=piece))
+    assert r.status_code == 201
+    assert client.get(f"/api/projects/{r.json()['id']}").json()["piece"] == piece
+
+
+@pytest.mark.parametrize("piece", ["collar", "blanket", "", "FRONT"])
+def test_project_rejects_unknown_piece(piece):
+    assert client.post("/api/projects", json=project(piece=piece)).status_code == 422
+
+
+def test_project_patch_updates_size_fields():
+    """AG-040: PUT must apply needles/rows/wcm/hcm (Studio insert/delete rows or needles) to file and index."""
+    pid = client.post("/api/projects", json=project()).json()["id"]
+    body = {"name": "Bo cổ thử", "wcm": 50.5, "hcm": 10, "needles": 5, "rows": 4,
+            "data": {"base": [[0, 1, 0, 1, 0]] * 4, "pal": ["#112233", "#ffffff"]}}
+    up = client.put(f"/api/projects/{pid}", json=body)
+    assert up.status_code == 200
+    for rec in (up.json(), client.get(f"/api/projects/{pid}").json(),
+                next(p for p in client.get("/api/projects").json() if p["id"] == pid)):
+        assert (rec["wcm"], rec["hcm"], rec["needles"], rec["rows"]) == (50.5, 10, 5, 4)
+
+
+@pytest.mark.parametrize("bad", [{"needles": 0}, {"rows": 4001}, {"wcm": 0}, {"hcm": -1}, {"wcm": 201},
+                                 {"needles": 2001}, {"thumb": "javascript:alert(1)"}])
+def test_project_patch_rejects_bad_input(bad):
+    pid = client.post("/api/projects", json=project()).json()["id"]
+    assert client.put(f"/api/projects/{pid}", json=bad).status_code == 422
+    rec = client.get(f"/api/projects/{pid}").json()
+    assert (rec["wcm"], rec["hcm"], rec["needles"], rec["rows"]) == (40, 8, 4, 3)
+
+
+def test_project_patch_rejects_oversized_data(monkeypatch):
+    from app.api import projects as api_projects
+    monkeypatch.setattr(api_projects, "MAX_DATA_CHARS", 50)
+    pid = client.post("/api/projects", json=project(data={})).json()["id"]
+    assert client.put(f"/api/projects/{pid}", json={"data": {"x": "y" * 100}}).status_code == 422
+
+
 def pkg(**kw):
     p = {"name": "Bo cổ An Phát", "gauge": "12G", "machine": "hq_pds", "wcm": 40, "hcm": 8,
          "grid": [[-1, 0, 1, 0], [0, 1, 1, 0], [0, 0, 0, 0]], "palette": ["#1f3a5f", "#efe6d2"],

@@ -1,5 +1,8 @@
 # Test plan và kịch bản E2E (bản dùng thử 04/12)
 
+> **Ghi chú 09/12/2026:** đây là hồ sơ mốc dùng thử 04/12. Phạm vi và trạng thái hiện hành theo spec (`docs/spec-knit-ai-design.html`) và `docs/ky-thuat/04-dac-ta-phan-mem.md`. Các chỗ dưới đây đã sửa cho khớp app trên `main` ngày 09/12 được ghi "(09/12)".
+> Chưa có ca cho các nhóm đã merge sau 04/12: tách vùng SegFormer, tab Lệnh và AI lập kế hoạch lệnh, bảng mã 0–255 + Option Line, song ngữ Việt/Anh, lưu trữ local-first (`.lock`, `.trash`, quét lại chỉ mục), Tính dáng (`#tinh-dang`), Wizard 2 tầng Sản phẩm → Chi tiết và kiểu mặt sau.
+
 ## Phạm vi và chiến lược
 - Tầng 1, đơn vị: `cd backend && pytest -q` (hiện có engine, BMP, presets, API; nhánh grid thêm locate/grid). Ghi số pass/fail mỗi lần. Không sửa/nới test cho qua.
 - Tầng 2, API: gọi `/api/machines`, `/api/grid/from-image`, `/api/grid/check`, xuất gói bằng `TestClient`/curl.
@@ -8,16 +11,16 @@
 - Mức lỗi: **Chặn** (mất dữ liệu, xuất sai, treo), **Lớn**, **Nhỏ**.
 
 ## Môi trường và dữ liệu
-- Backend FastAPI + frontend Next.js, trình duyệt Chromium 1366×768 và 390×844 (điện thoại).
+- Backend FastAPI + frontend Next.js, trình duyệt Chromium 1366×768 (chỉ hỗ trợ máy tính, không kiểm điện thoại; spec A5 08/12).
 - Dữ liệu mẫu: `samples/bmp/` (calibration, jacquard 7G, bo cổ polo 12G; 8-bit, 8-bit idx1, 24-bit). Ảnh đầu vào test tự sinh bằng script (gradient, 2 màu, chữ, nhiễu); **không dùng ảnh khách** (`customer/`).
-- Lưới chuẩn có đáp án: 20×10, một hàng 1 màu nền, một đoạn màu B dài 7 mũi cách nhau 8 mũi (float 8 > Lmax 5) → đúng 1 lỗi float ở vị trí biết trước.
+- Lưới chuẩn có đáp án: 20×10, một hàng 1 màu nền, một đoạn màu B dài 7 mũi cách nhau 8 mũi (float 8 > Lmax; preset 7G = 4, 12G = 6) → đúng 1 lỗi float ở vị trí biết trước.
 
 ## Ca test
 
 ### Thư viện (US-01)
 | ID | Bước | Kỳ vọng | Ưu tiên |
 |---|---|---|---|
-| T-LIB-1 | Mở app lần đầu | Trạng thái rỗng + nút Tạo mới | P |
+| T-LIB-1 | Mở app lần đầu (thư viện trống) | Tự nạp 6 mẫu ví dụ, có thông báo; xóa hết mẫu thì hiện trạng thái rỗng + nút Tạo mới (09/12) | P |
 | T-LIB-2 | Lưu dự án, reload trang | Dự án còn, đủ tên/cỡ kim/ngày/thẻ | P |
 | T-LIB-3 | Tìm "bo" rồi tìm "zzz" | Kết quả đúng; không kết quả có thông báo | P |
 | T-LIB-4 | Biến tấu mẫu cũ rồi sửa | Mẫu gốc nguyên vẹn | P |
@@ -26,8 +29,8 @@
 ### Tạo mới (US-02, 03, 04)
 | ID | Bước | Kỳ vọng | Ưu tiên |
 |---|---|---|---|
-| T-NEW-1 | Tải png hợp lệ, chọn 12G 120×40 | Lưới 120×40, ô đúng tỷ lệ 12G | P |
-| T-NEW-2 | Tải file .txt đổi đuôi .png / ảnh 0 byte / > 10 MB | Lỗi tiếng Việt, không treo, không crash server | P |
+| T-NEW-1 | Tải png hợp lệ, chọn 12G, nhập kích thước theo cm (vd 40×8 cm) | Số kim × hàng đúng theo mật độ preset (40×8 cm 12G = 188×54), ô đúng tỷ lệ 12G (09/12: Wizard chỉ nhập cm) | P |
+| T-NEW-2 | Tải file .txt đổi đuôi .png / ảnh 0 byte / > 15 MB | Lỗi tiếng Việt, không treo, không crash server | P |
 | T-NEW-3 | Chọn mẫu kho → biến tấu | Vào 3 phương án, gốc không đổi | P |
 | T-NEW-4 | Ảnh 300×300 | < 5 s, ghi thời gian | P |
 | T-NEW-5 | Ảnh 1 màu phẳng | Ra lưới 1 màu, không lỗi chia 0 | P |
@@ -45,7 +48,7 @@
 ### Studio (US-06, 07)
 | ID | Bước | Kỳ vọng | Ưu tiên |
 |---|---|---|---|
-| T-STU-1 | Vẽ chấm, tô vùng, tẩy, gõ chữ | Đúng ô, đúng màu | P |
+| T-STU-1 | Vẽ chấm, tô vùng, hút màu, mẫu con, chọn vùng | Đúng ô, đúng màu (09/12: Studio chưa có tẩy, gõ chữ) | P |
 | T-STU-2 | Undo/Redo 30 bước | Về đúng trạng thái từng bước; bước 31 không làm hỏng | P |
 | T-STU-3 | Kéo thanh Số màu | Lưới cập nhật < 1 s (đo), số màu đúng | P |
 | T-STU-4 | Bật Vân sợi len rồi tắt | Không mất ô nào | P |
@@ -56,10 +59,10 @@
 ### Kiểm lỗi (US-08)
 | ID | Bước | Kỳ vọng | Ưu tiên |
 |---|---|---|---|
-| T-CHK-1 | Lưới chuẩn có đáp án (float 8, Lmax 5) | Đúng 1 lỗi tại vị trí biết trước | P |
+| T-CHK-1 | Lưới chuẩn có đáp án (float 8, Lmax theo preset) | Đúng 1 lỗi tại vị trí biết trước | P |
 | T-CHK-2 | Biên: float đúng bằng Lmax; Lmax+1 | Bằng Lmax không báo; +1 báo | P |
 | T-CHK-3 | 7G và 12G cùng lưới | Dùng đúng Lmax từng preset | P |
-| T-CHK-4 | Lưới 4 màu trong 1 hàng, giới hạn 3 | Mức Chặn | P |
+| T-CHK-4 | Lưới 4 màu trong 1 hàng (mặc định 3, tối đa 4); lưới 5 màu | 4 màu: Cảnh báo; 5 màu: Chặn (09/12, `checks.ts`) | P |
 | T-CHK-5 | Bấm lỗi trong danh sách | Canvas nhảy tới ô đúng | P |
 | T-CHK-6 | Sửa tay xóa lỗi | Danh sách cập nhật < 1 s, hết lỗi | P |
 | T-CHK-7 | Preset `pending_workshop` | UI ghi "tạm, chờ xưởng" | P |
@@ -71,7 +74,7 @@
 | T-SET-2 | Kết nối Gemini mock lỗi 401 | Thông báo lý do; app vẫn chạy bằng bộ luật | P |
 | T-SET-3 | Lưu khóa rồi reload | Khóa che (••••), không có trong file git/log | P |
 | T-SET-4 | Ngắt kết nối | Quay về bộ luật; dữ liệu không mất | P |
-| T-SET-5 | Gửi ảnh qua module ngoài lần đầu | Có hộp xác nhận | P |
+| T-SET-5 | Tạo ảnh từ mô tả bằng module Image AI đám mây | Có hộp xác nhận; chỉ gửi mô tả và bảng màu, không gửi ảnh (09/12) | P |
 | T-SET-6 | Ollama không chạy | Báo "không thấy Ollama ở địa chỉ…" | N |
 
 ### Xuất gói (US-10)
@@ -79,7 +82,7 @@
 |---|---|---|---|
 | T-EXP-1 | Xuất lưới hợp lệ | Zip có bmp, mockup, phiếu | P |
 | T-EXP-2 | Đọc BMP bằng script độc lập (không import `bmp_export`) | Header BM, nén = 0, rộng×cao = lưới, bit/pixel đúng, kích thước file = header + bảng màu + hàng đệm 4 byte | P |
-| T-EXP-3 | So từng pixel BMP với ma trận lưới (8-bit idx và 24-bit) | Khớp 100%, hướng dọc đúng (BMP lưu từ dưới lên) | P |
+| T-EXP-3 | So từng pixel BMP với ma trận lưới (8-bit idx; 24-bit đang khóa trên UI chờ P1, kiểm qua API) | Khớp 100%, hướng dọc đúng (BMP lưu từ dưới lên) | P |
 | T-EXP-4 | Lưới có lỗi Chặn | Hộp xuất cảnh báo đỏ, không im lặng cho tải | P |
 | T-EXP-5 | Phiếu in | Đủ mục ở AC4; in ra A4 không cắt | P |
 | T-EXP-6 | Tên mẫu có dấu tiếng Việt, ký tự `/\:` | Tên file an toàn, không path traversal | P |
@@ -97,4 +100,4 @@
 - Bảo mật: upload chỉ nhận ảnh; giới hạn kích thước; không lưu khóa rõ; CORS chỉ origin local.
 
 ## Tiêu chí ra (cổng Test)
-Mọi ca P đạt (trừ T-EXP-7 chờ David), 0 lỗi Chặn, pytest/lint/build xanh. Lỗi còn lại ghi rõ trong `docs/sdlc/results/`.
+Mọi ca P đạt (trừ T-EXP-7 chờ David), 0 lỗi Chặn, pytest/lint/build xanh. Lỗi còn lại ghi vào `docs/test-log/ISSUES.md`; báo cáo chạy test ở `docs/tasks/ag-reports/` (09/12: thư mục `docs/sdlc/results/` không tồn tại).

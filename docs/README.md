@@ -11,7 +11,7 @@ Cập nhật 07/12/2026 19:00 (giờ VN). Mỗi loại tri thức có **một n�
 | Phiếu chốt KnitAI (khảo sát, câu hỏi mở) | Artifact riêng của project (Phiếu chốt) | Mọi câu hỏi còn mở dồn vào đây, David và thợ trả lời theo đợt |
 | Spec BA + tiến độ | `spec-knit-ai-design.html` (nguồn chính) và trang spec online | Mục tiêu, phạm vi, yêu cầu và tiêu chí chấp nhận (A1–A4), quyết định (A5), tiến độ (B1–B5), khảo sát xưởng và UAT (P1–P5) |
 | User story, kịch bản, kế hoạch test | `sdlc/` | BA, test, QA, kịch bản người dùng |
-| Hướng dẫn sử dụng trong app | `huong-dan/ky-thuat.md` (popup "Hướng dẫn" trong app) | Giải thích cho thợ khi dùng app |
+| Hướng dẫn sử dụng trong app | `huong-dan/ky-thuat.md` (nút "Tài liệu kỹ thuật" trong app, bản hẹp là "Kỹ thuật") | Giải thích cho thợ khi dùng app |
 | Thiết kế giao diện | `ui-ux/` | Mockup, phân tích yêu cầu UI |
 
 ## 2. Tài liệu kỹ thuật (mới, nguồn chính cho tri thức kỹ thuật)
@@ -36,3 +36,10 @@ Ranh giới với spec: spec ghi **cần gì và đã chốt gì** (yêu cầu, 
 | `thong-so-may/` | Ảnh, video và thông số máy thật (quy tắc bằng chứng 03/12) |
 | Thư mục chia sẻ của project `tham-khao/knitpaint/` (ngoài git) | Báo cáo đọc bộ cài SDS-ONE KnitPaint, trích nguyên văn help, bảng màu, chỉ mục `.PAK` |
 | `customer/` (ngoài git) | Dữ liệu và mẫu của xưởng, khách: không commit |
+
+## 4. Giao việc và log kiểm thử
+
+| Thư mục | Nội dung |
+|---|---|
+| `tasks/` | Giao việc cho agent: `tasks/START.md` (điểm vào), `tasks/README.md`, phiếu UI (`tasks/ui/`), phiếu agent (`tasks/agent/`), prompt Antigravity, báo cáo test (`tasks/ag-reports/`) |
+| `test-log/` | `test-log/ISSUES.md`: log lỗi và lệch tài liệu (mã AG-xxx) |

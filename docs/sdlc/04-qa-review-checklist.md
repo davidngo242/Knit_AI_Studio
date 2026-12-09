@@ -16,7 +16,7 @@
 
 **Tính dễ dùng**
 - [ ] Thông báo lỗi nói việc cần làm tiếp theo.
-- [ ] Màn hình 1366×768 không phải cuộn ngang; điện thoại dùng được màn Thư viện/Tạo mới.
+- [ ] Màn hình 1366×768 không phải cuộn ngang (chỉ hỗ trợ máy tính, không kiểm điện thoại; spec A5 08/12).
 - [ ] Màu trạng thái (xanh/vàng/đỏ) có kèm ký hiệu/chữ, không chỉ dựa màu.
 
 **Quy trình**

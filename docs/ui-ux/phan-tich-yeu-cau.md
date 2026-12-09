@@ -3,6 +3,8 @@
 Căn cứ: `docs/spec-knit-ai-design.html` bản 2.3 (cỡ kim 7G/12G, MVP chỉ hoa văn + xuất BMP, mũ giày ngoài MVP).
 Đi kèm: `docs/ui-ux/mockup.html` (4 màn hình, dữ liệu giả). Đây là bản để duyệt, chưa code màn hình thật.
 
+> **Ghi chú 09/12/2026: tài liệu lịch sử (đợt duyệt đầu 02/12).** App thật đã khác nhiều: 8 màn (thêm Cài đặt `#cai-dat`, Tính dáng `#tinh-dang`), tab Lệnh, bảng mã 0–255 + Option Line, Wizard 2 tầng Sản phẩm → Chi tiết, tách vùng SegFormer, song ngữ Việt/Anh. App chỉ hỗ trợ máy tính (spec A5 08/12), không thiết kế cho tablet/điện thoại; giao diện tối chỉ tự theo hệ điều hành, không có nút chuyển. `mockup.html` cũng là bản lịch sử. Giao diện hiện hành: code trong `frontend/` và spec A3.
+
 ## 1. Người dùng và nguyên tắc
 
 | Vai trò | Việc chính | Ràng buộc giao diện |
@@ -36,7 +38,7 @@ Trạng thái cột “Trong mockup”: Có = đã thể hiện; Tĩnh = chỉ h
 | IN2 File 2D, phác thảo | S1 | Thả file .png .jpg .svg .pdf; lựa chọn “chuyển nét bút thành mảng màu” | File sai đuôi; PDF nhiều trang chỉ lấy trang 1 (báo rõ); file > giới hạn dung lượng | Tĩnh |
 | IN3 Biến tấu từ kho | S4 → S1 | Nút “Biến tấu” trên thẻ mẫu; ô gõ yêu cầu ngắn; 3–4 phương án để chọn | AI lỗi/quá thời gian: giữ mẫu gốc, cho thử lại; kết quả lệch bố cục: nút “giữ bố cục chặt hơn” | Có nút, chưa có màn chọn phương án |
 | IN4 Hoa văn lặp | S1 | Ô mô tả tiếng Việt; công tắc “lặp nối 4 cạnh”; xem trước ô lặp | Mô tả quá ngắn/không hợp lệ; kết quả có đổ bóng 3D: tự nhắc dùng phong cách phẳng | Tĩnh (thẻ) |
-| IN5 Khung mẫu | S1 | Thẻ loại mảnh; cỡ kim; kích thước tính ra số kim × hàng; ô gõ chữ/chèn logo | Số hàng chưa có mật độ xưởng: hiện “ước tính” | Có (bo cổ 40×8 cm ở 12G ≈ 189 × 44) |
+| IN5 Khung mẫu | S1 | Thẻ loại mảnh; cỡ kim; kích thước tính ra số kim × hàng; ô gõ chữ/chèn logo | Số hàng chưa có mật độ xưởng: hiện “ước tính” | Có (bo cổ 40×8 cm ở 12G ≈ 189 × 44 theo mật độ lúc đó; preset hiện tại ra 188 × 54) |
 | IN6 Tách nền | S2 (và S1) | Nút 1 bấm “Tách nền”, chọn màu sợi nền | Tách sót viền: cho “thử lại” hoặc tô tay; ảnh nền phức tạp: cảnh báo | Không |
 
 ### Module 2. Lõi và quy tắc dệt (K)
@@ -89,7 +91,7 @@ Lõi chạy ở backend; giao diện chỉ bộc lộ qua 4 thanh trượt, bả
 
 ## 6. Nhu cầu phi chức năng
 
-- Phản hồi thanh trượt < 1 giây trên lưới 189 × 44 và ít nhất tới 500 × 500 (spec A2).
+- Phản hồi thanh trượt < 1 giây trên lưới bo cổ 12G (nay 188 × 54) và ít nhất tới 500 × 500 (spec A2).
 - Trình duyệt: Chrome/Edge trên Win 10/11 và Mac; dùng được trên tablet.
 - Truy cập: tương phản ≥ 4,5:1, điều khiển dùng bàn phím, nhãn cho nút chỉ có biểu tượng.
 - Hai giao diện sáng/tối (mockup đã có).

@@ -2,6 +2,8 @@
 
 Cập nhật 07/12/2026 14:10 (giờ VN); nhãn mục 03 đã đổi theo kết quả tự kiểm `pm.zip`. Bản nguyên văn nằm ở thư mục chia sẻ của project, `tham-khao/g0-06-12/01..06` (chưa đưa vào repo). Bản tóm tắt gộp trong repo: `docs/tham-khao/bo-tai-lieu-g0-07-12.md`.
 
+> **Ghi chú 09/12/2026:** các mục "Chờ duyệt"/"Hai điểm chờ David quyết" trong file này là trạng thái trước khi David chốt. Kết quả chốt (c18 đã chốt, c17 hoãn tới sau G0, PR #19 đã đóng) xem `bo-tai-lieu-g0-07-12.md` mục 6, 7.
+
 Nhãn: **[Lấy]** dùng được, đã đối chiếu repo hoặc ảnh máy · **[Đã tự kiểm]** đã đếm lại trên `pm.zip` gốc bằng script dùng một lần (07/12) · **[Nguồn ngoài]** do NotebookLM phân tích, chưa tự kiểm, dùng làm đầu mối · **[Chờ duyệt]** đề xuất, David chưa chốt · **[Bỏ]** sai hoặc mâu thuẫn, không đưa vào.
 
 ---
@@ -24,8 +26,8 @@ Nhãn: **[Lấy]** dùng được, đã đối chiếu repo hoặc ảnh máy ·
 ## 02. Hồ sơ thiết bị, quy luật sản xuất, gói cài
 
 **Lấy**
-- [Lấy] WEI HUAN WSG122SV: bộ điều khiển Weihuan Ver 20111217, menu VER 20140608, 2 hệ đầu đan, 8 ray mỗi bên, tốc độ H/M/L 0,65/0,45/0,35, vùng kim 85–394. Khớp 7 ảnh máy đã lưu.
-- [Lấy] GD-H122S: 48 inch, 16 bộ dẫn sợi, racking 2 inch, 31 mức kéo vải; không gộp với WSG122SV.
+- [Lấy] WEI HUAN WSG122SV: bộ điều khiển Weihuan Ver 20111217, menu VER 20140608, 2 hệ đầu đan, 8 ray (RAIL 1–8, mỗi ray có vị trí trái/phải), tốc độ H/M/L 0,65/0,45/0,35, vùng kim 85–394. Khớp 7 ảnh máy đã lưu.
+- [Lấy] GD-H122S: 48 inch, 16 bộ dẫn sợi, racking 2 inch (thông số hãng David đưa, chưa có ảnh máy GD-H122S trong `docs/thong-so-may/`), 31 mức kéo vải (theo L10 của Help KnitPaint, không phải tài liệu máy); không gộp với WSG122SV.
 - [Nguồn ngoài] Cấu hình KnitPaint từ 12 tệp `.fls` giống hệt nhau: `SES122Si`, `Gage=12`, `BedSize=120`, `NumCams=2`, `MaxCarrier=8`, canvas 4096 × 8192. Lưu ý: cả 12 tệp đều là 12G, chưa có dữ liệu 7G.
 - [Nguồn ngoài] Quy luật xưởng từ 6 mã hàng: hai hệ size (chữ, số); thân/tay nhảy từng size, cổ/nẹp/trụ gộp 2–3 size; hai chuẩn tên file (EN `<Mã>-<B|F|S|N|T>-<Size>`, VN `<Mã>-<TH|TAY|CO|TRU|NEP>`); lô `.SEQ` gồm `Back:1+Front:1+Sleeve:2` hoặc `Front:1+Back:1`, phụ kiện không vào `.SEQ`.
 - [Nguồn ngoài] Gói `data.zip`: SDS-ONE KnitPaint thời Windows XP; không chạy `setup.bat`, không nạp `reg_new.reg`.

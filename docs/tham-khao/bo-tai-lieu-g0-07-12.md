@@ -19,7 +19,7 @@ Cập nhật 07/12/2026 14:10 (giờ VN); quyết định của David 07/12 12:4
 
 - Bọc ngoài bằng nén `SDS LZSS COMPRESS Ver 1.00` (chữ ký ASCII ở đầu, kích thước giải nén `uint32` ở `0x40`, luồng LZSS từ `0x44`).
 - Sau khi giải nén: header 512 byte (x_max 4095, y_max 8191), palette 1.024 byte (3 mặt phẳng P0/P1/P2 mỗi mặt 256 byte, cộng 256 byte 0), ảnh RLE từ `0x600` gồm các cặp `[mã màu, số lần lặp]`, tổng 4096 × 8192 pixel, run không vượt biên hàng.
-- Bố cục theo hàng: Option Line trái L20..L1 (mỗi cột 2 pixel, `xL+0..39`), bàn kim, Option Line phải R1..R20 (`xR2-2..xR2+37`). Mỗi cặp ghi `[nhãn, giá trị]` từ trái sang phải ở cả hai bên. Chiều dọc từ đáy lên đỉnh, sau mảnh có 1 hàng trống; hàng khai báo bề rộng mã 1 chỉ có ở 81/142 mảnh (số đã sửa: tài liệu gốc coi là có ở mọi mảnh).
+- Bố cục theo hàng: Option Line trái L20..L1 (mỗi cột 2 pixel, `xL+0..39`), bàn kim, Option Line phải R1..R20 (`xR2-2..xR2+37`). Mỗi cặp ghi `[nhãn, giá trị]` từ trái sang phải ở cả hai bên (09/12: lệch với knitout_to_dat_python và `.PAK` ở bên trái, xem `docs/ky-thuat/03-dinh-dang-file.md` mục 2.3; cần đọc lại). Chiều dọc từ đáy lên đỉnh, sau mảnh có 1 hàng trống; hàng khai báo bề rộng mã 1 chỉ có ở 81/142 mảnh (số đã sửa: tài liệu gốc coi là có ở mọi mảnh).
 - Thứ tự kênh màu R/G/B trong palette chưa chốt; dùng nguyên 768 byte trích từ `MAU 1.DAT` thay vì tự suy.
 
 ### 1.2. Option Line thực tế (đã tự kiểm: 142 mảnh, 52.297 hàng; tài liệu gốc ghi 129 mảnh, 52.253 hàng)
@@ -39,7 +39,7 @@ Các giá trị mặc định dưới đây đã được xác nhận. Các tỷ
 
 ### 1.3. Mã màu bàn kim
 
-27 mã khác 0 (đã tự kiểm). Bảy mã cốt lõi có ở cả 12 tệp: `3` (hai giường/bo/cast-off), `1` (giường trước), `2` (giường sau), `51`/`52` (chuyển mũi trước ↔ sau), `6`, `4`. Mã `12` (Back Tuck) không có trong 27 mã này; giữ trạng thái thử nghiệm cho K9 chứ không kết luận mã này không tồn tại. Mã `13` là vạch dừng, nằm trong bàn kim ở 41/142 mảnh (số đã sửa: tài liệu gốc ghi 25/129).
+27 mã khác 0 (đã tự kiểm). Bảy mã cốt lõi có ở cả 12 tệp: `3` (hai giường/bo/cast-off), `1` (giường trước), `2` (giường sau), `51`/`52` (dệt trước/sau không links, theo Help KnitPaint; không phải lệnh chuyển mũi), `6`, `4`. Mã `12` (Back Tuck) không có trong 27 mã này; giữ trạng thái thử nghiệm cho K9 chứ không kết luận mã này không tồn tại. Mã `13` là vạch dừng, nằm trong bàn kim ở 41/142 mảnh (số đã sửa: tài liệu gốc ghi 25/129).
 
 ### 1.4. `.SEQ`, `.QFD`, mã máy
 
@@ -56,7 +56,7 @@ Các giá trị mặc định dưới đây đã được xác nhận. Các tỷ
 
 ## 3. Phần cứng (đã đối chiếu ảnh máy 03/12)
 
-- WEI HUAN WSG122SV: bộ điều khiển Weihuan Ver 20111217, menu VER 20140608, 2 hệ thống đầu đan, 8 ray dẫn sợi mỗi bên, vùng mẫu kim 85–394, tốc độ H/M/L 0,65/0,45/0,35 m/s. Ảnh khởi động cho thấy bo điều khiển là Weihuan; câu hỏi bo mạch còn mở chỉ với GD-H122S.
+- WEI HUAN WSG122SV: bộ điều khiển Weihuan Ver 20111217, menu VER 20140608, 2 hệ thống đầu đan, 8 ray dẫn sợi (RAIL 1–8, mỗi ray có vị trí trái/phải), vùng mẫu kim 85–394, tốc độ H/M/L 0,65/0,45/0,35 m/s. Ảnh khởi động cho thấy bo điều khiển là Weihuan; câu hỏi bo mạch còn mở chỉ với GD-H122S.
 - GD-H122S: khổ 48 inch, 16 bộ dẫn sợi, racking tối đa 2 inch; không gộp thông số sang WSG122SV.
 - Số cò: 8 trong `.fls` (`MaxCarrier=8`) là cấu hình máy ảo của KnitPaint, không phải giới hạn thật của máy.
 - Gói cài `data.zip` (SDS-ONE KnitPaint, thời Windows XP): không chạy `setup.bat`, không nạp `reg_new.reg` trên Windows hiện đại; chỉ đọc làm tài liệu, không đưa lên git.

@@ -45,6 +45,7 @@ Vai trò theo help (`KnitPaintE.chm/Supplement/extension.htm`, `Standard/Save.ht
 ### 2.3 Bố cục bản vẽ
 - Hàng đầu file là **hàng thấp nhất** (đáy → đỉnh). [Đã kiểm chứng] `pm.zip`
 - Một hàng (theo knitout_to_dat): lề 10 + 20 cột Option Line trái (mỗi cột 2 pixel) + đệm 4 + dấu 13 + vùng kim + dấu 13 + đệm 4 + 20 cột Option Line phải + lề 10. File xưởng: L20..L1 ở `xL+0..39`, R1..R20 ở `xR2-2..xR2+37`; mỗi cặp `[nhãn, giá trị]` ghi trái sang phải ở cả hai bên.
+- **Lưu ý thứ tự 2 pixel ở Option Line trái (chưa thống nhất, 09/12/2026):** kết quả tự kiểm `pm.zip` (do luồng Dev báo lại, chưa chạy lại) ghi `[nhãn, giá trị]` ở cả hai bên. Ngược lại, mã knitout_to_dat_python đặt ô giá trị ở **phía ngoài** ô nhãn (`tham-khao/knitpaint/doi-chieu-knitout-to-dat.md` mục 3), tức bên trái là `[giá trị, nhãn]`; `.PAK` cũng để bên trái `[.., giá trị, .., số thanh]` (mục 3). Chú thích "[nhãn, giá trị]" của Hình 3.1 chưa phân biệt hai bên. Phải đọc lại một hàng `pm.zip` trước khi viết bộ đọc/ghi `.DAT` sau G0. [Chưa biết]
 ![Hình 3.1. Bố cục một hàng `.DAT` theo knitout_to_dat_python: sơ đồ, vùng kim vẽ thu ngắn.](hinh/dat-mot-hang.svg)
 
 - Chiều dọc (knitout_to_dat): đệm 5 hàng đáy, 3 hàng khởi động, các lượt dệt, 3 hàng kết, 1 hàng trống, hàng khai báo bề rộng (mã 1), đệm 6 hàng đỉnh. Trong `pm.zip` hàng bề rộng chỉ có ở 81/142 mảnh. [Đã kiểm chứng] số mảnh

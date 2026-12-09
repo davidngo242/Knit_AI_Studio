@@ -1,5 +1,7 @@
 # Đối chiếu knitout_to_dat_python với bản nháp .dat và tài liệu bảng mã KnitPaint
 
+> **TÀI LIỆU LỊCH SỬ (ghi chú 09/12/2026):** bản đọc mã ngày 03/12. Sau đó (07/12) đã tự kiểm 12 file `.DAT` 12G thật của xưởng (`pm.zip`) và đọc Help KnitPaint; kết quả và nguồn chính ở `docs/ky-thuat/02-bang-ma-va-option-line.md` và `docs/ky-thuat/03-dinh-dang-file.md`. Nhánh `claude/dat-writer-draft` không merge (David 07/12); sau G0 nếu làm `.DAT` sẽ viết mới trên `main`.
+
 Ngày: 03/12/2026. Trạng thái: **đối chiếu bằng cách đọc mã nguồn, chưa chạy thư viện và chưa có file .dat thật của xưởng**. Mọi mục dưới đây là "theo nguồn", không phải đặc tả chính thức của Shima Seiki.
 
 ## 1. Nguồn và license

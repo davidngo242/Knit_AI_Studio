@@ -12,6 +12,8 @@ Quy trình: `.claude/skills/sdlc/SKILL.md`. Mục tiêu: bản dùng thử nội
 
 ## Mâu thuẫn và rủi ro trong spec (cần David chốt)
 
+> **Ghi chú 09/12/2026:** danh sách dưới đây là ảnh chụp ngày 03/12, phần lớn đã chốt (12G đã vào spec, lưu trữ chuyển local-first...). Trạng thái hiện hành xem spec mục P1, bảng "Mâu thuẫn và rủi ro"; không cập nhật song song ở đây.
+
 1. **14G hay 12G.** Spec trên `main` vẫn ghi 14G; bản 2.3 (nhánh `claude/project-thread-05m8v6`) đã đổi sang 12G và thêm mô hình 3 tầng. Chưa merge thì mọi người đọc spec sai. Test plan này dùng 7G và 12G; cần merge spec 2.3 trước khi cập nhật B4.
 2. **Spec A3 (4 màn hình, Wizard) lệch prototype** (Thư viện, Tạo mới, Studio 2 chế độ, Cài đặt, Xuất). Chốt 03/12 của David chưa vào spec: cần ghi vào A3 và A5.
 3. **IN3/IN4 ("AI sinh 3–4 phương án", "tạo hoa văn từ mô tả") mâu thuẫn quyết định "không dùng API trả phí".** Bộ luật tích hợp không sinh được hình mới. Đề xuất cho 04/12: "3 phương án" = biến thể tất định (bảng màu khác, ngưỡng số màu/làm sạch khác, kiểu khử nhiễu khác) từ ảnh/mẫu có sẵn, UI ghi đúng "Bộ luật", không gọi là AI sinh ảnh. Sinh hoa văn từ chữ mô tả chỉ qua Gemini/Claude/Ollama khi người dùng kết nối; không có kết nối thì ẩn hoặc hiện "cần kết nối AI". Nếu không chốt, nút "Mô tả" sẽ là chỗ hứa quá.

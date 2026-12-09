@@ -28,6 +28,10 @@ Cập nhật 07/12/2026 19:00 (giờ VN). Mỗi loại tri thức có **một n�
 
 Ranh giới với spec: spec ghi **cần gì và đã chốt gì** (yêu cầu, AC, quyết định, tiến độ). `ky-thuat/` ghi **biết gì và làm thế nào** (kiến thức dệt, định dạng, thuật toán), kèm nhãn tin cậy và nguồn.
 
+## 2b. Đặc tả MCP server
+
+`mcp/knitai-mcp-server.md`: đặc tả KnitAI MCP Server (công cụ cho AI gọi, dry-run, nhãn tin cậy). Chỉ thiết kế, chưa có code; làm sau G0.
+
 ## 3. Nguồn và bằng chứng (không phải nơi chính)
 
 | Thư mục | Nội dung |

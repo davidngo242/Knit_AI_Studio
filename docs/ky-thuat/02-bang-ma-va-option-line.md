@@ -106,3 +106,13 @@ Bố cục cột trong file: file 03 mục 2 và 3. Cột "SSG/SIG" theo help `A
 2. `option-lines.json`: tách theo loại máy; sửa R7, R11 (4 = OFF), dải R6; thêm R4, R8, R16; L13/L14 chỉ cho loại máy có cột đó.
 3. Chọn mô hình bản vẽ gốc (R3 chỉ mục, số thật ở `.QFD`) hay mô hình sau Auto Process trước khi viết bộ ghi `.DAT`.
 4. Chỉ làm sau khi biết loại máy KnitPaint ở xưởng và có `.DAT` mở thử thành công (cổng G0).
+
+## 7. Ghi chú sau khi đọc help Package, Shaping, WG (09/12/2026)
+
+Nguồn: `06`–`15`; mọi chỗ dưới đây là [Nguồn ngoài] từ help A-56 (2007), chưa đối chiếu KnitPaint xưởng A-51.
+
+- **Ngữ cảnh mã.** Một con số có thể là mã mũi dệt, màu đăng ký của Package (Free/Paint Color), mã bước WG (121, 190–197, 200...) hoặc giá trị trên một thanh Option Line. Ví dụ 101: app ghi split knit (help SSG); help Shaping ghi 101–104 = gather, 106/107 = split knit + transfer. Khi mở rộng bảng mã cần thêm cột "ngữ cảnh", không dồn một bảng phẳng.
+- **Mã mũi help Shaping có mà app chưa có:** 62/72 (front knit + move 2P trái/phải), 82 (back knit + move 2P trái), 50 (back knit + transfer), 21/24, 31/34 (transfer 1P), 32/35 (back knit + transfer 2P), 99 (links), 111 (front tuck mũi thứ hai), 231/232/243 (mã điều khiển, không ra máy).
+- **Nghi nhãn:** app có 6/7 và 61/71 cùng nghĩa "dịch 1", trong khi help ghi 6/7 = move 1P và 62/72 = move 2P. Chưa kiểm (câu x42 trong Phiếu chốt).
+- **R3 hai nghĩa:** ở bản vẽ gốc R3 là tổ hợp cò (mục 4); ở mẫu gốc Package R3 chọn hàng nhận mã thường (11–254). Không dùng chung một cột.
+

@@ -79,7 +79,7 @@ h2{margin-top:30px}
 <main>
 <h1>Spec BA – KnitAI</h1>
 <div class="hero">
-<p class="meta">Bản <b>2.39</b> · cập nhật <b>09/12/2026 10:07</b> (giờ Việt Nam, UTC+7) · <a href="#p4">lịch sử bản</a> · <button type="button" id="expall">Mở hết</button> <button type="button" id="colall">Thu hết</button></p>
+<p class="meta">Bản <b>2.40</b> · cập nhật <b>09/12/2026 13:30</b> (giờ Việt Nam, UTC+7) · <a href="#p4">lịch sử bản</a> · <button type="button" id="expall">Mở hết</button> <button type="button" id="colall">Thu hết</button></p>
 <div class="sumgrid">
 <div data-go="a1" class="sumcard"><h3>Mục tiêu</h3><p>Web app AI giúp người không thạo vẽ tạo mẫu dệt kim phẳng 7G và 12G, xuất file cho APEX3 / KnitPaint, HQ-PDS, Raynen. Chỉ dùng nội bộ xưởng.</p></div>
 <div data-go="b4" class="sumcard"><h3>Đã có</h3><p>App dùng thử chạy local (v0.9): Studio 2 chế độ, AI dạng plugin, thư viện mẫu, 4 lệnh kiểu KnitPaint, bảng mã 0–255, phiếu PDF, giao diện Việt và Anh.</p></div>
@@ -89,7 +89,7 @@ h2{margin-top:30px}
 <p class="mute small">Bấm vào ô tóm tắt hoặc ô số liệu để mở mục chi tiết tương ứng. Mỗi mục bên dưới là một thẻ đóng mở.</p>
 </div>
 <details id="legend" class="mini"><summary>Chú giải tag và cách ghi giờ</summary><ul>
-<li><span class="tg new">Mới dd/mm hh:mm</span> nội dung thêm hoặc đổi ở bản spec hiện hành (2.39) hoặc bản liền trước (2.38); thời điểm ghi kèm. Khi ra bản kế tiếp, tag ở những mục cũ hơn hai bản được gỡ, lịch sử vẫn nằm ở <a href="#p4">P4</a>.</li>
+<li><span class="tg new">Mới dd/mm hh:mm</span> nội dung thêm hoặc đổi ở bản spec hiện hành (2.40) hoặc bản liền trước (2.39); thời điểm ghi kèm. Khi ra bản kế tiếp, tag ở những mục cũ hơn hai bản được gỡ, lịch sử vẫn nằm ở <a href="#p4">P4</a>.</li>
 <li><span class="tg imp">Quan trọng</span> quyết định đã chốt, rủi ro hoặc việc chặn tiến độ mà người đọc cần biết trước khi làm tiếp (ví dụ không dùng API trả phí mặc định, không tự ghi file <code>.000</code>, chưa kiểm chứng với file thật của xưởng).</li>
 <li><b>Giờ phút:</b> mọi ngày giờ theo giờ Việt Nam (UTC+7), dạng <code>dd/mm/yyyy hh:mm</code>. Giờ ở bảng lịch sử và Version lấy từ giờ commit trong repo; riêng hai mốc 02/12 10:10 và 10:55 giữ nguyên như bản gốc, chưa quy đổi. Mục chưa rõ giờ ghi chỉ ngày.</li>
 </ul></details>
@@ -160,7 +160,7 @@ h2{margin-top:30px}
 <p>“Bộ não riêng” không có nghĩa là tự huấn luyện một model từ đầu (cần hàng triệu ví dụ và rất nhiều GPU, không hợp với một xưởng). Bộ não gồm <b>3 phần do xưởng sở hữu</b>; model chỉ là phần cắm vào và thay được.</p>
 <div class="wrap"><table class="t full"><thead><tr><th>Phần</th><th>Gồm gì</th><th>Vì sao quan trọng</th></tr></thead><tbody>
 <tr><td><b>1. Kho tri thức</b></td><td><code>docs/ky-thuat</code>, bảng mã, hồ sơ máy, các lỗi đã gặp và cách sửa, kho <code>.DAT</code> cũ đã gắn nhãn. AI nào cũng tra cứu kho này (RAG).</td><td>Rẻ, làm được ngay sau G0, và là thứ quý nhất.</td></tr>
-<tr><td><b>2. Bộ công cụ và bộ kiểm tra</b></td><td>Các lệnh engine KnitAI (vẽ, kiểm float, xuất <code>.bmp</code>, sau này <code>.dat</code>) đóng thành một <b>MCP server</b>.</td><td>Claude, Gemini và model chạy local (Ollama) cùng gọi chung một bộ lệnh, cùng một luật.</td></tr>
+<tr><td><b>2. Bộ công cụ và bộ kiểm tra</b></td><td>Các lệnh engine KnitAI (vẽ, kiểm float, xuất <code>.bmp</code>, sau này <code>.dat</code>) đóng thành một <b>MCP server</b>.</td><td>Claude, Gemini và model chạy local (Ollama) cùng gọi chung một bộ lệnh, cùng một luật. Đặc tả riêng: <code>docs/mcp/knitai-mcp-server.md</code> (chưa code, làm sau G0).</td></tr>
 <tr><td><b>3. Bộ nhớ xưởng</b></td><td>Mỗi lần thợ sửa mẫu hoặc máy báo lỗi thì ghi lại.</td><td>Dần dần thành dữ liệu riêng mà không ai khác có.</td></tr>
 </tbody></table></div>
 <div class="wrap"><table class="t full"><thead><tr><th>Model</th><th>Dùng cho</th></tr></thead><tbody>
@@ -552,8 +552,9 @@ h2{margin-top:30px}
 <h2 id="p4">P4. Lịch sử các bản spec</h2>
 <details open><summary>Lịch sử các bản spec</summary>
 <div class="wrap"><table class="t"><thead><tr><th>Bản</th><th>Ngày giờ (UTC+7)</th><th>Thay đổi</th></tr></thead><tbody>
+<tr><td>2.40 <span class="tg new">Mới 09/12 13:30</span></td><td class="stamp">09/12/2026 13:30</td><td>Theo David (09/12): thêm đặc tả riêng “KnitAI MCP Server” (<code>docs/mcp/knitai-mcp-server.md</code>) và dòng trỏ ở mục Bộ não KnitAI.</td></tr>
 <tr><td>2.39 <span class="tg new">Mới 09/12 10:07</span></td><td class="stamp">09/12/2026 10:07</td><td>Sửa phần spec của các phiếu AG-027, AG-030..AG-033, AG-035, AG-038, AG-042, AG-048, AG-050, AG-051 (đối chiếu code trên <code>main</code> <code>8571324</code>): số yêu cầu 24 (Module 3 có 7, gồm SH1), Dashboard tĩnh và mốc lộ trình theo 8 tuần, P3 cho G1; K9 có bản tạm bật ở Phương án B; trạng thái thật của IN1–IN3, IN5, EX1, EX4, EX6 và Studio (không xóa thiết kế, phần chưa có ghi “chưa code, hoãn sau G0”); K3 chỉ CIELAB; K8 theo preset 4/6; A2 endpoint thật; A3 8 màn hình; bảng mã 44 mã (PR #66); A5 chú thích dòng đã thay, Stitch Value 10–136; B2 bỏ PR #19 và nhánh nháp, xếp mới nhất trước; B4 thêm dòng tổng hợp sau v0.9, sửa thứ tự, căn cứ 2.7 và giờ vào <code>main</code>; P4 giờ lấy theo <code>git log</code>; P1, P5 đánh dấu câu đã trả lời và mâu thuẫn đã đóng. Bỏ qua chờ David quyết: AG-026, AG-039, AG-049.</td></tr>
-<tr><td>2.38 <span class="tg new">Mới 08/12 16:48</span></td><td class="stamp">08/12/2026 16:48</td><td>Theo David (08/12): rà cả tài liệu như một tài liệu, không như file log: B1 “Đã xong” thành hiện trạng, B2 bỏ việc đã xong, B3 bỏ việc code xong và đổi theo G0/G1 (bỏ kế hoạch 4 tuần cũ), tile “4 tuần” thành 8 tuần, gỡ các thẻ Mới đã quá hai bản.</td></tr>
+<tr><td>2.38</td><td class="stamp">08/12/2026 16:48</td><td>Theo David (08/12): rà cả tài liệu như một tài liệu, không như file log: B1 “Đã xong” thành hiện trạng, B2 bỏ việc đã xong, B3 bỏ việc code xong và đổi theo G0/G1 (bỏ kế hoạch 4 tuần cũ), tile “4 tuần” thành 8 tuần, gỡ các thẻ Mới đã quá hai bản.</td></tr>
 <tr><td>2.37</td><td class="stamp">08/12/2026 16:21</td><td>Theo David (08/12): B1 “Đã xong” chỉ ghi tiến độ làm sản phẩm, bỏ các dòng log bản spec (đã có ở P4); sửa dòng chờ “Khảo sát xưởng 05/12” thành cổng G0.</td></tr>
 <tr><td>2.36</td><td class="stamp">08/12/2026 16:17</td><td>Theo David (08/12): mục Tầm nhìn thêm phần “Bộ não KnitAI” (kho tri thức + RAG, bộ lệnh và kiểm tra thành MCP server, bộ nhớ xưởng; model cắm vào, LoRA sau G2); Phiếu chốt thêm d14 (kho .DAT cũ kèm ghi chú lỗi).</td></tr>
 <tr><td>2.35</td><td class="stamp">08/12/2026 16:05</td><td>Theo David (08/12): thêm mục “Tầm nhìn: AI làm và tự kiểm từng bước thiết kế” trước Lộ trình (bộ kiểm tra theo tầng, chỗ đã khớp và còn hở, thứ tự làm).</td></tr>

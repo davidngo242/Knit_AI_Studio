@@ -32,6 +32,10 @@ Ranh giới với spec: spec ghi **cần gì và đã chốt gì** (yêu cầu, 
 
 `mcp/knitai-mcp-server.md`: đặc tả KnitAI MCP Server (công cụ cho AI gọi, dry-run, nhãn tin cậy). Chỉ thiết kế, chưa có code; làm sau G0.
 
+## 2c. Bộ bài thử hộp đen KnitPaint
+
+`g0/bai-thu-hop-den-knitpaint.md`: 16 bài vẽ/nhập từng thay đổi một trên KnitPaint của David để so file `.DAT` suy ra quy tắc ghi. Bổ sung Cổng G0, không thay G0.
+
 ## 3. Nguồn và bằng chứng (không phải nơi chính)
 
 | Thư mục | Nội dung |

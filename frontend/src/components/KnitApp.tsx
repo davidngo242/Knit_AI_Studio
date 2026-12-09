@@ -2,6 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import Icon from "./Icon";
+
+// Logo chính thức (chữ K + ngôi sao AI); ảnh tĩnh nhỏ nên dùng <img> thường
+function BrandMark() {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <span className="mark"><img src="/brand/knitai-mark.png" alt="" /></span>;
+}
 import { AppProvider, useApp, useHashRoute, type Route } from "./store";
 import LibraryView from "./views/LibraryView";
 import WizardView from "./views/WizardView";
@@ -54,7 +60,7 @@ function Shell() {
   return (
     <div className="app">
       <aside className="rail" aria-label={t("Điều hướng chính")}>
-        <div className="brand"><span className="mark"><Icon n="logo" /></span><span><b>KnitAI Studio</b><small>{t("Bản dùng thử nội bộ")}</small></span></div>
+        <div className="brand"><BrandMark /><span><b>KnitAI Studio</b><small>{t("Bản dùng thử nội bộ")}</small></span></div>
         <nav className="nav" aria-label={t("Màn hình")}>
           {nav.map(([r, ic, label, sub]) => (
             <a key={r} href={"#" + r} aria-current={navKey === r ? "page" : undefined}><Icon n={ic} /><span>{label}<small>{sub}</small></span></a>
@@ -72,7 +78,7 @@ function Shell() {
         </div>
       </aside>
       <header className="appbar">
-        <div className="brand"><span className="mark"><Icon n="logo" /></span><b>KnitAI Studio</b></div>
+        <div className="brand"><BrandMark /><b>KnitAI Studio</b></div>
         <span className="sp" />
         <button onClick={() => setLang(lang === "vi" ? "en" : "vi")} aria-label={t("Ngôn ngữ")}>{lang === "vi" ? "EN" : "VI"}</button>
         <a href="#cai-dat" style={{ color: "inherit" }} aria-label={t("Kết nối AI")}><Icon n="plug" /></a>

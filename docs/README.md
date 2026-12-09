@@ -28,6 +28,9 @@ Cập nhật 07/12/2026 19:00 (giờ VN). Mỗi loại tri thức có **một n�
 | `ky-thuat/07-package-bai-jacquard-va-cau-truc.md` | Bài jacquard (ladder backing, tubular, blister, transfer), pin-tuck, bind off, cáp có giảm: sơ đồ Knitting và bảng mã từng hàng |
 | `ky-thuat/08-package-intarsia-va-paint-color.md` | Bài intarsia, partial transfer, cổ V, cổ tròn, màu thường trong màu đăng ký |
 | `ky-thuat/09-package-option-line-va-bai-nang-cao.md` | Bảng thanh Option Line (R1 đến L20), nhóm mã, bài nâng cao (Compose, chia dọc tự vẽ, cộng cò) |
+| `ky-thuat/10-shaping-knitpaint.md` | Shaping của KnitPaint: tăng/giảm mũi, bind off, cổ V/tròn, tay áo, dệt tuần tự (bảng mã và ảnh gốc) |
+| `ky-thuat/11-wholegarment-package.md` | WG Package: loại máy, kiểu áo, bước wizard, mã Set Up/Ground/Connect, Package Development, số hiệu dữ liệu dệt, carrier |
+| `ky-thuat/12-knitpaint-xu-ly-tu-dong-intarsia-jacquard.md` | Auto Process, Dev. intarsia/jacquard, gán carrier, kick back, ladder backing R4=5, flechage, Knit Check |
 | `ky-thuat/05-cau-hoi-chot.md` | Câu hỏi kỹ thuật chờ chốt (để cuối, khớp mã câu trên Phiếu chốt) |
 
 Ranh giới với spec: spec ghi **cần gì và đã chốt gì** (yêu cầu, AC, quyết định, tiến độ). `ky-thuat/` ghi **biết gì và làm thế nào** (kiến thức dệt, định dạng, thuật toán), kèm nhãn tin cậy và nguồn.

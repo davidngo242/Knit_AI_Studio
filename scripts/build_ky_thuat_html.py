@@ -33,6 +33,9 @@ FILES = [
     ("package-jacquard", "07-package-bai-jacquard-va-cau-truc.md", "07. Package: jacquard và cấu trúc"),
     ("package-intarsia", "08-package-intarsia-va-paint-color.md", "08. Package: intarsia và Paint Color"),
     ("package-option-line", "09-package-option-line-va-bai-nang-cao.md", "09. Package: Option Line và bài nâng cao"),
+    ("shaping", "10-shaping-knitpaint.md", "10. Shaping của KnitPaint"),
+    ("wg-package", "11-wholegarment-package.md", "11. WG Package: tạo mẫu nguyên áo"),
+    ("kp-auto", "12-knitpaint-xu-ly-tu-dong-intarsia-jacquard.md", "12. KnitPaint: xử lý tự động và khai triển"),
     ("cau-hoi", "05-cau-hoi-chot.md", "05. Câu hỏi chờ chốt (để cuối)"),
 ]
 LINKS = {f: k for k, f, _ in FILES}
@@ -373,6 +376,9 @@ def build() -> str:
             "Ladder backing, tubular, blister, transfer JQ, pin-tuck, bind off, cáp có giảm: sơ đồ và bảng mã",
             "Intarsia, partial transfer, cổ V, cổ tròn, màu thường trong màu đăng ký",
             "Thanh R1 đến L20, nhóm mã, Compose, chia dọc tự vẽ, cộng cò",
+            "Tăng/giảm mũi, bind off, tay áo, cổ V và tròn, dệt tuần tự",
+            "WG package: loại máy, bước wizard, mã set up/ground, bung package, số hiệu dệt, carrier",
+            "Auto Process, khai triển intarsia/jacquard, kick back, flechage, Knit Check",
             "Câu hỏi kỹ thuật còn mở, để cuối cùng",
         ]))
     return f"""<!DOCTYPE html>

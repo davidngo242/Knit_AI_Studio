@@ -33,7 +33,7 @@ Chuyển Chuyên sâu, sửa từng mũi một vùng, kiểm lỗi, xuất. So c
 ## E5: Cài đặt AI (David)
 Vào Cài đặt, hiểu mặc định là Bộ luật; thử kết nối Gemini/Ollama nếu có khóa; thử ngắt. Ghi: thông báo có đủ hiểu không.
 
-## Thang đo (ghi vào `docs/sdlc/results/`)
+## Thang đo (ghi vào `docs/tasks/ag-reports/`)
 | Chỉ số | Đạt |
 |---|---|
 | Hoàn thành E1–E3 không cần hướng dẫn miệng | ≥ 1 thợ không biết vẽ, cả 3 kịch bản |

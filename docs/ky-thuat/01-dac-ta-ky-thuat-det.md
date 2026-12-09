@@ -110,14 +110,14 @@ Float quá dài; quá nhiều màu một hàng so với số đầu dẫn sợi;
 
 | Đại lượng | Giá trị đang dùng | Nguồn |
 |---|---|---|
-| Float tối đa Lmax | 7G: 3–5 (preset 4); 12G: 5–7 (preset 6); mặc định K8 = 5; theo kiểu mặt sau | [Nội bộ/giả định] chờ xưởng (P1 câu 5, 11; N3) |
+| Float tối đa Lmax | 7G: 3–5 (preset 4); 12G: 5–7 (preset 6); theo kiểu mặt sau. Engine không có mặc định riêng, luôn lấy theo preset | [Nội bộ/giả định] chờ xưởng (P1 câu 5, 11; N3) |
 | Số màu mỗi hàng Krow | 2–4 (preset 3) | [Nội bộ/giả định]; David x15: tối đa 4 màu |
-| Số cò tối đa | MaxCarrier = 8 của máy ảo SES122Si chỉ là **cảnh báo vàng**, không chặn cứng; R3 thực tế dùng tới 9 | [Đã kiểm chứng] `pm.zip`; David chốt 07/12 |
-| Cụm nhiễu Amin | thanh trượt 1–6 mũi (preset 7G = 3) | [Nội bộ] thiết kế |
+| Số cò tối đa | Quyết định, **chưa có trong code**: MaxCarrier = 8 của máy ảo SES122Si chỉ là **cảnh báo vàng**, không chặn cứng; R3 thực tế dùng tới 9. Code hiện chỉ chặn theo số màu/hàng (Krow); `machine.max_yarn_carriers = 16` trong preset chưa được dùng để kiểm | [Đã kiểm chứng] `pm.zip`; David chốt 07/12 |
+| Cụm nhiễu Amin | 1–6 mũi (preset 7G = 3, 12G = 2) | [Nội bộ] thiết kế |
 | Lọc Mode | cửa sổ 3×3, giữ điểm thuộc nét liên tục | [Nội bộ] thiết kế |
 | Số màu sau giảm K | 2–8 | [Nội bộ] thiết kế |
 | Số kim giường | 336 / 576 | [Nội bộ/giả định] chưa đếm |
-| Vùng kim dùng được Weihuan | 85–394 (310 kim) | [Đã kiểm chứng] ảnh; cách hiểu chưa hỏi thợ |
+| Vùng kim dùng được Weihuan | 85–394 (310 kim) là số trên ảnh máy; **chưa khai báo** `usable_needles` trong preset nên app đang kiểm khổ theo số kim giường 336 / 576 | [Đã kiểm chứng] ảnh; cách hiểu chưa hỏi thợ |
 | Quãng carrier intarsia (K11) | <30 / 30–80 / >80 | [Nguồn ngoài] sổ tay Hengqiang |
 | Nét chữ tối thiểu | 3 mũi/hàng trở lên; chữ đậm nét 2 mũi | [Đã kiểm chứng] David x11, x17 |
 | Demo 12G float 6 | chữ cao 14 hàng luôn float dài, chữ đậm 7 hàng mới đạt | [Đã kiểm chứng] demo 02/12 |

@@ -1,5 +1,7 @@
 # BA: user story và tiêu chí nghiệm thu (bản dùng thử nội bộ 04/12)
 
+> **Ghi chú 09/12/2026:** đây là hồ sơ mốc dùng thử 04/12. Phạm vi và trạng thái hiện hành theo spec (`docs/spec-knit-ai-design.html`) và `docs/ky-thuat/04-dac-ta-phan-mem.md`. Các chỗ dưới đây đã sửa cho khớp app trên `main` ngày 09/12 được ghi "(09/12)".
+
 Ưu tiên: **P** = Phải có, **N** = Nên có, **C** = Có thể. Máy: 7G và 12G (preset trong `presets/machines.json`). Ngưỡng còn `pending_workshop` được ghi rõ. Dạng AC: Cho (bối cảnh) / Khi / Thì.
 Yêu cầu spec liên quan: IN1–IN6, K1–K9, EX1–EX6.
 
@@ -12,7 +14,7 @@ Là nhân viên mẫu, tôi muốn xem, tìm và mở lại các mẫu đã làm
 - AC5: Xóa mẫu phải hỏi xác nhận.
 
 ## US-02 Tạo mới từ ảnh (P) — IN1, IN2, K2
-- AC1: Tải .png/.jpg ≤ 10 MB thành công; định dạng khác hoặc file hỏng hiện lỗi tiếng Việt, không treo.
+- AC1: Tải PNG/JPG/WEBP/BMP ≤ 15 MB thành công (09/12, theo `WizardView.tsx` `MAX_MB = 15`); định dạng khác hoặc file hỏng hiện lỗi tiếng Việt, không treo.
 - AC2: Chọn cỡ kim (7G/12G) và khổ (số kim × số hàng) hoặc khung sẵn; lưới sinh ra có đúng kích thước đó.
 - AC3: Ô lưới hiển thị đúng tỷ lệ ngang/dọc của cỡ kim (không vuông cứng).
 - AC4: Ảnh dưới 5 s cho lưới tới 300×300 mũi trên máy dev (đo, ghi số thực).
@@ -23,8 +25,8 @@ Là nhân viên mẫu, tôi muốn xem, tìm và mở lại các mẫu đã làm
 - AC2: Mẫu gốc không đổi sau khi biến tấu.
 
 ## US-04 Tạo mới từ mô tả (N) — IN4
-- AC1: Không có kết nối AI sinh ảnh: ô mô tả hiện rõ "cần kết nối AI trong Cài đặt", không tự bịa kết quả.
-- AC2: Có kết nối (Gemini/Ollama/Claude): sinh được ảnh nền, đi tiếp như US-02.
+- AC1: Không có kết nối Image AI: ô mô tả vẫn dùng được, bộ luật tích hợp dựng hoa văn từ mô tả (offline), không bịa ảnh. (09/12)
+- AC2: Có kết nối Image AI (khe riêng: ComfyUI trên máy, Recraft, Gemini tạo ảnh; không dùng Ollama/Claude cho ảnh): sinh được ảnh nền, đi tiếp như US-02. Module đám mây chỉ nhận mô tả và bảng màu, có hộp xác nhận trước khi gửi. (09/12)
 - AC3 (N): thử lỗi mạng/hết hạn mức hiện thông báo và quay về nhập tay.
 
 ## US-05 Ba phương án (P) — IN3, K3–K6
@@ -35,7 +37,7 @@ Giải quyết mâu thuẫn số 3 trong README: ba phương án là biến th�
 - AC4: Cùng đầu vào và cùng tham số ra cùng kết quả (tất định, test được).
 
 ## US-06 Studio chế độ Cơ bản (P) — EX1, EX2, EX3
-- AC1: Canvas có bút, tô vùng, tẩy, gõ chữ pixel, phóng to nhìn rõ từng mũi; Undo/Redo ≥ 30 bước.
+- AC1: Canvas có bút, tô vùng, tẩy, gõ chữ pixel, phóng to nhìn rõ từng mũi; Undo/Redo ≥ 30 bước. (09/12: Studio hiện chưa có tẩy và gõ chữ pixel; gõ chữ chỉ có ở Tạo mới "Từ mô tả".)
 - AC2: Thanh trượt Số màu / Độ sạch / Ngưỡng float cập nhật lưới trong < 1 s (lưới ≤ 200×200).
 - AC3: Chuyển "Lưới màu" ↔ "Vân sợi len" không mất dữ liệu.
 - AC4: Chế độ Cơ bản không hiện thao tác từng mũi nâng cao; AI/bộ luật tự kiểm khi người dùng dừng sửa.
@@ -58,19 +60,19 @@ Giải quyết mâu thuẫn số 3 trong README: ba phương án là biến th�
 - AC2: Danh sách module: Bộ luật tích hợp, Ollama (local), Gemini (free tier), Claude API (tùy chọn); mỗi module có nút Kết nối, Kiểm tra, Ngắt.
 - AC3: Kết nối lỗi (sai khóa, không có Ollama) hiện lý do rõ, app vẫn dùng bình thường bằng bộ luật.
 - AC4: Khóa API không hiển thị lại đầy đủ sau khi lưu, không nằm trong git, không ghi vào log.
-- AC5: Không module nào gửi ảnh khách ra ngoài mà chưa báo rõ trước (hộp xác nhận lần đầu).
+- AC5: Không module nào gửi ảnh khách ra ngoài; tạo ảnh bằng module đám mây chỉ gửi mô tả và bảng màu, có hộp xác nhận mỗi lần. (09/12)
 - AC6 (Test): Ollama/Gemini/Claude kiểm bằng giả lập (mock) trong CI; kết nối thật là việc David chạy tay.
 
 ## US-10 Xuất gói BMP + phiếu thông số (P) — EX4, EX5
 - AC1: Hộp xuất hiện checklist xanh/vàng/đỏ (số màu/hàng, float còn lại, kích thước) trước khi tải.
-- AC2: Gói gồm: `.bmp` không nén, mockup sợi, phiếu thông số (HTML in được), đóng thành một file zip.
+- AC2: Gói gồm: `.bmp` không nén, mockup sợi, phiếu thông số (PDF; lùi về HTML nếu máy chủ thiếu reportlab, 09/12), đóng thành một file zip.
 - AC3: BMP: header hợp lệ, không nén (BI_RGB), 1 pixel = 1 mũi, rộng × cao đúng bằng lưới; 8-bit có bảng màu đúng số màu; 24-bit đúng màu từng ô. Kiểm bằng đọc lại độc lập.
 - AC4: Phiếu có đủ: tên mẫu, máy/cỡ kim, mật độ Wale×Course, tổng số kim × số hàng, bảng mã màu sợi, danh sách float còn lại, cờ ngưỡng chưa xác nhận.
-- AC5: Mặc định chọn định dạng BMP theo chốt ở P1; nếu chưa chốt thì xuất cả hai (8-bit idx và 24-bit) kèm ghi chú.
+- AC5: Mặc định chọn định dạng BMP theo chốt ở P1. (09/12: chưa chốt P1, màn Xuất xưởng chỉ cho 8-bit, lựa chọn 24-bit bị khóa "chờ P1".)
 - AC6 (không kiểm được trong cloud): nạp được vào APEX3/KnitPaint, HQ-PDS, KnitCAD. David/xưởng xác nhận; ghi vào B4 khi xong.
 
 ## Ngoài phạm vi 04/12 (ghi để không bị hiểu nhầm)
-Xuất `.000`/`.dat`, mô phỏng máy chạy (v1.5), mũ giày, Saehwa, đăng nhập/nhiều xưởng, thanh toán, Auto-Tuck (K9, tắt mặc định).
+Xuất `.000`/`.dat`, mô phỏng máy chạy (v1.5), mũ giày, Saehwa, đăng nhập/nhiều xưởng, thanh toán. (09/12: Auto-Tuck K9 nay có bản thử nghiệm trên trình duyệt, bật sẵn ở Phương án B; xem `docs/ky-thuat/04-dac-ta-phan-mem.md` mục 4.)
 
 ## Ma trận truy vết
 | Story | Yêu cầu spec | Ca test |

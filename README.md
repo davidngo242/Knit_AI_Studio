@@ -13,7 +13,17 @@ backend/               Python FastAPI
   tests/               Pytest
 presets/machines.json  Hồ sơ máy 7G/12G (K1). Giá trị có "pending_workshop": true
                        là placeholder, chờ khảo sát xưởng.
+docs/                  Spec, tài liệu kỹ thuật, SDLC (bản đồ: docs/README.md)
+samples/               Mẫu hiệu chuẩn tự sinh (bmp/)
+scripts/               start.ps1, stop.ps1, launcher KnitAI-Studio.exe, script dựng tài liệu
+tests/shared/          Bộ ca kiểm lưới dùng chung Python và TypeScript
 ```
+
+## Chạy trên Windows (cách dùng ở xưởng)
+
+- Bấm đúp `KnitAI-Studio.exe` ở thư mục gốc (hoặc chạy `scripts\start.ps1`). Lần đầu tự tạo môi trường Python, cài thư viện và build giao diện; các lần sau chỉ khởi động backend (cổng 8000) và frontend (cổng 3000) rồi mở trình duyệt.
+- Sau khi `git pull`: chạy `scripts\start.ps1 -Rebuild` để build lại giao diện.
+- Tắt app: `scripts\stop.ps1` hoặc biểu tượng "Tắt KnitAI Studio" (`KnitAI-Studio.exe --shortcuts` tạo lại biểu tượng Desktop).
 
 ## Chạy local
 
@@ -34,6 +44,8 @@ cd frontend
 cp .env.example .env.local   # NEXT_PUBLIC_API_URL=http://localhost:8000
 npm install
 npm run dev
+npm test          # unit test frontend (node:test, thư mục tests/)
+npm run lint && npm run build
 ```
 
 ## Biến môi trường
@@ -42,7 +54,18 @@ npm run dev
 | --- | --- | --- |
 | `KNITAI_PRESETS_PATH` | `presets/machines.json` | Đường dẫn file hồ sơ máy |
 | `KNITAI_CORS_ORIGINS` | `http://localhost:3000` | Danh sách origin, cách nhau bằng dấu phẩy |
-| `NEXT_PUBLIC_API_URL` | `http://localhost:8000` | URL backend cho frontend |
+| `NEXT_PUBLIC_API_URL` | `http://127.0.0.1:8000` (code); `.env.example` ghi `http://localhost:8000` | URL backend cho frontend |
+| `KNITAI_APP_DIR` | `%AppData%\KnitAI` | Thư mục ứng dụng của máy: cấu hình, chỉ mục, khóa AI, model |
+| `KNITAI_DB_PATH` | `<app dir>/index.db` | File chỉ mục SQLite |
+| `KNITAI_LIBRARY_DIR` | `Documents\KnitAI Library` (hoặc theo Cài đặt) | Thư mục thư viện mẫu, ưu tiên hơn cấu hình |
+| `KNITAI_AI_CONFIG_PATH` | `<app dir>/ai_config.json` | Cấu hình và khóa AI văn bản |
+| `KNITAI_AI_PROVIDER` | `rules` | Module AI văn bản mặc định khi chưa có cấu hình |
+| `KNITAI_AI_TIMEOUT` | `25` (giây) | Hết giờ gọi module AI văn bản |
+| `KNITAI_IMAGE_AI_CONFIG_PATH` | `<thư mục ai_config>/image_ai.json` | Cấu hình Image AI |
+| `KNITAI_IMAGE_AI_TIMEOUT` | `120` (giây) | Hết giờ gọi Image AI |
+| `KNITAI_SEG_MODEL_PATH` | `<app dir>/models/...` | File model ONNX tách vùng trang phục |
+| `KNITAI_PDF_FONT` | tự tìm font hệ thống | Font TTF có tiếng Việt cho phiếu thông số PDF |
+| `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, `RECRAFT_API_KEY` | (trống) | Khóa tùy chọn; có thể nhập trong Cài đặt thay vì biến môi trường |
 
 ## Xuất BMP (EX4)
 

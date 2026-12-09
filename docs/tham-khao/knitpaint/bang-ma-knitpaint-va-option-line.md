@@ -1,5 +1,14 @@
 # Tài liệu Tham khảo Kỹ thuật: Bảng Mã Màu Mũi (Color Number) & Cột Chức Năng (Option Line) – Shima Seiki KnitPaint
 
+> **ĐÃ THAY THẾ, TÀI LIỆU LỊCH SỬ (ghi chú 09/12/2026):** nguồn chính cho bảng mã và Option Line là `docs/ky-thuat/02-bang-ma-va-option-line.md` (đối chiếu Help SDS-ONE KnitPaint và 12 file `.DAT` thật `pm.zip`), định dạng file ở `docs/ky-thuat/03-dinh-dang-file.md`. Khi khác nhau thì theo `docs/ky-thuat/`. Các điểm trong file này đã bị Help và `pm.zip` bác bỏ hoặc cần sửa:
+> - Mã `6`/`7`: Help gọi là **move** 1P trái/phải, không phải transfer.
+> - Mã `9`: Help không ghi "không links".
+> - `R3`: trong bản vẽ gốc là chỉ mục tổ hợp cò `1–127`; số cò thật lưu ở `.QFD`, không phải "số màu = số cò".
+> - `R6`: `0` = số 5; `1–70` (không set-up), `1–120` (có set-up); không phải `1–44`, `0` = giữ nguyên.
+> - `R11`: `1` = bật, **`4` = tắt**; không dùng `0`.
+> - `L13`/`L14`: không có ở dòng SSG/SIG, nghĩa đổi theo loại máy (vd `L13` = Used Bed ở FIRST/SWG-X, Auto transfer ở máy WG).
+> - Nhánh `claude/dat-writer-draft` không merge (David 07/12); sau G0 nếu làm `.DAT` sẽ viết mới trên `main`.
+
 > **Mục đích:** Tài liệu tham chiếu chuẩn để đưa vào `docs/` của dự án **Knit_AI_Studio**, phục vụ đối chiếu bảng mã 0–255 trong chế độ **Studio Chuyên sâu**, hoàn thiện bộ ghi `.dat` (`claude/dat-writer-draft`) và chuẩn bị nền cho **v1.5 (mô phỏng luồng máy chạy)**.
 >
 > **Lưu ý xác minh:** Các mã dưới đây tổng hợp từ tài liệu công khai của hệ **Shima Seiki (SWG-V / SDS-ONE KnitPaint)** và hệ sinh thái mã nguồn mở **CMU Knitout**. Trước khi dùng để chạy máy thật trên **WEI HUAN WSG122SV** hoặc **JINHAO (Jomda) GD-H122S**, bắt buộc đối chiếu lại ít nhất 1 lần với 1 file `.dat` thật xuất từ bản KnitPaint/APEX đang cài tại xưởng.

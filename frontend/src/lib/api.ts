@@ -17,11 +17,11 @@ export type MachinePreset = {
   bed_needles?: RangedValue | null;
   usable_needles?: { first: number; last: number; pending_workshop: boolean; source: string } | null;
   max_needles?: number | null;
-  machine?: {
-    models: string[]; width_inch: number; width_cm: number;
-    max_yarn_carriers: number | null; max_racking_inch: number | null;
+  machines?: {
+    model: string; width_inch: number; width_cm: number;
+    yarn_carrier_rails: number | null; max_yarn_carriers: number | null; max_racking_inch: number | null;
     pending_workshop: boolean; source: string;
-  } | null;
+  }[];
   max_colors_per_row: RangedValue;
   float_max_stitches: RangedValue;
   float_limits?: Record<string, FloatLimitPreset> | null;

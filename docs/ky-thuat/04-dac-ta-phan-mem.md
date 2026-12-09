@@ -1,10 +1,11 @@
 # 04. Đặc tả phần mềm
 
-Bản 1.0, 07/12/2026 19:00 (giờ VN), theo mã nguồn trên `main` (`b933147`); đối chiếu lại một phần 09/12/2026 với `main` (`bdcef72`) cho K3, K9, mục 5, 8, 11, 12, 13. Yêu cầu và tiêu chí chấp nhận nằm ở spec A4; file này ghi **cách hệ thống làm**. Khi code đổi, sửa file này cùng PR.
+Bản 1.0, 07/12/2026 19:00 (giờ VN), theo mã nguồn trên `main` (`b933147`); đối chiếu lại một phần 09/12/2026 với `main` (`bdcef72`) cho K3, K9, mục 5, 8, 11, 12, 13; đối chiếu lại 09/12/2026 mục 1, 3, 4 (K2, K5), 9, 10 theo AG-026, AG-039, AG-049 (David duyệt 09/12). Yêu cầu và tiêu chí chấp nhận nằm ở spec A4; file này ghi **cách hệ thống làm**. Khi code đổi, sửa file này cùng PR.
 
 > **Ý chính**
 > - AI chỉ hiểu ý và tư vấn; lưới, kiểm lỗi, BMP luôn do engine tất định tạo ra.
-> - Engine chạy theo thứ tự cố định: về lưới (K2) → giảm màu (K3–K5) → khử nhiễu (K6, K7) → kiểm float (K8) → xuất.
+> - Engine Python chạy theo thứ tự cố định: về lưới (K2) → giảm màu (K3) → khử nhiễu (K6, K7) → ép số màu/hàng (K5) → kiểm float (K8) → xuất.
+> - Hiện có 2 engine: engine Python K2–K8 (API + pytest, Web UI chưa nối) và engine trên trình duyệt (`frontend/src/lib/knit/engine.ts`) mà Web UI đang dùng; nối UI sang `/api/grid/from-image` dự kiến sau G0.
 > - Lỗi có 3 mức: Lỗi, Cảnh báo, Cần xác minh (vượt ngưỡng còn là số tạm).
 > - Mỗi mẫu là một thư mục file; SQLite chỉ là chỉ mục, hỏng thì dựng lại.
 > - Đang đóng băng tính năng mới tới khi có kết quả cổng G0; vẫn sửa lỗi và đồng bộ tài liệu.
@@ -21,6 +22,15 @@ Bản 1.0, 07/12/2026 19:00 (giờ VN), theo mã nguồn trên `main` (`b933147`
 
 Nguyên tắc: AI chỉ hiểu ý và tư vấn; lưới, kiểm lỗi, BMP luôn do engine tất định. Máy chủ kiểm lại giới hạn cứng trước khi ghi file; trình duyệt cũng kiểm (`frontend/src/lib/knit/checks.ts`) để phản hồi nhanh.
 
+**Hiện trạng: 2 engine** (David duyệt ghi nhận 09/12, AG-039; không đổi code trước G0):
+
+| Engine | Ở đâu | Ai dùng | Cách làm |
+|---|---|---|---|
+| Engine Python K2–K8 | `backend/engine/`, gọi qua `POST /api/grid/from-image` (`app/api/grid.py`, `image_to_grid`) | API và `pytest`; `POST /api/ai/image/generate` cũng chạy `image_to_grid` nhưng Web UI chỉ lấy ảnh `image`, bỏ qua trường `engine` | Mục 3, 4: Bilateral + `INTER_AREA`, CIELAB K-Means++, CCA, lọc Mode, ép màu/hàng theo hàng |
+| Engine trình duyệt | `frontend/src/lib/knit/engine.ts` (`buildProject`, gọi từ `ProcessingView`) | **Web UI hiện tại** (ảnh tải lên, ảnh AI, mẫu sinh sẵn) | Canvas hạ dần ½ về lưới 3× rồi lấy màu đa số mỗi ô; gom màu theo khoảng cách RGB (histogram 4 bit/kênh); một lượt CCA `denoise`; **không** có Bilateral, CIELAB, lọc Mode (K7) hay ép màu/hàng (K5) theo từng hàng |
+
+Web UI cũng chưa gọi `/api/grid/*`, `/api/subpatterns` (Studio dùng 5 mẫu dấu cứng `STAMPS`), `/api/library`, `/api/export/pack`, `/api/export/techsheet` (mục 10); màn Xuất xưởng chỉ gọi `POST /api/export/package` với lưới do trình duyệt dựng. Kết quả lưới trên giao diện vì vậy có thể khác kết quả API với cùng ảnh. Nối Web UI sang `/api/grid/from-image` để ảnh chụp thật dùng K2–K7 dự kiến làm **sau G0**.
+
 ## 2. Mô hình dữ liệu
 
 - **Lưới màu**: mảng 2D `int` (số hàng × số kim); phần tử là chỉ số trong bảng màu sợi; **hàng 0 của mảng là hàng trên cùng màn hình** (frontend, API, `bmp_export` lật khi ghi BMP), tức hàng dệt cuối cùng. **Số hàng hiển thị cho người dùng** (Studio, thông báo API, phiếu thông số): hàng 1 = hàng dệt đầu tiên ở dưới cùng ảnh, đếm từ dưới lên = số hàng − chỉ số mảng (`locate.knit_row_no`, `checks.ts rowNo`). Riêng `subpatterns.build_text` và `shaping` (profile) còn dùng thứ tự dệt (phần tử 0 = hàng dệt đầu tiên): phải lật dọc trước khi ghép vào lưới màn hình.
@@ -31,31 +41,34 @@ Nguyên tắc: AI chỉ hiểu ý và tư vấn; lưới, kiểm lỗi, BMP luô
 
 ## 3. Pipeline engine
 
-Ảnh vào → K2 về lưới → K3–K5 giảm màu → K6, K7 khử nhiễu → K8 kiểm float → Xuất BMP, phiếu, gói
+Ảnh vào → K2 về lưới → K3 giảm màu → K6, K7 khử nhiễu → K5 ép số màu/hàng → K8 kiểm float → Xuất BMP, phiếu, gói
 
-Thứ tự bắt buộc (`backend/engine/__init__.py`, `PIPELINE_ORDER`); đảo thứ tự sinh viền màu giả và báo float sai:
+Thứ tự thực thi thật của engine Python (`backend/app/api/grid.py`, `image_to_grid`; mô tả ở `backend/engine/__init__.py`); đảo thứ tự sinh viền màu giả và báo float sai. **K5 chạy sau K6, K7** (cố ý, David duyệt 09/12, AG-026) để bước khử nhiễu không làm hàng vượt lại giới hạn cò sợi:
 
 | Bước | Module | Yêu cầu | Việc |
 |---|---|---|---|
-| 1 | `resample.py` | K2 | Bù tỷ lệ cỡ kim, đưa ảnh về lưới |
-| 2 | `quantize.py` | K3, K4, K5 | Giảm màu, ánh xạ màu sợi, ép số màu/hàng |
-| 3 | `denoise.py` | K6, K7 | Khử cụm nhỏ, lọc Mode giữ nét |
-| 4 | `float_check.py`, `locate.py` | K8 | Quét float, gom lỗi có vị trí |
-| 5 | `export_pack.py`, `bmp_export.py`, `tech_sheet.py` | EX4, EX5 | Xuất BMP, phiếu thông số, gói zip |
+| 1 | `resample.py` | K2 | Bù tỷ lệ cỡ kim, đưa ảnh về lưới (thu sơ bộ, Bilateral, `INTER_AREA`) |
+| 2 | `quantize.py` | K3 | Giảm màu CIELAB (`quantize_lab`), rồi `merge_similar_colors` gộp màu gần nhau (ΔE mặc định 10; 0 = bỏ qua) |
+| 3 | `denoise.py` | K6, K7 | Khử cụm nhỏ, lọc Mode giữ nét (bật/tắt bằng `denoise`, `smooth`) |
+| 4 | `quantize.py` | K5 | Ép số màu/hàng `enforce_row_color_limit` (bật/tắt bằng `enforce_row_limit`), rồi đánh số lại bảng màu |
+| 5 | `float_check.py`, `locate.py` | K8 | Quét float, gom lỗi có vị trí (`check_grid`) |
+| 6 | `export_pack.py`, `bmp_export.py`, `tech_sheet.py` | EX4, EX5 | Xuất BMP, phiếu thông số, gói zip |
+
+`PIPELINE_ORDER` trong `engine/__init__.py` chỉ là thứ tự module lần đầu được gọi; K4 (`map_to_yarn_palette`) có hàm nhưng chưa nối vào luồng.
 
 Module ngoài pipeline: `commands.py` (4 lệnh KnitPaint + kẻ nét), `subpatterns.py` (mẫu con), `shaping.py` (SH1), `preview.py` (ảnh xem trước nearest, không làm mịn).
 
-![Hình 4.1. Engine chạy thật trên một ảnh thử tự tạo (nền đỏ, hình ê-líp kem, sao navy, dải vàng, cộng nhiễu như ảnh chụp). Từ trái sang: ảnh vào; K2 về lưới 72 kim × 86 hàng (mật độ 7G tạm); K3 giảm còn 4 màu; K5 ép tối đa 3 màu/hàng rồi K6, K7 khử nhiễu, khung đỏ là các đoạn float dài hơn 4 kim do K8 báo (122 đoạn, phần lớn là sợi kem và navy trôi qua hình sao). Hình cho thấy vì sao ảnh nhiều mảng xen nhau cần kiểu mặt sau khác hoặc chỉnh mẫu.](hinh/pipeline-engine.png)
+![Hình 4.1. Engine chạy thật trên một ảnh thử tự tạo (nền đỏ, hình ê-líp kem, sao navy, dải vàng, cộng nhiễu như ảnh chụp). Từ trái sang: ảnh vào; K2 về lưới 72 kim × 86 hàng (mật độ 7G tạm); K3 giảm còn 4 màu; K5 ép tối đa 3 màu/hàng rồi K6, K7 khử nhiễu, khung đỏ là các đoạn float dài hơn 4 kim do K8 báo (122 đoạn, phần lớn là sợi kem và navy trôi qua hình sao). Hình cho thấy vì sao ảnh nhiều mảng xen nhau cần kiểu mặt sau khác hoặc chỉnh mẫu. Hình dựng bằng `scripts/build_ky_thuat_figures.py` theo thứ tự cũ (K5 trước K6, K7); API hiện chạy K5 sau cùng như bảng trên.](hinh/pipeline-engine.png)
 
 ## 4. Thuật toán
 
 | Mã | Cách làm (theo code) | Tham số | Trạng thái |
 |---|---|---|---|
 | K1 | Hồ sơ máy theo preset (mục 9). Kiểm khổ theo `usable_needles` nếu có, không thì `bed_needles`; lưới rộng hơn bị chặn khi xuất | file 01 mục 5 | Có; số liệu `pending_workshop` |
-| K2 | `cv2.bilateralFilter(d=5, sigmaColor=40, sigmaSpace=5)` rồi `cv2.resize(..., INTER_AREA)` về `rows × needles`. Số hàng từ số kim theo tỉ lệ mật độ (file 01 mục 1.3) | | Có, có test |
+| K2 | Ảnh lớn hơn `PRESHRINK` (4) × lưới đích thì thu sơ bộ bằng `cv2.resize(..., INTER_AREA)` về ≤ `4·rows × 4·needles`; rồi `cv2.bilateralFilter(d=5, sigmaColor=40, sigmaSpace=5)`; cuối cùng `cv2.resize(..., INTER_AREA)` về `rows × needles`. Số hàng từ số kim theo tỉ lệ mật độ (file 01 mục 1.3) | | Có, có test |
 | K3 | Đổi sang CIELAB (`cv2.COLOR_RGB2LAB`, không dùng OKLab), `KMeans(init="k-means++", n_init=4)`; bỏ cụm rỗng; **không dithering**; không có trọng số biên | K = 2–8 | Có |
 | K4 | `map_to_yarn_palette`: gán màu gần nhất theo ΔE | | Có hàm, chưa nối API/UI (hoãn: xưởng không có bảng mã màu cố định) |
-| K5 | `colors_per_row`, `enforce_row_color_limit`: hàng vượt Krow thì gộp màu thừa về màu gần nhất | Krow | Có |
+| K5 | `colors_per_row`, `enforce_row_color_limit`: hàng vượt Krow thì gộp màu thừa về màu gần nhất. Trong `image_to_grid` chạy **sau** K6, K7 | Krow | Có |
 | K6 | CCA 4-lân cận tìm cụm cùng màu nhỏ hơn Amin, gộp vào màu bao quanh nhiều nhất | Amin 1–6 | Có |
 | K7 | Lọc Mode 3×3, bỏ qua điểm thuộc nét liên tục | | Có |
 | K8 | Từng hàng, từng màu c: đoạn trôi = số mũi khác màu giữa hai mũi màu c liền kề; phần trước mũi đầu và sau mũi cuối không tính. Ngưỡng theo `back_style` (float dùng Lmax, birdseye/ladder dùng `float_limits`, bag không kiểm) | Lmax | Có |
@@ -101,24 +114,26 @@ Bốn lệnh theo thao tác KnitPaint và một lệnh kẻ nét, thuần numpy,
 
 ## 9. Hồ sơ máy (`presets/machines.json`)
 
-Mỗi preset (`7G`, `12G`) có: `gauge`, `needles_per_inch`, `needle_pitch_mm`, `bed_needles`, `machine` (models, khổ inch/cm, `max_yarn_carriers`, `max_racking_inch`), `products`, `yarn_types`, `density_per_10cm` (wales, courses), `max_colors_per_row`, `float_max_stitches`, `float_limits` (birdseye, ladder), `min_cluster_stitches`, tùy chọn `usable_needles`.
-Mọi trường số dạng `{value, range, pending_workshop, source}`: `range` là giới hạn cứng, `value` là mặc định, `pending_workshop = true` là số tạm. Thêm cỡ kim khác chỉ cần thêm preset. Stitch Value của máy không đi vào `density_per_10cm`.
+Mỗi preset (`7G`, `12G`) có: `gauge`, `needles_per_inch`, `needle_pitch_mm`, `bed_needles`, `machines` (danh sách, **mỗi máy một mục riêng**: `model`, khổ inch/cm, `yarn_carrier_rails`, `max_yarn_carriers`, `max_racking_inch`; `null` = chưa biết. GD-H122S: 16 bộ dẫn sợi, racking 2 inch; WSG122SV: 8 ray theo ảnh máy, số cò và racking chưa biết; không gộp số máy này sang máy kia, AG-049), `products`, `yarn_types`, `density_per_10cm` (wales, courses), `max_colors_per_row`, `float_max_stitches`, `float_limits` (birdseye, ladder), `min_cluster_stitches`, tùy chọn `usable_needles`.
+Mọi trường số dạng `{value, range, pending_workshop, source}`: `range` là giới hạn cứng, `value` là mặc định, `pending_workshop = true` là số tạm. Hiện chưa có kiểm nào dùng `max_yarn_carriers` (cảnh báo vàng số cò theo hồ sơ máy đã chốt ở spec A5, hoãn tới sau G0). Thêm cỡ kim khác chỉ cần thêm preset. Stitch Value của máy không đi vào `density_per_10cm`.
 
 ## 10. API (`backend/app/api/`)
 
-| Nhóm | Đường dẫn |
-|---|---|
-| Lưới | `POST /api/grid/from-image`, `POST /api/grid/check` (nhận `back_style`) |
-| Xuất | `POST /api/export/package`, `/techsheet`, `/pack` |
-| Lệnh | `POST /api/commands/apply`, `/plan`; `GET /api/commands/tools` |
-| Máy | `GET /api/machines`, `GET /api/machines/{preset_id}` |
-| Dự án | `/api/projects` (CRUD, `lock`) |
-| Thư viện lưới | `/api/library` (thêm, lọc theo thẻ, ảnh nhỏ, nhân bản) |
-| Mẫu con | `/api/subpatterns`, `POST /{sid}/insert` |
-| Tính dáng | `/api/shaping` (mục 7) |
-| AI | `/api/ai/status`, `/parse`, `/explain`, `/providers...`, `/tasks`, `/image...`, `/segment...` |
-| Cài đặt | `/api/settings/storage`, `/storage/reindex` |
-| Sức khỏe | `GET /api/health` |
+Cột "Web UI gọi" đối chiếu `frontend/src/lib/api.ts` ngày 09/12 (AG-039). "Chưa" = đã có backend và test, Web UI chưa nối.
+
+| Nhóm | Đường dẫn | Web UI gọi |
+|---|---|---|
+| Lưới | `POST /api/grid/from-image`, `POST /api/grid/check` (nhận `back_style`) | Chưa (UI dựng lưới bằng engine trình duyệt, mục 1) |
+| Xuất | `POST /api/export/package`, `/techsheet`, `/pack` | `package` (màn Xuất xưởng); `techsheet`, `pack` chưa |
+| Lệnh | `POST /api/commands/apply`, `/plan`; `GET /api/commands/tools` | `apply`, `plan` |
+| Máy | `GET /api/machines`, `GET /api/machines/{preset_id}` | `GET /api/machines` |
+| Dự án | `/api/projects` (CRUD, `lock`) | Có |
+| Thư viện lưới | `/api/library` (thêm, lọc theo thẻ, ảnh nhỏ, nhân bản) | Chưa (màn Thư viện dùng `/api/projects`) |
+| Mẫu con | `/api/subpatterns`, `POST /{sid}/insert` | Chưa (Studio dùng `STAMPS` cứng) |
+| Tính dáng | `/api/shaping` (mục 7) | Có |
+| AI | `/api/ai/status`, `/parse`, `/explain`, `/providers...`, `/tasks`, `/image...`, `/segment...` | Có (ảnh AI: chỉ lấy `image`, bỏ trường `engine`) |
+| Cài đặt | `/api/settings/storage`, `/storage/reindex` | Có |
+| Sức khỏe | `GET /api/health` | Có |
 
 ## 11. Lớp AI (`backend/app/ai/`)
 

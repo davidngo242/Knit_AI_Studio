@@ -158,8 +158,13 @@ def test_machines_expose_bed_needles():
     m = {p["id"]: p for p in client.get("/api/machines").json()}
     assert m["7G"]["bed_needles"]["value"] == 336 and m["12G"]["bed_needles"]["value"] == 576
     for g in ("7G", "12G"):
-        mc = m[g]["machine"]
-        assert (mc["width_inch"], mc["width_cm"], mc["max_yarn_carriers"], mc["max_racking_inch"]) == (48, 122, 16, 2)
+        mc = {x["model"]: x for x in m[g]["machines"]}
+        assert set(mc) == {"JINHAO (Jomda) GD-H122S", "WEI HUAN WSG122SV"}
+        gd, wh = mc["JINHAO (Jomda) GD-H122S"], mc["WEI HUAN WSG122SV"]
+        assert (gd["width_inch"], gd["width_cm"], gd["max_yarn_carriers"], gd["max_racking_inch"]) == (48, 122, 16, 2)
+        # WSG122SV: 8 yarn carrier rails from the machine photo; GD-H122S numbers must not be copied over.
+        assert (wh["width_inch"], wh["width_cm"], wh["yarn_carrier_rails"]) == (48, 122, 8)
+        assert wh["max_yarn_carriers"] is None and wh["max_racking_inch"] is None
         assert m[g]["bed_needles"]["value"] == 48 * m[g]["needles_per_inch"] and m[g]["bed_needles"]["pending_workshop"]
 
 

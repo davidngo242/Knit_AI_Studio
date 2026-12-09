@@ -14,15 +14,28 @@
         "pending_workshop": true,
         "source": "Khổ 48 inch (122 cm) × 7 kim/inch ≈ 336 kim, chờ đếm số kim thực tế trên màn hình máy khi khởi động (P1 câu 12)"
       },
-      "machine": {
-        "models": ["JINHAO (Jomda) GD-H122S", "WEI HUAN WSG122SV"],
-        "width_inch": 48,
-        "width_cm": 122,
-        "max_yarn_carriers": 16,
-        "max_racking_inch": 2,
-        "pending_workshop": true,
-        "source": "Thông số hãng GD-H122S (48 inch = 122 cm, tối đa 16 bộ dẫn sợi, racking tối đa 2 inch); WSG122SV cùng khổ 122 cm. Chờ xưởng xác nhận trên máy thật (P1 câu 12)"
-      },
+      "machines": [
+        {
+          "model": "JINHAO (Jomda) GD-H122S",
+          "width_inch": 48,
+          "width_cm": 122,
+          "yarn_carrier_rails": null,
+          "max_yarn_carriers": 16,
+          "max_racking_inch": 2,
+          "pending_workshop": true,
+          "source": "Thông số hãng GD-H122S do David đưa (48 inch = 122 cm, tối đa 16 bộ dẫn sợi, racking tối đa 2 inch); số ray chưa biết. Chỉ áp dụng cho GD-H122S, không gộp sang WSG122SV. Chờ xưởng xác nhận trên máy thật (P1 câu 12)"
+        },
+        {
+          "model": "WEI HUAN WSG122SV",
+          "width_inch": 48,
+          "width_cm": 122,
+          "yarn_carrier_rails": 8,
+          "max_yarn_carriers": null,
+          "max_racking_inch": null,
+          "pending_workshop": true,
+          "source": "Ảnh màn hình Y.CARR.POS (David chụp 03/12/2026, docs/thong-so-may/weihuan-wsg122sv): 8 ray dẫn sợi, mỗi ray có vị trí trái/phải; khổ 48 inch = 122 cm (David 03/12). Số cò tối đa và racking chưa biết (null), chờ thợ máy (P1 câu 12)"
+        }
+      ],
       "products": ["Áo len dày", "Khăn quàng", "Mũ len", "Mảnh thân Jacquard"],
       "yarn_types": ["Len lông cừu dày", "Acrylic to", "Chenille"],
       "density_per_10cm": {
@@ -66,7 +79,7 @@
     },
     {
       "id": "12G",
-      "label": "Máy kim 12 (12G) – hàng mỏng, bo cổ polo, mũ giày",
+      "label": "Máy kim 12 (12G) – hàng mỏng, bo cổ polo",
       "gauge": 12,
       "needles_per_inch": 12,
       "needle_pitch_mm": 2.12,
@@ -76,16 +89,29 @@
         "pending_workshop": true,
         "source": "Khổ 48 inch (122 cm) × 12 kim/inch ≈ 576 kim, chờ đếm số kim thực tế trên màn hình máy khi khởi động (P1 câu 12)"
       },
-      "machine": {
-        "models": ["JINHAO (Jomda) GD-H122S", "WEI HUAN WSG122SV"],
-        "width_inch": 48,
-        "width_cm": 122,
-        "max_yarn_carriers": 16,
-        "max_racking_inch": 2,
-        "pending_workshop": true,
-        "source": "Thông số hãng GD-H122S (48 inch = 122 cm, tối đa 16 bộ dẫn sợi, racking tối đa 2 inch); WSG122SV cùng khổ 122 cm. Chờ xưởng xác nhận trên máy thật (P1 câu 12)"
-      },
-      "products": ["Áo dệt kim mỏng", "Bo cổ polo sọc/chữ/logo", "Bo tay", "Mũ giày thể thao (shoe upper)"],
+      "machines": [
+        {
+          "model": "JINHAO (Jomda) GD-H122S",
+          "width_inch": 48,
+          "width_cm": 122,
+          "yarn_carrier_rails": null,
+          "max_yarn_carriers": 16,
+          "max_racking_inch": 2,
+          "pending_workshop": true,
+          "source": "Thông số hãng GD-H122S do David đưa (48 inch = 122 cm, tối đa 16 bộ dẫn sợi, racking tối đa 2 inch); số ray chưa biết. Chỉ áp dụng cho GD-H122S, không gộp sang WSG122SV. Chờ xưởng xác nhận trên máy thật (P1 câu 12)"
+        },
+        {
+          "model": "WEI HUAN WSG122SV",
+          "width_inch": 48,
+          "width_cm": 122,
+          "yarn_carrier_rails": 8,
+          "max_yarn_carriers": null,
+          "max_racking_inch": null,
+          "pending_workshop": true,
+          "source": "Ảnh màn hình Y.CARR.POS (David chụp 03/12/2026, docs/thong-so-may/weihuan-wsg122sv): 8 ray dẫn sợi, mỗi ray có vị trí trái/phải; khổ 48 inch = 122 cm (David 03/12). Số cò tối đa và racking chưa biết (null), chờ thợ máy (P1 câu 12)"
+        }
+      ],
+      "products": ["Áo dệt kim mỏng", "Bo cổ polo sọc/chữ/logo", "Bo tay"],
       "yarn_types": ["Cotton chải kỹ", "Visco", "Rayon", "Polyester mảnh", "Len mỏng"],
       "density_per_10cm": {
         "wales": 47,

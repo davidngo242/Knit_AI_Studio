@@ -135,7 +135,7 @@ for (const gauge of ["7G", "12G"] as GaugeId[]) {
   });
 }
 
-test("7G float boundaries: exact threshold 4 (ok), 5 (warn), 6 (warn > hard range)", () => {
+test("7G float boundaries: exact threshold 4 (ok), 5 (warn), 6 (err > hard range)", () => {
   const G = FALLBACK_GAUGES["7G"];
   const set = makeSettings("7G");
 
@@ -153,16 +153,16 @@ test("7G float boundaries: exact threshold 4 (ok), 5 (warn), 6 (warn > hard rang
   assert.equal(iss5?.kind, "float");
   assert.deepEqual(iss5?.params, { count: 1, limit: 4, value: 5, row: 1, needle: 2 });
 
-  // checks.ts does not escalate floats above G.flRange[1] (5) to "err"
+  // AG-003: floats above the hard range G.flRange[1] (5) are blocking, like locate.py
   const over6 = makeProject([[0, 1, 1, 1, 1, 1, 1, 0]], { gauge: "7G" });
   const g6 = computeGrid(over6, set, [], []);
   assert.deepEqual(g6.list, [[0, 1, 6]]);
   const iss6 = byTitle(checkGrid(over6, g6, set, G, false, 0), "Float dài");
-  assert.equal(iss6?.l, "warn");
+  assert.equal(iss6?.l, "err");
   assert.equal(iss6?.params?.value, 6);
 });
 
-test("12G float boundaries: exact threshold 6 (ok), 7 (warn), 8 (warn)", () => {
+test("12G float boundaries: exact threshold 6 (ok), 7 (warn), 8 (err > hard range)", () => {
   const G = FALLBACK_GAUGES["12G"];
   const set = makeSettings("12G");
 
@@ -181,7 +181,7 @@ test("12G float boundaries: exact threshold 6 (ok), 7 (warn), 8 (warn)", () => {
   const over8 = makeProject([[0, 1, 1, 1, 1, 1, 1, 1, 1, 0]], { gauge: "12G" });
   const g8 = computeGrid(over8, set, [], []);
   assert.deepEqual(g8.list, [[0, 1, 8]]);
-  assert.equal(byTitle(checkGrid(over8, g8, set, G, false, 0), "Float dài")?.l, "warn");
+  assert.equal(byTitle(checkGrid(over8, g8, set, G, false, 0), "Float dài")?.l, "err");
 });
 
 test("back styles: bag suppresses floats in computeGrid, birdseye/ladder still check floats", () => {
@@ -192,7 +192,7 @@ test("back styles: bag suppresses floats in computeGrid, birdseye/ladder still c
     const set = makeSettings("7G", { back });
     const g = computeGrid(P, set, [], []);
     assert.equal(g.list.length, 1);
-    assert.equal(byTitle(checkGrid(P, g, set, G, false, 0), "Float dài")?.l, "warn");
+    assert.equal(byTitle(checkGrid(P, g, set, G, false, 0), "Float dài")?.l, "err"); // length 6 > hard 5
   }
 
   const bagSet = makeSettings("7G", { back: "bag" });
@@ -315,7 +315,6 @@ test("shaped piece, expert manual edits count, and English translation output", 
 
 test(
   "float exceeding hard range (7G gap=6, 12G gap=8) should block export as err",
-  { todo: "xfail AG-003: checks.ts always emits warn for floats without checking G.flRange[1]" },
   () => {
     const g7 = FALLBACK_GAUGES["7G"];
     const p7 = makeProject([[0, 1, 1, 1, 1, 1, 1, 0]], { gauge: "7G" });

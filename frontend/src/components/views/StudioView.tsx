@@ -449,12 +449,13 @@ function Studio() {
       [t("Vùng"), isRibRow(P, r) ? t("Bo 1×1") : t("Thân")], [t("Chiều chạy hàng"), (H - r) % 2 ? t("trái → phải") : t("phải → trái")], [t("Màu trong hàng"), t("{n} màu", { n: used.size })]];
   })();
   const pc = pieceOf(P.piece);
+  const titleMeta = `${P.gauge} · ${t(pc.n)} · ${W}×${H} · ${app.dirty ? t("Có thay đổi chưa lưu") : app.savedAt ? t("Đã lưu {time}", { time: app.savedAt }) : t("Chưa lưu")}`;
 
   return (
     <section className="view studio-view">
       <div className="cad">
         <div className="cad-top">
-          <div className="cad-title"><b>{P.name}</b><small>{P.gauge} · {t(pc.n)} · {W}×{H} · {app.dirty ? t("Có thay đổi chưa lưu") : app.savedAt ? t("Đã lưu {time}", { time: app.savedAt }) : t("Chưa lưu")}</small></div>
+          <div className="cad-title"><b title={P.name}>{P.name}</b><small title={titleMeta}>{titleMeta}</small></div>
           <div className="seg" role="group" aria-label={t("Chế độ làm việc")}>
             <button aria-pressed={mode === "basic"} onClick={() => setMode("basic")}>{t("Cơ bản")}</button><button aria-pressed={mode === "expert"} onClick={() => setMode("expert")}>{t("Chuyên sâu")}</button>
           </div>

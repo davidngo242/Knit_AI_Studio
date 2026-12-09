@@ -55,6 +55,7 @@ function Shell() {
     ["tinh-dang", "sel", t("Tính dáng & nhảy size"), t("Số kim, số hàng, tăng giảm")],
     ["xuat", "down", t("Xuất xưởng"), app.exportedAt ? t("Đã tạo gói lúc {t}", { t: app.exportedAt }) : t("Kiểm tra và tải gói")],
   ];
+  const aiSub = aiTask ? t(aiTask.label.split(" (")[0]) : t("Bộ luật tích hợp");
   const help = HELP[route];
 
   return (
@@ -63,9 +64,9 @@ function Shell() {
         <div className="brand"><BrandMark /><span><b>KnitAI Studio</b><small>{t("Bản dùng thử nội bộ")}</small></span></div>
         <nav className="nav" aria-label={t("Màn hình")}>
           {nav.map(([r, ic, label, sub]) => (
-            <a key={r} href={"#" + r} aria-current={navKey === r ? "page" : undefined}><Icon n={ic} /><span>{label}<small>{sub}</small></span></a>
+            <a key={r} href={"#" + r} aria-current={navKey === r ? "page" : undefined}><Icon n={ic} /><span>{label}<small title={sub}>{sub}</small></span></a>
           ))}
-          <a href="#cai-dat" aria-current={navKey === "cai-dat" ? "page" : undefined}><Icon n="plug" /><span>{t("Kết nối AI")}<small>{aiTask ? t(aiTask.label.split(" (")[0]) : t("Bộ luật tích hợp")}</small></span></a>
+          <a href="#cai-dat" aria-current={navKey === "cai-dat" ? "page" : undefined}><Icon n="plug" /><span>{t("Kết nối AI")}<small title={aiSub}>{aiSub}</small></span></a>
         </nav>
         <div className="rail-foot">
           <div className="machine">{t("Máy mặc định")}<b>GD-H122S / WSG122SV · 7G/12G</b>{t("Số liệu máy là tạm, chờ xưởng")}</div>

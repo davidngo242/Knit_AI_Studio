@@ -5,10 +5,19 @@ import Icon from "../Icon";
 import { freshWz, go, useApp } from "../store";
 import { ApiError, deleteProject, getProject, listProjects, lockProject, type ProjectSummary } from "@/lib/api";
 import { docFromRecord, seedLibrary } from "@/lib/knit/docio";
-import { pieceOf } from "@/lib/knit/constants";
+import { LIB_SEEDS, PIECES, PRODUCTS, pieceOf } from "@/lib/knit/constants";
 import { useLang } from "@/lib/i18n";
 
 const fmtDate = (ts: number, loc = "vi-VN") => new Date(ts * 1000).toLocaleDateString(loc, { day: "2-digit", month: "2-digit", year: "numeric" });
+
+/** Nhãn do hệ thống sinh (sản phẩm, chi tiết, mẫu ví dụ, "Mới"): chỉ dịch lúc hiển thị, giữ nguyên thẻ người dùng tự gõ. */
+const SYSTEM_TAGS = new Set<string>([
+  "Mới",
+  ...PRODUCTS.map((p) => p.n),
+  ...PRODUCTS.flatMap((p) => p.parts.map((pt) => pt.n)),
+  ...PIECES.map((p) => p.n),
+  ...LIB_SEEDS.flatMap((s) => s.t),
+]);
 
 export default function LibraryView() {
   const app = useApp();
@@ -131,7 +140,7 @@ export default function LibraryView() {
                 <div className="body">
                   <div className="row" style={{ justifyContent: "space-between", gap: 6 }}><b>{it.name}</b><span className={"pill " + (it.status === "Đã xuất" ? "ok" : "info")}>{it.status === "Đã xuất" ? t("Đã xuất") : t("Nháp")}</span></div>
                   <span className="meta">{it.customer || t("Chưa có khách")} · {it.gauge} · {t(pieceOf(it.piece).n)} · <span className="mono">{it.needles}×{it.rows}</span> · {fmtDate(it.updated, loc)}</span>
-                  <span className="tags">{it.tags.map((tg) => <span className="chip" key={tg}>{tg}</span>)}</span>
+                  <span className="tags">{it.tags.map((tg) => <span className="chip" key={tg}>{SYSTEM_TAGS.has(tg) ? t(tg) : tg}</span>)}</span>
                   <div className="acts">
                     <button className="btn sm primary" onClick={() => open(it, false)} disabled={busy === it.id}>{busy === it.id ? t("Đang mở…") : t("Mở")}</button>
                     <button className="btn sm" onClick={() => open(it, true)} disabled={busy === it.id}>{t("Biến tấu")}</button>

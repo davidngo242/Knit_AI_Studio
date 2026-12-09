@@ -60,7 +60,7 @@ Nguồn: BMP 8-bit của `samples/bmp/` → SDS-ONE Paint A-51 → Send to KnitP
 |---|---|---|---|
 | calibration_8bit | 64×32 | 0 | Khớp từng ô |
 | calibration_8bit_idx1 | 64×32 | 332 | Mã 2 (đen) thành **0**: bảng màu BMP có hai ô cùng RGB đen (mã 0 và 2) nên Paint gộp về mã thấp (suy luận, chưa thử đổi RGB để xác nhận). Mã 1, 3–6 giữ nguyên |
-| jacquard_7g_8bit | 110×80 | 1.800 | Lưu bằng Type **Jacquard**, Jacquard Type **Miss** (ảnh 09): mã 1, 2, 3 thành **101, 102, 103**, mã 0 giữ 0; bảng màu `.DAT` là bảng 256 màu mặc định |
+| jacquard_7g_8bit | 110×80 | 1.800 | Lưu bằng Type **Jacquard**, Jacquard Type **Miss** (ảnh 09): mã 1, 2, 3 thành **101, 102, 103**, mã 0 giữ 0; bảng màu `.DAT` là bảng 256 màu mặc định. Đây là **màu đặc biệt** của KnitPaint (101… cần Dev. rồi mới thành mã mũi, file 12), không phải mã mũi; Type Intarsia thì giữ nguyên mã |
 | jacquard_7g_8bit_idx1 | 110×80 | 0 | Khớp từng ô |
 | polo_collar_12g_8bit | 190×40 | 0 | Khớp từng ô (mã 0 = trắng là ô trống trong KnitPaint) |
 | polo_collar_12g_8bit_idx1 | 190×40 | 0 | Khớp từng ô |
@@ -70,6 +70,7 @@ Nguồn: BMP 8-bit của `samples/bmp/` → SDS-ONE Paint A-51 → Send to KnitP
 - **Hệ quả cho bộ xuất BMP:** (1) chỉ xuất 8-bit; (2) bắt đầu mã từ 1 (idx1), không dùng 0 cho mũi dệt; (3) **mỗi mã phải có RGB riêng** trong bảng màu, kể cả ô không dùng, vì RGB trùng bị Paint gộp mã; (4) bảng màu BMP không cần theo thứ tự mã KnitPaint.
 - Bảng màu trong `.DAT` sparse (chỉ vài mã dùng; thứ tự màu **không** trùng bảng BMP, vd mã 1 = trắng trong `.DAT` còn mã 1 = đen trong BMP gốc). Chưa giải thích được; không dựa vào bảng này, chỉ dựa vào mã ô. [Chưa biết]
 - `.flg` (XML `KnitProject`): `Machine` 24, `Gage` (12 hoặc 7 theo lúc chọn), `BedSize` 120, `BedType` 1, `NumCams` 2, `MaxCarrier` 8, `CarrierOption` 223, `Name` SES122S, `QusName` `C:\Autodata\SESFIX.qus`, `PatternType` 5, `KnitTop` 1, `KnitLast` 2. `Gage` đổi theo máy chọn trong Select Machine, không theo BMP.
+- **Đối chiếu tài liệu help (10/12, files 06, 09, 12):** khớp: Auto Process thêm dữ liệu cố định đầu/cuối nên `.DAT` từ BMP không có; mã > 100 là mã điều khiển hoặc màu đặc biệt, không phải mã mũi (file 09, 12); kiểu `Dat 7Bpp` của Paint hợp với giới hạn 128 màu mẫu gốc. Chưa kiểm chứng: Option Line trong `.DAT` do KnitPaint tự lưu (file này không có cột nào).
 - Việc còn lại: thử đọc `.DAT` tự ghi (luồng LZSS toàn literal) bằng KnitPaint; thử Auto Process từ `.DAT` ra `.000` với mã 1–5 (mục tiêu G0 kế).
 
 ### 2.5 Trạng thái

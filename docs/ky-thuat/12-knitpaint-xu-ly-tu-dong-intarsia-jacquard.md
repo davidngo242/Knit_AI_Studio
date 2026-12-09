@@ -111,8 +111,7 @@ Bảng thanh R1, R2, R3, R7, R11, R18, R19, L1, L3 và trạng thái hỗ trợ 
 
 ## 8. Chưa đọc (ghi để khỏi quên)
 
-- Nhóm **K_Paint_WG / Newmake_WG / Edit__WG_Patt_Conversion** trong `KnitPaintE.chm` (tạo và khởi tạo mẫu WG, nhập số đo `size_input`, `style_explanation`; đã thấy tên). Ở `11` chỉ ghi package; phần tạo kích thước tự động là mục tiêu v1.5 của KnitAI, nên đọc trước khi làm.
-- `Edit__Move_Cable_Seperation*`, `Edit__SlideProcess`, `Edit__slide_narrow_draw_area_data`, `Newmake__integrate_shape`, `K_Paint_Integrate__*` (mối nối, yarn in tích hợp), `Reference__qk_copy`.
+- Nhóm WG (tạo mẫu theo số đo) đã đọc ở `13`; shaping, Slide, cable, Integrate đã đọc ở `14`.
 - Hoạt họa Flash (`.swf`) không chuyển thành ảnh.
 
 ## 9. Ý nghĩa cho KnitAI

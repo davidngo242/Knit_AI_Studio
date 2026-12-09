@@ -40,6 +40,8 @@ Ranh giới với spec: spec ghi **cần gì và đã chốt gì** (yêu cầu, 
 
 `g0/bai-thu-hop-den-knitpaint.md`: 16 bài vẽ/nhập từng thay đổi một trên KnitPaint của David để so file `.DAT` suy ra quy tắc ghi. Bổ sung Cổng G0, không thay G0.
 
+`g0/ket-qua-thu-nap-bmp-2026-12-09.md`: kết quả nạp 6 BMP 8-bit vào SDS-ONE Paint → KnitPaint (09/12) và phân tích 6 file `.DAT` lưu ra.
+
 ## 3. Nguồn và bằng chứng (không phải nơi chính)
 
 | Thư mục | Nội dung |

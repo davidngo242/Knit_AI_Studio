@@ -6,7 +6,8 @@ Bản 1.0, 07/12/2026 19:00 (giờ VN). Nhãn tin cậy: xem `README.md`. Gom t�
 > - `.DAT` của xưởng nén LZSS; giải nén ra header 512 byte, bảng màu, ảnh RLE; hàng đầu file là hàng **đáy**.
 > - `.PAK` là mẫu package dựng sẵn của Shima, không nén: dùng tham khảo cho tính dáng và bộ ghi `.DAT`, không cần cho G0.
 > - KnitAI **không ghi** `.000`, `.SEQ`, `.QFD` và file chạy máy của hãng khác.
-> - BMP của KnitAI: 1 pixel = 1 mũi, 8-bit có bảng màu hoặc 24-bit; **chưa nạp thử vào CAD nào**.
+> - BMP của KnitAI: 1 pixel = 1 mũi. **Chỉ BMP 8-bit có bảng màu nạp được** vào SDS-ONE Paint → KnitPaint (24-bit không có số màu, không Send được); số màu giữ nguyên, số 0 = ô trống nên phải xuất kiểu idx1 (mục 2.4).
+> - Đã giải mã 6 file `.DAT` thật do KnitPaint xưởng lưu (09/12): cấu trúc LZSS + header + RLE khớp từng ô với BMP gốc (mục 2.4).
 
 ## 1. Họ file Shima SDS-ONE KnitPaint
 
@@ -15,9 +16,9 @@ Vai trò theo help (`KnitPaintE.chm/Supplement/extension.htm`, `Standard/Save.ht
 | Đuôi | Vai trò | KnitAI |
 |---|---|---|
 | `.DAT` | Bản vẽ gốc (original drawing) | Có thể ghi (sau G0, mục 2) |
-| `.PID` | Ảnh thu nhỏ cho danh mục ảnh; cần cùng tên `.DAT` khi mở bằng picture directory | Chưa cần: mở thẳng `.DAT` không cần `.PID` (suy luận) |
-| `.FIF` | Kích thước màn hình, vị trí, bảng màu | Không ghi |
-| `.FLS`, `.FLG` | Thông tin loại máy (FLS cho Paint, FLG cho KnitPaint) | Chỉ đọc tham khảo Gage, BedSize |
+| `.PID` | Ảnh thu nhỏ cho danh mục ảnh; cần cùng tên `.DAT` khi mở bằng picture directory. File thật: 66.432 byte, chữ ký `PICTURE DIRECTORY 01.00` (không bọc LZSS) [Đã kiểm chứng] 09/12 | Chưa cần: mở thẳng `.DAT` không cần `.PID` (suy luận) |
+| `.FIF` | File info trong thư mục nhóm: 2.048 byte; `uint16` ở `0x0A`/`0x0C` = rộng, cao ảnh (64×32, 110×80, 190×40); chuỗi `DAT`, `PID` ở `0x60`, `0x66`; tên nhóm ở `0x3F8`. [Đã kiểm chứng] 09/12 | Không ghi |
+| `.FLS`, `.FLG` | Thông tin loại máy (FLS cho Paint, FLG cho KnitPaint). `.flg` là **XML** `<KnitProject>` (mục 2.4) [Đã kiểm chứng] 09/12 | Chỉ đọc tham khảo Gage, BedSize |
 | `.QFD` | Auto Process Parameters + cài đặt automatic software | Không ghi (hoãn, David 07/12) |
 | `.QUS` | Giá trị lần trước của cài đặt automatic software | |
 | `.AKD` | Vị trí điều khiển (với FIRST, SWG-X, New SWG-V, New SES-S WG thì nằm trong `.000`) | |
@@ -32,15 +33,16 @@ Vai trò theo help (`KnitPaintE.chm/Supplement/extension.htm`, `Standard/Save.ht
 ## 2. `.DAT`
 
 ### 2.1 Lớp bọc ngoài (file thật của xưởng) [Đã kiểm chứng] tự kiểm `pm.zip` 07/12
-- Chữ ký ASCII `SDS LZSS COMPRESS Ver 1.00` ở đầu; kích thước giải nén `uint32` ở `0x40`; luồng LZSS từ `0x44`.
+- Chữ ký ASCII `SDS LZSS COMPRESS Ver 1.00` ở đầu (đệm 0 tới `0x3F`); kích thước giải nén `uint32` ở `0x40`; luồng LZSS từ `0x44`.
+- LZSS kiểu Okumura chuẩn [Đã kiểm chứng] 09/12 trên 6 file: vòng đệm 4096 byte khởi tạo **0**, con trỏ ghi bắt đầu 4078; byte cờ đọc từ bit thấp, bit 1 = literal 1 byte, bit 0 = cặp 2 byte `a,b` với vị trí `a | ((b & 0xF0) << 4)`, độ dài `(b & 0x0F) + 3`. Cả 6 file giải ra đúng kích thước khai báo.
 - knitout_to_dat_python ghi `.DAT` không bọc LZSS và vẫn được báo là mở được trong KnitPaint [Nguồn ngoài]. Bản không nén có mở được trên KnitPaint của xưởng không: thử ở G0.
 
 ### 2.2 Sau giải nén
 | Vùng | Nội dung | Nguồn |
 |---|---|---|
-| `0x000`–`0x1FF` | Header: `uint16 LE` x_min, y_min, x_max, y_max ở `0x00`–`0x06`; số 1000 ở `0x08` và `0x10`; còn lại 0. File xưởng: x_max 4095, y_max 8191 | [Đã kiểm chứng] `pm.zip`; khớp knitout_to_dat |
+| `0x000`–`0x1FF` | Header: `uint16 LE` x_min, y_min, x_max, y_max ở `0x00`–`0x06`; số 1000 ở `0x08` và `0x10`; còn lại 0. File `pm.zip`: x_max 4095, y_max 8191 (khung lớn). File KnitPaint lưu từ BMP (G0 09/12): khung vừa ảnh, x_max = rộng − 1, y_max = cao − 1 | [Đã kiểm chứng] `pm.zip`, 6 file G0; khớp knitout_to_dat |
 | `0x200`–`0x5FF` | Palette 1.024 byte: 3 mặt phẳng × 256 byte + 256 byte 0 | [Đã kiểm chứng] `pm.zip`. Thứ tự kênh chưa chốt; khi ghi dùng nguyên 768 byte trích từ `MAU 1.DAT`. `.PAK` cho thấy dạng R[256] G[256] B[256] (mục 3) |
-| từ `0x600` | Ảnh RLE: cặp `[mã màu, số lần lặp]`, run ≤ 255, không vắt qua hàng, không trailer | [Đã kiểm chứng] |
+| từ `0x600` | Ảnh RLE: cặp `[mã màu, số lần lặp]`, run ≤ 255, không vắt qua hàng, không trailer. Kích thước giải nén = `0x600` + dữ liệu RLE | [Đã kiểm chứng] `pm.zip`; 6 file G0 giải ra đúng rộng × cao hàng, không dư byte |
 
 ### 2.3 Bố cục bản vẽ
 - Hàng đầu file là **hàng thấp nhất** (đáy → đỉnh). [Đã kiểm chứng] `pm.zip`
@@ -51,7 +53,27 @@ Vai trò theo help (`KnitPaintE.chm/Supplement/extension.htm`, `Standard/Save.ht
 - Chiều dọc (knitout_to_dat): đệm 5 hàng đáy, 3 hàng khởi động, các lượt dệt, 3 hàng kết, 1 hàng trống, hàng khai báo bề rộng (mã 1), đệm 6 hàng đỉnh. Trong `pm.zip` hàng bề rộng chỉ có ở 81/142 mảnh. [Đã kiểm chứng] số mảnh
 - Giá trị Option Line mặc định của xưởng: file 02 mục 4.
 
-### 2.4 Trạng thái
+### 2.4 Giải mã 6 file `.DAT` do KnitPaint xưởng lưu (G0, 09/12/2026) [Đã kiểm chứng]
+Nguồn: BMP 8-bit của `samples/bmp/` → SDS-ONE Paint A-51 → Send to KnitPaint → Save, máy SES122S. File thật giữ ở thư mục chia sẻ `thong-so-may/g0/thu-nap-bmp-2026-12-09/my-samples/`; ghi chú quan sát và ảnh: `g0/ket-qua-thu-nap-bmp-2026-12-09.md`.
+
+| Mẫu | Khung `.DAT` | Số ô khác BMP gốc | Ghi chú |
+|---|---|---|---|
+| calibration_8bit | 64×32 | 0 | Khớp từng ô |
+| calibration_8bit_idx1 | 64×32 | 332 | Mã 2 (đen) thành **0**: bảng màu BMP có hai ô cùng RGB đen (mã 0 và 2) nên Paint gộp về mã thấp (suy luận, chưa thử đổi RGB để xác nhận). Mã 1, 3–6 giữ nguyên |
+| jacquard_7g_8bit | 110×80 | 1.800 | Lưu bằng Type **Jacquard**, Jacquard Type **Miss** (ảnh 09): mã 1, 2, 3 thành **101, 102, 103**, mã 0 giữ 0; bảng màu `.DAT` là bảng 256 màu mặc định |
+| jacquard_7g_8bit_idx1 | 110×80 | 0 | Khớp từng ô |
+| polo_collar_12g_8bit | 190×40 | 0 | Khớp từng ô (mã 0 = trắng là ô trống trong KnitPaint) |
+| polo_collar_12g_8bit_idx1 | 190×40 | 0 | Khớp từng ô |
+
+- **Không có cột Option Line, lề, hàng khởi động/kết**: Send to KnitPaint giữ nguyên lưới ảnh (rộng × cao như BMP). Khác với `.DAT` dựng bằng knitout_to_dat/`pm.zip` (khung lớn có Option Line, mục 2.3); KnitPaint mở cả hai kiểu.
+- Hàng đầu RLE là hàng đáy ảnh (khớp BMP bottom-up), mã màu trong ảnh = chỉ số bảng màu BMP, không tra lại RGB.
+- **Hệ quả cho bộ xuất BMP:** (1) chỉ xuất 8-bit; (2) bắt đầu mã từ 1 (idx1), không dùng 0 cho mũi dệt; (3) **mỗi mã phải có RGB riêng** trong bảng màu, kể cả ô không dùng, vì RGB trùng bị Paint gộp mã; (4) bảng màu BMP không cần theo thứ tự mã KnitPaint.
+- Bảng màu trong `.DAT` sparse (chỉ vài mã dùng; thứ tự màu **không** trùng bảng BMP, vd mã 1 = trắng trong `.DAT` còn mã 1 = đen trong BMP gốc). Chưa giải thích được; không dựa vào bảng này, chỉ dựa vào mã ô. [Chưa biết]
+- `.flg` (XML `KnitProject`): `Machine` 24, `Gage` (12 hoặc 7 theo lúc chọn), `BedSize` 120, `BedType` 1, `NumCams` 2, `MaxCarrier` 8, `CarrierOption` 223, `Name` SES122S, `QusName` `C:\Autodata\SESFIX.qus`, `PatternType` 5, `KnitTop` 1, `KnitLast` 2. `Gage` đổi theo máy chọn trong Select Machine, không theo BMP.
+- Việc còn lại: thử đọc `.DAT` tự ghi (luồng LZSS toàn literal) bằng KnitPaint; thử Auto Process từ `.DAT` ra `.000` với mã 1–5 (mục tiêu G0 kế).
+
+### 2.5 Trạng thái
+- **App có ghi được `.DAT` không:** về định dạng thì có, vì LZSS chỉ cần bộ giải mã đọc được: có thể ghi luồng toàn literal (mỗi 8 byte một byte cờ `0xFF`) mà không cần bộ nén thật. Việc **KnitPaint xưởng mở được bản tự ghi hay không chưa thử**; đưa vào bài thử G0 kế tiếp (mục 2.4 cuối).
 - Bộ ghi `.DAT` chưa có trên main; nhánh `claude/dat-writer-draft` không merge (David 07/12), sau G0 viết mới sạch. Ở G0 dùng script dùng một lần, không vào main.
 - Kế thừa mã knitout_to_dat_python (MIT, pre-alpha v0.0.4) phải giữ LICENSE và ghi nguồn.
 

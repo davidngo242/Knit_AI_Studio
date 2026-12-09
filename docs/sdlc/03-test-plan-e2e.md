@@ -1,7 +1,7 @@
 # Test plan và kịch bản E2E (bản dùng thử 04/12)
 
 > **Ghi chú 09/12/2026:** đây là hồ sơ mốc dùng thử 04/12. Phạm vi và trạng thái hiện hành theo spec (`docs/spec-knit-ai-design.html`) và `docs/ky-thuat/04-dac-ta-phan-mem.md`. Các chỗ dưới đây đã sửa cho khớp app trên `main` ngày 09/12 được ghi "(09/12)".
-> Chưa có ca cho các nhóm đã merge sau 04/12: tách vùng SegFormer, tab Lệnh và AI lập kế hoạch lệnh, bảng mã 0–255 + Option Line, song ngữ Việt/Anh, lưu trữ local-first (`.lock`, `.trash`, quét lại chỉ mục), Tính dáng (`#tinh-dang`), Wizard 2 tầng Sản phẩm → Chi tiết và kiểu mặt sau.
+> Các nhóm đã merge sau 04/12 (tách vùng SegFormer, tab Lệnh và AI lập kế hoạch lệnh, bảng mã 0–255 + Option Line, song ngữ Việt/Anh, lưu trữ local-first, Tính dáng, Wizard 2 tầng và kiểu mặt sau) có ca ở mục "Nhóm tính năng sau 04/12" (09/12).
 
 ## Phạm vi và chiến lược
 - Tầng 1, đơn vị: `cd backend && pytest -q` (hiện có engine, BMP, presets, API; nhánh grid thêm locate/grid). Ghi số pass/fail mỗi lần. Không sửa/nới test cho qua.
@@ -87,6 +87,23 @@
 | T-EXP-5 | Phiếu in | Đủ mục ở AC4; in ra A4 không cắt | P |
 | T-EXP-6 | Tên mẫu có dấu tiếng Việt, ký tự `/\:` | Tên file an toàn, không path traversal | P |
 | T-EXP-7 | Nạp thử CAD thật | **Chưa chạy được trong cloud**: David xác nhận | P |
+
+### Nhóm tính năng sau 04/12 (09/12)
+| ID | Bước | Kỳ vọng | Ưu tiên |
+|---|---|---|---|
+| T-SEG-1 | Tạo mới từ ảnh người mặc áo, mở "Chỉ lấy một món đồ trong ảnh" (lần đầu đồng ý tải model) | Hiện các vùng áo/quần/mũ; chọn một vùng thì lưới chỉ lấy màu vùng đó; không thấy vùng nào thì báo "Engine sẽ dùng cả ảnh" | N |
+| T-SEG-2 | Như T-SEG-1 nhưng máy chủ không có mạng và chưa có model | Báo lỗi tiếng Việt, luồng tạo mẫu vẫn đi tiếp bằng cả ảnh | N |
+| T-CMD-1 | Studio Chuyên sâu › tab Lệnh: lặp mẫu, chèn dòng, xóa dòng, khóa màu (Mask), đổi màu trên một lưới nhỏ | Lưới đổi đúng; vùng bị Mask không đổi; Ctrl+Z hoàn tác được | P |
+| T-CMD-2 | Tab Lệnh › Nhờ AI: gõ câu tiếng Việt (vd "giữ logo, đổi nền sang xanh"), bấm Lập kế hoạch, bộ luật tích hợp | Hiện danh sách bước và dòng "Dự kiến: đổi … ô"; lưới chỉ đổi khi bấm Áp dụng kế hoạch; câu không hiểu thì báo "AI chưa hiểu câu này." | P |
+| T-CODE-1 | Chuyên sâu: nhập mã mũi 0, 255 và 256 | 0 và 255 nhận; 256 bị chặn; ô Mũi hiện tên mã đúng `stitch-codes.json` | P |
+| T-CODE-2 | Xem bảng Option Line (cột L/R) | Có nhãn "chưa kiểm chứng" | N |
+| T-I18N-1 | Bấm English ở thanh bên, đi qua 8 màn rồi về Tiếng Việt | Chữ đổi ngôn ngữ, không vỡ bố cục; reload giữ ngôn ngữ đã chọn | P |
+| T-STO-1 | Cài đặt › Thư mục thư viện mẫu: đổi sang thư mục mới rồi Quét lại thư viện | Thư viện hiện mẫu của thư mục mới; mỗi mẫu là một thư mục có `pattern.json` | P |
+| T-STO-2 | Hai máy chạy KnitAI dùng chung một thư mục thư viện (ổ mạng hoặc Google Drive for Desktop): máy A mở mẫu, rồi máy B mở cùng mẫu | Máy B thấy hộp hỏi "Mẫu này đang được mở bởi…" (`.lock`); hai trình duyệt trên cùng một máy chủ không hỏi vì khóa tính theo máy | N |
+| T-STO-3 | Xóa mẫu, chép thư mục mẫu từ `<thư viện>/.trash/` ra thư viện, Quét lại thư viện | Mẫu bị xóa nằm trong `.trash`; sau khi chép ra và quét lại thì mẫu hiện lại | P |
+| T-SH-1 | Màn Tính dáng & nhảy size: dùng mật độ preset, nhập số đo, tính rồi chuyển Nhảy size | Có số kim, số hàng, bảng tăng giảm từng đoạn, cảnh báo; nhảy size ra bảng so sánh các size; ghi rõ mật độ là số tạm | P |
+| T-WIZ-1 | Tạo mới bước 3: chọn Sản phẩm rồi Chi tiết (vd Áo polo › Nẹp) | Cỡ kim và kích thước mặc định theo chi tiết; lưu mẫu không lỗi 422 | P |
+| T-BACK-1 | Studio › nhóm "Mặt sau và sợi nổi" › Kiểu mặt sau: sợi nổi, mắt chim, thang, bag đặc | Bag đặc: không kiểm float; ba kiểu kia dùng ngưỡng float của preset | P |
 
 ## Ca xuyên suốt (E2E chính)
 - **E2E-A (Bo cổ 12G):** Thư viện rỗng → Tạo mới từ ảnh logo → 12G 40×8 cm → 3 phương án → chọn → Studio Cơ bản chỉnh → kiểm lỗi → xuất gói → mở lại từ Thư viện. Đạt khi gói xuất khớp lưới (T-EXP-3) và dự án còn trong Thư viện.

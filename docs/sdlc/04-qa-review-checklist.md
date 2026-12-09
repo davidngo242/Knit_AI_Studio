@@ -13,6 +13,7 @@
 - [ ] Hủy giữa chừng (đóng hộp xuất, quay lại) không để lại trạng thái nửa vời.
 - [ ] Lỗi server (500) được app báo bằng tiếng Việt, không lộ stack trace.
 - [ ] Hiệu năng đạt số trong test plan, ghi số đo.
+- [ ] Các nhóm tính năng sau 04/12 (tách vùng, tab Lệnh, bảng mã 0–255, song ngữ, lưu trữ local-first, Tính dáng, Wizard 2 tầng, kiểu mặt sau) đạt các ca ở mục "Nhóm tính năng sau 04/12" của `03-test-plan-e2e.md` (09/12).
 
 **Tính dễ dùng**
 - [ ] Thông báo lỗi nói việc cần làm tiếp theo.

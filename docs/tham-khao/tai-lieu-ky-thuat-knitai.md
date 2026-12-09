@@ -31,7 +31,7 @@ Trạng thái PR/code, số PR, "đã lập trình" trong 6 chương NotebookLM 
 
 | Dữ kiện | Giá trị | Nhãn |
 |---|---|---|
-| Máy | WEI HUAN WSG122SV (bộ điều khiển Weihuan Ver 20111217, menu VER 20140608); JINHAO (Jomda) GD-H122S, nhà sản xuất Shaoxing Jinhao | [Đã kiểm chứng] ảnh màn hình 03/12 + David |
+| Máy | WEI HUAN WSG122SV (bộ điều khiển Weihuan Ver 20111217, menu VER 20140608); JINHAO (Jomda) GD-H122S, nhà sản xuất Shaoxing Jinhao | WSG122SV: [Đã kiểm chứng] ảnh màn hình 03/12 (`docs/thong-so-may/`). GD-H122S: David cung cấp, chưa có ảnh máy trong repo |
 | Khổ | 48 inch / 122 cm (danh nghĩa) | [Đã kiểm chứng] David xác nhận 03/12 |
 | Cỡ kim dùng | 7G và 12G (không phải 14G) | [Đã kiểm chứng] David chốt 02/12 |
 | Số kim giường 7G=336, 12G=576 | = khổ × cỡ kim, chưa đếm thực tế | [Spec nội bộ/giả định] |
@@ -89,8 +89,8 @@ Collapse (gom mũi về giường sau) → Shift (racking) → Expand (trả v�
 ### 4.2 Sự thật đã kiểm chứng về định dạng các hãng (web, 02/12 và sau đó)
 - Shima `.dat`: ảnh run-length, mỗi mã màu là một lệnh, có cột tùy chọn hai bên. `.dat` sinh từ script ngoài mở được trong KnitPaint: Auto, Execute, mô phỏng, Knitting Assist rồi ra máy (hướng dẫn Wesleyan COMP116). MIT có công cụ `dat2png`/`png2dat`. [Đã kiểm chứng]
 - Thư viện `knitout_to_dat_python` (MIT, pre-alpha): đã **đọc mã**, chưa chạy; lệch bản nháp `.dat` ở palette 768 byte cố định, thứ tự hàng, bố cục Option Line; mã 13 vừa "cò dẫn sợi tự động" vừa dấu dừng. Chi tiết: `docs/tham-khao/knitpaint/doi-chieu-knitout-to-dat.md`. [Đã kiểm chứng]
-- Shima Jacquard: "package" tự dịch hình màu thành mặt sau (mặc định 2 màu pique). KnitPaint-Online ra 09/2025; Shima làm NEURALKNIT.AI (09/2026). [Đã kiểm chứng]
-- Stoll M1plus nhập BMP/TIF/PCX, 1 pixel = 1 mũi. Raynen QiLi KnitCAD: file `.KNI`; mã máy `.001` kèm CNT/PAT/PRM/SET/YAR; mở được BMP và DAT; nhập BMP có bảng dịch màu sang mã Raynen. Hengqiang 制版 980 xuất CNT, PAT. [Đã kiểm chứng]
+- Shima Jacquard: "package" tự dịch hình màu thành mặt sau (mặc định 2 màu pique). KnitPaint-Online ra 09/2025; Shima làm NEURALKNIT.AI (09/2026). [Nguồn ngoài: tra web 02/12, chưa lưu nguồn trong repo; spec P5 ghi KnitPaint-Online 06/2025, chưa đối chiếu được tháng nào đúng]
+- Stoll M1plus nhập BMP/TIF/PCX, 1 pixel = 1 mũi. Raynen QiLi KnitCAD: file `.KNI`; mã máy `.001` kèm CNT/PAT/PRM/SET/YAR; mở được BMP và DAT; nhập BMP có bảng dịch màu sang mã Raynen. Hengqiang 制版 980 xuất CNT, PAT. [Nguồn ngoài: tra web 02/12, chưa lưu nguồn trong repo]
 - Chưa tìm được tài liệu công khai của Shima về nhập BMP. Sổ tay Hengqiang EN 2025 (87,8 MB) **chưa đọc**; trang hqcnc.cn bị proxy cloud chặn. [Đã kiểm chứng: tình trạng chưa biết]
 
 ### 4.3 Từ NotebookLM, giữ có ghi chú
@@ -109,7 +109,7 @@ Collapse (gom mũi về giường sau) → Shift (racking) → Expand (trả v�
 4. Sinh mã thấp: Knitout `.k`, `.001`, `.dat`, `.000`.
 5. Nên **đảo chiều xe dệt** giữa các lượt liên tiếp dùng cùng đầu dẫn sợi, nếu không sợi bị kéo căng thành float dài.
 
-### 5.2 Luồng thực tế ở xưởng [Đã kiểm chứng ở mức quan sát, một số bước chưa thử]
+### 5.2 Luồng thực tế ở xưởng [Đã kiểm chứng phần `.000` → `.SEQ` → máy Weihuan qua ảnh máy 03/12; bước KnitAI → `.dat` → KnitPaint chưa chạy thử, chờ G0]
 Thiết kế (KnitAI → `.dat`) → KnitPaint (Auto, Execute, mô phỏng, Knitting Assist) → `.000` cho từng chi tiết → `.SEQ` ghép chi tiết → nạp vào máy Weihuan (cổng nạp: chưa có ảnh FILE OPERATION).
 
 ### 5.3 Điểm cơ khí cần canh

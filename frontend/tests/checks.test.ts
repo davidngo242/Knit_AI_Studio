@@ -282,7 +282,7 @@ test("row colors check warns above G.colorsDefault (3) and flags above G.maxColo
   assert.equal(warnCol?.kind, "row_colors");
   assert.deepEqual(warnCol?.params, { value: 4, limit: 3 });
   const enWarn = checkGrid(p4, g4, set, G, false, 0, (vi, vars) => translate("en", vi, vars)).find((i) => i.t === "Colours per row");
-  assert.equal(enWarn?.d, "A row uses 4 colours, above the default 3 colours/row (max 4 yarn carriers).");
+  assert.equal(enWarn?.d, "A row uses 4 colours, above the default 3 colours/row (max 4 colours/row).");
 
   const p5 = makeProject([[0, 1, 2, 3, 4]], { gauge: "12G", paletteSize: 5 });
   const g5 = computeGrid(p5, set, [], []);

@@ -1,4 +1,5 @@
-"""Schema pydantic cho 4 lệnh KnitPaint (engine/commands.py), dùng cho API và cho lớp AI gọi như công cụ.
+"""Schema pydantic cho 4 lệnh KnitPaint và lệnh kẻ nét (engine/commands.py; 6 op: repeat, insert, delete, mask,
+change, line), dùng cho API và cho lớp AI gọi như công cụ.
 
 Mỗi lệnh là một đối tượng có khóa ``op``. Lớp AI chỉ được trả danh sách lệnh dạng này (kiểm bằng
 ``Step``), engine mới là bên thực thi và canh Mask nên AI không thể ghi đè vùng bị khóa.

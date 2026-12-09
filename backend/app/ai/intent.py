@@ -7,7 +7,9 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 Motif = Literal["text", "snow", "diamond", "stripe", "check", "heart", "flower"]
-Piece = Literal["polo", "cuff", "body", "vest", "uneck", "vneck"]
+# Must match PieceId in frontend/src/lib/knit/types.ts and Piece in app/api/projects.py.
+Piece = Literal["polo", "cuff", "body", "vest", "uneck", "vneck",
+                "front", "back", "sleeve", "placket", "hemband", "scarf", "free"]
 Gauge = Literal["7G", "12G"]
 
 MOTIF_LABEL: dict[str, str] = {
@@ -16,7 +18,8 @@ MOTIF_LABEL: dict[str, str] = {
 }
 PIECE_LABEL: dict[str, str] = {
     "polo": "Bo cổ polo", "cuff": "Bo tay", "body": "Thân áo cổ tròn", "vest": "Áo sát nách",
-    "uneck": "Thân cổ U", "vneck": "Thân cổ V",
+    "uneck": "Thân cổ U", "vneck": "Thân cổ V", "front": "Thân trước", "back": "Thân sau",
+    "sleeve": "Tay áo", "placket": "Nẹp", "hemband": "Bo gấu", "scarf": "Khăn quàng", "free": "Tự đặt khổ",
 }
 
 

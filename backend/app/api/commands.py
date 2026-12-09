@@ -1,4 +1,4 @@
-"""API 4 lệnh KnitPaint: chạy lệnh trên lưới, và để AI lập kế hoạch lệnh từ câu tiếng Việt.
+"""API 4 lệnh KnitPaint và lệnh kẻ nét (6 op): chạy lệnh trên lưới, và để AI lập kế hoạch lệnh từ câu tiếng Việt.
 
 Server không lưu gì: nhận lưới + danh sách lệnh + Mask, trả lưới mới. Mask chỉ do client giữ trong phiên Studio.
 """
@@ -98,5 +98,5 @@ def plan(req: PlanRequest) -> dict:
 
 @router.get("/tools")
 def tools() -> dict:
-    """Mô tả công cụ (JSON schema) để module AI ngoài biết 4 lệnh."""
+    """Mô tả công cụ (JSON schema) để module AI ngoài biết các lệnh (6 op)."""
     return StepList.model_json_schema()

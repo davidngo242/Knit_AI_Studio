@@ -153,7 +153,7 @@ export default function LibraryView() {
         <div className="modal-back" role="presentation" onClick={() => setDel(null)}>
           <div className="modal" role="alertdialog" aria-modal="true" aria-labelledby="delT" onClick={(e) => e.stopPropagation()}>
             <h2 id="delT">{t("Xóa “{name}”?", { name: del.name })}</h2>
-            <p>{t("Mẫu bị xóa khỏi thư viện của xưởng và không khôi phục được. Gói đã tải về máy vẫn còn.")}</p>
+            <p>{t("Mẫu được chuyển vào thư mục .trash trong thư viện của xưởng, không xóa hẳn. Muốn lấy lại: chép thư mục mẫu từ .trash ra thư viện rồi bấm Quét lại thư viện ở Cài đặt. Gói đã tải về máy vẫn còn.")}</p>
             <div className="row" style={{ justifyContent: "flex-end" }}>
               <button className="btn" onClick={() => setDel(null)} autoFocus>{t("Giữ lại")}</button>
               <button className="btn danger" onClick={doDelete}><Icon n="trash" />{t("Xóa mẫu")}</button>

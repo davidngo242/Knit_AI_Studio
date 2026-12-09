@@ -108,7 +108,7 @@ Bốn lệnh theo thao tác KnitPaint và một lệnh kẻ nét, thuần numpy,
 
 - Tên gói `<7G|12G>-<mã bài>-<Tên bài>` (bỏ dấu, chữ hoa, chỉ A–Z/0–9), ví dụ `12G-A1-TAYTREN`; để trống mã bài thì `12G-<Tên bài>`.
 - Gói của màn Xuất xưởng (`POST /api/export/package`, `app/api/export.py`): `<tên>.bmp`, `<tên>-phieu-thong-so.pdf` (lùi về `.html` nếu thiếu reportlab), `<tên>-luoi.json`, `<tên>-mockup.png` khi có ảnh mô phỏng.
-- Gói nhiều profile (`engine/export_pack.py`, `build_export_pack`): `<tên>_<profile>.bmp` cho từng profile (file 03 mục 5; mỗi profile có trường `index_offset`, hiện cả `apex3`, `hq_pds`, `raynen` đều để mặc định `0` chờ P1), `<tên>_phieu-thong-so.html`, thêm `.pdf` nếu có reportlab.
+- Gói nhiều profile (`engine/export_pack.py`, `build_export_pack`, dùng qua `POST /api/export/pack`): tên ở đây **không** theo quy ước `<7G|12G>-<mã bài>-<Tên bài>` mà là `safe_name(title)` (tiêu đề bỏ dấu, ký tự lạ thành `_`, tối đa 60 ký tự); gồm `<tên>_<profile>.bmp` cho từng profile (file 03 mục 5; mỗi profile có trường `index_offset`, hiện cả `apex3`, `hq_pds`, `raynen` đều để mặc định `0` chờ P1), `<tên>_phieu-thong-so.html`, thêm `.pdf` nếu có reportlab.
 - Phiếu thông số (`tech_sheet.py`): tên mẫu, máy, cỡ kim, mật độ, kim × hàng, bảng màu sợi, cảnh báo float còn lại, khách hàng và loại sợi (không bắt buộc). Giá trị `pending_workshop` được đánh dấu trên phiếu.
 - Ô ngoài hình mảnh ghi mã màu kế tiếp (màu trắng) tạm, chờ xưởng.
 

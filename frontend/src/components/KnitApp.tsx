@@ -68,7 +68,7 @@ function Shell() {
           <a href="#cai-dat" aria-current={navKey === "cai-dat" ? "page" : undefined}><Icon n="plug" /><span>{t("Kết nối AI")}<small>{aiTask ? t(aiTask.label.split(" (")[0]) : t("Bộ luật tích hợp")}</small></span></a>
         </nav>
         <div className="rail-foot">
-          <div className="machine">{t("Máy mặc định")}<b>Weihuan HQ-PDS · 7G/12G</b>{t("Số liệu máy là tạm, chờ xưởng")}</div>
+          <div className="machine">{t("Máy mặc định")}<b>GD-H122S / WSG122SV · 7G/12G</b>{t("Số liệu máy là tạm, chờ xưởng")}</div>
           <div className="lang" role="group" aria-label={t("Ngôn ngữ")} style={{ display: "flex", gap: 6, marginBottom: 8 }}>
             <button className="btn sm" aria-pressed={lang === "vi"} onClick={() => setLang("vi")}>Tiếng Việt</button>
             <button className="btn sm" aria-pressed={lang === "en"} onClick={() => setLang("en")}>English</button>

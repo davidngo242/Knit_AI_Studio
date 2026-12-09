@@ -198,8 +198,9 @@ def test_ag002_locate_check_grid_ignores_outside_mask_minus_one():
     assert issues == []
 
 
-@pytest.mark.xfail(strict=True, reason="AG-006: locate.check_grid uses 0-based top-down row instead of 1-based bottom-up row")
-def test_xfail_ag006_locate_row_numbering_is_bottom_up_1based():
+def test_ag006_locate_row_numbering_is_bottom_up_1based():
+    # AG-006 fixed: Issue.row stays the 0-based grid index (top screen row = 0); the row number
+    # shown to users (Issue.knit_row and messages) is 1-based, counted bottom-up like checks.ts rowNo.
     lim = CheckLimits.from_preset(load_machines().get("7G"))
     grid = np.array([
         [0, 1, 1, 1, 1, 1, 0],  # top screen row = knitting row 3 (1-based bottom-up)
@@ -207,7 +208,22 @@ def test_xfail_ag006_locate_row_numbering_is_bottom_up_1based():
         [0, 0, 0, 0, 0, 0, 0],
     ])
     float_issues = [i for i in check_grid(grid, lim) if i.code == "FLOAT"]
-    assert float_issues[0].row == 3
+    assert float_issues[0].knit_row == 3
+    assert float_issues[0].row == 0
+    assert float_issues[0].to_dict()["knit_row"] == 3
+
+
+def test_ag006_row_colors_message_uses_bottom_up_row():
+    lim = CheckLimits(max_float=4, max_float_hard=5, max_colors=3, max_colors_hard=4,
+                      min_cluster=1, pending=True)
+    grid = np.array([
+        [0, 0, 1, 1, 2, 2, 3, 3],  # 4 colours on the top screen row = knitting row 3
+        [0, 0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0, 0, 0, 0],
+    ])
+    rc = [i for i in check_grid(grid, lim) if i.code == "ROW_COLORS"]
+    assert len(rc) == 1 and rc[0].knit_row == 3
+    assert rc[0].message.startswith("Hàng 3 ")
 
 
 # ---------------------------------------------------------------------------

@@ -5,8 +5,8 @@ Sinh bằng `python -m scripts.make_bmp_samples` (chạy trong `backend/`). Tấ
 | Mẫu | Kích thước (kim × hàng) | Số màu | Kiểm tra gì |
 |---|---|---|---|
 | `calibration_*` | 64 × 32 | 6 | Hướng ảnh (dấu chữ L đỏ phải nằm **góc trên trái**, không bị lật/gương), viền đúng 1 kim, mã màu theo cột |
-| `polo_collar_12g_*` | 190 × 40 (~40 cm ở 12G) | 3 | Sọc + chữ nhỏ ở 12G |
-| `jacquard_7g_*` | 110 × 80 (~40 cm ở 7G) | 4 | Jacquard 7G, float ≤ 5 kim |
+| `polo_collar_12g_*` | 190 × 40 (~40 cm ở 12G) | 3 | Sọc + chữ nhỏ ở 12G (có 7 đoạn float, dài nhất 11 kim, vượt ngưỡng 7) |
+| `jacquard_7g_*` | 110 × 80 (~40 cm ở 7G) | 4 | Jacquard 7G chỉ để thử nạp file. Có 385 đoạn float dài hơn 5 kim (dài nhất 19), KHÔNG dùng để dệt thử (AG-007) |
 
 Mỗi mẫu có 3 biến thể:
 

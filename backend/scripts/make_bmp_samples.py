@@ -75,7 +75,7 @@ def polo_collar_12g() -> tuple[np.ndarray, list]:
 def jacquard_7g() -> tuple[np.ndarray, list]:
     """7G jacquard body panel, 110 needles (~40 cm) × 80 courses, 4 colours.
 
-    5-stitch diamonds on a 10-stitch repeat keep floats ≤ 5 needles (7G rule K1).
+    Loading-test sample only: floats run up to 19 needles (limit 5), so do not knit it (AG-007).
     """
     palette = [NAVY, WHITE, RED, YELLOW]
     g = np.zeros((80, 110), dtype=np.uint8)

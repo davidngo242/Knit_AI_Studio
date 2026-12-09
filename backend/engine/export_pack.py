@@ -165,6 +165,18 @@ def render_package_pdf(sheet: dict, created: str = "") -> bytes:
             f'#{col["index"]}  {col["hex"]}  {col["name"]}  cò {col["carrier"]}  '
             f'{col["yarn_code"]}  {col["stitches"]} mũi')[:110])
         y -= 5 * mm
+    # Same outside-piece row as the HTML fallback sheet (api/export.py _sheet_html).
+    if y < 20 * mm:
+        c.showPage()
+        y = H - 20 * mm
+    c.setFillColorRGB(1, 1, 1)
+    c.setStrokeColorRGB(.3, .3, .3)
+    c.rect(x0, y - 1 * mm, 4 * mm, 4 * mm, fill=1, stroke=1)
+    c.setFillColorRGB(0, 0, 0)
+    c.setFont(font, 9)
+    c.drawString(x0 + 6 * mm, y, T(
+        f'#{len(sheet["colours"])}  #ffffff  Ngoài hình mảnh, không dệt (mã chờ xưởng chốt)')[:110])
+    y -= 5 * mm
     y -= 3 * mm
     line("Cần lưu ý", 12, 6 * mm)
     for w in sheet["warnings"] or ["Không có"]:

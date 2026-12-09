@@ -219,10 +219,10 @@
         "float_error": true
       },
       "divergence": {
-        "issue": "AG-006",
-        "kind": "row_numbering",
-        "python_behavior": "locate.check_grid uses 0-indexed top-down row (1 and 2) and marks row 2 (length 6) as error (blocking).",
-        "ts_behavior": "checks.ts converts first float row=1 to 1-indexed bottom-up rowNo(P, 1) = H - 1 = 2 and marks err (blocking), same as Python."
+        "issue": "AG-003 / AG-006",
+        "kind": "row_numbering_and_hard_severity",
+        "python_behavior": "locate.check_grid keeps Issue.row as the 0-indexed top-down grid index (1 and 2) and marks row 2 (length 6) as error; user-facing Issue.knit_row is 1-indexed bottom-up (2 and 1), same as checks.ts rowNo (AG-006 fixed).",
+        "ts_behavior": "checks.ts converts first float row=1 to 1-indexed bottom-up rowNo(P, 1) = H - 1 = 2 and marks err (blocking), same as Python (AG-003 fixed)."
       }
     },
     {

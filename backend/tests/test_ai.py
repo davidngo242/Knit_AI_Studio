@@ -64,6 +64,56 @@ def test_piece_gauge_size_and_count():
     assert (r.piece, r.gauge) == ("vneck", "7G")
 
 
+@pytest.mark.parametrize(
+    "text, piece",
+    [
+        ("bo cổ polo sọc", "polo"), ("bo co polo soc", "polo"), ("polo collar stripe", "polo"),
+        ("bo tay đỏ", "cuff"), ("bo tay do", "cuff"), ("cuff stripe", "cuff"),
+        ("áo len cổ tròn hoa nhí", "body"), ("ao len co tron", "body"), ("thân áo caro", "body"),
+        ("áo sát nách caro", "vest"), ("ao sat nach", "vest"), ("sleeveless diamond", "vest"),
+        ("thân cổ V sọc", "vneck"), ("than co v", "vneck"), ("v-neck stripe", "vneck"),
+        ("thân cổ U sọc", "uneck"), ("than co u", "uneck"), ("u-neck stripe", "uneck"),
+        ("thân trước bông tuyết", "front"), ("than truoc bong tuyet", "front"), ("front heart", "front"),
+        ("thân sau sọc", "back"), ("than sau soc", "back"), ("back stripe", "back"),
+        ("tay áo sọc", "sleeve"), ("tay ao soc", "sleeve"), ("sleeve stripe", "sleeve"),
+        ("nẹp caro", "placket"), ("nep caro", "placket"), ("placket stripe", "placket"),
+        ("bo gấu sọc", "hemband"), ("bo gau soc", "hemband"), ("hemband stripe", "hemband"),
+        ("khăn quàng caro", "scarf"), ("khan quang caro", "scarf"), ("scarf stripe", "scarf"),
+        ("tự đặt khổ bông tuyết", "free"), ("tu dat kho bong tuyet", "free"),
+    ],
+)
+def test_piece_words_cover_every_piece(text, piece):
+    r = rules.parse(text)
+    assert r.piece == piece
+    assert any(u.field == "piece" for u in r.understood)
+
+
+@pytest.mark.parametrize(
+    "text, piece",
+    [
+        ("thân trước áo len cổ tròn", "front"),  # not the generic body
+        ("than truoc ao len co tron", "front"),
+        ("thân sau áo len", "back"),
+        ("tay áo len sọc", "sleeve"),
+        ("bo gấu tay sọc", "cuff"),  # cuff, not hemband
+        ("cổ tay áo", "cuff"),  # cuff, not sleeve
+        ("bo gấu áo len", "hemband"),
+        ("nẹp áo len", "placket"),
+        ("khăn quàng len", "scarf"),
+        ("áo len sát nách", "vest"),
+        ("áo sleeveless", "vest"),  # "sleeve" must not match inside "sleeveless"
+    ],
+)
+def test_piece_specific_beats_generic(text, piece):
+    assert rules.parse(text).piece == piece
+
+
+def test_piece_generic_words_unchanged():
+    assert rules.parse("thân áo sọc").piece == "body"
+    assert rules.parse("áo len sọc").piece == "body"
+    assert rules.parse("sọc xanh").piece is None
+
+
 def test_out_of_range_size_ignored():
     assert rules.parse("sọc 400x2 cm").width_cm is None
 

@@ -15,6 +15,8 @@ const LBL = { ok: "Đạt", warn: "Xem lại", err: "Chặn", info: "Cần xác 
 const clean = (s: string, n: number) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, n);
 /** Tên file theo quy ước xưởng: <cỡ kim>-<mã bài>-<Tên bài>, ví dụ 12G-A1-TAYTREN (khớp backend export_basename). */
 const baseName = (gauge: string, code: string, name: string) => [clean(gauge, 4), clean(code, 20), clean(name, 40)].filter(Boolean).join("-") || "KNITAI";
+/** Cho phép xuống dòng tại dấu gạch ngang/gạch dưới thay vì gãy giữa chữ. */
+const breakFileName = (s: string) => s.split(/([-_])/).map((p, i) => (p === "-" || p === "_" ? <span key={i}>{p}<wbr /></span> : p));
 
 export default function ExportView() {
   const app = useApp();
@@ -121,11 +123,11 @@ export default function ExportView() {
             <div className="field" style={{ marginTop: 10 }}><label htmlFor="xYarn">{t("Loại sợi (không bắt buộc, ghi lên phiếu)")}</label>
               <input className="input" id="xYarn" autoComplete="off" maxLength={80} value={yarnType} onChange={(e) => setYarnType(e.target.value)} /></div>
             <ul className="files" style={{ marginTop: 14 }}>
-              <li><span>{nm}.bmp</span><span className="muted">{t("BMP 8-bit · {w}×{h} · ô ngoài mảnh = mã {k} (trắng)", { w: P.W, h: P.H, k: g.k })}</span></li>
-              <li><span>{nm}-mockup.png</span><span className="muted">{t("ảnh mô phỏng gửi khách")}</span></li>
-              <li><span>{nm}-phieu-thong-so.pdf</span><span className="muted">{t("phiếu thông số, in được")}</span></li>
-              <li><span>{nm}-luoi.json</span><span className="muted">{t("lưới + bảng màu để nạp lại")}</span></li>
-              <li className="off"><span>{nm}.dat</span><span className="muted">{t("mở trong KnitPaint → ra .000 · chờ bảng mã xưởng")}</span></li>
+              <li><span title={`${nm}.bmp`}>{breakFileName(`${nm}.bmp`)}</span><span className="muted">{t("BMP 8-bit · {w}×{h} · ô ngoài mảnh = mã {k} (trắng)", { w: P.W, h: P.H, k: g.k })}</span></li>
+              <li><span title={`${nm}-mockup.png`}>{breakFileName(`${nm}-mockup.png`)}</span><span className="muted">{t("ảnh mô phỏng gửi khách")}</span></li>
+              <li><span title={`${nm}-phieu-thong-so.pdf`}>{breakFileName(`${nm}-phieu-thong-so.pdf`)}</span><span className="muted">{t("phiếu thông số, in được")}</span></li>
+              <li><span title={`${nm}-luoi.json`}>{breakFileName(`${nm}-luoi.json`)}</span><span className="muted">{t("lưới + bảng màu để nạp lại")}</span></li>
+              <li className="off"><span title={`${nm}.dat`}>{breakFileName(`${nm}.dat`)}</span><span className="muted">{t("mở trong KnitPaint → ra .000 · chờ bảng mã xưởng")}</span></li>
             </ul>
             <div style={{ marginTop: 12 }}>
               {block ? <div className="block err"><Icon n="alert" /><span>{t("Còn lỗi chặn ở danh sách bên trái. Sửa xong mới tải được gói.")}</span></div>
@@ -140,7 +142,7 @@ export default function ExportView() {
               <div>
                 <div className="block ok" style={{ marginTop: 14 }}><Icon n="check" /><span><b>{t("Đã tạo gói lúc {time}", { time: app.exportedAt ?? "" })}</b> {t("và lưu “{name}” vào thư viện (trạng thái Đã xuất).", { name: P.name })}</span></div>
                 <ul className="files" style={{ marginTop: 10 }}>
-                  <li><span>{done.name}</span><a className="btn sm primary" href={done.url} download={done.name}>{t("Tải lại")} · {Math.max(1, Math.round(done.size / 1024))} KB</a></li>
+                  <li><span title={done.name}>{breakFileName(done.name)}</span><a className="btn sm primary" href={done.url} download={done.name}>{t("Tải lại")} · {Math.max(1, Math.round(done.size / 1024))} KB</a></li>
                 </ul>
                 <div className="row" style={{ marginTop: 12 }}><a className="btn" href="#thu-vien">{t("Về thư viện")}</a><a className="btn" href="#studio">{t("Sửa tiếp")}</a></div>
               </div>

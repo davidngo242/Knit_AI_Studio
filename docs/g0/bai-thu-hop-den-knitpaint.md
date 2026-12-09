@@ -1,9 +1,9 @@
 # Bộ bài thử hộp đen trên KnitPaint
 
-Bản 1.0, 09/12/2026 (giờ VN). Chỉ là tài liệu, chưa có code. Nhãn tin cậy: xem `docs/thong-so-may/README.md`.
+Bản 1.1, 09/12/2026 (giờ VN). Bản 1.1 rút nhóm C vì G0 đã có kết quả; loại máy xưởng đã biết (SES122S, Gauge 12, Bed Length 120, SES 2 cam). Chỉ là tài liệu, chưa có code. Nhãn tin cậy: xem `docs/thong-so-may/README.md`.
 
 > **Ý chính**
-> - 16 bài nhỏ (1 bài đối chứng + 15 bài), **mỗi bài chỉ đổi đúng một thứ** so với bài đối chứng. David vẽ trên KnitPaint có bản quyền, lưu `.DAT` (và `.000` nếu chạy được Auto Process), gửi lại; Claude so từng cặp file để suy ra quy tắc.
+> - 14 bài nhỏ (1 bài đối chứng + 13 bài), **mỗi bài chỉ đổi đúng một thứ** so với bài đối chứng. David vẽ trên KnitPaint có bản quyền, lưu `.DAT` (và `.000` nếu chạy được Auto Process), gửi lại; Claude so từng cặp file để suy ra quy tắc.
 > - Mục đích: biết KnitPaint **ghi gì** vào file khi đổi một mã mũi, một ô Option Line hay một chỉ số BMP. Việc này **bổ sung** Cổng G0, không thay G0 (G0 vẫn là nạp thử vào máy thật ở xưởng).
 > - Mặc định không dịch ngược, không gửi bộ cài: chỉ so file do chính David tạo ra từ bản quyền của mình. Ngoại lệ (David 09/12): được dùng REA khi cần đánh giá, xem `tham-khao/rea-dich-nguoc.md`.
 > - Kết quả suy ra từ file là [Suy luận] cho tới khi G0 nạp máy xác nhận. Không có bài nào chứng minh được "máy dệt đúng".
@@ -48,25 +48,27 @@ Mỗi bài so với T00, trừ khi ghi khác.
 
 Nếu KnitPaint không cho nhập giá trị nào (báo lỗi), **chụp thông báo** thay cho file; đó cũng là kết quả.
 
-### Nhóm C. Nhập BMP (tạo BMP bằng `calibration_8bit.bmp` hoặc bộ 9 BMP của G0; Claude sẽ gửi file cụ thể)
+### Nhóm C. Nhập BMP (rút gọn 09/12: phần chỉ số, 0 = trống, 24-bit đã có kết quả ở `ket-qua-thu-nap-bmp-2026-12-09.md`)
+
+Đường nhập: BMP 8-bit → SDS-ONE Paint → Send to KnitPaint. Chỉ làm hai bài chưa có kết quả:
 
 | Bài | Thay đổi duy nhất | Muốn biết |
 |---|---|---|
-| T10 | Nhập BMP 8-bit, pixel ô đổi có **chỉ số 0**, các ô còn lại chỉ số 1 | KnitPaint giữ chỉ số hay gán lại; chỉ số 0 có bị coi là nền |
-| T11 | Cùng ảnh T10 nhưng ô đổi có **chỉ số 1**, các ô còn lại chỉ số 0 (đảo) | Chỉ số 1 ghi thành mã nào |
-| T12 | Cùng ảnh T10, nhưng **thứ tự bảng màu BMP đảo** (màu hiển thị giống hệt, chỉ số khác) | Nhập theo chỉ số hay theo màu RGB (câu N8) |
-| T13 | Cùng ảnh T10 nhưng lưu **BMP 24-bit** | 24-bit gán mã thế nào, có bảng dịch màu không |
+| T10 | Một BMP 8-bit (ô đổi có chỉ số 2, các ô còn lại 1), Send với **Type Intarsia** rồi lưu | Intarsia giữ nguyên mã (kỳ vọng theo kết quả 09/12) |
+| T11 | Cùng BMP như T10, Send với **Type Jacquard**, lưu | Jacquard cộng 100 vào mã 1–3 (đã thấy ở một file) có đúng mọi ô không, ô nền thế nào |
+
+Bài cặp RGB trùng (đã thấy mã 2 đen thành 0 ở `calibration_8bit_idx1`) chỉ thử lại khi có thời gian: BMP hai ô cùng RGB nhưng khác chỉ số, Send Intarsia.
 
 ### Nhóm D. Thông số khác
 
 | Bài | Thay đổi duy nhất | Muốn biết |
 |---|---|---|
-| T14 | Canvas **21 cột** thay vì 20 (vẫn 10 hàng, vẽ đầy mã 1) | Bề rộng ghi ở đâu trong header/hàng khai báo; có hàng "bề rộng" (mã 1) không |
-| T15 | Đổi **loại máy** ở Select Machine sang loại thứ hai của xưởng, mở lại T00 | Bảng mã/Option Line đổi nghĩa có làm file đổi; có cảnh báo không |
+| T12 | Canvas **21 cột** thay vì 20 (vẫn 10 hàng, vẽ đầy mã 1) | Bề rộng ghi ở đâu trong header/hàng khai báo; có hàng "bề rộng" (mã 1) không |
+| T13 | Đổi **loại máy** ở Select Machine sang loại SES khác (hoặc đổi Gauge 12 thành 7), mở lại T00 | Bảng mã/Option Line đổi nghĩa có làm file đổi; có cảnh báo không |
 
 ## 3. David gửi gì, Claude làm gì
 
-David gửi: các file `T00…T15.DAT` (+ `T00-m.DAT`, `T05-m.DAT`), ảnh màn hình, và `.000` nếu chạy được Auto Process (làm riêng cho T00 và T05, không bắt buộc). Lưu vào `/mnt/project-files/thong-so-may/knitpaint-thu-hop-den/<ngày>/`, ghi một dòng vào `thong-so-may/README.md` (quy tắc bằng chứng). Không đưa `.DAT` mẫu xưởng vào git.
+David gửi: các file `T00…T13.DAT` (+ `T00-m.DAT`, `T05-m.DAT`), ảnh màn hình, và `.000` nếu chạy được Auto Process (làm riêng cho T00 và T05, không bắt buộc). Lưu vào `/mnt/project-files/thong-so-may/knitpaint-thu-hop-den/<ngày>/`, ghi một dòng vào `thong-so-may/README.md` (quy tắc bằng chứng). Không đưa `.DAT` mẫu xưởng vào git.
 
 Claude làm, theo thứ tự:
 
@@ -85,7 +87,7 @@ Claude làm, theo thứ tự:
 
 ## 5. Câu hỏi còn mở
 
-1. Loại máy chọn ở Select Machine ở xưởng là gì (x39)? Quyết định bài T15 chọn loại nào.
+1. Loại máy ở Select Machine (x39) đã biết từ ảnh G0: SES122S, Machine Type S, SES 2 cam, Gauge 12, Bed Length 120. Còn chọn loại SES nào cho bài T13.
 2. Mã nền T00: mã 1 có là mũi cơ bản của loại máy đó không? Nếu không, David chọn mã cơ bản và ghi vào ghi chú.
 3. Có chạy được Auto Process trên máy tính hiện tại để lấy `.000` không?
-4. Bộ này làm trước hay song song với G0 tuần 1–2? Đề xuất: David làm xong T00–T09 (khoảng 1–2 giờ) trước, nhóm C–D sau khi Claude gửi BMP.
+4. Bộ này làm trước hay song song với G0 tuần 1–2? Đề xuất: làm T00–T09 trước (khoảng 1–2 giờ); T10–T13 dùng BMP trong thư mục G0 trên Drive.

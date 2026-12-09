@@ -132,3 +132,8 @@ NotebookLM gán `.kni/.001` cho Hengqiang, kiểm chứng 02/12 gán cho Raynen:
 1. Với Shima, `.DAT` hợp hơn BMP (có bằng chứng `.DAT` từ script ngoài mở được trong KnitPaint). Với Hengqiang, Raynen, BMP vẫn là cửa vào chính.
 2. Không tự ghi file chạy máy (`.000`, `.001`, CNT/PAT) trước khi có thỏa thuận hoặc kiểm định của hãng.
 3. Không dùng palette hay giá trị Option Line trong code chạy cho tới khi có `.DAT` thật mở thử thành công.
+
+## Ghi chú 09/12/2026: nhập BMP vào KnitPaint (G0)
+
+Đường dùng được: BMP 8-bit → SDS-ONE Paint → Send to KnitPaint → Save `.DAT`. Khi Send chọn **Type Intarsia** (giữ nguyên mã); Type Jacquard/Miss cộng 100 vào mã 1–3. Mã từ 100 trở lên là mã điều khiển, không phải mã mũi. App phải xuất BMP idx1 (mã bắt đầu từ 1, 0 = ô trống). Nguồn: `docs/g0/ket-qua-thu-nap-bmp-2026-12-09.md`, mục 2.4 ở trên.
+

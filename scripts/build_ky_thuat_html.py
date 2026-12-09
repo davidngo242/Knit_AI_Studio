@@ -29,7 +29,11 @@ FILES = [
     ("bang-ma", "02-bang-ma-va-option-line.md", "02. Bảng mã & Option Line"),
     ("dinh-dang", "03-dinh-dang-file.md", "03. Định dạng file"),
     ("phan-mem", "04-dac-ta-phan-mem.md", "04. Phần mềm"),
-    ("cau-hoi", "05-cau-hoi-chot.md", "05. Câu hỏi chờ chốt"),
+    ("package-khai-niem", "06-package-khai-niem.md", "06. Package: khái niệm"),
+    ("package-jacquard", "07-package-bai-jacquard-va-cau-truc.md", "07. Package: jacquard và cấu trúc"),
+    ("package-intarsia", "08-package-intarsia-va-paint-color.md", "08. Package: intarsia và Paint Color"),
+    ("package-option-line", "09-package-option-line-va-bai-nang-cao.md", "09. Package: Option Line và bài nâng cao"),
+    ("cau-hoi", "05-cau-hoi-chot.md", "05. Câu hỏi chờ chốt (để cuối)"),
 ]
 LINKS = {f: k for k, f, _ in FILES}
 BADGES = {
@@ -365,6 +369,10 @@ def build() -> str:
             "Mã mũi theo loại máy, Option Line, bảng 256 màu, chỗ lệch với app",
             ".DAT, .PAK, .000, .SEQ, BMP của KnitAI, hãng khác",
             "Kiến trúc, engine K1–K11, lệnh, SH1, xuất gói, API, AI, lưu trữ",
+            "Package KnitPaint: mẫu gốc, mẫu nén, mẫu bung, Free/Paint Color, Option Line đăng ký",
+            "Ladder backing, tubular, blister, transfer JQ, pin-tuck, bind off, cáp có giảm: sơ đồ và bảng mã",
+            "Intarsia, partial transfer, cổ V, cổ tròn, màu thường trong màu đăng ký",
+            "Thanh R1 đến L20, nhóm mã, Compose, chia dọc tự vẽ, cộng cò",
             "Câu hỏi kỹ thuật còn mở, để cuối cùng",
         ]))
     return f"""<!DOCTYPE html>

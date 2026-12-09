@@ -24,6 +24,10 @@ Cập nhật 07/12/2026 19:00 (giờ VN). Mỗi loại tri thức có **một n�
 | `ky-thuat/02-bang-ma-va-option-line.md` | Mã màu là lệnh mũi, bảng mã theo loại máy, Option Line, bảng 256 màu, bảng mã Hengqiang, chỗ lệch với app |
 | `ky-thuat/03-dinh-dang-file.md` | `.DAT`, `.PAK`, `.000`, `.SEQ`, `.QFD`, `.PID`, `.FIF`; BMP của KnitAI; định dạng hãng khác |
 | `ky-thuat/04-dac-ta-phan-mem.md` | Kiến trúc, dữ liệu, pipeline engine, thuật toán K1–K11, lệnh, tính dáng SH1, xuất gói, hồ sơ máy, API, lớp AI, lưu trữ, test |
+| `ky-thuat/06-package-khai-niem.md` | Package của KnitPaint: mẫu gốc/nén/bung, Free và Paint Color, Option Line đăng ký, links tự động (từ help Package Software Guide) |
+| `ky-thuat/07-package-bai-jacquard-va-cau-truc.md` | Bài jacquard (ladder backing, tubular, blister, transfer), pin-tuck, bind off, cáp có giảm: sơ đồ Knitting và bảng mã từng hàng |
+| `ky-thuat/08-package-intarsia-va-paint-color.md` | Bài intarsia, partial transfer, cổ V, cổ tròn, màu thường trong màu đăng ký |
+| `ky-thuat/09-package-option-line-va-bai-nang-cao.md` | Bảng thanh Option Line (R1 đến L20), nhóm mã, bài nâng cao (Compose, chia dọc tự vẽ, cộng cò) |
 | `ky-thuat/05-cau-hoi-chot.md` | Câu hỏi kỹ thuật chờ chốt (để cuối, khớp mã câu trên Phiếu chốt) |
 
 Ranh giới với spec: spec ghi **cần gì và đã chốt gì** (yêu cầu, AC, quyết định, tiến độ). `ky-thuat/` ghi **biết gì và làm thế nào** (kiến thức dệt, định dạng, thuật toán), kèm nhãn tin cậy và nguồn.

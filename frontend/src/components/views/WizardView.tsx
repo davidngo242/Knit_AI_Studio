@@ -385,7 +385,7 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
                 );
               })}
             </div>
-            <p className="muted" style={{ fontSize: 13, margin: "8px 0 0" }}>{t("Kích thước và cỡ kim mặc định là gợi ý, sửa ở bên dưới. Hiện chỉ đặt khổ lưới; chưa dựng dáng (giảm nách, khoét cổ chính xác), phần đó thuộc v1.5. Thân trước cổ tròn, U, V, sát nách chỉ khoét cổ gần đúng để xem.")}</p>
+            <p className="muted" style={{ fontSize: 13, margin: "8px 0 0" }}>{t("Kích thước và cỡ kim mặc định là gợi ý, sửa ở bên dưới. Ở đây chỉ đặt khổ lưới; lưới chưa dựng dáng (giảm nách, khoét cổ chính xác). Số kim, số hàng và lịch tăng giảm tính ở màn Tính dáng & nhảy size. Thân trước cổ tròn, U, V, sát nách chỉ khoét cổ gần đúng để xem.")}</p>
             <div className="sec">{t("Cỡ kim")} {aiTag("gauge")}</div>
             <div className="cards" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))" }}>
               {(["7G", "12G"] as const).map((k) => {

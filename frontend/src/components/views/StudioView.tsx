@@ -573,7 +573,7 @@ function Studio() {
                 <section className="pgroup" aria-labelledby="pg-color">
                   <h3 id="pg-color">{t("Màu và độ sạch")}</h3>
                   <ParamField id="sColors" label={t("Số màu sợi")} value={set.colors} min={2} max={Math.max(2, Math.min(P.pal.length, G.maxColors))} unit={t("màu")}
-                    help={t("Gộp màu về màu gần nhất. Máy có tối đa {n} cò sợi.", { n: G.maxColors })} onChange={(v) => setSet("colors", v)} />
+                    help={t("Gộp màu về màu gần nhất. Tối đa {n} màu (giới hạn số màu mỗi hàng).", { n: G.maxColors })} onChange={(v) => setSet("colors", v)} />
                   <ParamField id="sClean" label={t("Độ sạch nhiễu")} value={set.clean} min={0} max={8} unit={t("mũi")}
                     help={t("Xóa cụm lẻ nhỏ hơn N mũi.")} onChange={(v) => setSet("clean", v)} />
                 </section>
@@ -605,7 +605,7 @@ function Studio() {
                   <li><span className="k">{t("Số hàng")}</span><span className="v">{H} {t("hàng")} (~{vn(P.hcm)} cm) {G.pending && <i className="tmp">{t("số tạm, chờ xưởng")}</i>}</span></li>
                   <li><span className="k">{t("Bo")}</span><span className="v">{P.rib === "hem" ? t("Bo 1×1 gấu áo, {n} hàng", { n: P.ribN }) : t("Bo 1×1, 2 hàng trên và dưới")}</span></li>
                   <li><span className="k">{t("Số màu và cò sợi")}</span><span className="v">{t("{k} màu, cò sợi 1–{k}", { k: g.k })}</span></li>
-                  <li><span className="k">{t("Độ chặt vải")}</span><span className="v">{t("Vừa")} ({vn(G.rpc.toFixed(1))} {t("hàng/cm")}) <i className="tmp">{t("số tạm, chờ xưởng")}</i></span></li>
+                  <li><span className="k">{t("Mật độ hàng")}</span><span className="v">{vn(G.rpc.toFixed(1))} {t("hàng/cm")} <i className="tmp">{t("số tạm, chờ xưởng")}</i></span></li>
                   <li><span className="k">{t("Nguồn")}</span><span className="v">{P.origin}</span></li>
                 </ul>
                 <details style={{ marginTop: 12, fontSize: 13 }}><summary style={{ cursor: "pointer", fontWeight: 600, minHeight: 32 }}>{t("Nâng cao (dành cho thợ máy)")}</summary>

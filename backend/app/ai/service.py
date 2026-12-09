@@ -13,7 +13,7 @@ from typing import Literal
 from pydantic import BaseModel, Field, ValidationError
 
 from app.ai import providers, rules
-from app.ai.intent import MOTIF_LABEL, PIECE_LABEL, Advice, DesignIntent, ExplainRequest, Understood
+from app.ai.intent import MOTIF_LABEL, PIECE_LABEL, Advice, DesignIntent, ExplainRequest, Piece, Understood
 
 
 def _label(pid: str) -> str:
@@ -27,7 +27,7 @@ class LlmIntent(BaseModel):
 
     motif: Literal["text", "snow", "diamond", "stripe", "check", "heart", "flower"] | None = None
     text: str | None = Field(None, max_length=16)
-    piece: Literal["polo", "cuff", "body", "vest", "uneck", "vneck"] | None = None
+    piece: Piece | None = None
     gauge: Literal["7G", "12G"] | None = None
     width_cm: float | None = Field(None, ge=5, le=90)
     height_cm: float | None = Field(None, ge=3, le=90)
@@ -39,7 +39,9 @@ PARSE_SYSTEM = (
     "Bạn trích thông số thiết kế dệt kim phẳng từ mô tả tiếng Việt. Chỉ trả JSON đúng schema. "
     "motif: text (chữ/logo), snow (bông tuyết), diamond (thoi), stripe (sọc), check (caro), heart (tim), "
     "flower (hoa). piece: polo (bo cổ), cuff (bo tay), body (thân áo cổ tròn), vest (sát nách), "
-    "uneck (cổ U), vneck (cổ V). gauge: 7G hoặc 12G. Trường nào mô tả không nói thì để null. "
+    "uneck (cổ U), vneck (cổ V), front (thân trước), back (thân sau), sleeve (tay áo), placket (nẹp), "
+    "hemband (bo gấu), scarf (khăn quàng), free (tự đặt khổ). gauge: 7G hoặc 12G. "
+    "Trường nào mô tả không nói thì để null. "
     "unsupported: các họa tiết người dùng muốn nhưng không thuộc danh sách motif."
 )
 

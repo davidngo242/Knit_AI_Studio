@@ -3,7 +3,7 @@ import type { Route } from "./store";
 export const HELP: Record<Route, { t: string; p: string; c: string[]; ai: string[]; o: string[] }> = {
   "thu-vien": {
     t: "Thư viện mẫu",
-    p: "Tìm lại mẫu cũ trong vài giây, mở để sửa tiếp, hoặc biến tấu thành mẫu mới. Dữ liệu lưu trên máy chủ của xưởng (SQLite).",
+    p: "Tìm lại mẫu cũ trong vài giây, mở để sửa tiếp, hoặc biến tấu thành mẫu mới. Mỗi mẫu là một thư mục trong thư mục thư viện (chọn ở Cài đặt); SQLite chỉ là chỉ mục để tìm nhanh.",
     c: ["Tìm theo tên, khách, thẻ; lọc 7G/12G; sắp xếp.", "Thẻ mẫu: ảnh lưới thật, kim × hàng, trạng thái Nháp/Đã xuất.", "Mở, Biến tấu, Xóa (có hỏi lại)."],
     ai: ["Không có AI ở màn này."],
     o: ["Quyền xem theo khách hàng (để bản sau)."],
@@ -40,13 +40,13 @@ export const HELP: Record<Route, { t: string; p: string; c: string[]; ai: string
     t: "Studio",
     p: "Chỉnh lưới mũi. Cơ bản: AI tự kiểm, chỉnh màu/thanh trượt, kéo thả mẫu con. Chuyên sâu: sửa từng mũi bằng mã 0–255 như KnitPaint.",
     c: ["Thanh trên: trạng thái lưu, chế độ, 5 kiểu xem, thu phóng, Lưu, Xuất xưởng.", "Cột công cụ: bút, tô vùng, hút, kéo; hoàn tác/làm lại.", "Bảng phải: Chỉnh nhanh, Cấu hình, AI kiểm (Locate), Mũi."],
-    ai: ["Kiểm lỗi (float, mũi bắt sợi liền nhau, số màu/hàng, bo) do engine làm sau mỗi lần sửa.", "Nút “AI giải thích” hỏi module AI vì sao lỗi và cách sửa; AI chỉ giải thích, không tự sửa lưới.", "“Để AI chèn mũi bắt sợi” là luật chia đều của engine."],
+    ai: ["Kiểm lỗi (float, mũi bắt sợi liền nhau, số màu/hàng, bo) do engine làm sau mỗi lần sửa.", "Nút “AI giải thích” hỏi module AI vì sao lỗi và cách sửa; AI chỉ giải thích, không tự sửa lưới.", "“Để engine chèn mũi bắt sợi” là luật chia đều của engine, không phải AI."],
     o: ["Bảng mã KnitPaint thật của xưởng.", "Ai được vào chế độ Chuyên sâu."],
   },
   xuat: {
     t: "Xuất xưởng",
     p: "Cửa cuối trước khi gửi thợ máy. Checklist tính lại từ lưới; lỗi đỏ khóa nút tạo gói. Máy chủ kiểm lại giới hạn cứng trước khi ghi BMP.",
-    c: ["Checklist xanh/vàng/đỏ có nút làm tiếp.", "Gói .zip: BMP 8-bit, phiếu thông số HTML, ảnh mô phỏng PNG, lưới JSON.", "Ô nhập mã sợi theo kho."],
+    c: ["Checklist xanh/vàng/đỏ có nút làm tiếp.", "Gói .zip: BMP 8-bit, phiếu thông số PDF (lùi về HTML nếu máy chủ thiếu reportlab), ảnh mô phỏng PNG, lưới JSON.", "Ô nhập mã sợi theo kho."],
     ai: ["Không có AI quyết định ở màn này; mọi kiểm tra là luật tất định."],
     o: ["BMP 8-bit hay 24-bit, mã màu bắt đầu từ 0 hay 1 (P1 câu 2, 9).", "Vùng ngoài hình mảnh ghi mã gì."],
   },

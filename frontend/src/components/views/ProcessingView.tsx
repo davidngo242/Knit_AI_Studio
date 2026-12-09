@@ -12,7 +12,7 @@ import { pieceOf } from "@/lib/knit/constants";
 const STEPS: [string, string][] = [ // dịch khi hiển thị
   ["Đọc nguồn và cắt theo hình mảnh", "Engine"],
   ["Lấy mẫu lại theo mật độ kim × hàng (resample)", "Engine"],
-  ["Tách màu về tối đa 4 cò sợi (quantize)", "Engine"],
+  ["Giảm màu theo giới hạn số màu (quantize)", "Engine"],
   ["Làm sạch nhiễu (denoise)", "Engine"],
   ["Kiểm float, chèn mũi bắt sợi, dựng 3 phương án", "Engine + luật"],
 ];

@@ -47,6 +47,7 @@ Ranh giới với spec: spec ghi **cần gì và đã chốt gì** (yêu cầu, 
 | Thư mục | Nội dung |
 |---|---|
 | `tham-khao/` | Bản lọc và đối chiếu theo từng đợt (NotebookLM 6 chương, bộ 6 tài liệu G0, knitout_to_dat_python, bảng mã của David). Giữ làm lịch sử và trích dẫn; khi có kiến thức mới thì cập nhật `ky-thuat/` |
+| `tham-khao/rea-dich-nguoc.md` | REA (dịch ngược): điều kiện và cách dùng khi đánh giá |
 | `thong-so-may/` | Ảnh, video và thông số máy thật (quy tắc bằng chứng 03/12) |
 | Thư mục chia sẻ của project `tham-khao/knitpaint/` (ngoài git) | Báo cáo đọc bộ cài SDS-ONE KnitPaint, trích nguyên văn help, bảng màu, chỉ mục `.PAK` |
 | `customer/` (ngoài git) | Dữ liệu và mẫu của xưởng, khách: không commit |

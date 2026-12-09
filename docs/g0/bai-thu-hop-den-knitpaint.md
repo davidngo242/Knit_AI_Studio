@@ -5,7 +5,7 @@ Bản 1.0, 09/12/2026 (giờ VN). Chỉ là tài liệu, chưa có code. Nhãn t
 > **Ý chính**
 > - 16 bài nhỏ (1 bài đối chứng + 15 bài), **mỗi bài chỉ đổi đúng một thứ** so với bài đối chứng. David vẽ trên KnitPaint có bản quyền, lưu `.DAT` (và `.000` nếu chạy được Auto Process), gửi lại; Claude so từng cặp file để suy ra quy tắc.
 > - Mục đích: biết KnitPaint **ghi gì** vào file khi đổi một mã mũi, một ô Option Line hay một chỉ số BMP. Việc này **bổ sung** Cổng G0, không thay G0 (G0 vẫn là nạp thử vào máy thật ở xưởng).
-> - Không dịch ngược phần mềm, không gửi bộ cài: chỉ so file do chính David tạo ra từ bản quyền của mình.
+> - Mặc định không dịch ngược, không gửi bộ cài: chỉ so file do chính David tạo ra từ bản quyền của mình. Ngoại lệ (David 09/12): được dùng REA khi cần đánh giá, xem `tham-khao/rea-dich-nguoc.md`.
 > - Kết quả suy ra từ file là [Suy luận] cho tới khi G0 nạp máy xác nhận. Không có bài nào chứng minh được "máy dệt đúng".
 
 ## 1. Quy ước chung

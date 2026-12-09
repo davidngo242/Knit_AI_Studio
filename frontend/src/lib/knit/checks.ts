@@ -15,7 +15,10 @@ export const rowNo = (P: Project, r: number) => P.H - r;
 /** `t` mặc định là tiếng Việt (văn bản gửi máy chủ / phiếu); màn hình truyền t của ngôn ngữ đang chọn. */
 export function checkGrid(P: Project, g: GridResult, set: Settings, G: GaugeInfo, expert: boolean, edited: number, t: TFn = tvi): Issue[] {
   const L: Issue[] = [], pc = pieceOf(P.piece);
-  L.push(P.W <= G.maxN
+  // AG-008: an empty grid has nothing to knit; block it like POST /api/grid/check (422).
+  L.push(P.W < 1 || P.H < 1
+    ? { l: "err", t: t("Khổ lưới với máy"), d: t("Lưới rỗng ({w} kim × {h} hàng), không có mũi nào để dệt.", { w: P.W, h: P.H }) }
+    : P.W <= G.maxN
     ? { l: "ok", t: t("Khổ lưới với máy"), d: t("Lưới {w} kim × {h} hàng nằm trong khổ máy {gauge} ({max} kim).", { w: P.W, h: P.H, gauge: P.gauge, max: G.maxN }) }
     : { l: "err", t: t("Khổ lưới với máy"), d: t("Lưới {w} kim vượt khổ máy {max} kim.", { w: P.W, max: G.maxN }), kind: "bed_width", params: { value: P.W, limit: G.maxN } });
   if (pc.shape !== "rect") L.push({ l: "ok", t: t("Hình mảnh"), d: t("Đã khoét {piece}: {n} ô ngoài hình mảnh không dệt.", { piece: t(pc.n).toLowerCase(), n: P.W * P.H - P.inside }) });
@@ -27,13 +30,14 @@ export function checkGrid(P: Project, g: GridResult, set: Settings, G: GaugeInfo
   L.push(g.ribBad
     ? { l: "warn", t: t("Bo 1×1"), d: t("Bo lệch {n} mũi so với thứ tự mặt phải/trái xen kẽ. Kiểm lại hàng bo.", { n: g.ribBad }), kind: "rib", params: { count: g.ribBad } }
     : { l: "ok", t: t("Bo 1×1"), d: t("Mặt phải/trái xen kẽ đúng.") });
-  if (g.list.length) {
+  // AG-008: bag back never checks floats, even if the caller passes a non-empty g.list.
+  if (set.back === "bag") L.push({ l: "ok", t: t("Float dài"), d: t("Mặt sau bag đặc, không kiểm float.") });
+  else if (g.list.length) {
     const f = g.list[0];
-    const hard = set.back === "bag" ? Infinity : G.floatLimits?.[set.back as keyof NonNullable<GaugeInfo["floatLimits"]>]?.range[1] ?? G.flRange[1];
+    const hard = G.floatLimits?.[set.back as keyof NonNullable<GaugeInfo["floatLimits"]>]?.range[1] ?? G.flRange[1];
     const longest = Math.max(...g.list.map((x) => x[2] - x[1] + 1));
     L.push({ l: longest > hard ? "err" : "warn", t: t("Float dài"), d: t("{n} đoạn sợi ngầm dài hơn {fl} mũi, đầu tiên ở hàng {row}, kim {needle}.", { n: g.list.length, fl: set.fl, row: rowNo(P, f[0]), needle: f[1] + 1 }), act: "apply", kind: "float", params: { count: g.list.length, limit: set.fl, value: f[2] - f[1] + 1, row: rowNo(P, f[0]), needle: f[1] + 1 } });
-  } else if (set.back === "bag") L.push({ l: "ok", t: t("Float dài"), d: t("Mặt sau bag đặc, không kiểm float.") });
-  else L.push({ l: "ok", t: t("Float dài"), d: t("Không còn sợi ngầm vượt {fl} mũi.", { fl: set.fl }) });
+  } else L.push({ l: "ok", t: t("Float dài"), d: t("Không còn sợi ngầm vượt {fl} mũi.", { fl: set.fl }) });
   if (g.adj.length) {
     const a = g.adj[0];
     L.push({ l: "err", t: t("Mũi bắt sợi liền nhau"), d: t("{n} chỗ hai mũi bắt sợi liền nhau, đầu tiên ở hàng {row}, kim {needle}. Dễ thủng vải.", { n: g.adj.length, row: rowNo(P, a[0]), needle: a[1] + 1 }), act: "adj", kind: "adjacent_tuck", params: { count: g.adj.length, row: rowNo(P, a[0]), needle: a[1] + 1 } });

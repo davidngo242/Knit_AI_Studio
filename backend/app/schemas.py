@@ -27,11 +27,15 @@ class RangedValue(BaseModel):
 
 
 class MachineBed(BaseModel):
-    """Thông số máy thật của xưởng mà preset nhắm tới (khổ máy, bộ dẫn sợi, racking)."""
+    """Thông số một máy thật của xưởng mà preset nhắm tới (khổ máy, ray/bộ dẫn sợi, racking).
 
-    models: list[str] = []
+    Mỗi model một mục riêng, không gộp số của máy này sang máy khác; None = chưa biết.
+    """
+
+    model: str
     width_inch: float = Field(gt=0)
     width_cm: float = Field(gt=0)
+    yarn_carrier_rails: int | None = Field(default=None, gt=0)
     max_yarn_carriers: int | None = Field(default=None, gt=0)
     max_racking_inch: float | None = Field(default=None, gt=0)
     pending_workshop: bool = True
@@ -72,7 +76,7 @@ class MachinePreset(BaseModel):
     density_per_10cm: Density
     bed_needles: RangedValue | None = None
     usable_needles: UsableNeedles | None = None
-    machine: MachineBed | None = None
+    machines: list[MachineBed] = []
     max_colors_per_row: RangedValue
     float_max_stitches: RangedValue
     # Ngưỡng float riêng theo kiểu mặt sau (spec K8). "float" dùng float_max_stitches; "bag" không kiểm float.

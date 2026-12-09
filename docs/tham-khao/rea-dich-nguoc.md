@@ -12,7 +12,18 @@ Bản 1.0, 09/12/2026 22:56 (giờ VN). Nguồn: repo `github.com/davidngo242/re
 - Giải nén bộ cài vào thư mục tạm, không đưa vào repo. File bộ cài ở thư mục chia sẻ của project (`KnitPaint.zip`).
 - Kết quả ghi vào `docs/ky-thuat/` kèm nhãn tin cậy; không chép mã dịch ngược vào repo.
 
-## Cách chạy
+## Cách chạy nhanh: `scripts/rea.sh` (Linux x64, máy cloud)
+Một script gói JDK 25 + Ghidra 12.2 + REA; công cụ cài vào `~/.cache/knitai-rea` (ngoài repo, đổi bằng `REA_TOOLS_DIR`).
+```
+scripts/rea.sh setup                      # cài một lần (~1 phút)
+scripts/rea.sh info <file>                # thông tin file, không cần Ghidra
+scripts/rea.sh search <file> <regex>      # tìm chuỗi (lần đầu phân tích ~2 phút, sau dùng snapshot)
+scripts/rea.sh procs|xrefs|decompile <file> <regex|địa chỉ>
+scripts/rea.sh run <lệnh rea khác...>
+```
+Đã thử `setup` từ đầu và `search` trên `slogica.dll` (09/12). Windows: chưa có bản script, cài Ghidra tay theo hướng dẫn REA.
+
+## Cách chạy từng bước
 - Đọc thông tin file, không cần cài thêm: `npx rea-agents@latest inspect-artifact /đường/dẫn/PaintLib.dll --json` (chạy từ thư mục tạm, ngoài repo). Chỉ cho metadata (PE x86, mã băm, giới hạn).
 - Xem mã thật: cần Ghidra, Hopper hoặc IDA trên máy chạy; cài bằng `npx rea-agents setup` (hỏi duyệt trước khi đổi cấu hình agent). Máy cloud của Claude chưa có sẵn.
 - Hướng dẫn đầy đủ: `docs/getting-started/installation.md` trong repo rea.

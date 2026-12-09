@@ -38,6 +38,6 @@ SES122S: Bed Length 120, Machine Type S, Gauge 12, Monitor CRT, danh sách chọ
 ## Phân tích file `.DAT` lưu ra (cùng ngày)
 Giải mã 6 file `.DAT` (LZSS → header → bảng màu → ảnh RLE), đối chiếu từng ô với BMP gốc: xem `ky-thuat/03-dinh-dang-file.md` mục 2.4. Tóm tắt:
 - Khung `.DAT` = đúng rộng × cao BMP; không có cột Option Line.
-- Mã ô giữ nguyên, trừ hai trường hợp: RGB trùng trong bảng màu BMP bị gộp mã (calibration_8bit_idx1: mã 2 đen thành 0), và Type Jacquard/Miss cộng 100 vào mã 1–3 (jacquard_7g_8bit).
+- Mã ô giữ nguyên, trừ hai trường hợp: RGB trùng trong bảng màu BMP bị gộp mã (calibration_8bit_idx1: mã 2 đen thành 0), và Type Jacquard/Miss đổi mã 1–3 thành màu đặc biệt 101–103 (jacquard_7g_8bit; theo file 12, màu 101… cần Dev. mới thành mã mũi).
 - `.flg` là XML thông số máy (SES122S, Gage, BedSize 120, NumCams 2, MaxCarrier 8).
 - Ảnh và file mẫu gốc: thư mục chia sẻ `thong-so-may/g0/thu-nap-bmp-2026-12-09/` (không commit `.PID` 64 KB).

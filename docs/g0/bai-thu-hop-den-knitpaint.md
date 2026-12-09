@@ -1,0 +1,91 @@
+# Bộ bài thử hộp đen trên KnitPaint
+
+Bản 1.0, 09/12/2026 (giờ VN). Chỉ là tài liệu, chưa có code. Nhãn tin cậy: xem `docs/thong-so-may/README.md`.
+
+> **Ý chính**
+> - 16 bài nhỏ (1 bài đối chứng + 15 bài), **mỗi bài chỉ đổi đúng một thứ** so với bài đối chứng. David vẽ trên KnitPaint có bản quyền, lưu `.DAT` (và `.000` nếu chạy được Auto Process), gửi lại; Claude so từng cặp file để suy ra quy tắc.
+> - Mục đích: biết KnitPaint **ghi gì** vào file khi đổi một mã mũi, một ô Option Line hay một chỉ số BMP. Việc này **bổ sung** Cổng G0, không thay G0 (G0 vẫn là nạp thử vào máy thật ở xưởng).
+> - Không dịch ngược phần mềm, không gửi bộ cài: chỉ so file do chính David tạo ra từ bản quyền của mình.
+> - Kết quả suy ra từ file là [Suy luận] cho tới khi G0 nạp máy xác nhận. Không có bài nào chứng minh được "máy dệt đúng".
+
+## 1. Quy ước chung
+
+| Mục | Quy ước |
+|---|---|
+| Phần mềm | KnitPaint cùng bản và **cùng loại máy** ở Select Machine cho cả bộ (ghi lại tên loại máy, chụp màn hình hộp thoại) |
+| Canvas | Mọi bài dùng cùng kích thước **20 cột × 10 hàng** (trừ bài ghi khác); vùng vẽ bắt đầu ở góc trái dưới |
+| Nền | Bài đối chứng T00: vẽ đầy **mã 1** (hoặc mã mũi cơ bản của loại máy nếu 1 không phải mũi cơ bản; ghi lại mã đã dùng) |
+| Một thay đổi | Mỗi bài mở lại T00, **đổi một ô hoặc một thông số**, lưu thành tên mới. Không sửa gì khác, không bấm Auto Process giữa chừng trừ bài ghi rõ |
+| Vị trí ô đổi | Ô ở cột 10, hàng 5 tính từ đáy (nằm giữa vùng vẽ, xa mép) |
+| Option Line | Để trống (0), trừ bài T06–T09 |
+| Cách lưu | Save As vào thư mục riêng `thu-hop-den/`, tên đúng như bảng (`T00.DAT`, `T01.DAT`, ...), **mỗi bài một lần lưu mới**, không Save đè lên bài cũ |
+| Đóng mở lại | Sau khi lưu T00 và T05, đóng KnitPaint, mở lại file, lưu thành `T00-m.DAT` và `T05-m.DAT` để xem mở/lưu lại có làm file đổi không (nhiễu nền) |
+| Chụp ảnh | Mỗi bài 1 ảnh màn hình cửa sổ vẽ, thấy rõ ô đổi và thanh trạng thái |
+
+## 2. Các bài
+
+Mỗi bài so với T00, trừ khi ghi khác.
+
+### Nhóm A. Mã mũi (đổi một mã ở ô cột 10 hàng 5)
+
+| Bài | Thay đổi duy nhất | Muốn biết |
+|---|---|---|
+| T00 | Đối chứng (nền mã 1) | File gốc để so; kích thước file, header, palette ở trạng thái mặc định |
+| T01 | Ô đổi sang **mã 2** | Một mã khác đổi đúng 1 pixel/chỉ số hay thêm gì khác vào file |
+| T02 | Ô đổi sang **mã 20** | Mã 20 (knit + transfer) được ghi như màu thường, hay có thêm dữ liệu |
+| T03 | Ô đổi sang **mã 30** | Khác T02 đúng ở đâu (hướng chuyển 20 vs 30) |
+| T04 | Ô đổi sang **mã 80** | Mã 80 ghi thế nào |
+| T05 | Ô đổi sang **mã 90** | Khác T04 đúng ở đâu (hướng chuyển 80 vs 90) |
+
+### Nhóm B. Option Line (đổi một ô, cột R3 ở hàng 5)
+
+| Bài | Thay đổi duy nhất | Muốn biết |
+|---|---|---|
+| T06 | R3 hàng 5 = **5** | Cách ghi R3 trong `.DAT`; "5 đa số" có thật là giá trị phổ biến không |
+| T07 | R3 hàng 5 = **8** | Có chặn hay cảnh báo ở 8 không (tài liệu cũ coi 8 là giới hạn) |
+| T08 | R3 hàng 5 = **9** | R3 dùng tới 9 được ghi và nhận không; hộp thoại có phàn nàn không |
+| T09 | R1 hàng 5 = **6** (chế độ Direction, phải), R3 để 0 | Cách ghi R1 độc lập với R3; có đổi hàng khác không |
+
+Nếu KnitPaint không cho nhập giá trị nào (báo lỗi), **chụp thông báo** thay cho file; đó cũng là kết quả.
+
+### Nhóm C. Nhập BMP (tạo BMP bằng `calibration_8bit.bmp` hoặc bộ 9 BMP của G0; Claude sẽ gửi file cụ thể)
+
+| Bài | Thay đổi duy nhất | Muốn biết |
+|---|---|---|
+| T10 | Nhập BMP 8-bit, pixel ô đổi có **chỉ số 0**, các ô còn lại chỉ số 1 | KnitPaint giữ chỉ số hay gán lại; chỉ số 0 có bị coi là nền |
+| T11 | Cùng ảnh T10 nhưng ô đổi có **chỉ số 1**, các ô còn lại chỉ số 0 (đảo) | Chỉ số 1 ghi thành mã nào |
+| T12 | Cùng ảnh T10, nhưng **thứ tự bảng màu BMP đảo** (màu hiển thị giống hệt, chỉ số khác) | Nhập theo chỉ số hay theo màu RGB (câu N8) |
+| T13 | Cùng ảnh T10 nhưng lưu **BMP 24-bit** | 24-bit gán mã thế nào, có bảng dịch màu không |
+
+### Nhóm D. Thông số khác
+
+| Bài | Thay đổi duy nhất | Muốn biết |
+|---|---|---|
+| T14 | Canvas **21 cột** thay vì 20 (vẫn 10 hàng, vẽ đầy mã 1) | Bề rộng ghi ở đâu trong header/hàng khai báo; có hàng "bề rộng" (mã 1) không |
+| T15 | Đổi **loại máy** ở Select Machine sang loại thứ hai của xưởng, mở lại T00 | Bảng mã/Option Line đổi nghĩa có làm file đổi; có cảnh báo không |
+
+## 3. David gửi gì, Claude làm gì
+
+David gửi: các file `T00…T15.DAT` (+ `T00-m.DAT`, `T05-m.DAT`), ảnh màn hình, và `.000` nếu chạy được Auto Process (làm riêng cho T00 và T05, không bắt buộc). Lưu vào `/mnt/project-files/thong-so-may/knitpaint-thu-hop-den/<ngày>/`, ghi một dòng vào `thong-so-may/README.md` (quy tắc bằng chứng). Không đưa `.DAT` mẫu xưởng vào git.
+
+Claude làm, theo thứ tự:
+
+1. So T00 với T00-m: đo "nhiễu nền" (header, thời gian, thứ tự). Mọi chênh lệch phải vượt mức này mới tính.
+2. Giải nén LZSS từng file, so từng cặp (T00 với Txx): chỉ ra byte/pixel/ô khác.
+3. Lập bảng: mã đã vẽ → giá trị ghi trong file; ô Option Line → vị trí và giá trị ghi; chỉ số BMP → mã sau nhập.
+4. Ghi vào `ky-thuat/02`, `03` kèm nhãn [Suy luận từ N cặp file] và các câu còn mở (x39, N8, thứ tự 2 pixel Option Line trái).
+
+## 4. Ranh giới và rủi ro
+
+- Một bài chỉ chứng minh cho **loại máy và bản KnitPaint đã dùng**; máy khác có thể ghi khác.
+- Ghi đúng vào `.DAT` chưa có nghĩa máy dệt đúng; G0 nạp máy vẫn bắt buộc.
+- Ở KnitPaint đời cũ, bản vẽ gốc dùng chỉ mục (R3 là tổ hợp cò 1–127); số cò thật nhập ở Auto Process và nằm trong `.QFD`, nên nhóm B chỉ cho biết **chỉ mục**, không cho biết số cò thật.
+- Nếu `.DAT` nén LZSS giải không ra, vẫn so được kích thước và thống kê byte nhưng kết luận yếu hơn; báo lại, không đoán.
+- Không có gì ở đây cần code mới; đóng băng tính năng tới G0 vẫn giữ.
+
+## 5. Câu hỏi còn mở
+
+1. Loại máy chọn ở Select Machine ở xưởng là gì (x39)? Quyết định bài T15 chọn loại nào.
+2. Mã nền T00: mã 1 có là mũi cơ bản của loại máy đó không? Nếu không, David chọn mã cơ bản và ghi vào ghi chú.
+3. Có chạy được Auto Process trên máy tính hiện tại để lấy `.000` không?
+4. Bộ này làm trước hay song song với G0 tuần 1–2? Đề xuất: David làm xong T00–T09 (khoảng 1–2 giờ) trước, nhóm C–D sau khi Claude gửi BMP.

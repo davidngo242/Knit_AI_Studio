@@ -71,7 +71,6 @@ function projectFromGrid(grid: number[][], gauge: GaugeId): Project {
 }
 
 const TS_XFAIL_KINDS: Record<string, string> = {
-  api_vs_engine_empty: "xfail AG-008: empty 0x0 grid passes all checks as ok on TS",
   row_numbering: "xfail AG-006: row numbering differs between Python (0-based top-down) and TS (1-based bottom-up)",
 };
 
@@ -113,6 +112,10 @@ for (const tc of SHARED_DATA.cases) {
     // Explicitly assert known remaining Python-vs-TS divergence behaviors on the TS side
     if ("float_error" in tc.expected) {
       assert.equal(floatIssue?.l === "err", tc.expected.float_error);
+    }
+    // AG-008: TS blocks empty grids like the API (422), unlike the bare Python engine
+    if (tc.divergence?.kind === "api_vs_engine_empty") {
+      assert.ok(issues.some((i) => i.l === "err"), "Empty grid should fail validation");
     }
     if (tc.divergence?.kind === "row_numbering") {
       assert.equal(floatIssue?.params?.row, rowNo(P, 1));

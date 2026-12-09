@@ -302,6 +302,7 @@ export const EN: Record<string, string> = {
   "Lưới dệt": "Knitting grid",
   "Lưới màu": "Colour grid",
   "Lưới mũi dệt": "Knit stitch grid",
+  "Lưới rỗng ({w} kim × {h} hàng), không có mũi nào để dệt.": "Empty grid ({w} needles × {h} rows), there are no stitches to knit.",
   "Lưới {w} kim vượt khổ máy {max} kim.": "Grid of {w} needles exceeds the machine width of {max} needles.",
   "Lưới {w} kim × {h} hàng nằm trong khổ máy {gauge} ({max} kim).": "Grid of {w} needles × {h} rows fits the {gauge} machine width ({max} needles).",
   "Lấy mẫu lại theo mật độ kim × hàng (resample)": "Resample to needle × row density",

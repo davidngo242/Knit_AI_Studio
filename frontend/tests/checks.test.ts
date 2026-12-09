@@ -83,7 +83,7 @@ function makeSettings(gauge: GaugeId, overrides: Partial<Settings> = {}): Settin
 const byTitle = (issues: ReturnType<typeof checkGrid>, title: string) =>
   issues.find((item) => item.t === title);
 
-test("empty grids (0x0, 0x2, 2x0) do not throw and return baseline issues", () => {
+test("empty grids (0x0, 0x2, 2x0) do not throw and are blocked as err (AG-008)", () => {
   const G = FALLBACK_GAUGES["7G"];
   for (const [grid, W, H] of [
     [[], 0, 0],
@@ -99,11 +99,15 @@ test("empty grids (0x0, 0x2, 2x0) do not throw and return baseline issues", () =
     assert.equal(g.ribBad, 0);
 
     const issues = checkGrid(P, g, set, G, false, 0);
-    assert.equal(byTitle(issues, "Khổ lưới với máy")?.l, "ok");
+    const bed = byTitle(issues, "Khổ lưới với máy");
+    assert.equal(bed?.l, "err");
+    assert.equal(bed?.d, `Lưới rỗng (${W} kim × ${H} hàng), không có mũi nào để dệt.`);
     assert.equal(byTitle(issues, "Số màu mỗi hàng")?.l, "ok");
     assert.equal(byTitle(issues, "Bo 1×1")?.l, "ok");
     assert.equal(byTitle(issues, "Float dài")?.l, "ok");
     assert.equal(byTitle(issues, "Định dạng BMP với phần mềm máy")?.l, "info");
+    const en = checkGrid(P, g, set, G, false, 0, (vi, vars) => translate("en", vi, vars));
+    assert.equal(en[0].d, `Empty grid (${W} needles × ${H} rows), there are no stitches to knit.`);
   }
 });
 
@@ -202,10 +206,11 @@ test("back styles: bag suppresses floats in computeGrid, birdseye/ladder still c
   assert.equal(bagIssue?.l, "ok");
   assert.equal(bagIssue?.d, "Mặt sau bag đặc, không kiểm float.");
 
-  // Edge case: if caller passes non-empty g.list with back="bag", checkGrid prioritizes g.list.length
+  // AG-008: a non-empty g.list passed with back="bag" is still not float-checked
   const prePopulated: GridResult = { ...gBag, list: [[0, 1, 6]] };
   const bagConflict = byTitle(checkGrid(P, prePopulated, bagSet, G, false, 0), "Float dài");
-  assert.equal(bagConflict?.l, "warn");
+  assert.equal(bagConflict?.l, "ok");
+  assert.equal(bagConflict?.d, "Mặt sau bag đặc, không kiểm float.");
 });
 
 test("tuck stitches split floats; adjacent tucks (11/12) emit blocking error", () => {
@@ -350,8 +355,7 @@ test("computeGrid should sort g.list by (row, start) so checks.ts reports the ea
 });
 
 test(
-  "empty grids (0x0, 0x2, 2x0) should not pass all checks as ok, and bag mode should suppress pre-populated float list",
-  { todo: "xfail AG-008: checks.ts accepts empty 0x0 grid as ok and checks g.list.length before set.back==='bag'" },
+  "AG-008: empty grids should not pass all checks as ok, and bag mode should suppress pre-populated float list",
   () => {
     const G = FALLBACK_GAUGES["7G"];
     const emptyP = makeProject([], { gauge: "7G", W: 0, H: 0 });

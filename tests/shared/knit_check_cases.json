@@ -18,7 +18,7 @@
         "issue": "AG-008",
         "kind": "api_vs_engine_empty",
         "python_behavior": "engine.find_floats and engine.locate.check_grid accept 0x0 ndarray and return []; POST /api/grid/check rejects grid=[] with 422.",
-        "ts_behavior": "computeGrid and checkGrid accept W=0, H=0 and return ok checks + bmp_untested info."
+        "ts_behavior": "computeGrid accepts W=0, H=0; checkGrid reports a blocking err (empty grid), matching the API 422 (AG-008 fixed)."
       }
     },
     {

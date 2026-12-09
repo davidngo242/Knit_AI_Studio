@@ -57,12 +57,20 @@ COLOR_WORDS: list[tuple[str, str, str]] = [  # (từ khóa, tên hiển thị, h
     ("nâu", "Nâu", "#6b4226"), ("cam", "Cam", "#e07b39"), ("tím", "Tím", "#9b7fcf"),
     ("be", "Be", "#d8c3a5"), ("navy", "Xanh navy", "#1f3a5f"),
 ]
+# First match in list order wins: specific pieces come before the generic body words.
 PIECE_WORDS: list[tuple[str, str]] = [
     ("bo cổ", "polo"), ("cổ polo", "polo"), ("polo", "polo"),
-    ("bo tay", "cuff"), ("cổ tay", "cuff"), ("bo gấu tay", "cuff"),
-    ("sát nách", "vest"), ("ba lỗ", "vest"), ("gi lê", "vest"), ("vest", "vest"),
-    ("cổ v", "vneck"), ("cổ u", "uneck"),
-    ("cổ tròn", "body"), ("thân áo", "body"), ("áo len", "body"), ("thân trước", "body"),
+    ("bo tay", "cuff"), ("cổ tay", "cuff"), ("bo gấu tay", "cuff"), ("cuff", "cuff"),
+    ("sát nách", "vest"), ("ba lỗ", "vest"), ("gi lê", "vest"), ("vest", "vest"), ("sleeveless", "vest"),
+    ("cổ v", "vneck"), ("v-neck", "vneck"), ("cổ u", "uneck"), ("u-neck", "uneck"),
+    ("thân trước", "front"), ("front", "front"),
+    ("thân sau", "back"), ("back", "back"),
+    ("tay áo", "sleeve"), ("sleeve", "sleeve"),
+    ("nẹp", "placket"), ("placket", "placket"),
+    ("bo gấu", "hemband"), ("gấu áo", "hemband"), ("hemband", "hemband"), ("hem band", "hemband"),
+    ("khăn quàng", "scarf"), ("khăn", "scarf"), ("scarf", "scarf"),
+    ("tự đặt khổ", "free"),
+    ("cổ tròn", "body"), ("thân áo", "body"), ("áo len", "body"),
 ]
 # Họa tiết người dùng hay nhắc nhưng engine chưa vẽ được: báo lại, không đoán bừa
 UNSUPPORTED_MOTIFS = ["tuần lộc", "rồng", "con vật", "chim", "mèo", "chó", "cây thông", "người tuyết",

@@ -31,6 +31,9 @@ Cập nhật 07/12/2026 19:00 (giờ VN). Mỗi loại tri thức có **một n�
 | `ky-thuat/10-shaping-knitpaint.md` | Shaping của KnitPaint: tăng/giảm mũi, bind off, cổ V/tròn, tay áo, dệt tuần tự (bảng mã và ảnh gốc) |
 | `ky-thuat/11-wholegarment-package.md` | WG Package: loại máy, kiểu áo, bước wizard, mã Set Up/Ground/Connect, Package Development, số hiệu dữ liệu dệt, carrier |
 | `ky-thuat/12-knitpaint-xu-ly-tu-dong-intarsia-jacquard.md` | Auto Process, Dev. intarsia/jacquard, gán carrier, kick back, ladder backing R4=5, flechage, Knit Check |
+| `ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md` | Tạo mẫu WG theo số đo: kiểu áo, bảng số đo, gauge, màu vẽ cố định, Outline Adjust, WG Knit Set |
+| `ky-thuat/14-knitpaint-shaping-integrate-slide-cable.md` | Mẫu shaping, kiểu đường giảm Curve 1–5, Slide Process, tách chuyển mũi/cable, Integrate, Plural Gauges |
+| `ky-thuat/15-wholegarment-sweater-first1x1-bang-ma-tung-buoc.md` | Bảng mã từng bước Sweater FIRST 1x1: Connect, cổ V/U, mũ tay phẳng, vai trước/sau, bind off, cổ cao |
 | `ky-thuat/05-cau-hoi-chot.md` | Câu hỏi kỹ thuật chờ chốt (để cuối, khớp mã câu trên Phiếu chốt) |
 
 Ranh giới với spec: spec ghi **cần gì và đã chốt gì** (yêu cầu, AC, quyết định, tiến độ). `ky-thuat/` ghi **biết gì và làm thế nào** (kiến thức dệt, định dạng, thuật toán), kèm nhãn tin cậy và nguồn.

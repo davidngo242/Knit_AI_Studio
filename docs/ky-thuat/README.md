@@ -19,7 +19,10 @@ Các từ MVP, G0, G1, G2, v1.5 trong tài liệu này hiểu theo bảng "Thu�
 | 10 | [Shaping của KnitPaint](10-shaping-knitpaint.md) | Tăng/giảm mũi ngoài và trong, bind off, tay áo, cổ V và tròn, thân sau, dệt tuần tự |
 | 11 | [WG Package: tạo mẫu nguyên áo](11-wholegarment-package.md) | Loại máy, kiểu áo, bước wizard, mã set up/ground/connect, bung package, số hiệu dệt, carrier |
 | 12 | [KnitPaint: xử lý tự động và khai triển](12-knitpaint-xu-ly-tu-dong-intarsia-jacquard.md) | Auto Process, Dev. intarsia/jacquard, kick back, ladder backing, flechage, Knit Check |
-| 05 | [Câu hỏi chờ chốt](05-cau-hoi-chot.md) | Xem câu hỏi kỹ thuật còn mở (để cuối cùng; 06–12 là tài liệu tham chiếu nên đặt trước) |
+| 13 | [KnitPaint: tạo mẫu WG theo số đo](13-knitpaint-tao-mau-wg-theo-so-do.md) | Kiểu áo, bảng số đo, gauge, màu vẽ cố định, Outline Adjust, WG Knit Set, ghép cấu trúc |
+| 14 | [KnitPaint: shaping, Integrate, Slide, cable](14-knitpaint-shaping-integrate-slide-cable.md) | Curve 1–5, Slide Process, tách chuyển mũi và cable, Integrate, Plural Gauges, co rút |
+| 15 | [WG Sweater FIRST 1x1: bảng mã từng bước](15-wholegarment-sweater-first1x1-bang-ma-tung-buoc.md) | Connect, cổ V/U, mũ tay phẳng, vai trước/sau 14 kiểu, bind off, cổ cao |
+| 05 | [Câu hỏi chờ chốt](05-cau-hoi-chot.md) | Xem câu hỏi kỹ thuật còn mở (để cuối cùng; 06–15 là tài liệu tham chiếu nên đặt trước) |
 
 Bản đọc dễ một file: `tai-lieu-ky-thuat.html` (sinh bằng `python scripts/build_ky_thuat_html.py`; sửa `.md` rồi chạy lại). Hình ở `hinh/`: ảnh máy thật lấy từ `docs/thong-so-may/`, hình dữ liệu do engine chạy thật, sơ đồ có ghi rõ là sơ đồ; sinh lại bằng `python scripts/build_ky_thuat_figures.py` (cần cài `backend/requirements.txt`).
 

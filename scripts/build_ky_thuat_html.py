@@ -36,6 +36,9 @@ FILES = [
     ("shaping", "10-shaping-knitpaint.md", "10. Shaping của KnitPaint"),
     ("wg-package", "11-wholegarment-package.md", "11. WG Package: tạo mẫu nguyên áo"),
     ("kp-auto", "12-knitpaint-xu-ly-tu-dong-intarsia-jacquard.md", "12. KnitPaint: xử lý tự động và khai triển"),
+    ("kp-wg-size", "13-knitpaint-tao-mau-wg-theo-so-do.md", "13. KnitPaint: tạo mẫu WG theo số đo"),
+    ("kp-shaping", "14-knitpaint-shaping-integrate-slide-cable.md", "14. KnitPaint: shaping, Integrate, Slide, cable"),
+    ("wg-sweater", "15-wholegarment-sweater-first1x1-bang-ma-tung-buoc.md", "15. WG Sweater FIRST 1x1: bảng mã từng bước"),
     ("cau-hoi", "05-cau-hoi-chot.md", "05. Câu hỏi chờ chốt (để cuối)"),
 ]
 LINKS = {f: k for k, f, _ in FILES}
@@ -379,6 +382,9 @@ def build() -> str:
             "Tăng/giảm mũi, bind off, tay áo, cổ V và tròn, dệt tuần tự",
             "WG package: loại máy, bước wizard, mã set up/ground, bung package, số hiệu dệt, carrier",
             "Auto Process, khai triển intarsia/jacquard, kick back, flechage, Knit Check",
+            "Số đo, gauge, kiểu áo, màu vẽ cố định, Outline Adjust, WG Knit Set",
+            "Kiểu đường giảm Curve 1–5, Slide Process, tách chuyển mũi/cable, Integrate",
+            "Connect, cổ V/U, mũ tay phẳng, vai trước/sau, bind off, cổ cao: bảng mã từng bước",
             "Câu hỏi kỹ thuật còn mở, để cuối cùng",
         ]))
     return f"""<!DOCTYPE html>

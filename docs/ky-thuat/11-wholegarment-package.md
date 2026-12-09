@@ -188,7 +188,7 @@ Bảng ví dụ (tên mẫu): Raglan turtle / single jersey / tỉ lệ 1:1 / ta
 
 ## 11. Phần chưa chép
 
-Khoảng 2000 trang còn lại là biến thể của khung trên theo kiểu áo × họ máy × bước (Raglan, Set in A/B, Parachute, Epaulet, 3D sleeve, Horizontal, Bolero; Sleeveless, Pants, Skirt, Glove). Mỗi trang có bảng mã Part A…E và bản vẽ mẫu. Khi cần một kiểu cụ thể (vd Set in A turtle trên máy xưởng) thì mở trang đó và chép thêm vào đây, không chép lại khung chung. Các hoạt họa Flash không có trong ảnh trích.
+Bảng mã từng bước của Sweater FIRST 1x1 (Connect, cổ, nách, mũ tay phẳng, vai, bind off) đã chép ở `15`. Số đo và cách tạo mẫu WG trong KnitPaint ở `13`. Khoảng 2000 trang còn lại là biến thể của khung trên theo kiểu áo × họ máy × bước (Raglan, Set in A/B, Parachute, Epaulet, 3D sleeve, Horizontal, Bolero; Sleeveless, Pants, Skirt, Glove). Mỗi trang có bảng mã Part A…E và bản vẽ mẫu. Khi cần một kiểu cụ thể (vd Set in A turtle trên máy xưởng) thì mở trang đó và chép thêm vào đây, không chép lại khung chung. Các hoạt họa Flash không có trong ảnh trích.
 
 ## 12. Ý nghĩa cho KnitAI
 

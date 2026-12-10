@@ -34,6 +34,7 @@ Cập nhật 07/12/2026 19:00 (giờ VN). Mỗi loại tri thức có **một n�
 | `ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md` | Tạo mẫu WG theo số đo: kiểu áo, bảng số đo, gauge, màu vẽ cố định, Outline Adjust, WG Knit Set |
 | `ky-thuat/14-knitpaint-shaping-integrate-slide-cable.md` | Mẫu shaping, kiểu đường giảm Curve 1–5, Slide Process, tách chuyển mũi/cable, Integrate, Plural Gauges |
 | `ky-thuat/15-wholegarment-sweater-first1x1-bang-ma-tung-buoc.md` | Bảng mã từng bước Sweater FIRST 1x1: Connect, cổ V/U, mũ tay phẳng, vai trước/sau, bind off, cổ cao |
+| `ky-thuat/16-dac-ta-dau-vao-tinh-dang.md` | Đặc tả đầu vào module tính dáng và nhảy size (đề xuất): đối chiếu SH1 với KnitPaint, ưu tiên P0/P1, luật kiểm, câu hỏi xưởng |
 | `ky-thuat/05-cau-hoi-chot.md` | Câu hỏi kỹ thuật chờ chốt (để cuối, khớp mã câu trên Phiếu chốt) |
 
 Ranh giới với spec: spec ghi **cần gì và đã chốt gì** (yêu cầu, AC, quyết định, tiến độ). `ky-thuat/` ghi **biết gì và làm thế nào** (kiến thức dệt, định dạng, thuật toán), kèm nhãn tin cậy và nguồn.

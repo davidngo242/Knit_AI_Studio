@@ -39,6 +39,7 @@ FILES = [
     ("kp-wg-size", "13-knitpaint-tao-mau-wg-theo-so-do.md", "13. KnitPaint: tạo mẫu WG theo số đo"),
     ("kp-shaping", "14-knitpaint-shaping-integrate-slide-cable.md", "14. KnitPaint: shaping, Integrate, Slide, cable"),
     ("wg-sweater", "15-wholegarment-sweater-first1x1-bang-ma-tung-buoc.md", "15. WG Sweater FIRST 1x1: bảng mã từng bước"),
+    ("tinh-dang", "16-dac-ta-dau-vao-tinh-dang.md", "16. Đặc tả đầu vào tính dáng (đề xuất)"),
     ("cau-hoi", "05-cau-hoi-chot.md", "05. Câu hỏi chờ chốt (để cuối)"),
 ]
 LINKS = {f: k for k, f, _ in FILES}
@@ -385,6 +386,7 @@ def build() -> str:
             "Số đo, gauge, kiểu áo, màu vẽ cố định, Outline Adjust, WG Knit Set",
             "Kiểu đường giảm Curve 1–5, Slide Process, tách chuyển mũi/cable, Integrate",
             "Connect, cổ V/U, mũ tay phẳng, vai trước/sau, bind off, cổ cao: bảng mã từng bước",
+            "Đối chiếu SH1 với KnitPaint: số đo, mật độ, kiểu giảm, bảng size, luật kiểm",
             "Câu hỏi kỹ thuật còn mở, để cuối cùng",
         ]))
     return f"""<!DOCTYPE html>

@@ -41,7 +41,7 @@ Vai trò theo help (`KnitPaintE.chm/Supplement/extension.htm`, `Standard/Save.ht
 | Vùng | Nội dung | Nguồn |
 |---|---|---|
 | `0x000`–`0x1FF` | Header: `uint16 LE` x_min, y_min, x_max, y_max ở `0x00`–`0x06`; số 1000 ở `0x08` và `0x10`; còn lại 0. File `pm.zip`: x_max 4095, y_max 8191 (khung lớn). File KnitPaint lưu từ BMP (G0 09/12): khung vừa ảnh, x_max = rộng − 1, y_max = cao − 1 | [Đã kiểm chứng] `pm.zip`, 6 file G0; khớp knitout_to_dat |
-| `0x200`–`0x5FF` | Palette 1.024 byte: 3 mặt phẳng × 256 byte + 256 byte 0 | [Đã kiểm chứng] `pm.zip`. Thứ tự kênh chưa chốt; khi ghi dùng nguyên 768 byte trích từ `MAU 1.DAT`. `.PAK` cho thấy dạng R[256] G[256] B[256] (mục 3) |
+| `0x200`–`0x5FF` | Palette 1.024 byte: 3 mặt phẳng × 256 byte + 256 byte 0 | [Đã kiểm chứng] `pm.zip`. Ba mặt phẳng R, G, B; màu của mã `c` nằm ở ô **`c XOR 1`** (hai ô liền nhau bị đảo; mã pixel không đảo). Khớp 25/26 mã trong 6 file G0 (09/12) và suy ra từ `pm.zip` (mã 0–7 đúng đen, đỏ, lục, vàng, lam, tím, lơ, trắng). Ngoại lệ: mã 0 của `jacquard_7g_8bit` có RGB đen thay vì navy của BMP. `.PAK` cho thấy dạng R[256] G[256] B[256] (mục 3) |
 | từ `0x600` | Ảnh RLE: cặp `[mã màu, số lần lặp]`, run ≤ 255, không vắt qua hàng, không trailer. Kích thước giải nén = `0x600` + dữ liệu RLE | [Đã kiểm chứng] `pm.zip`; 6 file G0 giải ra đúng rộng × cao hàng, không dư byte |
 
 ### 2.3 Bố cục bản vẽ
@@ -68,7 +68,7 @@ Nguồn: BMP 8-bit của `samples/bmp/` → SDS-ONE Paint A-51 → Send to KnitP
 - **Không có cột Option Line, lề, hàng khởi động/kết**: Send to KnitPaint giữ nguyên lưới ảnh (rộng × cao như BMP). Khác với `.DAT` dựng bằng knitout_to_dat/`pm.zip` (khung lớn có Option Line, mục 2.3); KnitPaint mở cả hai kiểu.
 - Hàng đầu RLE là hàng đáy ảnh (khớp BMP bottom-up), mã màu trong ảnh = chỉ số bảng màu BMP, không tra lại RGB.
 - **Hệ quả cho bộ xuất BMP:** (1) chỉ xuất 8-bit; (2) bắt đầu mã từ 1 (idx1), không dùng 0 cho mũi dệt; (3) **mỗi mã phải có RGB riêng** trong bảng màu, kể cả ô không dùng, vì RGB trùng bị Paint gộp mã; (4) bảng màu BMP không cần theo thứ tự mã KnitPaint.
-- Bảng màu trong `.DAT` sparse (chỉ vài mã dùng; thứ tự màu **không** trùng bảng BMP, vd mã 1 = trắng trong `.DAT` còn mã 1 = đen trong BMP gốc). Chưa giải thích được; không dựa vào bảng này, chỉ dựa vào mã ô. [Chưa biết]
+- Bảng màu trong `.DAT` do Send to KnitPaint ghi chỉ có các mã dùng, màu lấy từ bảng màu BMP, đặt ở ô `mã XOR 1` (mục 2.2). Mã 0 giữ đen/trống, không mang màu BMP. Thứ tự lạ ở các lần xem trước chỉ là do đảo XOR 1. [Đã kiểm chứng] 26 mã/6 file
 - `.flg` (XML `KnitProject`): `Machine` 24, `Gage` (12 hoặc 7 theo lúc chọn), `BedSize` 120, `BedType` 1, `NumCams` 2, `MaxCarrier` 8, `CarrierOption` 223, `Name` SES122S, `QusName` `C:\Autodata\SESFIX.qus`, `PatternType` 5, `KnitTop` 1, `KnitLast` 2. `Gage` đổi theo máy chọn trong Select Machine, không theo BMP.
 - **Đối chiếu tài liệu help (10/12, files 06, 09, 12):** khớp: Auto Process thêm dữ liệu cố định đầu/cuối nên `.DAT` từ BMP không có; mã > 100 là mã điều khiển hoặc màu đặc biệt, không phải mã mũi (file 09, 12); kiểu `Dat 7Bpp` của Paint hợp với giới hạn 128 màu mẫu gốc. Chưa kiểm chứng: Option Line trong `.DAT` do KnitPaint tự lưu (file này không có cột nào).
 - Việc còn lại: thử đọc `.DAT` tự ghi (luồng LZSS toàn literal) bằng KnitPaint; thử Auto Process từ `.DAT` ra `.000` với mã 1–5 (mục tiêu G0 kế).

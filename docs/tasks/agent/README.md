@@ -9,6 +9,7 @@
 | [DOC-001](DOC-001.md) | Sửa tài liệu lệch code (code là sự thật), 16 mục AG | Giao | PR `ag/doc-n` (tối đa 3) |
 | [G1-EVAL](G1-EVAL.md) | Soạn 20 câu hỏi mẫu cho cổng G1 và đo bộ luật mặc định | Giao | `docs/test-log/g1-eval.md` |
 | [CODE-AUDIT](CODE-AUDIT.md) | Đối chiếu bảng mã trong code với [`docs/ky-thuat/02-bang-ma-va-option-line.md`](../../ky-thuat/02-bang-ma-va-option-line.md), chỉ ghi lệch | Xong (PR 64) | mục "Tài liệu lệch code" trong `ISSUES.md` |
+| [DATA-001](DATA-001.md) | Chuyển bảng mã, Option Line, mã package, tham số WG và luật kiểm trong `docs/ky-thuat` thành JSON và bảng luật (chỉ docs, liệt kê lệch với code) | Giao | PR `ag/data-codes`, `ag/data-rules` |
 
 Trạng thái: Giao, Đang làm, Review, Xong, Không làm. Chỉ Claude đổi trạng thái.
 

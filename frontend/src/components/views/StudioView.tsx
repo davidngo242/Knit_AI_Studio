@@ -74,6 +74,9 @@ function Studio() {
   const { t } = useLang();
   const doc = app.doc!;
   const P = doc.P, W = P.W, H = P.H, G = app.gauges[P.gauge];
+  const [cbg, setCbgS] = useState<"grey" | "dark">(() => { try { return localStorage.getItem("knitai.canvasBg") === "dark" ? "dark" : "grey"; } catch { return "grey"; } });
+  const setCbg = (v: "grey" | "dark") => { setCbgS(v); try { localStorage.setItem("knitai.canvasBg", v); } catch { /* bỏ qua: không lưu được thì chỉ mất ghi nhớ */ } };
+  const [keysOpen, setKeysOpen] = useState(false);
   const [mode, setModeS] = useState<Mode>("basic");
   const [view, setView] = useState<View>("grid");
   const [tool, setTool] = useState<Tool>("pen");
@@ -403,6 +406,8 @@ function Studio() {
       const tag = ((e.target as HTMLElement).tagName || "").toLowerCase();
       if (tag === "input" || tag === "textarea" || tag === "select") return;
       const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
+      if (e.key === "?" && !mod) { setKeysOpen((v) => !v); return; }
+      if (e.key === "Escape") setKeysOpen(false);
       if (mod && k === "z") { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
       if (mod && k === "y") { e.preventDefault(); redo(); return; }
       if (mod && k === "s") { e.preventDefault(); save(); return; }
@@ -480,11 +485,26 @@ function Studio() {
             <span style={{ flex: 1 }} />
             <button className="tool" title={t("Hoàn tác (Ctrl+Z)")} aria-label={t("Hoàn tác")} onClick={undo}><Icon n="undo" /></button>
             <button className="tool" title={t("Làm lại (Ctrl+Y)")} aria-label={t("Làm lại")} onClick={redo}><Icon n="redo" /></button>
+            <button className="tool" title={cbg === "grey" ? t("Nền lưới tối") : t("Nền lưới xám")} aria-label={cbg === "grey" ? t("Nền lưới tối") : t("Nền lưới xám")} aria-pressed={cbg === "dark"} onClick={() => setCbg(cbg === "grey" ? "dark" : "grey")}><span aria-hidden="true">◐</span></button>
+            <button className="tool" title={t("Phím tắt (?)")} aria-label={t("Phím tắt")} aria-expanded={keysOpen} aria-controls="keysPop" onClick={() => setKeysOpen((v) => !v)}><span aria-hidden="true">?</span></button>
             <button className="tool" title={t("Ẩn/hiện bảng bên phải")} aria-label={t("Ẩn hiện bảng phải")} onClick={() => setRclosed((v) => !v)}><Icon n="panel" /></button>
           </div>
+          {keysOpen && (
+            <div className="keys-pop" id="keysPop" role="dialog" aria-label={t("Phím tắt trong Studio")}>
+              <h2>{t("Phím tắt trong Studio")}</h2>
+              <dl>
+                <dt>Ctrl+Z</dt><dd>{t("Hoàn tác")}</dd>
+                <dt>Ctrl+Y</dt><dd>{t("Làm lại")} (Ctrl+Shift+Z)</dd>
+                <dt>Ctrl+S</dt><dd>{t("Lưu")}</dd>
+                <dt>P · B · I · H · M</dt><dd>{t("Bút · Tô vùng · Hút màu · Kéo khung nhìn · Chọn vùng (Chuyên sâu)")}</dd>
+                <dt>Ctrl + / − / {t("lăn chuột")}</dt><dd>{t("Thu phóng lưới")}</dd>
+                <dt>?</dt><dd>{t("Mở/đóng bảng này")}</dd>
+              </dl>
+            </div>
+          )}
           <div className="cad-main">
             {mode === "expert" && <div className="banner">{t("Chế độ Chuyên sâu: sửa trực tiếp từng mũi bằng mã 0–255 ở thanh dưới. Sửa sai có thể gây lỗi máy; engine kiểm lại sau mỗi lần sửa và khi xuất.")}</div>}
-            <div className="scroller" ref={sc}>
+            <div className="scroller" ref={sc} data-canvas={cbg}>
               <div className="gridwrap">
                 <div className="corner"><span>{t("Hàng")} ↑<br />{t("Kim")} →</span></div>
                 <div className="lfh" title={t("Cò sợi chính của hàng")}>{t("Cò")}</div>

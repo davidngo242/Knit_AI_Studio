@@ -125,7 +125,7 @@ export default function LibraryView() {
           <div className="row" style={{ justifyContent: "center" }}><button className="btn" onClick={app.recheck}>{t("Thử kết nối lại")}</button><button className="btn primary" onClick={newDesign}>{t("Tạo mẫu mới")}</button></div></div>
       )}
       {online !== false && err && <div className="block err"><Icon n="alert" /><span>{err}</span></div>}
-      {online === null || (online && items === null && !err) ? <p className="muted"><span className="spin" /> {t("Đang tải thư viện…")}</p> : null}
+      {online === null || (online && items === null && !err) ? <p className="muted" aria-busy="true" role="status"><span className="spin" /> {t("Đang tải thư viện…")}</p> : null}
 
       {items && (
         <>

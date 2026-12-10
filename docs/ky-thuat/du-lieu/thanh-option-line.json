@@ -1,0 +1,889 @@
+{
+  "_mo_ta": "Bảng các thanh Option Line điều khiển bung Package (R1, R2, R3, R7, R11, R18, R19, L1, L3, L5, L20), nhóm mã không đi xuống máy và danh mục nhóm mã R3/L3.",
+  "_nguon_chinh": [
+    "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md",
+    "docs/ky-thuat/12-knitpaint-xu-ly-tu-dong-intarsia-jacquard.md",
+    "docs/ky-thuat/06-package-khai-niem.md",
+    "docs/ky-thuat/07-package-bai-jacquard-va-cau-truc.md"
+  ],
+  "_ghi_chu": "Đây là ngữ cảnh Package (help PACK_HELPe.chm và KnitPaintE.chm version A-56, © 2000–2007), chưa đối chiếu KnitPaint A-51 xưởng. Ở bản vẽ gốc thông thường (02-bang-ma-va-option-line.md mục 4 và frontend option-lines.json), các thanh như R1, R3, R7, R11, L1, L3, L5 có nghĩa khác.",
+  "thanh": [
+    {
+      "thanh": "R1",
+      "ma_chi_dinh": "10",
+      "y_nghia": "Không bung hàng đó trên mẫu nén (giữ nguyên mã đã vẽ)",
+      "ho_tro_td": true,
+      "ho_tro_atd": true,
+      "ghi_chu": "Cũng xem mục 3.1 (a_R1_col10.htm). Cảnh báo Trouble Shooting ở file 11: không dùng mã 10 trên R1 nếu muốn bung package WG.",
+      "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 1, a_optionline_barJ.htm); docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 3.1)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "thanh": "R1",
+      "ma_chi_dinh": "11–255",
+      "y_nghia": "Bung chia dọc (vertical division)",
+      "ho_tro_td": false,
+      "ho_tro_atd": false,
+      "ghi_chu": "Bảng mục 1 ghi TD=Không, ATD=Không; mục 3.2 (a_R1_col11.htm) hướng dẫn chi tiết cách đánh màu 11..255 trên mẫu gốc và mẫu nén.",
+      "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 1, a_optionline_barJ.htm); docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 3.2)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "thanh": "R1",
+      "ma_chi_dinh": "111–110 (ghi trong help)",
+      "y_nghia": "Chia dọc, nhóm 111 đến 210 ở ATD",
+      "ho_tro_td": true,
+      "ho_tro_atd": true,
+      "ghi_chu": "Chuỗi '111–110 (ghi trong help)' chép nguyên từ bảng mục 1; ở Ghi chú ATD (R11) cùng trang ghi là '111 đến 210'.",
+      "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 1, a_optionline_barJ.htm); docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (Ghi chú ATD R11)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "thanh": "R2",
+      "ma_chi_dinh": "10",
+      "y_nghia": "Không nhân đôi theo Y khi bung (khi chọn Y ở WG Patt. Conversion)",
+      "ho_tro_td": false,
+      "ho_tro_atd": false,
+      "ghi_chu": "",
+      "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 1, a_optionline_barJ.htm)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "thanh": "R2",
+      "ma_chi_dinh": "100",
+      "y_nghia": "Bung sau khi trượt về giữa (không cần dùng chức năng Slide)",
+      "ho_tro_td": false,
+      "ho_tro_atd": false,
+      "ghi_chu": "File 12 mục 7 bổ sung: trượt mẫu theo tâm trượt (ưu tiên hơn mã 10). Mặc định tâm trượt là màu 10, đặt vị trí khác vẽ 100.",
+      "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 1, a_optionline_barJ.htm); docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 8, a_R2_100.htm); docs/ky-thuat/12-knitpaint-xu-ly-tu-dong-intarsia-jacquard.md (mục 7)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "thanh": "R2",
+      "ma_chi_dinh": "200",
+      "y_nghia": "Dùng khi bung hai lượt: sau bung lượt 1 (WG Patt. Conversion, X), R2 chuyển 200 → 100 để lượt 2 trượt về giữa",
+      "ho_tro_td": false,
+      "ho_tro_atd": false,
+      "ghi_chu": "",
+      "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 1, a_optionline_barJ.htm); docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 8, a_R2_200.htm); docs/ky-thuat/12-knitpaint-xu-ly-tu-dong-intarsia-jacquard.md (mục 7)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "thanh": "R3",
+      "ma_chi_dinh": "10",
+      "y_nghia": "Không vẽ mã thường từ mẫu nén lên hàng này của mẫu gốc",
+      "ho_tro_td": true,
+      "ho_tro_atd": true,
+      "ghi_chu": "Ví dụ hàng có lệnh knit cancel; dùng R3 = 10 trên mẫu gốc để bảo vệ hàng không nhận mã thường.",
+      "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 1, a_optionline_barJ.htm); docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 4.1, a_R3_col10htm.htm)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "thanh": "R3",
+      "ma_chi_dinh": "11–110",
+      "y_nghia": "Bung vào hàng chỉ định; không vẽ mã thường lên các màu thuộc danh sách phần 1 (mục 2.1: 16, 116, 117, 13, 249, 251, 252, 253, 255)",
+      "ho_tro_td": true,
+      "ho_tro_atd": true,
+      "ghi_chu": "Ngoài ra mục 11.3: với Free Color chọn Carrier change addition, R3 là bội 10 (10, 20, 30...) trên mẫu nén sẽ cộng vào R3 của mẫu gốc.",
+      "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 1, a_optionline_barJ.htm); docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 2.1, 4.2, 11.3)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "thanh": "R3",
+      "ma_chi_dinh": "11–110",
+      "y_nghia": "Nhận ra biên màu nén (khi bề rộng vẽ đổi trong một package)",
+      "ho_tro_td": false,
+      "ho_tro_atd": false,
+      "ghi_chu": "Dòng thứ 2 cho 11–110 trong bảng mục 1.",
+      "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 1, a_optionline_barJ.htm)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "thanh": "R3",
+      "ma_chi_dinh": "111–254",
+      "y_nghia": "Bung vào hàng chỉ định; không vẽ mã thường lên các màu thuộc danh sách phần 2 (mục 2.2)",
+      "ho_tro_td": true,
+      "ho_tro_atd": true,
+      "ghi_chu": "Ví dụ 111/112 không vẽ back stitch (2) lên tuck (11); hỗ trợ mã mũi thứ hai (37→38).",
+      "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 1, a_optionline_barJ.htm); docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 2.2, 4.3, a_R3_col111.htm)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "thanh": "R3",
+      "ma_chi_dinh": "111–254",
+      "y_nghia": "Nhận ra biên màu nén; chuyển back stitch sang màu mũi thứ hai",
+      "ho_tro_td": false,
+      "ho_tro_atd": false,
+      "ghi_chu": "Dòng thứ 2 cho 111–254 trong bảng mục 1.",
+      "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 1, a_optionline_barJ.htm)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "thanh": "R7",
+      "ma_chi_dinh": "10, 100, 110, …, 250 (bước 10)",
+      "y_nghia": "Sau bung, nén các hàng chỉ định liền nhau thành 1 hàng",
+      "ho_tro_td": false,
+      "ho_tro_atd": true,
+      "ghi_chu": "Dùng để đưa hai bên chuyển mũi về cùng một hàng dệt hiệu quả.",
+      "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 1, a_optionline_barJ.htm); docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 7, a_r7.htm)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "thanh": "R11",
+      "ma_chi_dinh": "110–210",
+      "y_nghia": "Chuyển dọc tự động (110, 111, 112… trên R11 thành 10, 11, 12… trên R1 sau bung)",
+      "ho_tro_td": false,
+      "ho_tro_atd": null,
+      "ghi_chu": "Bảng mục 1 ghi ATD = 'Xem ghi chú': trong ATD, chức năng này đặt ở thanh R1 với dải 111 đến 210 (nên để ho_tro_atd = null). Dùng cho Compose Development intarsia jacquard.",
+      "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 1, a_optionline_barJ.htm); docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 9, a_R11_col110.htm)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "thanh": "R18",
+      "ma_chi_dinh": "1–255",
+      "y_nghia": "Vẽ trên vùng không chạy Knitting Assist",
+      "ho_tro_td": null,
+      "ho_tro_atd": null,
+      "ghi_chu": "Không có trong bảng file 09 mục 1; trích từ file 12 mục 7 (Package__PackageKnowHow.htm), tài liệu không ghi cột TD/ATD nên để null.",
+      "nguon": "docs/ky-thuat/12-knitpaint-xu-ly-tu-dong-intarsia-jacquard.md (mục 7, Package__PackageKnowHow.htm)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "thanh": "R19",
+      "ma_chi_dinh": null,
+      "y_nghia": null,
+      "ho_tro_td": null,
+      "ho_tro_atd": null,
+      "ghi_chu": "File 12 mục 7 có nhắc tên thanh R19 ('Bảng thanh R1, R2, R3, R7, R11, R18, R19, L1, L3...'), và file 06 mục 6 ghi dải R1–R19 cho Đổi Option Line nhóm 2, nhưng toàn bộ tài liệu Markdown không ghi mã chỉ định, tác dụng hay hỗ trợ TD/ATD của R19. Để null theo quy tắc không đoán.",
+      "nguon": "docs/ky-thuat/12-knitpaint-xu-ly-tu-dong-intarsia-jacquard.md (mục 7); docs/ky-thuat/06-package-khai-niem.md (mục 6)",
+      "tin_cay": "Chưa biết"
+    },
+    {
+      "thanh": "L1",
+      "ma_chi_dinh": "11–110",
+      "y_nghia": "Bung lặp trên mẫu nén (duplicate development)",
+      "ho_tro_td": false,
+      "ho_tro_atd": false,
+      "ghi_chu": "Số phần trên L1 (màu 11, 12) bằng số phần chia dọc R1 và bằng số mẫu gốc; bung bằng Vertical Division Auto Drawing. Ngoài bảng này, bài Cable Shaping (07 mục 4-11..4-15) dùng L1 = 11/12 (hoặc 12) để chuyển mũi trước/sau trước khi links.",
+      "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 1, a_optionline_barJ.htm); docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 9, a_L1_col11.htm); docs/ky-thuat/07-package-bai-jacquard-va-cau-truc.md (mục 4-11..4-15)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "thanh": "L1",
+      "ma_chi_dinh": "111–210",
+      "y_nghia": "Bung lặp trên mẫu nén (2) — bung trùng theo số hàng sau nén",
+      "ho_tro_td": false,
+      "ho_tro_atd": false,
+      "ghi_chu": "Cũng nêu ở file 12 mục 7.",
+      "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 1, a_optionline_barJ.htm); docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 9, a_L1_col111.htm); docs/ky-thuat/12-knitpaint-xu-ly-tu-dong-intarsia-jacquard.md (mục 7)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "thanh": "L3",
+      "ma_chi_dinh": "10",
+      "y_nghia": "Không vẽ mã thường (trừ mã 0) lên mẫu nén (như R3 = 10; dùng khi R3 không phải 10)",
+      "ho_tro_td": false,
+      "ho_tro_atd": false,
+      "ghi_chu": "",
+      "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 1, a_optionline_barJ.htm)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "thanh": "L3",
+      "ma_chi_dinh": "11",
+      "y_nghia": "Không vẽ mã chuyển mũi, move, cáp từ mẫu nén lên hàng này (bảng phân nhóm 2.3)",
+      "ho_tro_td": true,
+      "ho_tro_atd": true,
+      "ghi_chu": "Vẽ Knit/Tuck/Mũi thứ hai; không vẽ Miss, Auto feeder, Cable, Move, Transfer, Split, Pulldown.",
+      "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 1, a_optionline_barJ.htm); docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 2.3, mục 5, a_l3.htm)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "thanh": "L3",
+      "ma_chi_dinh": "21",
+      "y_nghia": "Chỉ vẽ mã chuyển mũi, move, cáp lên hàng này (bảng phân nhóm 2.4)",
+      "ho_tro_td": true,
+      "ho_tro_atd": true,
+      "ghi_chu": "Ngược L3 = 11: chỉ vẽ Cable, Move, Transfer, Split; không vẽ Knit, Tuck, Mũi thứ hai, Miss, Auto feeder, Pulldown.",
+      "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 1, a_optionline_barJ.htm); docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 2.4, mục 5, a_l3.htm)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "thanh": "L3",
+      "ma_chi_dinh": "31–40",
+      "y_nghia": "Dùng khi bung có 'Composition Color': màu dùng khi bung với màu 31–40",
+      "ho_tro_td": false,
+      "ho_tro_atd": false,
+      "ghi_chu": "",
+      "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 1, a_optionline_barJ.htm)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "thanh": "L3",
+      "ma_chi_dinh": "41–50",
+      "y_nghia": "Composition Color (41–44 = Group 7 User Setting); bất kể R3, vẽ mã thường lên phần miss (16, 116, 117) của mẫu gốc",
+      "ho_tro_td": false,
+      "ho_tro_atd": false,
+      "ghi_chu": "Áp dụng cho WG All Needle: Floating Jacquard và WG 1x1: Ladder Backing Jacquard.",
+      "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 1, a_optionline_barJ.htm); docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 5, a_l3_col41.htm)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "thanh": "L5",
+      "ma_chi_dinh": "101–155",
+      "y_nghia": "Dịch mã thường của mẫu nén sang trái X chấm (101 = 1 chấm, 102 = 2 chấm…)",
+      "ho_tro_td": false,
+      "ho_tro_atd": true,
+      "ghi_chu": "Dùng khi có chuyển mũi/cáp ngay hàng giảm: giảm xong rồi chuyển mũi.",
+      "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 1, a_optionline_barJ.htm); docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 6, a_l5.htm)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "thanh": "L5",
+      "ma_chi_dinh": "201–255",
+      "y_nghia": "Dịch mã thường của mẫu nén sang phải X chấm (202 = 2 chấm, 204 = 4 chấm…)",
+      "ho_tro_td": false,
+      "ho_tro_atd": true,
+      "ghi_chu": "",
+      "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 1, a_optionline_barJ.htm); docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 6, a_l5.htm)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "thanh": "L20",
+      "ma_chi_dinh": "0",
+      "y_nghia": "Khi bung, mã 231 và 232 không trượt",
+      "ho_tro_td": false,
+      "ho_tro_atd": false,
+      "ghi_chu": "Cũng dùng để ghi mã nhận dạng mẫu gốc (07 mục 4-9, 4-10).",
+      "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 1, a_optionline_barJ.htm)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "thanh": "L20",
+      "ma_chi_dinh": "1–255",
+      "y_nghia": "Khi bung, mã 231 và 232 trượt (chỉ định 'Draw code' trên L20)",
+      "ho_tro_td": false,
+      "ho_tro_atd": false,
+      "ghi_chu": "",
+      "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 1, a_optionline_barJ.htm); docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 10, a_col231.htm)",
+      "tin_cay": "Đã kiểm chứng"
+    }
+  ],
+  "nhom_ma_khong_di_xuong_may": [
+    {
+      "vi_tri": "Thanh R3 (mẫu gốc/nén Package)",
+      "ma": "10, 11–110, 111–254",
+      "y_nghia": "Điều khiển không vẽ / hàng nhận mã thường / lọc nhóm mã khi bung",
+      "ghi_chu": "Khác với R3 trên bản vẽ gốc thông thường (tổ hợp cò 1–127).",
+      "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (Ý chính, mục 1, 13.2)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "vi_tri": "Thanh L3 (mẫu gốc Package)",
+      "ma": "10, 11, 21, 31–40, 41–50",
+      "y_nghia": "Lọc nhóm mã thường/chuyển mũi hoặc Composition Color khi bung",
+      "ghi_chu": "Mục 13.2 ghi '11, 21, 31–50 trên L3'; bảng mục 1 có thêm giá trị 10.",
+      "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (Ý chính, mục 1, 13.2)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "vi_tri": "Thanh L5 (mẫu gốc Package)",
+      "ma": "101–155, 201–255",
+      "y_nghia": "Dịch mã thường của mẫu nén sang trái/phải X chấm khi bung",
+      "ghi_chu": "",
+      "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (Ý chính, mục 6, 13.2)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "vi_tri": "Trong mẫu gốc Package",
+      "ma": "231, 232, 243",
+      "y_nghia": "231/232 = mã trượt phải/trái (biến mất sau bung); 243 = specification for partial knit (nối hai bên màu đăng ký)",
+      "ghi_chu": "Engine phải tách mã điều khiển khỏi mã mũi trước khi ra máy.",
+      "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (Ý chính, mục 10, 13.2); docs/ky-thuat/07-package-bai-jacquard-va-cau-truc.md (mục 4-9)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "vi_tri": "Trong mẫu Paint Color",
+      "ma": "198, 199",
+      "y_nghia": "Khe hở giữa hai nửa cổ V / cổ tròn (198 dưới 2 inch, 199 trên 2 inch; hoặc partial knit trước bind off)",
+      "ghi_chu": "File 09 mục 13.2 liệt kê cùng nhóm mã điều khiển không ra máy.",
+      "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 13.2); docs/ky-thuat/08-package-intarsia-va-paint-color.md (mục Cổ V)",
+      "tin_cay": "Đã kiểm chứng"
+    }
+  ],
+  "danh_sach_ma_r3_l3": {
+    "r3_11_110_khong_ve_ma_thuong": [
+      {
+        "nhom": "Miss",
+        "ma": [
+          16,
+          116,
+          117
+        ],
+        "ghi_chu": "",
+        "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 2.1)",
+        "tin_cay": "Đã kiểm chứng"
+      },
+      {
+        "nhom": "Auto yarn feeder point",
+        "ma": [
+          13
+        ],
+        "ghi_chu": "",
+        "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 2.1)",
+        "tin_cay": "Đã kiểm chứng"
+      },
+      {
+        "nhom": "Mã pulldown (đầu ra mẫu kéo xuống)",
+        "ma": [
+          249,
+          251,
+          252,
+          253,
+          255
+        ],
+        "ghi_chu": "",
+        "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 2.1)",
+        "tin_cay": "Đã kiểm chứng"
+      }
+    ],
+    "r3_111_254_khong_ve_ma_thuong": [
+      {
+        "nhom": "Knit (đặc biệt)",
+        "ma": [
+          114,
+          115,
+          118,
+          119
+        ],
+        "ghi_chu": "",
+        "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 2.2)",
+        "tin_cay": "Đã kiểm chứng"
+      },
+      {
+        "nhom": "Tuck",
+        "ma": [
+          11,
+          12,
+          41,
+          42,
+          88
+        ],
+        "ghi_chu": "",
+        "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 2.2)",
+        "tin_cay": "Đã kiểm chứng"
+      },
+      {
+        "nhom": "Tuck, mũi thứ hai",
+        "ma": [
+          111,
+          112
+        ],
+        "ghi_chu": "",
+        "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 2.2)",
+        "tin_cay": "Đã kiểm chứng"
+      },
+      {
+        "nhom": "Miss",
+        "ma": [
+          16,
+          116,
+          117
+        ],
+        "ghi_chu": "",
+        "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 2.2)",
+        "tin_cay": "Đã kiểm chứng"
+      },
+      {
+        "nhom": "Auto yarn feeder point",
+        "ma": [
+          13
+        ],
+        "ghi_chu": "",
+        "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 2.2)",
+        "tin_cay": "Đã kiểm chứng"
+      },
+      {
+        "nhom": "Knit (có kick back)",
+        "ma": [
+          17,
+          18
+        ],
+        "ghi_chu": "Chỉ áp dụng khi L13 chỉ định WG.",
+        "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 2.2)",
+        "tin_cay": "Đã kiểm chứng"
+      },
+      {
+        "nhom": "Knit + move (6)",
+        "ma": [
+          6,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67
+        ],
+        "ghi_chu": "",
+        "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 2.2)",
+        "tin_cay": "Đã kiểm chứng"
+      },
+      {
+        "nhom": "Knit + move (7)",
+        "ma": [
+          7,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77
+        ],
+        "ghi_chu": "",
+        "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 2.2)",
+        "tin_cay": "Đã kiểm chứng"
+      },
+      {
+        "nhom": "Knit + move (8)",
+        "ma": [
+          8,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87
+        ],
+        "ghi_chu": "",
+        "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 2.2)",
+        "tin_cay": "Đã kiểm chứng"
+      },
+      {
+        "nhom": "Knit + move (9)",
+        "ma": [
+          9,
+          91,
+          92,
+          93,
+          94,
+          95,
+          96,
+          97
+        ],
+        "ghi_chu": "",
+        "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 2.2)",
+        "tin_cay": "Đã kiểm chứng"
+      },
+      {
+        "nhom": "Knit + transfer (nhóm 21–26, 31–36, 43–49, 53–59, 68, 69)",
+        "ma": [
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          68,
+          69
+        ],
+        "ghi_chu": "Gộp 4 dòng trong bảng 2.2 (21–23, 43–46; 24–26, 47–49, 68; 31–33, 53–56; 34–36, 57–59, 69).",
+        "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 2.2)",
+        "tin_cay": "Đã kiểm chứng"
+      },
+      {
+        "nhom": "Knit + transfer (bội 10 và đuôi 9)",
+        "ma": [
+          20,
+          29,
+          30,
+          39,
+          40,
+          50,
+          60,
+          70,
+          80,
+          90
+        ],
+        "ghi_chu": "",
+        "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 2.2)",
+        "tin_cay": "Đã kiểm chứng"
+      },
+      {
+        "nhom": "Split knit và transfer 1 pitch",
+        "ma": [
+          101,
+          102,
+          106,
+          107,
+          108,
+          109
+        ],
+        "ghi_chu": "",
+        "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 2.2)",
+        "tin_cay": "Đã kiểm chứng"
+      },
+      {
+        "nhom": "Transfer + knit mũi 2 (−) + transfer, knit + transfer (không auto-transfer)",
+        "ma": [
+          103,
+          104
+        ],
+        "ghi_chu": "Chỉ áp dụng khi L13 là 31–34, 81–84, 51, 52, 91, 92.",
+        "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 2.2)",
+        "tin_cay": "Đã kiểm chứng"
+      },
+      {
+        "nhom": "Split knit và transfer 2 pitch",
+        "ma": [
+          126,
+          127,
+          128,
+          129
+        ],
+        "ghi_chu": "",
+        "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 2.2)",
+        "tin_cay": "Đã kiểm chứng"
+      },
+      {
+        "nhom": "Front-back knit (split mặt trước/sau) và transfer 1 pitch",
+        "ma": [
+          141,
+          142,
+          143,
+          144,
+          145
+        ],
+        "ghi_chu": "",
+        "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 2.2)",
+        "tin_cay": "Đã kiểm chứng"
+      },
+      {
+        "nhom": "Split knit và transfer 4 pitch",
+        "ma": [
+          146,
+          147,
+          148,
+          149
+        ],
+        "ghi_chu": "",
+        "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 2.2)",
+        "tin_cay": "Đã kiểm chứng"
+      },
+      {
+        "nhom": "Mã pulldown",
+        "ma": [
+          249,
+          251,
+          252,
+          253,
+          255
+        ],
+        "ghi_chu": "",
+        "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 2.2)",
+        "tin_cay": "Đã kiểm chứng"
+      }
+    ],
+    "l3_11_va_21_phan_nhom_ma": [
+      {
+        "nhom": "Knit",
+        "ma": [
+          1,
+          2,
+          3,
+          51,
+          52,
+          118,
+          119
+        ],
+        "l3_11": "vẽ",
+        "l3_21": "không vẽ",
+        "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 2.3–2.4)",
+        "tin_cay": "Đã kiểm chứng"
+      },
+      {
+        "nhom": "Tuck",
+        "ma": [
+          11,
+          12,
+          41,
+          42,
+          88
+        ],
+        "l3_11": "vẽ",
+        "l3_21": "không vẽ",
+        "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 2.3–2.4)",
+        "tin_cay": "Đã kiểm chứng"
+      },
+      {
+        "nhom": "Mũi thứ hai",
+        "ma": [
+          27,
+          28,
+          37,
+          38,
+          78,
+          79,
+          89,
+          98,
+          111,
+          112,
+          137,
+          138,
+          139,
+          151,
+          152
+        ],
+        "l3_11": "vẽ",
+        "l3_21": "không vẽ",
+        "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 2.3–2.4)",
+        "tin_cay": "Đã kiểm chứng"
+      },
+      {
+        "nhom": "Miss",
+        "ma": [
+          0,
+          16,
+          116,
+          117
+        ],
+        "l3_11": "không vẽ (0 tùy)",
+        "l3_21": "không vẽ",
+        "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 2.3–2.4)",
+        "tin_cay": "Đã kiểm chứng"
+      },
+      {
+        "nhom": "Auto yarn feeder point",
+        "ma": [
+          13,
+          121,
+          122,
+          123,
+          124
+        ],
+        "l3_11": "không vẽ",
+        "l3_21": "không vẽ",
+        "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 2.3–2.4)",
+        "tin_cay": "Đã kiểm chứng"
+      },
+      {
+        "nhom": "Knit + cross (cáp)",
+        "ma": [
+          4,
+          5,
+          14,
+          15,
+          10,
+          100
+        ],
+        "l3_11": "không vẽ",
+        "l3_21": "vẽ",
+        "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 2.3–2.4)",
+        "tin_cay": "Đã kiểm chứng"
+      },
+      {
+        "nhom": "Knit + move (6)",
+        "ma": [
+          6,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67
+        ],
+        "l3_11": "không vẽ",
+        "l3_21": "vẽ",
+        "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 2.3–2.4)",
+        "tin_cay": "Đã kiểm chứng"
+      },
+      {
+        "nhom": "Knit + move (7)",
+        "ma": [
+          7,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77
+        ],
+        "l3_11": "không vẽ",
+        "l3_21": "vẽ",
+        "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 2.3–2.4)",
+        "tin_cay": "Đã kiểm chứng"
+      },
+      {
+        "nhom": "Knit + move (8)",
+        "ma": [
+          8,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87
+        ],
+        "l3_11": "không vẽ",
+        "l3_21": "vẽ",
+        "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 2.3–2.4)",
+        "tin_cay": "Đã kiểm chứng"
+      },
+      {
+        "nhom": "Knit + move (9)",
+        "ma": [
+          9,
+          91,
+          92,
+          93,
+          94,
+          95,
+          96,
+          97
+        ],
+        "l3_11": "không vẽ",
+        "l3_21": "vẽ",
+        "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 2.3–2.4)",
+        "tin_cay": "Đã kiểm chứng"
+      },
+      {
+        "nhom": "Knit + transfer",
+        "ma": [
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          39,
+          40,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          68,
+          69,
+          70,
+          80,
+          90
+        ],
+        "l3_11": "không vẽ",
+        "l3_21": "vẽ",
+        "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 2.3–2.4)",
+        "tin_cay": "Đã kiểm chứng"
+      },
+      {
+        "nhom": "Front-back knit + move",
+        "ma": [
+          131,
+          132,
+          133,
+          134,
+          135,
+          136
+        ],
+        "l3_11": "không vẽ",
+        "l3_21": "vẽ",
+        "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 2.3–2.4)",
+        "tin_cay": "Đã kiểm chứng"
+      },
+      {
+        "nhom": "Split knit và transfer (1, 2, 4 pitch)",
+        "ma": [
+          101,
+          102,
+          106,
+          107,
+          108,
+          109,
+          126,
+          127,
+          128,
+          129,
+          146,
+          147,
+          148,
+          149
+        ],
+        "l3_11": "không vẽ",
+        "l3_21": "vẽ",
+        "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 2.3–2.4)",
+        "tin_cay": "Đã kiểm chứng"
+      },
+      {
+        "nhom": "Front-back knit và transfer 1 pitch",
+        "ma": [
+          141,
+          142,
+          143,
+          144,
+          145
+        ],
+        "l3_11": "không vẽ",
+        "l3_21": "vẽ",
+        "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 2.3–2.4)",
+        "tin_cay": "Đã kiểm chứng"
+      },
+      {
+        "nhom": "Mã pulldown",
+        "ma": [
+          249,
+          251,
+          252,
+          253,
+          255
+        ],
+        "l3_11": "không vẽ",
+        "l3_21": "không vẽ",
+        "nguon": "docs/ky-thuat/09-package-option-line-va-bai-nang-cao.md (mục 2.3–2.4)",
+        "tin_cay": "Đã kiểm chứng"
+      }
+    ]
+  }
+}

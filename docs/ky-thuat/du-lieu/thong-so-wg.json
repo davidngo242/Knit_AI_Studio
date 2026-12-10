@@ -1,0 +1,745 @@
+{
+  "_mo_ta": "Tham số tạo mẫu WG và Shaping từ KnitPaint: tỉ lệ dệt nách, họ máy, kiểu áo, kiểu nối tay, kiểu rib, 14 kiểu vai sau và các kiểu đường giảm Curve.",
+  "_nguon_chinh": [
+    "docs/ky-thuat/11-wholegarment-package.md",
+    "docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md",
+    "docs/ky-thuat/14-knitpaint-shaping-integrate-slide-cable.md",
+    "docs/ky-thuat/15-wholegarment-sweater-first1x1-bang-ma-tung-buoc.md"
+  ],
+  "_ghi_chu": "Mọi dữ liệu lấy từ help KnitPaint/WG Package version A-56 (© 2000–2007); máy xưởng GD-H122S và WSG122SV không phải máy WG, dùng để tham khảo mô hình tính dáng.",
+  "ti_le_det_nach": [
+    {
+      "ti_le": "1:1:1",
+      "nhom": "knitting_ratio",
+      "hang_tay": 1,
+      "hang_than": 1,
+      "giam_tay": 1,
+      "ap_dung": "Set in B, Epaulet A, Set in A / A1 (viết gọn 1:1)",
+      "khuyen_nghi": null,
+      "ghi_chu": "Trong 13 mục 2 (Set in A1) và 15 mục 2–3 thường viết gọn là 1:1.",
+      "nguon": "docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 2); docs/ky-thuat/15-wholegarment-sweater-first1x1-bang-ma-tung-buoc.md (mục 2–3)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "ti_le": "2:4:3",
+      "nhom": "knitting_ratio",
+      "hang_tay": 2,
+      "hang_than": 4,
+      "giam_tay": 3,
+      "ap_dung": "Set in A, Set in B, Epaulet A",
+      "khuyen_nghi": null,
+      "ghi_chu": "File 15 mục 3 ghi mẫu tỉ lệ khác 1:1 có miss ở mũi mép thân để tránh lỗ.",
+      "nguon": "docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 2); docs/ky-thuat/15-wholegarment-sweater-first1x1-bang-ma-tung-buoc.md (mục 3–4)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "ti_le": "1:3:2",
+      "nhom": "knitting_ratio",
+      "hang_tay": 1,
+      "hang_than": 3,
+      "giam_tay": 2,
+      "ap_dung": "Set in A, Set in B, Epaulet A",
+      "khuyen_nghi": null,
+      "ghi_chu": "",
+      "nguon": "docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 2); docs/ky-thuat/15-wholegarment-sweater-first1x1-bang-ma-tung-buoc.md (mục 2–4)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "ti_le": "1:5:3",
+      "nhom": "knitting_ratio",
+      "hang_tay": 1,
+      "hang_than": 5,
+      "giam_tay": 3,
+      "ap_dung": "Set in A, Set in B, Epaulet A",
+      "khuyen_nghi": null,
+      "ghi_chu": "Cũng nhắc trong bảng Pulldown No. 10/20 (11 mục 7).",
+      "nguon": "docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 2); docs/ky-thuat/15-wholegarment-sweater-first1x1-bang-ma-tung-buoc.md (mục 2–4); docs/ky-thuat/11-wholegarment-package.md (mục 7)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "ti_le": "1:7:4",
+      "nhom": "knitting_ratio",
+      "hang_tay": 1,
+      "hang_than": 7,
+      "giam_tay": 4,
+      "ap_dung": "Set in A, Set in B, Epaulet A",
+      "khuyen_nghi": null,
+      "ghi_chu": "Cũng nhắc trong bảng Pulldown No. 10/20 (11 mục 7).",
+      "nguon": "docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 2); docs/ky-thuat/15-wholegarment-sweater-first1x1-bang-ma-tung-buoc.md (mục 2–4); docs/ky-thuat/11-wholegarment-package.md (mục 7)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "ti_le": "2:4:2",
+      "nhom": "knitting_ratio",
+      "hang_tay": 2,
+      "hang_than": 4,
+      "giam_tay": 2,
+      "ap_dung": "Set in A, Set in B, Epaulet A",
+      "khuyen_nghi": null,
+      "ghi_chu": "",
+      "nguon": "docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 2); docs/ky-thuat/15-wholegarment-sweater-first1x1-bang-ma-tung-buoc.md (mục 2–4)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "ti_le": "0:8:6",
+      "nhom": "knitting_ratio",
+      "hang_tay": 0,
+      "hang_than": 8,
+      "giam_tay": 6,
+      "ap_dung": "Set in A (T sleeve)",
+      "khuyen_nghi": "Dùng cho T sleeve",
+      "ghi_chu": "Khi chọn tỉ lệ này, Sleeve width và Length of flat sleeve cap tự đặt.",
+      "nguon": "docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 2, size_input_initialize.htm)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "ti_le": "0:1:1",
+      "nhom": "flat_sleeve_cap",
+      "hang_tay": 0,
+      "hang_than": 1,
+      "giam_tay": 1,
+      "ap_dung": "Set in A (flat sleeve cap — không dệt tay, chỉ dệt thân và giảm mũ tay)",
+      "khuyen_nghi": "Khuyến nghị cho rib",
+      "ghi_chu": "",
+      "nguon": "docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 2); docs/ky-thuat/15-wholegarment-sweater-first1x1-bang-ma-tung-buoc.md (mục 2, mục 4 SIDE_SLV_Cap_Turtle.htm)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "ti_le": "0:4:3",
+      "nhom": "flat_sleeve_cap",
+      "hang_tay": 0,
+      "hang_than": 4,
+      "giam_tay": 3,
+      "ap_dung": "Set in A (flat sleeve cap)",
+      "khuyen_nghi": "Khuyến nghị cho single jersey",
+      "ghi_chu": "",
+      "nguon": "docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 2); docs/ky-thuat/15-wholegarment-sweater-first1x1-bang-ma-tung-buoc.md (mục 2, mục 4)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "ti_le": "0:3:2",
+      "nhom": "flat_sleeve_cap",
+      "hang_tay": 0,
+      "hang_than": 3,
+      "giam_tay": 2,
+      "ap_dung": "Set in A (flat sleeve cap): chỉ FIRST 1x1, New SWG-V, New SES-SWG; trừ FIRST all needle",
+      "khuyen_nghi": null,
+      "ghi_chu": "",
+      "nguon": "docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 2); docs/ky-thuat/15-wholegarment-sweater-first1x1-bang-ma-tung-buoc.md (mục 2, mục 4)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "ti_le": "0:2:1",
+      "nhom": "flat_sleeve_cap",
+      "hang_tay": 0,
+      "hang_than": 2,
+      "giam_tay": 1,
+      "ap_dung": "Set in A (flat sleeve cap): chỉ FIRST 1x1, New SWG-V, New SES-SWG; trừ FIRST all needle",
+      "khuyen_nghi": null,
+      "ghi_chu": "",
+      "nguon": "docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 2); docs/ky-thuat/15-wholegarment-sweater-first1x1-bang-ma-tung-buoc.md (mục 2, mục 4)",
+      "tin_cay": "Đã kiểm chứng"
+    }
+  ],
+  "ho_may_wg": [
+    {
+      "ho_may": "FIRST 1x1",
+      "ghi_chu": "Bản gốc cũ; có thể dùng với 3 hoặc 4 cam; bung 2 lượt (1ST_PAK rồi 2ND_PAK / 2ND_PAK2).",
+      "nguon": "docs/ky-thuat/11-wholegarment-package.md (mục 1, 6, cover.htm)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "ho_may": "FIRST all needle",
+      "ghi_chu": "Máy mũi toàn kim, có 3cam / 4cam / S18; không có Set in A1/B1.",
+      "nguon": "docs/ky-thuat/11-wholegarment-package.md (mục 1, 6, f_all_select.htm)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "ho_may": "SWG-X",
+      "ghi_chu": "8G và 12/15G; có bộ PACK_SJ / PACK_A / PACK_B (PACK2_A/B cho rib lẻ).",
+      "nguon": "docs/ky-thuat/11-wholegarment-package.md (mục 1, 6, swg_x_select.htm)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "ho_may": "New SWG-V / New SES-S_WG",
+      "ghi_chu": "Có thêm bộ chọn Parachute, Epaulet, 3D sleeve, Horizontal, Bolero; bung 2 lượt (1ST_PAK rồi 2ND_PAK / 2ND_PAK2).",
+      "nguon": "docs/ky-thuat/11-wholegarment-package.md (mục 1, 6, swg_v_select.htm)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "ho_may": "New SES-C_WG",
+      "ghi_chu": "Dệt drop (thả mũi); không có Set in A1/B1.",
+      "nguon": "docs/ky-thuat/11-wholegarment-package.md (mục 1, 6, cw_select.htm)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "ho_may": "SWG021/041",
+      "ghi_chu": "Găng tay: Normal (5 ngón), Open finger (hở ngón), Mitten (bao tay).",
+      "nguon": "docs/ky-thuat/11-wholegarment-package.md (mục 1, 021_select.htm)",
+      "tin_cay": "Đã kiểm chứng"
+    }
+  ],
+  "kieu_ao": [
+    {
+      "kieu": "Raglan",
+      "nhom_san_pham": "Sweater",
+      "ho_may_ho_tro": "Các họ máy Sweater WG",
+      "dac_diem": "Cổ V hoặc tròn (tròn dùng cho cổ cao); thân sau và mũ tay sau giảm mũi, mũ tay trước flechage; có Raglan straight length và Under arm position from top.",
+      "nguon": "docs/ky-thuat/11-wholegarment-package.md (mục 1); docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 2)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "kieu": "Set in A",
+      "nhom_san_pham": "Sweater",
+      "ho_may_ho_tro": "Các họ máy Sweater WG",
+      "dac_diem": "Vai rơi cùng hình trước và sau; hàng cuối vai dệt bind off; có Difference of length (B>F) và Curve part/A.H. depth ratio; hỗ trợ flat sleeve cap và T sleeve (0:8:6).",
+      "nguon": "docs/ky-thuat/11-wholegarment-package.md (mục 1); docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 2)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "kieu": "Set in A1",
+      "nhom_san_pham": "Sweater",
+      "ho_may_ho_tro": "Không có ở FIRST all needle và New SES-C_WG",
+      "dac_diem": "Đổi hình nách trước (F) và sau (B) để tay tiến ra trước; 3 loại giấy mẫu (SETINA1_SJ1, SJ2, SETINA1_RB1); tỉ lệ dệt mũ tay chỉ 1:1; có đường notch.",
+      "nguon": "docs/ky-thuat/11-wholegarment-package.md (mục 1, f_all_select/cw_select); docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 2)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "kieu": "Set in B",
+      "nhom_san_pham": "Sweater",
+      "ho_may_ho_tro": "Các họ máy Sweater WG",
+      "dac_diem": "Thân trước không có vai rơi; thân sau tạo vai rơi bằng giảm mũi (4, 2 hoặc 3 mũi / 2 hàng). Rộng cổ sau: sau = trước + 2 đến 8.",
+      "nguon": "docs/ky-thuat/11-wholegarment-package.md (mục 1); docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 2)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "kieu": "Set in B1",
+      "nhom_san_pham": "Sweater",
+      "ho_may_ho_tro": "Không có ở FIRST all needle và New SES-C_WG",
+      "dac_diem": "Như Set in B, thêm nách khác hình trước-sau cho Machi on body and sleeve A (giá trị cố định).",
+      "nguon": "docs/ky-thuat/11-wholegarment-package.md (mục 1); docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 2)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "kieu": "Parachute",
+      "nhom_san_pham": "Sweater / Skirt",
+      "ho_may_ho_tro": "Nhấn mạnh ở New SWG-V / New SES-S_WG (11 mục 1)",
+      "dac_diem": "Chia 2–8 panel (váy 2–12 panel); có đường biên màu 254; mặc định thân trước ít hơn thân sau 2 hàng; không hỗ trợ cổ Turtle (Pattern).",
+      "nguon": "docs/ky-thuat/11-wholegarment-package.md (mục 1); docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 2, 4, 6.4)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "kieu": "Epaulet",
+      "nhom_san_pham": "Sweater",
+      "ho_may_ho_tro": "Nhấn mạnh ở New SWG-V / New SES-S_WG (11 mục 1)",
+      "dac_diem": "Vai cầu vai (Epaulet A có 6 tỉ lệ 1:1:1..2:4:2; Outline Adjust có epaulet width a và số hàng b màu 201).",
+      "nguon": "docs/ky-thuat/11-wholegarment-package.md (mục 1); docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 2, 5)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "kieu": "3D sleeve",
+      "nhom_san_pham": "Sweater",
+      "ho_may_ho_tro": "Nhấn mạnh ở New SWG-V / New SES-S_WG (11 mục 1)",
+      "dac_diem": "Hai loại; dùng đường biên 250; không hỗ trợ cổ Turtle (Pattern).",
+      "nguon": "docs/ky-thuat/11-wholegarment-package.md (mục 1); docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 2, 4, 5)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "kieu": "T sleeve",
+      "nhom_san_pham": "Sweater",
+      "ho_may_ho_tro": "WG Sweater",
+      "dac_diem": "Chế độ T sleeve thuộc nhóm Set in A (tỉ lệ 0:8:6; Connect Part C dùng 191 ở một số kiểu).",
+      "nguon": "docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (Ý chính, mục 2, 5); docs/ky-thuat/15-wholegarment-sweater-first1x1-bang-ma-tung-buoc.md (mục 1)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "kieu": "Horizontal",
+      "nhom_san_pham": "Sweater",
+      "ho_may_ho_tro": "Nhấn mạnh ở New SWG-V / New SES-S_WG (11 mục 1)",
+      "dac_diem": "Có bước 14 vai horizontal và bước 23 Side Bindoff (Horizontal); Carrier QFD ký hiệu *HO.",
+      "nguon": "docs/ky-thuat/11-wholegarment-package.md (mục 1, 8); docs/ky-thuat/15-wholegarment-sweater-first1x1-bang-ma-tung-buoc.md (mục 8)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "kieu": "Bolero",
+      "nhom_san_pham": "Sweater",
+      "ho_may_ho_tro": "Nhấn mạnh ở New SWG-V / New SES-S_WG (11 mục 1)",
+      "dac_diem": "Carrier QFD ký hiệu *BO.",
+      "nguon": "docs/ky-thuat/11-wholegarment-package.md (mục 1, 8); docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (Ý chính)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "kieu": "Sleeveless A",
+      "nhom_san_pham": "Sleeveless",
+      "ho_may_ho_tro": "Hỗ trợ nhóm Sleeveless (FIRST 1x1, SWG-X, New SWG-V, New SES-C_WG)",
+      "dac_diem": "A.H. Start = Arm Hole A: bind off ngang ở đầu nách; có Difference of body length (B>F).",
+      "nguon": "docs/ky-thuat/11-wholegarment-package.md (mục 1–2); docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 2–3)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "kieu": "Sleeveless B",
+      "nhom_san_pham": "Sleeveless",
+      "ho_may_ho_tro": "Hỗ trợ nhóm Sleeveless",
+      "dac_diem": "A.H. Start = Arm Hole B: dệt chỉ phế hai bên thân rồi nối thân bằng Machi; có giới hạn Back shoulder type theo mũi/2 hàng như Set in B.",
+      "nguon": "docs/ky-thuat/11-wholegarment-package.md (mục 1–2); docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 2, 6.3)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "kieu": "Bottom (Pants / Skirt)",
+      "nhom_san_pham": "Pants, Skirt",
+      "ho_may_ho_tro": "FIRST 1x1, SWG-X, New SWG-V (11 mục 1)",
+      "dac_diem": "Pants: Set up, Ground, Inside/Outside, NRW, Connect, Belt, Slide, Flechage (có Leg/Hip/Center line). Skirt: Tight, Parachute 2–12 panel, Belt, Flechage.",
+      "nguon": "docs/ky-thuat/11-wholegarment-package.md (mục 1–2); docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 1, 2, 6.1, 6.2)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "kieu": "One piece",
+      "nhom_san_pham": "One piece (đầm một mảnh)",
+      "ho_may_ho_tro": "WG",
+      "dac_diem": "Đầm làm từ mẫu sweater/sleeveless có sẵn; Carrier QFD ký hiệu *NORDR, *PLADR.",
+      "nguon": "docs/ky-thuat/11-wholegarment-package.md (mục 8); docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (Ý chính, mục 1)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "kieu": "Glove (Normal / Open finger / Mitten)",
+      "nhom_san_pham": "Glove",
+      "ho_may_ho_tro": "SWG021/041",
+      "dac_diem": "Găng tay 5 ngón, hở ngón, bao tay.",
+      "nguon": "docs/ky-thuat/11-wholegarment-package.md (mục 1, 021_select.htm)",
+      "tin_cay": "Đã kiểm chứng"
+    }
+  ],
+  "kieu_noi_tay": [
+    {
+      "loai": "kieu_noi",
+      "ten": "Normal",
+      "mo_ta": "Nối thân–tay không Machi.",
+      "ho_may": "WG",
+      "ghi_chu": "Step 07 Part B dùng 171/172 (máy L,M), Part A dùng 171/172 (L,M) hoặc 151/152 (S05).",
+      "nguon": "docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 2); docs/ky-thuat/15-wholegarment-sweater-first1x1-bang-ma-tung-buoc.md (mục 1)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "loai": "kieu_noi",
+      "ten": "Machi on body",
+      "mo_ta": "Machi trên thân (C knitting).",
+      "ho_may": "WG",
+      "ghi_chu": "Step 07 Part B dùng 173/174; Part D = 0 (file 15) hoặc 190 khi machi (file 11).",
+      "nguon": "docs/ky-thuat/11-wholegarment-package.md (mục 5); docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 2); docs/ky-thuat/15-wholegarment-sweater-first1x1-bang-ma-tung-buoc.md (mục 1)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "loai": "kieu_noi",
+      "ten": "Machi on body & sleeve A",
+      "mo_ta": "Machi cả trên thân và trên tay (A).",
+      "ho_may": "WG",
+      "ghi_chu": "Mẫu cố định màu 252 vẽ 3 hàng (2 hàng nếu type 2 không có neck drop); Step 07 Part D dùng 204–209 ứng với số Machi 4–9.",
+      "nguon": "docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 2, 4); docs/ky-thuat/15-wholegarment-sweater-first1x1-bang-ma-tung-buoc.md (mục 1)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "loai": "kieu_noi",
+      "ten": "Machi on body & sleeve A (type 2)",
+      "mo_ta": "Hình khác, dệt lâu hơn nhưng bền hơn, có thêm extra knitting.",
+      "ho_may": "WG",
+      "ghi_chu": "Step 07 Part D dùng 204–209.",
+      "nguon": "docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 2); docs/ky-thuat/15-wholegarment-sweater-first1x1-bang-ma-tung-buoc.md (mục 1)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "loai": "kieu_noi",
+      "ten": "Machi on body & sleeve B",
+      "mo_ta": "Machi bên thân, giảm mũi bên tay.",
+      "ho_may": "WG",
+      "ghi_chu": "Mẫu cố định màu 252 vẽ số hàng bằng bề rộng machi; Step 07 Part D dùng 204–209.",
+      "nguon": "docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 2, 4); docs/ky-thuat/15-wholegarment-sweater-first1x1-bang-ma-tung-buoc.md (mục 1)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "loai": "kieu_noi",
+      "ten": "Machi C + D",
+      "mo_ta": "Machi D tạo mũi pick-up giữa tay và thân trước khi nối; Machi C dệt theo tỉ lệ 2:10:4:(5+4) = tay : phần trượt : thân : số mũi giảm (tay + thân).",
+      "ho_may": "Chỉ FIRST all needle",
+      "ghi_chu": "C+D chỉ có ở FIRST all needle; Outline Adjust có thẻ Machi nhập số hàng C và số mũi pick-up D.",
+      "nguon": "docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 2, 5)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "loai": "tuy_chon_knit_set",
+      "ten": "Type 1 / Type 2",
+      "mo_ta": "Chế độ dệt tại phần nối tay",
+      "ho_may": "WG / FIRST 1x1",
+      "ghi_chu": "HAI MÔ TẢ KHÁC NHAU GIỮA HAI TÀI LIỆU: File 11 (mục 5) & File 15 (mục 1) ghi 'Type 1: đi phải (mặt sau) dệt rib, đi trái (mặt trước) dệt single jersey; Type 2: cả hai chiều dệt rib'. File 13 (mục 6.3, WG Knit Set Sleeve Connect) ghi 'Type 1 = phần chồng thân và tay dệt 1x1; Type 2 = 1x1 rồi dệt 1x1 lần nữa phía ngược lại (mặc định)'. Có thể đây là hai tham số khác nhau (kiểu dệt bước 07 vs WG Knit Set).",
+      "nguon": "docs/ky-thuat/11-wholegarment-package.md (mục 5); docs/ky-thuat/15-wholegarment-sweater-first1x1-bang-ma-tung-buoc.md (mục 1); docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 6.3)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "loai": "tuy_chon_knit_set",
+      "ten": "Knotting",
+      "mo_ta": "Xử lý sợi thừa khi yarn out sau khi nối.",
+      "ho_may": "WG",
+      "ghi_chu": "",
+      "nguon": "docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 6.3)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "loai": "tuy_chon_knit_set",
+      "ten": "Move Type (Normal / 2 Stitches / With stitch move on sleeve)",
+      "mo_ta": "Normal; 2 Stitches (khoảng tay–thân 2 mũi, nhịp chuyển ngắn); With stitch move on sleeve (chèn 6 mũi giữa tay–thân, chuyển 2 mũi ba lần).",
+      "ho_may": "WG",
+      "ghi_chu": "'With stitch move on sleeve' không dùng cho nách khác hình.",
+      "nguon": "docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 6.3)",
+      "tin_cay": "Đã kiểm chứng"
+    }
+  ],
+  "kieu_rib": [
+    {
+      "ten": "Setup 1",
+      "ma_setup": null,
+      "ho_may_ho_tro": "WG",
+      "ghi_chu": "Set up + tubular 3 hàng cho thân trước và sau.",
+      "nguon": "docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 6.1)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "ten": "Setup 2",
+      "ma_setup": null,
+      "ho_may_ho_tro": "Không cho FIRST all needle và SWG-X",
+      "ghi_chu": "5 hàng.",
+      "nguon": "docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 6.1)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "ten": "1x1 RIB",
+      "ma_setup": 121,
+      "ho_may_ho_tro": "WG",
+      "ghi_chu": "Từ set up tới tubular rồi rib. Trong bảng Set Up (11 mục 3) còn có 124 (1x1 rib A mật độ cao, 3X) và 125 (1x1 rib A Type 2, 3X+2).",
+      "nguon": "docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 6.1); docs/ky-thuat/11-wholegarment-package.md (mục 3)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "ten": "2x2 RIB",
+      "ma_setup": 122,
+      "ho_may_ho_tro": "WG",
+      "ghi_chu": "Từ set up tới tubular rồi rib.",
+      "nguon": "docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 6.1); docs/ky-thuat/11-wholegarment-package.md (mục 3)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "ten": "2x1 RIB",
+      "ma_setup": 123,
+      "ho_may_ho_tro": "Không cho FIRST all needle, SWG-X, New SES-C_WG, váy, quần",
+      "ghi_chu": "Part A Set Up = 4X chấm.",
+      "nguon": "docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 6.1); docs/ky-thuat/11-wholegarment-package.md (mục 3)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "ten": "3x3 RIB",
+      "ma_setup": 130,
+      "ho_may_ho_tro": "Không cho FIRST all needle và váy",
+      "ghi_chu": "Set-up type 2.",
+      "nguon": "docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 6.1); docs/ky-thuat/11-wholegarment-package.md (mục 3)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "ten": "Tubular (1x1)",
+      "ma_setup": 132,
+      "ho_may_ho_tro": "Chỉ SWG-X (mục 6.1 file 13)",
+      "ghi_chu": "Bảng Set Up (11 mục 3) ghi 132 là Tubular type 2 (2X+1), không hỗ trợ sợi đàn hồi.",
+      "nguon": "docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 6.1); docs/ky-thuat/11-wholegarment-package.md (mục 3)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "ten": "Tubular (Ladder Backing 1x1)",
+      "ma_setup": 131,
+      "ho_may_ho_tro": "Chỉ FIRST 1x1 (mục 6.1 file 13)",
+      "ghi_chu": "Part A Set Up = 6X chấm; không hỗ trợ sợi đàn hồi.",
+      "nguon": "docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 6.1); docs/ky-thuat/11-wholegarment-package.md (mục 3)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "ten": "Back Half Tubular",
+      "ma_setup": 120,
+      "ho_may_ho_tro": "File 13 mục 6.1 ghi 'chỉ váy'; file 11 mục 3 ghi 'không hỗ trợ ở một số kiểu'",
+      "ghi_chu": "Chống cuộn mép set up. Ghi nhận cả hai ghi chú phạm vi từ 11 và 13.",
+      "nguon": "docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 6.1); docs/ky-thuat/11-wholegarment-package.md (mục 3)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "ten": "Purl",
+      "ma_setup": 133,
+      "ho_may_ho_tro": "WG",
+      "ghi_chu": "Có trong bảng Set Up (11 mục 3, Part A = 2X).",
+      "nguon": "docs/ky-thuat/11-wholegarment-package.md (mục 3)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "ten": "Garter",
+      "ma_setup": null,
+      "ho_may_ho_tro": "Chỉ váy",
+      "ghi_chu": "Không thấy mã Set Up riêng trong bảng 11 mục 3.",
+      "nguon": "docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 6.1)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "ten": "Single jersey roll",
+      "ma_setup": null,
+      "ho_may_ho_tro": "Chỉ FIRST all needle và S18",
+      "ghi_chu": "Set up bằng interlock, gấu tự cuộn.",
+      "nguon": "docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 6.1)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "ten": "Rib linking",
+      "ma_setup": null,
+      "ho_may_ho_tro": "Chỉ FIRST all needle và S18",
+      "ghi_chu": "Set up bằng single jersey, gấu gập lên rồi linking.",
+      "nguon": "docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 6.1)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "ten": "Setup (1x1)",
+      "ma_setup": null,
+      "ho_may_ho_tro": "Chỉ FIRST và all needle",
+      "ghi_chu": "",
+      "nguon": "docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 6.1)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "ten": "1x1 Rib (1x1)",
+      "ma_setup": null,
+      "ho_may_ho_tro": "Chỉ FIRST và all needle",
+      "ghi_chu": "",
+      "nguon": "docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 6.1)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "ten": "2x2 Rib (1x1)",
+      "ma_setup": null,
+      "ho_may_ho_tro": "Chỉ FIRST và all needle",
+      "ghi_chu": "",
+      "nguon": "docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 6.1)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "ten": "TYPE A",
+      "ma_setup": null,
+      "ho_may_ho_tro": "Chỉ SWG-X 12G và 15G",
+      "ghi_chu": "Dệt bằng giường dưới.",
+      "nguon": "docs/ky-thuat/13-knitpaint-tao-mau-wg-theo-so-do.md (mục 6.1)",
+      "tin_cay": "Đã kiểm chứng"
+    }
+  ],
+  "kieu_vai_sau_14": [
+    {
+      "kieu": 1,
+      "ma_part_a": 231,
+      "so_mui_a": 1,
+      "giam_vai_sau": "1 stitch move / 2 hàng",
+      "chong_mui": "Normal (inside narrowing)",
+      "cau_truc": "single jersey",
+      "ghi_chu": "Vẽ xen kẽ kiểu 1 và 2 cho ra bias type 1 stitch move / 2CS.",
+      "nguon": "docs/ky-thuat/15-wholegarment-sweater-first1x1-bang-ma-tung-buoc.md (mục 7, UND_B_Shoulder_Turtle.htm, SIDE_B_Shoulder_Turtle.htm)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "kieu": 2,
+      "ma_part_a": 221,
+      "so_mui_a": 2,
+      "giam_vai_sau": "1 stitch move / 2 hàng",
+      "chong_mui": "Normal (outside narrowing)",
+      "cau_truc": "single jersey",
+      "ghi_chu": "Có bản có và không extra knitting; xen kẽ kiểu 1–2 ra bias type 1 stitch move / 2CS.",
+      "nguon": "docs/ky-thuat/15-wholegarment-sweater-first1x1-bang-ma-tung-buoc.md (mục 7, UND_B_Shoulder_Turtle.htm, SIDE_B_Shoulder_Turtle.htm)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "kieu": 3,
+      "ma_part_a": 241,
+      "so_mui_a": 2,
+      "giam_vai_sau": "2 stitch move / 2 hàng",
+      "chong_mui": "Normal",
+      "cau_truc": "single jersey",
+      "ghi_chu": "Có bản có và không extra knitting.",
+      "nguon": "docs/ky-thuat/15-wholegarment-sweater-first1x1-bang-ma-tung-buoc.md (mục 7, UND_B_Shoulder_Turtle.htm, SIDE_B_Shoulder_Turtle.htm)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "kieu": 4,
+      "ma_part_a": 226,
+      "so_mui_a": 2,
+      "giam_vai_sau": "2 stitch move / 2 hàng",
+      "chong_mui": "Reverse",
+      "cau_truc": "single jersey",
+      "ghi_chu": "",
+      "nguon": "docs/ky-thuat/15-wholegarment-sweater-first1x1-bang-ma-tung-buoc.md (mục 7, UND_B_Shoulder_Turtle.htm, SIDE_B_Shoulder_Turtle.htm)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "kieu": 5,
+      "ma_part_a": 245,
+      "so_mui_a": 3,
+      "giam_vai_sau": "3 stitch move / 2 hàng",
+      "chong_mui": "Normal",
+      "cau_truc": "single jersey",
+      "ghi_chu": "",
+      "nguon": "docs/ky-thuat/15-wholegarment-sweater-first1x1-bang-ma-tung-buoc.md (mục 7, UND_B_Shoulder_Turtle.htm, SIDE_B_Shoulder_Turtle.htm)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "kieu": 6,
+      "ma_part_a": 228,
+      "so_mui_a": 3,
+      "giam_vai_sau": "3 stitch move / 2 hàng",
+      "chong_mui": "Reverse",
+      "cau_truc": "single jersey",
+      "ghi_chu": "",
+      "nguon": "docs/ky-thuat/15-wholegarment-sweater-first1x1-bang-ma-tung-buoc.md (mục 7, UND_B_Shoulder_Turtle.htm, SIDE_B_Shoulder_Turtle.htm)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "kieu": 7,
+      "ma_part_a": 242,
+      "so_mui_a": 4,
+      "giam_vai_sau": "2 stitch move ×2 / 2 hàng",
+      "chong_mui": "Normal",
+      "cau_truc": "single jersey",
+      "ghi_chu": "Lưu ý: trong bảng file 15 mục 7, thông số cột của Kiểu 7 (242) và Kiểu 8 (243) giống hệt nhau (4 mũi, 2 stitch move ×2 / 2 hàng, Normal, single jersey); tài liệu không giải thích khác biệt giữa 242 và 243.",
+      "nguon": "docs/ky-thuat/15-wholegarment-sweater-first1x1-bang-ma-tung-buoc.md (mục 7, UND_B_Shoulder_Turtle.htm, SIDE_B_Shoulder_Turtle.htm)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "kieu": 8,
+      "ma_part_a": 243,
+      "so_mui_a": 4,
+      "giam_vai_sau": "2 stitch move ×2 / 2 hàng",
+      "chong_mui": "Normal",
+      "cau_truc": "single jersey",
+      "ghi_chu": "Thông số cột bảng file 15 mục 7 giống Kiểu 7 (242); khác biệt chi tiết có thể nằm ở trang đồ họa gốc.",
+      "nguon": "docs/ky-thuat/15-wholegarment-sweater-first1x1-bang-ma-tung-buoc.md (mục 7, UND_B_Shoulder_Turtle.htm, SIDE_B_Shoulder_Turtle.htm)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "kieu": 9,
+      "ma_part_a": 244,
+      "so_mui_a": 4,
+      "giam_vai_sau": "2 stitch move ×2 / 2 hàng",
+      "chong_mui": "Reverse",
+      "cau_truc": "single jersey và wide rib",
+      "ghi_chu": "",
+      "nguon": "docs/ky-thuat/15-wholegarment-sweater-first1x1-bang-ma-tung-buoc.md (mục 7, UND_B_Shoulder_Turtle.htm, SIDE_B_Shoulder_Turtle.htm)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "kieu": 10,
+      "ma_part_a": 232,
+      "so_mui_a": 4,
+      "giam_vai_sau": "2 stitch move ×2 / 2 hàng",
+      "chong_mui": "Reverse rồi Normal",
+      "cau_truc": "2x2 wide rib",
+      "ghi_chu": "Kiểu 12 (233) hiệu quả hơn kiểu 10 cho 2x2 wide rib.",
+      "nguon": "docs/ky-thuat/15-wholegarment-sweater-first1x1-bang-ma-tung-buoc.md (mục 7, UND_B_Shoulder_Turtle.htm, SIDE_B_Shoulder_Turtle.htm)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "kieu": 11,
+      "ma_part_a": 227,
+      "so_mui_a": 4,
+      "giam_vai_sau": "2 stitch move ×2 / 2 hàng",
+      "chong_mui": "Normal rồi Reverse",
+      "cau_truc": "2x2 wide rib",
+      "ghi_chu": "",
+      "nguon": "docs/ky-thuat/15-wholegarment-sweater-first1x1-bang-ma-tung-buoc.md (mục 7, UND_B_Shoulder_Turtle.htm, SIDE_B_Shoulder_Turtle.htm)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "kieu": 12,
+      "ma_part_a": 233,
+      "so_mui_a": 4,
+      "giam_vai_sau": "2 stitch move ×2 / 2 hàng",
+      "chong_mui": "Normal (xST) và Normal (x−2 ST)",
+      "cau_truc": "2x2 wide rib",
+      "ghi_chu": "Hiệu quả hơn kiểu 10 với 2x2 wide rib.",
+      "nguon": "docs/ky-thuat/15-wholegarment-sweater-first1x1-bang-ma-tung-buoc.md (mục 7, UND_B_Shoulder_Turtle.htm, SIDE_B_Shoulder_Turtle.htm)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "kieu": 13,
+      "ma_part_a": 222,
+      "so_mui_a": 2,
+      "giam_vai_sau": "2 stitch move / 2 hàng",
+      "chong_mui": "Bias type",
+      "cau_truc": "single jersey",
+      "ghi_chu": "Dệt chéo làm bậc chênh với vai trước nhỏ và giãn.",
+      "nguon": "docs/ky-thuat/15-wholegarment-sweater-first1x1-bang-ma-tung-buoc.md (mục 7, UND_B_Shoulder_Turtle.htm, SIDE_B_Shoulder_Turtle.htm)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "kieu": 14,
+      "ma_part_a": 223,
+      "so_mui_a": 3,
+      "giam_vai_sau": "3 stitch move / 2 hàng",
+      "chong_mui": "Bias type",
+      "cau_truc": "single jersey",
+      "ghi_chu": "",
+      "nguon": "docs/ky-thuat/15-wholegarment-sweater-first1x1-bang-ma-tung-buoc.md (mục 7, UND_B_Shoulder_Turtle.htm, SIDE_B_Shoulder_Turtle.htm)",
+      "tin_cay": "Đã kiểm chứng"
+    }
+  ],
+  "kieu_duong_giam_curve": [
+    {
+      "ten": "Original",
+      "cach_hoat_dong": "Đổi gauge sao cho sát đường mẫu; bỏ qua X Pitch (X stitches) và Y Min. Course.",
+      "chi_hang_chan": false,
+      "dang_duong": null,
+      "ghi_chu": "Lưu cài đặt trong *.SHN (gồm X stitches, Y Min. Course, kiểu đường; dùng chung mọi phần).",
+      "nguon": "docs/ky-thuat/14-knitpaint-shaping-integrate-slide-cable.md (mục 2, Newmake__EditNarrowing_shaping.htm)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "ten": "Curve 1",
+      "cach_hoat_dong": "Sát đường mẫu chỉ với số hàng chẵn, rồi xếp lại số hàng theo thứ tự tăng dần; số hàng nhỏ nhất giao cho phần đầu và cuối đường.",
+      "chi_hang_chan": true,
+      "dang_duong": "S",
+      "ghi_chu": "Hình dạng đường S (bước nhỏ nhất ở đầu và cuối).",
+      "nguon": "docs/ky-thuat/14-knitpaint-shaping-integrate-slide-cable.md (Ý chính, mục 2)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "ten": "Curve 2",
+      "cach_hoat_dong": "Sát đường mẫu theo giá trị hàng đã đặt.",
+      "chi_hang_chan": false,
+      "dang_duong": null,
+      "ghi_chu": "",
+      "nguon": "docs/ky-thuat/14-knitpaint-shaping-integrate-slide-cable.md (mục 2)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "ten": "Curve 3",
+      "cach_hoat_dong": "Sát đường mẫu chỉ với số hàng chẵn.",
+      "chi_hang_chan": true,
+      "dang_duong": null,
+      "ghi_chu": "",
+      "nguon": "docs/ky-thuat/14-knitpaint-shaping-integrate-slide-cable.md (mục 2, 7.2)",
+      "tin_cay": "Đã kiểm chứng"
+    },
+    {
+      "ten": "Curve 4",
+      "cach_hoat_dong": "Đảo số hàng của đường đã xử lý theo Curve 1 ở phần chuyển đổi.",
+      "chi_hang_chan": true,
+      "dang_duong": null,
+      "ghi_chu": "Là đảo số hàng từ kết quả Curve 1 nên kế thừa ràng buộc hàng chẵn.",
+      "nguon": "docs/ky-thuat/14-knitpaint-shaping-integrate-slide-cable.md (mục 2)",
+      "tin_cay": "Suy luận"
+    },
+    {
+      "ten": "Curve 5",
+      "cach_hoat_dong": "Xếp số hàng theo thứ tự tăng dần sau khi xử lý số hàng chẵn.",
+      "chi_hang_chan": true,
+      "dang_duong": "J",
+      "ghi_chu": "Hình dạng đường J.",
+      "nguon": "docs/ky-thuat/14-knitpaint-shaping-integrate-slide-cable.md (Ý chính, mục 2)",
+      "tin_cay": "Đã kiểm chứng"
+    }
+  ]
+}

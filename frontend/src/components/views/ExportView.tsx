@@ -11,7 +11,7 @@ import { saveDoc } from "@/lib/knit/docio";
 import { checkGrid } from "@/lib/knit/checks";
 import { useLang } from "@/lib/i18n";
 
-const LBL = { ok: "Đạt", warn: "Xem lại", err: "Chặn", info: "Cần xác minh" } as const; // dịch khi hiển thị
+const LBL = { ok: "Đạt", warn: "Xem lại", err: "Lỗi chặn xuất", info: "Cần xác minh" } as const; // dịch khi hiển thị
 const clean = (s: string, n: number) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, n);
 /** Tên file theo quy ước xưởng: <cỡ kim>-<mã bài>-<Tên bài>, ví dụ 12G-A1-TAYTREN (khớp backend export_basename). */
 const baseName = (gauge: string, code: string, name: string) => [clean(gauge, 4), clean(code, 20), clean(name, 40)].filter(Boolean).join("-") || "KNITAI";
@@ -45,7 +45,8 @@ export default function ExportView() {
   const keep = rawVi.map((c) => c.t !== "Hình mảnh");
   const L = checkGrid(P, g, doc.set, G, false, 0, t).filter((_, i) => keep[i]);
   const warnsVi = rawVi.filter((_, i) => keep[i]).filter((c) => c.l === "warn" || c.l === "info");
-  const block = L.some((c) => c.l === "err");
+  const blockN = L.filter((c) => c.l === "err").length;
+  const block = blockN > 0;
   const warns = L.filter((c) => c.l === "warn" || c.l === "info");
   const nm = baseName(P.gauge, code, P.name);
 
@@ -103,7 +104,7 @@ export default function ExportView() {
                 {(c.act === "apply" || c.act === "adj" || c.l === "err") && (
                   <span className="acts">
                     {c.act === "apply" && <button className="btn sm" onClick={fixTuck}>{t("Tự bắt sợi")}</button>}
-                    <a className="btn sm" href="#studio">{t("Sửa trong Studio")}</a>
+                    <a className="btn sm" href="#studio">{t("Mở trong Studio để sửa")}</a>
                   </span>
                 )}
               </div>
@@ -130,13 +131,13 @@ export default function ExportView() {
               <li className="off"><span title={`${nm}.dat`}>{breakFileName(`${nm}.dat`)}</span><span className="muted">{t("mở trong KnitPaint → ra .000 · chờ bảng mã xưởng")}</span></li>
             </ul>
             <div style={{ marginTop: 12 }}>
-              {block ? <div className="block err"><Icon n="alert" /><span>{t("Còn lỗi chặn ở danh sách bên trái. Sửa xong mới tải được gói.")}</span></div>
+              {block ? <div className="block err" id="xBlockMsg"><Icon n="alert" /><span>{t("Còn {n} lỗi chặn, sửa xong mới tải được", { n: blockN })}</span></div>
                 : warns.length ? <div className="block warn"><Icon n="alert" /><span>{t("Tải được, nhưng còn mục vàng nên xem lại trước khi gửi thợ máy.")}</span></div>
                 : <div className="block ok"><Icon n="check" /><span>{t("Mọi mục đạt. Sẵn sàng gửi thợ máy.")}</span></div>}
             </div>
             {err && <div className="block err" style={{ marginTop: 10 }} role="alert"><Icon n="alert" /><span>{err}</span></div>}
             <div className="row" style={{ marginTop: 12 }}>
-              <button className="btn primary" onClick={build} disabled={block || busy}>{busy ? <><span className="spin" />{t("Đang tạo gói…")}</> : <><Icon n="down" />{done ? t("Tạo lại gói") : t("Tạo gói .zip")}</>}</button>
+              <button className="btn primary" onClick={build} disabled={block || busy} aria-describedby={block ? "xBlockMsg" : undefined}>{busy ? <><span className="spin" />{t("Đang tạo gói…")}</> : <><Icon n="down" />{done ? t("Tạo lại gói") : t("Tạo gói .zip")}</>}</button>
             </div>
             {done && (
               <div>

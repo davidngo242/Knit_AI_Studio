@@ -61,6 +61,7 @@ export default function ProcessingView() {
         <h1 tabIndex={-1} style={{ fontSize: 21 }}>{t("Đang dựng lưới mũi")}</h1>
         <p className="muted" style={{ margin: "4px 0 0", fontSize: 14 }}>{job.o.name} · {t(pieceOf(job.o.piece).n)} · {job.o.gauge.id} · {t("{w} kim × {h} hàng", { w: W, h: H })}</p>
         {job.aiNote && <div className="ailine"><Icon n="spark" /><span><b>{t("AI đã hiểu ý ở bước trước.")}</b> {job.aiNote}</span></div>}
+        <p className="muted" style={{ margin: "8px 0 0", fontSize: 13 }}>{t("Đang dựng… (chạy trên máy này)")}</p>
         <ol>
           {STEPS.map(([sv, who], j) => (
             <li key={sv} className={j < i ? "done" : j === i ? "run" : ""}>

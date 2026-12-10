@@ -1,0 +1,2911 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KnitAI Studio — Tài liệu Design System, UI/UX Mockup & Đặc tả BA/Dev (v2.0)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       KNITAI STUDIO — DESIGN TOKENS v2.0 (MINIMALIST EDITORIAL TOP-NAV)
+       Tách biệt tuyệt đối: Màu thương hiệu (Gold/Bronze) vs Màu kỹ thuật (Status)
+       ========================================================================== */
+    :root {
+      /* Brand & Accent */
+      --brand-gold-bright: #F4C430;   /* Accent line, dark-bg text/icon, underline */
+      --brand-gold-amber:  #C98A1A;   /* Primary brand accent, icon on light */
+      --brand-bronze-dark: #7A4E0B;   /* WCAG AA (>=5.8:1) gold text on light ivory/white */
+      --brand-gold-tint:   #FCF7E6;   /* Soft active pill highlight */
+      --brand-gold-border: #EBD89E;
+
+      /* Neutrals & Surfaces */
+      --bg-canvas:         #F8F7F3;   /* Atelier Warm Ivory */
+      --bg-surface:        #FFFFFF;   /* Elevated Cards & Top-Nav */
+      --bg-surface-subtle: #F2EFE8;   /* Soft hover, input bg, tag bg */
+      --bg-cad-neutral:    #E6E8EC;   /* Neutral cool gray for Studio CAD viewport */
+      --bg-cad-dark:       #1F242B;   /* Dark mode CAD viewport for light yarns */
+
+      /* Ink / Text */
+      --ink-primary:       #1F242B;   /* Matte Charcoal (Contrast 14.8:1 on #F8F7F3) */
+      --ink-secondary:     #4B5563;   /* Body / metadata (Contrast 7.1:1) */
+      --ink-muted:         #6B7280;   /* Hints / helper text (Contrast 4.7:1) */
+      --ink-inverse:       #F8F7F3;   /* Text on dark charcoal */
+
+      /* Borders */
+      --border-default:    #E5E0D5;   /* Warm sand hairline */
+      --border-strong:     #CFC8B8;   /* Inputs & focus-hover */
+      --border-focus:      #1F242B;
+
+      /* Semantic Technical Status (Tách biệt hoàn toàn khỏi Brand Gold) */
+      --status-pass-bg:     #ECFDF5;
+      --status-pass-text:   #065F46;
+      --status-pass-border: #A7F3D0;
+
+      --status-warn-bg:     #FFF7ED;  /* Cam hổ phách kỹ thuật — khác vàng thương hiệu */
+      --status-warn-text:   #9A3412;
+      --status-warn-border: #FDBA74;
+      --status-warn-dot:    #EA580C;
+
+      --status-err-bg:      #FEF2F2;  /* Đỏ gạch — lỗi chặn xuất xưởng */
+      --status-err-text:    #991B1B;
+      --status-err-border:  #FCA5A5;
+
+      --status-info-bg:     #F1F5F9;
+      --status-info-text:   #334155;
+      --status-info-border: #CBD5E1;
+
+      /* Typography */
+      --font-display: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-sans:    'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono:    'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+      /* Spacing Scale (Base 4px) */
+      --sp-1: 4px;
+      --sp-2: 8px;
+      --sp-3: 12px;
+      --sp-4: 16px;
+      --sp-5: 20px;
+      --sp-6: 24px;
+      --sp-8: 32px;
+      --sp-10: 40px;
+
+      /* Radius */
+      --radius-sm:   6px;
+      --radius-md:   10px;
+      --radius-lg:   14px;
+      --radius-pill: 9999px;
+
+      /* Elevation */
+      --shadow-xs: 0 1px 2px rgba(31, 36, 43, 0.04);
+      --shadow-sm: 0 2px 6px rgba(31, 36, 43, 0.05), 0 1px 2px rgba(31, 36, 43, 0.03);
+      --shadow-md: 0 8px 24px rgba(31, 36, 43, 0.08), 0 2px 6px rgba(31, 36, 43, 0.04);
+
+      /* Layout Heights */
+      --topnav-h:         64px;
+      --topnav-compact-h: 44px;
+      --doc-sidebar-w:    264px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==================== DOC SHELL (HANDOFF VIEWER) ==================== */
+    .doc-shell {
+      display: grid;
+      grid-template-columns: var(--doc-sidebar-w) 1fr;
+      min-height: 100vh;
+    }
+
+    .doc-nav {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background: var(--ink-primary);
+      color: var(--ink-inverse);
+      padding: 20px 16px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      border-right: 1px solid #2C333E;
+      z-index: 40;
+    }
+
+    .doc-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .doc-brand-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.02em;
+      color: #FFFFFF;
+      line-height: 1.2;
+    }
+    .doc-brand-sub {
+      font-size: 11px;
+      color: var(--brand-gold-bright);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .doc-nav-group-title {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: #9CA3AF;
+      font-weight: 700;
+      margin: 0 0 8px 10px;
+    }
+    .doc-nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .doc-nav-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      color: #D1D5DB;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+    .doc-nav-link:hover {
+      background: rgba(255,255,255,0.06);
+      color: #FFFFFF;
+    }
+    .doc-nav-link.active {
+      background: rgba(244, 196, 48, 0.14);
+      color: var(--brand-gold-bright);
+      font-weight: 600;
+    }
+    .doc-nav-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.1);
+      color: #D1D5DB;
+    }
+    .doc-nav-link.active .doc-nav-badge {
+      background: rgba(244,196,48,0.22);
+      color: var(--brand-gold-bright);
+    }
+
+    .doc-actions {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .doc-print-btn {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(244,196,48,0.4);
+      background: rgba(244,196,48,0.14);
+      color: var(--brand-gold-bright);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+    .doc-print-btn:hover { background: rgba(244,196,48,0.24); }
+    .doc-meta-box {
+      font-size: 11px;
+      color: #9CA3AF;
+      line-height: 1.5;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.04);
+    }
+
+    /* Main Content */
+    .doc-main {
+      padding: 36px 44px 72px;
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .doc-hero {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      padding: 28px 32px;
+      margin-bottom: 32px;
+      box-shadow: var(--shadow-xs);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .doc-hero::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--ink-primary) 0%, var(--brand-gold-amber) 55%, var(--brand-gold-bright) 100%);
+    }
+    .doc-hero h1 {
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 800;
+      margin: 6px 0 10px;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+    .doc-hero p {
+      margin: 0;
+      color: var(--ink-secondary);
+      max-width: 760px;
+      font-size: 14px;
+    }
+    .role-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .role-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface-subtle);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-default);
+    }
+    .role-chip span.dot {
+      width: 7px; height: 7px; border-radius: 50%;
+    }
+
+    .doc-section {
+      margin-bottom: 44px;
+      scroll-margin-top: 24px;
+    }
+    .section-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--brand-bronze-dark);
+      margin-bottom: 4px;
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 21px;
+      font-weight: 700;
+      margin: 0 0 8px;
+      color: var(--ink-primary);
+      letter-spacing: -0.015em;
+    }
+    .section-desc {
+      margin: 0 0 20px;
+      color: var(--ink-secondary);
+      max-width: 880px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-xs);
+    }
+    .card + .card { margin-top: 16px; }
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+
+    /* Tables */
+    .spec-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+    }
+    table.spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    table.spec-table th {
+      text-align: left;
+      padding: 10px 14px;
+      background: var(--bg-surface-subtle);
+      color: var(--ink-primary);
+      font-weight: 600;
+      font-size: 12px;
+      border-bottom: 1px solid var(--border-default);
+      white-space: nowrap;
+    }
+    table.spec-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid #EFECE4;
+      vertical-align: top;
+      color: var(--ink-secondary);
+    }
+    table.spec-table tr:last-child td { border-bottom: none; }
+    table.spec-table td strong { color: var(--ink-primary); }
+
+    code.inline {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: var(--bg-surface-subtle);
+      color: var(--ink-primary);
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border-default);
+    }
+
+    /* Code Blocks */
+    .code-block-wrap {
+      position: relative;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid #2D3542;
+      background: #161B22;
+      margin-top: 12px;
+    }
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 14px;
+      background: #1F242B;
+      border-bottom: 1px solid #2D3542;
+      color: #9CA3AF;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+    .copy-btn {
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.06);
+      color: #E5E7EB;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: rgba(244,196,48,0.2); color: var(--brand-gold-bright); border-color: rgba(244,196,48,0.4); }
+    pre.code-pre {
+      margin: 0;
+      padding: 14px 16px;
+      color: #E6EDF3;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.55;
+      overflow-x: auto;
+      max-height: 360px;
+    }
+
+    /* Color Swatches */
+    .swatch-card {
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: var(--bg-surface);
+    }
+    .swatch-preview {
+      height: 68px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .swatch-body { padding: 10px 12px; }
+    .swatch-name { font-weight: 700; font-size: 13px; color: var(--ink-primary); }
+    .swatch-token { font-family: var(--font-mono); font-size: 11px; color: var(--brand-bronze-dark); margin: 2px 0 4px; }
+    .swatch-usage { font-size: 11.5px; color: var(--ink-muted); line-height: 1.4; }
+
+    /* Callouts */
+    .callout {
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin-top: 12px;
+    }
+    .callout-gold { background: var(--brand-gold-tint); border: 1px solid var(--brand-gold-border); color: var(--brand-bronze-dark); }
+    .callout-warn { background: var(--status-warn-bg); border: 1px solid var(--status-warn-border); color: var(--status-warn-text); }
+    .callout-err  { background: var(--status-err-bg); border: 1px solid var(--status-err-border); color: var(--status-err-text); }
+    .callout-pass { background: var(--status-pass-bg); border: 1px solid var(--status-pass-border); color: var(--status-pass-text); }
+
+    /* ==================== ACTUAL KNITAI STUDIO UI COMPONENTS ==================== */
+    .k-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .k-btn-sm { height: 30px; padding: 0 10px; font-size: 12px; }
+    .k-btn-primary { background: var(--ink-primary); color: #FFFFFF; }
+    .k-btn-primary:hover { background: #111419; }
+    .k-btn-gold { background: var(--ink-primary); color: #FFFFFF; }
+    .k-btn-gold .plus-gold { color: var(--brand-gold-bright); font-weight: 800; }
+    .k-btn-amber { background: var(--brand-gold-amber); color: #FFFFFF; }
+    .k-btn-amber:hover { background: #B07612; }
+    .k-btn-secondary { background: #FFFFFF; color: var(--ink-primary); border-color: var(--border-strong); }
+    .k-btn-secondary:hover { background: var(--bg-surface-subtle); }
+    .k-btn-ghost { background: transparent; color: var(--ink-secondary); }
+    .k-btn-ghost:hover { background: var(--bg-surface-subtle); color: var(--ink-primary); }
+    .k-btn-danger-icon { width: 32px; height: 30px; padding: 0; background: #FFFFFF; border-color: var(--border-default); color: var(--ink-muted); }
+    .k-btn-danger-icon:hover { border-color: var(--status-err-border); color: var(--status-err-text); background: var(--status-err-bg); }
+    .k-btn:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
+
+    .k-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .k-badge-pass { background: var(--status-pass-bg); color: var(--status-pass-text); border-color: var(--status-pass-border); }
+    .k-badge-warn { background: var(--status-warn-bg); color: var(--status-warn-text); border-color: var(--status-warn-border); }
+    .k-badge-err  { background: var(--status-err-bg);  color: var(--status-err-text);  border-color: var(--status-err-border); }
+    .k-badge-info { background: var(--status-info-bg); color: var(--status-info-text); border-color: var(--status-info-border); }
+    .k-badge-brand { background: var(--brand-gold-tint); color: var(--brand-bronze-dark); border-color: var(--brand-gold-border); }
+
+    .k-input, .k-select {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      outline: none;
+      width: 100%;
+    }
+    .k-input:focus, .k-select:focus {
+      border-color: var(--ink-primary);
+      box-shadow: 0 0 0 3px rgba(31, 36, 43, 0.08);
+    }
+
+    .k-seg {
+      display: inline-flex;
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      gap: 2px;
+    }
+    .k-seg-btn {
+      padding: 5px 11px;
+      border-radius: 4px;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .k-seg-btn.active {
+      background: var(--ink-primary);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .k-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 5px;
+      background: var(--bg-surface-subtle);
+      color: var(--ink-secondary);
+      font-size: 11px;
+      font-weight: 500;
+      border: 1px solid var(--border-default);
+    }
+
+    .kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 4px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 1px 0 var(--border-strong);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    /* Component Spec Box */
+    .comp-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-xs);
+    }
+    .comp-header {
+      padding: 14px 20px;
+      background: #FCFBF8;
+      border-bottom: 1px solid var(--border-default);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .comp-header h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 14.5px;
+      font-weight: 700;
+    }
+    .comp-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+    .comp-canvas {
+      padding: 22px 24px;
+      background: var(--bg-canvas);
+      border-bottom: 1px solid var(--border-default);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+    .comp-specs {
+      padding: 16px 20px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      font-size: 12.5px;
+    }
+    .comp-specs ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+      color: var(--ink-secondary);
+    }
+    .comp-specs li { margin-bottom: 4px; }
+
+    /* ==================== INTERACTIVE APP PROTOTYPE FRAME ==================== */
+    .proto-frame {
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--bg-canvas);
+      box-shadow: var(--shadow-md);
+    }
+    .proto-bar {
+      background: #1F242B;
+      color: #D1D5DB;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      gap: 12px;
+    }
+    .proto-dots { display: flex; gap: 6px; }
+    .proto-dots i { width: 10px; height: 10px; border-radius: 50%; display: block; background: #4B5563; }
+
+    /* KnitAI Top-Nav (v2.0 Standard 64px & Compact 44px) */
+    .k-topnav {
+      height: var(--topnav-h);
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border-default);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: relative;
+      transition: height 0.2s ease;
+    }
+    .k-topnav.compact { height: var(--topnav-compact-h); }
+    .k-topnav-left { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .k-topnav-brand {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 14.5px;
+      color: var(--ink-primary);
+      letter-spacing: -0.01em;
+    }
+    .k-topnav-sub { font-size: 10.5px; color: var(--ink-muted); display: block; line-height: 1.1; }
+    .k-topnav.compact .k-topnav-sub { display: none; }
+
+    .k-topnav-tabs {
+      display: flex;
+      align-items: stretch;
+      height: 100%;
+      gap: 4px;
+      overflow-x: auto;
+    }
+    .k-nav-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 11px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      position: relative;
+      white-space: nowrap;
+      border-bottom: 2.5px solid transparent;
+      transition: color 0.15s;
+    }
+    .k-nav-tab:hover { color: var(--ink-primary); }
+    .k-nav-tab.active {
+      color: var(--ink-primary);
+      font-weight: 700;
+      border-bottom-color: var(--brand-gold-bright);
+    }
+
+    .k-topnav-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .k-machine-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--border-default);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      cursor: pointer;
+      position: relative;
+    }
+    .k-machine-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--status-warn-dot);
+      box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.2);
+    }
+    .k-util-btn {
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-default);
+      background: #FFFFFF;
+      color: var(--ink-secondary);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .k-util-btn:hover { background: var(--bg-surface-subtle); color: var(--ink-primary); }
+
+    /* Context Bar (Shows active pattern across Studio -> Sizing -> Export) */
+    .k-context-strip {
+      background: #FCFBF8;
+      border-bottom: 1px solid var(--border-default);
+      padding: 6px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      gap: 12px;
+    }
+    .k-context-strip .ctx-left {
+      display: flex; align-items: center; gap: 8px; color: var(--ink-secondary);
+    }
+    .k-context-strip strong { color: var(--ink-primary); }
+    .ctx-flow { display: flex; align-items: center; gap: 4px; }
+    .ctx-step {
+      padding: 2px 9px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: transparent;
+    }
+    .ctx-step.active {
+      background: var(--brand-gold-tint);
+      color: var(--brand-bronze-dark);
+      border-color: var(--brand-gold-border);
+    }
+
+    /* Prototype Workspace */
+    .proto-screen { display: none; padding: 20px 24px 28px; min-height: 540px; }
+    .proto-screen.active { display: block; }
+    .proto-screen.studio-screen { padding: 0; }
+
+    /* Pattern Thumbnails (Pure CSS pixel knit simulations) */
+    .knit-thumb {
+      height: 132px;
+      background: #EEF0F4;
+      border-bottom: 1px solid var(--border-default);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .knit-thumb .corner-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 2;
+    }
+    .knit-thumb .select-chk {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--ink-primary);
+      cursor: pointer;
+    }
+
+    .p-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .p-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-sm); }
+    .p-card-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
+    .p-card-title { font-weight: 700; font-size: 13px; color: var(--ink-primary); line-height: 1.35; }
+    .p-card-meta { font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); }
+    .p-card-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .p-card-actions { display: flex; gap: 6px; margin-top: auto; padding-top: 6px; }
+
+    /* Studio CAD Layout */
+    .studio-subbar {
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border-default);
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .studio-body {
+      display: grid;
+      grid-template-columns: 46px 1fr 296px;
+      min-height: 470px;
+      transition: grid-template-columns 0.2s ease;
+    }
+    .studio-body.collapsed {
+      grid-template-columns: 46px 1fr 0px;
+    }
+    .studio-tools {
+      background: #FFFFFF;
+      border-right: 1px solid var(--border-default);
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .s-tool-btn {
+      width: 32px; height: 32px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-secondary);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .s-tool-btn:hover { background: var(--bg-surface-subtle); color: var(--ink-primary); }
+    .s-tool-btn.active { background: var(--brand-gold-tint); color: var(--brand-bronze-dark); border-color: var(--brand-gold-border); }
+
+    .studio-viewport-col {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .studio-viewport {
+      flex: 1;
+      background: var(--bg-cad-neutral);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 20px;
+      transition: background 0.2s;
+    }
+    .studio-viewport.dark-bg { background: var(--bg-cad-dark); }
+    .studio-bottom-bar {
+      background: #FFFFFF;
+      border-top: 1px solid var(--border-default);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+    .yarn-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border-default);
+      background: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .yarn-chip.active { border-color: var(--ink-primary); box-shadow: 0 0 0 2px rgba(31,36,43,0.12); }
+    .yarn-dot { width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(0,0,0,0.15); }
+
+    .studio-inspector {
+      background: #FFFFFF;
+      border-left: 1px solid var(--border-default);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .insp-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--border-default);
+      background: #FCFBF8;
+    }
+    .insp-tab {
+      padding: 9px 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-align: center;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+    .insp-tab.active {
+      color: var(--ink-primary);
+      border-bottom-color: var(--brand-gold-amber);
+      background: #FFFFFF;
+    }
+    .insp-body { padding: 14px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+    .insp-group-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+    .slider-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; }
+    .slider-val { font-family: var(--font-mono); color: var(--brand-bronze-dark); }
+    .slider-hint { font-size: 11px; color: var(--ink-muted); line-height: 1.35; }
+    input[type="range"].k-range {
+      width: 100%;
+      accent-color: var(--ink-primary);
+      height: 4px;
+      cursor: pointer;
+    }
+
+    /* Needle Capacity Bar */
+    .capacity-track {
+      height: 10px;
+      border-radius: 99px;
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--border-default);
+      overflow: hidden;
+      margin: 6px 0;
+    }
+    .capacity-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+
+    /* Machine Popover */
+    .popover-panel {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 16px;
+      width: 310px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      padding: 14px;
+      z-index: 30;
+      display: none;
+    }
+    .popover-panel.open { display: block; }
+
+    /* Skeleton animation */
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .skeleton {
+      background: linear-gradient(90deg, #EFECE4 25%, #F8F7F3 50%, #EFECE4 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.6s infinite;
+      border-radius: 6px;
+    }
+
+    /* Print / Export PDF Styling */
+    @media print {
+      .doc-nav, .doc-print-btn, .copy-btn, .proto-bar { display: none !important; }
+      .doc-shell { display: block; }
+      .doc-main { padding: 0; max-width: 100%; }
+      .card, .comp-card, .proto-frame { break-inside: avoid; box-shadow: none; }
+      body { background: #FFFFFF; font-size: 11.5px; }
+    }
+    @media (max-width: 1080px) {
+      .doc-shell { grid-template-columns: 1fr; }
+      .doc-nav { position: relative; height: auto; }
+      .doc-main { padding: 20px; }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .grid-3 { grid-template-columns: 1fr; }
+      .comp-specs { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div style="background:#fff7ed;border:2px solid #9a3412;color:#7c2d12;padding:12px 16px;margin:0;font:14px/1.5 system-ui">
+<b>Bản tham khảo, chưa phải quyết định.</b> David chỉ duyệt một phần (phiếu <code>docs/tasks/ui/UI-006.md</code>): tách màu thương hiệu và màu trạng thái, nền CAD xám và nền tối, 4 trạng thái hệ thống, nút "Mở trong Studio để sửa". Giữ sidebar; Top-Nav và Context Strip để sau G0. Phông phải nhúng local. <b>Số liệu trong tài liệu cần đọc lại:</b> 336 kim chỉ là máy 7G; 12G là 576 kim (giường 48 inch); hai máy GD-H122S và WSG122SV là hai máy riêng, không viết gộp "GD-H122S / WSG122SV". Số kim còn chờ đếm thực tế.
+</div>
+
+
+<div class="doc-shell">
+  <!-- ==================== LEFT DOC NAVIGATION ==================== -->
+  <aside class="doc-nav">
+    <div class="doc-brand">
+      <svg width="34" height="34" viewBox="0 0 64 64" fill="none" aria-label="KnitAI Studio Logo">
+        <rect width="64" height="64" rx="12" fill="#181C23" stroke="#2D3542"/>
+        <!-- Needle shaft -->
+        <path d="M21 10C18.8 10 17.5 11.4 17.5 13.8V21.5L19 25H23L24.5 21.5V13.8C24.5 11.4 23.2 10 21 10ZM21 12.6C21.8 12.6 22.3 13.3 22.3 14.4V19.6C22.3 20.6 21.8 21.3 21 21.3C20.2 21.3 19.7 20.6 19.7 19.6V14.4C19.7 13.3 20.2 12.6 21 12.6Z" fill="#F4C430"/>
+        <path d="M19.2 37.5H22.8L21.9 47.5L21 51L20.1 47.5L19.2 37.5Z" fill="#C98A1A"/>
+        <!-- Compass legs -->
+        <path d="M26.5 27.2L44.2 12.2L46.8 10.5L45.2 13.4L29.6 30.2L26.5 27.2Z" fill="#F4C430"/>
+        <path d="M29.6 32.8L45.2 49.6L46.8 52.5L44.2 50.8L26.5 35.8L29.6 32.8Z" fill="#C98A1A"/>
+        <!-- AI Hub -->
+        <circle cx="21" cy="31.5" r="6.2" fill="#F4C430"/>
+        <path d="M21 27.3L22.2 30.3L25.2 31.5L22.2 32.7L21 35.7L19.8 32.7L16.8 31.5L19.8 30.3L21 27.3Z" fill="#181C23"/>
+        <!-- Flatbed bar -->
+        <rect x="14" y="54.5" width="36" height="3" rx="1.5" fill="#F4C430"/>
+      </svg>
+      <div>
+        <div class="doc-brand-title">KnitAI Studio</div>
+        <div class="doc-brand-sub">Design System · BA · Dev v2.0</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="doc-nav-group-title">1. Kiến trúc & Cải tiến</div>
+      <ul class="doc-nav-list">
+        <li><a class="doc-nav-link active" href="#sec-overview">Tổng quan Mẫu 3 v2.0 <span class="doc-nav-badge">BA</span></a></li>
+        <li><a class="doc-nav-link" href="#sec-ia">Ánh xạ Sidebar → Top-Nav <span class="doc-nav-badge">UX</span></a></li>
+      </ul>
+    </div>
+
+    <div>
+      <div class="doc-nav-group-title">2. Design Tokens & CSS</div>
+      <ul class="doc-nav-list">
+        <li><a class="doc-nav-link" href="#sec-colors">Hệ màu & Tương phản AA <span class="doc-nav-badge">UI</span></a></li>
+        <li><a class="doc-nav-link" href="#sec-typo">Typography & Spacing <span class="doc-nav-badge">UI</span></a></li>
+        <li><a class="doc-nav-link" href="#sec-tokens-code">CSS Variables & Tailwind <span class="doc-nav-badge">DEV</span></a></li>
+      </ul>
+    </div>
+
+    <div>
+      <div class="doc-nav-group-title">3. Thư viện Component</div>
+      <ul class="doc-nav-list">
+        <li><a class="doc-nav-link" href="#sec-comp-nav">Top-Nav (64px / 44px) <span class="doc-nav-badge">C1</span></a></li>
+        <li><a class="doc-nav-link" href="#sec-comp-controls">Button, Input, Badge, Seg <span class="doc-nav-badge">C2</span></a></li>
+        <li><a class="doc-nav-link" href="#sec-comp-domain">Card, Slider, Capacity, Audit <span class="doc-nav-badge">C3</span></a></li>
+        <li><a class="doc-nav-link" href="#sec-comp-states">Empty, Loading, Error, Hotkey <span class="doc-nav-badge">C4</span></a></li>
+      </ul>
+    </div>
+
+    <div>
+      <div class="doc-nav-group-title">4. Prototype & Đặc tả 6 Màn hình</div>
+      <ul class="doc-nav-list">
+        <li><a class="doc-nav-link" href="#sec-prototype">Live Mockup 6 Màn hình <span class="doc-nav-badge">LIVE</span></a></li>
+        <li><a class="doc-nav-link" href="#sec-screen-specs">Đặc tả BA/Dev từng màn hình <span class="doc-nav-badge">6</span></a></li>
+      </ul>
+    </div>
+
+    <div class="doc-actions">
+      <button class="doc-print-btn" onclick="window.print()">
+        ⎙ In / Xuất file PDF chuẩn A4
+      </button>
+      <div class="doc-meta-box">
+        <strong>Phạm vi:</strong> 100% tính năng thực tế<br/>
+        <strong>Máy mục tiêu:</strong> GD-H122S / WSG122SV (7G/12G)<br/>
+        <strong>Chuẩn:</strong> WCAG 2.1 AA · Desktop ≥1280px
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== MAIN HANDOFF CONTENT ==================== -->
+  <main class="doc-main">
+
+    <!-- HERO -->
+    <header class="doc-hero">
+      <div>
+        <div class="section-eyebrow">UI/UX DESIGN HANDOFF SPECIFICATION · VERSION 2.0 (MODEL 3 REFINED)</div>
+        <h1>KnitAI Studio — Design System & Đặc tả Giao diện Toàn diện</h1>
+        <p>
+          Tài liệu chuẩn hóa đồng bộ cho <strong>Design Mockup</strong>, <strong>Business Analyst (BA)</strong> và <strong>Frontend Developer</strong>, xây dựng theo phong cách <strong>Minimalist Editorial Top-Nav (Mẫu 3)</strong> kết hợp trọn vẹn <strong>5 cải tiến vận hành xưởng thực tế</strong>. Mọi màn hình, trường nhập liệu, nút thao tác và luồng kiểm lỗi đều bám sát 100% tính năng hiện có của ứng dụng.
+        </p>
+        <div class="role-chips">
+          <span class="role-chip"><span class="dot" style="background:#C98A1A;"></span>Design: Thông số px, Grid, States & Live Mockup</span>
+          <span class="role-chip"><span class="dot" style="background:#065F46;"></span>BA: Ma trận ánh xạ 6 màn hình, Luật validation & Edge Cases</span>
+          <span class="role-chip"><span class="dot" style="background:#1F242B;"></span>Dev: CSS Tokens, Tailwind Config & HTML/CSS Components</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== SECTION 1: OVERVIEW & 5 IMPROVEMENTS ==================== -->
+    <section class="doc-section" id="sec-overview">
+      <div class="section-eyebrow">Phần 01 · Định hướng kiến trúc</div>
+      <h2 class="section-title">Tổng quan Mẫu 3 (v2.0) & 5 Cải tiến Chuyên sâu đã tích hợp</h2>
+      <p class="section-desc">
+        Chuyển từ Sidebar cố định 240px sang Top-Nav tối giản giúp giải phóng toàn bộ chiều ngang cho lưới mẫu dệt và vùng vẽ CAD, đồng thời khắc phục triệt để các rủi ro UX trong môi trường xưởng dệt kim phẳng.
+      </p>
+
+      <div class="spec-table-wrap">
+        <table class="spec-table">
+          <thead>
+            <tr>
+              <th style="width:48px;">#</th>
+              <th style="width:220px;">Hạng mục cải tiến</th>
+              <th>Vấn đề ở bản cũ / Mẫu 3 v1</th>
+              <th>Giải pháp chuẩn hóa ở v2.0 (Design / BA / Dev)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>01</strong></td>
+              <td><strong>Tách màu Thương hiệu & Trạng thái kỹ thuật</strong></td>
+              <td>Vàng thương hiệu trùng sắc với cảnh báo <em>Xem lại</em>; chữ vàng sáng trên nền trắng ngà khó đọc dưới đèn xưởng.</td>
+              <td>Khóa <strong>Brand Gold</strong> (<code class="inline">#F4C430</code> chỉ dùng cho viền/gạch chân/nền tối; chữ trên nền sáng dùng Nâu đồng <code class="inline">#7A4E0B</code> đạt WCAG AA 5.8:1). Tách hẳn <strong>Semantic Status</strong>: Xanh lục (<code class="inline">#065F46</code> Đạt), Cam đậm (<code class="inline">#9A3412</code> Xem lại), Đỏ gạch (<code class="inline">#991B1B</code> Lỗi chặn xuất).</td>
+            </tr>
+            <tr>
+              <td><strong>02</strong></td>
+              <td><strong>Studio Compact Mode & Nền CAD trung tính</strong></td>
+              <td>Top-Nav 64px ăn bớt chiều cao trên laptop 13–14"; sợi màu trắng/kem (<em>1 Kem</em>) bị chìm trên nền trắng ngà.</td>
+              <td>Tự động thu Top-Nav xuống <strong>44px (Compact)</strong> khi vào tab <em>Studio</em>; thêm nút <strong>Thu gọn bảng phải (Inspector)</strong>; đổi nền viewport vẽ lưới sang <strong>Xám trung tính <code class="inline">#E6E8EC</code></strong> kèm nút chuyển nhanh sang nền tối <code class="inline">#1F242B</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>03</strong></td>
+              <td><strong>Ngữ cảnh Mẫu đang mở & Cảnh báo Máy mặc định</strong></td>
+              <td>Bỏ sidebar làm ẩn tên mẫu đang chỉnh và ghi chú <em>"Số liệu máy là tạm, chờ xưởng"</em>.</td>
+              <td>Gắn <strong>Context Strip (34px)</strong> dưới Top-Nav khi làm việc ở <em>Studio / Tính dáng / Xuất xưởng</em> để chuyển nhanh giữa 3 bước; gắn <strong>chấm cam + Popover</strong> trực tiếp lên pill <code class="inline">GD-H122S · 7G/12G</code> ở góc phải Top-Nav.</td>
+            </tr>
+            <tr>
+              <td><strong>04</strong></td>
+              <td><strong>Tinh gọn thao tác thực chiến trên từng màn hình</strong></td>
+              <td>Thư viện lặp tag; Tính dáng có 15 ô rời rạc chưa cảnh báo trực quan 336 kim; Xuất xưởng thiếu nút quay lại sửa ngay trên lỗi.</td>
+              <td><strong>Thư viện:</strong> Badge trạng thái lên góc ảnh, tối đa 2 tag, thêm chọn nhiều mẫu. <strong>Tạo mẫu mới:</strong> Thêm dải chọn nhanh 3 mẫu gần nhất. <strong>Tính dáng:</strong> Gom 3 nhóm (Thân/Vai-Cổ/Tay) + thanh đo giới hạn <strong>336 kim</strong> + sơ đồ SVG live. <strong>Xuất xưởng:</strong> Nút <em>Mở trong Studio để sửa →</em> ngay trên lỗi, tick tải lẻ 5 file, sticky nút <em>Tạo gói .zip</em>. <strong>Kết nối AI:</strong> Dải trạng thái trực tiếp + lưới 2 cột.</td>
+            </tr>
+            <tr>
+              <td><strong>05</strong></td>
+              <td><strong>Đầy đủ 4 trạng thái hệ thống & Phím tắt CAD</strong></td>
+              <td>Bản mockup đầu chỉ có Happy Path, thiếu tài liệu edge-case cho Dev và BA.</td>
+              <td>Chuẩn hóa sẵn: <strong>Empty State</strong> (chưa mở mẫu / tìm kiếm trống), <strong>AI Loading Skeleton</strong>, <strong>Red Blocking Error</strong> (khóa nút xuất zip), và bảng <strong>Phím tắt CAD</strong> (<code class="inline">Ctrl+Z</code>, <code class="inline">Space</code>, <code class="inline">1–4</code>, <code class="inline">+/-</code>).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 2: IA MAPPING ==================== -->
+    <section class="doc-section" id="sec-ia">
+      <div class="section-eyebrow">Phần 02 · Kiến trúc thông tin (BA)</div>
+      <h2 class="section-title">Ma trận Ánh xạ Tính năng: Sidebar Cũ → Top-Nav Mẫu 3 (100% Bảo toàn)</h2>
+      <p class="section-desc">
+        Đảm bảo không bỏ sót bất kỳ nút bấm, nhãn thông số hay công cụ hỗ trợ nào từ giao diện hiện tại của KnitAI Studio.
+      </p>
+
+      <div class="spec-table-wrap">
+        <table class="spec-table">
+          <thead>
+            <tr>
+              <th>Thành phần ở Sidebar hiện tại</th>
+              <th>Vị trí mới trong Mẫu 3 (v2.0)</th>
+              <th>Hành vi & Ghi chú cho BA / Dev</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Logo chữ K + <strong>KnitAI Studio</strong> + <em>Bản dùng thử nội bộ</em></td>
+              <td>Top-Nav · Trái (Fixed)</td>
+              <td>Chiều cao 64px hiện đủ 2 dòng; khi vào Studio (Compact 44px) tự ẩn dòng phụ <em>Bản dùng thử nội bộ</em>, hiện tooltip khi hover.</td>
+            </tr>
+            <tr>
+              <td>6 mục điều hướng chính (<em>Thư viện mẫu, Tạo mẫu mới, Studio, Tính dáng & nhảy size, Xuất xưởng, Kết nối AI</em>)</td>
+              <td>Top-Nav · Giữa (Horizontal Tabs)</td>
+              <td>Tab đang chọn có gạch chân 2.5px màu <code class="inline">#F4C430</code> và chữ đậm <code class="inline">#1F242B</code>. Mô tả phụ của từng tab chuyển thành <strong>Tooltip khi hover</strong> và dòng subtitle ngay dưới tiêu đề mỗi trang.</td>
+            </tr>
+            <tr>
+              <td>Sub-label <em>"Áo sát nách · Thân trước..."</em> dưới mục Studio</td>
+              <td>Context Strip (34px) ngay dưới Top-Nav</td>
+              <td>Chỉ hiển thị khi đang có mẫu được mở. Chứa tên mẫu, cỡ kim (<code class="inline">7G · 129×240</code>), trạng thái lưu (<code class="inline">Đã lưu 19:17</code>) và cụm chuyển nhanh <strong>Studio → Tính dáng → Xuất xưởng</strong>.</td>
+            </tr>
+            <tr>
+              <td>Khối <strong>Máy mặc định: GD-H122S / WSG122SV · 7G/12G</strong> + <em>Số liệu máy là tạm, chờ xưởng</em></td>
+              <td>Top-Nav · Phải (Machine Status Pill)</td>
+              <td>Hiện gọn <code class="inline">GD-H122S · 7G/12G</code> kèm <strong>chấm cam</strong> báo hiệu số liệu tạm. Click mở <strong>Popover</strong> hiện đầy đủ model máy, giới hạn 336 kim và cảnh báo chờ xưởng xác nhận.</td>
+            </tr>
+            <tr>
+              <td>Nút chuyển <strong>Tiếng Việt / English</strong></td>
+              <td>Top-Nav · Phải (Compact Toggle <code class="inline">VI | EN</code>)</td>
+              <td>Giảm kích thước & độ chói (dùng nền xám nhạt + chữ đậm thay cho nút vàng rực) để không tranh chấp CTA chính.</td>
+            </tr>
+            <tr>
+              <td>2 nút đáy sidebar: <strong>Tài liệu kỹ thuật</strong> & <strong>Giải thích màn hình</strong></td>
+              <td>Top-Nav · Phải (Icon button <code class="inline">Tài liệu</code> & <code class="inline">?</code>)</td>
+              <td>Luôn truy cập được bằng 1 click ở mọi màn hình. Nút <code class="inline">?</code> (Giải thích màn hình) mở Drawer hướng dẫn đúng theo ngữ cảnh màn hình đang mở.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 3: COLOR SYSTEM ==================== -->
+    <section class="doc-section" id="sec-colors">
+      <div class="section-eyebrow">Phần 03 · Design Tokens — Màu sắc</div>
+      <h2 class="section-title">Hệ thống Màu sắc & Quy tắc Tương phản WCAG 2.1 AA</h2>
+      <p class="section-desc">
+        Phân tách tuyệt đối 3 tầng màu: <strong>Bề mặt (Surfaces)</strong>, <strong>Thương hiệu (Brand Gold)</strong> và <strong>Trạng thái Kỹ thuật (Semantic Status)</strong>.
+      </p>
+
+      <div class="card">
+        <div class="card-title">
+          <span>A. Màu Thương hiệu (Brand Gold & Bronze)</span>
+          <span class="k-badge k-badge-brand">Chỉ dùng cho Nhận diện, Active Indicator & Brand CTA</span>
+        </div>
+        <div class="grid-4">
+          <div class="swatch-card">
+            <div class="swatch-preview" style="background:#F4C430; color:#1F242B;"><span>#F4C430</span><span>Accent</span></div>
+            <div class="swatch-body">
+              <div class="swatch-name">Vàng Sáng Ánh Kim</div>
+              <div class="swatch-token">--brand-gold-bright</div>
+              <div class="swatch-usage">Gạch chân tab active (2.5px), dấu <strong>+</strong> trên nút tối, logo trên nền tối. <strong>Cấm dùng làm chữ trên nền sáng.</strong></div>
+            </div>
+          </div>
+          <div class="swatch-card">
+            <div class="swatch-preview" style="background:#C98A1A; color:#FFFFFF;"><span>#C98A1A</span><span>Brand</span></div>
+            <div class="swatch-body">
+              <div class="swatch-name">Vàng Hổ Phách</div>
+              <div class="swatch-token">--brand-gold-amber</div>
+              <div class="swatch-usage">Viền active, icon thương hiệu trên nền sáng, thanh gạch chân tab Inspector.</div>
+            </div>
+          </div>
+          <div class="swatch-card">
+            <div class="swatch-preview" style="background:#7A4E0B; color:#FFFFFF;"><span>#7A4E0B</span><span>AA 5.8:1</span></div>
+            <div class="swatch-body">
+              <div class="swatch-name">Nâu Đồng Đậm</div>
+              <div class="swatch-token">--brand-bronze-dark</div>
+              <div class="swatch-usage">Chữ/số nhấn màu thương hiệu trên nền trắng/trắng ngà (giá trị slider, context pill active).</div>
+            </div>
+          </div>
+          <div class="swatch-card">
+            <div class="swatch-preview" style="background:#FCF7E6; color:#7A4E0B; border-bottom:1px solid #EBD89E;"><span>#FCF7E6</span><span>Tint</span></div>
+            <div class="swatch-body">
+              <div class="swatch-name">Vàng Kem Nhạt</div>
+              <div class="swatch-token">--brand-gold-tint</div>
+              <div class="swatch-usage">Nền công cụ đang chọn trong Studio, thẻ nguồn hoa văn được chọn, chip ngữ cảnh active.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>B. Bề mặt & Chữ (Atelier Neutrals + CAD Viewport)</span>
+          <span class="k-badge k-badge-info">Tối ưu hiển thị trung thực màu sợi len</span>
+        </div>
+        <div class="grid-4">
+          <div class="swatch-card">
+            <div class="swatch-preview" style="background:#F8F7F3; color:#1F242B; border-bottom:1px solid #E5E0D5;"><span>#F8F7F3</span><span>Canvas</span></div>
+            <div class="swatch-body">
+              <div class="swatch-name">Trắng Ngà Atelier</div>
+              <div class="swatch-token">--bg-canvas</div>
+              <div class="swatch-usage">Nền tổng thể các màn hình Thư viện, Tạo mẫu mới, Tính dáng, Xuất xưởng, Kết nối AI.</div>
+            </div>
+          </div>
+          <div class="swatch-card">
+            <div class="swatch-preview" style="background:#FFFFFF; color:#1F242B; border-bottom:1px solid #E5E0D5;"><span>#FFFFFF</span><span>Surface</span></div>
+            <div class="swatch-body">
+              <div class="swatch-name">Trắng Tinh Khiết</div>
+              <div class="swatch-token">--bg-surface</div>
+              <div class="swatch-usage">Top-Nav, thẻ mẫu (Card), form panel, ô input, bảng Inspector Studio.</div>
+            </div>
+          </div>
+          <div class="swatch-card">
+            <div class="swatch-preview" style="background:#E6E8EC; color:#1F242B;"><span>#E6E8EC</span><span>CAD Bg</span></div>
+            <div class="swatch-body">
+              <div class="swatch-name">Xám Trung Tính CAD</div>
+              <div class="swatch-token">--bg-cad-neutral</div>
+              <div class="swatch-usage">Nền riêng cho vùng vẽ lưới Studio & khung thumbnail để sợi trắng/kem nổi rõ không lóa mắt.</div>
+            </div>
+          </div>
+          <div class="swatch-card">
+            <div class="swatch-preview" style="background:#1F242B; color:#F8F7F3;"><span>#1F242B</span><span>AAA 14.8:1</span></div>
+            <div class="swatch-body">
+              <div class="swatch-name">Xám Than Đậm</div>
+              <div class="swatch-token">--ink-primary / --bg-cad-dark</div>
+              <div class="swatch-usage">Chữ tiêu đề, nút Primary CTA (<em>Mở, + Tạo mẫu mới, Tạo gói .zip</em>), chế độ nền tối Viewport CAD.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>C. Màu Trạng thái Kỹ thuật (Semantic Status — Tách biệt Brand Gold)</span>
+          <span class="k-badge k-badge-err">Dùng cho Kiểm lỗi Xuất xưởng, Giới hạn 336 kim & Trạng thái AI</span>
+        </div>
+        <div class="grid-4">
+          <div class="swatch-card">
+            <div class="swatch-preview" style="background:#ECFDF5; color:#065F46; border-bottom:1px solid #A7F3D0;"><span>#065F46</span><span>Đạt / Pass</span></div>
+            <div class="swatch-body">
+              <div class="swatch-name">Xanh Lục Đạt chuẩn</div>
+              <div class="swatch-token">--status-pass-*</div>
+              <div class="swatch-usage">Trạng thái <em>Đạt</em> (Xuất xưởng), <em>Đã xuất</em> (Thư viện), <em>0 đoạn float</em>, <em>Luôn bật / Đang chạy</em> (AI).</div>
+            </div>
+          </div>
+          <div class="swatch-card">
+            <div class="swatch-preview" style="background:#FFF7ED; color:#9A3412; border-bottom:1px solid #FDBA74;"><span>#9A3412</span><span>Xem lại</span></div>
+            <div class="swatch-body">
+              <div class="swatch-name">Cam Hổ Phách Kỹ thuật</div>
+              <div class="swatch-token">--status-warn-*</div>
+              <div class="swatch-usage"><em>Xem lại</em> (Bo 1×1), <em>Cần xác minh</em> (BMP), chấm báo số liệu máy tạm, cảnh báo gần chạm 336 kim (&gt;90%).</div>
+            </div>
+          </div>
+          <div class="swatch-card">
+            <div class="swatch-preview" style="background:#FEF2F2; color:#991B1B; border-bottom:1px solid #FCA5A5;"><span>#991B1B</span><span>Chặn xuất</span></div>
+            <div class="swatch-body">
+              <div class="swatch-name">Đỏ Gạch Lỗi Chặn</div>
+              <div class="swatch-token">--status-err-*</div>
+              <div class="swatch-usage">Lỗi bắt buộc sửa mới tải được (vượt 336 kim, vượt 4 màu/hàng), nút xóa khi hover, mất kết nối AI.</div>
+            </div>
+          </div>
+          <div class="swatch-card">
+            <div class="swatch-preview" style="background:#F1F5F9; color:#334155; border-bottom:1px solid #CBD5E1;"><span>#334155</span><span>Trung tính</span></div>
+            <div class="swatch-body">
+              <div class="swatch-name">Xám Đá Thông tin</div>
+              <div class="swatch-token">--status-info-*</div>
+              <div class="swatch-usage">Badge <em>Nháp</em>, <em>Chưa kết nối</em>, <em>Tích hợp sẵn</em>, <em>Dịch vụ đám mây</em>.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 4: TYPOGRAPHY & SPACING ==================== -->
+    <section class="doc-section" id="sec-typo">
+      <div class="section-eyebrow">Phần 04 · Design Tokens — Typography & Grid</div>
+      <h2 class="section-title">Hệ thống Chữ (Typography), Khoảng cách & Bố cục Lưới</h2>
+      <p class="section-desc">
+        Thay thế phông serif ở Mẫu 3 v1 bằng <strong>Montserrat</strong> (đồng bộ trực tiếp với logo KnitAI Studio), kết hợp <strong>Inter</strong> cho dữ liệu tiếng Việt dày đặc và <strong>JetBrains Mono</strong> cho toàn bộ thông số kim/hàng/tên file.
+      </p>
+
+      <div class="grid-2">
+        <div class="spec-table-wrap">
+          <table class="spec-table">
+            <thead>
+              <tr><th>Style Token</th><th>Font / Weight</th><th>Size / LH</th><th>Ứng dụng thực tế</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Page Title</strong></td>
+                <td>Montserrat 700</td>
+                <td><code class="inline">22px / 1.25</code></td>
+                <td>Tiêu đề trang: <em>Thư viện mẫu, Tạo mẫu mới, Tính dáng & nhảy size, Xuất xưởng, Kết nối AI</em>.</td>
+              </tr>
+              <tr>
+                <td><strong>Section Heading</strong></td>
+                <td>Montserrat 700</td>
+                <td><code class="inline">15px / 1.35</code></td>
+                <td>Tiêu đề nhóm: <em>Kiểm tra trước khi gửi thợ máy, Gói tải về, Dùng module nào cho việc gì</em>.</td>
+              </tr>
+              <tr>
+                <td><strong>Card / Item Title</strong></td>
+                <td>Inter 600–700</td>
+                <td><code class="inline">13.5px / 1.4</code></td>
+                <td>Tên mẫu dệt, tên nhà cung cấp AI, tiêu đề thẻ kiểm lỗi.</td>
+              </tr>
+              <tr>
+                <td><strong>Body / Control</strong></td>
+                <td>Inter 400–500</td>
+                <td><code class="inline">13px / 1.5</code></td>
+                <td>Mô tả trang, nhãn ô nhập số đo, nội dung nút bấm, hướng dẫn kỹ thuật.</td>
+              </tr>
+              <tr>
+                <td><strong>Caption / Hint</strong></td>
+                <td>Inter 400</td>
+                <td><code class="inline">11.5px / 1.4</code></td>
+                <td>Ghi chú dưới thanh trượt Studio, ghi chú dưới ô chọn module AI.</td>
+              </tr>
+              <tr>
+                <td><strong>Technical Mono</strong></td>
+                <td>JetBrains Mono 500</td>
+                <td><code class="inline">11.5px / 1.4</code></td>
+                <td><code class="inline">7G · 129×240</code>, <code class="inline">336 kim</code>, <code class="inline">GD-H122S</code>, tên 5 file xuất xưởng (<code class="inline">.bmp, .dat, .json</code>), thước đo CAD.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Quy tắc Lưới & Spacing (Base 4px)</span></div>
+          <table class="spec-table" style="border:1px solid var(--border-default); border-radius:8px;">
+            <tbody>
+              <tr><td><strong>Container Max-Width</strong></td><td><code class="inline">1360px</code> (Thư viện, Xuất xưởng, Kết nối AI) · <code class="inline">1120px</code> (Tạo mẫu mới) · <code class="inline">100vw</code> (Studio CAD).</td></tr>
+              <tr><td><strong>Top-Nav Height</strong></td><td><code class="inline">64px</code> (Mặc định 5 trang) · <code class="inline">44px</code> (Compact Mode riêng trang Studio).</td></tr>
+              <tr><td><strong>Context Strip Height</strong></td><td><code class="inline">34px</code> (Hiện khi có mẫu đang mở ở Studio / Tính dáng / Xuất xưởng).</td></tr>
+              <tr><td><strong>Page Padding</strong></td><td><code class="inline">24px 32px</code> trên màn ≥1280px; <code class="inline">16px 20px</code> trên màn &lt;1280px.</td></tr>
+              <tr><td><strong>Card Grid Gap</strong></td><td><code class="inline">16px</code> (4 cột ≥1280px, 3 cột ≥1024px, 2 cột ≥768px).</td></tr>
+              <tr><td><strong>Border Radius</strong></td><td>Button/Input: <code class="inline">6px</code> · Card/Panel: <code class="inline">10px–14px</code> · Badge/Pill: <code class="inline">9999px</code>.</td></tr>
+              <tr><td><strong>Form Control Height</strong></td><td>Standard: <code class="inline">36px</code> · Dense (Card/Studio toolbar): <code class="inline">30px–32px</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 5: CSS TOKENS & TAILWIND ==================== -->
+    <section class="doc-section" id="sec-tokens-code">
+      <div class="section-eyebrow">Phần 05 · Developer Handoff — Copy-Paste Ready</div>
+      <h2 class="section-title">Biến CSS (<code class="inline">:root</code>) & Cấu hình Tailwind CSS</h2>
+      <p class="section-desc">
+        Lập trình viên có thể dán trực tiếp hai khối mã sau vào dự án React / Vue / Next.js để đồng bộ 100% Design Tokens.
+      </p>
+
+      <div class="grid-2">
+        <div class="code-block-wrap">
+          <div class="code-header">
+            <span>tokens.css — CSS Custom Properties</span>
+            <button class="copy-btn" onclick="copyCode('code-css-tokens', this)">Sao chép CSS</button>
+          </div>
+          <pre class="code-pre" id="code-css-tokens">:root {
+  /* Brand Gold & Bronze */
+  --brand-gold-bright: #F4C430;
+  --brand-gold-amber:  #C98A1A;
+  --brand-bronze-dark: #7A4E0B;
+  --brand-gold-tint:   #FCF7E6;
+  --brand-gold-border: #EBD89E;
+
+  /* Surfaces & Neutrals */
+  --bg-canvas:         #F8F7F3;
+  --bg-surface:        #FFFFFF;
+  --bg-surface-subtle: #F2EFE8;
+  --bg-cad-neutral:    #E6E8EC;
+  --bg-cad-dark:       #1F242B;
+
+  /* Ink */
+  --ink-primary:       #1F242B;
+  --ink-secondary:     #4B5563;
+  --ink-muted:         #6B7280;
+  --ink-inverse:       #F8F7F3;
+
+  /* Borders */
+  --border-default:    #E5E0D5;
+  --border-strong:     #CFC8B8;
+
+  /* Semantic Technical Status */
+  --status-pass-bg:     #ECFDF5;
+  --status-pass-text:   #065F46;
+  --status-pass-border: #A7F3D0;
+
+  --status-warn-bg:     #FFF7ED;
+  --status-warn-text:   #9A3412;
+  --status-warn-border: #FDBA74;
+  --status-warn-dot:    #EA580C;
+
+  --status-err-bg:      #FEF2F2;
+  --status-err-text:    #991B1B;
+  --status-err-border:  #FCA5A5;
+
+  --status-info-bg:     #F1F5F9;
+  --status-info-text:   #334155;
+  --status-info-border: #CBD5E1;
+
+  /* Typography & Layout */
+  --font-display: 'Montserrat', sans-serif;
+  --font-sans:    'Inter', sans-serif;
+  --font-mono:    'JetBrains Mono', monospace;
+  --topnav-h:         64px;
+  --topnav-compact-h: 44px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+}</pre>
+        </div>
+
+        <div class="code-block-wrap">
+          <div class="code-header">
+            <span>tailwind.config.js — Theme Extension</span>
+            <button class="copy-btn" onclick="copyCode('code-tw-config', this)">Sao chép JS</button>
+          </div>
+          <pre class="code-pre" id="code-tw-config">module.exports = {
+  theme: {
+    extend: {
+      colors: {
+        brand: {
+          gold:   '#F4C430',
+          amber:  '#C98A1A',
+          bronze: '#7A4E0B',
+          tint:   '#FCF7E6',
+          border: '#EBD89E',
+        },
+        atelier: {
+          canvas: '#F8F7F3',
+          surface:'#FFFFFF',
+          subtle: '#F2EFE8',
+          border: '#E5E0D5',
+          strong: '#CFC8B8',
+          cad:    '#E6E8EC',
+        },
+        ink: {
+          primary:   '#1F242B',
+          secondary: '#4B5563',
+          muted:     '#6B7280',
+        },
+        status: {
+          pass:     { bg: '#ECFDF5', text: '#065F46', border: '#A7F3D0' },
+          warn:     { bg: '#FFF7ED', text: '#9A3412', border: '#FDBA74' },
+          error:    { bg: '#FEF2F2', text: '#991B1B', border: '#FCA5A5' },
+          info:     { bg: '#F1F5F9', text: '#334155', border: '#CBD5E1' },
+        },
+      },
+      fontFamily: {
+        display: ['Montserrat', 'sans-serif'],
+        sans:    ['Inter', 'sans-serif'],
+        mono:    ['JetBrains Mono', 'monospace'],
+      },
+      height: {
+        'topnav': '64px',
+        'topnav-compact': '44px',
+      },
+    },
+  },
+};</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 6: COMPONENT SPECIFICATIONS ==================== -->
+    <section class="doc-section" id="sec-comp-nav">
+      <div class="section-eyebrow">Phần 06 · Chi tiết từng Component (Design & Dev)</div>
+      <h2 class="section-title">Thư viện Component Chuẩn hóa theo Tính năng Hiện có</h2>
+      <p class="section-desc">
+        Mỗi component bao gồm bản hiển thị trực tiếp, thông số kích thước chính xác, quy tắc trạng thái (states) và ghi chú nghiệp vụ BA.
+      </p>
+
+      <!-- C1: Top-Nav & Context Strip -->
+      <div class="comp-card">
+        <div class="comp-header">
+          <h3>C1. Top Navigation Bar (64px Standard & 44px Compact Studio) + Machine Popover</h3>
+          <span class="comp-meta">height: 64px / 44px · sticky top:0 · z-index: 40</span>
+        </div>
+        <div class="comp-canvas" style="display:block; padding:16px;">
+          <div style="border:1px solid var(--border-default); border-radius:10px; overflow:hidden; margin-bottom:12px;">
+            <div class="k-topnav">
+              <div class="k-topnav-left">
+                <svg width="26" height="26" viewBox="0 0 64 64" fill="none"><path d="M21 10C18.8 10 17.5 11.4 17.5 13.8V21.5L19 25H23L24.5 21.5V13.8C24.5 11.4 23.2 10 21 10Z" fill="#C98A1A"/><path d="M19.2 37.5H22.8L21 51L19.2 37.5Z" fill="#C98A1A"/><path d="M26.5 27.2L46.8 10.5L29.6 30.2L26.5 27.2Z" fill="#F4C430"/><path d="M29.6 32.8L46.8 52.5L26.5 35.8L29.6 32.8Z" fill="#C98A1A"/><circle cx="21" cy="31.5" r="6.2" fill="#F4C430"/><path d="M21 27.5L22.1 30.4L25 31.5L22.1 32.6L21 35.5L19.9 32.6L17 31.5L19.9 30.4L21 27.5Z" fill="#FFFFFF"/><rect x="14" y="54.5" width="36" height="3" rx="1.5" fill="#C98A1A"/></svg>
+                <div>
+                  <span class="k-topnav-brand">KnitAI Studio</span>
+                  <span class="k-topnav-sub">Bản dùng thử nội bộ</span>
+                </div>
+              </div>
+              <div class="k-topnav-tabs">
+                <button class="k-nav-tab active">Thư viện mẫu</button>
+                <button class="k-nav-tab">Tạo mẫu mới</button>
+                <button class="k-nav-tab">Studio</button>
+                <button class="k-nav-tab">Tính dáng & nhảy size</button>
+                <button class="k-nav-tab">Xuất xưởng</button>
+                <button class="k-nav-tab">Kết nối AI</button>
+              </div>
+              <div class="k-topnav-right">
+                <span class="k-machine-pill" title="Số liệu máy là tạm, chờ xưởng xác nhận"><span class="k-machine-dot"></span>GD-H122S · 7G/12G</span>
+                <button class="k-util-btn">VI / EN</button>
+                <button class="k-util-btn" title="Tài liệu kỹ thuật">Tài liệu</button>
+                <button class="k-util-btn" title="Giải thích màn hình">?</button>
+              </div>
+            </div>
+          </div>
+          <div style="border:1px solid var(--border-default); border-radius:10px; overflow:hidden;">
+            <div class="k-topnav compact">
+              <div class="k-topnav-left">
+                <svg width="22" height="22" viewBox="0 0 64 64" fill="none"><path d="M21 10C18.8 10 17.5 11.4 17.5 13.8V21.5L19 25H23L24.5 21.5V13.8C24.5 11.4 23.2 10 21 10Z" fill="#C98A1A"/><path d="M19.2 37.5H22.8L21 51L19.2 37.5Z" fill="#C98A1A"/><path d="M26.5 27.2L46.8 10.5L29.6 30.2L26.5 27.2Z" fill="#F4C430"/><path d="M29.6 32.8L46.8 52.5L26.5 35.8L29.6 32.8Z" fill="#C98A1A"/><circle cx="21" cy="31.5" r="6.2" fill="#F4C430"/><rect x="14" y="54.5" width="36" height="3" rx="1.5" fill="#C98A1A"/></svg>
+                <span class="k-topnav-brand">KnitAI Studio</span>
+                <span class="k-badge k-badge-brand" style="font-size:10px;">Compact 44px</span>
+              </div>
+              <div class="k-topnav-tabs">
+                <button class="k-nav-tab">Thư viện mẫu</button>
+                <button class="k-nav-tab">Tạo mẫu mới</button>
+                <button class="k-nav-tab active">Studio</button>
+                <button class="k-nav-tab">Tính dáng & nhảy size</button>
+                <button class="k-nav-tab">Xuất xưởng</button>
+                <button class="k-nav-tab">Kết nối AI</button>
+              </div>
+              <div class="k-topnav-right">
+                <span class="k-machine-pill"><span class="k-machine-dot"></span>7G · 336 kim</span>
+                <button class="k-util-btn">?</button>
+              </div>
+            </div>
+            <div class="k-context-strip">
+              <div class="ctx-left">
+                <span>Mẫu đang mở:</span>
+                <strong>Áo sát nách · Thân trước · biến tấu</strong>
+                <code class="inline">7G · 129×240</code>
+                <span style="color:var(--status-pass-text); font-weight:600;">● Đã lưu 19:17</span>
+              </div>
+              <div class="ctx-flow">
+                <button class="ctx-step active">1. Studio</button>
+                <span>→</span>
+                <button class="ctx-step">2. Tính dáng</button>
+                <span>→</span>
+                <button class="ctx-step">3. Xuất xưởng</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="comp-specs">
+          <div>
+            <strong>Thông số Design & CSS:</strong>
+            <ul>
+              <li>Standard: <code class="inline">height: 64px</code>, <code class="inline">padding: 0 20px</code>, nền <code class="inline">#FFFFFF</code>, viền đáy <code class="inline">1px solid #E5E0D5</code>.</li>
+              <li>Compact (chỉ bật tại route <code class="inline">/studio</code>): <code class="inline">height: 44px</code>, ẩn dòng phụ dưới logo, tiết kiệm 20px chiều dọc cho lưới vẽ.</li>
+              <li>Active Tab: <code class="inline">border-bottom: 2.5px solid #F4C430</code>, <code class="inline">font-weight: 700</code>, màu <code class="inline">#1F242B</code>.</li>
+            </ul>
+          </div>
+          <div>
+            <strong>Quy tắc BA (Business Logic):</strong>
+            <ul>
+              <li>Chấm cam <code class="inline">#EA580C</code> trên pill máy tự tắt khi xưởng xác nhận thông số chính thức (thay đổi trạng thái từ <em>Số liệu tạm</em> sang <em>Đã xác nhận</em>).</li>
+              <li>Context Strip chỉ xuất hiện khi <code class="inline">activePatternId != null</code>. Nếu người dùng vào Studio khi chưa chọn mẫu, ẩn Context Strip và hiển thị Empty State.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- C2: Buttons, Badges, Inputs, Segmented Controls -->
+      <div class="comp-card" id="sec-comp-controls">
+        <div class="comp-header">
+          <h3>C2. Core Controls: Buttons, Semantic Badges, Inputs & Segmented Controls</h3>
+          <span class="comp-meta">height: 36px (std) / 30px (dense) · radius: 6px</span>
+        </div>
+        <div class="comp-canvas">
+          <div style="display:flex; flex-wrap:wrap; gap:8px; width:100%; align-items:center;">
+            <button class="k-btn k-btn-gold"><span class="plus-gold">+</span> Tạo mẫu mới</button>
+            <button class="k-btn k-btn-primary">Mở</button>
+            <button class="k-btn k-btn-primary">Tạo gói .zip</button>
+            <button class="k-btn k-btn-secondary">Biến tấu</button>
+            <button class="k-btn k-btn-secondary">↺ Về số mặc định</button>
+            <button class="k-btn k-btn-ghost">Hủy</button>
+            <button class="k-btn k-btn-danger-icon" title="Xóa mẫu">🗑</button>
+            <button class="k-btn k-btn-primary" disabled>Tạo gói .zip (Bị chặn)</button>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; width:100%; align-items:center; padding-top:8px; border-top:1px dashed var(--border-default);">
+            <span class="k-badge k-badge-pass">● Đạt / Đã xuất / Luôn bật</span>
+            <span class="k-badge k-badge-warn">▲ Xem lại / Cần xác minh</span>
+            <span class="k-badge k-badge-err">✕ Lỗi chặn xuất</span>
+            <span class="k-badge k-badge-info">Nháp / Chưa kết nối</span>
+            <span class="k-badge k-badge-brand">★ Đang dùng · Ollama</span>
+            <div class="k-seg">
+              <button class="k-seg-btn active">Tất cả</button>
+              <button class="k-seg-btn">7G</button>
+              <button class="k-seg-btn">12G</button>
+            </div>
+            <div class="k-seg">
+              <button class="k-seg-btn active">Một size</button>
+              <button class="k-seg-btn">Nhảy size</button>
+            </div>
+          </div>
+        </div>
+        <div class="comp-specs">
+          <div>
+            <strong>Phân cấp Hành động (Hierarchy):</strong>
+            <ul>
+              <li><strong>Primary CTA:</strong> Nền Xám than <code class="inline">#1F242B</code> chữ trắng (độ tương phản 14.8:1), riêng nút <em>+ Tạo mẫu mới</em> nhấn dấu <code class="inline">+</code> màu <code class="inline">#F4C430</code>.</li>
+              <li><strong>Secondary:</strong> Nền trắng, viền <code class="inline">#CFC8B8</code>, hover <code class="inline">#F2EFE8</code> (dùng cho <em>Biến tấu, Kiểm tra kết nối, Về Studio</em>).</li>
+              <li><strong>Disabled:</strong> <code class="inline">opacity: 0.45; cursor: not-allowed</code> — bắt buộc kích hoạt cho <em>Tạo gói .zip</em> khi còn ít nhất 1 mục lỗi Đỏ.</li>
+            </ul>
+          </div>
+          <div>
+            <strong>Quy tắc Badge & Nhãn trạng thái:</strong>
+            <ul>
+              <li>Không bao giờ truyền đạt trạng thái chỉ bằng màu sắc — luôn đi kèm ký hiệu hình học (● Đạt, ▲ Xem lại, ✕ Lỗi) để hỗ trợ người mù màu nhẹ.</li>
+              <li>Không dùng nền vàng sáng <code class="inline">#F4C430</code> cho bất kỳ Badge cảnh báo kỹ thuật nào.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- C3: Domain-Specific Components -->
+      <div class="comp-card" id="sec-comp-domain">
+        <div class="comp-header">
+          <h3>C3. Domain Components: Needle Capacity Gauge, Export Audit Row & Technical Slider</h3>
+          <span class="comp-meta">Đặc thù ngành dệt kim phẳng 7G / 12G</span>
+        </div>
+        <div class="comp-canvas" style="display:grid; grid-template-columns:1fr 1fr; gap:16px; width:100%;">
+          <!-- Needle Capacity Gauge -->
+          <div style="background:#FFFFFF; border:1px solid var(--border-default); border-radius:10px; padding:14px;">
+            <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; margin-bottom:4px;">
+              <span>Khổ kim giường máy (7G · GD-H122S)</span>
+              <span style="font-family:var(--font-mono); color:var(--status-pass-text);">140 / 336 kim (42%)</span>
+            </div>
+            <div class="capacity-track"><div class="capacity-fill" style="width:42%; background:#059669;"></div></div>
+            <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; margin:12px 0 4px;">
+              <span>Trạng thái vượt khổ (Size XXL · 12G)</span>
+              <span style="font-family:var(--font-mono); color:var(--status-err-text);">352 / 336 kim (Vượt 16 kim!)</span>
+            </div>
+            <div class="capacity-track"><div class="capacity-fill" style="width:100%; background:#DC2626;"></div></div>
+          </div>
+
+          <!-- Export Audit Row with Inline Fix CTA -->
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div style="background:#FFFFFF; border:1px solid var(--status-warn-border); border-left:4px solid var(--status-warn-dot); border-radius:8px; padding:11px 13px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+              <div>
+                <div style="display:flex; align-items:center; gap:8px; margin-bottom:3px;">
+                  <span class="k-badge k-badge-warn">▲ Xem lại</span>
+                  <strong style="font-size:13px;">Bo 1×1</strong>
+                </div>
+                <div style="font-size:12px; color:var(--ink-secondary);">Bo lệch 380 mũi so với thứ tự mặt phải/trái xen kẽ. Kiểm lại hàng bo.</div>
+              </div>
+              <button class="k-btn k-btn-sm k-btn-secondary" style="flex-shrink:0;">Mở Studio sửa →</button>
+            </div>
+
+            <div style="background:#FFFFFF; border:1px solid var(--status-err-border); border-left:4px solid #DC2626; border-radius:8px; padding:11px 13px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+              <div>
+                <div style="display:flex; align-items:center; gap:8px; margin-bottom:3px;">
+                  <span class="k-badge k-badge-err">✕ Phải sửa</span>
+                  <strong style="font-size:13px;">Số màu mỗi hàng</strong>
+                </div>
+                <div style="font-size:12px; color:var(--ink-secondary);">Hàng #112 có 5 màu sợi, vượt giới hạn 4 màu/hàng của máy 7G.</div>
+              </div>
+              <button class="k-btn k-btn-sm k-btn-primary" style="flex-shrink:0;">Về hàng #112 →</button>
+            </div>
+          </div>
+        </div>
+        <div class="comp-specs">
+          <div>
+            <strong>Ngưỡng màu Thanh đo Khổ kim (Capacity Gauge):</strong>
+            <ul>
+              <li><code class="inline">0% – 89%</code>: Xanh lục <code class="inline">#059669</code> (An toàn trong giường máy 336 kim).</li>
+              <li><code class="inline">90% – 100%</code>: Cam <code class="inline">#EA580C</code> (Sát biên khổ máy, cảnh báo kiểm tra biên).</li>
+              <li><code class="inline">&gt; 100%</code>: Đỏ <code class="inline">#DC2626</code> (Vượt khổ giường máy — không thể xuất xuống máy 7G).</li>
+            </ul>
+          </div>
+          <div>
+            <strong>Luồng Sửa lỗi Khép kín (Export → Studio):</strong>
+            <ul>
+              <li>Bấm <em>Mở Studio sửa →</em> trên thẻ <em>Bo 1×1</em> hoặc <em>Float dài</em> phải điều hướng thẳng sang tab <strong>Studio</strong>, tự động bật chế độ xem tương ứng (<code class="inline">Lớp mũi</code> hoặc <code class="inline">Float</code>) và cuộn tới đúng vùng lỗi.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- C4: System States & Hotkeys -->
+      <div class="comp-card" id="sec-comp-states">
+        <div class="comp-header">
+          <h3>C4. Trạng thái Hệ thống (Empty, AI Processing, Error) & Phím tắt CAD</h3>
+          <span class="comp-meta">Bắt buộc triển khai đầy đủ trước khi release</span>
+        </div>
+        <div class="comp-canvas" style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; width:100%; align-items:stretch;">
+          <!-- Empty State -->
+          <div style="background:#FFFFFF; border:1px dashed var(--border-strong); border-radius:10px; padding:18px; text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;">
+            <div style="width:36px; height:36px; border-radius:9px; background:var(--bg-surface-subtle); display:flex; align-items:center; justify-content:center; font-size:16px;">✎</div>
+            <strong style="font-size:13px;">Studio · Chưa mở mẫu</strong>
+            <span style="font-size:12px; color:var(--ink-muted);">Chọn một mẫu từ Thư viện hoặc tạo mới để mở lưới mũi đan.</span>
+            <div style="display:flex; gap:6px; margin-top:4px;">
+              <button class="k-btn k-btn-sm k-btn-primary">Mở Thư viện</button>
+              <button class="k-btn k-btn-sm k-btn-secondary">+ Tạo mới</button>
+            </div>
+          </div>
+
+          <!-- Loading AI State -->
+          <div style="background:#FFFFFF; border:1px solid var(--brand-gold-border); border-radius:10px; padding:16px; display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+              <span class="k-badge k-badge-brand">✦ Engine đang dựng lưới...</span>
+              <span style="font-family:var(--font-mono); font-size:11px; color:var(--ink-muted);">Bước 2/3</span>
+            </div>
+            <div class="skeleton" style="height:64px; width:100%;"></div>
+            <div style="font-size:11.5px; color:var(--ink-secondary);">Đang tách tối đa 4 màu sợi và lọc nhiễu &lt;4 mũi. Quá trình chạy cục bộ trên máy.</div>
+          </div>
+
+          <!-- Hotkeys -->
+          <div style="background:#FFFFFF; border:1px solid var(--border-default); border-radius:10px; padding:14px; font-size:12px;">
+            <strong style="display:block; margin-bottom:8px;">Phím tắt Studio CAD (Tooltip chuẩn)</strong>
+            <div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span>Hoàn tác / Làm lại</span><span><span class="kbd">Ctrl</span>+<span class="kbd">Z</span> / <span class="kbd">Y</span></span></div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span>Giữ kéo vùng lưới</span><span><span class="kbd">Space</span></span></div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span>Chọn nhanh màu sợi</span><span><span class="kbd">1</span> <span class="kbd">2</span> <span class="kbd">3</span> <span class="kbd">4</span></span></div>
+            <div style="display:flex; justify-content:space-between;"><span>Phóng to / Vừa màn</span><span><span class="kbd">+</span> <span class="kbd">-</span> / <span class="kbd">0</span></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 7: INTERACTIVE LIVE PROTOTYPE ==================== -->
+    <section class="doc-section" id="sec-prototype">
+      <div class="section-eyebrow">Phần 07 · Interactive High-Fidelity Mockup (Mẫu 3 v2.0)</div>
+      <h2 class="section-title">Trải nghiệm Trực tiếp Cả 6 Màn hình Đã Cải tiến</h2>
+      <p class="section-desc">
+        Bấm trực tiếp các tab trên thanh điều hướng dưới đây để kiểm tra đầy đủ hành vi của cả 6 màn hình thực tế: <strong>Thư viện mẫu</strong> (lọc 7G/12G, tìm kiếm, chọn nhiều), <strong>Tạo mẫu mới</strong> (3 nguồn + 3 mẫu gần nhất), <strong>Studio</strong> (Top-Nav tự thu 44px, đổi nền CAD sáng/tối, thu gọn bảng phải, chỉnh thanh trượt), <strong>Tính dáng & nhảy size</strong> (nhập số đo tính ngay kim/hàng & cảnh báo vượt 336 kim), <strong>Xuất xưởng</strong> (nút sửa ngay trên lỗi, tick tải lẻ, mô phỏng lỗi Đỏ chặn xuất), và <strong>Kết nối AI</strong>.
+      </p>
+
+      <div class="proto-frame">
+        <div class="proto-bar">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div class="proto-dots"><i></i><i></i><i></i></div>
+            <span style="font-family:var(--font-mono); font-size:11.5px; color:#E5E7EB;">knitai-studio.local — Prototype v2.0 (Mẫu 3 Refined)</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span id="proto-mode-indicator" style="font-family:var(--font-mono); font-size:11px; color:var(--brand-gold-bright);">Top-Nav: Standard 64px</span>
+          </div>
+        </div>
+
+        <!-- LIVE TOP-NAV -->
+        <div class="k-topnav" id="live-topnav">
+          <div class="k-topnav-left">
+            <svg width="26" height="26" viewBox="0 0 64 64" fill="none"><path d="M21 10C18.8 10 17.5 11.4 17.5 13.8V21.5L19 25H23L24.5 21.5V13.8C24.5 11.4 23.2 10 21 10Z" fill="#C98A1A"/><path d="M19.2 37.5H22.8L21 51L19.2 37.5Z" fill="#C98A1A"/><path d="M26.5 27.2L46.8 10.5L29.6 30.2L26.5 27.2Z" fill="#F4C430"/><path d="M29.6 32.8L46.8 52.5L26.5 35.8L29.6 32.8Z" fill="#C98A1A"/><circle cx="21" cy="31.5" r="6.2" fill="#F4C430"/><path d="M21 27.5L22.1 30.4L25 31.5L22.1 32.6L21 35.5L19.9 32.6L17 31.5L19.9 30.4L21 27.5Z" fill="#FFFFFF"/><rect x="14" y="54.5" width="36" height="3" rx="1.5" fill="#C98A1A"/></svg>
+            <div>
+              <span class="k-topnav-brand">KnitAI Studio</span>
+              <span class="k-topnav-sub">Bản dùng thử nội bộ</span>
+            </div>
+          </div>
+
+          <div class="k-topnav-tabs">
+            <button class="k-nav-tab active" data-screen="library" onclick="switchScreen('library')">Thư viện mẫu</button>
+            <button class="k-nav-tab" data-screen="create" onclick="switchScreen('create')">Tạo mẫu mới</button>
+            <button class="k-nav-tab" data-screen="studio" onclick="switchScreen('studio')">Studio</button>
+            <button class="k-nav-tab" data-screen="sizing" onclick="switchScreen('sizing')">Tính dáng & nhảy size</button>
+            <button class="k-nav-tab" data-screen="export" onclick="switchScreen('export')">Xuất xưởng</button>
+            <button class="k-nav-tab" data-screen="ai" onclick="switchScreen('ai')">Kết nối AI</button>
+          </div>
+
+          <div class="k-topnav-right">
+            <button class="k-machine-pill" onclick="toggleMachinePopover()" title="Bấm xem chi tiết máy mặc định">
+              <span class="k-machine-dot"></span>
+              <span>GD-H122S · 7G/12G</span>
+            </button>
+            <button class="k-util-btn" id="lang-toggle" onclick="toggleLang()">VI / EN</button>
+            <button class="k-util-btn" onclick="alert('Mở Tài liệu kỹ thuật (Quy chuẩn kim, mật độ 7G/12G và định dạng BMP/DAT).')">Tài liệu</button>
+            <button class="k-util-btn" onclick="alert('Giải thích màn hình hiện tại: Hiển thị hướng dẫn ngữ cảnh theo tab đang mở.')" title="Giải thích màn hình">?</button>
+          </div>
+
+          <!-- Machine Info Popover -->
+          <div class="popover-panel" id="machine-popover">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <strong style="font-size:13px;">Máy mặc định của xưởng</strong>
+              <span class="k-badge k-badge-warn" style="font-size:10.5px;">Số liệu tạm</span>
+            </div>
+            <div style="font-family:var(--font-mono); font-size:12px; color:var(--ink-primary); margin-bottom:6px;">
+              GD-H122S / WSG122SV · 7G/12G
+            </div>
+            <div style="font-size:12px; color:var(--ink-secondary); margin-bottom:10px;">
+              Giường máy khả dụng: <strong>336 kim</strong> (7G) · Tối đa <strong>4 màu sợi/hàng</strong>.<br/>
+              <span style="color:var(--status-warn-text);">Lưu ý: Số liệu máy là tạm, chờ xưởng xác nhận thực tế.</span>
+            </div>
+            <button class="k-btn k-btn-sm k-btn-secondary" style="width:100%;" onclick="toggleMachinePopover()">Đóng</button>
+          </div>
+        </div>
+
+        <!-- CONTEXT STRIP (Visible on Studio, Sizing, Export) -->
+        <div class="k-context-strip" id="live-context-strip" style="display:none;">
+          <div class="ctx-left">
+            <span>Mẫu đang mở:</span>
+            <strong>Áo sát nách · Thân trước · biến tấu</strong>
+            <code class="inline">7G · 129×240</code>
+            <span style="color:var(--status-pass-text); font-weight:600;">● Đã lưu 19:17</span>
+          </div>
+          <div class="ctx-flow">
+            <button class="ctx-step" id="ctx-studio" onclick="switchScreen('studio')">1. Studio</button>
+            <span style="color:var(--ink-muted);">→</span>
+            <button class="ctx-step" id="ctx-sizing" onclick="switchScreen('sizing')">2. Tính dáng</button>
+            <span style="color:var(--ink-muted);">→</span>
+            <button class="ctx-step" id="ctx-export" onclick="switchScreen('export')">3. Xuất xưởng</button>
+          </div>
+        </div>
+
+        <!-- ========== SCREEN 1: THƯ VIỆN MẪU ========== -->
+        <div class="proto-screen active" id="screen-library">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:16px; margin-bottom:16px;">
+            <div>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <h3 style="font-family:var(--font-display); font-size:21px; margin:0;">Thư viện mẫu</h3>
+                <span class="k-badge k-badge-info" id="lib-count-badge">6 mẫu hiển thị / 23 mẫu</span>
+              </div>
+              <p style="margin:4px 0 0; font-size:13px; color:var(--ink-secondary);">Mẫu của xưởng và mẫu đã xuất. Mở để sửa tiếp, hoặc biến tấu thành mẫu mới.</p>
+            </div>
+            <button class="k-btn k-btn-gold" onclick="switchScreen('create')"><span class="plus-gold">+</span> Tạo mẫu mới</button>
+          </div>
+
+          <!-- Filter Toolbar -->
+          <div style="display:flex; gap:10px; align-items:center; margin-bottom:14px; flex-wrap:wrap;">
+            <input class="k-input" id="lib-search" oninput="filterLibrary()" placeholder="Tìm theo tên mẫu, khách hàng, thẻ..." style="flex:1; min-width:240px;" />
+            <div class="k-seg" id="lib-gauge-seg">
+              <button class="k-seg-btn active" onclick="setLibGauge('all', this)">Tất cả</button>
+              <button class="k-seg-btn" onclick="setLibGauge('7G', this)">7G</button>
+              <button class="k-seg-btn" onclick="setLibGauge('12G', this)">12G</button>
+            </div>
+            <select class="k-select" style="width:136px;">
+              <option>Mới nhất</option>
+              <option>Tên A → Z</option>
+              <option>Đã xuất trước</option>
+            </select>
+          </div>
+
+          <!-- Batch Action Bar (appears when checkboxes selected) -->
+          <div id="lib-batch-bar" style="display:none; background:var(--ink-primary); color:#FFFFFF; padding:8px 14px; border-radius:8px; margin-bottom:14px; align-items:center; justify-content:space-between; font-size:12.5px;">
+            <span>Đã chọn <strong id="lib-selected-cnt">0</strong> mẫu</span>
+            <div style="display:flex; gap:8px;">
+              <button class="k-btn k-btn-sm" style="background:rgba(255,255,255,0.12); color:#FFF;" onclick="alert('Nhân bản các mẫu đã chọn!')">Nhân bản</button>
+              <button class="k-btn k-btn-sm" style="background:#DC2626; color:#FFF;" onclick="alert('Xác nhận xóa các mẫu đã chọn?')">Xóa đã chọn</button>
+            </div>
+          </div>
+
+          <!-- 4-Column Grid -->
+          <div class="grid-4" id="lib-grid">
+            <!-- Card 1 -->
+            <div class="p-card" data-gauge="7G" data-text="áo cardigan thân trước caro">
+              <div class="knit-thumb">
+                <span class="k-badge k-badge-info corner-badge">Nháp</span>
+                <input type="checkbox" class="select-chk" onchange="updateBatchBar()" />
+                <div style="width:66px; height:112px; background-image:conic-gradient(#7C2D12 90deg, #F5E6CA 90deg 180deg, #7C2D12 180deg 270deg, #F5E6CA 270deg); background-size:14px 14px; border-radius:2px; box-shadow:0 2px 6px rgba(0,0,0,0.1);"></div>
+              </div>
+              <div class="p-card-body">
+                <div class="p-card-title">Áo cardigan · Thân trước (mỗi bên) · caro</div>
+                <div class="p-card-meta">Chưa có khách · 7G · 73×248 · 09/12/2026</div>
+                <div class="p-card-tags"><span class="k-tag">Áo cardigan</span><span class="k-tag">Mới</span></div>
+                <div class="p-card-actions">
+                  <button class="k-btn k-btn-sm k-btn-primary" style="flex:1;" onclick="switchScreen('studio')">Mở</button>
+                  <button class="k-btn k-btn-sm k-btn-secondary" style="flex:1;" onclick="switchScreen('create')">Biến tấu</button>
+                  <button class="k-btn k-btn-danger-icon" title="Xóa">🗑</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="p-card" data-gauge="7G" data-text="áo len cổ tròn thân trước họa tiết thoi">
+              <div class="knit-thumb">
+                <span class="k-badge k-badge-info corner-badge">Nháp</span>
+                <input type="checkbox" class="select-chk" onchange="updateBatchBar()" />
+                <div style="width:94px; height:112px; background:#1E3A5F; background-image:radial-gradient(#F4D06F 2.5px, transparent 2.5px); background-size:14px 14px; border-radius:8px 8px 2px 2px;"></div>
+              </div>
+              <div class="p-card-body">
+                <div class="p-card-title">Áo len cổ tròn · Thân trước · họa tiết thoi</div>
+                <div class="p-card-meta">Chưa có khách · 7G · 140×248 · 08/12/2026</div>
+                <div class="p-card-tags"><span class="k-tag">Cổ tròn</span><span class="k-tag">Mới</span></div>
+                <div class="p-card-actions">
+                  <button class="k-btn k-btn-sm k-btn-primary" style="flex:1;" onclick="switchScreen('studio')">Mở</button>
+                  <button class="k-btn k-btn-sm k-btn-secondary" style="flex:1;" onclick="switchScreen('create')">Biến tấu</button>
+                  <button class="k-btn k-btn-danger-icon" title="Xóa">🗑</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="p-card" data-gauge="7G" data-text="áo len cổ tròn bo cổ họa tiết thoi polo">
+              <div class="knit-thumb">
+                <span class="k-badge k-badge-info corner-badge">Nháp</span>
+                <input type="checkbox" class="select-chk" onchange="updateBatchBar()" />
+                <div style="width:100%; height:36px; background:#1E3A5F; background-image:radial-gradient(#F5E6CA 5px, transparent 5px); background-size:24px 36px;"></div>
+              </div>
+              <div class="p-card-body">
+                <div class="p-card-title">Áo len cổ tròn · Bo cổ · họa tiết thoi</div>
+                <div class="p-card-meta">Chưa có khách · 7G · 112×32 · 08/12/2026</div>
+                <div class="p-card-tags"><span class="k-tag">Bo cổ polo</span><span class="k-tag">Mới</span></div>
+                <div class="p-card-actions">
+                  <button class="k-btn k-btn-sm k-btn-primary" style="flex:1;" onclick="switchScreen('studio')">Mở</button>
+                  <button class="k-btn k-btn-sm k-btn-secondary" style="flex:1;" onclick="switchScreen('create')">Biến tấu</button>
+                  <button class="k-btn k-btn-danger-icon" title="Xóa">🗑</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 4 -->
+            <div class="p-card" data-gauge="7G" data-text="áo len cổ tròn thân trước sọc ngang đã xuất">
+              <div class="knit-thumb">
+                <span class="k-badge k-badge-pass corner-badge">● Đã xuất</span>
+                <input type="checkbox" class="select-chk" onchange="updateBatchBar()" />
+                <div style="width:94px; height:112px; background:repeating-linear-gradient(180deg, #1E4E79 0 7px, #F8F7F3 7px 12px, #D4A33A 12px 15px); border-radius:8px 8px 2px 2px;"></div>
+              </div>
+              <div class="p-card-body">
+                <div class="p-card-title">Áo len cổ tròn · Thân trước · sọc ngang</div>
+                <div class="p-card-meta">Chưa có khách · 7G · 140×248 · 07/12/2026</div>
+                <div class="p-card-tags"><span class="k-tag">Sọc ngang</span><span class="k-tag">Mới</span></div>
+                <div class="p-card-actions">
+                  <button class="k-btn k-btn-sm k-btn-primary" style="flex:1;" onclick="switchScreen('studio')">Mở</button>
+                  <button class="k-btn k-btn-sm k-btn-secondary" style="flex:1;" onclick="switchScreen('create')">Biến tấu</button>
+                  <button class="k-btn k-btn-danger-icon" title="Xóa">🗑</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 5 -->
+            <div class="p-card" data-gauge="7G" data-text="thân cổ v biến tấu pastel nhạt">
+              <div class="knit-thumb">
+                <span class="k-badge k-badge-info corner-badge">Nháp</span>
+                <input type="checkbox" class="select-chk" onchange="updateBatchBar()" />
+                <div style="width:90px; height:112px; background:linear-gradient(135deg, #F3B0C3 0%, #A8D8CE 55%, #F5E6CA 100%); clip-path:polygon(0 0, 35% 0, 50% 26%, 65% 0, 100% 0, 100% 100%, 0 100%);"></div>
+              </div>
+              <div class="p-card-body">
+                <div class="p-card-title">Thân cổ V · biến tấu pastel nhạt</div>
+                <div class="p-card-meta">Chưa có khách · 7G · 140×248 · 05/12/2026</div>
+                <div class="p-card-tags"><span class="k-tag">Thân cổ V</span><span class="k-tag">Mới</span></div>
+                <div class="p-card-actions">
+                  <button class="k-btn k-btn-sm k-btn-primary" style="flex:1;" onclick="switchScreen('studio')">Mở</button>
+                  <button class="k-btn k-btn-sm k-btn-secondary" style="flex:1;" onclick="switchScreen('create')">Biến tấu</button>
+                  <button class="k-btn k-btn-danger-icon" title="Xóa">🗑</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 6 -->
+            <div class="p-card" data-gauge="12G" data-text="áo sát nách 12g">
+              <div class="knit-thumb">
+                <span class="k-badge k-badge-info corner-badge">Nháp</span>
+                <input type="checkbox" class="select-chk" onchange="updateBatchBar()" />
+                <div style="width:86px; height:112px; background:linear-gradient(160deg, #D5B895 0%, #8FA3B0 55%, #E8DCC5 100%); clip-path:polygon(14% 0, 35% 0, 50% 14%, 65% 0, 86% 0, 100% 34%, 100% 100%, 0 100%, 0 34%);"></div>
+              </div>
+              <div class="p-card-body">
+                <div class="p-card-title">Áo sát nách · 9cd22107c33c3062692d</div>
+                <div class="p-card-meta">Chưa có khách · 12G · 141×335 · 05/12/2026</div>
+                <div class="p-card-tags"><span class="k-tag">Áo sát nách</span><span class="k-tag">12G</span></div>
+                <div class="p-card-actions">
+                  <button class="k-btn k-btn-sm k-btn-primary" style="flex:1;" onclick="switchScreen('studio')">Mở</button>
+                  <button class="k-btn k-btn-sm k-btn-secondary" style="flex:1;" onclick="switchScreen('create')">Biến tấu</button>
+                  <button class="k-btn k-btn-danger-icon" title="Xóa">🗑</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="lib-empty" style="display:none; text-align:center; padding:44px 20px; background:#FFF; border:1px dashed var(--border-strong); border-radius:10px;">
+            <strong>Không tìm thấy mẫu phù hợp</strong>
+            <p style="color:var(--ink-muted); font-size:13px; margin:6px 0 14px;">Thử đổi từ khóa tìm kiếm hoặc chọn bộ lọc cỡ kim "Tất cả".</p>
+            <button class="k-btn k-btn-sm k-btn-secondary" onclick="document.getElementById('lib-search').value=''; setLibGauge('all', document.querySelector('#lib-gauge-seg .k-seg-btn'));">Xóa bộ lọc</button>
+          </div>
+        </div>
+
+        <!-- ========== SCREEN 2: TẠO MẪU MỚI ========== -->
+        <div class="proto-screen" id="screen-create">
+          <div style="max-width:960px; margin:0 auto;">
+            <h3 style="font-family:var(--font-display); font-size:21px; margin:0;">Tạo mẫu mới</h3>
+            <p style="margin:4px 0 16px; font-size:13px; color:var(--ink-secondary);">Ba bước, mỗi bước một quyết định. Engine dựng lưới mũi và đưa 3 phương án ở cuối.</p>
+
+            <!-- 3-Step Indicator -->
+            <div style="display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap;">
+              <span class="k-badge k-badge-brand" style="padding:5px 12px; font-size:12.5px;"><strong>1</strong> Nguồn hoa văn</span>
+              <span class="k-badge k-badge-info" style="padding:5px 12px; font-size:12.5px;"><strong>2</strong> Nạp nội dung</span>
+              <span class="k-badge k-badge-info" style="padding:5px 12px; font-size:12.5px;"><strong>3</strong> Sản phẩm & kích thước</span>
+            </div>
+
+            <div class="card">
+              <div class="card-title"><span>Anh/chị muốn bắt đầu từ đâu?</span></div>
+              <div class="grid-3" id="create-sources">
+                <div class="source-opt" onclick="selectSource(this, 'upload')" style="border:2px solid var(--ink-primary); background:var(--brand-gold-tint); border-radius:10px; padding:16px; cursor:pointer;">
+                  <div style="font-size:20px; margin-bottom:8px; color:var(--brand-bronze-dark);">📷</div>
+                  <strong style="display:block; margin-bottom:5px;">Chụp / Tải ảnh có sẵn</strong>
+                  <span style="font-size:12px; color:var(--ink-secondary);">Ảnh áo, mảnh vải, logo, phác thảo tay. Engine tách màu và dựng lưới.</span>
+                </div>
+                <div class="source-opt" onclick="selectSource(this, 'remix')" style="border:1px solid var(--border-strong); background:#FFFFFF; border-radius:10px; padding:16px; cursor:pointer;">
+                  <div style="font-size:20px; margin-bottom:8px; color:var(--ink-secondary);">❖</div>
+                  <strong style="display:block; margin-bottom:5px;">Biến tấu từ kho mẫu cũ</strong>
+                  <span style="font-size:12px; color:var(--ink-secondary);">Chọn mẫu của xưởng, gõ "đổi màu Noel".</span>
+                </div>
+                <div class="source-opt" onclick="selectSource(this, 'prompt')" style="border:1px solid var(--border-strong); background:#FFFFFF; border-radius:10px; padding:16px; cursor:pointer;">
+                  <div style="font-size:20px; margin-bottom:8px; color:var(--ink-secondary);">✦</div>
+                  <strong style="display:block; margin-bottom:5px;">Mô tả để AI vẽ mới</strong>
+                  <span style="font-size:12px; color:var(--ink-secondary);">Gõ tiếng Việt, AI hiểu ý, engine dựng hoa văn lặp.</span>
+                </div>
+              </div>
+
+              <!-- Enhancement: Quick recent patterns strip -->
+              <div style="margin-top:18px; padding-top:14px; border-top:1px dashed var(--border-default);">
+                <div style="font-size:11.5px; font-weight:700; color:var(--ink-muted); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:8px;">Mở nhanh để biến tấu (3 mẫu gần nhất)</div>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                  <button class="k-btn k-btn-sm k-btn-secondary" onclick="switchScreen('studio')">Áo cardigan caro · 7G</button>
+                  <button class="k-btn k-btn-sm k-btn-secondary" onclick="switchScreen('studio')">Áo cổ tròn họa tiết thoi · 7G</button>
+                  <button class="k-btn k-btn-sm k-btn-secondary" onclick="switchScreen('studio')">Áo sát nách · 12G</button>
+                </div>
+              </div>
+
+              <div style="display:flex; justify-content:space-between; margin-top:20px; padding-top:16px; border-top:1px solid var(--border-default);">
+                <button class="k-btn k-btn-secondary" onclick="switchScreen('library')">Hủy</button>
+                <button class="k-btn k-btn-primary" onclick="alert('Chuyển sang Bước 2: Nạp nội dung theo nguồn đã chọn!')">Tiếp tục →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== SCREEN 3: STUDIO CAD ========== -->
+        <div class="proto-screen studio-screen" id="screen-studio">
+          <!-- Sub-toolbar -->
+          <div class="studio-subbar">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div class="k-seg">
+                <button class="k-seg-btn active" onclick="toggleSeg(this)">Cơ bản</button>
+                <button class="k-seg-btn" onclick="toggleSeg(this)">Chuyên sâu</button>
+              </div>
+              <div class="k-seg">
+                <button class="k-seg-btn active" onclick="toggleSeg(this)">Lưới màu</button>
+                <button class="k-seg-btn" onclick="toggleSeg(this)">Vân sợi</button>
+                <button class="k-seg-btn" onclick="toggleSeg(this)">Lớp mũi</button>
+                <button class="k-seg-btn" onclick="toggleSeg(this)">Float</button>
+                <button class="k-seg-btn" onclick="toggleSeg(this)">Song song</button>
+              </div>
+              <div style="display:flex; align-items:center; gap:4px; margin-left:4px;">
+                <button class="k-util-btn" onclick="adjustZoom(-10)">−</button>
+                <span id="studio-zoom-val" style="font-family:var(--font-mono); font-size:11.5px; min-width:36px; text-align:center;">88%</span>
+                <button class="k-util-btn" onclick="adjustZoom(10)">+</button>
+                <button class="k-util-btn" onclick="setZoom(88)">Vừa màn</button>
+                <button class="k-util-btn" id="cad-bg-btn" onclick="toggleCadBg()" title="Đổi nền viewport để soi sợi sáng/tối">◐ Nền Xám</button>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="k-badge k-badge-pass">● 0 đoạn float</span>
+              <button class="k-btn k-btn-sm k-btn-secondary" onclick="alert('Đã lưu mẫu lưới hiện tại!')">Lưu</button>
+              <button class="k-btn k-btn-sm k-btn-primary" onclick="switchScreen('export')">Xuất xưởng →</button>
+              <button class="k-util-btn" id="insp-toggle-btn" onclick="toggleInspector()" title="Thu gọn / Mở bảng thông số phải">◨</button>
+            </div>
+          </div>
+
+          <!-- 3-Pane CAD Workspace -->
+          <div class="studio-body" id="studio-body">
+            <!-- Left Vertical Toolbar -->
+            <div class="studio-tools">
+              <button class="s-tool-btn active" title="Bút chấm (B)">✎</button>
+              <button class="s-tool-btn" title="Đổ màu vùng">◩</button>
+              <button class="s-tool-btn" title="Tẩy mũi">⌫</button>
+              <button class="s-tool-btn" title="Hút màu sợi">💉</button>
+              <div style="margin-top:auto; display:flex; flex-direction:column; gap:6px;">
+                <button class="s-tool-btn" title="Hoàn tác (Ctrl+Z)">↶</button>
+                <button class="s-tool-btn" title="Làm lại (Ctrl+Y)">↷</button>
+                <button class="s-tool-btn" title="Bật/tắt đối xứng">◫</button>
+              </div>
+            </div>
+
+            <!-- Center CAD Viewport + Bottom Bar -->
+            <div class="studio-viewport-col">
+              <div class="studio-viewport" id="studio-viewport">
+                <!-- Simulated Knit Stitch Canvas with Rulers -->
+                <div style="position:relative; padding:18px 0 0 28px;">
+                  <div style="position:absolute; top:0; left:28px; right:0; display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:9.5px; color:#6B7280;">
+                    <span>Kim 0</span><span>20</span><span>40</span><span>60</span><span>80</span><span>100</span><span>129</span>
+                  </div>
+                  <div style="position:absolute; top:18px; left:0; bottom:0; display:flex; flex-direction:column; justify-content:space-between; font-family:var(--font-mono); font-size:9.5px; color:#6B7280;">
+                    <span>240</span><span>180</span><span>120</span><span>60</span><span>0</span>
+                  </div>
+                  <div id="cad-stitch-preview" style="width:260px; height:320px; background:#D9A7B0; background-image:radial-gradient(#F6F0DC 7px, transparent 7px), linear-gradient(to right, rgba(255,255,255,0.22) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.22) 1px, transparent 1px); background-size:38px 46px, 6px 8px, 6px 8px; clip-path:polygon(16% 0, 36% 0, 50% 14%, 64% 0, 84% 0, 84% 34%, 100% 38%, 100% 100%, 0 100%, 0 38%, 16% 34%); box-shadow:0 6px 20px rgba(0,0,0,0.14); transition:transform 0.15s;"></div>
+                </div>
+              </div>
+
+              <!-- Bottom Bar: Yarns & Sub-patterns -->
+              <div class="studio-bottom-bar">
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <span style="font-weight:600; color:var(--ink-muted);">Màu sợi:</span>
+                  <button class="yarn-chip active"><span class="yarn-dot" style="background:#D9A7B0;"></span>0 Hồng <span class="kbd">1</span></button>
+                  <button class="yarn-chip"><span class="yarn-dot" style="background:#F6F0DC;"></span>1 Kem <span class="kbd">2</span></button>
+                  <button class="yarn-chip"><span class="yarn-dot" style="background:#B5BDC8;"></span>2 Xám <span class="kbd">3</span></button>
+                </div>
+                <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                  <span style="font-weight:600; color:var(--ink-muted);">Mẫu con (kéo thả):</span>
+                  <span class="k-tag" style="cursor:grab;">Bo 1×1</span>
+                  <span class="k-tag" style="cursor:grab;">Bo 2×2</span>
+                  <span class="k-tag" style="cursor:grab;">Vặn thừng 6×8</span>
+                  <span class="k-tag" style="cursor:grab;">Jacquard thoi</span>
+                  <span class="k-tag" style="cursor:grab;">Sọc 2 hàng</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Inspector Panel -->
+            <div class="studio-inspector">
+              <div class="insp-tabs">
+                <button class="insp-tab active">Chỉnh nhanh</button>
+                <button class="insp-tab">Cấu hình</button>
+                <button class="insp-tab">AI kiểm <span style="background:var(--status-warn-bg); color:var(--status-warn-text); padding:0 4px; border-radius:9px; font-size:10px;">1</span></button>
+                <button class="insp-tab">Mũi</button>
+              </div>
+              <div class="insp-body">
+                <div>
+                  <div class="insp-group-title">Màu và độ sạch</div>
+                  <div class="slider-row">
+                    <div class="slider-head"><span>Số màu sợi</span><span class="slider-val" id="val-colors">3 màu</span></div>
+                    <input type="range" class="k-range" min="2" max="4" value="3" oninput="document.getElementById('val-colors').textContent=this.value+' màu'" />
+                    <div class="slider-hint">Gộp màu về màu gần nhất. Tối đa 4 màu (giới hạn số màu mỗi hàng).</div>
+                  </div>
+                  <div class="slider-row">
+                    <div class="slider-head"><span>Độ sạch nhiễu</span><span class="slider-val" id="val-noise">4 mũi</span></div>
+                    <input type="range" class="k-range" min="0" max="8" value="4" oninput="document.getElementById('val-noise').textContent=this.value+' mũi'" />
+                    <div class="slider-hint">Xóa cụm lẻ nhỏ hơn N mũi.</div>
+                  </div>
+                </div>
+
+                <div style="border-top:1px solid var(--border-default); padding-top:12px;">
+                  <div class="insp-group-title">Mặt sau và sợi nổi</div>
+                  <div style="margin-bottom:10px;">
+                    <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Kiểu mặt sau</label>
+                    <select class="k-select" style="height:32px; font-size:12.5px;">
+                      <option>Sợi nổi</option>
+                      <option>Mặt chim (Birdseye)</option>
+                      <option>Thang (Ladder)</option>
+                    </select>
+                    <div class="slider-hint" style="margin-top:4px;">Mặt chim và thang tạm dùng cùng ngưỡng float, chờ thợ xác nhận.</div>
+                  </div>
+                  <div class="slider-row">
+                    <div class="slider-head"><span>Ngưỡng float</span><span class="slider-val" id="val-float">4 mũi</span></div>
+                    <input type="range" class="k-range" min="2" max="8" value="4" oninput="document.getElementById('val-float').textContent=this.value+' mũi'" />
+                    <div class="slider-hint">Sợi trôi mặt sau dài hơn N mũi thì báo. Mặc định 7G: 4 (khoảng 3–5, số tạm).</div>
+                  </div>
+                </div>
+
+                <div style="border-top:1px solid var(--border-default); padding-top:12px;">
+                  <div class="insp-group-title">Tỷ lệ ô lưới</div>
+                  <div class="slider-row">
+                    <div class="slider-head"><span>Tỷ lệ ô ngang/dọc</span><span class="slider-val" id="val-ratio">0.70</span></div>
+                    <input type="range" class="k-range" min="50" max="120" value="70" oninput="document.getElementById('val-ratio').textContent=(this.value/100).toFixed(2)" />
+                    <div class="slider-hint">Theo mật độ kim/hàng; chỉnh khi ảnh bị dẹt/kéo dài.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== SCREEN 4: TÍNH DÁNG & NHẢY SIZE ========== -->
+        <div class="proto-screen" id="screen-sizing">
+          <div style="margin-bottom:16px;">
+            <h3 style="font-family:var(--font-display); font-size:21px; margin:0;">Tính dáng & nhảy size</h3>
+            <p style="margin:4px 0 0; font-size:13px; color:var(--ink-secondary);">Nhập số đo và mật độ, nhận số kim, số hàng, lịch tăng giảm và hình dáng từng mảnh. Nhảy size từ size gốc theo gia số.</p>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1.45fr 1fr; gap:18px; align-items:start;">
+            <!-- Left Form (Grouped into 3 logical blocks, all 15 existing inputs) -->
+            <div class="card">
+              <div style="display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-bottom:14px;">
+                <div style="display:flex; gap:8px;">
+                  <div class="k-seg">
+                    <button class="k-seg-btn active" onclick="toggleSeg(this); recalcSizing();">7G</button>
+                    <button class="k-seg-btn" onclick="toggleSeg(this); recalcSizing();">12G</button>
+                  </div>
+                  <div class="k-seg">
+                    <button class="k-seg-btn active" onclick="toggleSeg(this)">Một size</button>
+                    <button class="k-seg-btn" onclick="toggleSeg(this)">Nhảy size</button>
+                  </div>
+                </div>
+                <span style="font-size:11.5px; color:var(--status-warn-text); font-weight:600;">● Số tạm của preset, chờ xưởng đo</span>
+              </div>
+
+              <!-- Density -->
+              <div style="background:var(--bg-canvas); padding:12px 14px; border-radius:8px; border:1px solid var(--border-default); margin-bottom:14px;">
+                <div style="font-size:12px; font-weight:700; margin-bottom:8px;">Mật độ đan</div>
+                <div class="grid-2">
+                  <div>
+                    <label style="font-size:11.5px; font-weight:600; display:block; margin-bottom:4px;">Kim / 10 cm</label>
+                    <input type="number" class="k-input" id="in-k10" value="28" oninput="recalcSizing()" />
+                  </div>
+                  <div>
+                    <label style="font-size:11.5px; font-weight:600; display:block; margin-bottom:4px;">Hàng / 10 cm</label>
+                    <input type="number" class="k-input" id="in-r10" value="40" oninput="recalcSizing()" />
+                  </div>
+                </div>
+                <div style="font-size:12px; color:var(--brand-bronze-dark); font-weight:600; margin-top:8px; cursor:pointer;">▸ Tính mật độ từ miếng thử</div>
+              </div>
+
+              <!-- Group 1: Thân áo -->
+              <div style="font-size:11.5px; font-weight:700; text-transform:uppercase; color:var(--ink-muted); letter-spacing:0.05em; margin:12px 0 8px;">1. Số đo Thân áo (cm, khổ phẳng)</div>
+              <div class="grid-4" style="gap:10px;">
+                <div><label style="font-size:11px; font-weight:600;">Rộng ngực (nửa)</label><input type="number" class="k-input" id="in-chest" value="50" oninput="recalcSizing()" /></div>
+                <div><label style="font-size:11px; font-weight:600;">Dài áo (gồm bo)</label><input type="number" class="k-input" id="in-len" value="62" oninput="recalcSizing()" /></div>
+                <div><label style="font-size:11px; font-weight:600;">Cao bo gấu</label><input type="number" class="k-input" value="6" /></div>
+                <div><label style="font-size:11px; font-weight:600;">Cao nách</label><input type="number" class="k-input" value="22" /></div>
+              </div>
+
+              <!-- Group 2: Vai & Cổ -->
+              <div style="font-size:11.5px; font-weight:700; text-transform:uppercase; color:var(--ink-muted); letter-spacing:0.05em; margin:14px 0 8px;">2. Vai & Cổ (cm)</div>
+              <div style="display:grid; grid-template-columns:repeat(5,1fr); gap:8px;">
+                <div><label style="font-size:11px; font-weight:600;">Rộng vai</label><input type="number" class="k-input" value="42" /></div>
+                <div><label style="font-size:11px; font-weight:600;">Xuôi vai</label><input type="number" class="k-input" value="3" /></div>
+                <div><label style="font-size:11px; font-weight:600;">Rộng cổ</label><input type="number" class="k-input" value="18" /></div>
+                <div><label style="font-size:11px; font-weight:600;">Sâu cổ trước</label><input type="number" class="k-input" value="8" /></div>
+                <div><label style="font-size:11px; font-weight:600;">Sâu cổ sau</label><input type="number" class="k-input" value="2.5" step="0.5" /></div>
+              </div>
+
+              <!-- Group 3: Tay áo -->
+              <div style="font-size:11.5px; font-weight:700; text-transform:uppercase; color:var(--ink-muted); letter-spacing:0.05em; margin:14px 0 8px;">3. Tay áo (cm)</div>
+              <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px;">
+                <div><label style="font-size:11px; font-weight:600;">Rộng bo tay</label><input type="number" class="k-input" value="9" /></div>
+                <div><label style="font-size:11px; font-weight:600;">Cao bo tay</label><input type="number" class="k-input" value="6" /></div>
+                <div><label style="font-size:11px; font-weight:600;">Rộng bắp tay</label><input type="number" class="k-input" value="18" /></div>
+                <div><label style="font-size:11px; font-weight:600;">Dài tay (gồm bo)</label><input type="number" class="k-input" value="44" /></div>
+                <div><label style="font-size:11px; font-weight:600;">Cao mũ tay</label><input type="number" class="k-input" value="16" /></div>
+                <div><label style="font-size:11px; font-weight:600;">Rộng đỉnh mũ tay</label><input type="number" class="k-input" value="9" /></div>
+              </div>
+
+              <div style="font-size:12px; color:var(--brand-bronze-dark); font-weight:600; margin-top:12px; cursor:pointer;">▸ Quy tắc giảm kim (tạm, chờ xưởng)</div>
+
+              <div style="display:flex; gap:10px; align-items:center; margin-top:16px; padding-top:14px; border-top:1px solid var(--border-default);">
+                <button class="k-btn k-btn-primary" onclick="recalcSizing()">Tính dáng</button>
+                <button class="k-btn k-btn-secondary" onclick="resetSizing()">↺ Về số mặc định</button>
+                <span style="font-size:12px; color:var(--ink-muted); margin-left:auto;">Giường máy dùng được <strong>336 kim</strong></span>
+              </div>
+            </div>
+
+            <!-- Right Column: Live Capacity Bar & SVG Blueprint -->
+            <div class="card">
+              <div class="card-title">
+                <span>Sơ đồ tính toán trực tiếp</span>
+                <span class="k-badge k-badge-pass" id="cap-status-badge">● Trong khổ máy</span>
+              </div>
+
+              <div style="margin-bottom:14px;">
+                <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:600;">
+                  <span>Giới hạn giường máy (336 kim)</span>
+                  <span style="font-family:var(--font-mono);" id="cap-ratio-text">140 / 336 kim (42%)</span>
+                </div>
+                <div class="capacity-track"><div class="capacity-fill" id="cap-fill" style="width:42%; background:#059669;"></div></div>
+                <div style="font-size:11px; color:var(--ink-muted);">Thử nhập <strong>Rộng ngực = 125</strong> hoặc tăng <strong>Kim/10cm</strong> để test cảnh báo vượt khổ 336 kim.</div>
+              </div>
+
+              <!-- Schematic SVG -->
+              <div style="background:var(--bg-canvas); border:1px solid var(--border-default); border-radius:10px; padding:16px; text-align:center;">
+                <svg viewBox="0 0 240 210" width="100%" style="max-width:250px;">
+                  <path d="M55 24 L95 16 Q120 38 145 16 L185 24 L185 78 L205 92 L205 186 L35 186 L35 92 L55 78 Z" fill="#FFFFFF" stroke="#1F242B" stroke-width="2"/>
+                  <line x1="35" y1="168" x2="205" y2="168" stroke="#C98A1A" stroke-width="1.5" stroke-dasharray="4 3"/>
+                  <!-- Width arrow -->
+                  <line x1="35" y1="198" x2="205" y2="198" stroke="#7A4E0B" stroke-width="1.5"/>
+                  <text id="svg-w-label" x="120" y="194" text-anchor="middle" font-family="JetBrains Mono" font-size="11" font-weight="600" fill="#7A4E0B">140 kim (50 cm)</text>
+                  <!-- Height label -->
+                  <text id="svg-h-label" x="120" y="116" text-anchor="middle" font-family="JetBrains Mono" font-size="11" font-weight="600" fill="#1F242B">248 hàng (62 cm)</text>
+                  <text x="120" y="180" text-anchor="middle" font-family="Inter" font-size="9.5" fill="#6B7280">Bo gấu: 24 hàng</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== SCREEN 5: XUẤT XƯỞNG ========== -->
+        <div class="proto-screen" id="screen-export">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:14px; margin-bottom:16px;">
+            <div>
+              <h3 style="font-family:var(--font-display); font-size:21px; margin:0;">Xuất xưởng</h3>
+              <p style="margin:4px 0 0; font-size:13px; color:var(--ink-secondary);">Áo sát nách · Thân trước · biến tấu · <code class="inline">7G · 129 kim × 240 hàng</code></p>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="k-btn k-btn-sm k-btn-secondary" id="sim-err-btn" onclick="toggleExportBlockError()">Mô phỏng lỗi Đỏ chặn xuất</button>
+              <button class="k-btn k-btn-secondary" onclick="switchScreen('studio')">← Về Studio</button>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1.15fr 1fr; gap:18px; align-items:start;">
+            <!-- Left: Preflight Checklist -->
+            <div class="card">
+              <div class="card-title"><span>Kiểm tra trước khi gửi thợ máy</span></div>
+              <p style="font-size:12px; color:var(--ink-muted); margin:-6px 0 14px;">Xanh: đạt. Cam: nên xem lại. Đỏ: phải sửa mới tải được. Danh sách do engine tính lại từ lưới.</p>
+
+              <div style="display:flex; flex-direction:column; gap:10px;">
+                <div style="border:1px solid var(--border-default); border-radius:8px; padding:11px 13px;">
+                  <div style="display:flex; align-items:center; gap:8px; margin-bottom:3px;"><span class="k-badge k-badge-pass">● Đạt</span><strong>Khổ lưới với máy</strong></div>
+                  <div style="font-size:12px; color:var(--ink-secondary);">Lưới 129 kim × 240 hàng nằm trong khổ máy 7G (336 kim).</div>
+                </div>
+
+                <div id="exp-color-row" style="border:1px solid var(--border-default); border-radius:8px; padding:11px 13px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                    <div>
+                      <div style="display:flex; align-items:center; gap:8px; margin-bottom:3px;"><span class="k-badge k-badge-pass" id="exp-color-badge">● Đạt</span><strong>Số màu mỗi hàng</strong></div>
+                      <div style="font-size:12px; color:var(--ink-secondary);" id="exp-color-desc">Tối đa 3 màu/hàng, trong giới hạn 4 màu/hàng.</div>
+                    </div>
+                    <button class="k-btn k-btn-sm k-btn-primary" id="exp-color-fix" style="display:none;" onclick="switchScreen('studio')">Sửa ngay →</button>
+                  </div>
+                </div>
+
+                <div style="border:1px solid var(--status-warn-border); border-left:4px solid var(--status-warn-dot); border-radius:8px; padding:11px 13px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                  <div>
+                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:3px;"><span class="k-badge k-badge-warn">▲ Xem lại</span><strong>Bo 1×1</strong></div>
+                    <div style="font-size:12px; color:var(--ink-secondary);">Bo lệch 380 mũi so với thứ tự mặt phải/trái xen kẽ. Kiểm lại hàng bo.</div>
+                  </div>
+                  <button class="k-btn k-btn-sm k-btn-secondary" style="flex-shrink:0;" onclick="switchScreen('studio')">Mở Studio sửa →</button>
+                </div>
+
+                <div style="border:1px solid var(--border-default); border-radius:8px; padding:11px 13px;">
+                  <div style="display:flex; align-items:center; gap:8px; margin-bottom:3px;"><span class="k-badge k-badge-pass">● Đạt</span><strong>Float dài</strong></div>
+                  <div style="font-size:12px; color:var(--ink-secondary);">Không còn sợi ngầm vượt 4 mũi.</div>
+                </div>
+
+                <div style="border:1px solid var(--status-warn-border); border-left:4px solid var(--status-warn-dot); border-radius:8px; padding:11px 13px;">
+                  <div style="display:flex; align-items:center; gap:8px; margin-bottom:3px;"><span class="k-badge k-badge-warn">▲ Cần xác minh</span><strong>Định dạng BMP với phần mềm máy</strong></div>
+                  <div style="font-size:12px; color:var(--ink-secondary);">Chưa có kết quả nạp thử APEX3 / HQ-PDS / Raynen (chờ P1). Nên nạp thử 1 mẫu trước khi chạy hàng.</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Export Package -->
+            <div class="card">
+              <div class="card-title"><span>Gói tải về</span></div>
+              <div class="grid-2" style="gap:10px; margin-bottom:10px;">
+                <div>
+                  <label style="font-size:11.5px; font-weight:600; display:block; margin-bottom:4px;">Máy / phần mềm nạp</label>
+                  <select class="k-select"><option>Hengqiang HQ-PDS</option><option>Shima Seiki APEX3</option><option>Raynen</option></select>
+                </div>
+                <div>
+                  <label style="font-size:11.5px; font-weight:600; display:block; margin-bottom:4px;">Định dạng BMP</label>
+                  <select class="k-select"><option>8-bit (bảng màu)</option><option>24-bit RGB</option></select>
+                </div>
+              </div>
+              <div style="margin-bottom:10px;">
+                <label style="font-size:11.5px; font-weight:600; display:block; margin-bottom:4px;">Mã bài (không bắt buộc, ghép vào tên file: 12G-A1-TAYTREN)</label>
+                <input class="k-input" placeholder="Ví dụ: 7G-A1-THANTRUOC" />
+              </div>
+              <div style="margin-bottom:12px;">
+                <label style="font-size:11.5px; font-weight:600; display:block; margin-bottom:4px;">Loại sợi (không bắt buộc, ghi lên phiếu)</label>
+                <input class="k-input" placeholder="Ví dụ: Cotton 2/32 chập 2" />
+              </div>
+
+              <!-- 5 Files with Individual Checkboxes -->
+              <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:12px;">
+                <label style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border:1px solid var(--border-default); border-radius:7px; font-size:12px; cursor:pointer;">
+                  <span style="display:flex; align-items:flex-start; gap:8px;"><input type="checkbox" checked /><span><strong style="font-family:var(--font-mono); font-size:11.5px; display:block;">7G-AOSATNACHTHANTRUOCBIENTAU.bmp</strong><span style="color:var(--ink-muted);">BMP 8-bit · 129×240 · ô ngoài mảnh = mã 3 (trắng)</span></span></span>
+                  <span class="k-util-btn">↓</span>
+                </label>
+                <label style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border:1px solid var(--border-default); border-radius:7px; font-size:12px; cursor:pointer;">
+                  <span style="display:flex; align-items:flex-start; gap:8px;"><input type="checkbox" checked /><span><strong style="font-family:var(--font-mono); font-size:11.5px; display:block;">7G-AOSATNACHTHANTRUOCBIENTAU-mockup.png</strong><span style="color:var(--ink-muted);">ảnh mô phỏng gửi khách</span></span></span>
+                  <span class="k-util-btn">↓</span>
+                </label>
+                <label style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border:1px solid var(--border-default); border-radius:7px; font-size:12px; cursor:pointer;">
+                  <span style="display:flex; align-items:flex-start; gap:8px;"><input type="checkbox" checked /><span><strong style="font-family:var(--font-mono); font-size:11.5px; display:block;">7G-AOSATNACHTHANTRUOCBIENTAU-phieu-thong-so.pdf</strong><span style="color:var(--ink-muted);">phiếu thông số, in được</span></span></span>
+                  <span class="k-util-btn">↓</span>
+                </label>
+                <label style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border:1px solid var(--border-default); border-radius:7px; font-size:12px; cursor:pointer;">
+                  <span style="display:flex; align-items:flex-start; gap:8px;"><input type="checkbox" checked /><span><strong style="font-family:var(--font-mono); font-size:11.5px; display:block;">7G-AOSATNACHTHANTRUOCBIENTAU-luoi.json</strong><span style="color:var(--ink-muted);">lưới + bảng màu để nạp lại</span></span></span>
+                  <span class="k-util-btn">↓</span>
+                </label>
+                <label style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border:1px solid var(--border-default); border-radius:7px; font-size:12px; cursor:pointer;">
+                  <span style="display:flex; align-items:flex-start; gap:8px;"><input type="checkbox" checked /><span><strong style="font-family:var(--font-mono); font-size:11.5px; display:block;">7G-AOSATNACHTHANTRUOCBIENTAU.dat</strong><span style="color:var(--ink-muted);">mở trong KnitPaint → ra .000 · chờ bảng mã xưởng</span></span></span>
+                  <span class="k-util-btn">↓</span>
+                </label>
+              </div>
+
+              <div id="exp-banner" class="callout callout-warn" style="margin:0 0 12px; padding:9px 12px; font-size:12px;">
+                <span>▲</span><span>Tải được, nhưng còn mục cam nên xem lại trước khi gửi thợ máy.</span>
+              </div>
+
+              <button class="k-btn k-btn-primary" id="exp-zip-btn" style="width:100%;" onclick="alert('Đang đóng gói các file đã tick vào .zip!')">↓ Tạo gói .zip (5 tệp)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== SCREEN 6: KẾT NỐI AI ========== -->
+        <div class="proto-screen" id="screen-ai">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:14px; margin-bottom:14px; flex-wrap:wrap;">
+            <div>
+              <h3 style="font-family:var(--font-display); font-size:21px; margin:0;">Kết nối AI</h3>
+              <p style="margin:4px 0 0; font-size:13px; color:var(--ink-secondary);">AI chỉ hiểu mô tả và giải thích lỗi. Lưới mũi, kiểm lỗi và file BMP luôn do engine tất định làm. Không kết nối gì thì app vẫn chạy bằng bộ luật tích hợp, miễn phí.</p>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <span class="k-badge k-badge-pass">● Ollama: Đang chạy cục bộ</span>
+              <span class="k-badge k-badge-pass">● Bộ luật tích hợp: Luôn bật</span>
+            </div>
+          </div>
+
+          <!-- Routing Card -->
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-title"><span>Dùng module nào cho việc gì</span></div>
+            <div class="grid-2">
+              <div>
+                <label style="font-size:12px; font-weight:600; display:block; margin-bottom:5px;">Hiểu mô tả tiếng Việt</label>
+                <select class="k-select"><option>Ollama (model mở trên máy)</option><option>Bộ luật tích hợp</option></select>
+                <div class="slider-hint" style="margin-top:4px;">Chỉ hiện module đã kết nối. Module ngoài lỗi hoặc quá giờ thì tự quay về bộ luật.</div>
+              </div>
+              <div>
+                <label style="font-size:12px; font-weight:600; display:block; margin-bottom:5px;">Giải thích lỗi và cách sửa</label>
+                <select class="k-select"><option>Ollama (model mở trên máy)</option><option>Bộ luật tích hợp</option></select>
+                <div class="slider-hint" style="margin-top:4px;">Chỉ hiện module đã kết nối. Module ngoài lỗi hoặc quá giờ thì tự quay về bộ luật.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2-Column Provider Grid -->
+          <div class="grid-2">
+            <!-- Ollama (Active highlight) -->
+            <div class="card" style="border:2px solid var(--brand-gold-amber); background:#FFFDF7;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
+                <strong>Ollama (model mở trên máy)</strong>
+                <span class="k-badge k-badge-brand">★ Đang dùng</span>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+                <span class="k-badge k-badge-info">Chạy trên máy</span>
+                <span class="k-badge k-badge-pass">Miễn phí</span>
+                <span class="k-badge k-badge-pass">Đã cấu hình, bấm Kiểm tra</span>
+              </div>
+              <p style="font-size:12px; color:var(--ink-secondary); margin:0 0 12px;">Chạy trên máy, không gửi dữ liệu ra Internet. Cần cài Ollama và tải model (ví dụ <code class="inline">qwen2.5:7b</code>).</p>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="k-btn k-btn-sm k-btn-secondary">Sửa cấu hình</button>
+                <button class="k-btn k-btn-sm k-btn-secondary">Kiểm tra kết nối</button>
+                <button class="k-btn k-btn-sm k-btn-ghost" style="color:var(--status-err-text);">Ngắt kết nối</button>
+              </div>
+            </div>
+
+            <!-- Built-in Rule Engine -->
+            <div class="card" style="margin-top:0;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+                <strong>Bộ luật tích hợp</strong>
+                <span class="k-badge k-badge-pass">● Luôn bật</span>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+                <span class="k-badge k-badge-info">Tích hợp sẵn</span>
+                <span class="k-badge k-badge-pass">Miễn phí</span>
+              </div>
+              <p style="font-size:12px; color:var(--ink-secondary); margin:0 0 12px;">Chạy trên máy, không gửi dữ liệu đi đâu. Luôn làm dự phòng tự động khi module ngoài lỗi hoặc quá giờ.</p>
+              <button class="k-btn k-btn-sm k-btn-secondary">Kiểm tra kết nối</button>
+            </div>
+
+            <!-- Gemini -->
+            <div class="card" style="margin-top:0;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+                <strong>Google Gemini</strong>
+                <span class="k-badge k-badge-info">Chưa kết nối</span>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+                <span class="k-badge k-badge-info">Dịch vụ đám mây</span>
+                <span class="k-badge k-badge-info">Có gói miễn phí giới hạn lượt</span>
+              </div>
+              <p style="font-size:12px; color:var(--ink-secondary); margin:0 0 12px;">Gửi mô tả lên Google. Ở gói miễn phí, Google có thể dùng dữ liệu để cải thiện sản phẩm: không gõ thông tin bí mật của khách vào mô tả.</p>
+              <div style="display:flex; gap:8px;">
+                <button class="k-btn k-btn-sm k-btn-primary">Kết nối</button>
+                <button class="k-btn k-btn-sm k-btn-secondary" disabled>Kiểm tra kết nối</button>
+              </div>
+            </div>
+
+            <!-- Claude -->
+            <div class="card" style="margin-top:0;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+                <strong>Claude (Anthropic)</strong>
+                <span class="k-badge k-badge-info">Chưa kết nối</span>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+                <span class="k-badge k-badge-info">Dịch vụ đám mây</span>
+                <span class="k-badge k-badge-warn">Trả phí theo lượng dùng</span>
+              </div>
+              <p style="font-size:12px; color:var(--ink-secondary); margin:0 0 12px;">Gửi mô tả lên Anthropic qua API. Có tính phí: chỉ bật khi xưởng đồng ý chi phí.</p>
+              <div style="display:flex; gap:8px;">
+                <button class="k-btn k-btn-sm k-btn-primary">Kết nối</button>
+                <button class="k-btn k-btn-sm k-btn-secondary" disabled>Kiểm tra kết nối</button>
+              </div>
+            </div>
+
+            <!-- OpenAI-compatible -->
+            <div class="card" style="margin-top:0; grid-column:1 / -1;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                <div>
+                  <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+                    <strong>Dịch vụ tương thích OpenAI</strong>
+                    <span class="k-badge k-badge-info">Tùy chọn</span>
+                    <span class="k-badge k-badge-info">Tùy nơi cung cấp</span>
+                    <span class="k-badge k-badge-info">Chưa kết nối</span>
+                  </div>
+                  <div style="font-size:12px; color:var(--ink-secondary);">Kết nối tới endpoint tương thích chuẩn OpenAI (LM Studio, vLLM, OpenRouter...).</div>
+                </div>
+                <div style="display:flex; gap:8px;">
+                  <button class="k-btn k-btn-sm k-btn-primary">Kết nối</button>
+                  <button class="k-btn k-btn-sm k-btn-secondary" disabled>Kiểm tra kết nối</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 8: SCREEN-BY-SCREEN BA & DEV SPEC ==================== -->
+    <section class="doc-section" id="sec-screen-specs">
+      <div class="section-eyebrow">Phần 08 · Đặc tả Nghiệp vụ & Kỹ thuật Chi tiết (BA / QA / Dev)</div>
+      <h2 class="section-title">Bảng Đặc tả 6 Màn hình (Bám sát 100% Tính năng Đang có)</h2>
+      <p class="section-desc">
+        Tài liệu đối chiếu cuối cùng giữa BA, Design và Dev — liệt kê đầy đủ cấu trúc layout, danh sách trường dữ liệu, luật kiểm tra (validation) và trạng thái đặc biệt của từng màn hình.
+      </p>
+
+      <div class="spec-table-wrap">
+        <table class="spec-table">
+          <thead>
+            <tr>
+              <th style="width:160px;">Màn hình & Route</th>
+              <th style="width:210px;">Bố cục & Kích thước</th>
+              <th>Thành phần & Dữ liệu bắt buộc (100% từ bản gốc)</th>
+              <th>Quy tắc BA / Validation / Edge Cases</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Thư viện mẫu</strong><br/><code class="inline">/library</code></td>
+              <td>Top-Nav 64px · Container 1360px · Grid 4 cột (gap 16px)</td>
+              <td>
+                • Header: <em>Thư viện mẫu</em>, đếm tổng (<code class="inline">23 mẫu</code>), nút <code class="inline">+ Tạo mẫu mới</code>.<br/>
+                • Toolbar: Ô tìm kiếm (tên, khách, thẻ), bộ lọc <code class="inline">Tất cả / 7G / 12G</code>, sắp xếp <code class="inline">Mới nhất</code>.<br/>
+                • Card: Thumbnail nền <code class="inline">#EEF0F4</code>, badge <code class="inline">Nháp / Đã xuất</code> ở góc trái, checkbox chọn nhiều ở góc phải, tên mẫu, dòng thông số (<code class="inline">khách · cỡ kim · kim×hàng · ngày</code>), tối đa 2 tag không trùng tiêu đề, nút <code class="inline">Mở</code> (Primary), <code class="inline">Biến tấu</code> (Secondary), icon Xóa.
+              </td>
+              <td>
+                • Xóa 1 hoặc nhiều mẫu phải mở modal xác nhận.<br/>
+                • Khi lọc không ra kết quả → hiện Empty State có nút <em>Xóa bộ lọc</em>.<br/>
+                • Không lặp lại tag đã xuất hiện trong tiêu đề mẫu.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>2. Tạo mẫu mới</strong><br/><code class="inline">/create</code></td>
+              <td>Top-Nav 64px · Container căn giữa 960px · 3-step Wizard</td>
+              <td>
+                • Stepper: <code class="inline">1 Nguồn hoa văn</code> → <code class="inline">2 Nạp nội dung</code> → <code class="inline">3 Sản phẩm & kích thước</code>.<br/>
+                • 3 thẻ nguồn: <em>Chụp / Tải ảnh có sẵn</em>, <em>Biến tấu từ kho mẫu cũ</em>, <em>Mô tả để AI vẽ mới</em>.<br/>
+                • Dải chọn nhanh <em>3 mẫu gần nhất</em> ở đáy thẻ.<br/>
+                • Footer: <code class="inline">Hủy</code> (trái), <code class="inline">Tiếp tục →</code> (phải).
+              </td>
+              <td>
+                • Phải chọn 1 trong 3 nguồn mới kích hoạt nút <em>Tiếp tục</em>.<br/>
+                • Cuối bước 3, khi engine dựng lưới và trả 3 phương án → hiển thị <strong>AI Loading Skeleton</strong> kèm chú thích chạy cục bộ.<br/>
+                • Nếu chọn <em>Mô tả để AI vẽ mới</em> mà chưa kết nối LLM ngoài → tự fallback sang <em>Bộ luật tích hợp</em>.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>3. Studio (CAD)</strong><br/><code class="inline">/studio</code></td>
+              <td>Top-Nav <strong>Compact 44px</strong> · Context Strip 34px · 3 cột (<code class="inline">46px | 1fr | 296px</code>)</td>
+              <td>
+                • Subbar: <code class="inline">Cơ bản / Chuyên sâu</code>; chế độ xem <code class="inline">Lưới màu / Vân sợi / Lớp mũi / Float / Song song</code>; Zoom (<code class="inline">-, 88%, +, Vừa màn</code>); đổi nền CAD (<code class="inline">#E6E8EC / #1F242B</code>); badge <code class="inline">0 đoạn float</code>, <code class="inline">Lưu</code>, <code class="inline">Xuất xưởng →</code>, nút thu gọn bảng phải.<br/>
+                • Bottom bar: <code class="inline">Màu sợi</code> (tối đa 4 màu kèm phím <code class="inline">1–4</code>) + <code class="inline">Mẫu con (kéo thả)</code> (<code class="inline">Bo 1×1, Bo 2×2, Vặn thừng 6×8, Jacquard thoi, Sọc 2 hàng</code>).<br/>
+                • Inspector 4 tab (<code class="inline">Chỉnh nhanh, Cấu hình, AI kiểm, Mũi</code>): <em>Số màu sợi (2–4)</em>, <em>Độ sạch nhiễu (0–8 mũi)</em>, <em>Kiểu mặt sau (Sợi nổi/Mặt chim/Thang)</em>, <em>Ngưỡng float (2–8 mũi)</em>, <em>Tỷ lệ ô ngang/dọc (0.50–1.20)</em>.
+              </td>
+              <td>
+                • Nếu chưa mở mẫu nào → hiện Empty State có 2 nút <em>Mở Thư viện</em> và <em>+ Tạo mới</em>.<br/>
+                • Giới hạn cứng tối đa <strong>4 màu sợi/hàng</strong>.<br/>
+                • Hỗ trợ đầy đủ phím tắt: <code class="inline">Ctrl+Z/Y</code>, <code class="inline">Space</code> (pan), <code class="inline">1–4</code>, <code class="inline">+/-/0</code>.<br/>
+                • Mọi thay đổi trên lưới cập nhật trạng thái lưu ở Context Strip.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>4. Tính dáng & nhảy size</strong><br/><code class="inline">/sizing</code></td>
+              <td>Top-Nav 64px · Context Strip · 2 cột (<code class="inline">1.45fr | 1fr</code>)</td>
+              <td>
+                • Toggles: <code class="inline">7G / 12G</code> và <code class="inline">Một size / Nhảy size</code>.<br/>
+                • Mật độ: <code class="inline">Kim/10cm</code> (28), <code class="inline">Hàng/10cm</code> (40), collapsible <em>Tính mật độ từ miếng thử</em>.<br/>
+                • Đủ 15 ô số đo gom 3 nhóm: <strong>Thân áo</strong> (4 ô), <strong>Vai & Cổ</strong> (5 ô), <strong>Tay áo</strong> (6 ô) + collapsible <em>Quy tắc giảm kim</em>.<br/>
+                • Cột phải: Thanh đo giới hạn <strong>336 kim</strong> + Sơ đồ SVG cập nhật trực tiếp số kim/hàng.
+              </td>
+              <td>
+                • Công thức tức thời: <code class="inline">Số kim = round(Rộng ngực × Kim/10cm / 10)</code>; <code class="inline">Số hàng = round(Dài áo × Hàng/10cm / 10)</code>.<br/>
+                • Khi <code class="inline">Số kim &gt; 336</code> (giường máy GD-H122S) → thanh đo chuyển Đỏ và báo số kim vượt khổ.<br/>
+                • Nút <code class="inline">Về số mặc định</code> khôi phục toàn bộ 17 giá trị preset.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>5. Xuất xưởng</strong><br/><code class="inline">/export</code></td>
+              <td>Top-Nav 64px · Context Strip · 2 cột (<code class="inline">1.15fr | 1fr</code>) + Phiếu thông số</td>
+              <td>
+                • Cột trái: 5 mục kiểm tra động (<em>Khổ lưới với máy, Số màu mỗi hàng, Bo 1×1, Float dài, Định dạng BMP với phần mềm máy</em>) + nút <code class="inline">Mở Studio sửa →</code> trên mọi mục Cam/Đỏ.<br/>
+                • Cột phải: Chọn máy (<code class="inline">HQ-PDS / APEX3 / Raynen</code>), <code class="inline">BMP 8-bit</code>, <em>Mã bài</em>, <em>Loại sợi</em>, danh sách 5 file (<code class="inline">.bmp, -mockup.png, -phieu-thong-so.pdf, -luoi.json, .dat</code>) có checkbox chọn tải lẻ, banner cảnh báo và nút sticky <code class="inline">Tạo gói .zip</code>.
+              </td>
+              <td>
+                • Chỉ có mục <strong>Xanh/Cam</strong>: Cho phép tải, hiện banner Cam nhắc xem lại.<br/>
+                • Có ≥ 1 mục <strong>Đỏ</strong>: Khóa cứng (<code class="inline">disabled</code>) nút <em>Tạo gói .zip</em> và đổi banner sang Đỏ.<br/>
+                • Nếu nhập <em>Mã bài</em> → tự động ghép tiền tố vào tên cả 5 tệp trong danh sách preview.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>6. Kết nối AI</strong><br/><code class="inline">/ai-settings</code></td>
+              <td>Top-Nav 64px · Container 1360px · Routing Card + Grid 2 cột</td>
+              <td>
+                • Dải trạng thái trực tiếp đầu trang (<code class="inline">Ollama: Đang chạy</code>, <code class="inline">Bộ luật tích hợp: Luôn bật</code>).<br/>
+                • 2 dropdown định tuyến: <em>Hiểu mô tả tiếng Việt</em> & <em>Giải thích lỗi và cách sửa</em>.<br/>
+                • 5 thẻ nhà cung cấp: <em>Ollama</em> (viền nổi đang dùng), <em>Bộ luật tích hợp</em>, <em>Google Gemini</em>, <em>Claude (Anthropic)</em>, <em>Dịch vụ tương thích OpenAI</em> kèm đầy đủ badge chi phí/bảo mật và 3 nút thao tác.
+              </td>
+              <td>
+                • Dropdown định tuyến chỉ liệt kê các module đang ở trạng thái <em>Đã kết nối</em>.<br/>
+                • Bộ luật tích hợp luôn bật, không cho ngắt kết nối (dự phòng bắt buộc).<br/>
+                • Giữ nguyên cảnh báo bảo mật dữ liệu khách hàng trên thẻ <em>Google Gemini</em> và cảnh báo chi phí trên thẻ <em>Claude</em>.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  // ==================== COPY CODE HELPER ====================
+  function copyCode(id, btn) {
+    const text = document.getElementById(id).textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      const orig = btn.textContent;
+      btn.textContent = '✓ Đã sao chép';
+      setTimeout(() => { btn.textContent = orig; }, 1600);
+    });
+  }
+
+  // ==================== DOC SIDEBAR ACTIVE HIGHLIGHT ====================
+  const docLinks = document.querySelectorAll('.doc-nav-link');
+  docLinks.forEach(link => {
+    link.addEventListener('click', () => {
+      docLinks.forEach(l => l.classList.remove('active'));
+      link.classList.add('active');
+    });
+  });
+
+  // ==================== PROTOTYPE NAVIGATION ====================
+  let currentZoom = 88;
+  let currentLibGauge = 'all';
+  let exportBlockingError = false;
+
+  function switchScreen(screenId) {
+    // Update screens
+    document.querySelectorAll('.proto-screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-' + screenId).classList.add('active');
+
+    // Update topnav tabs
+    document.querySelectorAll('#live-topnav .k-nav-tab').forEach(t => {
+      t.classList.toggle('active', t.dataset.screen === screenId);
+    });
+
+    // Compact Top-Nav specifically for Studio CAD
+    const topnav = document.getElementById('live-topnav');
+    const indicator = document.getElementById('proto-mode-indicator');
+    if (screenId === 'studio') {
+      topnav.classList.add('compact');
+      indicator.textContent = 'Top-Nav: Compact 44px (Studio CAD Mode)';
+    } else {
+      topnav.classList.remove('compact');
+      indicator.textContent = 'Top-Nav: Standard 64px';
+    }
+
+    // Context strip on Studio, Sizing, Export
+    const ctxStrip = document.getElementById('live-context-strip');
+    const showCtx = ['studio', 'sizing', 'export'].includes(screenId);
+    ctxStrip.style.display = showCtx ? 'flex' : 'none';
+    ['studio', 'sizing', 'export'].forEach(k => {
+      const el = document.getElementById('ctx-' + k);
+      if (el) el.classList.toggle('active', k === screenId);
+    });
+
+    // Close popover if open
+    document.getElementById('machine-popover').classList.remove('open');
+  }
+
+  function toggleMachinePopover() {
+    document.getElementById('machine-popover').classList.toggle('open');
+  }
+
+  function toggleLang() {
+    const btn = document.getElementById('lang-toggle');
+    btn.textContent = btn.textContent === 'VI / EN' ? 'EN / VI' : 'VI / EN';
+  }
+
+  function toggleSeg(btn) {
+    btn.parentElement.querySelectorAll('.k-seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  // ==================== SCREEN 1: LIBRARY FILTER & BATCH ====================
+  function setLibGauge(gauge, btn) {
+    currentLibGauge = gauge;
+    toggleSeg(btn);
+    filterLibrary();
+  }
+
+  function filterLibrary() {
+    const q = (document.getElementById('lib-search').value || '').toLowerCase().trim();
+    const cards = document.querySelectorAll('#lib-grid .p-card');
+    let visible = 0;
+    cards.forEach(c => {
+      const okGauge = currentLibGauge === 'all' || c.dataset.gauge === currentLibGauge;
+      const okText = !q || c.dataset.text.includes(q);
+      c.style.display = (okGauge && okText) ? 'flex' : 'none';
+      if (okGauge && okText) visible++;
+    });
+    document.getElementById('lib-count-badge').textContent = visible + ' mẫu hiển thị / 23 mẫu';
+    document.getElementById('lib-empty').style.display = visible === 0 ? 'block' : 'none';
+  }
+
+  function updateBatchBar() {
+    const cnt = document.querySelectorAll('#lib-grid .select-chk:checked').length;
+    const bar = document.getElementById('lib-batch-bar');
+    bar.style.display = cnt > 0 ? 'flex' : 'none';
+    document.getElementById('lib-selected-cnt').textContent = cnt;
+  }
+
+  // ==================== SCREEN 2: CREATE SOURCE ====================
+  function selectSource(el) {
+    document.querySelectorAll('#create-sources .source-opt').forEach(c => {
+      c.style.border = '1px solid var(--border-strong)';
+      c.style.background = '#FFFFFF';
+    });
+    el.style.border = '2px solid var(--ink-primary)';
+    el.style.background = 'var(--brand-gold-tint)';
+  }
+
+  // ==================== SCREEN 3: STUDIO CONTROLS ====================
+  function toggleCadBg() {
+    const vp = document.getElementById('studio-viewport');
+    const btn = document.getElementById('cad-bg-btn');
+    vp.classList.toggle('dark-bg');
+    btn.textContent = vp.classList.contains('dark-bg') ? '◐ Nền Tối' : '◐ Nền Xám';
+  }
+
+  function toggleInspector() {
+    document.getElementById('studio-body').classList.toggle('collapsed');
+  }
+
+  function adjustZoom(delta) {
+    setZoom(Math.min(140, Math.max(50, currentZoom + delta)));
+  }
+
+  function setZoom(val) {
+    currentZoom = val;
+    document.getElementById('studio-zoom-val').textContent = val + '%';
+    const scale = (val / 88).toFixed(2);
+    document.getElementById('cad-stitch-preview').style.transform = 'scale(' + scale + ')';
+  }
+
+  // ==================== SCREEN 4: SIZING LIVE CALCULATOR ====================
+  function recalcSizing() {
+    const k10 = parseFloat(document.getElementById('in-k10').value) || 28;
+    const r10 = parseFloat(document.getElementById('in-r10').value) || 40;
+    const chest = parseFloat(document.getElementById('in-chest').value) || 50;
+    const len = parseFloat(document.getElementById('in-len').value) || 62;
+
+    const needles = Math.round((chest * k10) / 10);
+    const rows = Math.round((len * r10) / 10);
+    const maxNeedles = 336;
+    const pct = Math.round((needles / maxNeedles) * 100);
+
+    document.getElementById('svg-w-label').textContent = needles + ' kim (' + chest + ' cm)';
+    document.getElementById('svg-h-label').textContent = rows + ' hàng (' + len + ' cm)';
+    document.getElementById('cap-ratio-text').textContent = needles + ' / ' + maxNeedles + ' kim (' + pct + '%)';
+
+    const fill = document.getElementById('cap-fill');
+    const badge = document.getElementById('cap-status-badge');
+    fill.style.width = Math.min(100, pct) + '%';
+
+    if (needles > maxNeedles) {
+      fill.style.background = '#DC2626';
+      badge.className = 'k-badge k-badge-err';
+      badge.textContent = '✕ Vượt ' + (needles - maxNeedles) + ' kim';
+    } else if (pct >= 90) {
+      fill.style.background = '#EA580C';
+      badge.className = 'k-badge k-badge-warn';
+      badge.textContent = '▲ Sát giới hạn giường máy';
+    } else {
+      fill.style.background = '#059669';
+      badge.className = 'k-badge k-badge-pass';
+      badge.textContent = '● Trong khổ máy';
+    }
+  }
+
+  function resetSizing() {
+    document.getElementById('in-k10').value = 28;
+    document.getElementById('in-r10').value = 40;
+    document.getElementById('in-chest').value = 50;
+    document.getElementById('in-len').value = 62;
+    recalcSizing();
+  }
+
+  // ==================== SCREEN 5: EXPORT BLOCKING ERROR DEMO ====================
+  function toggleExportBlockError() {
+    exportBlockingError = !exportBlockingError;
+    const row = document.getElementById('exp-color-row');
+    const badge = document.getElementById('exp-color-badge');
+    const desc = document.getElementById('exp-color-desc');
+    const fixBtn = document.getElementById('exp-color-fix');
+    const banner = document.getElementById('exp-banner');
+    const zipBtn = document.getElementById('exp-zip-btn');
+    const simBtn = document.getElementById('sim-err-btn');
+
+    if (exportBlockingError) {
+      row.style.borderColor = 'var(--status-err-border)';
+      row.style.borderLeft = '4px solid #DC2626';
+      badge.className = 'k-badge k-badge-err';
+      badge.textContent = '✕ Phải sửa';
+      desc.textContent = 'Hàng #112 có 5 màu sợi, vượt giới hạn 4 màu/hàng của máy 7G.';
+      fixBtn.style.display = 'inline-flex';
+      banner.className = 'callout callout-err';
+      banner.innerHTML = '<span>✕</span><span>Có 1 lỗi Đỏ bắt buộc sửa trong Studio trước khi tạo gói .zip gửi thợ máy.</span>';
+      zipBtn.disabled = true;
+      simBtn.textContent = 'Quay về trạng thái bình thường';
+    } else {
+      row.style.borderColor = 'var(--border-default)';
+      row.style.borderLeft = '1px solid var(--border-default)';
+      badge.className = 'k-badge k-badge-pass';
+      badge.textContent = '● Đạt';
+      desc.textContent = 'Tối đa 3 màu/hàng, trong giới hạn 4 màu/hàng.';
+      fixBtn.style.display = 'none';
+      banner.className = 'callout callout-warn';
+      banner.innerHTML = '<span>▲</span><span>Tải được, nhưng còn mục cam nên xem lại trước khi gửi thợ máy.</span>';
+      zipBtn.disabled = false;
+      simBtn.textContent = 'Mô phỏng lỗi Đỏ chặn xuất';
+    }
+  }
+</script>
+</body>
+</html>

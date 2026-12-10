@@ -78,6 +78,12 @@ Nguồn: BMP 8-bit của `samples/bmp/` → SDS-ONE Paint A-51 → Send to KnitP
 - Bộ ghi `.DAT` chưa có trên main; nhánh `claude/dat-writer-draft` không merge (David 07/12), sau G0 viết mới sạch. Ở G0 dùng script dùng một lần, không vào main.
 - Kế thừa mã knitout_to_dat_python (MIT, pre-alpha v0.0.4) phải giữ LICENSE và ghi nguồn.
 
+### 2.6 Soát lại `pm.zip` bằng bộ giải mã mới (10/12/2026)
+Chạy lại trên 12 `.DAT` của kho `pm.zip` (204 mục, 7.619.273 byte giải nén, khớp báo cáo 07/12). [Đã kiểm chứng]
+- **Khớp:** 12/12 giải LZSS đúng kích thước khai báo; RLE ra đúng 4096 × 8192, không dư byte; palette đọc theo ô `mã XOR 1` ra đúng mã 0–7 là đen, đỏ, lục, vàng, lam, tím, lơ, trắng.
+- **Lệch (cần đọc lại kết luận cũ):** bản vẽ có nhiều mã **≥ 100** trải trong vùng bàn kim (x khoảng 94 đến 2900): 101, 102, 201 (146.508 ô), 202, 203, 204, 205, 211, 212, 222, 243. Mã 102 có ở 12/12 tệp, 201 ở 8/12, 243 ở 7/12. Theo file 09 và 12 đây là **màu đặc biệt/mã điều khiển** (intarsia 101…, jacquard 201…), cần bước Dev. mới thành mã mũi (khớp việc kho có 1 tệp `.666` và 3 tệp `.999`), nên danh sách "27 mã bàn kim, 7 mã có ở 12/12" của báo cáo 07/12 không nên đọc như mã mũi thuần.
+- **Chưa làm được:** tách đúng vùng bàn kim khỏi cột Option Line theo từng hàng (dùng dấu 13 và khung hàng) để đếm lại chính xác; phép đếm thô trong x 90–3000 ra 48 mã khác 0, còn lẫn Option Line. Việc tiếp theo: tách vùng rồi liệt kê mã thật sự nằm trong bàn kim, và mã nào chỉ ở Option Line.
+
 ## 3. `.PAK` (package base pattern)
 
 737 file trong `KnitPaint/.../SHAPE/` của bộ cài (Doubling 396, PPK 60, PC1 32, PF0 30, nhóm FUS/IFFUS/UFUS, CKIC/DKIC...). Đọc toàn bộ 07/12; chỉ mục từng file ở thư mục chia sẻ (`pak-chi-muc.csv`). Không nén, không mã hóa. [Đã kiểm chứng] trừ chỗ ghi khác.
@@ -124,6 +130,7 @@ Code: `backend/engine/bmp_export.py`. [Đã kiểm chứng] đọc mã
 | Stoll M1plus / CREATE PLUS | | BMP/TIF/PCX, 1 pixel = 1 mũi, tự giảm màu; CREATE PLUS 2.10 nhập bmp/jpg/png |
 | Raynen QiLi KnitCAD | `.KNI`; máy `.001` + CNT/PAT/PRM/SET/YAR | Mở BMP và DAT; nhập BMP có bảng dịch màu sang mã Raynen |
 | Hengqiang 制版 980 | Xuất CNT, PAT | [Chưa biết] sổ tay EN 2025 chưa đọc |
+| CKS-KNITTING | `.LG` (vd `M001-CO-M_AD_12G.LG`, 29.521 byte) | **Không giống `.DAT` Shima.** Đầu file `LOGICA\0`, chuỗi ` CopyRight LKS  `, sau đó tên `Empty`; phần thân entropy 7,87 bit/byte (đã nén hoặc mã hóa), không có chữ ký `SDS LZSS`. `slogica.dll` của Paint có chuỗi ` CopyRight Logica  ` và lớp `TDrawGridLogica`: cùng họ thư viện Logica, nhưng chưa thấy đuôi `.LG` trong `slogica.dll`. Chưa giải mã được nội dung; cần phần mềm CKS-KNITTING hoặc cặp mẫu `.LG` với hình biết trước. [Đã kiểm chứng] 10/12 trừ chỗ ghi khác |
 | Knitout (`.k`) | Văn bản lệnh dệt trung gian | Nguồn mở; tham khảo cho v1.5 |
 
 NotebookLM gán `.kni/.001` cho Hengqiang, kiểm chứng 02/12 gán cho Raynen: [Nghi vấn] có thể cả hai dùng tên giống nhau.

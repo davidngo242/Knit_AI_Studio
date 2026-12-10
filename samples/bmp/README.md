@@ -12,9 +12,11 @@ Mỗi mẫu có 3 biến thể:
 
 | Hậu tố | Định dạng | Ghi chú |
 |---|---|---|
-| `_8bit` | 8-bit indexed, bảng màu 256 ô, màu đầu tiên = mã **0** | Mặc định hiện tại cho APEX3 / HQ-PDS / Raynen |
-| `_8bit_idx1` | 8-bit indexed, màu đầu tiên = mã **1** (mã 0 bỏ trống, màu đen) | Dùng nếu CAD coi mã 0 là "ô trống" |
-| `_24bit` | 24-bit RGB | Dùng nếu CAD chỉ nhận ảnh màu thật |
+| `_8bit` | 8-bit indexed, bảng màu 256 ô, màu đầu tiên = mã **0** | Chỉ để thử: G0 cho thấy KnitPaint coi mã 0 là ô trống |
+| `_8bit_idx1` | 8-bit indexed, màu đầu tiên = mã **1** (mã 0 bỏ trống) | **Dạng bộ xuất BMP của app ghi** (G0 10/12/2026) |
+| `_24bit` | 24-bit RGB | Không dùng: Paint không có số màu, không Send được sang KnitPaint |
+
+Từ 10/12/2026 mọi biến thể 8-bit ghi **256 mục bảng màu đều khác nhau về RGB** (mục không dùng có màu đệm riêng), vì Paint gộp hai mục cùng RGB về mã thấp hơn. Đã sinh lại các file `_8bit` và `_8bit_idx1`; các file 9 mẫu trong thư mục G0 trên Drive là bản cũ.
 
 Bảng mã màu (8-bit, biến thể `_8bit`; cộng thêm 1 cho `_8bit_idx1`):
 

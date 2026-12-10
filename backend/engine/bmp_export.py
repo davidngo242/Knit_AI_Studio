@@ -5,7 +5,19 @@ Writes Windows BMP files with a BITMAPINFOHEADER (40 bytes) and
 
 * 8-bit indexed: the stitch grid holds palette indices (yarn/colour codes),
   the colour table is always written with 256 entries.
-* 24-bit BGR: each stitch is written as its palette colour.
+* 24-bit BGR: each stitch is written as its palette colour (low-level only:
+  no CAD export profile uses it, see below).
+
+G0 findings (KnitPaint A-51, 09/12/2026, ``docs/g0/ket-qua-thu-nap-bmp-2026-12-09.md``)
+that the CAD export profiles follow:
+
+* only 8-bit BMP with a colour table can be sent to KnitPaint (24-bit has no
+  colour numbers); there is therefore no 24-bit export profile;
+* code 0 means "no stitch", so codes start at 1 (``index_offset=1``);
+* every colour-table entry has its own RGB: Paint merges entries with equal
+  RGB into the lower code, so equal colours are nudged by one RGB step;
+* codes 100 and above are control codes in KnitPaint, never written
+  (``max_code=99``).
 
 Rows are stored bottom-up and padded to a multiple of 4 bytes, as required
 by the BMP format. No scaling, smoothing or dithering is ever applied.
@@ -47,14 +59,17 @@ class ExportProfile:
     # Index written for palette entry 0. Some CADs reserve code 0 as
     # "empty"; setting 1 shifts every stitch code by +1.
     index_offset: int = 0
+    # Highest code written; 100+ are control codes in KnitPaint (G0).
+    max_code: int = 255
     confirmed: bool = False
 
 
 EXPORT_PROFILES: dict[str, ExportProfile] = {
-    "apex3": ExportProfile("apex3", "Shima Seiki APEX3 / KnitPaint", 8),
-    "hq_pds": ExportProfile("hq_pds", "Hengqiang HQ-PDS", 8),
-    "raynen": ExportProfile("raynen", "Raynen KnitCAD", 8),
-    "rgb24": ExportProfile("rgb24", "BMP 24-bit RGB (generic)", 24),
+    # Confirmed on the workshop KnitPaint A-51 / SES122S (G0, 09/12/2026).
+    "apex3": ExportProfile("apex3", "Shima Seiki APEX3 / KnitPaint", 8, index_offset=1, max_code=99, confirmed=True),
+    # Same rules assumed until tried on HQ-PDS / KnitCAD (pending workshop).
+    "hq_pds": ExportProfile("hq_pds", "Hengqiang HQ-PDS", 8, index_offset=1, max_code=99),
+    "raynen": ExportProfile("raynen", "Raynen KnitCAD", 8, index_offset=1, max_code=99),
 }
 
 
@@ -75,7 +90,37 @@ def _ppm_from_gauge(gauge: float | None) -> int:
     return round(gauge * INCH_PER_METER)
 
 
-def _validate(grid: np.ndarray, palette: Sequence[RGB], index_offset: int) -> np.ndarray:
+def _next_free(rgb: RGB, taken: set[RGB]) -> RGB:
+    """First RGB at or after ``rgb`` (as a 24-bit number) that is not taken."""
+    v = (rgb[0] << 16) | (rgb[1] << 8) | rgb[2]
+    while ((v >> 16) & 255, (v >> 8) & 255, v & 255) in taken:
+        v = (v + 1) & 0xFFFFFF
+    return (v >> 16) & 255, (v >> 8) & 255, v & 255
+
+
+def colour_table_rgb(palette: Sequence[RGB], index_offset: int = 0) -> list[RGB]:
+    """RGB for all 256 colour-table entries, every entry distinct.
+
+    Palette entry *i* sits at ``i + index_offset`` and keeps its colour unless an
+    earlier entry already has it (then it moves by one RGB step). Unused entries
+    (including code 0 when ``index_offset`` > 0) get distinct filler colours that
+    never collide with a used one.
+    """
+    table: list[RGB | None] = [None] * MAX_PALETTE
+    taken: set[RGB] = set()
+    for i, colour in enumerate(palette):
+        rgb = _next_free((int(colour[0]), int(colour[1]), int(colour[2])), taken)
+        table[i + index_offset] = rgb
+        taken.add(rgb)
+    for j in range(MAX_PALETTE):
+        if table[j] is None:
+            base: RGB = (255, 255, 255) if j == 0 else (j, 255 - j, (j * 37) % 256)
+            table[j] = _next_free(base, taken)
+            taken.add(table[j])
+    return table  # type: ignore[return-value]
+
+
+def _validate(grid: np.ndarray, palette: Sequence[RGB], index_offset: int, max_code: int = 255) -> np.ndarray:
     if grid.ndim != 2:
         raise BmpExportError(f"grid must be 2-D (rows × needles), got shape {grid.shape}")
     height, width = grid.shape
@@ -92,6 +137,12 @@ def _validate(grid: np.ndarray, palette: Sequence[RGB], index_offset: int) -> np
     for i, colour in enumerate(palette):
         if len(colour) != 3 or any(not (0 <= int(c) <= 255) for c in colour):
             raise BmpExportError(f"palette[{i}] = {colour!r} is not an RGB triple 0..255")
+    top_code = len(palette) - 1 + index_offset
+    if top_code > max_code:
+        raise BmpExportError(
+            f"palette of {len(palette)} colours needs code {top_code}, above the allowed {max_code} "
+            "(codes 100 and above are control codes in KnitPaint)"
+        )
     lo, hi = int(grid.min()), int(grid.max())
     if lo < 0 or hi >= len(palette):
         raise BmpExportError(f"grid indices {lo}..{hi} outside palette 0..{len(palette) - 1}")
@@ -104,6 +155,7 @@ def encode_bmp(
     *,
     bit_depth: BitDepth = 8,
     index_offset: int = 0,
+    max_code: int = 255,
     gauge: float | None = None,
 ) -> bytes:
     """Encode a stitch grid to uncompressed BMP bytes.
@@ -111,23 +163,27 @@ def encode_bmp(
     ``grid[row][needle]`` holds a palette index; row 0 is the top row as
     seen on screen (it is written last, BMP being bottom-up).
     ``index_offset`` only applies to 8-bit output: palette entry *i* is
-    written as code ``i + index_offset`` and lower codes are left black.
+    written as code ``i + index_offset``; lower codes are unused fillers with
+    their own distinct colour. ``max_code`` caps the highest code written.
     ``gauge`` (needles/inch) is stored as the horizontal resolution; the
     vertical one is set equal because course density is not known yet.
     """
     if bit_depth not in (8, 24):
         raise BmpExportError(f"bit_depth must be 8 or 24, got {bit_depth}")
-    arr = _validate(np.asarray(grid), palette, index_offset if bit_depth == 8 else 0)
+    arr = _validate(np.asarray(grid), palette, index_offset if bit_depth == 8 else 0,
+                    max_code if bit_depth == 8 else 255)
     height, width = arr.shape
     stride = _row_stride(width, bit_depth)
     pal = np.asarray(palette, dtype=np.uint8).reshape(-1, 3)
 
     if bit_depth == 8:
         pixels = (arr + index_offset).astype(np.uint8)
+        rgb_table = np.asarray(colour_table_rgb([tuple(int(c) for c in p) for p in pal], index_offset),
+                               dtype=np.uint8)
         table = np.zeros((MAX_PALETTE, 4), dtype=np.uint8)  # B, G, R, reserved
-        table[index_offset : index_offset + len(pal), 0] = pal[:, 2]
-        table[index_offset : index_offset + len(pal), 1] = pal[:, 1]
-        table[index_offset : index_offset + len(pal), 2] = pal[:, 0]
+        table[:, 0] = rgb_table[:, 2]
+        table[:, 1] = rgb_table[:, 1]
+        table[:, 2] = rgb_table[:, 0]
         colour_table = table.tobytes()
         clr_used = MAX_PALETTE
         row_bytes = width
@@ -178,6 +234,7 @@ def export_bmp(
         palette,
         bit_depth=prof.bit_depth,
         index_offset=prof.index_offset,
+        max_code=prof.max_code,
         gauge=gauge,
     )
     out = Path(path)

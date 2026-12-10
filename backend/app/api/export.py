@@ -109,7 +109,7 @@ def _sheet_html(sheet: dict, created: str) -> str:
     ]
     info = "".join(f"<tr><th>{k}</th><td>{v}</td></tr>" for k, v in rows)
     cols = "".join(
-        f"<tr><td>{c['index']}</td><td><span class=sw style='background:{e(c['hex'])}'></span> {e(c['hex'])}</td>"
+        f"<tr><td>{c.get('bmp_code', c['index'])}</td><td><span class=sw style='background:{e(c['hex'])}'></span> {e(c['hex'])}</td>"
         f"<td>{e(c['name'])}</td><td>Cò {c['carrier']}</td><td>{e(c['yarn_code'])}</td><td>{c['stitches']}</td></tr>"
         for c in sheet["colours"]
     )
@@ -122,7 +122,7 @@ table{{border-collapse:collapse;margin:8px 0}}th,td{{border:1px solid #c9d3e3;pa
 @media print{{body{{margin:12mm}}}}</style>
 <h1>Phiếu thông số kỹ thuật</h1><table>{info}</table>
 <h2>Bảng màu sợi</h2><table><tr><th>Mã BMP</th><th>Màu</th><th>Tên</th><th>Cò</th><th>Mã sợi</th><th>Số mũi</th></tr>{cols}
-<tr><td>{len(sheet['colours'])}</td><td><span class=sw style='background:#ffffff'></span> #ffffff</td><td colspan=4>Ngoài hình mảnh, không dệt (mã chờ xưởng chốt)</td></tr></table>
+<tr><td>{sheet.get('outside_code', len(sheet['colours']))}</td><td><span class=sw style='background:#ffffff'></span> #ffffff</td><td colspan=4>Ngoài hình mảnh, không dệt (mã chờ xưởng chốt)</td></tr></table>
 <h2>Cần lưu ý</h2><ul>{warn}</ul>
 <p style="color:#53627a">Tạo bởi KnitAI Studio lúc {e(created)}. BMP hàng 1 nằm dưới cùng ảnh. Định dạng chưa nạp thử trên máy: nạp thử 1 mẫu trước khi chạy hàng.</p>
 </html>"""
@@ -138,7 +138,8 @@ def export_package(req: PackageRequest) -> Response:
     prof = EXPORT_PROFILES[req.machine]
     try:
         bmp = encode_bmp(bmp_grid, [*rgb, OUTSIDE_RGB], bit_depth=prof.bit_depth,
-                         index_offset=prof.index_offset, gauge=preset.needles_per_inch)
+                         index_offset=prof.index_offset, max_code=prof.max_code,
+                         gauge=preset.needles_per_inch)
     except BmpExportError as exc:
         raise HTTPException(422, f"Không ghi được BMP: {exc}") from exc
 
@@ -152,7 +153,7 @@ def export_package(req: PackageRequest) -> Response:
         yarn_codes=req.yarn_codes, wales_per_10cm=preset.density_per_10cm.wales,
         courses_per_10cm=preset.density_per_10cm.courses, pending=preset.pending_workshop,
         size_cm=(req.wcm, req.hcm) if req.wcm and req.hcm else None, float_limit=req.float_limit,
-        float_count=req.float_count, warnings=warnings, origin=req.origin,
+        float_count=req.float_count, warnings=warnings, origin=req.origin, code_offset=prof.index_offset,
     )
     base = export_basename(req.gauge, req.code, req.name)
     buf = io.BytesIO()
@@ -163,7 +164,8 @@ def export_package(req: PackageRequest) -> Response:
         except ImportError:
             z.writestr(f"{base}-phieu-thong-so.html", _sheet_html(sheet, created))
         z.writestr(f"{base}-luoi.json", json.dumps(
-            {"sheet": sheet, "outside_index": k, "grid": g.tolist(), "machine_profile": prof.key},
+            {"sheet": sheet, "outside_index": k, "outside_code": k + prof.index_offset,
+             "code_offset": prof.index_offset, "grid": g.tolist(), "machine_profile": prof.key},
             ensure_ascii=False, separators=(",", ":")))
         if req.mockup_png:
             if not req.mockup_png.startswith("data:image/png;base64,"):
@@ -223,7 +225,7 @@ def _download(content: bytes, media: str, filename: str) -> Response:
 @router.post("/techsheet")
 def techsheet(req: SheetRequest, format: Literal["html", "pdf", "json"] = Query("html")) -> Response:
     preset, grid, palette = _prepare(req)
-    sheet = build_tech_sheet(grid, palette, preset, req.title)
+    sheet = build_tech_sheet(grid, palette, preset, req.title, code_offset=EXPORT_PROFILES["apex3"].index_offset)
     base = safe_name(req.title) + "_phieu-thong-so"
     if format == "json":
         sheet = {k: v for k, v in sheet.items() if k != "preview_png"}

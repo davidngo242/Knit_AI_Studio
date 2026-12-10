@@ -45,6 +45,7 @@ def build_package_sheet(
     float_count: int = 0,
     warnings: list[str] | None = None,
     origin: str = "",
+    code_offset: int = 0,
 ) -> dict:
     """Sinh dữ liệu Tech Sheet (EX5): dòng máy, cỡ kim, mật độ, kim × hàng, bảng màu sợi, cảnh báo.
 
@@ -57,6 +58,7 @@ def build_package_sheet(
     for i, hx in enumerate(palette_hex):
         colours.append({
             "index": i,
+            "bmp_code": i + code_offset,  # mã ghi trong BMP (G0: bắt đầu từ 1, 0 = ô trống)
             "hex": hx,
             "name": color_names[i] if i < len(color_names) else "",
             "carrier": i + 1,
@@ -78,6 +80,7 @@ def build_package_sheet(
         "stitches_inside": int(inside.sum()),
         "max_colors_per_row": max(per_row) if per_row else 0,
         "colours": colours,
+        "outside_code": len(palette_hex) + code_offset,
         "float_limit": float_limit,
         "float_count": float_count,
         "warnings": list(warnings or []),
@@ -162,7 +165,7 @@ def render_package_pdf(sheet: dict, created: str = "") -> bytes:
         c.setFillColorRGB(0, 0, 0)
         c.setFont(font, 9)
         c.drawString(x0 + 6 * mm, y, T(
-            f'#{col["index"]}  {col["hex"]}  {col["name"]}  cò {col["carrier"]}  '
+            f'#{col.get("bmp_code", col["index"])}  {col["hex"]}  {col["name"]}  cò {col["carrier"]}  '
             f'{col["yarn_code"]}  {col["stitches"]} mũi')[:110])
         y -= 5 * mm
     # Same outside-piece row as the HTML fallback sheet (api/export.py _sheet_html).
@@ -175,7 +178,7 @@ def render_package_pdf(sheet: dict, created: str = "") -> bytes:
     c.setFillColorRGB(0, 0, 0)
     c.setFont(font, 9)
     c.drawString(x0 + 6 * mm, y, T(
-        f'#{len(sheet["colours"])}  #ffffff  Ngoài hình mảnh, không dệt (mã chờ xưởng chốt)')[:110])
+        f'#{sheet.get("outside_code", len(sheet["colours"]))}  #ffffff  Ngoài hình mảnh, không dệt (mã chờ xưởng chốt)')[:110])
     y -= 5 * mm
     y -= 3 * mm
     line("Cần lưu ý", 12, 6 * mm)
@@ -215,7 +218,9 @@ def build_export_pack(
     unknown = [p for p in profiles if p not in EXPORT_PROFILES]
     if unknown:
         raise ValueError(f"Profile BMP không có: {', '.join(unknown)}")
-    sheet = build_tech_sheet(grid, palette_hex, preset, title)
+    # Mọi profile CAD hiện dùng cùng một độ lệch mã; phiếu ghi mã như trong BMP.
+    sheet = build_tech_sheet(grid, palette_hex, preset, title,
+                             code_offset=EXPORT_PROFILES[profiles[0]].index_offset if profiles else 0)
     base = safe_name(title)
     colours = [hex_to_rgb(c) for c in palette_hex]
     buf = io.BytesIO()
@@ -224,7 +229,7 @@ def build_export_pack(
             prof = EXPORT_PROFILES[key]
             z.writestr(f"{base}_{key}.bmp", encode_bmp(
                 grid, colours, bit_depth=prof.bit_depth, index_offset=prof.index_offset,
-                gauge=preset.gauge))
+                max_code=prof.max_code, gauge=preset.gauge))
         z.writestr(f"{base}_phieu-thong-so.html", render_html(sheet))
         if with_pdf:
             try:

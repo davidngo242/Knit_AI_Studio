@@ -309,9 +309,10 @@ def test_calibration_sample_orientation_border_and_variants():
     assert (arr8[2:8, 2] == 2).all() and (arr8[2, 2:6] == 2).all()
     assert arr8[-3, 2] == 0  # bottom-left is background, proving no vertical flip
 
-    # 8bit_idx1 shifts all codes by +1, reserving index 0 as black
+    # 8bit_idx1 shifts all codes by +1, reserving index 0 (= empty in KnitPaint)
     assert np.array_equal(arr_idx1, arr8 + 1)
-    assert tuple(bmp_idx1.getpalette()[:3]) == (0, 0, 0)
+    pal_idx1 = np.array(bmp_idx1.getpalette(), dtype=np.uint8).reshape(256, 3)
+    assert len({tuple(c) for c in pal_idx1}) == 256  # G0: every code its own RGB, no merging in Paint
 
     # 24-bit pixels exactly match palette lookup of 8-bit indices
     pal_rgb = np.array(bmp8.getpalette(), dtype=np.uint8).reshape(256, 3)
@@ -370,7 +371,7 @@ def test_1x1_bmp_roundtrip(bit_depth, offset):
         assert np.asarray(img).tolist() == [[[12, 34, 56]]]
 
 
-def test_export_pack_all_profiles_8bit_and_24bit():
+def test_export_pack_all_profiles_8bit():
     r = client.post(
         "/api/export/pack",
         json={
@@ -378,7 +379,7 @@ def test_export_pack_all_profiles_8bit_and_24bit():
             "grid": [[0, 1, 0], [1, 0, 1]],
             "palette": ["#112233", "#eeddcc"],
             "title": "Pack Test",
-            "profiles": ["apex3", "hq_pds", "raynen", "rgb24"],
+            "profiles": ["apex3", "hq_pds", "raynen"],
             "include_pdf": False,
         },
     )
@@ -406,7 +407,7 @@ def test_export_package_1x1_with_outside_cell():
     info = read_bmp_info(bmp)
     assert (info.width, info.height, info.bit_depth, info.compression) == (2, 1, 8, BI_RGB)
     img = Image.open(io.BytesIO(bmp))
-    assert np.asarray(img).tolist() == [[1, 0]]
+    assert np.asarray(img).tolist() == [[2, 1]]  # ngoài mảnh = mã cuối (k+1), màu 0 = mã 1; mã 0 không dùng
 
 
 @pytest.mark.parametrize("gauge,expected_ppm", [("7G", 276), ("12G", 472)])
@@ -418,7 +419,7 @@ def test_export_pack_and_package_7g_and_12g(gauge, expected_ppm):
             "grid": [[0, 1, 0], [1, 0, 1]],
             "palette": ["#112233", "#eeddcc"],
             "title": f"Pack_{gauge}",
-            "profiles": ["apex3", "hq_pds", "raynen", "rgb24"],
+            "profiles": ["apex3", "hq_pds", "raynen"],
             "include_pdf": False,
         },
     )
@@ -445,5 +446,5 @@ def test_export_pack_and_package_7g_and_12g(gauge, expected_ppm):
     assert (info_pkg.width, info_pkg.height, info_pkg.bit_depth, info_pkg.compression) == (3, 2, 8, BI_RGB)
     assert (info_pkg.x_ppm, info_pkg.y_ppm) == (expected_ppm, expected_ppm)
     img = Image.open(io.BytesIO(z_pkg.read(bmp_name)))
-    assert np.asarray(img).tolist() == [[2, 0, 1], [0, 1, 0]]
+    assert np.asarray(img).tolist() == [[3, 1, 2], [1, 2, 1]]  # mã +1 (G0), ngoài mảnh = 3
 

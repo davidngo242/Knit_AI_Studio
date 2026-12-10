@@ -100,20 +100,21 @@ Nguồn: BMP 8-bit của `samples/bmp/` → SDS-ONE Paint A-51 → Send to KnitP
 - `.SEQ`: vỏ ASCII `START … END`, `REPEAT=<NNN>`, các dòng `<số> <tên.000> <số lượng>`, 10 byte `FF` cuối. Áo có tay: `Back:1 + Front:1 + Sleeve:2`; sát nách `Front:1 + Back:1`; cổ, nẹp, trụ không vào `.SEQ`. [Đã kiểm chứng] vỏ; quy luật gom [Nguồn ngoài]
 - `.QFD`: cố định 2.944 byte; xưởng gần như dùng một preset. [Nguồn ngoài]
 - 104 tệp mã máy KNICAD; một số (`.2026`, `.999`, `.666`, `.CHUADAO`) có bảng Stitch Value (bản ghi 18 byte, dải 10–136). Phân nhóm theo offset chưa xác nhận. [Đã kiểm chứng] dải; nhóm [Nguồn ngoài]
-- `.fls`: 12/12 file ghi `Gage=12`, máy ảo `SES122Si`, MaxCarrier = 8. [Đã kiểm chứng]
+- `.fls`: 12/12 file ghi `Gage=12`, máy ảo `SES122Si`, MaxCarrier = 8. [Đã kiểm chứng] (`.flg` do KnitPaint xưởng lưu 09/12: máy `SES122S`, cùng Gage 12, BedSize 120, MaxCarrier 8.)
 - `.MCN` trong bộ cài (109 file cấu hình máy, chủ yếu FIRST, SWG-V, SWG-X): có `MACH`, `GAGE` (mã số), `CARR`; không có bảng giải nghĩa nên không rút được cỡ kim/khổ. [Chưa biết]
 
 ## 5. BMP do KnitAI xuất (EX4)
 
 Code: `backend/engine/bmp_export.py`. [Đã kiểm chứng] đọc mã
 - BMP Windows, `BITMAPINFOHEADER` 40 byte, `BI_RGB` (không nén), đúng 1 pixel = 1 mũi; không co giãn, không làm mịn, không dithering.
-- 8-bit indexed: lưới chứa chỉ số bảng màu, luôn ghi đủ 256 mục màu. 24-bit: ghi màu BGR của từng mũi.
+- 8-bit indexed: lưới chứa chỉ số bảng màu, luôn ghi đủ 256 mục màu. 24-bit: ghi màu BGR của từng mũi (hàm cấp thấp, **không profile xuất nào dùng**).
+- **Sửa theo G0 (10/12/2026, `bmp_export.py`):** mọi profile CAD chỉ xuất 8-bit; mã bắt đầu từ 1 (`index_offset=1`, màu 0 của bảng màu app = mã 1; mã 0 là ô trống); 256 mục bảng màu **đều khác nhau về RGB** (mục màu trùng bị dịch 1 bậc RGB, mục không dùng nhận màu đệm riêng) để Paint không gộp mã; không ghi mã từ 100 trở lên (`max_code=99`, tối đa 98 màu + 1 mã ngoài mảnh; quá thì báo lỗi 422). Phiếu thông số in "Mã BMP" đúng mã đã ghi.
 - Hàng lưu từ dưới lên, đệm bội số 4 byte. Cạnh tối đa 10.000.
 ![Hình 3.2. Mẫu BMP hiệu chuẩn của repo `samples/bmp/polo_collar_12g_8bit.bmp` (190 × 40 mũi, phóng to 4 lần, mỗi ô vuông là một mũi). Mẫu tự sinh bằng script, không phải mẫu xưởng.](hinh/mau-polo_collar_12g_8bit.png)
 ![Hình 3.3. `samples/bmp/jacquard_7g_8bit.bmp` (110 × 80 mũi, 4 màu, phóng to 5 lần).](hinh/mau-jacquard_7g_8bit.png)
 
-- Profile: `apex3` (Shima APEX3/KnitPaint, 8-bit), `hq_pds` (Hengqiang, 8-bit), `raynen` (Raynen KnitCAD, 8-bit), `rgb24` (24-bit chung).
-- **Chưa nạp thử vào CAD nào.** Chưa biết KnitPaint/Paint giữ chỉ số hay gán lại (N8). SDS-ONE Paint mở được BMP ở chế độ FC (RGB) hoặc CT (256 màu); KnitPaint không nhắc BMP trong help. [Đã kiểm chứng] help
+- Profile: `apex3` (Shima APEX3/KnitPaint, đã nạp thử G0), `hq_pds` (Hengqiang), `raynen` (Raynen KnitCAD); cả ba 8-bit, cùng luật G0 ở trên (HQ-PDS và Raynen chưa nạp thử). Đã bỏ profile `rgb24`.
+- **Đã nạp thử KnitPaint A-51 (G0 09/12/2026):** chỉ số bảng màu được giữ nguyên (N8 đã trả lời), xem mục 2.4. Chưa nạp thử HQ-PDS, Raynen. SDS-ONE Paint mở được BMP ở chế độ FC (RGB) hoặc CT (256 màu); KnitPaint không nhắc BMP trong help. [Đã kiểm chứng] help
 - Rủi ro: mã 1, 2 dùng làm "màu sợi" có thể bị CAD hiểu thành lệnh mũi nếu thợ nạp vào lớp chương trình. Cần bảng ánh xạ theo hãng do thợ chốt khi nạp thử.
 
 ## 6. Hãng khác [Đã kiểm chứng] web 02/12 trừ chỗ ghi khác

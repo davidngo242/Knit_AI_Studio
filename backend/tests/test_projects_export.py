@@ -124,13 +124,13 @@ def test_export_package_contents():
     bmp = z.read("12G-BOCOANPHAT.bmp")
     info = read_bmp_info(bmp)
     assert (info.width, info.height, info.bit_depth) == (4, 3, 8)
-    # hàng 0 (trên cùng) được ghi cuối; ô ngoài mảnh mang mã 2 (= số màu)
+    # hàng 0 (trên cùng) được ghi cuối; mã bắt đầu từ 1 (0 = ô trống ở KnitPaint, G0); ô ngoài mảnh mang mã 3
     stride = 4
     top_row = bmp[info.pixel_offset + 2 * stride: info.pixel_offset + 2 * stride + 4]
-    assert list(top_row) == [2, 0, 1, 0]
+    assert list(top_row) == [3, 1, 2, 1]
     assert z.read("12G-BOCOANPHAT-phieu-thong-so.pdf").startswith(b"%PDF")
     data = json.loads(z.read("12G-BOCOANPHAT-luoi.json"))
-    assert data["outside_index"] == 2 and data["sheet"]["colours"][0]["stitches"] == 8
+    assert data["outside_index"] == 2 and data["outside_code"] == 3 and data["code_offset"] == 1 and data["sheet"]["colours"][0]["stitches"] == 8
 
 
 def test_export_marks_project_exported():

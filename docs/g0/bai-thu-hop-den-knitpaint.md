@@ -12,7 +12,8 @@ Bản 1.1, 09/12/2026 (giờ VN). Bản 1.1 rút nhóm C vì G0 đã có kết q
 
 | Mục | Quy ước |
 |---|---|
-| Phần mềm | KnitPaint cùng bản và **cùng loại máy** ở Select Machine cho cả bộ (ghi lại tên loại máy, chụp màn hình hộp thoại) |
+| Phần mềm | KnitPaint A-51, máy **SES122S** (Machine Type S, SES 2 cam, Gauge 12, Bed Length 120, Carrier Option Normal), cùng loại máy cho cả bộ trừ T13; chụp màn hình hộp thoại |
+| Cài đặt xưởng đang dùng | Draw Option Line: Automatic, RIB 1×1, Left Edge Front Stitch, Waste Draw D.Jersey, **Patt. Dev. Start Ndl No. = 21**; Area 0 Dot, 1024×2048; Package Development Paint Color, OptionLine Normal, L-3 Bar 31 (`thong-so-may/knitpaint-sds-one/`). Giữ nguyên các cài đặt này cho cả bộ và ghi lại nếu đổi |
 | Canvas | Mọi bài dùng cùng kích thước **20 cột × 10 hàng** (trừ bài ghi khác); vùng vẽ bắt đầu ở góc trái dưới |
 | Nền | Bài đối chứng T00: vẽ đầy **mã 1** (hoặc mã mũi cơ bản của loại máy nếu 1 không phải mũi cơ bản; ghi lại mã đã dùng) |
 | Một thay đổi | Mỗi bài mở lại T00, **đổi một ô hoặc một thông số**, lưu thành tên mới. Không sửa gì khác, không bấm Auto Process giữa chừng trừ bài ghi rõ |

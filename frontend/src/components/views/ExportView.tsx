@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Icon from "../Icon";
 import { freshWz, go, hhmm, useApp, vn } from "../store";
 import { exportPackage } from "@/lib/api";
-import { MACHINES, pieceOf } from "@/lib/knit/constants";
+import { AUTO_TUCK_LABEL, MACHINES, pieceOf } from "@/lib/knit/constants";
 import { autoTuck, computeGrid, hex2 } from "@/lib/knit/engine";
 import { simTo } from "@/lib/knit/render";
 import { saveDoc } from "@/lib/knit/docio";
@@ -103,7 +103,7 @@ export default function ExportView() {
                 <span><b>{c.t}</b><p>{c.d}</p></span>
                 {(c.act === "apply" || c.act === "adj" || c.l === "err") && (
                   <span className="acts">
-                    {c.act === "apply" && <button className="btn sm" onClick={fixTuck}>{t("Tự bắt sợi")}</button>}
+                    {c.act === "apply" && <button className="btn sm" onClick={fixTuck}>{t(AUTO_TUCK_LABEL)}</button>}
                     <a className="btn sm" href="#studio">{t("Mở trong Studio để sửa")}</a>
                   </span>
                 )}

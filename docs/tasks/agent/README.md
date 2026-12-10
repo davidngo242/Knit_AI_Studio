@@ -5,6 +5,8 @@
 | Mã | Việc | Trạng thái | Kết quả |
 |---|---|---|---|
 | [BUG-001](BUG-001.md) | Sửa lỗi AG mức Thấp/Trung bình (frontend), gom 2–3 mục mỗi PR | Đợt 1 xong (PR 59), đợt 2 xong (PR 67) | PR `ag/bug-xxx` |
+| [BUG-002](BUG-002.md) | Sửa lỗi backend/API và frontend: AG-024, AG-040, AG-047 (code), AG-012 | Giao | PR `ag/bug-xxx` (2 PR) |
+| [DOC-001](DOC-001.md) | Sửa tài liệu lệch code (code là sự thật), 16 mục AG | Giao | PR `ag/doc-n` (tối đa 3) |
 | [G1-EVAL](G1-EVAL.md) | Soạn 20 câu hỏi mẫu cho cổng G1 và đo bộ luật mặc định | Giao | `docs/test-log/g1-eval.md` |
 | [CODE-AUDIT](CODE-AUDIT.md) | Đối chiếu bảng mã trong code với [`docs/ky-thuat/02-bang-ma-va-option-line.md`](../../ky-thuat/02-bang-ma-va-option-line.md), chỉ ghi lệch | Xong (PR 64) | mục "Tài liệu lệch code" trong `ISSUES.md` |
 

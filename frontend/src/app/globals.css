@@ -55,7 +55,7 @@ a{color:var(--accent)}
 .nav a small{display:block;font-weight:400;font-size:12px;color:var(--rail-muted);max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nav a:hover{background:var(--rail-hover)}
 .nav a[aria-current="page"]{background:var(--rail-active);color:#fff}
-.nav a[aria-current="page"] small{color:#d7e3ff}
+.nav a[aria-current="page"] small{color:#fff}
 .rail-foot{margin-top:auto;display:flex;flex-direction:column;gap:10px}
 .machine{border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:10px 12px;font-size:12.5px;color:var(--rail-muted)}
 .machine b{color:var(--rail-fg);display:block;font-size:13.5px}
@@ -234,9 +234,9 @@ th{color:var(--muted);font-weight:600;font-size:12px}
 .gridwrap{display:grid;grid-template-columns:44px 34px max-content 70px;grid-template-rows:24px max-content;width:max-content;min-width:100%}
 .cad-body.basic .gridwrap{grid-template-columns:44px max-content}
 .cad-body.basic .lfh,.cad-body.basic .lfc,.cad-body.basic .funch,.cad-body.basic .funcc{display:none}
-.corner{position:sticky;left:0;top:0;z-index:4;background:var(--surface);border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-size:9px;color:var(--muted);display:grid;place-items:center;text-align:center;line-height:1.1}
+.corner{position:sticky;left:0;top:0;z-index:4;background:var(--surface);border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-size:11px;color:var(--muted);display:grid;place-items:center;text-align:center;line-height:1.1;overflow:hidden;white-space:nowrap}
 .rulerc{position:sticky;top:0;z-index:3;background:var(--surface);border-bottom:1px solid var(--line);display:block}
-.lfh,.funch{position:sticky;top:0;z-index:3;background:var(--surface);border-bottom:1px solid var(--line);font-size:10px;color:var(--muted);display:grid;place-items:center}
+.lfh,.funch{position:sticky;top:0;z-index:3;background:var(--surface);border-bottom:1px solid var(--line);font-size:11px;color:var(--muted);display:block;line-height:23px;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 2px}
 .lfh{border-right:1px solid var(--line)}.funch{border-left:1px solid var(--line)}
 .rulerr{position:sticky;left:0;z-index:3;background:var(--surface);border-right:1px solid var(--line);display:block}
 .lfc{background:var(--surface);border-right:1px solid var(--line);display:block}

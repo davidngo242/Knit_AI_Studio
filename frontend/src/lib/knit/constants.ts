@@ -109,3 +109,16 @@ export const MACHINES = [
   { id: "apex3", label: "Shima Seiki APEX3 / KnitPaint" },
   { id: "raynen", label: "Raynen KnitCAD" },
 ] as const;
+
+/** Độ sáng tương đối WCAG của màu `#rrggbb`. */
+const lum = (hex: string) => {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+};
+/** Tỉ lệ tương phản WCAG giữa hai màu `#rrggbb`. */
+export const contrastRatio = (a: string, b: string) => {
+  const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m);
+  return (x + 0.05) / (y + 0.05);
+};
+/** Màu chữ (trắng hoặc đen #000; #111 không đủ cho mã 41 #a85cc1, chỉ 4,47:1) cho tỉ lệ tương phản cao hơn trên nền `bg` dạng `#rrggbb`. Dữ liệu màu mũi giữ nguyên, chỉ chữ đổi. */
+export const readableTextColor = (bg: string) => (contrastRatio(bg, "#ffffff") >= contrastRatio(bg, "#000000") ? "#ffffff" : "#000000");

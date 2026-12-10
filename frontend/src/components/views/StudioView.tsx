@@ -6,7 +6,7 @@ import CommandsPanel from "../CommandsPanel";
 import ParamField from "../ParamField";
 import { freshWz, go, hhmm, useApp, vn } from "../store";
 import { aiExplain, type Advice } from "@/lib/api";
-import { CODES, pieceOf, stitchNameT } from "@/lib/knit/constants";
+import { AUTO_TUCK_LABEL, CODES, pieceOf, stitchNameT } from "@/lib/knit/constants";
 import { CODE_GROUPS, CODE_MAP, OPTION_LINES, isUnverified } from "@/lib/knit/stitchCodes";
 import { autoTuck, computeGrid, isRibRow, isTuck } from "@/lib/knit/engine";
 import { simTo } from "@/lib/knit/render";
@@ -665,7 +665,7 @@ function Studio() {
                     <>
                       <h4>{t(LAB[sel.l])} · {sel.t}</h4><p>{sel.d}</p>
                       <div className="row">
-                        {sel.act === "apply" && <button className="btn primary" onClick={applyTuck}>{t("Để engine chèn mũi bắt sợi")}</button>}
+                        {sel.act === "apply" && <button className="btn primary" onClick={applyTuck}>{t(AUTO_TUCK_LABEL)}</button>}
                         {sel.act === "adj" && <button className="btn" onClick={() => jump(g.adj[0][0], g.adj[0][1])}>{t("Xem trên lưới")}</button>}
                         {(sel.kind === "float" || sel.kind === "bed_width") && <button className="btn" onClick={() => openGuide(sel.kind === "float" ? "float" : "may")}><Icon n="info" />{t("Đọc hướng dẫn")}</button>}
                         {sel.kind && sel.l !== "ok" && <button className="btn" onClick={() => explain(sel)}><Icon n="spark" />{t("AI giải thích")}</button>}

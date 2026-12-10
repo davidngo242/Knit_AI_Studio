@@ -101,6 +101,9 @@ export const FALLBACK_GAUGES: Record<"7G" | "12G", GaugeInfo> = {
   "12G": { id: "12G", label: "12G · hàng mỏng, bo cổ", npc: 4.7, rpc: 6.7, npi: 12, pitch: 2.12, fl: 6, flRange: [5, 7], floatLimits: { birdseye: { value: 6, range: [5, 7] }, ladder: { value: 6, range: [5, 7] } }, maxN: 576, maxColors: 4, colorsDefault: 3, minCluster: 2, pending: true, products: ["Áo dệt kim mỏng", "Bo cổ polo sọc/chữ/logo", "Bo tay"] },
 };
 
+/** Nhãn ngắn dùng chung cho nút tự chèn mũi bắt sợi ở Studio và Xuất xưởng (AG-012). */
+export const AUTO_TUCK_LABEL = "Tự chèn mũi bắt sợi";
+
 export const MACHINES = [
   { id: "hq_pds", label: "Hengqiang HQ-PDS" },
   { id: "apex3", label: "Shima Seiki APEX3 / KnitPaint" },

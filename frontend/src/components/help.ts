@@ -40,7 +40,7 @@ export const HELP: Record<Route, { t: string; p: string; c: string[]; ai: string
     t: "Studio",
     p: "Chỉnh lưới mũi. Cơ bản: AI tự kiểm, chỉnh màu/thanh trượt, kéo thả mẫu con. Chuyên sâu: sửa từng mũi bằng mã 0–255 như KnitPaint.",
     c: ["Thanh trên: trạng thái lưu, chế độ, 5 kiểu xem, thu phóng, Lưu, Xuất xưởng.", "Cột công cụ: bút, tô vùng, hút, kéo; hoàn tác/làm lại.", "Bảng phải: Chỉnh nhanh, Cấu hình, AI kiểm (Locate), Mũi."],
-    ai: ["Kiểm lỗi (float, mũi bắt sợi liền nhau, số màu/hàng, bo) do engine làm sau mỗi lần sửa.", "Nút “AI giải thích” hỏi module AI vì sao lỗi và cách sửa; AI chỉ giải thích, không tự sửa lưới.", "“Để engine chèn mũi bắt sợi” là luật chia đều của engine, không phải AI."],
+    ai: ["Kiểm lỗi (float, mũi bắt sợi liền nhau, số màu/hàng, bo) do engine làm sau mỗi lần sửa.", "Nút “AI giải thích” hỏi module AI vì sao lỗi và cách sửa; AI chỉ giải thích, không tự sửa lưới.", "“Tự chèn mũi bắt sợi” là luật chia đều của engine, không phải AI."],
     o: ["Bảng mã KnitPaint thật của xưởng.", "Ai được vào chế độ Chuyên sâu."],
   },
   xuat: {

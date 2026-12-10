@@ -82,7 +82,7 @@ Collapse (gom mũi về giường sau) → Shift (racking) → Expand (trả v�
 - Cỡ kim quy định khe kim và loại sợi: 7G sợi to, mảng màu lớn; 12G sợi mảnh, giữ nét chữ/logo nhỏ. Sợi quá to cho cỡ kim gây kẹt xe, đứt sợi. [Nguồn ngoài]
 - Độ chặt do **độ dài vòng** quyết định. Trong bản vẽ KnitPaint chỉnh qua Option Line R6 (số độ chặt 1–70, hoặc 1–120 khi có set-up), lực kéo vải qua L10/L11 (1–31). [Đã kiểm chứng] help KnitPaint, file 02.
 - **Stitch Value** trong tệp mã máy của xưởng (bản ghi 18 byte, dải thực đo 10–136) là **độ chặt cam**, không phải mật độ mũi/hàng trên 10 cm. Không dùng để ghi đè `density_per_10cm`. [Đã kiểm chứng] tự kiểm `pm.zip` 07/12; David chốt 07/12.
-- Mật độ w × c theo từng sợi và độ co sau giặt/hơ: **[Chưa biết]**. Phải dệt miếng thử. Preset đang dùng 7G 28 × 40, 12G 47 × 67 trên 10 cm là ước lượng tạm. [Nội bộ/giả định]
+- Mật độ w × c theo từng sợi và độ co sau giặt/hơ: **[Chưa biết]**. Số David ghi 10/12/2026 (khảo sát thông thường): máy 7G dệt ra **3 kim/cm**, máy 12G **6–7 kim/cm**; chưa rõ là cột hay hàng, trước hay sau co (bước kim 12G chỉ ≈ 4,7 kim/cm, nên 6–7/cm nhiều khả năng là hàng hoặc đo sau co). **Chưa đổi preset**, chờ David xác nhận (Phiếu chốt x5, x6). [Nguồn David, chưa xác nhận] Phải dệt miếng thử. Preset đang dùng 7G 28 × 40, 12G 47 × 67 trên 10 cm là ước lượng tạm. [Nội bộ/giả định]
 
 ## 4. Quy trình CAD đến máy
 

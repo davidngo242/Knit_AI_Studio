@@ -6,7 +6,7 @@ import CommandsPanel from "../CommandsPanel";
 import ParamField from "../ParamField";
 import { freshWz, go, hhmm, useApp, vn } from "../store";
 import { aiExplain, type Advice } from "@/lib/api";
-import { AUTO_TUCK_LABEL, CODES, pieceOf, stitchNameT } from "@/lib/knit/constants";
+import { AUTO_TUCK_LABEL, CODES, pieceOf, readableTextColor, stitchNameT } from "@/lib/knit/constants";
 import { CODE_GROUPS, CODE_MAP, OPTION_LINES, isUnverified } from "@/lib/knit/stitchCodes";
 import { autoTuck, computeGrid, isRibRow, isTuck } from "@/lib/knit/engine";
 import { simTo } from "@/lib/knit/render";
@@ -506,7 +506,7 @@ function Studio() {
             {mode === "expert" && <div className="banner">{t("Chế độ Chuyên sâu: sửa trực tiếp từng mũi bằng mã 0–255 ở thanh dưới. Sửa sai có thể gây lỗi máy; engine kiểm lại sau mỗi lần sửa và khi xuất.")}</div>}
             <div className="scroller" ref={sc} data-canvas={cbg}>
               <div className="gridwrap">
-                <div className="corner"><span>{t("Hàng")} ↑<br />{t("Kim")} →</span></div>
+                <div className="corner" title={t("Hàng") + " ↑ " + t("Kim") + " →"}><span>{t("Hàng")} ↑<br />{t("Kim")} →</span></div>
                 <div className="lfh" title={t("Cò sợi chính của hàng")}>{t("Cò")}</div>
                 <canvas className="rulerc" ref={rc} height={24} />
                 <div className="funch" title={t("Độ chặt · Tốc độ · Kéo vải · Chiều chạy")}>{t("Chặt·Tốc·Kéo")}</div>
@@ -570,7 +570,7 @@ function Studio() {
                     {Array.from({ length: MAX_CODE + 1 }, (_, k) => {
                       const def = CODES[k], cd = CODE_MAP[k];
                       if (codeGroup === "free" ? !!cd : codeGroup !== "all" && cd?.group !== codeGroup) return null;
-                      return <button key={k} className="code" style={{ background: def ? def[1] : "transparent" }} data-free={!def || undefined} aria-pressed={k === pen} title={`${k} · ${stitchNameT(k, t)}`} aria-label={t("Mã {k}: {name}", { k, name: stitchNameT(k, t) })}
+                      return <button key={k} className="code" style={def ? { background: def[1], color: readableTextColor(def[1]) } : { background: "transparent" }} data-free={!def || undefined} aria-pressed={k === pen} title={`${k} · ${stitchNameT(k, t)}`} aria-label={t("Mã {k}: {name}", { k, name: stitchNameT(k, t) })}
                         onClick={() => { setPen(k); if (view !== "stitch") setView("stitch"); }}>{k}</button>;
                     })}
                   </div>

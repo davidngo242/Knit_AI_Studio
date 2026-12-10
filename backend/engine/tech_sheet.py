@@ -26,7 +26,7 @@ PREVIEW_MAX_SIDE = 480
 
 def build_tech_sheet(
     grid: np.ndarray, palette: Sequence[str], preset, title: str = "",
-    issues: list[Issue] | None = None, generated_at: str | None = None,
+    issues: list[Issue] | None = None, generated_at: str | None = None, code_offset: int = 0,
 ) -> dict:
     """Gom dữ liệu phiếu. `palette` là danh sách #rrggbb; `preset` là MachinePreset.
 
@@ -46,7 +46,7 @@ def build_tech_sheet(
     colors_per_row = [len(np.unique(r)) for r in grid]
     d = preset.density_per_10cm
     colours = [{
-        "index": i, "hex": palette[i], "feeder": i + 1, "stitches": int(counts[i]),
+        "index": i, "bmp_code": i + code_offset, "hex": palette[i], "feeder": i + 1, "stitches": int(counts[i]),
         "percent": round(100.0 * counts[i] / grid.size, 1), "rows_used": int(row_used[i]),
     } for i in range(len(palette))]
     return {
@@ -103,7 +103,7 @@ def render_html(sheet: dict) -> str:
     pend = ('<p class="warn">⚠ Các ngưỡng/thông số cỡ kim là <b>số tạm</b>, chưa được xưởng xác nhận. '
             'Không dùng làm thông số chạy máy thật.</p>') if sheet["pending"] else ""
     colour_rows = "".join(
-        f'<tr><td>{c["index"]}</td><td><span class="sw" style="background:{_e(c["hex"])}"></span>{_e(c["hex"])}</td>'
+        f'<tr><td>{c.get("bmp_code", c["index"])}</td><td><span class="sw" style="background:{_e(c["hex"])}"></span>{_e(c["hex"])}</td>'
         f'<td>{c["feeder"]}{"*" if sheet["pending"] else ""}</td><td>{c["stitches"]}</td>'
         f'<td>{c["percent"]}%</td><td>{c["rows_used"]}</td></tr>' for c in sheet["colours"])
     issue_rows = "".join(
@@ -219,7 +219,7 @@ def render_pdf(sheet: dict) -> bytes:
         c.rect(x0, y - 1 * mm, 4 * mm, 4 * mm, fill=1, stroke=1)
         c.setFillColorRGB(0, 0, 0)
         c.setFont(font, 9)
-        c.drawString(x0 + 6 * mm, y, T(f'#{col["index"]}  {col["hex"]}  cò {col["feeder"]}  '
+        c.drawString(x0 + 6 * mm, y, T(f'#{col.get("bmp_code", col["index"])}  {col["hex"]}  cò {col["feeder"]}  '
                                        f'{col["stitches"]} mũi ({col["percent"]}%)  {col["rows_used"]} hàng'))
         y -= 5 * mm
     y -= 2 * mm

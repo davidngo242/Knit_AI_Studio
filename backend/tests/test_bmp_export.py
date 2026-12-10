@@ -8,6 +8,7 @@ from engine.bmp_export import (
     BI_RGB,
     EXPORT_PROFILES,
     BmpExportError,
+    colour_table_rgb,
     encode_bmp,
     export_bmp,
     read_bmp_info,
@@ -73,7 +74,7 @@ def test_palette_written_as_bgr_and_padded_to_256():
     data = encode_bmp([[0]], PALETTE, bit_depth=8)
     table = data[54 : 54 + 1024]
     assert table[4:8] == bytes([46, 16, 200, 0])  # (200, 16, 46) → B, G, R, 0
-    assert table[len(PALETTE) * 4 :] == bytes(1024 - len(PALETTE) * 4)
+    assert len({tuple(table[i * 4 : i * 4 + 3]) for i in range(256)}) == 256  # G0: every entry its own RGB
 
 
 def test_index_offset_shifts_codes():
@@ -82,7 +83,7 @@ def test_index_offset_shifts_codes():
     img = Image.open(io.BytesIO(data))
     assert np.asarray(img).tolist() == [[1, 2, 3, 4]]
     assert tuple(img.getpalette()[3:6]) == PALETTE[0]
-    assert tuple(img.getpalette()[0:3]) == (0, 0, 0)
+    assert tuple(img.getpalette()[0:3]) not in set(PALETTE)  # code 0 = empty, distinct filler colour
 
 
 @pytest.mark.parametrize("gauge, ppm", [(7, 276), (12, 472), (None, 2835)])
@@ -96,6 +97,41 @@ def test_export_profiles(tmp_path):
     for key, prof in EXPORT_PROFILES.items():
         path = export_bmp(tmp_path / f"{key}.bmp", grid, PALETTE, profile=key, gauge=12)
         assert read_bmp_info(path.read_bytes()).bit_depth == prof.bit_depth
+
+
+def test_cad_profiles_follow_g0_findings(tmp_path):
+    """G0 09/12/2026: only 8-bit with a colour table, codes start at 1, no code >= 100."""
+    assert "rgb24" not in EXPORT_PROFILES
+    for key, prof in EXPORT_PROFILES.items():
+        assert prof.bit_depth == 8 and prof.index_offset == 1 and prof.max_code == 99
+        path = export_bmp(tmp_path / f"{key}.bmp", [[0, 1], [2, 3]], PALETTE, profile=key)
+        img = Image.open(path)
+        assert np.asarray(img).tolist() == [[1, 2], [3, 4]]  # no code 0
+        assert 0 not in np.asarray(img)
+
+
+def test_black_palette_entry_does_not_collide_with_unused_entries():
+    """calibration_8bit_idx1 (G0): code 2 (black) was merged into 0 because unused entries were black too."""
+    palette = [(255, 255, 255), (0, 0, 0), (200, 16, 46)]
+    table = colour_table_rgb(palette, index_offset=1)
+    assert len(set(table)) == 256
+    assert table[1:4] == palette  # used entries keep their exact colour
+    assert table[0] not in palette
+
+
+def test_equal_palette_colours_are_nudged_apart():
+    palette = [(10, 20, 30), (10, 20, 30), (10, 20, 30)]
+    table = colour_table_rgb(palette, index_offset=1)
+    assert len(set(table)) == 256
+    assert table[1] == (10, 20, 30)
+    assert all(max(abs(a - b) for a, b in zip(table[i], (10, 20, 30))) <= 2 for i in (2, 3))
+
+
+def test_codes_from_100_are_refused_for_cad_profiles():
+    ok = [(i, 255 - i, 7) for i in range(99)]  # codes 1..99
+    encode_bmp([[98]], ok, index_offset=1, max_code=99)
+    with pytest.raises(BmpExportError, match="control codes"):
+        encode_bmp([[0]], ok + [(1, 2, 3)], index_offset=1, max_code=99)
 
 
 @pytest.mark.parametrize(

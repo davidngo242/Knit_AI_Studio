@@ -59,14 +59,14 @@ def test_pdf_is_valid():
 
 
 def test_pack_contents_and_bmp_valid():
-    data = build_export_pack(GRID, PAL, P7, "Áo len 7G", profiles=("apex3", "rgb24"))
+    data = build_export_pack(GRID, PAL, P7, "Áo len 7G", profiles=("apex3", "hq_pds"))
     z = zipfile.ZipFile(io.BytesIO(data))
     names = z.namelist()
-    assert "Ao_len_7G_apex3.bmp" in names and "Ao_len_7G_rgb24.bmp" in names
+    assert "Ao_len_7G_apex3.bmp" in names and "Ao_len_7G_hq_pds.bmp" in names
     assert "Ao_len_7G_phieu-thong-so.html" in names and "Ao_len_7G_phieu-thong-so.pdf" in names
     info = read_bmp_info(z.read("Ao_len_7G_apex3.bmp"))
     assert (info.width, info.height, info.bit_depth, info.compression) == (12, 6, 8, 0)
-    assert read_bmp_info(z.read("Ao_len_7G_rgb24.bmp")).bit_depth == 24
+    assert read_bmp_info(z.read("Ao_len_7G_hq_pds.bmp")).bit_depth == 8
     assert not any(n.endswith(".pdf") for n in zipfile.ZipFile(io.BytesIO(
         build_export_pack(GRID, PAL, P7, "x", with_pdf=False))).namelist())
     with pytest.raises(ValueError):

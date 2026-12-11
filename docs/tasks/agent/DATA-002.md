@@ -1,6 +1,5 @@
 # DATA-002 Cập nhật bảng mã và Option Line trong app theo dữ liệu đã kiểm chứng
 
-- **Model: Claude Opus.** Phiếu này chạm kiến thức dệt kim nên chọn model mạnh nhất trước khi làm.
 - **Chuẩn xác:** theo mục 5 của `docs/tasks/START.md` (không bịa, mỗi thay đổi có nguồn file:dòng hoặc mục tài liệu, không chắc thì để nguyên và ghi lại).
 
 - **Điều kiện:** làm SAU SYNC-001 và DATA-001 (đã xong, `docs/ky-thuat/du-lieu/`). Đây là sửa dữ liệu theo tài liệu, không thêm tính năng (main vẫn đóng băng).

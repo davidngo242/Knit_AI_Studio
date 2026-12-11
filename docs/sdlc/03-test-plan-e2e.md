@@ -82,7 +82,7 @@
 |---|---|---|---|
 | T-EXP-1 | Xuất lưới hợp lệ | Zip có bmp, mockup, phiếu | P |
 | T-EXP-2 | Đọc BMP bằng script độc lập (không import `bmp_export`) | Header BM, nén = 0, rộng×cao = lưới, bit/pixel đúng, kích thước file = header + bảng màu + hàng đệm 4 byte | P |
-| T-EXP-3 | So từng pixel BMP với ma trận lưới (8-bit idx; 24-bit đang khóa trên UI chờ P1, kiểm qua API) | Khớp 100%, hướng dọc đúng (BMP lưu từ dưới lên) | P |
+| T-EXP-3 | So từng pixel BMP với ma trận lưới (8-bit indexed, mã từ 1, ô ngoài mảnh = số màu + 1; đã bỏ profile 24-bit sau G0 09/12) | Khớp 100%, hướng dọc đúng (BMP lưu từ dưới lên) | P |
 | T-EXP-4 | Lưới có lỗi Chặn | Hộp xuất cảnh báo đỏ, không im lặng cho tải | P |
 | T-EXP-5 | Phiếu in | Đủ mục ở AC4; in ra A4 không cắt | P |
 | T-EXP-6 | Tên mẫu có dấu tiếng Việt, ký tự `/\:` | Tên file an toàn, không path traversal | P |

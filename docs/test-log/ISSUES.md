@@ -39,7 +39,7 @@
 | AG-035 | Tài liệu tự mâu thuẫn | Trung bình | Đã sửa PR #80, PR #81 | Bảng P1 (24 câu khảo sát & 10 mâu thuẫn spec) và docs/sdlc/, docs/ui-ux/ còn giữ nhiều mục đã chốt/đã đóng (14G, điện thoại/tablet, N9, P1 câu 1/8/9/14/15) |
 | AG-036 | Thiếu tài liệu | Trung bình | Đã sửa PR #80 (`README.md:72` lệch lại sau PR #103) | README.md gốc thiếu hướng dẫn start.ps1/KnitAI-Studio.exe, npm test và 10/13 biến môi trường đang dùng; frontend/README.md còn nguyên mẫu mặc định |
 | AG-037 | Dữ kiện chưa có nguồn | Nghi vấn | Mới (còn nguyên) | Bố cục palette .PAK (0x200–0x4FF vs "word 16-bit") ở file 03 không khớp kích thước byte, và tuyên bố Import .000 → .PAT+.CNT ở B5 v2.3 chưa có nguồn đối chứng |
-| AG-038 | Đề xuất sửa | Thấp | Sửa một phần (PR #80/#81; còn `CLAUDE.md:40-41`, `KnitPaint-Online`, `spec:102,104`) | Gộp chi tiết nhỏ/trùng lặp: Sơ đồ P4 ghi 2.21, thứ tự giờ P4, dòng A5 cũ chưa chú thích thay thế, trùng x39, thiếu B5/P5 ở CLAUDE.md, link file:// chết |
+| AG-038 | Đề xuất sửa | Thấp | Sửa một phần (PR #80/#81, #132; còn `CLAUDE.md:40-41`) | Gộp chi tiết nhỏ/trùng lặp: Sơ đồ P4 ghi 2.21, thứ tự giờ P4, dòng A5 cũ chưa chú thích thay thế, trùng x39, thiếu B5/P5 ở CLAUDE.md, link file:// chết |
 | AG-039 | Tài liệu lệch code | Cao | Đã sửa PR #84 (nối Web UI sang Python hoãn sau G0) | Web UI không gọi engine Python K2–K7 (/api/grid/*, /api/subpatterns, /api/library, /api/export/pack|techsheet); app dựng lưới bằng bộ xử lý RGB riêng trên trình duyệt |
 | AG-040 | Bug | Cao | Đã sửa PR #77 | PUT /api/projects/{pid} (ProjectPatch) âm thầm bỏ qua needles, rows, wcm, hcm khi lưu lại mẫu đã đổi kích thước; thumb lỗi ném ValueError (500) và thiếu kiểm tra 12 MB |
 | AG-041 | Tài liệu tự mâu thuẫn | Cao | Đã sửa PR #80 | bang-ma-knitpaint-va-option-line.md (tự xưng "Tài liệu tham chiếu chuẩn", không có banner thay thế) mâu thuẫn với Help SDS-ONE KnitPaint và pm.zip ở 6 điểm (6/7, 9, R3, R6, R11, L13/L14) |
@@ -58,7 +58,7 @@
 | AG-054 | Tài liệu lệch code | Cao | Đã sửa (PR #80/#88, #130) | Test plan (`03-test-plan-e2e.md`), QA checklist và kịch bản end-user thiếu độ phủ 7 nhóm tính năng đã merge và có 7 ca/bước không chạy được trên app hiện tại (T-LIB-1, T-NEW-1/2, T-STU-1, T-CHK-1/4, T-EXP-3, T-SET-5, 07-end-user, thư mục results/) |
 | AG-055 | Tài liệu lệch code | Trung bình | Đã sửa PR #80 | Hướng dẫn trong app (`docs/huong-dan/ky-thuat.md`) còn 4 điểm lệch giao diện/số liệu hiện tại (bổ sung AG-028): bảng ngưỡng sai dải thanh trượt & mật độ, tự mâu thuẫn nhãn `[[xuong]]` ở vùng 85–394 và GD-H122S, thiếu UI sửa hồ sơ máy, tên nút ở `docs/README.md` sai |
 | AG-056 | Dữ kiện chưa có nguồn | Trung bình | Đã sửa PR #80, PR #88 | Đối chiếu `docs/tham-khao/*` với 7 ảnh máy `weihuan-wsg122sv`: đọc nhầm `05-y-carr-pos.jpg` thành "8 ray mỗi bên" (thực tế 8 ray trái/phải), khổ 48 inch & 336/576 chưa có trong 7 ảnh, và nhiều mục `[Đã kiểm chứng]`/`[Lấy]` thiếu bằng chứng gốc trong repo |
-| AG-057 | Tài liệu tự mâu thuẫn | Trung bình | Sửa một phần (PR #80, #129; còn `spec:583`, `spec:747`, `DATA-001.md:3`, `g1-eval.md`) | Liên kết/đường dẫn tới file không tồn tại (`docs/sdlc/results/`, `backend/data/knitai.db`, `docs/ky-thuat/02`, `g1-eval.md`, 39 link `file://`), `docs/README.md` bỏ sót `docs/tasks/` và `docs/test-log/`, và 3 cặp bản sao trùng nội dung đã lệch nhau |
+| AG-057 | Tài liệu tự mâu thuẫn | Trung bình | Sửa một phần (PR #80, #129, #132; còn `DATA-001.md:3`, `g1-eval.md`) | Liên kết/đường dẫn tới file không tồn tại (`docs/sdlc/results/`, `backend/data/knitai.db`, `docs/ky-thuat/02`, `g1-eval.md`, 39 link `file://`), `docs/README.md` bỏ sót `docs/tasks/` và `docs/test-log/`, và 3 cặp bản sao trùng nội dung đã lệch nhau |
 | AG-058 | Tài liệu tự mâu thuẫn | Trung bình | Sửa một phần (PR #80/#81 xong số liệu; còn chốt thuật ngữ `carrier` & `Front/Back`) | Thuật ngữ, đơn vị và con số viết không thống nhất giữa các tài liệu: bo cổ `40×8 cm` (12G) ghi `189×44` vs `188×54`, `10 MB` vs `15 MB`, `cò sợi`/`bộ dẫn sợi`/`đầu dẫn sợi`, `mặt phải`/`mặt trước`, tên nút hướng dẫn, và `14G`/`504-864` còn sót |
 | AG-059 | Tài liệu lệch code | Trung bình | Đã sửa PR #80, PR #92, PR #106 | `docs/ui-ux/mockup.html` và `phan-tich-yeu-cau.md` lệch mạnh giao diện thật (thiếu `#cai-dat`, `#tinh-dang`, tab Lệnh, SegFormer, mã 0–255, i18n, wizard 2 tầng, vẫn ghi tablet/sáng-tối); kiểm tra phiếu UI-001..005 xác nhận không có phiếu xong chưa đóng và chỉ rõ nguyên nhân UI-004 (`VariantsView.tsx:56` + `LibraryView.tsx:134`) |
 | AG-060 | Tài liệu lệch code | Thấp | Cần David chọn (quy ước `CLAUDE.md` & `START.md`) | Đối chiếu quy ước `CLAUDE.md` với tài liệu và lịch sử commit: quy tắc commit/comment tiếng Anh, quy tắc gom 1 PR tài liệu/ngày (4 PR spec trong 43 phút chiều 08/12), mục lục/quyền đẩy `ISSUES.md` ở `CLAUDE.md` và `docs/tasks/START.md` chưa đồng bộ |
@@ -896,7 +896,7 @@
   - `CLAUDE.md:40-41`: `Phần B (B1–B4)` / `Phụ lục (P1–P4)` vs `docs/README.md:12`: `tiến độ (B1–B5), khảo sát xưởng và UAT (P1–P5)`.
   - `docs/tasks/ag-reports/2026-12-07-test-baseline.md:13`: `[tests/shared/knit_check_cases.json](file:///home/antigravity/davidngo242/Knit_AI_Studio/tests/shared/knit_check_cases.json)`.
 - Gợi ý giải pháp: Khi Claude sửa tài liệu ở lượt dọn tiếp theo, cập nhật gọn các chi tiết trên (sửa Sơ đồ P4, kiểm lại giờ commit ở P4, chú thích thay thế ở A5 `:394-395`, gộp `x39` một chỗ, bổ sung `B5`/`P5` ở `CLAUDE.md`, và đổi `file://` thành đường dẫn tương đối nếu cần giữ báo cáo baseline).
-- Trạng thái: Sửa một phần (PR #80/#81; còn `CLAUDE.md:40-41`, `KnitPaint-Online`, `spec:102,104`)
+- Trạng thái: Sửa một phần (PR #80/#81, #132; còn `CLAUDE.md:40-41`)
 
 ### AG-039 Web UI không gọi engine Python K2–K7 (/api/grid/*, /api/subpatterns, /api/library, /api/export/pack|techsheet); app dựng lưới bằng bộ xử lý RGB riêng trên trình duyệt
 - Ngày giờ (giờ VN), máy: 08/12/2026 18:06, devbox (review tài liệu đợt 2)
@@ -1460,7 +1460,7 @@
   - `docs/sdlc/03-dev.md:5`: `thư viện SQLite (backend/data/knitai.db, không commit)` · `docs/sdlc/03-test-plan-e2e.md:100`: `docs/sdlc/results/` · `docs/spec-knit-ai-design.html:695`: `docs/ky-thuat/02`.
   - `docs/sdlc/README.md:15-16`: `Spec trên main vẫn ghi 14G; bản 2.3 ... Chưa merge` · `Chốt 03/12 của David chưa vào spec` vs `docs/spec-knit-ai-design.html:700`.
 - Gợi ý giải pháp: Claude cập nhật `docs/README.md`, chạy lại `python scripts/build_ky_thuat_html.py`, gắn banner lịch sử lên `tai-lieu-ky-thuat-knitai.html` và trỏ `spec:538` về `docs/ky-thuat/`.
-- Trạng thái: Sửa một phần (PR #80, #129; còn `spec:583`, `spec:747`, `DATA-001.md:3`, `g1-eval.md`)
+- Trạng thái: Sửa một phần (PR #80, #129, #132; còn `DATA-001.md:3`, `g1-eval.md`)
 
 ### AG-058 Thuật ngữ, đơn vị và con số viết không thống nhất xuyên suốt `docs/` (`189×44` vs `188×54`, `10 MB` vs `15 MB`, `cò sợi`/`bộ dẫn sợi`/`đầu dẫn sợi`, `mặt phải`/`mặt trước`, `14G`/`504-864` còn sót)
 - Ngày giờ (giờ VN), máy: 08/12/2026 18:41, devbox (review tài liệu đợt 4)

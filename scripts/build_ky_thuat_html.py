@@ -63,6 +63,7 @@ def inline(t: str) -> str:
     t = re.sub(r"`([^`]+)`", keep, t)
     t = html.escape(t, quote=False)
     t = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", t)
+    t = re.sub(r"(?<![\w*])\*(?![\s*])([^*\n]+?)(?<![\s*])\*(?![\w*])", r"<i>\1</i>", t)
 
     def link(m):
         target = m.group(2)
@@ -307,9 +308,9 @@ details.ver p{margin:6px 0 0;padding:10px 12px;border-left:3px solid var(--line)
 .key ul{margin:0;padding-left:20px}.key li{margin-bottom:8px}
 .note{background:var(--revb);border-left:4px solid var(--acc);padding:10px 14px;border-radius:6px}
 .warn-box{background:var(--warnb);border-left-color:var(--warn)}
-dl.kv{display:grid;grid-template-columns:minmax(120px,max-content) 1fr;gap:0;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;max-width:78ch}
+dl.kv{display:grid;grid-template-columns:fit-content(32%) minmax(0,1fr);gap:0;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;max-width:78ch}
 dl.kv dt,dl.kv dd{margin:0;padding:10px 14px;border-top:1px solid var(--line)}
-dl.kv dt{font-weight:650;background:var(--nob)}
+dl.kv dt{font-weight:650;background:var(--nob);min-width:120px;overflow-wrap:anywhere}
 dl.kv dt:first-of-type,dl.kv dt:first-of-type+dd{border-top:0}
 ol.cards{list-style:none;padding:0;display:grid;gap:10px;max-width:78ch}
 ol.cards li{display:grid;grid-template-columns:34px 1fr;gap:12px;margin:0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px}

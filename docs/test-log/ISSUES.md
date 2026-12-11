@@ -13,7 +13,7 @@
 | AG-009 | Bug | Thấp | Đã sửa PR #59 | Frontend toGauge bỏ qua float_limits riêng theo kiểu mặt sau từ machines.json |
 | AG-010 | Bug | Thấp | Đã sửa PR #67 | VariantsView báo nhầm lỗi mất kết nối khi saveDoc thất bại lúc server đang online |
 | AG-011 | Bug | Trung bình | Còn nguyên (đồng bộ sau G0) | Tập luật kiểm và thuật toán denoise giữa Python và TypeScript chưa đồng bộ |
-| AG-012 | Đề xuất sửa | Thấp | Sửa một phần (PR #112; còn `rules.py:252`, `07-end-user.md:7`) | Lệch nhãn nút tự chèn mũi bắt sợi giữa Studio và màn Xuất xưởng |
+| AG-012 | Đề xuất sửa | Thấp | Đã sửa (PR #112, #130; `rules.py:252` sửa 11/12) | Lệch nhãn nút tự chèn mũi bắt sợi giữa Studio và màn Xuất xưởng |
 | AG-013 | Thiếu test | Thấp | Đã sửa (PR #61 bật CI `npm test`; `start.ps1 -Rebuild` và gói .zip kiểm tay trên laptop 11/12) | CI chưa chạy frontend unit test và chưa test được scripts/start.ps1 trên VM Linux |
 | AG-014 | Tài liệu lệch code | Trung bình | Sửa một phần (PR #66/#67; còn `subpatterns.py:12-13,180`, `StudioView.tsx:221`) | Mã 6/7 gán nhóm và nhãn transfer thay vì move (và dùng cho hàng chéo vặn thừng) |
 | AG-015 | Tài liệu lệch code | Cao | Chờ G0/xưởng (đã sửa nhãn & thêm 80/90 ở PR #66) | Mã 20/30 ghi là transfer thuần (thiếu knit +) và bảng mã thiếu cặp transfer thuần 80/90 |
@@ -33,7 +33,7 @@
 | AG-029 | Tài liệu tự mâu thuẫn | Cao | Đã sửa PR #80 | bo-tai-lieu-g0-07-12.md ghi sai nghĩa mã 51/52 ("chuyển mũi trước ↔ sau") trái với Help KnitPaint ("Front/Back knit without links") |
 | AG-030 | Tài liệu tự mâu thuẫn | Trung bình | Đã sửa PR #80, PR #81 | 02-bang-ma-va-option-line.md tự mâu thuẫn sau PR #66, file 04 còn ghi 41 mã (thực tế 44), và tai-lieu-ky-thuat.html chưa dựng lại |
 | AG-031 | Tài liệu tự mâu thuẫn | Trung bình | Đã sửa PR #81 | spec-knit-ai-design.html tự mâu thuẫn về số yêu cầu (23 vs 24), Dashboard JS đếm nhầm MVP, mốc UAT (Tuần 4 vs Tuần 6), PR #19 và Stitch Value |
-| AG-032 | Tài liệu lệch code | Trung bình | Sửa một phần (PR #80/#81 xong trước G0; `04:111` lệch lại sau PR #103) | 04-dac-ta-phan-mem.md lệch code ở test runner frontend, index_offset của profile BMP, Mức A, và ghi chú K3 "trọng số biên"/OKLab |
+| AG-032 | Tài liệu lệch code | Trung bình | Đã sửa (PR #80/#81, #129) | 04-dac-ta-phan-mem.md lệch code ở test runner frontend, index_offset của profile BMP, Mức A, và ghi chú K3 "trọng số biên"/OKLab |
 | AG-033 | Tài liệu lệch code | Trung bình | Đã sửa PR #81, PR #88 | Spec A2/A3/A4/B1/B4 và help.ts lệch code về endpoint api/ai-generate, số màn hình (6/7 vs 8), trạng thái IN1–IN3, mốc B4 và lưu trữ/phiếu xuất |
 | AG-034 | Tài liệu lệch code | Trung bình | Đã sửa PR #80, PR #81, PR #84 | Bảng ngưỡng "Giá trị đang dùng" trong 01-dac-ta-ky-thuat-det.md (K8 mặc định 5, MaxCarrier=8, vùng kim 85–394, Amin 12G) không khớp preset và code |
 | AG-035 | Tài liệu tự mâu thuẫn | Trung bình | Đã sửa PR #80, PR #81 | Bảng P1 (24 câu khảo sát & 10 mâu thuẫn spec) và docs/sdlc/, docs/ui-ux/ còn giữ nhiều mục đã chốt/đã đóng (14G, điện thoại/tablet, N9, P1 câu 1/8/9/14/15) |
@@ -46,7 +46,7 @@
 | AG-042 | Tài liệu lệch code | Trung bình | Đã sửa PR #80, PR #81 | Spec A3 và A4 EX1 ghi Studio có Tẩy, Đường thẳng và Gõ chữ pixel nhưng StudioView chỉ có 6 công cụ khác; thiếu UI lệnh line, thiếu text_bold_7, thanh trượt sColors/sClean lệch K3/K6 |
 | AG-043 | Tài liệu lệch code | Trung bình | Đã sửa PR #88 | UI Studio/Thư viện/Wizard/Sidebar ghi lệch thông số kỹ thuật và hành vi thực tế ("Độ chặt vải", "tối đa 4 cò sợi", xóa "không khôi phục được", Tính dáng thuộc v1.5, "Weihuan HQ-PDS") |
 | AG-044 | Tài liệu lệch code | Trung bình | Đã sửa PR #78, PR #88 | tech_sheet.py ghi "Hàng dệt đầu tiên nằm ở dưới cùng ảnh" nhưng preview.py vẽ grid[0] ở mép trên; build_export_pack không dùng tên <7G\|12G>-<mã>-<Tên> và PDF thiếu dòng ô ngoài hình mảnh |
-| AG-045 | Tài liệu tự mâu thuẫn | Trung bình | Sửa một phần (PR #80 thêm lưu ý `03:50`; chờ kiểm `pm.zip` và sửa Hình 3.1); thứ tự [nhãn, giá trị] đã xác nhận trên MAU 1.DAT 11/12, còn sửa `03:50` và Hình 3.1 | Bố cục 2 pixel của cột Option Line trái mâu thuẫn giữa dat-mot-hang.svg ([nhãn, giá trị]), doi-chieu-knitout-to-dat.md:29 ([giá trị, nhãn]), .PAK (03:67) và mô tả pm.zip (03:47) |
+| AG-045 | Tài liệu tự mâu thuẫn | Trung bình | Sửa một phần (PR #80, #129 sửa `03:50` và Hình 3.1 theo MAU 1.DAT 11/12); còn `scripts/build_ky_thuat_figures.py:170` chưa đồng bộ với `dat-mot-hang.svg:18` | Bố cục 2 pixel của cột Option Line trái mâu thuẫn giữa dat-mot-hang.svg ([nhãn, giá trị]), doi-chieu-knitout-to-dat.md:29 ([giá trị, nhãn]), .PAK (03:67) và mô tả pm.zip (03:47) |
 | AG-046 | Tài liệu tự mâu thuẫn | Trung bình | Đã sửa PR #80, PR #81, PR #120 | G1-EVAL.md yêu cầu đo cả câu lệnh/tư vấn qua /api/ai/parse; agent/README.md sót PR #67; 05-cau-hoi-chot.md còn mở P1 câu 15; spec #t2 đếm sai số mục MVP/hoãn (8/1 vs 7/2) |
 | AG-047 | Đề xuất sửa | Thấp | Sửa một phần (PR #80/#88/#90; còn `antigravity-test-log-prompt.md:12`, `MachinePicker.tsx`, `commands_schema.py:114`) | Gộp chi tiết nhỏ đợt 2: intent.py/service.py còn 6 Piece cũ, commands_schema.py ghi "4 lệnh" (thực tế 6 op), sdlc/01 & 06 còn thông tin cũ, test-log-prompt chưa ghi luật main 08/12, MachinePicker.tsx thừa |
 | AG-048 | Tài liệu lệch code | Cao | Sửa một phần (PR #81/#103 xong phần spec EX4/EX6/IN5; còn thiếu `DELETE /lock` ở frontend) | Spec A4/A5 (EX6, .lock, IN5, EX4) lệch năng lực thật của code (không lưu ảnh gốc, thiếu nhả khóa trên UI, font 5×7 chỉ ASCII 1 mũi nhưng lại ghi chưa có khung mảnh, khóa cứng BMP 24-bit) và thiếu nhiều tính năng code đang chạy |
@@ -55,10 +55,10 @@
 | AG-051 | Tài liệu tự mâu thuẫn | Trung bình | Sửa một phần (PR #81/#89 xong 2.38; phát sinh lại `B4:511-512` và Sơ đồ `:102/:104`) | Spec 2.38 mâu thuẫn nội bộ về ngày giờ/phiên bản ở B2, B4, P4 (v0.4-app 11:00 trên v0.3-bmp 16:19; v0.3-spec trích 2.6 thay 2.7; B2 để 08/12 cuối bảng; P4 lệch giờ commit); lỗi JS groupMap.pl, thanh Dashboard Auto-Fix và P5 cũ |
 | AG-052 | Tài liệu lệch code | Trung bình | Sửa một phần (PR #81; còn `spec:258`) | Đối chiếu đóng băng tính năng tới G0 (c18): không có feature mới phá c18, nhưng PR #66 đã sửa stitch-codes.json/option-lines.json trước G0 (trái mục "Việc hoãn tới sau G0" spec:250) và PR #47/#49/#61 đã làm xong test dùng chung trước mốc Tuần 4 |
 | AG-053 | Tài liệu tự mâu thuẫn | Cao | Đã sửa PR #80 | `01-ba-user-stories.md` và `01-ba-yeu-cau.md` tự mâu thuẫn nhau và lệch Spec 2.38/code ở 6 điểm (10 MB vs 15 MB, US-04 Image AI, US-06 tẩy/chữ, US-08/K9 Auto-Tuck, US-10 HTML/24-bit, nút "Nạp 6 mẫu ví dụ") và có nhiều AC định tính chưa kiểm được |
-| AG-054 | Tài liệu lệch code | Cao | Sửa một phần (PR #80/#88 xong gốc; phát sinh `07-end-user.md:7` và `T-EXP-3` sau PR #103/#112) | Test plan (`03-test-plan-e2e.md`), QA checklist và kịch bản end-user thiếu độ phủ 7 nhóm tính năng đã merge và có 7 ca/bước không chạy được trên app hiện tại (T-LIB-1, T-NEW-1/2, T-STU-1, T-CHK-1/4, T-EXP-3, T-SET-5, 07-end-user, thư mục results/) |
+| AG-054 | Tài liệu lệch code | Cao | Đã sửa (PR #80/#88, #130) | Test plan (`03-test-plan-e2e.md`), QA checklist và kịch bản end-user thiếu độ phủ 7 nhóm tính năng đã merge và có 7 ca/bước không chạy được trên app hiện tại (T-LIB-1, T-NEW-1/2, T-STU-1, T-CHK-1/4, T-EXP-3, T-SET-5, 07-end-user, thư mục results/) |
 | AG-055 | Tài liệu lệch code | Trung bình | Đã sửa PR #80 | Hướng dẫn trong app (`docs/huong-dan/ky-thuat.md`) còn 4 điểm lệch giao diện/số liệu hiện tại (bổ sung AG-028): bảng ngưỡng sai dải thanh trượt & mật độ, tự mâu thuẫn nhãn `[[xuong]]` ở vùng 85–394 và GD-H122S, thiếu UI sửa hồ sơ máy, tên nút ở `docs/README.md` sai |
 | AG-056 | Dữ kiện chưa có nguồn | Trung bình | Đã sửa PR #80, PR #88 | Đối chiếu `docs/tham-khao/*` với 7 ảnh máy `weihuan-wsg122sv`: đọc nhầm `05-y-carr-pos.jpg` thành "8 ray mỗi bên" (thực tế 8 ray trái/phải), khổ 48 inch & 336/576 chưa có trong 7 ảnh, và nhiều mục `[Đã kiểm chứng]`/`[Lấy]` thiếu bằng chứng gốc trong repo |
-| AG-057 | Tài liệu tự mâu thuẫn | Trung bình | Sửa một phần (PR #80; còn `spec:583`, `spec:747`) | Liên kết/đường dẫn tới file không tồn tại (`docs/sdlc/results/`, `backend/data/knitai.db`, `docs/ky-thuat/02`, `g1-eval.md`, 39 link `file://`), `docs/README.md` bỏ sót `docs/tasks/` và `docs/test-log/`, và 3 cặp bản sao trùng nội dung đã lệch nhau |
+| AG-057 | Tài liệu tự mâu thuẫn | Trung bình | Sửa một phần (PR #80, #129; còn `spec:583`, `spec:747`, `DATA-001.md:3`, `g1-eval.md`) | Liên kết/đường dẫn tới file không tồn tại (`docs/sdlc/results/`, `backend/data/knitai.db`, `docs/ky-thuat/02`, `g1-eval.md`, 39 link `file://`), `docs/README.md` bỏ sót `docs/tasks/` và `docs/test-log/`, và 3 cặp bản sao trùng nội dung đã lệch nhau |
 | AG-058 | Tài liệu tự mâu thuẫn | Trung bình | Sửa một phần (PR #80/#81 xong số liệu; còn chốt thuật ngữ `carrier` & `Front/Back`) | Thuật ngữ, đơn vị và con số viết không thống nhất giữa các tài liệu: bo cổ `40×8 cm` (12G) ghi `189×44` vs `188×54`, `10 MB` vs `15 MB`, `cò sợi`/`bộ dẫn sợi`/`đầu dẫn sợi`, `mặt phải`/`mặt trước`, tên nút hướng dẫn, và `14G`/`504-864` còn sót |
 | AG-059 | Tài liệu lệch code | Trung bình | Đã sửa PR #80, PR #92, PR #106 | `docs/ui-ux/mockup.html` và `phan-tich-yeu-cau.md` lệch mạnh giao diện thật (thiếu `#cai-dat`, `#tinh-dang`, tab Lệnh, SegFormer, mã 0–255, i18n, wizard 2 tầng, vẫn ghi tablet/sáng-tối); kiểm tra phiếu UI-001..005 xác nhận không có phiếu xong chưa đóng và chỉ rõ nguyên nhân UI-004 (`VariantsView.tsx:56` + `LibraryView.tsx:134`) |
 | AG-060 | Tài liệu lệch code | Thấp | Cần David chọn (quy ước `CLAUDE.md` & `START.md`) | Đối chiếu quy ước `CLAUDE.md` với tài liệu và lịch sử commit: quy tắc commit/comment tiếng Anh, quy tắc gom 1 PR tài liệu/ngày (4 PR spec trong 43 phút chiều 08/12), mục lục/quyền đẩy `ISSUES.md` ở `CLAUDE.md` và `docs/tasks/START.md` chưa đồng bộ |
@@ -260,7 +260,7 @@
 - Bằng chứng:
   - `StudioView.tsx:646`: `{t("Để engine chèn mũi bắt sợi")}` (`docs/test-log/img/e2e-12g-float-check.png`); `ExportView.tsx:103`: `{t("Tự bắt sợi")}`.
 - Gợi ý giải pháp: Đồng bộ cả hai chỗ dùng chung một nhãn (ví dụ `"Tự chèn mũi bắt sợi"`).
-- Trạng thái: Sửa một phần (PR #112; còn `rules.py:252`, `07-end-user.md:7`)
+- Trạng thái: Đã sửa (PR #112, #130; `rules.py:252` sửa 11/12)
 
 ### AG-013 CI chưa chạy frontend unit test và chưa test được scripts/start.ps1 trên VM Linux
 - Ngày giờ (giờ VN), máy (laptop/PC): 08/12/2026 09:45 (UTC+7), VM Linux (Antigravity devbox)
@@ -714,7 +714,7 @@
     - `docs/ky-thuat/04-dac-ta-phan-mem.md:128`: `- Mức A (tự sửa) tắt ở nhánh Vector/Font 12G, chỉ bật ở nhánh Ảnh chụp 7G (David 07/12).`
     - `docs/ky-thuat/04-dac-ta-phan-mem.md:56`: `Spec ghi "trọng số biên": code hiện không có trọng số này` vs `docs/spec-knit-ai-design.html:340`: `Chuyển ảnh sang không gian màu CIELAB/OKLab và gom về K màu (2–8 màu)`
 - Gợi ý giải pháp: Cập nhật 4 mục trên trong `04-dac-ta-phan-mem.md` (cập nhật cả hash commit chuẩn ở dòng `:3`), sửa `CIELAB/OKLab` → `CIELAB` ở Spec A4 K3, và dựng lại `tai-lieu-ky-thuat.html`.
-- Trạng thái: Sửa một phần (PR #80/#81 xong trước G0; `04:111` lệch lại sau PR #103)
+- Trạng thái: Đã sửa (PR #80/#81, #129)
 
 ### AG-033 Spec A2/A3/A4/B1/B4 và help.ts lệch code về endpoint api/ai-generate, số màn hình (6/7 vs 8), trạng thái IN1–IN3, mốc B4 và lưu trữ/phiếu xuất
 - Ngày giờ (giờ VN), máy (laptop/PC): 08/12/2026 17:30 (UTC+7), VM Linux (hostname: `devbox`)
@@ -1098,7 +1098,7 @@
   - `docs/ky-thuat/03-dinh-dang-file.md:47`: `File xưởng: L20..L1 ở xL+0..39, R1..R20 ở xR2-2..xR2+37; mỗi cặp [nhãn, giá trị] ghi trái sang phải ở cả hai bên.`
   - `docs/ky-thuat/03-dinh-dang-file.md:67`: `Option Line | Mỗi cột 4 byte: trái [nền, giá trị, nền, số thanh], phải [nền, số thanh, nền, giá trị]`
 - Gợi ý giải pháp: Claude kiểm lại nhanh 1 hàng Option Line của `pm.zip` cục bộ và đối chiếu `knitout_to_dat_python` (commit `ed58aef`), sau đó cập nhật đồng nhất cả `03-dinh-dang-file.md:47`, `bo-tai-lieu-g0-07-12.md:22`, `scripts/build_ky_thuat_figures.py:170` và dựng lại `dat-mot-hang.svg`.
-- Trạng thái: Sửa một phần (PR #80 thêm lưu ý `03:50`; chờ kiểm `pm.zip` và sửa Hình 3.1); thứ tự [nhãn, giá trị] đã xác nhận trên MAU 1.DAT 11/12, còn sửa `03:50` và Hình 3.1
+- Trạng thái: Sửa một phần (PR #80, #129 sửa `03:50` và Hình 3.1 theo MAU 1.DAT 11/12); còn `scripts/build_ky_thuat_figures.py:170` chưa đồng bộ với `dat-mot-hang.svg:18`
 
 ### AG-046 G1-EVAL.md yêu cầu đo cả câu lệnh/tư vấn qua /api/ai/parse; agent/README.md sót PR #67; 05-cau-hoi-chot.md còn mở P1 câu 15; spec #t2 đếm sai số mục MVP/hoãn (8/1 vs 7/2)
 - Ngày giờ (giờ VN), máy: 08/12/2026 18:06, devbox (review tài liệu đợt 2)
@@ -1364,7 +1364,7 @@
   - `frontend/src/lib/knit/checks.ts:22-25`: `g.maxc > G.maxColors ? { l: "err", ... } : g.maxc > G.colorsDefault ? { l: "warn", ... }` (4 màu với `colorsDefault=3, maxColors=4` trả `warn`, không phải `err`).
   - `docs/sdlc/07-end-user.md:5-6`: `2. Tạo mẫu mới › Chụp/Tải ảnh › kéo ảnh vào › Tiếp tục.` / `3. Chọn Bo cổ polo, 12G...`
 - Gợi ý giải pháp: Claude cập nhật lại `03-test-plan-e2e.md`, `04-qa-review-checklist.md`, `05-enduser-scenarios.md` và `07-end-user.md` sau khi hoàn thành rà soát G0, đồng thời bỏ hoặc tạo rõ đường dẫn lưu kết quả test.
-- Trạng thái: Sửa một phần (PR #80/#88 xong gốc; phát sinh `07-end-user.md:7` và `T-EXP-3` sau PR #103/#112)
+- Trạng thái: Đã sửa (PR #80/#88, #130)
 
 ### AG-055 Hướng dẫn trong app (`docs/huong-dan/ky-thuat.md`) còn 4 điểm lệch giao diện/số liệu hiện tại (bổ sung AG-028)
 - Ngày giờ (giờ VN), máy: 08/12/2026 18:40, devbox (review tài liệu đợt 3)
@@ -1460,7 +1460,7 @@
   - `docs/sdlc/03-dev.md:5`: `thư viện SQLite (backend/data/knitai.db, không commit)` · `docs/sdlc/03-test-plan-e2e.md:100`: `docs/sdlc/results/` · `docs/spec-knit-ai-design.html:695`: `docs/ky-thuat/02`.
   - `docs/sdlc/README.md:15-16`: `Spec trên main vẫn ghi 14G; bản 2.3 ... Chưa merge` · `Chốt 03/12 của David chưa vào spec` vs `docs/spec-knit-ai-design.html:700`.
 - Gợi ý giải pháp: Claude cập nhật `docs/README.md`, chạy lại `python scripts/build_ky_thuat_html.py`, gắn banner lịch sử lên `tai-lieu-ky-thuat-knitai.html` và trỏ `spec:538` về `docs/ky-thuat/`.
-- Trạng thái: Sửa một phần (PR #80; còn `spec:583`, `spec:747`)
+- Trạng thái: Sửa một phần (PR #80, #129; còn `spec:583`, `spec:747`, `DATA-001.md:3`, `g1-eval.md`)
 
 ### AG-058 Thuật ngữ, đơn vị và con số viết không thống nhất xuyên suốt `docs/` (`189×44` vs `188×54`, `10 MB` vs `15 MB`, `cò sợi`/`bộ dẫn sợi`/`đầu dẫn sợi`, `mặt phải`/`mặt trước`, `14G`/`504-864` còn sót)
 - Ngày giờ (giờ VN), máy: 08/12/2026 18:41, devbox (review tài liệu đợt 4)

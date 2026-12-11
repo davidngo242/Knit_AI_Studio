@@ -17,7 +17,7 @@ def export_bmp(grid: np.ndarray, palette: np.ndarray, path: Path, bit_depth: int
     """Xuất .bmp không nén, 1 pixel = 1 mũi (EX4).
 
     grid[hàng][kim] là chỉ số màu trong palette (N×3 RGB). bit_depth 8 (indexed)
-    hay 24 (RGB); biến thể CAD nào mở đúng còn chờ khảo sát P1.
+    hay 24 (RGB, hàm cấp thấp: KnitPaint không nhận 24-bit, G0 09/12; không profile nào dùng).
     """
     path = Path(path)
     colours = [tuple(int(c) for c in rgb) for rgb in np.asarray(palette)]

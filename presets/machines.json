@@ -155,10 +155,10 @@
   ],
   "bmp_export": {
     "bit_depth": 8,
-    "options": [8, 24],
+    "options": [8],
     "compression": "none",
     "one_pixel_per_stitch": true,
     "pending_workshop": true,
-    "source": "Spec EX4: 8-bit indexed hay 24-bit RGB chờ chốt ở P1 câu 2 và 9"
+    "source": "G0 09/12 (docs/g0/ket-qua-thu-nap-bmp-2026-12-09.md): chỉ 8-bit indexed, mã từ 1, RGB riêng từng mã vào được KnitPaint xưởng; HQ-PDS và Raynen chưa nạp thử"
   }
 }

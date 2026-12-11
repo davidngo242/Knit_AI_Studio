@@ -42,7 +42,7 @@ export function checkGrid(P: Project, g: GridResult, set: Settings, G: GaugeInfo
     const a = g.adj[0];
     L.push({ l: "err", t: t("Mũi bắt sợi liền nhau"), d: t("{n} chỗ hai mũi bắt sợi liền nhau, đầu tiên ở hàng {row}, kim {needle}. Dễ thủng vải.", { n: g.adj.length, row: rowNo(P, a[0]), needle: a[1] + 1 }), act: "adj", kind: "adjacent_tuck", params: { count: g.adj.length, row: rowNo(P, a[0]), needle: a[1] + 1 } });
   }
-  L.push({ l: "info", t: t("Định dạng BMP với phần mềm máy"), d: t("Chưa có kết quả nạp thử APEX3 / HQ-PDS / Raynen (chờ P1). Nên nạp thử 1 mẫu trước khi chạy hàng."), kind: "bmp_untested" });
+  L.push({ l: "info", t: t("Định dạng BMP với phần mềm máy"), d: t("APEX3 / KnitPaint đã nạp thử được (G0 09/12). HQ-PDS và Raynen chưa nạp thử. Nên nạp thử 1 mẫu trước khi chạy hàng."), kind: "bmp_untested" });
   if (expert) L.push({ l: "info", t: t("Sửa tay"), d: t("Đã sửa tay {n} mũi/ô. Engine kiểm lại khi xuất.", { n: edited }) });
   return L;
 }

@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Icon from "../Icon";
 import { freshWz, go, hhmm, useApp, vn } from "../store";
 import { exportPackage } from "@/lib/api";
-import { AUTO_TUCK_LABEL, MACHINES, pieceOf } from "@/lib/knit/constants";
+import { AUTO_TUCK_LABEL, BMP_INDEX_OFFSET, MACHINES, pieceOf } from "@/lib/knit/constants";
 import { autoTuck, computeGrid, hex2 } from "@/lib/knit/engine";
 import { simTo } from "@/lib/knit/render";
 import { saveDoc } from "@/lib/knit/docio";
@@ -117,14 +117,14 @@ export default function ExportView() {
             <div className="dims" style={{ gridTemplateColumns: "1fr 1fr" }}>
               <div className="field"><label htmlFor="xMachine">{t("Máy / phần mềm nạp")}</label>
                 <select className="input" id="xMachine" value={machine} onChange={(e) => setMachine(e.target.value)}>{MACHINES.map((m) => <option key={m.id} value={m.id}>{t(m.label)}</option>)}</select></div>
-              <div className="field"><label htmlFor="xFmt">{t("Định dạng BMP")}</label><select className="input" id="xFmt" defaultValue="8"><option value="8">{t("8-bit (bảng màu)")}</option><option value="24" disabled>{t("24-bit (chờ P1)")}</option></select></div>
+              <div className="field"><label htmlFor="xFmt">{t("Định dạng BMP")}</label><select className="input" id="xFmt" defaultValue="8"><option value="8">{t("8-bit (bảng màu)")}</option></select></div>
             </div>
             <div className="field" style={{ marginTop: 14 }}><label htmlFor="xCode">{t("Mã bài (không bắt buộc, ghép vào tên file: 12G-A1-TAYTREN)")}</label>
               <input className="input" id="xCode" autoComplete="off" maxLength={30} value={code} onChange={(e) => setCode(e.target.value)} /></div>
             <div className="field" style={{ marginTop: 10 }}><label htmlFor="xYarn">{t("Loại sợi (không bắt buộc, ghi lên phiếu)")}</label>
               <input className="input" id="xYarn" autoComplete="off" maxLength={80} value={yarnType} onChange={(e) => setYarnType(e.target.value)} /></div>
             <ul className="files" style={{ marginTop: 14 }}>
-              <li><span title={`${nm}.bmp`}>{breakFileName(`${nm}.bmp`)}</span><span className="muted">{t("BMP 8-bit · {w}×{h} · ô ngoài mảnh = mã {k} (trắng)", { w: P.W, h: P.H, k: g.k })}</span></li>
+              <li><span title={`${nm}.bmp`}>{breakFileName(`${nm}.bmp`)}</span><span className="muted">{t("BMP 8-bit · {w}×{h} · ô ngoài mảnh = mã {k} (trắng)", { w: P.W, h: P.H, k: g.k + BMP_INDEX_OFFSET })}</span></li>
               <li><span title={`${nm}-mockup.png`}>{breakFileName(`${nm}-mockup.png`)}</span><span className="muted">{t("ảnh mô phỏng gửi khách")}</span></li>
               <li><span title={`${nm}-phieu-thong-so.pdf`}>{breakFileName(`${nm}-phieu-thong-so.pdf`)}</span><span className="muted">{t("phiếu thông số, in được")}</span></li>
               <li><span title={`${nm}-luoi.json`}>{breakFileName(`${nm}-luoi.json`)}</span><span className="muted">{t("lưới + bảng màu để nạp lại")}</span></li>

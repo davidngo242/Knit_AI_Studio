@@ -111,7 +111,7 @@ class StepList(BaseModel):
     """Dạng công cụ mà module AI ngoài phải trả."""
 
     steps: list[Step] = Field(default_factory=list, max_length=MAX_STEPS)
-    unsupported: list[str] = Field(default_factory=list, max_length=8, description="Việc người dùng nhờ mà 4 lệnh không làm được")
+    unsupported: list[str] = Field(default_factory=list, max_length=8, description="Việc người dùng nhờ mà các lệnh này (repeat, insert, delete, mask, change, line) không làm được")
 
 
 def step_dicts(steps: list) -> list[dict]:

@@ -192,7 +192,7 @@ def convert(md: str, sec: str, toc: list[tuple[int, str, str]]) -> str:
             hcount += 1
             hid = f"{sec}-{hcount}" if lvl > 2 else sec
             text, src = split_source(m.group(2))
-            label = re.sub(r"`", "", re.sub(r"\s*\(`[^)]*\)", "", text))
+            label = re.sub(r"\*\*", "", re.sub(r"`", "", re.sub(r"\s*\(`[^)]*\)", "", text)))
             toc.append((lvl, hid, label))
             sub = f'<span class="hsrc">{inline(src)}</span>' if src else ""
             out.append(f'<h{lvl} id="{hid}">{inline(text)}{sub}</h{lvl}>')

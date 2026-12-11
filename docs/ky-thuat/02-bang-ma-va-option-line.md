@@ -4,9 +4,9 @@ Bản 1.0, 07/12/2026 19:00 (giờ VN). Nhãn tin cậy: xem `README.md`. Gom t�
 
 > **Ý chính**
 > - Số trong bản vẽ KnitPaint là **lệnh mũi**; màu chỉ để nhìn.
-> - Bảng mã và nghĩa từng cột Option Line **đổi theo loại máy** chọn ở Select Machine. Loại máy ở xưởng chưa biết (câu x39).
+> - Bảng mã và nghĩa từng cột Option Line **đổi theo loại máy** chọn ở Select Machine. Máy chọn trong KnitPaint ở xưởng đã xác nhận là **SES122S** (SES 2 cam, Gauge 12, Bed Length 120, Carrier Option Normal; xem mục 1).
 > - 7 mã có ở cả 12 file thật của xưởng: 1, 2, 3, 4, 6, 51, 52.
-> - PR #66 (08/12) đã sửa nhãn 6/7 (move), 20/30 (knit + transfer), 101/102 (split knit), 216/217, thêm 8, 80, 90 và sửa R6, R7, R11. Phần còn lại (tách theo loại máy, R3, R4, R16, L13/L14, mã 9, 99, hướng chuyển 20/30 và 80/90) chờ G0 (mục 6).
+> - PR #66 (08/12) đã sửa nhãn 6/7 (move), 20/30 (knit + transfer), 101/102 (split knit), 216/217, thêm 8, 80, 90 và sửa R6, R7, R11; PR #125 (11/12, DATA-002) đã thêm mã 122–124, thanh L20, R2, R4, R16 và cập nhật giá trị R5, R8, R9. Còn lại (99, 231, 232, 243 do chưa có nhóm điều khiển/package; tách theo `SES (2 cam)`, R3, L13/L14, mã 9, hướng chuyển 20/30 và 80/90) chờ đối chiếu `.DAT` mẫu mới ở G0 (mục 6).
 
 ## 1. Nguyên tắc
 
@@ -60,11 +60,11 @@ Bảy mã cốt lõi có ở cả 12 file `pm.zip`: 3, 1, 2, 51, 52, 6, 4 [Đã 
 
 - Palette trong `.PAK` (sau khi đảo byte) khớp Table 1 ở 244–250/256 mục.
 - Bảng đầy đủ: `bang-mau-table1.csv` ở thư mục chia sẻ (ngoài git).
-- `samples/bmp/calibration_8bit.bmp` của repo dùng bảng màu riêng, không ô nào trùng Table 1 (chỉ số 0 là trắng, KnitPaint là đen). Khi thử nạp BMP nên có thêm biến thể dùng Table 1 để tách biến "màu hay chỉ số" (N8).
+- `samples/bmp/calibration_8bit.bmp` của repo dùng bảng màu riêng, không ô nào trùng Table 1 (chỉ số 0 là trắng, KnitPaint là đen). **Kết quả thử nạp BMP (G0 09/12, đã trả lời N8):** Paint → KnitPaint giữ nguyên **chỉ số bảng màu BMP**, không tra lại RGB theo Table 1; tuy nhiên cả 256 mục bảng màu phải có **RGB đôi một khác nhau** để Paint không gộp các mã trùng màu (`g0/ket-qua-thu-nap-bmp-2026-12-09.md`, `03-dinh-dang-file.md` mục 2.4 và 5). [Đã kiểm chứng]
 
 ## 4. Option Line
 
-Bố cục cột trong file: file 03 mục 2 và 3. Cột "SSG/SIG" theo help `AutoSoftE.chm/SSG_SIG/SG_OP_Line_List.htm`; loại máy này là suy luận gần nhất, chưa có bằng chứng trực tiếp.
+Bố cục cột trong file: file 03 mục 2 và 3. Cột "SSG/SIG" lấy từ help `AutoSoftE.chm/SSG_SIG/SG_OP_Line_List.htm` để tham khảo; ảnh hộp thoại Select Machine ngày 09/12 đã xác nhận KnitPaint xưởng chọn **SES122S** (danh sách **SES 2 cam**), nên các cột khác theo dòng máy cần đối chiếu lại với bảng **SES (2 cam)** (mục 1, `thong-so-may/knitpaint-sds-one/README.md`).
 
 | Cột | SSG/SIG (help) | Giá trị thật `pm.zip` | Giá trị trong `.PAK` | App (`option-lines.json`) | Đánh giá |
 |---|---|---|---|---|---|
@@ -107,7 +107,7 @@ Bố cục cột trong file: file 03 mục 2 và 3. Cột "SSG/SIG" theo help `A
 1. `stitch-codes.json`: 6/7 đổi "transfer" thành "move"; 20/30 là "knit + transfer", thêm 80/90 transfer thuần; 101/102 là "split knit"; thêm 8, 99; bỏ ghi chú "không có trong tài liệu" của 216/217 (ghi rõ chỉ LAPIS, SWG021/041).
 2. `option-lines.json`: tách theo loại máy; sửa R7, R11 (4 = OFF), dải R6; thêm R4, R8, R16; L13/L14 chỉ cho loại máy có cột đó.
 3. Chọn mô hình bản vẽ gốc (R3 chỉ mục, số thật ở `.QFD`) hay mô hình sau Auto Process trước khi viết bộ ghi `.DAT`.
-4. Chỉ làm sau khi biết loại máy KnitPaint ở xưởng và có `.DAT` mở thử thành công (cổng G0).
+4. Đã xác nhận loại máy KnitPaint xưởng (**SES122S**, SES 2 cam) và đọc được 6 `.DAT` lưu từ BMP (không có Option Line, mục 2.4 file 03); phần tách theo loại máy và các cột/mã còn nghi vấn chỉ chốt sau khi thử mở `.DAT` tự ghi và có cặp `.DAT`/`.000` mẫu mới ở G0.
 
 ## 7. Ghi chú sau khi đọc help Package, Shaping, WG (09/12/2026)
 

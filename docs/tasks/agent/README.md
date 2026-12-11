@@ -9,7 +9,7 @@
 | [SYNC-001](SYNC-001.md) | Đối chiếu AG-001…060, tài liệu và code sau G0, ra bảng việc còn lại | Xong (PR 123) | `docs/test-log/doi-chieu-main.md` |
 | [DATA-002](DATA-002.md) | Thêm mã, thanh Option Line còn thiếu vào JSON app theo dữ liệu đã kiểm chứng (sau SYNC-001) | Xong (PR 125); còn 99, 231/232/243 chờ chốt nhóm | PR `ag/data-002` |
 | [BUG-003](BUG-003.md) | Sửa chuỗi và lỗi hiển thị còn sót sau G0 (ExportView, help, machines.json...), 2 PR | Xong (Claude làm thay vì Antigravity hết hạn mức) | PR #131 và PR này |
-| [DOC-001](DOC-001.md) | Sửa tài liệu lệch code (code là sự thật), 16 mục AG | Xong | PR #129, #130; còn lại: spec HTML (`:102,104,360,555,583,669,747,757`) do thread Spec sửa; AG-037 chưa có nguồn (script `.PAK` ngoài git), giữ nguyên |
+| [DOC-001](DOC-001.md) | Sửa tài liệu lệch code (code là sự thật), 16 mục AG | Xong | PR #129, #130; spec HTML đã sửa ở PR #132; còn lại AG-037 chưa có nguồn (script `.PAK` ngoài git), giữ nguyên |
 | [G1-EVAL](G1-EVAL.md) | Soạn 20 câu hỏi mẫu cho cổng G1 và đo bộ luật mặc định | Giao | `docs/test-log/g1-eval.md` |
 | [CODE-AUDIT](CODE-AUDIT.md) | Đối chiếu bảng mã trong code với [`docs/ky-thuat/02-bang-ma-va-option-line.md`](../../ky-thuat/02-bang-ma-va-option-line.md), chỉ ghi lệch | Xong (PR 64) | mục "Tài liệu lệch code" trong `ISSUES.md` |
 | [DATA-001](DATA-001.md) | Chuyển bảng mã, Option Line, mã package, tham số WG và luật kiểm trong `docs/ky-thuat` thành JSON và bảng luật (chỉ docs, liệt kê lệch với code) | Xong (PR 117, 118) | PR `ag/data-codes`, `ag/data-rules` |

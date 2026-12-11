@@ -18,10 +18,10 @@
 | AG-014 | Tài liệu lệch code | Trung bình | Sửa một phần (PR #66/#67; còn `subpatterns.py:12-13,180`, `StudioView.tsx:221`) | Mã 6/7 gán nhóm và nhãn transfer thay vì move (và dùng cho hàng chéo vặn thừng) |
 | AG-015 | Tài liệu lệch code | Cao | Chờ G0/xưởng (đã sửa nhãn & thêm 80/90 ở PR #66) | Mã 20/30 ghi là transfer thuần (thiếu knit +) và bảng mã thiếu cặp transfer thuần 80/90 |
 | AG-016 | Tài liệu lệch code | Trung bình | Đã sửa PR #66 | Mã 101/102 ghi nhãn split F→B/B→F và ghi chú "không liệt kê" lệch với Help "Front/back split knit" |
-| AG-017 | Tài liệu lệch code | Trung bình | Sửa một phần (PR #66 thêm 8, 80, 90; còn 99, 122–124, 231/232/243 ở `DATA-002`; nhóm mở rộng & 61/71 chờ xưởng) | Thiếu nhiều mã KnitPaint trong stitch-codes.json (8, 99, 122–124, nhóm transfer/move, package) và 61/71 không có ở bảng 02 |
+| AG-017 | Tài liệu lệch code | Trung bình | Sửa một phần (PR #66, #125: đã thêm 8, 80, 90, 122–124; còn 99, 231/232/243 chờ chốt nhóm mã; nhóm mở rộng và 61/71 chờ xưởng) | Thiếu nhiều mã KnitPaint trong stitch-codes.json (8, 99, 122–124, nhóm transfer/move, package) và 61/71 không có ở bảng 02 |
 | AG-018 | Tài liệu lệch code | Nghi vấn | Sửa một phần (PR #66 sửa 216/217; còn 9, 17/18, 91–95, 118/119 chờ xưởng) | Nhãn và ghi chú phạm vi dòng máy của mã 9, 17/18, 91–95, 118/119, 216/217 lệch với Help KnitPaint |
 | AG-019 | Tài liệu lệch code | Cao | Sửa một phần (PR #66 sửa R6, R7, R11; R3 chờ G0) | Nghĩa và dải giá trị các cột Option Line R3, R6, R7, R11 trong option-lines.json lệch Help SSG/SIG và pm.zip |
-| AG-020 | Tài liệu lệch code | Nghi vấn | Còn nguyên (`R4/R16/L20/R2` và `R5/R8/R9` làm ở `DATA-002`; cột theo dòng máy chờ xưởng) | Các cột Option Line L1, L3, L4, L12–L14, R1/R2, R8, R10, R13, R15 lệch mô hình/dòng máy và thiếu R4, R16, L20 |
+| AG-020 | Tài liệu lệch code | Nghi vấn | Sửa một phần (PR #125: đã thêm R2, R4, R16, L20 và giá trị R5, R8, R9; các cột theo dòng máy chờ xưởng) | Các cột Option Line L1, L3, L4, L12–L14, R1/R2, R8, R10, R13, R15 lệch mô hình/dòng máy và thiếu R4, R16, L20 |
 | AG-021 | Tài liệu lệch code | Nghi vấn | Chờ G0/xưởng (KnitPaint xong ở G0 & PR #103; còn HQ-PDS/Raynen) | Bảng màu hiển thị stitch-codes.json và BMP xuất không khớp Table1.cot mặc định của KnitPaint |
 | AG-022 | Tài liệu lệch code | Thấp | Sửa một phần (PR #67 dọn `en.ts`; còn thống nhất `Front/Back` trong `stitch-codes.json`) | Nhãn tiếng Việt/Anh không thống nhất (mặt phải/trước) và có khóa trùng/thừa bị ghi đè trong en.ts |
 | AG-023 | Tài liệu lệch code | Nghi vấn | Chờ G0/xưởng | autoTuck và AI giải thích dùng mã 11 (Front tuck) cho float mặt sau trong khi tài liệu tham khảo nêu mã 12 (Back tuck) |
@@ -345,7 +345,7 @@
 - Bằng chứng:
   - Đếm trực tiếp danh sách `"code"` trong `stitch-codes.json:41-412` được 41 mã; đối chiếu dòng 23–52 của `02-bang-ma-va-option-line.md`.
 - Gợi ý giải pháp: Sau G0 khi biết đúng loại máy ở Select Machine, bổ sung các mã thiếu thực sự cần thiết (`8, 80, 90, 99`, `122–124`...) và kiểm tra lại nguồn của `61/71`.
-- Trạng thái: Sửa một phần (PR #66 thêm 8, 80, 90; còn 99, 122–124, 231/232/243 ở `DATA-002`; nhóm mở rộng & 61/71 chờ xưởng)
+- Trạng thái: Sửa một phần (PR #66, #125: đã thêm 8, 80, 90, 122–124; còn 99, 231/232/243 chờ chốt nhóm mã; nhóm mở rộng và 61/71 chờ xưởng)
 
 ### AG-018 Nhãn và ghi chú phạm vi dòng máy của mã 9, 17/18, 91–95, 118/119, 216/217 lệch với Help KnitPaint
 - Ngày giờ (giờ VN), máy (laptop/PC): 08/12/2026 12:35 (UTC+7), VM Linux (hostname: `devbox`)
@@ -405,7 +405,7 @@
 - Bằng chứng:
   - Danh sách 24 cột trong `option-lines.json:4-244` và bảng mục 4 dòng 69–92 của `02-bang-ma-va-option-line.md`.
 - Gợi ý giải pháp: Sau G0 khi biết loại máy KnitPaint ở xưởng, tách `option-lines.json` theo máy, bổ sung `R4, R16, L20` và mã `31/32` cho `R8`.
-- Trạng thái: Còn nguyên (`R4/R16/L20/R2` và `R5/R8/R9` làm ở `DATA-002`; cột theo dòng máy chờ xưởng)
+- Trạng thái: Sửa một phần (PR #125: đã thêm R2, R4, R16, L20 và giá trị R5, R8, R9; các cột theo dòng máy chờ xưởng)
 
 ### AG-021 Bảng màu hiển thị stitch-codes.json và BMP xuất không khớp Table1.cot mặc định của KnitPaint
 - Ngày giờ (giờ VN), máy (laptop/PC): 08/12/2026 12:35 (UTC+7), VM Linux (hostname: `devbox`)

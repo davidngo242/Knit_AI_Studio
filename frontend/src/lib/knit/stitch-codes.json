@@ -417,6 +417,30 @@
    "basic": false
   },
   {
+   "code": 122,
+   "group": "feeder",
+   "vi": "Màu 2 + điểm cò tự động",
+   "en": "Colour 2 + auto yarn feeder point",
+   "color": "#c7a24f",
+   "basic": false
+  },
+  {
+   "code": 123,
+   "group": "feeder",
+   "vi": "Màu 3 + điểm cò tự động",
+   "en": "Colour 3 + auto yarn feeder point",
+   "color": "#856629",
+   "basic": false
+  },
+  {
+   "code": 124,
+   "group": "feeder",
+   "vi": "Màu 4 + điểm cò tự động",
+   "en": "Colour 4 + auto yarn feeder point",
+   "color": "#d9ba6c",
+   "basic": false
+  },
+  {
    "code": 150,
    "group": "cable",
    "vi": "Mã nối vặn thừng",

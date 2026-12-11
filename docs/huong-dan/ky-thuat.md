@@ -67,21 +67,21 @@ Sổ tay Hengqiang có quy tắc riêng cho intarsia: đầu dẫn sợi phải 
 - Cỡ kim quyết định sợi: sợi quá to cho cỡ kim thì kẹt xe dệt, đứt sợi. [[hang]]
 - Độ chặt vải do độ dài vòng sợi quyết định. [[hang]]
 - Đổi sợi hoặc đổi cỡ kim: kích thước thật nhân theo tỉ lệ kích thước mũi, còn số mũi và số hàng nhân theo tỉ lệ ngược lại. [[xuong]]
-- Mật độ thật (mũi và hàng trên 10 cm) của từng sợi và độ co sau giặt: **chưa có số nào**. Cần dệt mẫu thử 7G và 12G để đo. [[tam]]
+- Mật độ thật (mũi và hàng trên 10 cm) của từng sợi và độ co sau giặt: **chưa có số đo miếng thử đã xác nhận** (khảo sát ban đầu 10/12 ghi máy 7G khoảng 3 kim/cm, 12G khoảng 6–7 kim/cm nhưng chưa rõ cột hay hàng, trước hay sau co nên chưa đổi preset). Cần dệt mẫu thử 7G và 12G để đo. [[tam]]
 - Khi thu nhỏ ảnh về lưới mũi, KnitAI giữ biên nét, giảm màu và **tắt rải hạt (dithering)** vì hạt 1 pixel buộc đổi sợi liên tục khi dệt.
 
 ## File và bảng mã {#file}
 
 - `.dat`: file thiết kế của KnitPaint (đời cũ). `.000`: file chương trình nạp máy, đầu file ghi "SHIMA SEIKI KNICAD". Chuỗi `.SEQ` nối các `.000` của một đơn (thân, tay…). [[xuong]]
 - Hiện KnitAI xuất BMP. Xuất `.dat` để mở trong KnitPaint là hướng đang cân nhắc, hoãn quyết tới sau khi thử nạp file ở xưởng (cổng G0); chưa có bộ ghi `.dat`. KnitAI **không tự biên dịch `.000`**. [[tam]]
-- BMP xuất ra không nén, 1 pixel = 1 mũi. Chưa ai nạp thử vào APEX3, HQ-PDS, Raynen, và mã màu có thể bị CAD hiểu thành lệnh mũi. Nạp thử một mẫu trước khi chạy hàng. [[nghi]]
-- Bảng mã mũi KnitPaint 0–255: đã đối chiếu với Help KnitPaint và 12 file `.DAT` 12G thật của xưởng (07/12). Loại máy chọn trong KnitPaint ở xưởng và dữ liệu 7G chưa có, nên mã nâng cao và cột tùy chọn vẫn chưa thử trên máy. [[tam]]
+- BMP xuất ra không nén, 8-bit có bảng màu, 1 pixel = 1 mũi, mã bắt đầu từ 1 (mã 0 là ô trống), 256 màu RGB riêng biệt và không dùng mã từ 100 trở lên. Đã nạp thử thành công vào **SDS-ONE Paint → KnitPaint A-51 (SES122S)** ngày 09/12 (khi Send chọn **Type Intarsia** để giữ nguyên mã); **HQ-PDS và Raynen chưa nạp thử**, và mã màu vẫn có thể bị CAD hiểu thành lệnh mũi nên cần nạp thử một mẫu trước khi chạy hàng. [[tam]]
+- Bảng mã mũi KnitPaint 0–255: đã đối chiếu với Help KnitPaint và 12 file `.DAT` 12G thật của xưởng (07/12). Loại máy chọn trong KnitPaint ở xưởng đã xác nhận là **SES122S** (SES 2 cam, Gauge 12, Bed Length 120, bản A-51); vẫn còn thiếu dữ liệu 7G và cặp `.DAT`/`.000` mẫu mới do thợ vẽ nên mã nâng cao và cột tùy chọn chưa thử trên máy. [[tam]]
 - Hengqiang tự gán đầu dẫn sợi theo mã màu khi không chỉ định: 231→1, 233→3, 235→5, 237→7, 241→9, 243→11, 245→13, 247→15; 211→1, 213→3, 215→5. Chỉ đúng nếu bo mạch máy thật là Hengqiang. Bo Weihuan chưa có bảng này. [[hang]]
 - Tên file gói: `<7G|12G>-<mã bài>-<tên bài>`, ví dụ `12G-A1-TAYTREN`. [[xuong]]
 
 ## Từ thiết kế đến máy {#quy-trinh}
 
-Luồng ở xưởng: bản vẽ KnitPaint → KnitPaint (Auto, Execute, mô phỏng, Knitting Assist) → `.000` từng chi tiết → `.SEQ` ghép chi tiết → nạp máy Weihuan. Phần `.000` và `.SEQ` thấy trên ảnh máy; cổng nạp (USB, mạng, đĩa) chưa có ảnh xác nhận. [[xuong]] Bước đưa thiết kế KnitAI (BMP, sau này có thể `.dat`) vào KnitPaint chưa thử ở xưởng. [[nghi]]
+Luồng ở xưởng: bản vẽ KnitPaint → KnitPaint (Auto, Execute, mô phỏng, Knitting Assist) → `.000` từng chi tiết → `.SEQ` ghép chi tiết → nạp máy Weihuan. Phần `.000` và `.SEQ` thấy trên ảnh máy; cổng nạp (USB, mạng, đĩa) chưa có ảnh xác nhận. [[xuong]] Bước đưa BMP 8-bit (mã từ 1) qua SDS-ONE Paint → Send to KnitPaint (Intarsia) → Save `.DAT` đã thử được ngày 09/12; phần chưa thử là đọc `.DAT` tự ghi và xuất tiếp `.000` ra máy dệt thật. [[tam]]
 
 Lỗi hay gặp, KnitAI báo ở tab "AI kiểm":
 
@@ -110,6 +110,6 @@ Cụm 1–2 mũi lẻ được dọn bằng thanh "Độ sạch nhiễu" chứ t
 | Số kim giường 7G / 12G | 336 / 576 | [[tam]] |
 | Vùng kim Weihuan | 85–394 (310 kim) trên ảnh máy; cách hiểu chưa hỏi thợ, chưa khai báo trong hồ sơ máy | [[tam]] |
 | Quãng đầu dẫn sợi intarsia (Hengqiang) | dưới 30 / 30–80 / trên 80 | [[hang]] |
-| Mật độ mũi và hàng trên cm | số tạm 7G 2,8 × 4,0; 12G 4,7 × 6,7; chưa đo miếng thử | [[tam]] |
+| Mật độ mũi và hàng trên cm | số tạm 7G 2,8 × 4,0; 12G 4,7 × 6,7 (khảo sát 10/12 ghi 7G 3 kim/cm, 12G 6–7 kim/cm nhưng chưa rõ cột/hàng và co giãn; chưa đo miếng thử) | [[tam]] |
 
 Các số "tạm" chờ khảo sát xưởng. Khi xưởng xác nhận, người quản trị sửa file `presets/machines.json` trên máy chủ (app chưa có màn sửa hồ sơ máy).

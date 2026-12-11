@@ -1,6 +1,6 @@
 # DATA-001 Chuyển tri thức dệt trong tài liệu thành dữ liệu máy đọc được và bảng luật
 
-- **Nguồn:** `docs/ky-thuat/02`, `07`, `09`, `10`, `11`, `15` (bảng mã, Option Line, mã package, mã bước WG) và các mục "Luật cần thêm / đề xuất" cuối `07`, `10`, `11`, `12`, `13`, `14`, `15`. Chỉ đọc văn bản Markdown; ảnh để đối chiếu khi bảng thiếu.
+- **Nguồn:** `docs/ky-thuat/02-bang-ma-va-option-line.md`, `07`, `09`, `10`, `11`, `15` (bảng mã, Option Line, mã package, mã bước WG) và các mục "Luật cần thêm / đề xuất" cuối `07`, `10`, `11`, `12`, `13`, `14`, `15`. Chỉ đọc văn bản Markdown; ảnh để đối chiếu khi bảng thiếu.
 - **Việc 1 (PR 1, nhánh `ag/data-codes`):** tạo thư mục `docs/ky-thuat/du-lieu/` và các file JSON:
   - `ma-package.json`: mã màu package WG (Set Up 120–133, 99, 250, 251, 253; Ground 174, 175, 177, 178, 181, 182, 190–197, 200, 210; Connect 151–154, 171–174, 190, 191, 204–209, 250; cổ V/U 221, 222, 225–227; vai sau 221–245; bind off 211–216; cổ cao 241–247; màu vẽ cố định 99, 190, 201, 250–255). Mỗi mục: `ma`, `y_nghia` (tiếng Việt), `buoc`, `ho_may` (nếu có), `ghi_chu`, `nguon` (tên file `.md` và mục), `tin_cay` (lấy đúng nhãn đã có: Đã kiểm chứng, Suy luận…).
   - `thanh-option-line.json`: các thanh R1, R2, R3, R7, R11, R18, R19, L1, L3, L5, L20 với mã được chỉ định, ý nghĩa, hỗ trợ TD/ATD, nhóm mã không đi xuống máy (từ `09`).

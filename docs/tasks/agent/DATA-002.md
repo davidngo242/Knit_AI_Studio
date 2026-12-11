@@ -1,5 +1,8 @@
 # DATA-002 Cập nhật bảng mã và Option Line trong app theo dữ liệu đã kiểm chứng
 
+- **Model: Claude Opus.** Phiếu này chạm kiến thức dệt kim nên chọn model mạnh nhất trước khi làm.
+- **Chuẩn xác:** theo mục 5 của `docs/tasks/START.md` (không bịa, mỗi thay đổi có nguồn file:dòng hoặc mục tài liệu, không chắc thì để nguyên và ghi lại).
+
 - **Điều kiện:** làm SAU SYNC-001 và DATA-001 (đã xong, `docs/ky-thuat/du-lieu/`). Đây là sửa dữ liệu theo tài liệu, không thêm tính năng (main vẫn đóng băng).
 - **File được sửa:** `frontend/src/lib/knit/stitch-codes.json`, `frontend/src/lib/knit/option-lines.json` (format `json.dumps(indent=1)`, giữ thứ tự và màu hiện có), `docs/ky-thuat/02-bang-ma-va-option-line.md` (chỉ ghi chú nguồn), test liên quan. Ngoại lệ phiếu CODE-AUDIT: lần này ĐƯỢC sửa hai file JSON nhưng chỉ theo quy tắc dưới.
 - **Chỉ làm những việc sau (nguồn: `ISSUES.md` AG-017, AG-019, AG-020 và `docs/ky-thuat/du-lieu/`, ghi file:mục trong PR):**

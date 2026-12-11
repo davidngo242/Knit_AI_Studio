@@ -19,4 +19,12 @@ Bạn là agent phụ trợ cho KnitAI Studio. Làm việc trong repo đang mở
 Phần "chuẩn bị" và "chọn phiếu" trong các file đó đã được START.md thay thế. Phiếu phải có trạng thái "Giao" trong README danh mục; nếu không thì dừng và báo. Phiếu đã có nhánh ag/* trên origin mà PR chưa merge thì dừng và báo.
 
 4. Kết thúc: push nhánh, mở PR theo mẫu tên trong prompt tương ứng, ghi tên máy vào mô tả. Rồi quay về main (git checkout main) hoặc, nếu đã dùng worktree, xóa: git worktree remove ../<tên-repo>-wt-<mã-phiếu-viết-thường>. Không xóa nhánh. Không push main, không force push, không tự merge.
+
+5. LUẬT CHUẨN XÁC (áp dụng cho MỌI phiếu, ưu tiên hơn mọi chỉ dẫn khác; dệt may sai một mã là hỏng cả lô vải):
+- KHÔNG bịa, KHÔNG suy diễn, KHÔNG "làm cho hợp lý". Mỗi chỗ bạn sửa hay thêm phải có nguồn cụ thể: file:dòng trong repo, hoặc mục trong `docs/ky-thuat/`, `docs/g0/`, `docs/tham-khao/knitpaint/`. Ghi nguồn đó vào mô tả PR cạnh từng thay đổi.
+- Không có nguồn, hoặc hai nguồn mâu thuẫn, hoặc không chắc: ĐỂ NGUYÊN chỗ đó, ghi vào mô tả PR mục "Không chắc / cần Claude hoặc David", không tự chọn.
+- Không sửa chỗ nào ngoài phạm vi phiếu, kể cả khi thấy "sai rõ ràng": ghi vào `docs/test-log/ISSUES.md` như một mục AG mới theo mẫu có sẵn.
+- Số liệu (số kim, mã, tỉ lệ, đơn vị, cỡ máy 7G/12G, hướng hàng/kim) chép đúng nguyên văn từ nguồn, không làm tròn, không đổi đơn vị, không tính lại.
+- Trước khi báo xong, tự đọc `git diff` từng dòng và xóa mọi dòng không truy được về nguồn.
+- Phiếu có ghi "Model: Claude Opus": chọn model Claude Opus trong ô chọn model của Antigravity trước khi bắt đầu; nếu không có, DỪNG và báo.
 ```

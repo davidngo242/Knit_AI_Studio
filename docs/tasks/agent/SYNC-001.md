@@ -1,5 +1,8 @@
 # SYNC-001 Đối chiếu toàn bộ: issue, tài liệu, code phải khớp nhau trên main hiện tại
 
+- **Model: Claude Opus.** Phiếu này chạm kiến thức dệt kim nên chọn model mạnh nhất trước khi làm.
+- **Chuẩn xác:** theo mục 5 của `docs/tasks/START.md` (không bịa, mỗi thay đổi có nguồn file:dòng hoặc mục tài liệu, không chắc thì để nguyên và ghi lại).
+
 - **Vì sao:** `ISSUES.md` cột "Trạng thái" đã cũ (nhiều mục đã sửa ở PR 70, 77, 78, 79, 80, 81, 84, 88, 89, 103, 112 nhưng vẫn ghi "Mới"). Sau G0 (09–10/12) code xuất BMP và tài liệu `docs/ky-thuat` cũng đổi. David (11/12): mọi vấn đề, tài liệu, code phải cập nhật mới nhất, không để lệch sau.
 - **Làm TRƯỚC DOC-001 và DATA-002.** Kết quả bảng này quyết định phạm vi hai phiếu kia.
 - **Việc 1, đối chiếu từng mục AG-001…AG-060 (một nhánh `ag/sync-001`, một PR, chỉ thêm file mới):** tạo `docs/test-log/doi-chieu-main.md` có bảng, mỗi mục một dòng: mã AG | trạng thái ghi trong `ISSUES.md` | kiểm trên `main` hiện tại (đọc đúng file:dòng trong "Vị trí", chạy lại bước "Cách tái hiện" nếu làm được) | kết luận: `Đã sửa` (ghi PR/commit, dùng `git log -S`/`git blame`), `Còn nguyên`, `Sửa một phần` (nói phần còn thiếu), `Cần David chọn` (hai nguồn mâu thuẫn mà không bên nào là sự thật hiển nhiên) hoặc `Chờ G0/xưởng` | trạng thái đề xuất. Không đoán: không kiểm được thì ghi "không kiểm được" và lý do.

@@ -167,7 +167,7 @@ def dat_row() -> None:
         x += w
     s.append('<text x="0" y="20" fill="#1c2530">Một hàng của bản vẽ .DAT theo knitout_to_dat_python (sơ đồ, độ rộng không theo tỉ lệ ở vùng kim)</text>')
     s.append(f'<text x="{(10+40+4)*unit:.0f}" y="110" fill="#8a5200">↑ mã 13 (dấu biên) hai bên vùng kim, đệm 4 pixel giữa biên và Option Line</text>')
-    s.append('<text x="0" y="135" fill="#5a6675">L1 và R1 nằm sát vùng kim; mỗi cột Option Line là 2 pixel [nhãn, giá trị]</text>')
+    s.append('<text x="0" y="135" fill="#5a6675">L1 và R1 nằm sát vùng kim; .DAT thật xưởng (MAU 1.DAT): 2 pixel [nhãn, giá trị] cả hai bên (knitout_to_dat_python bên trái: [giá trị, nhãn])</text>')
     s.append('</svg>')
     save_svg("dat-mot-hang.svg", "\n".join(s))
 

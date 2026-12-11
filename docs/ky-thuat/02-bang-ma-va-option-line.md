@@ -31,7 +31,7 @@ Cột "Help": nghĩa theo Color No. List. Cột "`pm.zip`": có xuất hiện tr
 | 8 | Back knit + move 1P trái | | có (thêm 08/12) | |
 | 9, 91–95 | Back knit + move 1P–5P phải | | 9 "no links", 91–95 nghi vấn | Help khớp chuỗi 91–95; không ghi "no links" cho 9 |
 | 11, 12 | Front tuck, back tuck | | khớp | 12 không có trong `pm.zip`; K9 vẫn thử nghiệm |
-| 13 | Auto yarn feeder point (121–124 = màu 1–4 + điểm cò) | ở 41/142 mảnh | khớp | knitout_to_dat dùng 13 làm dấu dừng biên; help chỉ nói là điểm cò |
+| 13 | Auto yarn feeder point (121–124 = màu 1–4 + điểm cò) | ở 41/142 mảnh | khớp (đã đủ 121–124, 11/12) | knitout_to_dat dùng 13 làm dấu dừng biên; help chỉ nói là điểm cò |
 | 16 | No needle selection | | khớp | |
 | 17, 18 | Kick back; ở SSG/SIG còn ghi "loose 2nd stitch (only SIG)" | | chỉ kick back | Help tự ghi 2 nghĩa |
 | 20, 30 | Front/back knit + transfer | | knit + transfer (đã sửa 08/12); thêm 80, 90 transfer thuần | Khớp nhãn; hướng chuyển của 20/30 và 80/90 chờ G0 |
@@ -77,19 +77,19 @@ Bố cục cột trong file: file 03 mục 2 và 3. Cột "SSG/SIG" theo help `A
 | L10, L11 | Take down 1–31; +100 kèm main roller | L10 = 0; L11 4 (hoặc 3, 7) | L10 2–10, 104; L11 1–20, 114 | 31 mức | Khớp; L12 = L11 + 10 trong `pm.zip` [Chưa biết] nghĩa |
 | L13, L14 | Không có ở SSG/SIG; nghĩa khác theo máy | | | gán chung mọi máy | **Sai** nếu máy xưởng là flat thường |
 | L17 | Racking adjustment 1–2, 20 = extra racking OFF | | 1 | racking adjust | Khớp |
-| L20 | | | số package | | |
-| R1, R2 | Jump Economizer (số lặp ở Auto Process Parameter, tối đa 31) | R2 = 102 (77,4%) | R1 thanh 11/12/6/7 | R1 "hướng chạy" | Lệch mô hình |
+| L20 | | | số package | có (thêm 11/12; 0, 1–255 từ 09 mục 1, 10) | |
+| R1, R2 | Jump Economizer (số lặp ở Auto Process Parameter, tối đa 31) | R2 = 102 (77,4%) | R1 thanh 11/12/6/7 | R1 "hướng chạy"; R2 đã thêm (11/12, gồm 10/100/200 từ 09 mục 1, 8) | Lệch mô hình |
 | R3 | Tổ hợp cò 1–127 | 5 đa số, dải 2–9 | 1, 2, 8, 10, 91–95 | "số cò 1–10" | Lệch mô hình; 8 không phải giới hạn thật |
-| R4 | Số hệ thống/hàng (0–5 = 1–6 hệ; 61–64/71–74 chỉ hệ n; 11/12 cam đơn) | | | thiếu | Thiếu; quyết định chia hệ thống |
-| R5 | 1 knit cancel, 2 carriage move, 11–13 + racking | | 1, 2, 11–13 | 0/1/2 | Khớp |
+| R4 | Số hệ thống/hàng (0–5 = 1–6 hệ; 61–64/71–74 chỉ hệ n; 11/12 cam đơn) | | | có (thêm 11/12, gồm 5/10 từ 12 mục 1, 5) | Khớp help; quyết định chia hệ thống |
+| R5 | 1 knit cancel, 2 carriage move, 11–13 + racking | | 1, 2, 11–13 | 0/1/2 và 11–13 (cập nhật 11/12) | Khớp |
 | R6 | 0 = số 5; 1–70 (không set-up), 1–120 (có set-up) | 5 thân; 15/24/21/13/14 bo, bắt mũi, chuyển mũi | 1–34, 99, 100, 255 | 0 = số 5; 1–70/1–120 (đã sửa 08/12) | Khớp help |
 | R7 | 11/21 set-up needle ON/OFF, 12 cast-off | | | set-up needle / cast-off (đã sửa 08/12) | Khớp help; nghĩa theo loại máy chờ G0 |
-| R8 | 31 yarn-out, 32 yarn-in | | 31 | có tên "Yarn in / out", chưa ghi giá trị 31/32 | Thiếu giá trị |
-| R9 | 1 bỏ links, 2 bỏ simultaneous transfer, 21 | | 1 | 1 | Khớp một phần |
+| R8 | 31 yarn-out, 32 yarn-in | | 31 | có tên "Yarn in / out" và 31/32 (cập nhật 11/12) | Khớp help (lệch knitout_to_dat) |
+| R9 | 1 bỏ links, 2 bỏ simultaneous transfer, 21 | | 1 | 1, 2, 21 (cập nhật 11/12) | Khớp help |
 | R10 | Gripper/cutter (41–42 auto gripper, 1–4, 11–14, 21–24, 30/31/33) | | | số cò, 100 + số cò | Khác mô hình |
 | R11 | 1 SP ON, 2/3 ON + tắt 1 hệ, **4 OFF**, 5, 6 | 1 hoặc 4, không có 101 | 1, 4, 99 | 1 ON, 4 OFF (đã sửa 08/12) | Khớp |
 | R13 | 1–70/1–120, chỉ khi dùng mã "different loop length" | | | "apply stitch to transfer" | Lệch |
-| R16 | 1 phải, 2 trái; 81/82 air; 201/202 | | 1, 2 | thiếu | Thiếu |
+| R16 | 1 phải, 2 trái; 81/82 air; 201/202 | | 1, 2 | có (thêm 11/12) | Khớp help |
 
 ## 5. Bảng mã Hengqiang (chỉ áp dụng nếu bo mạch là Hengqiang, N7)
 
@@ -101,6 +101,8 @@ Bố cục cột trong file: file 03 mục 2 và 3. Cột "SSG/SIG" theo help `A
 ## 6. Việc cần sửa trong app
 
 **08/12/2026 (bản sửa bug AG-014..019):** mục 1 đã làm, trừ mã 99 (Links process code) và 122–124 (màu 2–4 + điểm cò) chưa thêm vào app; mục 2 đã sửa R6, R7, R11. Còn chờ G0: tách theo loại máy, R3, R4, giá trị R8, R16, L13/L14, hướng chuyển của 20/30 và 80/90.
+
+**11/12/2026 (DATA-002):** đã thêm mã 122–124 (nhóm `feeder`), thêm thanh L20, R2, R4, R16 và bổ sung giá trị R5, R8, R9 trong app (nguồn: `02` mục 2 & 4, `09` mục 1/8/10, `12` mục 1/5, `du-lieu/thanh-option-line.json`). Mã 99, 231, 232, 243 giữ nguyên chưa thêm vì 7 nhóm hiện có chưa có nhóm điều khiển/package.
 
 1. `stitch-codes.json`: 6/7 đổi "transfer" thành "move"; 20/30 là "knit + transfer", thêm 80/90 transfer thuần; 101/102 là "split knit"; thêm 8, 99; bỏ ghi chú "không có trong tài liệu" của 216/217 (ghi rõ chỉ LAPIS, SWG021/041).
 2. `option-lines.json`: tách theo loại máy; sửa R7, R11 (4 = OFF), dải R6; thêm R4, R8, R16; L13/L14 chỉ cho loại máy có cột đó.

@@ -132,6 +132,16 @@
    "p1": 0
   },
   {
+   "side": "L",
+   "n": 20,
+   "vi": "Mã package / trượt mã 231–232",
+   "en": "Package code / slide codes 231–232",
+   "doc": "Help Package (09 mục 1, 10): 0 = mã 231/232 không trượt khi bung; 1–255 = trượt (chỉ định Draw code); cũng ghi mã nhận dạng mẫu gốc (07 mục 4-9, 4-10); .PAK ghi số package",
+   "ref": "Không có",
+   "status": "doc",
+   "p1": 0
+  },
+  {
    "side": "R",
    "n": 1,
    "vi": "Hướng chạy xe / lặp hàng",
@@ -139,6 +149,16 @@
    "doc": "R1/R2: Jump Economizer / Repeat (lặp khối hàng)",
    "ref": "R1 = hướng chạy (6 phải, 7 trái); không có R2",
    "status": "conflict",
+   "p1": 0
+  },
+  {
+   "side": "R",
+   "n": 2,
+   "vi": "Lặp hàng (Jump Economizer) / trượt bung package",
+   "en": "Jump economizer / package slide",
+   "doc": "Help SSG/SIG: Jump Economizer (số lặp ở Auto Process Parameter, tối đa 31). Help Package (09 mục 1, 8): 10 = không nhân đôi theo Y khi bung, 100 = bung sau khi trượt về giữa, 200 = chuyển 200 → 100 sau lượt bung 1. Dữ liệu thật pm.zip: R2 = 102 (77,4%)",
+   "ref": "Không có trong knitout_to_dat_python",
+   "status": "doc",
    "p1": 0
   },
   {
@@ -153,12 +173,22 @@
   },
   {
    "side": "R",
+   "n": 4,
+   "vi": "Số hệ thống dệt mỗi hàng",
+   "en": "Knitting systems per row",
+   "doc": "Help SSG/SIG: 0–5 = 1–6 hệ; 61–64/71–74 = chỉ hệ n; 11/12 = cam đơn. Help Intarsia/Ladder Backing (12 mục 1, 5): 5 = Type 1 / Ladder backing, 10 = Type 2",
+   "ref": "Không có trong knitout_to_dat_python",
+   "status": "doc",
+   "p1": 0
+  },
+  {
+   "side": "R",
    "n": 5,
    "vi": "Hủy dệt / chỉ chạy xe",
    "en": "Knit cancel / carriage move",
-   "doc": "",
+   "doc": "Help SSG/SIG: 1 = knit cancel, 2 = carriage move, 11–13 = + racking (.PAK có 1, 2, 11–13)",
    "ref": "0 chuẩn, 1 hủy dệt, 2 chỉ chạy xe",
-   "status": "ref",
+   "status": "both",
    "p1": 0
   },
   {
@@ -186,7 +216,7 @@
    "n": 8,
    "vi": "Đưa vào / rút cò sợi",
    "en": "Yarn in / out",
-   "doc": "Yarn In / Yarn Out",
+   "doc": "Help SSG/SIG: Yarn In / Yarn Out (31 = yarn-out, 32 = yarn-in; .PAK có 31)",
    "ref": "Không có ở R8; knitout_to_dat_python dùng R15 (hook) và R10 (gripper)",
    "status": "conflict",
    "p1": 0
@@ -196,9 +226,9 @@
    "n": 9,
    "vi": "Xử lý links",
    "en": "Links process",
-   "doc": "",
+   "doc": "Help SSG/SIG: 1 = bỏ links, 2 = bỏ simultaneous transfer, 21 (.PAK có 1)",
    "ref": "1 = bỏ qua xử lý links",
-   "status": "ref",
+   "status": "both",
    "p1": 0
   },
   {
@@ -239,6 +269,16 @@
    "doc": "",
    "ref": "0 không; 10 đưa vào; 20 rút ra; 90 nhả hook",
    "status": "ref",
+   "p1": 0
+  },
+  {
+   "side": "R",
+   "n": 16,
+   "vi": "Hướng phải/trái và air (R16)",
+   "en": "Right/left direction and air (R16)",
+   "doc": "Help SSG/SIG: 1 = phải, 2 = trái; 81/82 = air; 201/202 (.PAK có 1, 2)",
+   "ref": "Không có trong knitout_to_dat_python",
+   "status": "doc",
    "p1": 0
   }
  ]

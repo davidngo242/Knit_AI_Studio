@@ -59,3 +59,32 @@ def test_option_lines_unique_and_p1_order():
     assert all(o["status"] in {"both", "doc", "ref", "conflict"} for o in OPTS["lines"])
     p1 = sorted((o["p1"], f"{o['side']}{o['n']}") for o in OPTS["lines"] if o["p1"])
     assert [k for _, k in p1] == ["R3", "R6", "L10"]
+
+
+def test_data_002_feeder_codes_122_124_and_unique_colors():
+    by = {c["code"]: c for c in CODES["codes"]}
+    all_colors = [c["color"].lower() for c in CODES["codes"]]
+    for code in (122, 123, 124):
+        assert code in by
+        c = by[code]
+        assert c["group"] == "feeder"
+        assert c["basic"] is False
+        assert c["vi"].strip() and c["en"].strip()
+        assert all_colors.count(c["color"].lower()) == 1, f"Duplicate color for code {code}: {c['color']}"
+
+
+def test_data_002_option_lines_added_and_updated():
+    by = {(o["side"], o["n"]): o for o in OPTS["lines"]}
+    for key in (("L", 20), ("R", 2), ("R", 4), ("R", 16)):
+        assert key in by
+        assert by[key]["status"] == "doc"
+        assert by[key]["vi"].strip() and by[key]["en"].strip() and by[key]["doc"].strip()
+    assert "11–13" in by[("R", 5)]["doc"] and by[("R", 5)]["status"] == "both"
+    assert "31" in by[("R", 8)]["doc"] and "32" in by[("R", 8)]["doc"]
+    assert "2" in by[("R", 9)]["doc"] and "21" in by[("R", 9)]["doc"] and by[("R", 9)]["status"] == "both"
+
+
+def test_knit_json_roundtrip_indent_1():
+    for name in ("stitch-codes.json", "option-lines.json"):
+        raw = (KNIT / name).read_text(encoding="utf-8")
+        assert raw == json.dumps(json.loads(raw), ensure_ascii=False, indent=1), name

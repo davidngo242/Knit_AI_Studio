@@ -26,5 +26,4 @@ Phần "chuẩn bị" và "chọn phiếu" trong các file đó đã được ST
 - Không sửa chỗ nào ngoài phạm vi phiếu, kể cả khi thấy "sai rõ ràng": ghi vào `docs/test-log/ISSUES.md` như một mục AG mới theo mẫu có sẵn.
 - Số liệu (số kim, mã, tỉ lệ, đơn vị, cỡ máy 7G/12G, hướng hàng/kim) chép đúng nguyên văn từ nguồn, không làm tròn, không đổi đơn vị, không tính lại.
 - Trước khi báo xong, tự đọc `git diff` từng dòng và xóa mọi dòng không truy được về nguồn.
-- Phiếu có ghi "Model: Claude Opus": chọn model Claude Opus trong ô chọn model của Antigravity trước khi bắt đầu; nếu không có, DỪNG và báo.
 ```

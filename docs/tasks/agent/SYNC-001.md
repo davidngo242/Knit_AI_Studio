@@ -1,6 +1,5 @@
 # SYNC-001 Đối chiếu toàn bộ: issue, tài liệu, code phải khớp nhau trên main hiện tại
 
-- **Model: Claude Opus.** Phiếu này chạm kiến thức dệt kim nên chọn model mạnh nhất trước khi làm.
 - **Chuẩn xác:** theo mục 5 của `docs/tasks/START.md` (không bịa, mỗi thay đổi có nguồn file:dòng hoặc mục tài liệu, không chắc thì để nguyên và ghi lại).
 
 - **Vì sao:** `ISSUES.md` cột "Trạng thái" đã cũ (nhiều mục đã sửa ở PR 70, 77, 78, 79, 80, 81, 84, 88, 89, 103, 112 nhưng vẫn ghi "Mới"). Sau G0 (09–10/12) code xuất BMP và tài liệu `docs/ky-thuat` cũng đổi. David (11/12): mọi vấn đề, tài liệu, code phải cập nhật mới nhất, không để lệch sau.

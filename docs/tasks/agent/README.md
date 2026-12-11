@@ -6,9 +6,10 @@
 |---|---|---|---|
 | [BUG-001](BUG-001.md) | Sửa lỗi AG mức Thấp/Trung bình (frontend), gom 2–3 mục mỗi PR | Đợt 1 xong (PR 59), đợt 2 xong (PR 67) | PR `ag/bug-xxx` |
 | [BUG-002](BUG-002.md) | Sửa lỗi backend/API và frontend: AG-024, AG-040, AG-047 (code), AG-012 | PR 1 xong (PR 112); PR 2 bỏ vì AG-040/047 đã sửa trên main | PR `ag/bug-xxx` |
-| [SYNC-001](SYNC-001.md) | Đối chiếu AG-001…060, tài liệu và code sau G0, ra bảng việc còn lại (làm TRƯỚC DOC-001, DATA-002) | Giao | `docs/test-log/doi-chieu-main.md` |
+| [SYNC-001](SYNC-001.md) | Đối chiếu AG-001…060, tài liệu và code sau G0, ra bảng việc còn lại | Xong (PR 123) | `docs/test-log/doi-chieu-main.md` |
 | [DATA-002](DATA-002.md) | Thêm mã, thanh Option Line còn thiếu vào JSON app theo dữ liệu đã kiểm chứng (sau SYNC-001) | Giao (chạy song song được với SYNC-001) | PR `ag/data-002` |
-| [DOC-001](DOC-001.md) | Sửa tài liệu lệch code (code là sự thật), 16 mục AG | Chờ SYNC-001 (phạm vi thu hẹp theo bảng đối chiếu) | PR `ag/doc-n` (tối đa 3) |
+| [BUG-003](BUG-003.md) | Sửa chuỗi và lỗi hiển thị còn sót sau G0 (ExportView, help, machines.json...), 2 PR | Giao | PR `ag/bug-003` |
+| [DOC-001](DOC-001.md) | Sửa tài liệu lệch code (code là sự thật), 16 mục AG | Giao (phạm vi theo bảng đối chiếu SYNC-001) | PR `ag/doc-n` (tối đa 3) |
 | [G1-EVAL](G1-EVAL.md) | Soạn 20 câu hỏi mẫu cho cổng G1 và đo bộ luật mặc định | Giao | `docs/test-log/g1-eval.md` |
 | [CODE-AUDIT](CODE-AUDIT.md) | Đối chiếu bảng mã trong code với [`docs/ky-thuat/02-bang-ma-va-option-line.md`](../../ky-thuat/02-bang-ma-va-option-line.md), chỉ ghi lệch | Xong (PR 64) | mục "Tài liệu lệch code" trong `ISSUES.md` |
 | [DATA-001](DATA-001.md) | Chuyển bảng mã, Option Line, mã package, tham số WG và luật kiểm trong `docs/ky-thuat` thành JSON và bảng luật (chỉ docs, liệt kê lệch với code) | Xong (PR 117, 118) | PR `ag/data-codes`, `ag/data-rules` |

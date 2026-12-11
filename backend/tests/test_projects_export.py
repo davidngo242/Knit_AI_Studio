@@ -201,3 +201,30 @@ def test_export_name_follows_workshop_convention():
     assert r.status_code == 200, r.text
     assert r.headers["x-package-name"] == "12G-A1-TAYTREN.zip"
     assert "12G-A1-TAYTREN.bmp" in zipfile.ZipFile(io.BytesIO(r.content)).namelist()
+
+
+def test_sheet_html_footer_follows_profile_confirmation():
+    """BUG-003: the sheet must not say 'untested' for a profile that G0 confirmed (apex3)."""
+    import numpy as np
+    from app.api.export import _sheet_html
+    from engine.export_pack import build_package_sheet
+    sheet = build_package_sheet(
+        name="t", customer="", yarn_type="", piece="body", machine="m", gauge="12G",
+        grid=np.zeros((2, 2), dtype=int), palette_hex=["#000000"], color_names=["a"], yarn_codes=[""],
+        wales_per_10cm=47, courses_per_10cm=67, pending=False, size_cm=None, float_limit=5,
+        float_count=0, warnings=[], origin="", code_offset=1)
+    untested = _sheet_html(sheet, "t", False)
+    tested = _sheet_html(sheet, "t", True)
+    assert "chưa nạp thử" in untested
+    assert "chưa nạp thử" not in tested and "nạp thử thành công" in tested
+
+
+def test_frontend_bmp_index_offset_matches_profiles():
+    """BUG-003: ExportView shows 'outside code = colours + BMP_INDEX_OFFSET'; keep it equal to every profile offset."""
+    import re
+    from pathlib import Path
+    from engine.bmp_export import EXPORT_PROFILES
+    src = (Path(__file__).resolve().parents[2] / "frontend/src/lib/knit/constants.ts").read_text(encoding="utf-8")
+    m = re.search(r"export const BMP_INDEX_OFFSET = (\d+);", src)
+    assert m, "BMP_INDEX_OFFSET missing in constants.ts"
+    assert {p.index_offset for p in EXPORT_PROFILES.values()} == {int(m.group(1))}

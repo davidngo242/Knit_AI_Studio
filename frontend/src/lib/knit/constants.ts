@@ -96,8 +96,11 @@ export const LIB_SEEDS: { n: string; k: string; piece: PieceId; g: "7G" | "12G";
   { n: "Áo sát nách hoa nhí", k: "Cửa hàng An Phát", piece: "vest", g: "7G", t: ["Sát nách", "Hoa"], motif: "flower", pal: "pastel", exported: false },
 ];
 
+/** Mã BMP = số thứ tự màu + 1: mã 0 là ô trống trong KnitPaint (G0 09/12; backend `index_offset=1` ở `bmp_export.py`). */
+export const BMP_INDEX_OFFSET = 1;
+
 export const FALLBACK_GAUGES: Record<"7G" | "12G", GaugeInfo> = {
-  "7G": { id: "7G", label: "7G · len dày", npc: 2.8, rpc: 4.0, npi: 7, pitch: 3.63, fl: 4, flRange: [3, 5], floatLimits: { birdseye: { value: 4, range: [3, 5] }, ladder: { value: 4, range: [3, 5] } }, maxN: 336, maxColors: 4, colorsDefault: 3, minCluster: 3, pending: true, products: ["Áo len dày", "Mảnh thân Jacquard"] },
+  "7G": { id: "7G", label: "7G · len dày", npc: 2.8, rpc: 4.0, npi: 7, pitch: 3.63, fl: 4, flRange: [3, 5], floatLimits: { birdseye: { value: 4, range: [3, 5] }, ladder: { value: 4, range: [3, 5] } }, maxN: 336, maxColors: 4, colorsDefault: 3, minCluster: 3, pending: true, products: ["Áo len dày", "Khăn quàng", "Mũ len", "Mảnh thân Jacquard"] },
   "12G": { id: "12G", label: "12G · hàng mỏng, bo cổ", npc: 4.7, rpc: 6.7, npi: 12, pitch: 2.12, fl: 6, flRange: [5, 7], floatLimits: { birdseye: { value: 6, range: [5, 7] }, ladder: { value: 6, range: [5, 7] } }, maxN: 576, maxColors: 4, colorsDefault: 3, minCluster: 2, pending: true, products: ["Áo dệt kim mỏng", "Bo cổ polo sọc/chữ/logo", "Bo tay"] },
 };
 

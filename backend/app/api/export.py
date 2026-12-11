@@ -90,8 +90,10 @@ def _validate(req: PackageRequest) -> tuple[np.ndarray, dict]:
     return g, {"preset": preset, "max_colors": worst}
 
 
-def _sheet_html(sheet: dict, created: str) -> str:
+def _sheet_html(sheet: dict, created: str, confirmed: bool = False) -> str:
     e = html.escape
+    tested = ("Định dạng đã nạp thử thành công trên KnitPaint xưởng (G0 09/12)." if confirmed
+              else "Định dạng chưa nạp thử trên máy: nạp thử 1 mẫu trước khi chạy hàng.")
     d = sheet["density_per_10cm"]
     tmp = " <em>(số tạm, chờ xưởng)</em>" if d["pending"] else ""
     size = sheet["size_cm"]
@@ -124,7 +126,7 @@ table{{border-collapse:collapse;margin:8px 0}}th,td{{border:1px solid #c9d3e3;pa
 <h2>Bảng màu sợi</h2><table><tr><th>Mã BMP</th><th>Màu</th><th>Tên</th><th>Cò</th><th>Mã sợi</th><th>Số mũi</th></tr>{cols}
 <tr><td>{sheet.get('outside_code', len(sheet['colours']))}</td><td><span class=sw style='background:#ffffff'></span> #ffffff</td><td colspan=4>Ngoài hình mảnh, không dệt (mã chờ xưởng chốt)</td></tr></table>
 <h2>Cần lưu ý</h2><ul>{warn}</ul>
-<p style="color:#53627a">Tạo bởi KnitAI Studio lúc {e(created)}. BMP hàng 1 nằm dưới cùng ảnh. Định dạng chưa nạp thử trên máy: nạp thử 1 mẫu trước khi chạy hàng.</p>
+<p style="color:#53627a">Tạo bởi KnitAI Studio lúc {e(created)}. BMP hàng 1 nằm dưới cùng ảnh. {e(tested)}</p>
 </html>"""
 
 
@@ -162,7 +164,7 @@ def export_package(req: PackageRequest) -> Response:
         try:  # David chọn phiếu dạng PDF (c9); thiếu reportlab thì lùi về bản HTML in được
             z.writestr(f"{base}-phieu-thong-so.pdf", render_package_pdf(sheet, created))
         except ImportError:
-            z.writestr(f"{base}-phieu-thong-so.html", _sheet_html(sheet, created))
+            z.writestr(f"{base}-phieu-thong-so.html", _sheet_html(sheet, created, prof.confirmed))
         z.writestr(f"{base}-luoi.json", json.dumps(
             {"sheet": sheet, "outside_index": k, "outside_code": k + prof.index_offset,
              "code_offset": prof.index_offset, "grid": g.tolist(), "machine_profile": prof.key},

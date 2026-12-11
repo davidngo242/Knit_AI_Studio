@@ -48,7 +48,7 @@ export const HELP: Record<Route, { t: string; p: string; c: string[]; ai: string
     p: "Cửa cuối trước khi gửi thợ máy. Checklist tính lại từ lưới; lỗi đỏ khóa nút tạo gói. Máy chủ kiểm lại giới hạn cứng trước khi ghi BMP.",
     c: ["Checklist xanh/vàng/đỏ có nút làm tiếp.", "Gói .zip: BMP 8-bit, phiếu thông số PDF (lùi về HTML nếu máy chủ thiếu reportlab), ảnh mô phỏng PNG, lưới JSON.", "Ô nhập mã sợi theo kho."],
     ai: ["Không có AI quyết định ở màn này; mọi kiểm tra là luật tất định."],
-    o: ["BMP 8-bit hay 24-bit, mã màu bắt đầu từ 0 hay 1 (P1 câu 2, 9).", "Vùng ngoài hình mảnh ghi mã gì."],
+    o: ["Chỉ APEX3 / KnitPaint đã nạp thử BMP 8-bit, mã từ 1 (G0 09/12); HQ-PDS và Raynen chưa.", "Vùng ngoài hình mảnh ghi mã gì (đang tạm là số màu + 1, chờ xưởng chốt)."],
   },
   "cai-dat": {
     t: "Kết nối AI",

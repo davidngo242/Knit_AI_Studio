@@ -69,5 +69,5 @@ npm run lint && npm run build
 
 ## Xuất BMP (EX4)
 
-- `backend/engine/bmp_export.py`: xuất BMP không nén 8-bit indexed / 24-bit.
+- `backend/engine/bmp_export.py`: xuất BMP không nén 8-bit indexed cho các profile CAD (`apex3`, `hq_pds`, `raynen`: mã bắt đầu từ 1, 256 RGB riêng biệt, tối đa mã 99 theo G0 09/12; 24-bit chỉ còn trong hàm cấp thấp `encode_bmp`, không profile nào dùng).
 - `samples/bmp/`: file mẫu hiệu chuẩn để nạp thử vào CAD (xem README trong thư mục). Sinh lại: `cd backend; python -m scripts.make_bmp_samples`.

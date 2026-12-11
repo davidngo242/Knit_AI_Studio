@@ -1,6 +1,6 @@
 # 04. Đặc tả phần mềm
 
-Bản 1.0, 07/12/2026 19:00 (giờ VN), theo mã nguồn trên `main` (`b933147`); đối chiếu lại một phần 09/12/2026 với `main` (`bdcef72`) cho K3, K9, mục 5, 8, 11, 12, 13; đối chiếu lại 09/12/2026 mục 1, 3, 4 (K2, K5), 9, 10 theo AG-026, AG-039, AG-049 (David duyệt 09/12). Yêu cầu và tiêu chí chấp nhận nằm ở spec A4; file này ghi **cách hệ thống làm**. Khi code đổi, sửa file này cùng PR.
+Bản 1.0, 07/12/2026 19:00 (giờ VN), theo mã nguồn trên `main` (`b933147`); đối chiếu lại một phần 09/12/2026 với `main` (`bdcef72`) cho K3, K9, mục 5, 8, 11, 12, 13; đối chiếu lại 09/12/2026 mục 1, 3, 4 (K2, K5), 9, 10 theo AG-026, AG-039, AG-049 (David duyệt 09/12); cập nhật mục 8 ngày 11/12/2026 theo PR #103 (`26811c8`, G0 09/12). Yêu cầu và tiêu chí chấp nhận nằm ở spec A4; file này ghi **cách hệ thống làm**. Khi code đổi, sửa file này cùng PR.
 
 > **Ý chính**
 > - AI chỉ hiểu ý và tư vấn; lưới, kiểm lỗi, BMP luôn do engine tất định tạo ra.
@@ -108,9 +108,9 @@ Bốn lệnh theo thao tác KnitPaint và một lệnh kẻ nét, thuần numpy,
 
 - Tên gói `<7G|12G>-<mã bài>-<Tên bài>` (bỏ dấu, chữ hoa, chỉ A–Z/0–9), ví dụ `12G-A1-TAYTREN`; để trống mã bài thì `12G-<Tên bài>`.
 - Gói của màn Xuất xưởng (`POST /api/export/package`, `app/api/export.py`): `<tên>.bmp`, `<tên>-phieu-thong-so.pdf` (lùi về `.html` nếu thiếu reportlab), `<tên>-luoi.json`, `<tên>-mockup.png` khi có ảnh mô phỏng.
-- Gói nhiều profile (`engine/export_pack.py`, `build_export_pack`, dùng qua `POST /api/export/pack`): tên ở đây **không** theo quy ước `<7G|12G>-<mã bài>-<Tên bài>` mà là `safe_name(title)` (tiêu đề bỏ dấu, ký tự lạ thành `_`, tối đa 60 ký tự); gồm `<tên>_<profile>.bmp` cho từng profile (file 03 mục 5; mỗi profile có trường `index_offset`, hiện cả `apex3`, `hq_pds`, `raynen` đều để mặc định `0` chờ P1), `<tên>_phieu-thong-so.html`, thêm `.pdf` nếu có reportlab.
+- Gói nhiều profile (`engine/export_pack.py`, `build_export_pack`, dùng qua `POST /api/export/pack`): tên ở đây **không** theo quy ước `<7G|12G>-<mã bài>-<Tên bài>` mà là `safe_name(title)` (tiêu đề bỏ dấu, ký tự lạ thành `_`, tối đa 60 ký tự); gồm `<tên>_<profile>.bmp` cho từng profile (`EXPORT_PROFILES` trong `engine/bmp_export.py`, file 03 mục 5: `apex3` đã đặt `confirmed=True` sau G0 09/12, `hq_pds` và `raynen` chưa nạp thử; đã bỏ profile `rgb24`; cả ba dùng `bit_depth=8`, `index_offset=1`, `max_code=99`, bảng 256 màu có RGB riêng biệt qua `colour_table_rgb`, vượt mã 99 báo lỗi và API trả HTTP 422), `<tên>_phieu-thong-so.html` (cột `"Mã"` trên phiếu của `/pack` và `"Mã BMP"` trên phiếu của `/package` đều in `bmp_code = i + code_offset`), thêm `.pdf` nếu có reportlab.
 - Phiếu thông số (`tech_sheet.py`): tên mẫu, máy, cỡ kim, mật độ, kim × hàng, bảng màu sợi, cảnh báo float còn lại, khách hàng và loại sợi (không bắt buộc). Giá trị `pending_workshop` được đánh dấu trên phiếu.
-- Ô ngoài hình mảnh ghi mã màu kế tiếp (màu trắng) tạm, chờ xưởng.
+- Ô ngoài hình mảnh: ở `/api/export/package` (`app/api/export.py`), ô ngoài mảnh (`-1` ở đầu vào) nhận chỉ số `k = len(palette)` trước offset (màu trắng `OUTSIDE_RGB`), nên mã BMP thật ghi trong BMP, `<tên>-luoi.json` (`outside_code`) và phiếu thông số là `len(palette) + 1` (với `index_offset=1`; tối đa 98 màu trong mảnh để `outside_code ≤ 99`); quy ước mã ngoài mảnh vẫn chờ xưởng chốt.
 
 ## 9. Hồ sơ máy (`presets/machines.json`)
 

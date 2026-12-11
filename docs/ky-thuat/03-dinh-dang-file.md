@@ -47,8 +47,8 @@ Vai trò theo help (`KnitPaintE.chm/Supplement/extension.htm`, `Standard/Save.ht
 ### 2.3 Bố cục bản vẽ
 - Hàng đầu file là **hàng thấp nhất** (đáy → đỉnh). [Đã kiểm chứng] `pm.zip`
 - Một hàng (theo knitout_to_dat): lề 10 + 20 cột Option Line trái (mỗi cột 2 pixel) + đệm 4 + dấu 13 + vùng kim + dấu 13 + đệm 4 + 20 cột Option Line phải + lề 10. File xưởng: L20..L1 ở `xL+0..39`, R1..R20 ở `xR2-2..xR2+37`; mỗi cặp `[nhãn, giá trị]` ghi trái sang phải ở cả hai bên.
-- **Lưu ý thứ tự 2 pixel ở Option Line trái (chưa thống nhất, 09/12/2026):** kết quả tự kiểm `pm.zip` (do luồng Dev báo lại, chưa chạy lại) ghi `[nhãn, giá trị]` ở cả hai bên. Ngược lại, mã knitout_to_dat_python đặt ô giá trị ở **phía ngoài** ô nhãn (`tham-khao/knitpaint/doi-chieu-knitout-to-dat.md` mục 3), tức bên trái là `[giá trị, nhãn]`; `.PAK` cũng để bên trái `[.., giá trị, .., số thanh]` (mục 3). Chú thích "[nhãn, giá trị]" của Hình 3.1 chưa phân biệt hai bên. Phải đọc lại một hàng `pm.zip` trước khi viết bộ đọc/ghi `.DAT` sau G0. [Chưa biết]
-![Hình 3.1. Bố cục một hàng `.DAT` theo knitout_to_dat_python: sơ đồ, vùng kim vẽ thu ngắn.](hinh/dat-mot-hang.svg)
+- **Thứ tự 2 pixel ở Option Line trái (đã xác nhận 11/12/2026 trên `MAU 1.DAT`, hàng y=500):** file `.DAT` thật của xưởng dùng **[nhãn, giá trị]** (trái sang phải) ở cả hai bên, khớp kết quả kiểm `pm.zip` ở trên. [Đã kiểm chứng] (Lưu ý: mã nguồn `knitout_to_dat_python` ghi ở `tham-khao/knitpaint/doi-chieu-knitout-to-dat.md` mục 3 đặt ô giá trị ở phía ngoài ô nhãn, tức bên trái `[giá trị, nhãn]`; file `.PAK` cũng để bên trái `[nền, giá trị, nền, số thanh]` ở mục 3 — khác với `.DAT` thật của xưởng.)
+![Hình 3.1. Bố cục một hàng `.DAT` (sơ đồ theo knitout_to_dat_python, vùng kim vẽ thu ngắn; trên `.DAT` thật của xưởng mỗi cột Option Line là `[nhãn, giá trị]` ở cả hai bên).](hinh/dat-mot-hang.svg)
 
 - Chiều dọc (knitout_to_dat): đệm 5 hàng đáy, 3 hàng khởi động, các lượt dệt, 3 hàng kết, 1 hàng trống, hàng khai báo bề rộng (mã 1), đệm 6 hàng đỉnh. Trong `pm.zip` hàng bề rộng chỉ có ở 81/142 mảnh. [Đã kiểm chứng] số mảnh
 - Giá trị Option Line mặc định của xưởng: file 02 mục 4.
@@ -84,17 +84,6 @@ Chạy lại trên 12 `.DAT` của kho `pm.zip` (204 mục, 7.619.273 byte giả
 - **Bộ tách vùng bàn kim (tách từng mảnh trên hàng bằng khối Option Line trái L20..L2 và phải R2..R20, bỏ hai dấu 13 hai đầu):** kết quả **khớp đúng báo cáo 07/12**: 27 mã khác 0 trong bàn kim, 7 mã có ở 12/12 tệp (1, 2, 3, 4, 6, 51, 52). Các mã 101, 102 chỉ nằm ở cột Option Line, không ở bàn kim.
 - **Điểm mới khi đọc theo help (file 09, 12):** trong 27 mã có **9 mã ≥ 200 là màu đặc biệt/mã điều khiển, không phải mã mũi**: 201 (146.474 ô, 8/12 tệp), 202 (110.061 ô, 7/12), 203 (5/12), 204 (8/12), 205 (1/12), 211 (4/12), 212 (4/12), 222 (1/12, 23.305 ô), 243 (7/12, 32 ô). Khớp việc kho có 1 tệp `.666` và 3 tệp `.999`: bản vẽ gốc còn màu jacquard/intarsia chờ Dev. Còn lại 18 mã là mã mũi (thường gặp: 1, 2, 3, 6, 51, 52, 16, 80, 90, 31, 7). Nghĩa chính xác của 211, 212, 222 chưa tra được trong help. [Chưa biết]
 - **Hệ quả:** "27 mã bàn kim" không nên đọc là 27 mã mũi; bộ đọc `.DAT` của KnitAI phải phân biệt mã mũi với màu đặc biệt (mã ≥ 100 không xuất ra như mã mũi, file 09).
-
-### 2.5 Trạng thái
-- **App có ghi được `.DAT` không:** về định dạng thì có, vì LZSS chỉ cần bộ giải mã đọc được: có thể ghi luồng toàn literal (mỗi 8 byte một byte cờ `0xFF`) mà không cần bộ nén thật. Việc **KnitPaint xưởng mở được bản tự ghi hay không chưa thử**; đưa vào bài thử G0 kế tiếp (mục 2.4 cuối).
-- Bộ ghi `.DAT` chưa có trên main; nhánh `claude/dat-writer-draft` không merge (David 07/12), sau G0 viết mới sạch. Ở G0 dùng script dùng một lần, không vào main.
-- Kế thừa mã knitout_to_dat_python (MIT, pre-alpha v0.0.4) phải giữ LICENSE và ghi nguồn.
-
-### 2.6 Soát lại `pm.zip` bằng bộ giải mã mới (10/12/2026)
-Chạy lại trên 12 `.DAT` của kho `pm.zip` (204 mục, 7.619.273 byte giải nén, khớp báo cáo 07/12). [Đã kiểm chứng]
-- **Khớp:** 12/12 giải LZSS đúng kích thước khai báo; RLE ra đúng 4096 × 8192, không dư byte; palette đọc theo ô `mã XOR 1` ra đúng mã 0–7 là đen, đỏ, lục, vàng, lam, tím, lơ, trắng.
-- **Lệch (cần đọc lại kết luận cũ):** bản vẽ có nhiều mã **≥ 100** trải trong vùng bàn kim (x khoảng 94 đến 2900): 101, 102, 201 (146.508 ô), 202, 203, 204, 205, 211, 212, 222, 243. Mã 102 có ở 12/12 tệp, 201 ở 8/12, 243 ở 7/12. Theo file 09 và 12 đây là **màu đặc biệt/mã điều khiển** (intarsia 101…, jacquard 201…), cần bước Dev. mới thành mã mũi (khớp việc kho có 1 tệp `.666` và 3 tệp `.999`), nên danh sách "27 mã bàn kim, 7 mã có ở 12/12" của báo cáo 07/12 không nên đọc như mã mũi thuần.
-- **Chưa làm được:** tách đúng vùng bàn kim khỏi cột Option Line theo từng hàng (dùng dấu 13 và khung hàng) để đếm lại chính xác; phép đếm thô trong x 90–3000 ra 48 mã khác 0, còn lẫn Option Line. Việc tiếp theo: tách vùng rồi liệt kê mã thật sự nằm trong bàn kim, và mã nào chỉ ở Option Line.
 
 ## 3. `.PAK` (package base pattern)
 

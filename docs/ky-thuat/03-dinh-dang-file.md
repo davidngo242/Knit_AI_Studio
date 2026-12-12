@@ -94,7 +94,7 @@ Máy: KnitPaint A-51 (About: Sep 29 2006), M/C SES122S. File gốc và file Knit
 - `.PID`: đọc được hết (bảng màu, ảnh thu nhỏ 256×256). `.FIF`, `folderdt.grp`: mới đọc được một phần.
 
 ### 2.5 Trạng thái
-- **App có ghi được `.DAT` không:** có. KnitPaint xưởng mở đúng cả bản LZSS toàn literal lẫn bản nén thật do script ghi (G0 lần 3, mục 2.4a); bộ nén của script ra giống từng byte KnitPaint. Còn chờ: thử Auto Process ra `.000`, và quyết định c17 (MVP có xuất `.dat` không).
+- **App có ghi được `.DAT` không:** có. KnitPaint xưởng mở đúng cả bản LZSS toàn literal lẫn bản nén thật do script ghi (G0 lần 3, mục 2.4a); bộ nén của script ra giống từng byte KnitPaint. Còn chờ: thử Auto Process ra `.000`. c17 đã chốt 12/12 (David): MVP xuất `.dat`; Option Line mặc định xưởng chưa thử trên KnitPaint.
 - Bộ ghi `.DAT` chưa có trên main; nhánh `claude/dat-writer-draft` không merge (David 07/12), sau G0 viết mới sạch. Ở G0 dùng script dùng một lần, không vào main.
 - Kế thừa mã knitout_to_dat_python (MIT, pre-alpha v0.0.4) phải giữ LICENSE và ghi nguồn.
 

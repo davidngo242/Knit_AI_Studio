@@ -1,6 +1,6 @@
 # 03. Định dạng file
 
-Bản 1.0, 07/12/2026 19:00 (giờ VN). Nhãn tin cậy: xem `README.md`. Gom từ spec P2 ("Định dạng file: điều rút ra"), A5, `tham-khao/tai-lieu-ky-thuat-knitai.md` mục 4, `tham-khao/bo-tai-lieu-g0-07-12.md` mục 1, `tham-khao/knitpaint/doi-chieu-knitout-to-dat.md`, báo cáo đọc bộ cài KnitPaint 07/12 và `backend/engine/bmp_export.py`.
+Bản 1.1, 12/12/2026 15:50 (giờ VN; bản 1.0 ngày 07/12/2026): thêm kết quả G0 lần 2–3 (mục 2.4a). Nhãn tin cậy: xem `README.md`. Gom từ spec P2 ("Định dạng file: điều rút ra"), A5, `tham-khao/tai-lieu-ky-thuat-knitai.md` mục 4, `tham-khao/bo-tai-lieu-g0-07-12.md` mục 1, `tham-khao/knitpaint/doi-chieu-knitout-to-dat.md`, báo cáo đọc bộ cài KnitPaint 07/12 và `backend/engine/bmp_export.py`.
 
 > **Ý chính**
 > - `.DAT` của xưởng nén LZSS; giải nén ra header 512 byte, bảng màu, ảnh RLE; hàng đầu file là hàng **đáy**.
@@ -8,6 +8,7 @@ Bản 1.0, 07/12/2026 19:00 (giờ VN). Nhãn tin cậy: xem `README.md`. Gom t�
 > - KnitAI **không ghi** `.000`, `.SEQ`, `.QFD` và file chạy máy của hãng khác.
 > - BMP của KnitAI: 1 pixel = 1 mũi. **Chỉ BMP 8-bit có bảng màu nạp được** vào SDS-ONE Paint → KnitPaint (24-bit không có số màu, không Send được); số màu giữ nguyên, số 0 = ô trống nên phải xuất kiểu idx1 (mục 2.4).
 > - Đã giải mã 6 file `.DAT` thật do KnitPaint xưởng lưu (09/12): cấu trúc LZSS + header + RLE khớp từng ô với BMP gốc (mục 2.4).
+> - G0 lần 2–3 (12/12): KnitPaint A-51 mở đúng `.DAT` do KnitAI tự ghi; mọi file KnitPaint lưu lại khớp từng ô; bộ nén của KnitPaint là Okumura LZSS.C và `scripts/g0/write_dat.py` nay ghi giống từng byte (mục 2.4a).
 
 ## 1. Họ file Shima SDS-ONE KnitPaint
 
@@ -19,6 +20,7 @@ Vai trò theo help (`KnitPaintE.chm/Supplement/extension.htm`, `Standard/Save.ht
 | `.PID` | Ảnh thu nhỏ cho danh mục ảnh; cần cùng tên `.DAT` khi mở bằng picture directory. File thật: 66.432 byte, chữ ký `PICTURE DIRECTORY 01.00` (không bọc LZSS) [Đã kiểm chứng] 09/12 | Chưa cần: mở thẳng `.DAT` không cần `.PID` (suy luận) |
 | `.FIF` | File info trong thư mục nhóm: 2.048 byte; `uint16` ở `0x0A`/`0x0C` = rộng, cao ảnh (64×32, 110×80, 190×40); chuỗi `DAT`, `PID` ở `0x60`, `0x66`; tên nhóm ở `0x3F8`. [Đã kiểm chứng] 09/12 | Không ghi |
 | `.FLS`, `.FLG` | Thông tin loại máy (FLS cho Paint, FLG cho KnitPaint). `.flg` là **XML** `<KnitProject>` (mục 2.4) [Đã kiểm chứng] 09/12 | Chỉ đọc tham khảo Gage, BedSize |
+| `folderdt.grp` | Thông tin thư mục nhóm, do Save As New Group tạo (G0 lần 2–3). Mới đọc được một phần [Đã kiểm chứng] 12/12 | Không ghi |
 | `.QFD` | Auto Process Parameters + cài đặt automatic software | Không ghi (hoãn, David 07/12) |
 | `.QUS` | Giá trị lần trước của cài đặt automatic software | |
 | `.AKD` | Vị trí điều khiển (với FIRST, SWG-X, New SWG-V, New SES-S WG thì nằm trong `.000`) | |
@@ -28,14 +30,15 @@ Vai trò theo help (`KnitPaintE.chm/Supplement/extension.htm`, `Standard/Save.ht
 | `.PAK`, `.PDL` | Package base pattern, danh sách thư mục package | Chỉ đọc tham khảo (mục 3) |
 | `.COT`, `.PLT` | Bảng màu, palette đã sắp | Table 1: file 02 mục 3 |
 
-"Save As New Group" lưu cùng tên trong một thư mục: `abc.DAT`, `abc.fls`, `abc.FIF`, `abc.PID` (và `abc.FLG`); lưu lại thì thêm nhánh 001, 002. Help **không** mô tả cấu trúc nhị phân của file nào: bố cục dưới đây là tự đọc file.
+"Save As New Group" lưu cùng tên trong một thư mục: `abc.DAT`, `abc.fls`, `abc.FIF`, `abc.PID` (và `abc.FLG`); lưu lại thì thêm nhánh 001, 002. Trên KnitPaint xưởng (G0 lần 2–3, 12/12) mỗi thư mục nhóm có 5 file: `.DAT`, `.FIF`, `.PID`, `folderdt.grp` và một file XML `<KnitProject>` (lần 2 là `.flg`, lần 3 là `.fls`). [Đã kiểm chứng] Help **không** mô tả cấu trúc nhị phân của file nào: bố cục dưới đây là tự đọc file.
 
 ## 2. `.DAT`
 
 ### 2.1 Lớp bọc ngoài (file thật của xưởng) [Đã kiểm chứng] tự kiểm `pm.zip` 07/12
 - Chữ ký ASCII `SDS LZSS COMPRESS Ver 1.00` ở đầu (đệm 0 tới `0x3F`); kích thước giải nén `uint32` ở `0x40`; luồng LZSS từ `0x44`.
 - LZSS kiểu Okumura chuẩn [Đã kiểm chứng] 09/12 trên 6 file: vòng đệm 4096 byte khởi tạo **0**, con trỏ ghi bắt đầu 4078; byte cờ đọc từ bit thấp, bit 1 = literal 1 byte, bit 0 = cặp 2 byte `a,b` với vị trí `a | ((b & 0xF0) << 4)`, độ dài `(b & 0x0F) + 3`. Cả 6 file giải ra đúng kích thước khai báo.
-- knitout_to_dat_python ghi `.DAT` không bọc LZSS và vẫn được báo là mở được trong KnitPaint [Nguồn ngoài]. Bản không nén có mở được trên KnitPaint của xưởng không: thử ở G0.
+- knitout_to_dat_python ghi `.DAT` không bọc LZSS và vẫn được báo là mở được trong KnitPaint [Nguồn ngoài]. KnitPaint xưởng tự lưu kiểu này khi tắt Compress: phần thân giải nén để nguyên, không có chữ ký `SDS` (G0 lần 3, 12/12). [Đã kiểm chứng]
+- Bộ nén của KnitPaint A-51 là bản Okumura LZSS.C (cây tìm kiếm nhị phân) với vòng đệm khởi tạo 0: nén lại phần thân của 12 file KnitPaint lưu ở G0 lần 2–3 bằng thuật toán này ra luồng giống từng byte. `scripts/g0/write_dat.py` dùng đúng thuật toán này, có test `backend/tests/test_g0_write_dat.py`. [Đã kiểm chứng] 12/12
 
 ### 2.2 Sau giải nén
 | Vùng | Nội dung | Nguồn |
@@ -59,7 +62,7 @@ Nguồn: BMP 8-bit của `samples/bmp/` → SDS-ONE Paint A-51 → Send to KnitP
 | Mẫu | Khung `.DAT` | Số ô khác BMP gốc | Ghi chú |
 |---|---|---|---|
 | calibration_8bit | 64×32 | 0 | Khớp từng ô |
-| calibration_8bit_idx1 | 64×32 | 332 | Mã 2 (đen) thành **0**: bảng màu BMP có hai ô cùng RGB đen (mã 0 và 2) nên Paint gộp về mã thấp (suy luận, chưa thử đổi RGB để xác nhận). Mã 1, 3–6 giữ nguyên |
+| calibration_8bit_idx1 | 64×32 | 332 | Mã 2 (đen) thành **0**: bảng màu BMP có hai ô cùng RGB đen (mã 0 và 2) nên Paint gộp về mã thấp. Đã xác nhận ở G0 lần 2: BMP sinh lại với mọi mục bảng màu khác RGB thì 6 mã 1–6 giữ nguyên (mục 2.4a). Mã 1, 3–6 giữ nguyên |
 | jacquard_7g_8bit | 110×80 | 1.800 | Lưu bằng Type **Jacquard**, Jacquard Type **Miss** (ảnh 09): mã 1, 2, 3 thành **101, 102, 103**, mã 0 giữ 0; bảng màu `.DAT` là bảng 256 màu mặc định. Đây là **màu đặc biệt** của KnitPaint (101… cần Dev. rồi mới thành mã mũi, file 12), không phải mã mũi; Type Intarsia thì giữ nguyên mã |
 | jacquard_7g_8bit_idx1 | 110×80 | 0 | Khớp từng ô |
 | polo_collar_12g_8bit | 190×40 | 0 | Khớp từng ô (mã 0 = trắng là ô trống trong KnitPaint) |
@@ -71,10 +74,27 @@ Nguồn: BMP 8-bit của `samples/bmp/` → SDS-ONE Paint A-51 → Send to KnitP
 - Bảng màu trong `.DAT` do Send to KnitPaint ghi chỉ có các mã dùng, màu lấy từ bảng màu BMP, đặt ở ô `mã XOR 1` (mục 2.2). Mã 0 giữ đen/trống, không mang màu BMP. Thứ tự lạ ở các lần xem trước chỉ là do đảo XOR 1. [Đã kiểm chứng] 26 mã/6 file
 - `.flg` (XML `KnitProject`): `Machine` 24, `Gage` (12 hoặc 7 theo lúc chọn), `BedSize` 120, `BedType` 1, `NumCams` 2, `MaxCarrier` 8, `CarrierOption` 223, `Name` SES122S, `QusName` `C:\Autodata\SESFIX.qus`, `PatternType` 5, `KnitTop` 1, `KnitLast` 2. `Gage` đổi theo máy chọn trong Select Machine, không theo BMP.
 - **Đối chiếu tài liệu help (10/12, files 06, 09, 12):** khớp: Auto Process thêm dữ liệu cố định đầu/cuối nên `.DAT` từ BMP không có; mã > 100 là mã điều khiển hoặc màu đặc biệt, không phải mã mũi (file 09, 12); kiểu `Dat 7Bpp` của Paint hợp với giới hạn 128 màu mẫu gốc. Chưa kiểm chứng: Option Line trong `.DAT` do KnitPaint tự lưu (file này không có cột nào).
-- Việc còn lại: thử đọc `.DAT` tự ghi (luồng LZSS toàn literal) bằng KnitPaint; thử Auto Process từ `.DAT` ra `.000` với mã 1–5 (mục tiêu G0 kế).
+- Việc còn lại: thử Auto Process từ `.DAT` ra `.000` với mã 1–5. (Đọc `.DAT` tự ghi bằng KnitPaint đã thử ở G0 lần 3, mục 2.4a.)
+
+### 2.4a G0 lần 2 và lần 3 (12/12/2026) [Đã kiểm chứng]
+Máy: KnitPaint A-51 (About: Sep 29 2006), M/C SES122S. File gốc và file KnitPaint lưu lại (`G0.2.zip`, `G0.3.zip`) giữ ở thư mục chung của dự án, không commit; 5 file nhỏ trong đó làm mẫu test ở `backend/tests/fixtures/knitpaint_dat/`. Ghi chép từng file: Phiếu thử G0 lần 2 và lần 3 trên Drive.
+
+**Lần 2: BMP idx1 sinh lại (mọi mục bảng màu khác RGB).** 8 file `.DAT` KnitPaint lưu đều khớp từng ô với BMP gốc.
+- Type **Intarsia** giữ nguyên mã: calibration 1–6, jacquard_7g 1–4, polo_collar_12g 1–3. Không còn gộp mã như 09/12, vì mã 0 nay mang màu (0,0,1), khác màu đen của mã 2.
+- Type **Jacquard**: KnitPaint hỏi "Change to Jacquard Color(101-106)?", chọn Yes thì **mọi mã cộng 100** (101–106), màu đi theo mã mới. Bản Jacquard và bản Intarsia của cùng file nằm ở hai thư mục riêng, không ghi đè nhau. Kết luận: gửi bằng Intarsia.
+- Bảng màu `.DAT` bản Intarsia chép đủ 256 màu của BMP (khác 09/12, khi chỉ có các mã dùng).
+- File kiểu cũ (`_8bit`, mã từ 0): nền mã 0 thành ô trống, như 09/12.
+- `.flg`: SES122S, BedSize 120, `Gage` 7 cho mẫu jacquard_7g, 12 cho các mẫu còn lại, khớp ghi chép máy thử.
+
+**Lần 3: `.DAT` do `scripts/g0/write_dat.py` ghi.** Cả 3 file (64×32) mở đúng hình, đúng mã (1–5, file 2 là 1–6).
+- Hộp Open của KnitPaint chỉ có loại "Image files (*.dat, *.pak)" và "All files (*.*)". Hai kiểu `Dat 8Bpp`, `Dat 7Bpp` là bộ lọc của SDS-ONE Paint (`slogica.dll`, `tham-khao/rea-dich-nguoc.md`), không có ở KnitPaint.
+- Khi mở có hộp **Point Selection** (Frame New/Old, chọn New). Tiêu đề cửa sổ có chữ **"(OLD)"** (suy luận: file định dạng cũ; chưa xác nhận).
+- Lưu: **Save Old Format File** (Frame All, Compress ON hoặc OFF) và **Save As New Group** (Make folder). Phần thân giải nén của bản ON, bản OFF và bản New Group giống nhau; bản OFF không bọc LZSS (mục 2.1).
+- File literal (LZSS không nén) lưu lại có phần thân giống từng byte bản KnitAI ghi. File 1, 2 lưu lại vẫn giữ 334 byte sai ở header và bảng màu do bộ nén cũ của script (ô không ảnh hưởng): KnitPaint không chuẩn hóa lại header hay bảng màu khi lưu. Bộ nén đã sửa ngày 12/12 (PR #139).
+- `.PID`: đọc được hết (bảng màu, ảnh thu nhỏ 256×256). `.FIF`, `folderdt.grp`: mới đọc được một phần.
 
 ### 2.5 Trạng thái
-- **App có ghi được `.DAT` không:** về định dạng thì có, vì LZSS chỉ cần bộ giải mã đọc được: có thể ghi luồng toàn literal (mỗi 8 byte một byte cờ `0xFF`) mà không cần bộ nén thật. Việc **KnitPaint xưởng mở được bản tự ghi hay không chưa thử**; đưa vào bài thử G0 kế tiếp (mục 2.4 cuối).
+- **App có ghi được `.DAT` không:** có. KnitPaint xưởng mở đúng cả bản LZSS toàn literal lẫn bản nén thật do script ghi (G0 lần 3, mục 2.4a); bộ nén của script ra giống từng byte KnitPaint. Còn chờ: thử Auto Process ra `.000`, và quyết định c17 (MVP có xuất `.dat` không).
 - Bộ ghi `.DAT` chưa có trên main; nhánh `claude/dat-writer-draft` không merge (David 07/12), sau G0 viết mới sạch. Ở G0 dùng script dùng một lần, không vào main.
 - Kế thừa mã knitout_to_dat_python (MIT, pre-alpha v0.0.4) phải giữ LICENSE và ghi nguồn.
 
@@ -144,5 +164,5 @@ NotebookLM gán `.kni/.001` cho Hengqiang, kiểm chứng 02/12 gán cho Raynen:
 
 ## Ghi chú 09/12/2026: nhập BMP vào KnitPaint (G0)
 
-Đường dùng được: BMP 8-bit → SDS-ONE Paint → Send to KnitPaint → Save `.DAT`. Khi Send chọn **Type Intarsia** (giữ nguyên mã); Type Jacquard/Miss cộng 100 vào mã 1–3. Mã từ 100 trở lên là mã điều khiển, không phải mã mũi. App phải xuất BMP idx1 (mã bắt đầu từ 1, 0 = ô trống). Nguồn: `docs/g0/ket-qua-thu-nap-bmp-2026-12-09.md`, mục 2.4 ở trên.
+Đường dùng được: BMP 8-bit → SDS-ONE Paint → Send to KnitPaint → Save `.DAT`. Khi Send chọn **Type Intarsia** (giữ nguyên mã); Type Jacquard/Miss cộng 100 vào mọi mã (09/12 thấy ở mã 1–3; G0 lần 2 thấy 101–106). Mã từ 100 trở lên là mã điều khiển, không phải mã mũi. App phải xuất BMP idx1 (mã bắt đầu từ 1, 0 = ô trống). Nguồn: `docs/g0/ket-qua-thu-nap-bmp-2026-12-09.md`, mục 2.4 ở trên.
 

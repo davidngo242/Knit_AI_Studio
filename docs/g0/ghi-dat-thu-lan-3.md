@@ -19,4 +19,4 @@ Bộ nén LZSS (12/12/2026) là bản Okumura LZSS.C với vòng đệm khởi t
 
 Quy ước khi ghi: bảng màu chỉ điền các mã đang dùng (KnitPaint cũng làm vậy, file mẫu 386 byte), màu của mã c ở vị trí c XOR 1, ô mã 0 không dùng.
 
-Chưa kiểm chứng: KnitPaint mở được file này hay không. Phiếu thử nằm ở Drive, thư mục G0, "mẫu thử lần 3". Kết quả ghi vào đây sau khi thử.
+Kết quả (G0 lần 3, 12/12/2026): KnitPaint A-51 mở đúng cả 3 file (64x32, mã 1 đến 5, file 2 mã 1 đến 6). File KnitPaint lưu lại khớp từng ô; file literal lưu lại giống từng byte phần thân. Chi tiết: `docs/ky-thuat/03-dinh-dang-file.md` mục 2.4a. Phiếu thử nằm ở Drive, thư mục G0, "mẫu thử lần 3".

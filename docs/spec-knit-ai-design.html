@@ -80,7 +80,7 @@ h2{margin-top:30px}
 <main>
 <h1>Spec BA – KnitAI</h1>
 <div class="hero">
-<p class="meta">Mã tài liệu <b>KNITAI-SPEC-BA</b> · Bản <b>2.47</b> · cập nhật <b>11/12/2026 18:40</b> (giờ Việt Nam, UTC+7) · <a href="#p4">lịch sử bản</a> · <button type="button" id="expall">Mở hết</button> <button type="button" id="colall">Thu hết</button></p>
+<p class="meta">Mã tài liệu <b>KNITAI-SPEC-BA</b> · Bản <b>2.48</b> · cập nhật <b>12/12/2026 15:50</b> (giờ Việt Nam, UTC+7) · <a href="#p4">lịch sử bản</a> · <button type="button" id="expall">Mở hết</button> <button type="button" id="colall">Thu hết</button></p>
 <div class="sumgrid">
 <div data-go="a1" class="sumcard"><h3>Mục tiêu</h3><p>Web app AI giúp người không thạo vẽ tạo mẫu dệt kim phẳng 7G và 12G, xuất file cho APEX3 / KnitPaint, HQ-PDS, Raynen. Chỉ dùng nội bộ xưởng.</p></div>
 <div data-go="b4" class="sumcard"><h3>Đã có</h3><p>App dùng thử chạy local (v0.9): Studio 2 chế độ, AI dạng plugin, thư viện mẫu, 4 lệnh kiểu KnitPaint, bảng mã 0–255, phiếu PDF, giao diện Việt và Anh.</p></div>
@@ -90,7 +90,7 @@ h2{margin-top:30px}
 <p class="mute small">Bấm vào ô tóm tắt hoặc ô số liệu để mở mục chi tiết tương ứng. Mỗi mục bên dưới là một thẻ đóng mở.</p>
 </div>
 <details id="legend" class="mini"><summary>Chú giải tag và cách ghi giờ</summary><ul>
-<li><span class="tg new">Mới dd/mm hh:mm</span> nội dung thêm hoặc đổi ở bản spec hiện hành (2.47) hoặc bản liền trước (2.46); thời điểm ghi kèm. Khi ra bản kế tiếp, tag ở những mục cũ hơn hai bản được gỡ, lịch sử vẫn nằm ở <a href="#p4">P4</a>.</li>
+<li><span class="tg new">Mới dd/mm hh:mm</span> nội dung thêm hoặc đổi ở bản spec hiện hành (2.48) hoặc bản liền trước (2.47); thời điểm ghi kèm. Khi ra bản kế tiếp, tag ở những mục cũ hơn hai bản được gỡ, lịch sử vẫn nằm ở <a href="#p4">P4</a>.</li>
 <li><span class="tg imp">Quan trọng</span> quyết định đã chốt, rủi ro hoặc việc chặn tiến độ mà người đọc cần biết trước khi làm tiếp (ví dụ không dùng API trả phí mặc định, không tự ghi file <code>.000</code>, chưa kiểm chứng với file thật của xưởng).</li>
 <li><b>Giờ phút:</b> mọi ngày giờ theo giờ Việt Nam (UTC+7), dạng <code>dd/mm/yyyy hh:mm</code>. Giờ ở bảng lịch sử và Version lấy từ giờ commit trong repo; riêng hai mốc 02/12 10:10 và 10:55 giữ nguyên như bản gốc, chưa quy đổi. Mục chưa rõ giờ ghi chỉ ngày.</li>
 </ul></details>
@@ -196,8 +196,8 @@ h2{margin-top:30px}
 <h3 id="thuat-ngu">Thuật ngữ: MVP, G0, G1, G2, v1.5 (nguồn định nghĩa duy nhất) <span class="tg imp">Quan trọng</span></h3>
 <p>Mọi nơi khác trong spec và trong <code>docs/</code> chỉ trỏ về bảng này, không định nghĩa lại. <b>G0, G1, G2 là các cổng kiểm chứng nằm trên đường tới MVP và sau MVP, không phải các bản khác nhau.</b></p>
 <ol class="flow">
-<li><b>Trước G0</b>App dùng thử v0.9 chạy local <span class="s warn">Hiện ở đây</span></li>
-<li><b>G0</b>File ra có chạy trên máy xưởng không</li>
+<li><b>Trước G0</b>App dùng thử v0.9 chạy local</li>
+<li><b>G0</b>File ra có chạy trên máy xưởng không <span class="s warn">Hiện ở đây: thử file đạt, chờ đo mật độ</span></li>
 <li><b>Tuần 3–5</b>Hoàn thiện bo cổ 12G, AI hiểu tiếng Việt</li>
 <li><b>G1 = MVP đạt</b>UAT, dệt đạt 3 mẫu</li>
 <li><b>G2</b>Mở v1.5 nếu đủ điều kiện</li>
@@ -211,7 +211,7 @@ h2{margin-top:30px}
 
 <div class="wrap"><table class="t full"><thead><tr><th>Thuật ngữ</th><th>Là gì</th><th>Gồm gì</th><th>Đạt khi</th><th>Trạng thái</th></tr></thead><tbody>
 <tr><td><b>MVP</b></td><td>Bản dùng được đầu tiên trong xưởng: <b>tầng 1, hoa văn màu</b>, 1 ô = 1 mũi (spec 2.3). Không phải một mốc ngày.</td><td>Hoa văn và xuất lưới <code>.bmp</code> không nén cho cỡ kim <b>7G và 12G</b> (APEX3, HQ-PDS, Raynen), mô phỏng sợi, phiếu thông số. Xuất <code>.dat</code> hoãn chốt tới sau G0 (c17). Ngoài MVP: chương trình dệt, mô phỏng máy chạy, file máy, mũ giày.</td><td>Qua <b>G1</b> (tiêu chí ở bảng dưới).</td><td><span class="s warn">Đang làm, chưa qua G0</span></td></tr>
-<tr><td><b>G0</b></td><td>Cổng 1, tuần 1–2, ở xưởng.</td><td>Nạp thử 9 <code>.bmp</code> và 1 <code>.dat</code> vào KnitPaint xưởng rồi máy; đo mật độ thật.</td><td>Ít nhất 1 CAD của xưởng mở đúng file; có mật độ w × c đo thật.</td><td><span class="s warn">Chờ David mang file thử</span></td></tr>
+<tr><td><b>G0</b></td><td>Cổng 1, tuần 1–2, ở xưởng.</td><td>Nạp thử 9 <code>.bmp</code> và 1 <code>.dat</code> vào KnitPaint xưởng rồi máy; đo mật độ thật.</td><td>Ít nhất 1 CAD của xưởng mở đúng file; có mật độ w × c đo thật.</td><td><span class="s warn">Thử file đạt (lần 1–3, 09–12/12), chờ đo mật độ</span></td></tr>
 <tr><td><b>G1</b></td><td>Cổng 2, tuần 6, dệt thử và UAT. <b>Qua G1 là MVP đạt.</b></td><td>UAT-01..05, ít nhất 3 lượt dệt thật.</td><td>Dệt đạt 3 mẫu; mockup dưới 5 phút; tiết kiệm ít nhất 30%; AI hiểu 17/20 câu (đo trên bộ luật tích hợp trước).</td><td><span class="s no">Sau G0</span></td></tr>
 <tr><td><b>G2</b></td><td>Cổng 3, sau tuần 8, quyết định có mở v1.5 hay không.</td><td>Xét xưởng dùng thật và thợ KnitPaint.</td><td>Xưởng dùng app hằng tuần và có thợ lập trình KnitPaint cam kết đối chiếu.</td><td><span class="s no">Sau G1</span></td></tr>
 <tr><td><b>v1.5</b></td><td>Phiên bản <b>tầng 2, chương trình dệt</b>, mở sau G2 (ước 2–3 tháng).</td><td>Sinh chương trình dệt và mô phỏng máy chạy cho bo cổ polo 12G (B5). Tính dáng và nhảy size là chặng riêng làm trước v1.5.</td><td>Chương trình mẫu khớp bản thợ làm tay.</td><td><span class="s no">Chưa bắt đầu</span></td></tr>
@@ -222,13 +222,13 @@ h2{margin-top:30px}
 <aside class="key sum"><b class="kt">Ý chính</b><ul>
 <li><b>Cổng</b> là điểm dừng kiểm chứng: đạt tiêu chí mới đi tiếp, không đạt thì dừng hoặc thu hẹp. Có 3 cổng: <b>G0</b> (tuần 1–2, ở xưởng), <b>G1</b> (tuần 6, dệt thử và UAT), <b>G2</b> (sau tuần 8, mở v1.5).</li>
 <li><b>G0 trả lời một câu:</b> file app sinh ra có mở và chạy đúng trên phần mềm và máy thật của xưởng không? Mang 9 file <code>.bmp</code> và 1 file <code>.dat</code> thử xuống xưởng, mở bằng KnitPaint, nạp máy.</li>
-<li><b>Hiện tại: đang ở trước G0.</b> Việc chặn: David mang file thử xuống xưởng (A2). Trong lúc chờ, đóng băng tính năng mới trên <code>main</code> (c18, David chốt 07/12 12:42); vẫn sửa lỗi, đồng bộ tài liệu và giảm rủi ro cho G0.</li>
+<li><b>Hiện tại: đang ở G0.</b> Nhịp 1 (thử file) đạt: KnitPaint A-51 mở đúng BMP 8-bit idx1 (lần 1, 2) và <code>.DAT</code> tự ghi (lần 3, 12/12). Còn nhịp 2 (đo mật độ thật) và họp duyệt G0. Trong lúc chờ, đóng băng tính năng mới trên <code>main</code> (c18, David chốt 07/12 12:42); vẫn sửa lỗi, đồng bộ tài liệu và giảm rủi ro cho G0.</li>
 <li>Tiêu chí đạt của từng cổng là <b>đề xuất từ bộ 6 tài liệu G0</b>, chờ David duyệt; các quyết định đã chốt ghi riêng bên dưới.</li>
 </ul></aside>
 
 <h3>Toàn cảnh</h3>
 <ol class="flow">
-<li><b>G0 · tuần 1–2</b>Thử file ở xưởng: KnitPaint mở đúng không, đo mật độ thật. <span class="s warn">Chờ David mang file thử</span></li>
+<li><b>G0 · tuần 1–2</b>Thử file ở xưởng: KnitPaint mở đúng không, đo mật độ thật. <span class="s warn">Thử file đạt, chờ đo mật độ</span></li>
 <li><b>Tuần 3–5</b>Làm bo cổ 12G (chữ, logo pixel), nạp số đo G0, AI hiểu tiếng Việt. Chỉ làm khi G0 qua.</li>
 <li><b>G1 · tuần 6</b>UAT-01..05, dệt đạt 3 mẫu, sale tự làm mockup.</li>
 <li><b>Tuần 7 · đệm</b>Sửa theo kết quả G1.</li>
@@ -238,7 +238,7 @@ h2{margin-top:30px}
 
 <h3>Tiêu chí qua cổng</h3>
 <div class="wrap"><table class="t full"><thead><tr><th>Cổng</th><th>Khi nào</th><th>Đạt khi</th><th>Không đạt thì</th><th>Trạng thái</th></tr></thead><tbody>
-<tr><td><b>G0</b></td><td>Tuần 1–2</td><td>Ít nhất 1 phần mềm CAD của xưởng mở đúng <code>.bmp</code> hoặc <code>.dat</code>; có mật độ w × c đo thật và thời gian làm tay làm mốc so sánh.</td><td>Không CAD nào mở đúng: dừng nhánh xuất máy, chỉ giữ công cụ mockup cho sale.</td><td><span class="s warn">Chưa bắt đầu</span></td></tr>
+<tr><td><b>G0</b></td><td>Tuần 1–2</td><td>Ít nhất 1 phần mềm CAD của xưởng mở đúng <code>.bmp</code> hoặc <code>.dat</code>; có mật độ w × c đo thật và thời gian làm tay làm mốc so sánh.</td><td>Không CAD nào mở đúng: dừng nhánh xuất máy, chỉ giữ công cụ mockup cho sale.</td><td><span class="s warn">Đang làm: KnitPaint mở đúng <code>.bmp</code> và <code>.dat</code> (12/12); chờ mật độ</span></td></tr>
 <tr><td><b>G1</b> (UAT)</td><td>Tuần 6</td><td>Dệt đạt 3 mẫu; sale tạo mockup dưới 5 phút, bo cổ dưới 10 phút; tiết kiệm ít nhất 30% thời gian của thợ; AI hiểu 17/20 câu tiếng Việt, đo trên bộ luật tích hợp trước (nếu bật LLM thì đo thêm một lượt riêng).</td><td>Phải sửa tay gần như vẽ lại: dừng mở rộng, giữ làm công cụ nội bộ.</td><td><span class="s no">Sau G0</span></td></tr>
 <tr><td><b>G2</b></td><td>Sau tuần 8</td><td>Xưởng dùng app hằng tuần và có thợ lập trình KnitPaint cam kết đối chiếu.</td><td>Không mở tầng chương trình dệt (v1.5).</td><td><span class="s no">Sau G1</span></td></tr>
 </tbody></table></div>
@@ -249,7 +249,7 @@ h2{margin-top:30px}
 <tr><td><b>Nhịp 2</b></td><td>Dệt 2 miếng 10 × 10 cm mỗi cỡ kim (7G, 12G), giặt hoặc hơ, để ổn định ít nhất 24 giờ rồi đo.</td><td>Mật độ thật số mũi và số hàng trên 10 cm, đưa vào <code>machines.json</code> (tuần 4).</td></tr>
 <tr><td><b>Họp duyệt G0</b></td><td>Xem kết quả hai nhịp.</td><td>Một trong ba: <b>Go</b> (đi tiếp), <b>Pivot</b> (đổi hướng), <b>Stop</b> (dừng nhánh xuất máy).</td></tr>
 </tbody></table></div>
-<p class="mute small">Đã xong từ trước: tự kiểm <code>pm.zip</code> (07/12 14:10) và sinh 2 file <code>.dat</code> thử ở <code>customer/_out</code> trên laptop, chưa mở bằng KnitPaint. Các việc phụ của G0 từ <a href="#a5">A5</a>: chép 10–20 file <code>.dat</code> cũ, phỏng vấn 3 người.</p>
+<p class="mute small">Đã xong từ trước: tự kiểm <code>pm.zip</code> (07/12 14:10) và sinh 2 file <code>.dat</code> thử ở <code>customer/_out</code> trên laptop. Nhịp 1 xong 12/12: lần 2 (BMP idx1) và lần 3 (<code>.DAT</code> tự ghi) đều mở đúng trên KnitPaint xưởng, chi tiết ở <code>docs/ky-thuat/03-dinh-dang-file.md</code> mục 2.4–2.5. Các việc phụ của G0 từ <a href="#a5">A5</a>: chép 10–20 file <code>.dat</code> cũ, phỏng vấn 3 người.</p>
 
 <h3>Lộ trình 8 tuần (đã điều chỉnh)</h3>
 <div class="wrap"><table class="t full"><thead><tr><th>Tuần</th><th>Chỉ làm</th><th>Không làm</th></tr></thead><tbody>
@@ -467,7 +467,7 @@ h2{margin-top:30px}
 <li><span>Wizard chọn Sản phẩm rồi Chi tiết; module Tính dáng &amp; nhảy size bản đầu (số tạm)</span></li>
 <li><span>Chạy được khi không có máy chủ AI: bộ sinh hoa văn trên trình duyệt (7 motif), bộ hiểu câu tiếng Việt dự phòng, 6 mẫu ví dụ và 3 ảnh mẫu nạp sẵn; nút “Quét lại thư viện”; API thư viện lưới thô <code>/api/library</code> (nhân bản, lọc thẻ)</span></li>
 <li><span>Tài liệu: bộ <code>docs/ky-thuat/</code> và popup Tài liệu kỹ thuật trong app; Lộ trình &amp; các cổng, bảng Thuật ngữ, Tầm nhìn</span></li>
-<li><span>Tự kiểm <code>pm.zip</code> xong; G0 lần 1 (09/12) nạp BMP 8-bit vào KnitPaint đạt, bộ xuất BMP đã sửa theo kết luận; script một lần ghi <code>.DAT</code> thử lần 3 (<code>scripts/g0/write_dat.py</code>), chưa mở bằng KnitPaint</span></li>
+<li><span>Tự kiểm <code>pm.zip</code> xong; G0 lần 1 (09/12) nạp BMP 8-bit vào KnitPaint đạt, bộ xuất BMP đã sửa theo kết luận; G0 lần 2 (12/12) nạp BMP idx1 đạt, mã giữ nguyên; G0 lần 3 (12/12) KnitPaint mở đúng <code>.DAT</code> do script một lần <code>scripts/g0/write_dat.py</code> ghi, bộ nén của script nay ra giống từng byte KnitPaint</span></li>
 </ul></div>
 <div class="tricol wait"><h3>Việc còn mở <span class="tg imp">Quan trọng</span></h3><ul class="tlv">
 <li><span>Cặp <code>.DAT</code>/<code>.000</code> mẫu mới từ xưởng và kiểm R3, R6, L10, palette (đã có file <code>.DAT</code> lưu từ BMP và <code>MAU 1.DAT</code>)</span></li>
@@ -475,7 +475,7 @@ h2{margin-top:30px}
 <li><span>Nạp thử BMP và <code>.dat</code> vào APEX3, HQ-PDS, Raynen</span></li>
 <li><span>David dùng thử app và duyệt</span></li>
 <li><span>Số liệu K1 (vùng kim) và K8 (ngưỡng theo mặt sau) từ xưởng; trả lời N1–N8 trong Phiếu chốt</span></li>
-<li><span>Cổng G0 ở xưởng (chờ David mang file thử, lịch ở Phiếu chốt c20), rồi dệt thử 3 mẫu UAT ở G1 (<a href="#p3">P3</a>)</span></li>
+<li><span>Cổng G0: thử file đạt; còn đo mật độ thật (nhịp 2), họp duyệt G0 và chốt c17 (MVP xuất <code>.bmp</code>, <code>.dat</code> hay cả hai), rồi dệt thử 3 mẫu UAT ở G1 (<a href="#p3">P3</a>)</span></li>
 </ul></div>
 <div class="tricol risk"><h3>Rủi ro</h3><ul class="tlv">
 <li><span>Ngưỡng float, mật độ, mã mũi, bộ ghi <code>.dat</code> chưa kiểm chứng với file và máy thật</span></li>
@@ -488,7 +488,7 @@ h2{margin-top:30px}
 <aside class="key sum"><b class="kt">Ý chính</b><ul><li>Phần lớn việc đang mở chờ <b>David hoặc xưởng</b>: gửi <code>.dat</code> thật, dùng thử app, nạp thử BMP vào máy.</li><li>Bộ ghi <code>.dat</code> nháp không còn là việc mở: không merge, sau G0 viết mới (<a href="#lotrinh">Việc hoãn tới sau G0</a>).</li></ul></aside>
 <p class="mute">Chỉ việc còn mở, mới nhất trước. Việc xong chuyển sang <a href="#b1">B1</a> và <a href="#b4">B4</a>.</p>
 <div class="wrap"><table class="t"><thead><tr><th>Cập nhật (dd/mm, UTC+7)</th><th>Loại</th><th>Việc</th><th>Chờ ai</th><th>Trạng thái</th></tr></thead><tbody>
-<tr><td class="stamp">08/12</td><td>Cổng G0</td><td>G0 ở xưởng: lần 1 (09/12) nạp BMP đạt; chờ lần 2 (BMP idx1 đã sửa) và lần 3 (<code>.DAT</code> tự ghi), đo mật độ thật (<a href="#lotrinh">Lộ trình</a>, <a href="#p1">P1</a>)</td><td>David + thợ máy</td><td><span class="s rev">Chờ David thử lần 2, 3</span></td></tr>
+<tr><td class="stamp">12/12</td><td>Cổng G0</td><td>G0 ở xưởng: thử file đạt (lần 1 BMP 09/12; lần 2 BMP idx1 và lần 3 <code>.DAT</code> tự ghi 12/12); còn đo mật độ thật, họp duyệt G0, chốt c17 (<a href="#lotrinh">Lộ trình</a>, <a href="#p1">P1</a>)</td><td>David + thợ máy</td><td><span class="s rev">Chờ đo mật độ</span></td></tr>
 <tr><td class="stamp">07/12</td><td>Nghiên cứu</td><td>Kiểm file <code>.dat</code> thật <b>7G</b>: R3, R6, L10 (12 file <code>.DAT</code> 12G của <code>pm.zip</code> đã tự kiểm 07/12)</td><td>David gửi file</td><td><span class="s warn">Chờ file</span></td></tr>
 <tr><td class="stamp">03/12</td><td>Tài liệu</td><td>Video giới thiệu cho khách 1:52 (<code>video/knitai-gioi-thieu-khach-hang.mp4</code>, không nằm trong repo)</td><td>David xem</td><td><span class="s rev">Chờ David xem</span></td></tr>
 </tbody></table></div>
@@ -500,7 +500,7 @@ h2{margin-top:30px}
 <tr><td>G0: Thu thập bảng mật độ chuẩn (Wale × Course trên 10 cm) cho 2 cỡ kim chủ lực <b>7G</b> và <b>12G</b> (ghi thêm cỡ kim khác nếu xưởng có chạy)</td><td>Dữ liệu</td><td>Thợ máy</td><td><span class="s warn">Chờ dữ liệu</span></td></tr>
 <tr><td>G0: Xin 10–20 mẫu cũ của xưởng (ảnh vải + lưới màu) để làm bộ test chuẩn cho thuật toán</td><td>Dữ liệu</td><td>Thợ máy / Sale</td><td><span class="s warn">Chờ dữ liệu</span></td></tr>
 <tr><td>G0: Tìm thợ lập trình KnitPaint từng làm bo cổ polo 12G; xin 2–3 chương trình mẫu kèm cột chức năng và cho xem quy trình dựng (phục vụ v1.5)</td><td>Nghiệp vụ</td><td>Anh + Thợ máy</td><td><span class="s warn">Chờ lịch xưởng</span></td></tr>
-<tr><td>G0: Nạp thử BMP vào KnitPaint (lần 1 đạt 09/12; lần 2 chờ) rồi APEX3, HQ-PDS, Raynen; xin cặp <code>.dat</code>/<code>.000</code> mẫu mới và ảnh tem máy để kiểm chứng bộ ghi <code>.dat</code></td><td>Nghiệp vụ</td><td>Anh + Thợ máy</td><td><span class="s warn">Chờ David / xưởng</span></td></tr>
+<tr><td>G0: Nạp thử BMP vào KnitPaint (lần 1 đạt 09/12, lần 2 đạt 12/12) rồi APEX3, HQ-PDS, Raynen; xin cặp <code>.dat</code>/<code>.000</code> mẫu mới và ảnh tem máy để kiểm chứng bộ ghi <code>.dat</code></td><td>Nghiệp vụ</td><td>Anh + Thợ máy</td><td><span class="s warn">Chờ David / xưởng</span></td></tr>
 <tr><td>G1: Dệt thử 3 mẫu thật tại xưởng (bo cổ chữ, Jacquard 2–3 màu, mẫu biến tấu) theo bộ UAT <a href="#p3">P3</a></td><td>Nghiệm thu</td><td>Anh + Thợ máy</td><td><span class="s warn">Chờ mẫu dệt thật</span></td></tr>
 </tbody></table></div>
 
@@ -508,6 +508,7 @@ h2{margin-top:30px}
 <aside class="key sum"><b class="kt">Ý chính</b><ul><li>Bản app mới nhất ghi ở đây: <b>v0.9-code-table</b> (03/12 23:05, bảng mã 0–255). Sau v0.9 chưa đặt số bản mới; dòng “main 09/12” tổng hợp các PR đã merge từ đó.</li><li>Mỗi mốc ghi số test pass và PR làm căn cứ để đối chiếu hồi quy.</li></ul></aside>
 <p class="mute">Ghi lại từng mốc hoàn thành khi anh vibecode xong để dễ đối chiếu tiến độ và kiểm thử hồi quy. Ngày giờ là giờ vào <code>main</code> theo <code>git log</code> (UTC+7).</p>
 <div class="wrap"><table class="t"><thead><tr><th>Version</th><th>Loại</th><th>Ngày giờ</th><th>Nội dung</th><th>Căn cứ</th><th>Trạng thái</th></tr></thead><tbody>
+<tr><td>main 12/12</td><td>Sửa lỗi, tài liệu</td><td class="stamp">12/12/2026 15:38</td><td>G0 lần 2–3: bộ nén LZSS của <code>scripts/g0/write_dat.py</code> đổi sang Okumura LZSS.C (vòng đệm khởi tạo 0), ra luồng giống từng byte 12 file KnitPaint lưu; bản cũ giải ra 334 byte sai ở header và bảng màu (ô không ảnh hưởng). Test mới <code>backend/tests/test_g0_write_dat.py</code> so với 5 file KnitPaint. Tài liệu <code>docs/ky-thuat/03</code>, <code>docs/g0</code> ghi kết quả lần 2–3. <code>pytest -q</code> 488 pass, 1 skip, 1 xfail; CI backend, frontend xanh</td><td>PR #139</td><td><span class="s rev">Chờ G0 nhịp 2</span></td></tr>
 <tr><td>main 11/12</td><td>Dữ liệu, tài liệu</td><td class="stamp">11/12/2026 18:20</td><td>Từ 10/12: dữ liệu bảng mã và luật kiểm chuyển sang JSON (DATA-001, DATA-002: thêm mã 122–124, thanh L20/R2/R4/R16, sửa R5/R8/R9); đối chiếu 60 mục AG với main (SYNC-001: 35 đã sửa, 18 sửa một phần, 3 còn nguyên, 1 cần David chọn, 3 chờ G0/xưởng) và cập nhật <code>ISSUES.md</code>; đề xuất đặc tả đầu vào tính dáng (<code>docs/ky-thuat/16</code>); script một lần ghi <code>.DAT</code> cho G0 lần 3; UI-007 chữ nhỏ, tương phản thấp; BUG-003 sửa chuỗi sau G0 (bỏ tùy chọn 24-bit ở <code>machines.json</code>, nhãn mã ô ngoài mảnh); DOC-001 cập nhật tài liệu kỹ thuật 02–05, hướng dẫn và sdlc theo G0</td><td>PR #114–#131</td><td><span class="s rev">Chờ dùng thử</span></td></tr>
 <tr><td>AG-026/039/049</td><td>Sửa tài liệu, dữ liệu</td><td class="stamp">09/12/2026 14:30</td><td>Tài liệu khớp thứ tự engine thật (K5 sau K6, K7; K2 có thu sơ bộ 4×) và hiện trạng 2 engine; <code>presets/machines.json</code> bỏ mũ giày ở 12G, tách thông số GD-H122S và WSG122SV (<code>machines[]</code>, số chưa biết để <code>null</code>). <code>pytest -q</code> 420 pass, 1 skip, 1 xfail; <code>npm test</code> 43 pass, 0 fail; <code>npm run lint</code>, <code>npm run build</code> qua</td><td>PR #84</td><td><span class="s rev">Chờ G0</span></td></tr>
 <tr><td>main 10/12</td><td>Sửa lỗi, test</td><td class="stamp">10/12/2026 09:40</td><td>Bộ xuất BMP sửa theo kết luận G0: bỏ profile 24-bit, mã từ 1, 256 mục bảng màu đều khác RGB, chặn mã từ 100 (tối đa 98 màu), phiếu in mã BMP đúng; sinh lại 6 mẫu 8-bit; <code>pytest -q</code>: 474 pass</td><td>G0 09/12; PR sau #102</td><td><span class="s rev">Chờ dùng thử</span></td></tr>
@@ -597,8 +598,9 @@ h2{margin-top:30px}
 <h2 id="p4">P4. Lịch sử các bản spec</h2>
 <details open><summary>Lịch sử các bản spec</summary>
 <div class="wrap"><table class="t"><thead><tr><th>Bản</th><th>Ngày giờ (UTC+7)</th><th>Thay đổi</th></tr></thead><tbody>
+<tr><td>2.48 <span class="tg new">Mới 12/12 15:50</span></td><td class="stamp">12/12/2026 15:50</td><td>Theo David (12/12): ghi kết quả G0 lần 2–3 (BMP idx1 và <code>.DAT</code> tự ghi mở đúng trên KnitPaint A-51): Lộ trình, bảng Thuật ngữ và cổng đổi trạng thái G0 sang đang làm, chờ đo mật độ; B1–B3 bỏ việc chờ thử lần 2, 3; B4 thêm mốc main 12/12 (PR #139, bộ nén <code>write_dat.py</code>).</td></tr>
 <tr><td>2.47 <span class="tg new">Mới 11/12 18:40</span></td><td class="stamp">11/12/2026 18:40</td><td>Đối chiếu lại sau khi DOC-001 (PR #129, #130) và BUG-003 (PR #131) vào main: B4 ghi hai mốc này; các dòng spec khác không lệch.</td></tr>
-<tr><td>2.46 <span class="tg new">Mới 11/12 18:20</span></td><td class="stamp">11/12/2026 18:20</td><td>Đồng bộ theo main 11/12: sửa các dòng lệch SYNC-001 (nhãn A5/P4, A4 Ý chính và P1 về EX4 đã nạp thử KnitPaint, P1 câu 24 đã có SES122S, đường dẫn <code>docs/ky-thuat/02</code>, ngày KnitPaint-Online, mô tả tài liệu tham khảo, nguồn ngoài của Import <code>.000</code>); B1–B4 ghi G0 lần 1 đạt, lần 2, 3 chờ thử, mốc main 11/12.</td></tr>
+<tr><td>2.46</td><td class="stamp">11/12/2026 18:20</td><td>Đồng bộ theo main 11/12: sửa các dòng lệch SYNC-001 (nhãn A5/P4, A4 Ý chính và P1 về EX4 đã nạp thử KnitPaint, P1 câu 24 đã có SES122S, đường dẫn <code>docs/ky-thuat/02</code>, ngày KnitPaint-Online, mô tả tài liệu tham khảo, nguồn ngoài của Import <code>.000</code>); B1–B4 ghi G0 lần 1 đạt, lần 2, 3 chờ thử, mốc main 11/12.</td></tr>
 <tr><td>2.45</td><td class="stamp">10/12/2026 09:50</td><td>Theo David (10/12): ghi mật độ thực tế xưởng (7G 3 kim/cm, 12G 6–7 kim/cm) ở A5 và <code>docs/ky-thuat/01</code> kèm ghi chú chờ xác nhận; chưa đổi preset.</td></tr>
 <tr><td>2.44</td><td class="stamp">10/12/2026 09:40</td><td>Theo David (09/12 chốt, 10/12 làm): EX4 và A5 ghi bộ xuất BMP đã sửa theo kết luận G0; B4 thêm mốc main 10/12; thông số KnitPaint xưởng (SES122S, A-51) vào <code>docs/thong-so-may/knitpaint-sds-one/</code>.</td></tr>
 <tr><td>2.43</td><td class="stamp">09/12/2026 23:59</td><td>Theo David (09/12): đọc bộ tài liệu help KnitPaint <code>docs/ky-thuat/06</code>–<code>15</code>, ghi vào A5 rằng đó là tham chiếu A-56 chưa đối chiếu A-51; Phiếu chốt cập nhật; bộ bài thử hộp đen rút nhóm C.</td></tr>

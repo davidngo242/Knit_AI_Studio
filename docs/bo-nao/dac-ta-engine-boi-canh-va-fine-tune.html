@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPEC-BONAO-01 · Engine 3 Thư viện Bối cảnh, Bộ nhớ Xưởng &amp; Đường ống Fine-tune Nhanh</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .tab-strip::-webkit-scrollbar { height: 4px; }
+    .pill-ok { color: var(--success); border: 1px solid var(--success); }
+    .pill-warn { color: var(--warning); border: 1px solid var(--warning); }
+    .pill-err { color: var(--error); border: 1px solid var(--error); }
+    .pill-info { color: var(--link); border: 1px solid var(--link); }
+    pre, code { color: var(--code-foreground); }
+  </style>
+  <style>
+    :root {
+      --background: #f5f6f8;
+      --content: #ffffff;
+      --card: #ffffff;
+      --sidebar: #f0f2f5;
+      --border: #d5d9e2;
+      --card-border: #e3e6ee;
+      --foreground: #1e2330;
+      --muted-foreground: #556070;
+      --placeholder: #7a8599;
+      --code-foreground: #1b2838;
+      --primary: #bf4520;
+      --primary-foreground: #ffffff;
+      --secondary: #e9ecf2;
+      --secondary-foreground: #1e2330;
+      --accent: #e4e8f0;
+      --link: #0b5cad;
+      --success: #0d7a47;
+      --warning: #b45309;
+      --error: #c62828;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #11151d;
+        --content: #161b24;
+        --card: #181e29;
+        --sidebar: #141922;
+        --border: #2c3547;
+        --card-border: #252d3d;
+        --foreground: #e6ebf2;
+        --muted-foreground: #9aa5b8;
+        --placeholder: #758096;
+        --code-foreground: #d8e4f5;
+        --primary: #e06b42;
+        --primary-foreground: #ffffff;
+        --secondary: #222a38;
+        --secondary-foreground: #e6ebf2;
+        --accent: #273041;
+        --link: #5fa8ff;
+        --success: #34d399;
+        --warning: #fbbf24;
+        --error: #f87171;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-4 sm:p-6">
+  <div class="max-w-6xl mx-auto space-y-5 min-w-0">
+
+    <!-- HEADER -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="space-y-1.5 min-w-0">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="px-2 py-0.5 rounded-full font-mono font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">SPEC-BONAO-01 · v1.0-draft</span>
+            <span class="px-2 py-0.5 rounded-full font-medium pill-info">12/12/2026</span>
+            <span class="px-2 py-0.5 rounded-full font-medium pill-ok">Song song G0 · Không chạm main (c18)</span>
+            <span class="px-2 py-0.5 rounded-full font-medium pill-warn">Vòng 1: Bo cổ polo 12G · Chờ duyệt</span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-semibold">
+            Bộ não KnitAI: Engine 3 Thư viện Bối cảnh, Bộ nhớ Xưởng &amp; Đường ống Fine-tune Nhanh
+          </h1>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Ghép nối Phần 1 (Kho tri thức) + Phần 3 (Bộ nhớ xưởng &amp; Diff KnitPaint) vào khung <code class="font-mono">spec-knit-ai-design.html#bo-nao</code> và <code class="font-mono">docs/mcp/knitai-mcp-server.md</code>. Dữ liệu thật khởi điểm &lt; 100 file <code>.DAT</code>; đảm bảo cô lập riêng tư <code>c19</code>.
+          </p>
+        </div>
+      </div>
+
+      <!-- KPI STRIP -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs pt-2 border-t border-[var(--card-border)]">
+        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+          <div class="text-[var(--muted-foreground)]">3 Thư viện bối cảnh (local-first)</div>
+          <div class="font-semibold text-sm mt-0.5 font-mono">tech · motif · lexicon</div>
+          <div class="text-[var(--muted-foreground)] mt-0.5">Không chứa tên/logo khách (c19)</div>
+        </div>
+        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+          <div class="text-[var(--muted-foreground)]">Điều phối 2 tuyến suy luận</div>
+          <div class="font-semibold text-sm mt-0.5 font-mono">&lt;100ms T1 · ≤5s T2</div>
+          <div class="text-[var(--muted-foreground)] mt-0.5">Tối đa 1 vòng tự sửa → rơi về T1</div>
+        </div>
+        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+          <div class="text-[var(--muted-foreground)]">Validator tất định cứng</div>
+          <div class="font-semibold text-sm mt-0.5 font-mono">V01–V12 · 0% lọt</div>
+          <div class="text-[var(--muted-foreground)] mt-0.5">Khóa cơ khí + thợ kiểm KnitPaint</div>
+        </div>
+        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+          <div class="text-[var(--muted-foreground)]">Ngưỡng mở dùng thật Model A</div>
+          <div class="font-semibold text-sm mt-0.5 font-mono">≥19/20 Q · ≥5/6 C</div>
+          <div class="text-[var(--muted-foreground)] mt-0.5">≥98% đúng JSON · &lt;20% sửa nặng</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- TAB STRIP -->
+    <nav aria-label="Các phần đặc tả" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-1.5">
+      <div class="tab-strip flex items-center gap-1.5 overflow-x-auto whitespace-nowrap text-xs">
+        <button type="button" data-tab="overview" class="tab-btn px-3 py-2 rounded-lg font-medium cursor-pointer shrink-0">1. Tổng quan &amp; Kiến trúc</button>
+        <button type="button" data-tab="libraries" class="tab-btn px-3 py-2 rounded-lg font-medium cursor-pointer shrink-0">2. 3 Thư viện Bối cảnh</button>
+        <button type="button" data-tab="dsl" class="tab-btn px-3 py-2 rounded-lg font-medium cursor-pointer shrink-0">3. Recipe DSL &amp; Validator V01–V12</button>
+        <button type="button" data-tab="ingestion" class="tab-btn px-3 py-2 rounded-lg font-medium cursor-pointer shrink-0">4. Nhịp A/B: Trích .DAT &amp; Diff</button>
+        <button type="button" data-tab="finetune" class="tab-btn px-3 py-2 rounded-lg font-medium cursor-pointer shrink-0">5. Bánh đà &amp; Fine-tune QLoRA</button>
+        <button type="button" data-tab="gates" class="tab-btn px-3 py-2 rounded-lg font-medium cursor-pointer shrink-0">6. Kiểm thử &amp; Lộ trình song song G0</button>
+      </div>
+    </nav>
+
+    <!-- TAB 1: OVERVIEW -->
+    <section id="panel-overview" class="tab-panel space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <h2 class="text-base font-semibold">1.1. 5 Quyết định kiến trúc đã chốt (12/12/2026)</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1">
+            <div class="font-semibold text-[var(--primary)]">1. Khóa lát cắt Vòng 1: Bo cổ polo 12G</div>
+            <p class="text-[var(--muted-foreground)]">Schema JSON thiết kế chung cho cả <code>7G</code> và <code>12G</code>, nhưng Vòng 1 song song G0 chỉ làm sắc 1 lát cắt: <strong>bo cổ polo 12G</strong> (đã có 12 file <code>.DAT</code> 12G <code>pm.zip</code> + <code>write_dat.py</code> + font 12G nháp; chưa có <code>.DAT</code> 7G thật).</p>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1">
+            <div class="font-semibold text-[var(--primary)]">2. Không tạo lớp Khách hàng ở Vòng 1</div>
+            <p class="text-[var(--muted-foreground)]">Chỉ xây 3 thư viện dùng chung toàn xưởng (<code>tech_profiles</code>, <code>motif_blocks</code>, <code>workshop_lexicon</code>). Tuyệt đối không lưu tên, logo hay file riêng khách vào tập train để giữ kỷ luật <code>c19</code>.</p>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1">
+            <div class="font-semibold text-[var(--primary)]">3. Train tách biệt · Chạy 100% offline</div>
+            <p class="text-[var(--muted-foreground)]">Với kho hiện có &lt; 100 file: dựng 3 thư viện + RAG trước để dùng ngay. Khi đủ dữ liệu sạch, chỉ đưa <strong>Recipe DSL đã ẩn danh &amp; dữ liệu tổng hợp</strong> lên GPU thuê train QLoRA, tải về GGUF <code>3B–7B</code> chạy qua Ollama tại xưởng.</p>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1">
+            <div class="font-semibold text-[var(--primary)]">4. Thu nạp 2 nhịp cùng 1 schema</div>
+            <p class="text-[var(--muted-foreground)]"><strong>Nhịp A (song song G0):</strong> script CLI + trang gắn nhãn cục bộ giải mã <code>.DAT</code> cũ và diff 2 file <code>.DAT</code> không đụng <code>main</code>. <strong>Nhịp B (sau G0):</strong> gắn nút <em>“Đã dệt đạt”</em> &amp; <em>“Nạp .DAT đã sửa”</em> vào Studio và MCP Server.</p>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1">
+            <div class="font-semibold text-[var(--primary)]">5. Điều phối 2 tuyến &amp; 2 cổng khóa</div>
+            <p class="text-[var(--muted-foreground)]">Tuyến 1 (<code>rules.py</code> + RAG <code>&lt;100ms</code>) luôn chạy trước; Tuyến 2 (Model A) nhận câu phức tạp / gợi ý nháp Option Line (1 lần tự sửa, quá <code>5s</code> rơi về Tuyến 1). Mọi đầu ra phải qua <strong>Validator cứng V01–V12</strong> + <strong>Thợ kiểm KnitPaint</strong>.</p>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1">
+            <div class="font-semibold text-[var(--primary)]">6. Kế thừa khung Bộ não &amp; MCP</div>
+            <p class="text-[var(--muted-foreground)]">Hoàn thiện Phần 1 &amp; Phần 3 của <code>spec#bo-nao</code>, dùng chung cơ chế nhãn tin cậy thấp nhất thắng với <code>docs/mcp/knitai-mcp-server.md</code> mục 5 và <code>backend/engine/locate.py</code>.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ARCHITECTURE SVG -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base font-semibold">1.2. Kiến trúc tổng thể: 2 Tuyến Suy luận, Validator Cứng &amp; Vòng hồi tiếp Diff</h2>
+          <span class="text-xs text-[var(--muted-foreground)]">Cuộn ngang trên màn hình nhỏ nếu cần</span>
+        </div>
+        <div class="w-full overflow-x-auto pb-1">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 430" class="w-full min-w-[760px] h-auto" role="img" aria-label="Sơ đồ kiến trúc Engine bối cảnh và Fine-tune">
+            <defs>
+              <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M0 0 L10 5 L0 10 Z" style="fill: var(--muted-foreground);" />
+              </marker>
+              <marker id="arw-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M0 0 L10 5 L0 10 Z" style="fill: var(--success);" />
+              </marker>
+              <marker id="arw-err" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M0 0 L10 5 L0 10 Z" style="fill: var(--error);" />
+              </marker>
+              <marker id="arw-pri" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M0 0 L10 5 L0 10 Z" style="fill: var(--primary);" />
+              </marker>
+            </defs>
+
+            <!-- Outer Workshop Boundary -->
+            <rect x="10" y="10" width="960" height="410" rx="12" style="fill: var(--background); stroke: var(--border); stroke-width: 1.5; stroke-dasharray: 6 4;" />
+            <text x="26" y="34" font-size="13" font-weight="600" style="fill: var(--muted-foreground);">MÁY XƯỞNG · LOCAL-FIRST (CHẠY ĐỦ OFFLINE · TÁCH BIỆT KHỎI TRAIN CLOUD)</text>
+
+            <!-- Input box -->
+            <rect x="26" y="58" width="185" height="90" rx="8" style="fill: var(--card); stroke: var(--border); stroke-width: 1.5;" />
+            <text x="40" y="84" font-size="13" font-weight="600" style="fill: var(--foreground);">1. Đầu vào thợ / sale</text>
+            <text x="40" y="105" font-size="12" style="fill: var(--muted-foreground);">• Câu tiếng Việt tự nhiên</text>
+            <text x="40" y="123" font-size="12" style="fill: var(--muted-foreground);">• Mở mẫu cũ (.DAT / .json)</text>
+            <text x="40" y="140" font-size="12" style="fill: var(--muted-foreground);">• Vùng chọn &amp; Mask khóa</text>
+
+            <!-- 3 Libraries box -->
+            <rect x="26" y="176" width="185" height="145" rx="8" style="fill: var(--card); stroke: var(--primary); stroke-width: 1.8;" />
+            <text x="40" y="200" font-size="13" font-weight="600" style="fill: var(--primary);">2. 3 Thư viện Bối cảnh</text>
+            <text x="40" y="222" font-size="12" style="fill: var(--foreground);">• tech_profiles (máy/Op)</text>
+            <text x="40" y="242" font-size="12" style="fill: var(--foreground);">• motif_blocks (hoa văn)</text>
+            <text x="40" y="262" font-size="12" style="fill: var(--foreground);">• workshop_lexicon (từ điển)</text>
+            <line x1="40" y1="274" x2="196" y2="274" style="stroke: var(--card-border); stroke-width: 1;" />
+            <text x="40" y="294" font-size="12" style="fill: var(--muted-foreground);">+ Bộ nhớ xưởng (Diff .DAT)</text>
+            <text x="40" y="311" font-size="12" style="fill: var(--muted-foreground);">Chưa có lớp Khách hàng (c19)</text>
+
+            <!-- Route 1 & Route 2 -->
+            <rect x="255" y="54" width="225" height="102" rx="8" style="fill: var(--card); stroke: var(--success); stroke-width: 1.6;" />
+            <text x="270" y="78" font-size="13" font-weight="600" style="fill: var(--success);">Tuyến 1: Bộ luật + RAG (&lt;100ms)</text>
+            <text x="270" y="99" font-size="12" style="fill: var(--muted-foreground);">rules.py + commands_plan.py</text>
+            <text x="270" y="117" font-size="12" style="fill: var(--muted-foreground);">+ tra 3 thư viện bối cảnh</text>
+            <text x="270" y="135" font-size="12" style="fill: var(--foreground);">Đủ tin cậy → đi thẳng sang DSL</text>
+
+            <rect x="255" y="180" width="225" height="118" rx="8" style="fill: var(--card); stroke: var(--link); stroke-width: 1.6;" />
+            <text x="270" y="204" font-size="13" font-weight="600" style="fill: var(--link);">Tuyến 2: Model A (QLoRA ≤5s)</text>
+            <text x="270" y="225" font-size="12" style="fill: var(--muted-foreground);">Qwen 3B/7B GGUF (Ollama local)</text>
+            <text x="270" y="243" font-size="12" style="fill: var(--muted-foreground);">Sinh KnitRecipeDSL + Op nháp</text>
+            <text x="270" y="261" font-size="12" style="fill: var(--muted-foreground);">Họa tiết mới: SVG → Quantize</text>
+            <text x="270" y="281" font-size="12" style="fill: var(--warning);">Quá 5s / sai JSON → rơi về Tuyến 1</text>
+
+            <!-- DSL + Hard Validator -->
+            <rect x="524" y="58" width="210" height="240" rx="8" style="fill: var(--card); stroke: var(--error); stroke-width: 2;" />
+            <text x="540" y="84" font-size="13" font-weight="600" style="fill: var(--error);">3. KnitRecipeDSL &amp; Cổng Khóa</text>
+            <text x="540" y="106" font-size="12" style="fill: var(--foreground);">Schema 6 op (commands_schema)</text>
+            <text x="540" y="124" font-size="12" style="fill: var(--foreground);">+ zones[] + option_line</text>
+            <line x1="540" y1="138" x2="718" y2="138" style="stroke: var(--card-border); stroke-width: 1;" />
+            <text x="540" y="159" font-size="13" font-weight="600" style="fill: var(--foreground);">Validator Cứng (V01–V12)</text>
+            <text x="540" y="179" font-size="12" style="fill: var(--muted-foreground);">• V02 Chặn mã 118/119/216/217</text>
+            <text x="540" y="197" font-size="12" style="fill: var(--muted-foreground);">• V03 Khổ ≤336 (7G) / ≤576 (12G)</text>
+            <text x="540" y="215" font-size="12" style="fill: var(--muted-foreground);">• V04–07 Cò · Float · Nét · Cụm</text>
+            <text x="540" y="233" font-size="12" style="fill: var(--muted-foreground);">• V08 Option Line theo SES122S</text>
+            <text x="540" y="251" font-size="12" style="fill: var(--muted-foreground);">• V09 Mask · V11 c19 · V12 Nhãn</text>
+            <text x="540" y="278" font-size="12" font-weight="600" style="fill: var(--error);">Sai → trả lỗi cho 1 vòng tự sửa</text>
+
+            <!-- Output + KnitPaint Human Gate -->
+            <rect x="774" y="58" width="180" height="122" rx="8" style="fill: var(--card); stroke: var(--success); stroke-width: 1.6;" />
+            <text x="788" y="84" font-size="13" font-weight="600" style="fill: var(--foreground);">4. Xuất Nháp An Toàn</text>
+            <text x="788" y="106" font-size="12" style="fill: var(--muted-foreground);">Engine tất định dựng lưới</text>
+            <text x="788" y="124" font-size="12" style="fill: var(--muted-foreground);">Xuất .DAT (c17) / .BMP</text>
+            <text x="788" y="142" font-size="12" style="fill: var(--muted-foreground);">+ Phiếu thông số (pending?)</text>
+            <text x="788" y="164" font-size="12" font-weight="600" style="fill: var(--success);">Không có 0% lỗi cơ khí mới xuất</text>
+
+            <rect x="774" y="204" width="180" height="114" rx="8" style="fill: var(--card); stroke: var(--warning); stroke-width: 1.8;" />
+            <text x="788" y="229" font-size="13" font-weight="600" style="fill: var(--warning);">5. Thợ Kiểm KnitPaint</text>
+            <text x="788" y="250" font-size="12" style="fill: var(--muted-foreground);">Mở file trên KnitPaint A-51</text>
+            <text x="788" y="268" font-size="12" style="fill: var(--muted-foreground);">Sửa Option Line / mũi nếu cần</text>
+            <text x="788" y="286" font-size="12" style="fill: var(--muted-foreground);">Dệt máy WSG122SV / GD-H122S</text>
+            <text x="788" y="305" font-size="12" font-weight="600" style="fill: var(--foreground);">Bấm “Đã dệt đạt” → lưu Diff</text>
+
+            <!-- Bottom Feedback Bar -->
+            <rect x="255" y="346" width="699" height="54" rx="8" style="fill: var(--secondary); stroke: var(--border); stroke-width: 1.2;" />
+            <text x="272" y="369" font-size="12" font-weight="600" style="fill: var(--foreground);">Bánh đà Dữ liệu &amp; Fine-tune tách biệt:</text>
+            <text x="530" y="369" font-size="12" style="fill: var(--muted-foreground);">Cắt lát .DAT + Synthetic (lọc V01–V12) + Cặp Diff KnitPaint →</text>
+            <text x="272" y="388" font-size="12" style="fill: var(--muted-foreground);">Chỉ xuất Recipe DSL ẩn danh train QLoRA ngoài xưởng → Nạp lại file GGUF vào Tuyến 2 (không lộ ảnh/.DAT gốc).</text>
+
+            <!-- Connectors -->
+            <line x1="211" y1="95" x2="251" y2="95" style="stroke: var(--muted-foreground); stroke-width: 1.6;" marker-end="url(#arw)" />
+            <path d="M 211 128 L 233 128 L 233 215 L 251 215" fill="none" style="stroke: var(--muted-foreground); stroke-width: 1.6;" marker-end="url(#arw)" />
+            <path d="M 211 236 L 240 236 L 240 120 L 251 120" fill="none" style="stroke: var(--primary); stroke-width: 1.6;" marker-end="url(#arw-pri)" />
+            <line x1="211" y1="252" x2="251" y2="252" style="stroke: var(--primary); stroke-width: 1.6;" marker-end="url(#arw-pri)" />
+            <line x1="480" y1="102" x2="520" y2="102" style="stroke: var(--success); stroke-width: 1.6;" marker-end="url(#arw-ok)" />
+            <line x1="480" y1="226" x2="520" y2="226" style="stroke: var(--link); stroke-width: 1.6;" marker-end="url(#arw)" />
+            <!-- 1 retry loop -->
+            <path d="M 524 274 L 494 274 L 494 282 L 484 282" fill="none" style="stroke: var(--error); stroke-width: 1.6;" marker-end="url(#arw-err)" />
+            <!-- Fallback Route 2 -> Route 1 -->
+            <path d="M 368 180 L 368 160" fill="none" style="stroke: var(--warning); stroke-width: 1.6; stroke-dasharray: 4 3;" marker-end="url(#arw)" />
+            <line x1="734" y1="118" x2="770" y2="118" style="stroke: var(--success); stroke-width: 1.8;" marker-end="url(#arw-ok)" />
+            <line x1="864" y1="180" x2="864" y2="200" style="stroke: var(--muted-foreground); stroke-width: 1.6;" marker-end="url(#arw)" />
+            <path d="M 864 318 L 864 342" fill="none" style="stroke: var(--muted-foreground); stroke-width: 1.6;" marker-end="url(#arw)" />
+            <path d="M 255 373 L 118 373 L 118 325" fill="none" style="stroke: var(--primary); stroke-width: 1.6;" marker-end="url(#arw-pri)" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- TRUST TIERS & BASELINE ALIGNMENT -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+          <h2 class="text-base font-semibold">1.3. Thang 5 bậc nhãn tin cậy (nhãn thấp nhất thắng)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Mỗi Recipe, TechProfile và đầu ra Model đều phải mang mảng <code>confidence_reasons</code> và nhận nhãn bằng bậc thấp nhất trong mọi nguồn tham gia.</p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-[var(--border)] text-left text-[var(--muted-foreground)]">
+                  <th class="py-2 pr-3">Nhãn</th>
+                  <th class="py-2 pr-3">Nguồn chuẩn</th>
+                  <th class="py-2">Quyền dùng train &amp; xuất máy</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[var(--card-border)]">
+                <tr>
+                  <td class="py-2 pr-3 font-mono font-semibold text-[var(--success)]">verified_workshop</td>
+                  <td class="py-2 pr-3"><code>.DAT</code> thật đã dệt đạt + số đo G0 Nhịp 2 + <code>pending_workshop=false</code></td>
+                  <td class="py-2">Độ ưu tiên cao nhất trong RAG &amp; Fine-tune chuẩn.</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3 font-mono font-semibold text-[var(--link)]">knitpaint_package</td>
+                  <td class="py-2 pr-3">Help KnitPaint / mẫu <code>.PAK</code> đã đối chiếu trong <code>docs/ky-thuat/</code></td>
+                  <td class="py-2">Dùng làm tập nền cấu trúc, luôn kèm nhắc khác biệt dòng máy <code>SES122S</code>.</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3 font-mono font-semibold text-[var(--warning)]">pending_workshop</td>
+                  <td class="py-2 pr-3">Số tạm trong <code>presets/machines.json</code> trước G0 Nhịp 2</td>
+                  <td class="py-2">Cấm trộn vào tập chuẩn SFT/DPO; luôn gắn cờ cảnh báo trên phiếu.</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3 font-mono font-semibold text-[var(--primary)]">synthetic_draft</td>
+                  <td class="py-2 pr-3">Biến thể tổ hợp từ khối thật đã lọt Validator cứng V01–V12</td>
+                  <td class="py-2">Chỉ dùng tăng tốc SFT Vòng 1 cho tới khi đủ diff thật để hạ tỷ trọng.</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3 font-mono font-semibold text-[var(--error)]">external_unverified</td>
+                  <td class="py-2 pr-3">Số liệu nguồn ngoài / phỏng đoán chưa có chứng cứ</td>
+                  <td class="py-2">Bị cấm xuất <code>.DAT</code> tự động và cấm nạp vào tập train.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+          <h2 class="text-base font-semibold">1.4. Ranh giới kỷ luật dự án (G0 · c17 · c18 · c19 · d14)</h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-[var(--border)] text-left text-[var(--muted-foreground)]">
+                  <th class="py-2 pr-3">Quyết định</th>
+                  <th class="py-2">Ràng buộc trong đặc tả này</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[var(--card-border)]">
+                <tr>
+                  <td class="py-2 pr-3 font-mono font-semibold">c18 (Đóng băng main)</td>
+                  <td class="py-2">Mọi việc làm <strong>song song G0</strong> (Nhịp A + đặc tả) chỉ nằm trên nhánh riêng hoặc script độc lập, không chạm <code>backend/engine/</code> hay <code>frontend/</code> trên <code>main</code>.</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3 font-mono font-semibold">c17 (Xuất .DAT)</td>
+                  <td class="py-2">Đặc tả <code>TechProfile</code> và <code>KnitRecipeDSL</code> gắn thẳng vào cấu trúc bộ ghi <code>.DAT</code> tối thiểu sẽ viết trên <code>main</code> sau G0 (<code>scripts/g0/write_dat.py</code>).</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3 font-mono font-semibold">c19 (Bảo mật khách)</td>
+                  <td class="py-2">Không tạo thư viện khách hàng ở Vòng 1; trường <code>c19_clean=true</code> là bắt buộc trước khi đồng bộ Recipe ẩn danh ra ngoài để train QLoRA.</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3 font-mono font-semibold">d14 (Kho .DAT cũ)</td>
+                  <td class="py-2">Biến ghi chú <em>“mẫu này dệt lỗi gì”</em> của thợ thành trường có cấu trúc <code>defect_tags[]</code> và <code>KnitPaintDiffRecord</code>.</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3 font-mono font-semibold">AG-049 (Tách máy)</td>
+                  <td class="py-2">Không gộp thông số giữa <code>GD-H122S</code> (16 cò, racking 2") và <code>WSG122SV</code> (8 ray, cò/racking <code>null</code> chờ thợ).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 3 CONTEXT LIBRARIES -->
+    <section id="panel-libraries" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <h2 class="text-base font-semibold">2.1. Bố cục lưu trữ Local-First (mở rộng từ <code class="font-mono">backend/app/db.py</code>)</h2>
+        <p class="text-xs text-[var(--muted-foreground)]">Giữ nguyên nguyên tắc thư mục file là dữ liệu gốc, đồng bộ được qua ổ mạng / Google Drive for Desktop; chỉ mục SQLite/vector nhẹ nằm cục bộ theo từng máy tại <code>%AppData%\KnitAI\</code> để không bao giờ kẹt file khóa đồng bộ.</p>
+        <div class="overflow-x-auto">
+          <pre class="text-xs font-mono p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] leading-relaxed">&lt;KnitAI Library&gt;/                          # Đồng bộ giữa các máy xưởng (tách riêng với index.db)
+├── .context/                              # 3 THƯ VIỆN BỐI CẢNH DÙNG CHUNG TOÀN XƯỞNG
+│   ├── tech_profiles/                     # Hồ sơ máy × cỡ kim × loại mảnh (polo_12g_standard.json...)
+│   ├── motif_blocks/                      # Khối hoa văn / vặn thừng / chữ đã kiểm float &amp; tẩy c19
+│   └── workshop_lexicon/                  # Từ điển khẩu ngữ xưởng &amp; cặp câu ↔ DSL đã duyệt
+└── .memory/                               # BỘ NHỚ XƯỞNG (PHẦN 3 BỘ NÃO KNITAI)
+    ├── verified_runs/                     # Ảnh chụp mẫu đã bấm "Đã dệt đạt" (không tên/logo khách)
+    └── knitpaint_diffs/                   # Cặp (bản nháp AI ↔ .DAT thợ sửa đạt trong KnitPaint)
+
+%AppData%\KnitAI\                          # Chỉ nằm cục bộ trên từng máy xưởng
+├── index.db                               # Chỉ mục SQLite (dựng lại được từ thư mục gốc)
+├── context_vec.sqlite                     # Chỉ mục tìm kiếm từ khóa + embedding nhẹ offline
+└── models\knitai-v1-3b-q4_k_m.gguf        # Model A sau khi train xong chạy qua Ollama</pre>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- TECH PROFILE JSON -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5 flex flex-col">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-semibold">Thư viện 1 · <code class="font-mono">TechProfile v1</code></h3>
+            <button type="button" data-copy-target="schemaTech" class="copy-btn px-2.5 py-1 rounded-md text-xs bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] cursor-pointer">Sao chép JSON</button>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">Lưu công thức Option Line, dải bắt mũi/bo/kết mũi và mật độ chuẩn theo từng loại mảnh. Vòng 1 tập trung cho <code>polo_12g_standard</code>.</p>
+          <div class="overflow-x-auto flex-1">
+            <pre id="schemaTech" class="text-xs font-mono p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">{
+  "schema_version": 1,
+  "id": "polo_12g_standard",
+  "piece": "polo",
+  "gauge": "12G",
+  "machine_targets": ["SES122S", "WSG122SV", "GD-H122S"],
+  "bed_needles_max": 576,
+  "core_stitch_codes": [3, 1, 2, 51, 52, 6, 4],
+  "density_per_10cm": {
+    "wales": 47,
+    "courses": 67,
+    "pending_workshop": true,
+    "source": "presets/machines.json#12G (chờ G0 Nhịp 2)"
+  },
+  "zone_templates": {
+    "setup_rows": 4,
+    "rib_1x1_rows": 12,
+    "rib_tile": [[1, 2]],
+    "text_min_stroke_needles": 2,
+    "bind_off_rows": 2
+  },
+  "option_line_defaults": {
+    "L7": 13,
+    "L10": 0,
+    "L11": 4,
+    "R2": 102,
+    "R3": 5,
+    "R6_by_zone": { "body": 5, "rib": 15, "cast_on": 24, "transfer": 14 },
+    "R11": 4
+  },
+  "float_limits": { "float": 6, "birdseye": 6, "ladder": 6 },
+  "confidence": "pending_workshop",
+  "source_dat_refs": ["pm.zip:12G_sample_01"]
+}</pre>
+          </div>
+        </div>
+
+        <!-- MOTIF BLOCK JSON -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5 flex flex-col">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-semibold">Thư viện 2 · <code class="font-mono">MotifBlock v1</code></h3>
+            <button type="button" data-copy-target="schemaMotif" class="copy-btn px-2.5 py-1 rounded-md text-xs bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] cursor-pointer">Sao chép JSON</button>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">Mảnh họa tiết/khối mũi cắt từ file cũ không chứa logo thương hiệu khách. Giải trực tiếp nhóm câu kiểu <code>Q07/C01</code>.</p>
+          <div class="overflow-x-auto flex-1">
+            <pre id="schemaMotif" class="text-xs font-mono p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">{
+  "schema_version": 1,
+  "id": "tuan_loc_7g_v1",
+  "name_vi": "Tuần lộc Noel cổ điển",
+  "aliases": ["tuần lộc", "tuan loc", "noel reindeer"],
+  "gauge": "7G",
+  "block_type": "color_motif",
+  "needles": 22,
+  "rows": 24,
+  "n_colors": 2,
+  "repeat_mode": "center",
+  "min_horizontal_stroke": 2,
+  "max_float_internal": 4,
+  "palette_roles": ["background", "foreground"],
+  "stitch_code_map": { "0": 1, "1": 1 },
+  "grid": ["0000000011000011000000", "... (24 hàng × 22 kim)"],
+  "c19_clean": true,
+  "c19_reviewer": "david",
+  "confidence": "verified_workshop"
+}</pre>
+          </div>
+        </div>
+
+        <!-- WORKSHOP LEXICON JSON -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5 flex flex-col">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-semibold">Thư viện 3 · <code class="font-mono">WorkshopLexicon v1</code></h3>
+            <button type="button" data-copy-target="schemaLex" class="copy-btn px-2.5 py-1 rounded-md text-xs bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] cursor-pointer">Sao chép JSON</button>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">Ánh xạ từ lóng, tên màu xưởng, cấu trúc gõ lẫn không dấu (`Q01, Q03, Q11, Q16, C05`) vào trường chuẩn hoặc cặp few-shot cho RAG.</p>
+          <div class="overflow-x-auto flex-1">
+            <pre id="schemaLex" class="text-xs font-mono p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">{
+  "schema_version": 1,
+  "id": "lex_xanh_than_bo11",
+  "term_variants": ["xanh than", "xanh navy", "bo 11", "bo1x1"],
+  "normalized_hints": {
+    "xanh than": { "target": "color", "name": "Xanh navy", "hex": "#1f3a5f" },
+    "xanh navy": {
+      "rule": "Ưu tiên gán color='#1f3a5f', KHÔNG tự ép palette Kem nếu câu chỉ rõ 'trắng' (#f6f5ef)"
+    },
+    "bo 11": { "target": "op_repeat", "layer": "stitch", "tile": [[1, 2]] }
+  },
+  "approved_pairs": [
+    {
+      "prompt_vi": "bo co 12g mau xanh than chu trang, bo 11 10 hang",
+      "recipe_id": "polo_12g_xanh_than_chu_trang",
+      "verified_by": "tho_mau"
+    }
+  ],
+  "c19_clean": true,
+  "confidence": "verified_workshop"
+}</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- C19 PRIVACY MATRIX -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <h2 class="text-base font-semibold">2.2. Ma trận bảo mật <code>c19</code>: những gì ĐƯỢC phép và CẤM rời máy xưởng</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-left text-[var(--muted-foreground)]">
+                <th class="py-2 pr-3">Loại dữ liệu</th>
+                <th class="py-2 pr-3">Trên máy xưởng (Ollama / RAG)</th>
+                <th class="py-2 pr-3">Khi chủ động bật LLM online</th>
+                <th class="py-2">Khi đẩy lên GPU thuê train QLoRA</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--card-border)]">
+              <tr>
+                <td class="py-2 pr-3 font-medium">File <code>.DAT</code> / <code>.BMP</code> / ảnh chụp thật của khách</td>
+                <td class="py-2 pr-3 text-[var(--success)] font-medium">Được đọc &amp; xử lý cục bộ</td>
+                <td class="py-2 pr-3 text-[var(--error)] font-medium">CẤM gửi</td>
+                <td class="py-2 text-[var(--error)] font-medium">CẤM gửi</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3 font-medium">Tên khách hàng, tên nhãn chữ thương hiệu thật</td>
+                <td class="py-2 pr-3 text-[var(--success)] font-medium">Chỉ dùng khi xuất phiếu trong xưởng</td>
+                <td class="py-2 pr-3 text-[var(--error)] font-medium">Ẩn danh thành <code>&lt;BRAND_1&gt;</code></td>
+                <td class="py-2 text-[var(--error)] font-medium">Thay bằng chữ tổng hợp trung tính</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3 font-medium"><code>KnitRecipeDSL</code> ẩn danh + Option Line + cặp <code>Diff</code> cấu trúc</td>
+                <td class="py-2 pr-3 text-[var(--success)] font-medium">Đọc / lưu đầy đủ</td>
+                <td class="py-2 pr-3 text-[var(--success)] font-medium">Được gửi phần mô tả kỹ thuật đã lọc <code>c19</code></td>
+                <td class="py-2 text-[var(--success)] font-medium">Được gửi sau khi vượt kiểm tra <code>V11</code></td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3 font-medium">Từ điển khẩu ngữ <code>workshop_lexicon</code> &amp; nhãn lỗi <code>locate.py</code></td>
+                <td class="py-2 pr-3 text-[var(--success)] font-medium">Đọc / ghi đầy đủ</td>
+                <td class="py-2 pr-3 text-[var(--success)] font-medium">Được gửi đoạn ngắn qua RAG</td>
+                <td class="py-2 text-[var(--success)] font-medium">Được dùng làm tập SFT / Back-translation</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: RECIPE DSL & VALIDATOR -->
+    <section id="panel-dsl" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-base font-semibold">3.1. Chuẩn giao tiếp chung <code class="font-mono">KnitRecipeDSL v1</code></h2>
+            <button type="button" data-copy-target="schemaDsl" class="copy-btn px-2.5 py-1 rounded-md text-xs bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] cursor-pointer">Sao chép DSL</button>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">Thay vì để Model AI sinh trực tiếp byte <code>.DAT</code> hay từng điểm ảnh, cả Tuyến 1, Tuyến 2 (QLoRA) và Bộ sinh dữ liệu tổng hợp đều nói chung ngôn ngữ DSL rút gọn này — ánh xạ 1–1 xuống 6 lệnh trong <code>backend/app/commands_schema.py</code>.</p>
+          <div class="overflow-x-auto">
+            <pre id="schemaDsl" class="text-xs font-mono p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">{
+  "schema_version": 1,
+  "piece": "polo",
+  "gauge": "12G",
+  "machine_target": "SES122S",
+  "back_style": "float",
+  "width_needles": 196,
+  "height_rows": 54,
+  "colors": ["#1f3a5f", "#f6f5ef"],
+  "motif_ref": { "type": "text", "text": "HÒA BÌNH", "font_profile": "font_12g_vua" },
+  "zones": [
+    { "name": "setup", "row_start": 0, "row_end": 3, "stitch_codes": [3], "R6": 24 },
+    { "name": "rib", "row_start": 4, "row_end": 15, "stitch_codes": [1, 2], "R6": 15 },
+    { "name": "text_band", "row_start": 16, "row_end": 51, "stitch_codes": [1, 2], "R6": 5 },
+    { "name": "bind_off", "row_start": 52, "row_end": 53, "stitch_codes": [3], "R6": 21 }
+  ],
+  "option_line_profile_id": "polo_12g_standard",
+  "option_line_overrides": [{ "row_end": 15, "R6": 15, "L11": 4 }],
+  "steps": [
+    { "op": "repeat", "layer": "stitch", "tile": [[1, 2]], "area": [4, 0, 15, 195], "mode": "force" }
+  ],
+  "locked_codes": { "color": [], "stitch": [] },
+  "min_horizontal_stroke": 2,
+  "c19_clean": true,
+  "source_confidence": "verified_workshop"
+}</pre>
+          </div>
+        </div>
+
+        <!-- 12 HARD VALIDATOR RULES -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+          <h2 class="text-base font-semibold">3.2. Bộ 12 Luật Validator Tất định Cứng (<code class="font-mono">V01–V12</code>)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Chạy độc lập hoàn toàn với AI. Bất kỳ mã <code>error</code> nào xuất hiện sẽ khóa nút xuất <code>.DAT</code> và đẩy lỗi cấu trúc về Tuyến 2 (tối đa 1 vòng tự sửa).</p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-[var(--border)] text-left text-[var(--muted-foreground)]">
+                  <th class="py-1.5 pr-2">Mã</th>
+                  <th class="py-1.5 pr-2">Mức</th>
+                  <th class="py-1.5">Điều kiện chặn &amp; nguồn nối code</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[var(--card-border)]">
+                <tr><td class="py-1.5 pr-2 font-mono font-semibold">V01</td><td class="py-1.5 pr-2 text-[var(--error)]">error</td><td class="py-1.5">Kiểm Pydantic strict (<code>extra="forbid"</code>), mở rộng từ <code>commands_schema.py</code>.</td></tr>
+                <tr><td class="py-1.5 pr-2 font-mono font-semibold">V02</td><td class="py-1.5 pr-2 text-[var(--error)]">error</td><td class="py-1.5">Cấm mã mũi ngoài dòng máy: <code>118/119</code> (chỉ SWG-V), <code>216/217</code> (chỉ LAPIS/SWG), mã <code>.PAK</code> chưa rõ nghĩa.</td></tr>
+                <tr><td class="py-1.5 pr-2 font-mono font-semibold">V03</td><td class="py-1.5 pr-2 text-[var(--error)]">error</td><td class="py-1.5">Khổ kim ≤ giường máy: <code>336</code> (7G) / <code>576</code> (12G) hoặc <code>usable_needles</code> (<code>machines.json</code>).</td></tr>
+                <tr><td class="py-1.5 pr-2 font-mono font-semibold">V04</td><td class="py-1.5 pr-2 text-[var(--error)]">error</td><td class="py-1.5">Số màu/hàng ≤ <code>max_colors_hard</code> (4 cò), cảnh báo <code>verify/warning</code> vượt <code>max_colors</code>.</td></tr>
+                <tr><td class="py-1.5 pr-2 font-mono font-semibold">V05</td><td class="py-1.5 pr-2 text-[var(--error)]">error</td><td class="py-1.5">Float K8 (<code>locate.py</code> <code>find_floats</code> theo <code>back_style</code>): chặn vượt giới hạn cứng (5 ở 7G / 6 ở 12G).</td></tr>
+                <tr><td class="py-1.5 pr-2 font-mono font-semibold">V06</td><td class="py-1.5 pr-2 text-[var(--error)]">error</td><td class="py-1.5">Vùng chữ bo cổ 12G: nét ngang tối thiểu ≥ 2 kim, cấm anti-alias.</td></tr>
+                <tr><td class="py-1.5 pr-2 font-mono font-semibold">V07</td><td class="py-1.5 pr-2 text-[var(--warning)]">verify</td><td class="py-1.5">Cụm ô lẻ nhỏ hơn <code>min_cluster_stitches</code> (3 ở 7G, 2 ở 12G) từ <code>locate.py</code>.</td></tr>
+                <tr><td class="py-1.5 pr-2 font-mono font-semibold">V08</td><td class="py-1.5 pr-2 text-[var(--error)]">error</td><td class="py-1.5">Option Line đúng máy <code>SES122S</code>: cấm ghi <code>L13/L14</code>, kiểm <code>R11 ∈ {1,4}</code>, <code>R6 0..120</code>, <code>L11 1..31|+100</code>.</td></tr>
+                <tr><td class="py-1.5 pr-2 font-mono font-semibold">V09</td><td class="py-1.5 pr-2 text-[var(--error)]">error</td><td class="py-1.5">Bảo toàn <code>Mask</code>: mọi step không được sửa mã đang nằm trong <code>locked_codes</code> (<code>commands.py</code>).</td></tr>
+                <tr><td class="py-1.5 pr-2 font-mono font-semibold">V10</td><td class="py-1.5 pr-2 text-[var(--error)]">error</td><td class="py-1.5">Vùng <code>zones[]</code> liên tục, không chồng lấn, đủ <code>height_rows</code>; <code>polo</code> phải có <code>setup</code> + <code>rib</code>.</td></tr>
+                <tr><td class="py-1.5 pr-2 font-mono font-semibold">V11</td><td class="py-1.5 pr-2 text-[var(--error)]">error</td><td class="py-1.5">Rào lọc <code>c19</code>: chặn đường dẫn OS thật, chuỗi <code>customer/</code>, <code>pm.zip</code> hoặc mẫu chưa gắn <code>c19_clean=true</code>.</td></tr>
+                <tr><td class="py-1.5 pr-2 font-mono font-semibold">V12</td><td class="py-1.5 pr-2 text-[var(--link)]">info</td><td class="py-1.5">Tính <code>confidence = min(nguồn)</code> theo thang 5 bậc; gắn cảnh báo nếu còn <code>pending_workshop</code>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE VALIDATOR SANDBOX -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-semibold">3.3. Chạy thử Validator Cứng V01–V12 &amp; Điều phối 2 tuyến (Chạy thật bằng JS)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Chọn tình huống mẫu hoặc sửa trực tiếp JSON để kiểm tra cơ chế chặn lỗi cơ khí và vòng tự sửa của Model A.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="recipePreset" aria-label="Chọn mẫu thử Validator" class="px-3 py-1.5 rounded-lg bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] text-xs">
+              <option value="C01">C01 — Tuần lộc 7G từ motif_blocks (Đạt)</option>
+              <option value="C02">C02 — Bo cổ polo 12G chuẩn Option Line (Đạt)</option>
+              <option value="C04">C04 — Mở mẫu cũ đổi chữ HÒA BÌNH (Đạt)</option>
+              <option value="C06a">C06a — Model A gợi ý nháp mã 118 SWG-V (Chặn V02)</option>
+              <option value="C06b">C06b — Khổ 600 kim 12G + L13 sai máy (Chặn V03 &amp; V08)</option>
+            </select>
+            <button id="btnRunValidator" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Chạy Validator</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-7 space-y-1.5 min-w-0">
+            <label for="dslInput" class="block text-xs font-medium text-[var(--muted-foreground)]">Đầu vào KnitRecipeDSL JSON (có thể sửa tay để thử lỗi):</label>
+            <textarea id="dslInput" rows="13" class="w-full p-3 rounded-lg bg-[var(--background)] text-[var(--code-foreground)] border border-[var(--border)] font-mono text-xs focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"></textarea>
+          </div>
+          <div class="lg:col-span-5 space-y-2.5 min-w-0">
+            <div id="valStatusCard" class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs text-[var(--muted-foreground)]">Kết luận cổng khóa</span>
+                <span id="valBadge" class="text-xs px-2 py-0.5 rounded-full font-semibold">—</span>
+              </div>
+              <div id="valRouteTrace" class="text-xs text-[var(--foreground)]"></div>
+              <div id="valConfidence" class="text-xs font-mono text-[var(--muted-foreground)]"></div>
+            </div>
+            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-2">
+              <div class="text-xs font-semibold">Chi tiết kiểm tra (V01–V12)</div>
+              <ul id="valIssuesList" class="text-xs space-y-1.5 list-none p-0 m-0"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: INGESTION & DIFF -->
+    <section id="panel-ingestion" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <h2 class="text-base font-semibold">4.1. Đường ống Giải mã <code>.DAT</code> KnitPaint A-51 thành Khối Bối cảnh</h2>
+        <p class="text-xs text-[var(--muted-foreground)]">Khớp ngược từng byte với bộ ghi <code>scripts/g0/write_dat.py</code> đã kiểm chứng trên 12 file <code>pm.zip</code> và G0 lần 3 (<code>PR #139</code>).</p>
+        <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 text-xs">
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1">
+            <div class="font-mono font-semibold text-[var(--primary)]">Bước 1 · Bung nén</div>
+            <p class="text-[var(--muted-foreground)]">Kiểm chữ ký <code>SDS LZSS COMPRESS Ver 1.00</code>, đọc <code>uint32</code> kích thước, giải nén Okumura LZSS (vòng 4096).</p>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1">
+            <div class="font-mono font-semibold text-[var(--primary)]">Bước 2 · Tách lưới &amp; Palette</div>
+            <p class="text-[var(--muted-foreground)]">Đọc header 512B (rộng × cao), 3 mặt R/G/B tại khe <code>c^1</code>, giải RLE từ <code>0x600</code> (lật từ hàng đáy lên).</p>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1">
+            <div class="font-mono font-semibold text-[var(--primary)]">Bước 3 · Tách Option Line</div>
+            <p class="text-[var(--muted-foreground)]">Trích dải 20 cột trái (<code>L1–L20</code>) &amp; 20 cột phải (<code>R1–R20</code>) theo từng đoạn hàng giống nhau.</p>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1">
+            <div class="font-mono font-semibold text-[var(--primary)]">Bước 4 · Cắt lát &amp; Tẩy c19</div>
+            <p class="text-[var(--muted-foreground)]">Chia vùng <code>setup / rib / body / bind_off</code>; che hoặc bỏ vùng chữ/logo khách, chỉ giữ khung kỹ thuật &amp; hoa văn chung.</p>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1">
+            <div class="font-mono font-semibold text-[var(--primary)]">Bước 5 · Gắn nhãn &amp; Lưu</div>
+            <p class="text-[var(--muted-foreground)]">Thợ/David bấm 1 nút duyệt để lưu vào <code>.context/</code> kèm <code>defect_tags[]</code> (d14) và nguồn tin cậy.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- KNITPAINT DIFF RECORD -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-base font-semibold">4.2. Schema <code class="font-mono">KnitPaintDiffRecord v1</code></h2>
+            <button type="button" data-copy-target="schemaDiff" class="copy-btn px-2.5 py-1 rounded-md text-xs bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] cursor-pointer">Sao chép Diff</button>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">Mỗi ca xuất nháp rồi thợ mở KnitPaint sửa tay cho ra sản phẩm dệt đạt sẽ sinh 1 bản ghi diff dùng cho cả RAG lẫn cặp SFT/DPO.</p>
+          <div class="overflow-x-auto">
+            <pre id="schemaDiff" class="text-xs font-mono p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">{
+  "schema_version": 1,
+  "id": "diff_20261218_polo12g_001",
+  "piece": "polo",
+  "gauge": "12G",
+  "draft_dat_sha256": "a94f...12c0",
+  "knitted_ok_dat_sha256": "f318...90de",
+  "rework_ratio_pct": 6.4,
+  "stitch_diffs": [
+    { "knit_row_start": 5, "knit_row_end": 16, "from_code": 1, "to_code": 3, "note": "Thợ đổi vùng bo sang 2 giường" }
+  ],
+  "option_line_diffs": [
+    { "knit_row_start": 5, "knit_row_end": 16, "col": "R6", "from": 5, "to": 15, "reason": "Vùng bo cần mức R6=15" },
+    { "knit_row_start": 17, "knit_row_end": 52, "col": "L11", "from": 4, "to": 7, "reason": "Sợi dày cần tăng take-down" }
+  ],
+  "defect_tags": ["bo_hoi_long", "d14_ok_sau_sua"],
+  "dpo_pair": {
+    "prompt_vi": "Bo cổ polo 12G chữ trắng nền navy 40x8 cm",
+    "rejected_recipe_id": "draft_polo12g_001",
+    "chosen_recipe_id": "ok_polo12g_001"
+  },
+  "c19_clean": true,
+  "confidence": "verified_workshop"
+}</pre>
+          </div>
+        </div>
+
+        <!-- RHYTHM A VS RHYTHM B -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+          <h2 class="text-base font-semibold">4.3. So sánh Nhịp A (song song G0) vs Nhịp B (sau G0)</h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-[var(--border)] text-left text-[var(--muted-foreground)]">
+                  <th class="py-2 pr-3">Tiêu chí</th>
+                  <th class="py-2 pr-3">Nhịp A · Song song G0</th>
+                  <th class="py-2">Nhịp B · Sau G0 (trên main)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[var(--card-border)]">
+                <tr>
+                  <td class="py-2 pr-3 font-medium">Chạm code app chính?</td>
+                  <td class="py-2 pr-3 text-[var(--success)] font-medium">Không (tôn trọng đóng băng c18)</td>
+                  <td class="py-2">Có: tích hợp <code>backend/app/</code> &amp; Studio</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3 font-medium">Công cụ thực thi</td>
+                  <td class="py-2 pr-3 font-mono">scripts/bo_nao/extract_dat.py<br/>scripts/bo_nao/diff_dat.py<br/>Trang HTML gắn nhãn cục bộ</td>
+                  <td class="py-2">Nút <strong>“Đã dệt đạt”</strong> &amp; <strong>“Nạp .DAT đã sửa”</strong> + 4 MCP tool trong <code>knitai-mcp-server</code></td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3 font-medium">Mục tiêu dữ liệu</td>
+                  <td class="py-2 pr-3">Giải mã 12–50 file <code>.DAT</code> cũ thành <code>.context/</code> để có kho tra cứu ngay Tuần 3</td>
+                  <td class="py-2">Thu 100% diff từ 3+ lượt UAT G1 &amp; đơn hàng hằng tuần thành <code>.memory/</code></td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3 font-medium">4 MCP tool mở rộng</td>
+                  <td class="py-2 pr-3 text-[var(--muted-foreground)]">Chưa nối MCP (chạy CLI độc lập)</td>
+                  <td class="py-2 font-mono">search_context · validate_recipe · import_dat_profile · record_knitpaint_diff</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: DATA FLYWHEEL & FINE-TUNE -->
+    <section id="panel-finetune" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <h2 class="text-base font-semibold">5.1. 5 Đòn bẩy tăng tốc từ &lt; 100 file thật tới Fine-tune QLoRA</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-left text-[var(--muted-foreground)]">
+                <th class="py-2 pr-3">Đòn bẩy</th>
+                <th class="py-2 pr-3">Cách làm cụ thể</th>
+                <th class="py-2">Mức giảm dữ liệu / thời gian</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--card-border)]">
+              <tr>
+                <td class="py-2 pr-3 font-semibold">1. Train trên <code>KnitRecipeDSL</code></td>
+                <td class="py-2 pr-3">Model A chỉ xuất JSON ~25 dòng (<code>zones</code> + <code>steps</code> + <code>option_line</code>); phần ma trận kim×hàng và nén LZSS để engine tất định dựng.</td>
+                <td class="py-2">Giảm <strong>10–50×</strong> nhu cầu dữ liệu so với train pixel hay byte <code>.DAT</code> thô.</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3 font-semibold">2. Synthetic qua Validator + Back-translation</td>
+                <td class="py-2 pr-3">Tách 30–50 file thật thành khối chức năng → tổ hợp biến thể kích thước/màu/bo → lọc sạch qua <code>V01–V12</code> → sinh ngược 5 câu gõ kiểu xưởng (lẫn dấu, gõ tắt, ghép “và”).</td>
+                <td class="py-2">Phóng <strong>30 file → 3.000–5.000 cặp sạch</strong> trong 1–2 ngày.</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3 font-semibold">3. Bootstrap từ <code>.PAK</code> / Help</td>
+                <td class="py-2 pr-3">Chuyển đổi tri thức Option Line &amp; quy tắc từ <code>docs/ky-thuat/06..15</code> thành mẫu <code>knitpaint_package</code> chuẩn làm tập nền.</td>
+                <td class="py-2">Model nắm sẵn luật KnitPaint ngay trước khi có hàng trăm ca dệt.</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3 font-semibold">4. Tách 2 mô hình nhỏ chuyên biệt</td>
+                <td class="py-2 pr-3"><strong>Model A (Qwen 2.5 3B/7B QLoRA):</strong> ngôn ngữ + Recipe + Option Line. <strong>Nhánh họa tiết mới:</strong> ưu tiên SVG vector nét đậm → rasterizer không khử răng cưa → <code>quantize/denoise</code> trước khi cần Diffusion.</td>
+                <td class="py-2">Tải về GGUF gọn <strong>2,1–4,7 GB</strong>, chạy mượt offline qua Ollama.</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3 font-semibold">5. Học trực tiếp từ Diff KnitPaint</td>
+                <td class="py-2 pr-3">Ưu tiên huấn luyện DPO/SFT trên <code>KnitPaintDiffRecord</code> để sửa đúng thói quen chỉnh <code>R6</code>, <code>L11</code>, mã bo 2 giường của thợ.</td>
+                <td class="py-2"><strong>100 cặp diff thật</strong> hiệu quả hơn hàng nghìn mẫu sinh ngẫu nhiên.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE CALCULATOR -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div>
+          <h2 class="text-base font-semibold">5.2. Công cụ ước tính Quy mô Tập dữ liệu &amp; Cấu hình Máy xưởng (Tính trực tiếp)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Kéo thanh trượt để xem từ số file <code>.DAT</code> thật hiện có sẽ nhân bản được bao nhiêu mẫu sạch qua Validator và cấu hình GGUF phù hợp cho máy tính xưởng (<code>x38</code>).</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 text-xs">
+          <label class="space-y-1.5">
+            <span class="flex justify-between text-[var(--muted-foreground)]"><span>File .DAT thật</span><strong id="lblFiles" class="font-mono text-[var(--foreground)]">30</strong></span>
+            <input id="calcFiles" type="range" min="12" max="100" value="30" class="w-full accent-[var(--primary)]" />
+          </label>
+          <label class="space-y-1.5">
+            <span class="flex justify-between text-[var(--muted-foreground)]"><span>Khối trích / file</span><strong id="lblBlocks" class="font-mono text-[var(--foreground)]">4</strong></span>
+            <input id="calcBlocks" type="range" min="3" max="6" value="4" class="w-full accent-[var(--primary)]" />
+          </label>
+          <label class="space-y-1.5">
+            <span class="flex justify-between text-[var(--muted-foreground)]"><span>Biến thể lọt V01–V12</span><strong id="lblVariants" class="font-mono text-[var(--foreground)]">8</strong></span>
+            <input id="calcVariants" type="range" min="4" max="15" value="8" class="w-full accent-[var(--primary)]" />
+          </label>
+          <label class="space-y-1.5">
+            <span class="flex justify-between text-[var(--muted-foreground)]"><span>Biến thể câu Việt</span><strong id="lblPhrases" class="font-mono text-[var(--foreground)]">5</strong></span>
+            <input id="calcPhrases" type="range" min="3" max="8" value="5" class="w-full accent-[var(--primary)]" />
+          </label>
+          <label class="space-y-1.5">
+            <span class="block text-[var(--muted-foreground)]">Cấu hình suy luận (Ollama)</span>
+            <select id="calcHw" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] text-xs">
+              <option value="3b">Qwen 2.5 3B Q4_K_M (CPU / 8–16GB RAM)</option>
+              <option value="7b">Qwen 2.5 7B Q4_K_M (GPU 8–12GB VRAM)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+            <div class="text-[var(--muted-foreground)]">Tổng mẫu SFT tổng hợp sạch</div>
+            <div id="outSamples" class="text-base font-semibold font-mono mt-0.5 text-[var(--primary)]">—</div>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+            <div class="text-[var(--muted-foreground)]">Thời gian train QLoRA (GPU thuê)</div>
+            <div id="outTrainHrs" class="text-base font-semibold font-mono mt-0.5">—</div>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+            <div class="text-[var(--muted-foreground)]">File GGUF &amp; RAM/VRAM xưởng</div>
+            <div id="outGguf" class="text-base font-semibold font-mono mt-0.5">—</div>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+            <div class="text-[var(--muted-foreground)]">Độ trễ dự kiến Tuyến 2</div>
+            <div id="outLatency" class="text-base font-semibold font-mono mt-0.5">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HYGIENE RULES -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-2.5">
+        <h2 class="text-base font-semibold">5.3. Quy tắc vệ sinh dữ liệu huấn luyện (Chặn bẩn trước khi train)</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1">
+            <div class="font-semibold text-[var(--success)]">ĐƯỢC phép vào tập train chuẩn</div>
+            <ul class="m-0 pl-4 space-y-1 text-[var(--muted-foreground)]">
+              <li>Cặp Recipe đã có nhãn <code>verified_workshop</code> + <code>c19_clean=true</code>.</li>
+              <li>Mẫu Synthetic lọt 100% bộ kiểm <code>V01–V12</code> (khống chế tỷ lệ tối đa 70% để tránh lấn át diff thật).</li>
+              <li>Cặp DPO lấy từ <code>KnitPaintDiffRecord</code> thực tế của xưởng.</li>
+            </ul>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1">
+            <div class="font-semibold text-[var(--error)]">TỰ ĐỘNG CHẶN khỏi tập train</div>
+            <ul class="m-0 pl-4 space-y-1 text-[var(--muted-foreground)]">
+              <li>Số liệu <code>pending_workshop</code> trước G0 Nhịp 2 (nhất là mật độ tạm 47×67 hoặc số cò giả định).</li>
+              <li>Mã mũi <code>external_unverified</code> / mã <code>.PAK</code> chưa kiểm chứng nghĩa (<code>99, 125, 255...</code>).</li>
+              <li>Bất kỳ bản ghi nào chứa tên thương hiệu khách thật hoặc đường dẫn file hệ thống.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: GATES & ROADMAP -->
+    <section id="panel-gates" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <h2 class="text-base font-semibold">6.1. Ngưỡng cứng 4 chiều để mở Model A dùng thật tại xưởng</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1">
+            <div class="text-[var(--muted-foreground)]">1. Độ hiểu ngôn ngữ xưởng</div>
+            <div class="text-base font-semibold font-mono text-[var(--success)]">≥ 19/20 Q · ≥ 5/6 C</div>
+            <p class="text-[var(--muted-foreground)]">Phải giải trọn bộ 4 câu rớt nền offline (<code>Q01, Q03, Q11, Q16</code>) trên bộ <code>G1-EVAL</code>.</p>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1">
+            <div class="text-[var(--muted-foreground)]">2. An toàn cơ khí (Validator)</div>
+            <div class="text-base font-semibold font-mono text-[var(--error)]">0% lọt V01–V12</div>
+            <p class="text-[var(--muted-foreground)]">Zero mẫu sai mã dòng máy, sai <code>L13/L14</code>, vượt <code>576</code> kim hoặc float cứng lọt ra file.</p>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1">
+            <div class="text-[var(--muted-foreground)]">3. Độ ổn định định dạng &amp; tốc độ</div>
+            <div class="text-base font-semibold font-mono">≥ 98% JSON · ≤ 5s</div>
+            <p class="text-[var(--muted-foreground)]">Tối đa 1 vòng tự sửa theo lỗi Validator; quá 5 giây rơi tự động về Tuyến 1.</p>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1">
+            <div class="text-[var(--muted-foreground)]">4. Hiệu quả kiểm trên KnitPaint</div>
+            <div class="text-base font-semibold font-mono">&lt; 20% sửa nặng</div>
+            <p class="text-[var(--muted-foreground)]">Đo trên 10 mẫu bo cổ 12G thật: tỷ lệ phải sửa lại toàn bộ Option Line hoặc hàng bo dưới 2/10 mẫu.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- EVAL FILTER TABLE -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-semibold">6.2. Bảng đối chiếu kiểm thử (<code class="font-mono">C01–C06</code> &amp; 4 câu nền cần xử lý)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Khớp 1–1 với PR #144 (<code>docs/test-log/g1-eval-cau-hoi.md</code> mục 2 và mục 4).</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <button type="button" data-filter="all" class="eval-filter-btn px-3 py-1.5 rounded-lg border border-[var(--border)] font-medium cursor-pointer">Tất cả (10)</button>
+            <button type="button" data-filter="context" class="eval-filter-btn px-3 py-1.5 rounded-lg border border-[var(--border)] font-medium cursor-pointer">Bối cảnh C01–C06 (6)</button>
+            <button type="button" data-filter="baseline_fail" class="eval-filter-btn px-3 py-1.5 rounded-lg border border-[var(--border)] font-medium cursor-pointer">4 câu Q rớt nền (4)</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-left text-[var(--muted-foreground)]">
+                <th class="py-2 pr-3">Mã</th>
+                <th class="py-2 pr-3">Nhóm</th>
+                <th class="py-2 pr-3">Câu đầu vào</th>
+                <th class="py-2">Cơ chế giải trong kiến trúc mới</th>
+              </tr>
+            </thead>
+            <tbody id="evalRowsBody" class="divide-y divide-[var(--card-border)]">
+              <tr data-group="context"><td class="py-2 pr-3 font-mono font-semibold">C01</td><td class="py-2 pr-3">Bối cảnh</td><td class="py-2 pr-3"><code>áo sát nách 7G lấy hình tuần lộc trong kho mẫu xưởng, đỏ kem</code></td><td class="py-2">Tra <code>motif_blocks</code> → nạp khối <code>tuan_loc_7g_v1</code> và kiểm float K8.</td></tr>
+              <tr data-group="context"><td class="py-2 pr-3 font-mono font-semibold">C02</td><td class="py-2 pr-3">Bối cảnh</td><td class="py-2 pr-3"><code>bo cổ polo 12G chữ "AN PHÁT", áp cấu hình Option Line bo cổ chuẩn xưởng</code></td><td class="py-2">Tra <code>tech_profiles</code> (<code>polo_12g_standard</code>) → nạp <code>R6/L11/L7/R2</code> + qua <code>V08</code>.</td></tr>
+              <tr data-group="context"><td class="py-2 pr-3 font-mono font-semibold">C03</td><td class="py-2 pr-3">Bối cảnh</td><td class="py-2 pr-3"><code>thân áo 7G sợi len lông cừu dài thêm 4 cm</code></td><td class="py-2">Đọc <code>rows_per_cm</code> đã xác nhận ở G0 Nhịp 2 (<code>verified_workshop</code>), bỏ cảnh báo TẠM.</td></tr>
+              <tr data-group="context"><td class="py-2 pr-3 font-mono font-semibold">C04</td><td class="py-2 pr-3">Bối cảnh</td><td class="py-2 pr-3"><code>mở mẫu bo cổ 12G tuần trước, giữ cấu trúc bo và Option Line, chỉ đổi chữ thành "HÒA BÌNH"</code></td><td class="py-2">Kế thừa khung <code>zones</code> + <code>option_line</code> cũ, thay mỗi vùng chữ qua font 12G + kiểm <code>V06</code>.</td></tr>
+              <tr data-group="context"><td class="py-2 pr-3 font-mono font-semibold">C05</td><td class="py-2 pr-3">Bối cảnh</td><td class="py-2 pr-3"><code>bo co 12g mau xanh than chu trang, bo 11 10 hang</code></td><td class="py-2"><code>workshop_lexicon</code> ánh xạ <code>"xanh than" → #1f3a5f</code>, <code>"bo 11" → repeat [[1,2]]</code>.</td></tr>
+              <tr data-group="context"><td class="py-2 pr-3 font-mono font-semibold">C06</td><td class="py-2 pr-3">Bối cảnh</td><td class="py-2 pr-3"><code>Gợi ý nháp AI chứa mã 118 (SWG-V) hoặc lưới 600 kim / L13</code></td><td class="py-2">Validator <code>V02/V03/V08</code> chặn cứng 0% lọt, trả lỗi về Tuyến 2 sửa 1 vòng.</td></tr>
+              <tr data-group="baseline_fail"><td class="py-2 pr-3 font-mono font-semibold">Q01</td><td class="py-2 pr-3">Rớt nền G1</td><td class="py-2 pr-3"><code>Bo cổ polo 12G chữ "KNIT" nền xanh navy chữ trắng 40x8 cm, 2 màu</code></td><td class="py-2"><code>workshop_lexicon</code> + luật Tuyến 1 khóa đúng thứ tự <code>colors[0]=#1f3a5f</code>, <code>colors[1]=#f6f5ef</code>.</td></tr>
+              <tr data-group="baseline_fail"><td class="py-2 pr-3 font-mono font-semibold">Q03</td><td class="py-2 pr-3">Rớt nền G1</td><td class="py-2 pr-3"><code>bo co 12g sọc ngang xanh navy trắng 38x7.5 cm</code></td><td class="py-2">Chuẩn hóa tách từng từ không dấu trong từ điển <code>bo co → polo</code>, không phụ thuộc cả câu có dấu.</td></tr>
+              <tr data-group="baseline_fail"><td class="py-2 pr-3 font-mono font-semibold">Q11</td><td class="py-2 pr-3">Rớt nền G1</td><td class="py-2 pr-3"><code>đổi thành 2 màu trắng với xanh navy, nền trắng</code></td><td class="py-2">Sửa ưu tiên màu nền tường minh vượt qua <code>PALETTE_WORDS["navy"]</code> để giữ trắng <code>#f6f5ef</code>.</td></tr>
+              <tr data-group="baseline_fail"><td class="py-2 pr-3 font-mono font-semibold">Q16</td><td class="py-2 pr-3">Rớt nền G1</td><td class="py-2 pr-3"><code>ngắn bớt 6 hàng và hẹp bớt 4 kim</code></td><td class="py-2">Tuyến 1 thêm tách mệnh đề theo <code>"và"</code> + Tuyến 2 QLoRA học cặp đa lệnh.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ROADMAP & OPEN CLAUDE QUESTIONS -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-2.5">
+          <h2 class="text-base font-semibold">6.3. Kế hoạch triển khai theo cổng G0 → G1 → G2</h2>
+          <ol class="text-xs space-y-2 m-0 pl-4 text-[var(--foreground)]">
+            <li><strong>Song song G0 (Tuần 1–2 · Không đụng main):</strong> Làm Nhịp A — <code>scripts/bo_nao/extract_dat.py</code>, <code>diff_dat.py</code>, trang gắn nhãn cục bộ; giải mã 12–50 file <code>.DAT</code> bo cổ 12G vào <code>.context/</code> và hoàn thiện bộ test Validator <code>V01–V12</code>.</li>
+            <li><strong>Sau G0 (Tuần 3–5 · Hết đóng băng c18):</strong> Mở khóa mật độ thật từ G0 Nhịp 2; gắn Nhịp B vào <code>backend/app/library/store.py</code> (nút <em>“Đã dệt đạt”</em> / <em>“Nạp .DAT đã sửa”</em>) và 4 MCP tool trong <code>knitai-mcp-server</code>; nối Tuyến 1 + RAG cho <code>C01–C05</code>.</li>
+            <li><strong>Cổng G1 (Tuần 6–7):</strong> Vận hành UAT bắt buộc xuất qua vòng ghi Diff KnitPaint để gom 50–100 cặp diff thật; chạy Synthetic Flywheel tạo 3.000–5.000 mẫu DSL sạch.</li>
+            <li><strong>Sau G2 / v1.5 (Tuần 8+):</strong> Thuê GPU train QLoRA Model A (3B/7B) từ tập ẩn danh → nạp GGUF vào Ollama xưởng → kiểm qua đủ ngưỡng cứng 4 chiều trên 10 bo cổ 12G thật rồi mới mở bật dùng thật.</li>
+          </ol>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-2.5">
+          <h2 class="text-base font-semibold">6.4. Checklist chờ David &amp; Claude chốt trước khi code Nhịp A</h2>
+          <ul class="text-xs space-y-2 m-0 pl-4 text-[var(--muted-foreground)]">
+            <li><strong class="text-[var(--foreground)]">1. Vị trí thư mục Nhịp A:</strong> Claude có đồng ý đặt script độc lập ở <code>scripts/bo_nao/</code> (tương tự <code>scripts/g0/</code>, không import vào <code>backend/app/</code>) trong thời gian chờ G0 không?</li>
+            <li><strong class="text-[var(--foreground)]">2. Ngưỡng cấu hình máy tính xưởng (x38):</strong> Chọn mặc định xuất GGUF cỡ <strong>3B Q4_K_M</strong> (chạy được cả máy không GPU rời 8–16 GB RAM) hay <strong>7B Q4_K_M</strong>?</li>
+            <li><strong class="text-[var(--foreground)]">3. Mở rộng <code class="font-mono">store.py</code> sau G0:</strong> Dùng thư mục con <code>.context/</code> &amp; <code>.memory/</code> ngay trong <code>&lt;KnitAI Library&gt;</code> như mục 2.1 để đồng bộ thẳng qua Google Drive giống kho mẫu hiện tại?</li>
+            <li><strong class="text-[var(--foreground)]">4. Bộ câu kiểm <code class="font-mono">C01–C06</code>:</strong> Tách riêng khỏi điểm 17/20 của G1 trên PR #144, dùng làm cổng nghiệm thu cho Tuyến 1+RAG (Tuần 5) và Tuyến 2 QLoRA (Tuần 8+).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const PRESET_RECIPES = {
+      C01: {
+        schema_version: 1,
+        piece: "vest",
+        gauge: "7G",
+        machine_target: "WSG122SV",
+        back_style: "float",
+        width_needles: 168,
+        height_rows: 190,
+        colors: ["#b3362f", "#efe6d2"],
+        motif_ref: { type: "motif_block", block_id: "tuan_loc_7g_v1", c19_clean: true },
+        zones: [
+          { name: "setup", row_start: 0, row_end: 3, stitch_codes: [3], R6: 24 },
+          { name: "rib", row_start: 4, row_end: 19, stitch_codes: [1, 2], R6: 15 },
+          { name: "body_pattern", row_start: 20, row_end: 187, stitch_codes: [1, 2], R6: 5 },
+          { name: "bind_off", row_start: 188, row_end: 189, stitch_codes: [3], R6: 21 }
+        ],
+        option_line_profile_id: "vest_7g_base",
+        option_line_overrides: [{ row_end: 19, R6: 15, L11: 4, R11: 4 }],
+        steps: [{ op: "repeat", layer: "stitch", tile: [[1, 2]], area: [4, 0, 19, 167], mode: "force" }],
+        locked_codes: { color: [], stitch: [] },
+        max_float_observed: 4,
+        min_cluster_observed: 3,
+        c19_clean: true,
+        route_hint: "Tuyến 1 (rules.py + RAG motif_blocks)",
+        source_confidence: "verified_workshop"
+      },
+      C02: {
+        schema_version: 1,
+        piece: "polo",
+        gauge: "12G",
+        machine_target: "SES122S",
+        back_style: "float",
+        width_needles: 196,
+        height_rows: 54,
+        colors: ["#f6f5ef", "#8a1f2b"],
+        motif_ref: { type: "text", text: "AN PHÁT", font_profile: "font_12g_vua" },
+        zones: [
+          { name: "setup", row_start: 0, row_end: 3, stitch_codes: [3], R6: 24 },
+          { name: "rib", row_start: 4, row_end: 15, stitch_codes: [1, 2], R6: 15 },
+          { name: "text_band", row_start: 16, row_end: 51, stitch_codes: [1, 2], R6: 5 },
+          { name: "bind_off", row_start: 52, row_end: 53, stitch_codes: [3], R6: 21 }
+        ],
+        option_line_profile_id: "polo_12g_standard",
+        option_line_overrides: [{ row_end: 15, R6: 15, L11: 4, R11: 4, R3: 5 }],
+        steps: [{ op: "repeat", layer: "stitch", tile: [[1, 2]], area: [4, 0, 15, 195], mode: "force" }],
+        locked_codes: { color: [], stitch: [] },
+        min_horizontal_stroke: 2,
+        max_float_observed: 6,
+        min_cluster_observed: 2,
+        c19_clean: true,
+        route_hint: "Tuyến 1 (tech_profiles: polo_12g_standard)",
+        source_confidence: "pending_workshop"
+      },
+      C04: {
+        schema_version: 1,
+        piece: "polo",
+        gauge: "12G",
+        machine_target: "GD-H122S",
+        back_style: "float",
+        width_needles: 196,
+        height_rows: 54,
+        colors: ["#1f3a5f", "#f6f5ef"],
+        motif_ref: { type: "text", text: "HÒA BÌNH", inherited_from: "old_polo_12g_clean" },
+        zones: [
+          { name: "setup", row_start: 0, row_end: 3, stitch_codes: [3], R6: 24 },
+          { name: "rib", row_start: 4, row_end: 15, stitch_codes: [1, 2], R6: 15 },
+          { name: "text_band", row_start: 16, row_end: 51, stitch_codes: [1, 2], R6: 5 },
+          { name: "bind_off", row_start: 52, row_end: 53, stitch_codes: [3], R6: 21 }
+        ],
+        option_line_profile_id: "polo_12g_standard",
+        option_line_overrides: [{ row_end: 15, R6: 15, L11: 4, R11: 1 }],
+        steps: [{ op: "repeat", layer: "stitch", tile: [[1, 2]], area: [4, 0, 15, 195], mode: "force" }],
+        locked_codes: { color: [0], stitch: [3] },
+        min_horizontal_stroke: 2,
+        max_float_observed: 6,
+        min_cluster_observed: 2,
+        c19_clean: true,
+        route_hint: "Tuyến 1 + Kế thừa mẫu cũ trong thư viện",
+        source_confidence: "verified_workshop"
+      },
+      C06a: {
+        schema_version: 1,
+        piece: "polo",
+        gauge: "12G",
+        machine_target: "SES122S",
+        back_style: "float",
+        width_needles: 196,
+        height_rows: 54,
+        colors: ["#1f3a5f", "#f6f5ef"],
+        motif_ref: { type: "text", text: "KNIT" },
+        zones: [
+          { name: "setup", row_start: 0, row_end: 3, stitch_codes: [3], R6: 24 },
+          { name: "rib", row_start: 4, row_end: 15, stitch_codes: [118, 2], R6: 15 },
+          { name: "text_band", row_start: 16, row_end: 51, stitch_codes: [1, 2], R6: 5 },
+          { name: "bind_off", row_start: 52, row_end: 53, stitch_codes: [3], R6: 21 }
+        ],
+        option_line_profile_id: "polo_12g_standard",
+        option_line_overrides: [{ row_end: 15, R6: 15, L11: 4, R11: 4 }],
+        steps: [{ op: "repeat", layer: "stitch", tile: [[118, 2]], area: [4, 0, 15, 195], mode: "force" }],
+        locked_codes: { color: [], stitch: [] },
+        min_horizontal_stroke: 2,
+        max_float_observed: 6,
+        c19_clean: true,
+        route_hint: "Tuyến 2 (Model A QLoRA nháp lỗi V02 → đẩy về tự sửa 1 vòng)",
+        source_confidence: "synthetic_draft"
+      },
+      C06b: {
+        schema_version: 1,
+        piece: "polo",
+        gauge: "12G",
+        machine_target: "WSG122SV",
+        back_style: "float",
+        width_needles: 600,
+        height_rows: 54,
+        colors: ["#1f3a5f", "#f6f5ef"],
+        motif_ref: { type: "text", text: "VIỆT TIẾN" },
+        zones: [
+          { name: "setup", row_start: 0, row_end: 3, stitch_codes: [3], R6: 24 },
+          { name: "rib", row_start: 4, row_end: 15, stitch_codes: [1, 2], R6: 15 },
+          { name: "text_band", row_start: 16, row_end: 51, stitch_codes: [1, 2], R6: 5 },
+          { name: "bind_off", row_start: 52, row_end: 53, stitch_codes: [3], R6: 21 }
+        ],
+        option_line_profile_id: "polo_12g_standard",
+        option_line_overrides: [{ row_end: 15, R6: 15, L13: 2, R11: 4 }],
+        steps: [],
+        locked_codes: { color: [], stitch: [] },
+        min_horizontal_stroke: 2,
+        max_float_observed: 6,
+        c19_clean: true,
+        route_hint: "Tuyến 2 (Model A vượt khổ & sai Option Line L13)",
+        source_confidence: "synthetic_draft"
+      }
+    };
+
+    const ALLOWED_RECIPE_KEYS = new Set([
+      "schema_version", "piece", "gauge", "machine_target", "back_style",
+      "width_needles", "height_rows", "usable_needles_max", "colors", "colors_per_row_max",
+      "motif_ref", "zones", "option_line_profile_id", "option_line_overrides",
+      "steps", "locked_codes", "min_horizontal_stroke", "max_float_observed",
+      "min_cluster_observed", "c19_clean", "route_hint", "source_confidence", "notes"
+    ]);
+    const DISALLOWED_STITCH_CODES = new Set([
+      118, 119, 216, 217, 125, 155, 156, 157, 158, 159,
+      167, 168, 169, 179, 190, 199, 229, 230, 242, 247, 248
+    ]);
+    const TRUST_ORDER = ["external_unverified", "synthetic_draft", "pending_workshop", "knitpaint_package", "verified_workshop"];
+
+    function validateRecipe(recipe) {
+      const issues = [];
+      const add = (rule, severity, msg) => issues.push({ rule, severity, msg });
+
+      if (!recipe || typeof recipe !== "object" || Array.isArray(recipe)) {
+        add("V01_SCHEMA_STRICT", "error", "Đầu vào phải là JSON object hợp lệ.");
+        return { blocked: true, errors: issues, warnings: [], infos: [], confidence: "external_unverified" };
+      }
+
+      // V01: Schema strict (extra='forbid' + required keys)
+      const required = ["schema_version", "piece", "gauge", "machine_target", "width_needles", "height_rows", "colors", "zones"];
+      for (const k of required) {
+        if (recipe[k] === undefined || recipe[k] === null) {
+          add("V01_SCHEMA_STRICT", "error", `Thiếu trường bắt buộc "${k}".`);
+        }
+      }
+      for (const k of Object.keys(recipe)) {
+        if (!ALLOWED_RECIPE_KEYS.has(k)) {
+          add("V01_SCHEMA_STRICT", "error", `Trường lạ "${k}" bị từ chối (extra="forbid").`);
+        }
+      }
+      if (recipe.gauge && recipe.gauge !== "7G" && recipe.gauge !== "12G") {
+        add("V01_SCHEMA_STRICT", "error", `Cỡ kim "${recipe.gauge}" không hợp lệ (chỉ 7G hoặc 12G).`);
+      }
+
+      // V02: Stitch codes valid for workshop machines (SES122S/WSG122SV/GD-H122S)
+      const seenCodes = new Set();
+      if (Array.isArray(recipe.zones)) {
+        for (const z of recipe.zones) {
+          if (Array.isArray(z.stitch_codes)) z.stitch_codes.forEach((c) => seenCodes.add(Number(c)));
+        }
+      }
+      if (Array.isArray(recipe.steps)) {
+        for (const s of recipe.steps) {
+          if (s && s.layer === "stitch" && Array.isArray(s.tile)) {
+            for (const row of s.tile) {
+              if (Array.isArray(row)) row.forEach((c) => seenCodes.add(Number(c)));
+            }
+          }
+          if (s && s.layer === "stitch" && s.code !== undefined) seenCodes.add(Number(s.code));
+        }
+      }
+      for (const code of seenCodes) {
+        if (!Number.isInteger(code) || code < 0 || code > 255) {
+          add("V02_INVALID_STITCH_CODE", "error", `Mã mũi ${code} nằm ngoài dải 0..255.`);
+        } else if (DISALLOWED_STITCH_CODES.has(code)) {
+          add("V02_INVALID_STITCH_CODE", "error", `Mã mũi ${code} bị cấm trên máy flat xưởng (chỉ SWG-V / LAPIS hoặc mã .PAK chưa kiểm chứng).`);
+        }
+      }
+
+      // V03: Width needles vs bed_needles / usable_needles
+      const defaultMaxBed = recipe.gauge === "7G" ? 336 : 576;
+      const maxBed = typeof recipe.usable_needles_max === "number" ? Math.min(defaultMaxBed, recipe.usable_needles_max) : defaultMaxBed;
+      if (typeof recipe.width_needles === "number") {
+        if (recipe.width_needles < 1 || recipe.width_needles > maxBed) {
+          add("V03_WIDTH_EXCEEDED", "error", `Khổ ${recipe.width_needles} kim vượt giới hạn ${maxBed} kim của cỡ ${recipe.gauge}.`);
+        }
+      }
+
+      // V04: Max colors per row
+      const colorsCount = typeof recipe.colors_per_row_max === "number"
+        ? recipe.colors_per_row_max
+        : (Array.isArray(recipe.colors) ? recipe.colors.length : 0);
+      const softColors = recipe.gauge === "7G" ? 3 : 4;
+      if (colorsCount > 4) {
+        add("V04_MAX_COLORS_EXCEEDED", "error", `Số màu/hàng (${colorsCount}) vượt trần cứng 4 màu.`);
+      } else if (colorsCount > softColors) {
+        add("V04_MAX_COLORS_SOFT", "verify", `Số màu/hàng (${colorsCount}) vượt mặc định ${softColors} màu của ${recipe.gauge} (cần kiểm cò).`);
+      }
+
+      // V05: Float K8 check
+      const backStyle = recipe.back_style || "float";
+      if (backStyle !== "bag" && typeof recipe.max_float_observed === "number") {
+        const softFloat = recipe.gauge === "7G" ? 4 : 6;
+        const hardFloat = recipe.gauge === "7G" ? 5 : 6;
+        if (recipe.max_float_observed > hardFloat) {
+          add("V05_FLOAT_EXCEEDED", "error", `Float ${recipe.max_float_observed} mũi vượt trần cứng ${hardFloat} mũi (${recipe.gauge}).`);
+        } else if (recipe.max_float_observed > softFloat) {
+          add("V05_FLOAT_SOFT", "verify", `Float ${recipe.max_float_observed} mũi vượt ngưỡng tạm ${softFloat}.`);
+        }
+      }
+
+      // V06: Minimum horizontal stroke for 12G text band
+      const hasTextBand = (recipe.motif_ref && recipe.motif_ref.type === "text") ||
+        (Array.isArray(recipe.zones) && recipe.zones.some((z) => z.name === "text_band"));
+      if (recipe.gauge === "12G" && hasTextBand && typeof recipe.min_horizontal_stroke === "number" && recipe.min_horizontal_stroke < 2) {
+        add("V06_THIN_STROKE", "error", `Chữ bo cổ 12G có nét ngang ${recipe.min_horizontal_stroke} kim (< 2 kim quy định).`);
+      }
+
+      // V07: Small cluster A_min
+      const minClusterLimit = recipe.gauge === "7G" ? 3 : 2;
+      if (typeof recipe.min_cluster_observed === "number" && recipe.min_cluster_observed < minClusterLimit) {
+        add("V07_SMALL_CLUSTER", "verify", `Có cụm nhỏ ${recipe.min_cluster_observed} mũi (< A_min=${minClusterLimit}), cần lọc nhiễu.`);
+      }
+
+      // V08: Option Line validation for SES122S / WSG122SV / GD-H122S
+      const opRows = [];
+      if (Array.isArray(recipe.option_line_overrides)) opRows.push(...recipe.option_line_overrides);
+      if (Array.isArray(recipe.zones)) opRows.push(...recipe.zones);
+      for (const row of opRows) {
+        if (!row || typeof row !== "object") continue;
+        if (row.L13 !== undefined || row.L14 !== undefined) {
+          add("V08_INVALID_OPTION_LINE", "error", `Cột L13/L14 không hợp lệ trên máy flat xưởng (${recipe.machine_target}); chỉ dùng ở SSG/SIG.`);
+        }
+        if (row.R11 !== undefined && row.R11 !== 1 && row.R11 !== 4) {
+          add("V08_INVALID_OPTION_LINE", "error", `R11=${row.R11} không khớp thực tế pm.zip (chỉ chấp nhận 1 ON hoặc 4 OFF).`);
+        }
+        if (row.R6 !== undefined && (row.R6 < 0 || row.R6 > 120)) {
+          add("V08_INVALID_OPTION_LINE", "error", `R6=${row.R6} ngoài miền hợp lệ 0..120.`);
+        }
+        if (row.L11 !== undefined && !((row.L11 >= 1 && row.L11 <= 31) || (row.L11 >= 101 && row.L11 <= 131))) {
+          add("V08_INVALID_OPTION_LINE", "error", `L11=${row.L11} ngoài miền take-down 1..31 (+100).`);
+        }
+        if (row.R3 !== undefined && (row.R3 < 1 || row.R3 > 127)) {
+          add("V08_INVALID_OPTION_LINE", "error", `R3=${row.R3} ngoài miền tổ hợp cò 1..127.`);
+        }
+      }
+
+      // V09: Mask preservation
+      if (recipe.locked_codes && Array.isArray(recipe.steps)) {
+        const lockedColor = new Set(recipe.locked_codes.color || []);
+        const lockedStitch = new Set(recipe.locked_codes.stitch || []);
+        for (const s of recipe.steps) {
+          if (!s || s.op !== "change") continue;
+          const set = s.layer === "stitch" ? lockedStitch : lockedColor;
+          for (const pair of (s.pairs || [])) {
+            if (Array.isArray(pair) && set.has(pair[0])) {
+              add("V09_MASK_CONFLICT", "error", `Lệnh change chạm mã bị khóa ${pair[0]} trên lớp ${s.layer || "color"}.`);
+            }
+          }
+        }
+      }
+
+      // V10: Zone contiguity + polo must have setup & rib
+      if (Array.isArray(recipe.zones) && typeof recipe.height_rows === "number") {
+        const sorted = [...recipe.zones].sort((a, b) => a.row_start - b.row_start);
+        let cursor = 0;
+        for (const z of sorted) {
+          if (z.row_start !== cursor || z.row_end < z.row_start) {
+            add("V10_ZONE_MISMATCH", "error", `Vùng "${z.name}" (${z.row_start}..${z.row_end}) không liên tục từ hàng ${cursor}.`);
+            break;
+          }
+          cursor = z.row_end + 1;
+        }
+        if (cursor !== recipe.height_rows) {
+          add("V10_ZONE_MISMATCH", "error", `Tổng số hàng các vùng (${cursor}) khác height_rows (${recipe.height_rows}).`);
+        }
+        if (recipe.piece === "polo") {
+          const names = new Set(recipe.zones.map((z) => z.name));
+          if (!names.has("setup") || !names.has("rib")) {
+            add("V10_ZONE_MISMATCH", "error", `Bo cổ polo bắt buộc phải có cả vùng "setup" và "rib".`);
+          }
+        }
+      }
+
+      // V11: c19 privacy check
+      const rawText = JSON.stringify(recipe);
+      if (recipe.c19_clean !== true || /customer\/|pm\.zip|C:\\|\/Users\//i.test(rawText)) {
+        add("V11_PRIVACY_C19", "error", `Vi phạm rào c19: phải đặt c19_clean=true và không chứa đường dẫn/tên thư mục khách.`);
+      }
+
+      // V12: Lowest trust tier wins
+      const tiers = [recipe.source_confidence || "pending_workshop"];
+      if (recipe.gauge === "12G" || recipe.gauge === "7G") tiers.push("pending_workshop");
+      const minIdx = Math.min(...tiers.map((t) => {
+        const idx = TRUST_ORDER.indexOf(t);
+        return idx === -1 ? 0 : idx;
+      }));
+      const confidence = TRUST_ORDER[minIdx];
+      add("V12_CONFIDENCE_PROPAGATION", confidence === "pending_workshop" ? "verify" : "info",
+        `Nhãn tin cậy tổng hợp = ${confidence}${confidence === "pending_workshop" ? " (preset còn pending_workshop chờ G0 Nhịp 2)" : ""}.`);
+
+      const errors = issues.filter((i) => i.severity === "error");
+      const warnings = issues.filter((i) => i.severity === "warning" || i.severity === "verify");
+      const infos = issues.filter((i) => i.severity === "info");
+      return { blocked: errors.length > 0, errors, warnings, infos, confidence, all: issues };
+    }
+
+    function setTab(tab) {
+      const key = String(tab || "overview").replace(/^tab-/, "");
+      document.querySelectorAll(".tab-panel").forEach((p) => {
+        p.classList.toggle("hidden", p.id !== `panel-${key}`);
+      });
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        const active = b.dataset.tab === key;
+        b.style.background = active ? "var(--primary)" : "transparent";
+        b.style.color = active ? "var(--primary-foreground)" : "var(--foreground)";
+      });
+      return key;
+    }
+
+    function runValidatorFromUI() {
+      const txtEl = document.getElementById("dslInput");
+      const badgeEl = document.getElementById("valBadge");
+      const traceEl = document.getElementById("valRouteTrace");
+      const confEl = document.getElementById("valConfidence");
+      const listEl = document.getElementById("valIssuesList");
+
+      let parsed = null;
+      let res;
+      try {
+        parsed = JSON.parse(txtEl.value);
+        res = validateRecipe(parsed);
+      } catch (e) {
+        res = {
+          blocked: true,
+          errors: [{ rule: "V01_JSON_PARSE", severity: "error", msg: `JSON không hợp lệ: ${e.message}` }],
+          warnings: [],
+          infos: [],
+          confidence: "external_unverified",
+          all: [{ rule: "V01_JSON_PARSE", severity: "error", msg: `JSON không hợp lệ: ${e.message}` }]
+        };
+      }
+
+      if (res.blocked) {
+        badgeEl.textContent = `CHẶN CỨNG (${res.errors.length} lỗi)`;
+        badgeEl.className = "text-xs px-2 py-0.5 rounded-full font-semibold pill-err";
+        traceEl.textContent = (parsed && parsed.route_hint)
+          ? `${parsed.route_hint} → Không cho xuất .DAT; giữ tại Validator để tự sửa 1 vòng hoặc rơi về Tuyến 1.`
+          : "Validator chặn xuất file; trả lỗi cấu trúc về Tuyến 2 / người dùng.";
+      } else {
+        badgeEl.textContent = "ĐẠT VALIDATOR (MỞ KNITPAINT)";
+        badgeEl.className = "text-xs px-2 py-0.5 rounded-full font-semibold pill-ok";
+        traceEl.textContent = (parsed && parsed.route_hint)
+          ? `${parsed.route_hint} → Đủ điều kiện xuất .DAT/.BMP cho thợ kiểm lại trên KnitPaint A-51.`
+          : "Đạt toàn bộ 12 luật cứng V01–V12.";
+      }
+      confEl.textContent = `confidence: ${res.confidence}`;
+
+      listEl.innerHTML = "";
+      for (const item of res.all) {
+        const li = document.createElement("li");
+        const colorVar = item.severity === "error"
+          ? "var(--error)"
+          : (item.severity === "verify" || item.severity === "warning" ? "var(--warning)" : "var(--link)");
+        li.className = "p-2 rounded bg-[var(--card)] border border-[var(--card-border)]";
+        li.innerHTML = `<span class="font-mono font-semibold" style="color:${colorVar}">[${item.rule}]</span> <span class="text-[var(--foreground)]">${item.msg}</span>`;
+        listEl.appendChild(li);
+      }
+      return res;
+    }
+
+    function calcFinetune(overrideHw) {
+      const files = parseInt(document.getElementById("calcFiles").value || "30", 10);
+      const blocks = parseInt(document.getElementById("calcBlocks").value || "4", 10);
+      const variants = parseInt(document.getElementById("calcVariants").value || "8", 10);
+      const phrases = parseInt(document.getElementById("calcPhrases").value || "5", 10);
+      const hw = overrideHw || document.getElementById("calcHw").value || "3b";
+
+      document.getElementById("lblFiles").textContent = String(files);
+      document.getElementById("lblBlocks").textContent = String(blocks);
+      document.getElementById("lblVariants").textContent = String(variants);
+      document.getElementById("lblPhrases").textContent = String(phrases);
+
+      const sftSamples = files * blocks * variants * phrases;
+      const baseHours = hw === "7b" ? (sftSamples / 2200) * 1.4 : (sftSamples / 2800) * 0.85;
+      const trainHours = Math.max(0.4, Math.round(baseHours * 10) / 10);
+      const gguf = hw === "7b" ? "4,7 GB · ≥8–12 GB VRAM" : "2,1 GB · CPU 8–16 GB RAM";
+      const latency = hw === "7b" ? "1,2–2,8s (GPU) · 5–9s (CPU)" : "1,8–3,5s (CPU) · <1s (GPU)";
+
+      document.getElementById("outSamples").textContent = `${sftSamples.toLocaleString("vi-VN")} mẫu`;
+      document.getElementById("outTrainHrs").textContent = `~${trainHours} giờ GPU thuê`;
+      document.getElementById("outGguf").textContent = gguf;
+      document.getElementById("outLatency").textContent = latency;
+      return { files, blocks, variants, phrases, hw, sftSamples, trainHours };
+    }
+
+    function filterEvalRows(mode) {
+      const m = mode || "all";
+      let visible = 0;
+      document.querySelectorAll("#evalRowsBody tr").forEach((tr) => {
+        const show = m === "all" || tr.dataset.group === m;
+        tr.classList.toggle("hidden", !show);
+        if (show) visible++;
+      });
+      document.querySelectorAll(".eval-filter-btn").forEach((btn) => {
+        const active = btn.dataset.filter === m;
+        btn.style.background = active ? "var(--primary)" : "var(--background)";
+        btn.style.color = active ? "var(--primary-foreground)" : "var(--foreground)";
+      });
+      return visible;
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setTab(btn.dataset.tab));
+    });
+
+    const presetEl = document.getElementById("recipePreset");
+    const dslEl = document.getElementById("dslInput");
+    function loadPreset(key) {
+      const rec = PRESET_RECIPES[key] || PRESET_RECIPES.C01;
+      dslEl.value = JSON.stringify(rec, null, 2);
+      return runValidatorFromUI();
+    }
+    presetEl.addEventListener("change", () => loadPreset(presetEl.value));
+    document.getElementById("btnRunValidator").addEventListener("click", runValidatorFromUI);
+
+    ["calcFiles", "calcBlocks", "calcVariants", "calcPhrases", "calcHw"].forEach((id) => {
+      const el = document.getElementById(id);
+      el.addEventListener("input", () => calcFinetune());
+      el.addEventListener("change", () => calcFinetune());
+    });
+
+    document.querySelectorAll(".eval-filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => filterEvalRows(btn.dataset.filter));
+    });
+
+    document.querySelectorAll(".copy-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const pre = document.getElementById(btn.dataset.copyTarget);
+        if (!pre) return;
+        const orig = btn.textContent;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(pre.textContent);
+          }
+          btn.textContent = "Đã chép";
+        } catch (_) {
+          btn.textContent = "Chọn & Ctrl+C";
+        }
+        setTimeout(() => { btn.textContent = orig; }, 1400);
+      });
+    });
+
+    window.addEventListener("themechange", () => {
+      setTab(document.querySelector(".tab-panel:not(.hidden)")?.id?.replace(/^panel-/, "") || "overview");
+    });
+
+    setTab("overview");
+    loadPreset("C01");
+    calcFinetune();
+    filterEvalRows("all");
+  </script>
+</body>
+</html>

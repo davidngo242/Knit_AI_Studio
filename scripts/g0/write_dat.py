@@ -5,14 +5,15 @@ Format (decoded from KnitPaint A-51 files, see docs/ky-thuat/03-dinh-dang-file.m
   0x00  "SDS LZSS COMPRESS Ver 1.00" zero-padded to 0x40
   0x40  uint32 LE uncompressed size
   0x44  LZSS stream (Okumura: ring 4096 init 0, write ptr 4078, flags LSB first,
-        1 = literal, 0 = match a,b: pos=a|((b&0xF0)<<4), len=(b&0x0F)+3)
+        1 = literal, 0 = match a,b: pos=a|((b&0xF0)<<4), len=(b&0x0F)+3);
+        lzss_encode gives the same bytes as KnitPaint (tested in backend/tests/test_g0_write_dat.py)
   body: 512-byte header, 1024-byte palette (R,G,B planes + zeros; colour of code c at slot c^1),
         RLE image from 0x600 as [code,count] pairs, bottom row first, run<=255, no wrap across rows.
 
 Usage:
   write_dat.py out_dir           builds the 2 G0 lan-3 files from samples/bmp
   write_dat.py --bmp in.bmp out.DAT   converts one 8-bit BMP (codes kept)
-Every file is decoded again and compared cell by cell before it is kept.
+Every file is decoded again and compared byte by byte (body) and cell by cell before it is kept.
 """
 import struct, sys, os
 
@@ -53,33 +54,90 @@ def body(rows, pal):
     return bytes(hdr) + b"".join(bytes(p) for p in plane) + bytes(256) + rle_rows(rows)
 
 def lzss_encode(data):
-    buf = bytearray(N); r = N - F
-    out = bytearray(); i = 0
-    while i < len(data):
-        flags = 0; chunk = bytearray()
-        for bit in range(8):
-            if i >= len(data):
-                break
-            best, bpos = 0, 0
-            maxl = min(F, len(data) - i)
-            if maxl > T:
-                for p in range(N):  # ring-buffer search (small inputs)
-                    l = 0
-                    while l < maxl and buf[(p + l) & (N - 1)] == data[i + l]:
-                        l += 1
-                    # a match may not read bytes it has not written yet beyond r: simulate by length check below
-                    if l > best:
-                        best, bpos = l, p
-                        if l == maxl: break
-            if best > T:
-                # verify the match is reproducible by the decoder (it copies byte by byte, so overlap is fine)
-                chunk += bytes([bpos & 0xFF, ((bpos >> 4) & 0xF0) | (best - 3)])
-                for k in range(best):
-                    buf[r] = data[i + k]; r = (r + 1) & (N - 1)
-                i += best
+    """Okumura LZSS.C encoder (binary search tree), ring initialised with 0 instead of spaces.
+
+    Byte-identical to the streams KnitPaint A-51 writes (checked on 12 workshop re-saves, G0 lan 2-3).
+    Matches are searched in a buffer that already holds the look-ahead bytes, so overlapping
+    matches decode to the same bytes the decoder rebuilds one by one.
+    """
+    nil = N
+    text = bytearray(N + F - 1)
+    lson = [nil] * (N + 1); rson = [nil] * (N + 257); dad = [nil] * (N + 1)
+    match = [0, 0]  # position, length of the longest match found by the last insert
+
+    def insert(r):
+        cmp = 1; p = N + 1 + text[r]
+        rson[r] = lson[r] = nil; match[1] = 0
+        while True:
+            if cmp >= 0:
+                if rson[p] == nil:
+                    rson[p] = r; dad[r] = p; return
+                p = rson[p]
             else:
-                flags |= 1 << bit; chunk.append(data[i]); buf[r] = data[i]; r = (r + 1) & (N - 1); i += 1
-        out.append(flags); out += chunk
+                if lson[p] == nil:
+                    lson[p] = r; dad[r] = p; return
+                p = lson[p]
+            i = 1
+            while i < F:
+                cmp = text[r + i] - text[p + i]
+                if cmp: break
+                i += 1
+            if i > match[1]:
+                match[0], match[1] = p, i
+                if i >= F: break
+        # full-length match: node r replaces node p in the tree
+        dad[r] = dad[p]; lson[r] = lson[p]; rson[r] = rson[p]
+        dad[lson[p]] = r; dad[rson[p]] = r
+        if rson[dad[p]] == p: rson[dad[p]] = r
+        else: lson[dad[p]] = r
+        dad[p] = nil
+
+    def delete(p):
+        if dad[p] == nil: return
+        if rson[p] == nil: q = lson[p]
+        elif lson[p] == nil: q = rson[p]
+        else:
+            q = lson[p]
+            if rson[q] != nil:
+                while rson[q] != nil: q = rson[q]
+                rson[dad[q]] = lson[q]; dad[lson[q]] = dad[q]
+                lson[q] = lson[p]; dad[lson[p]] = q
+            rson[q] = rson[p]; dad[rson[p]] = q
+        dad[q] = dad[p]
+        if rson[dad[p]] == p: rson[dad[p]] = q
+        else: lson[dad[p]] = q
+        dad[p] = nil
+
+    out = bytearray(); code = bytearray([0]); mask = 1
+    s, r = 0, N - F
+    look = min(F, len(data)); text[r:r + look] = data[:look]; nxt = look
+    if look == 0:
+        return b""
+    for k in range(1, F + 1): insert(r - k)
+    insert(r)
+    while look > 0:
+        if match[1] > look: match[1] = look
+        if match[1] <= T:
+            match[1] = 1; code[0] |= mask; code.append(text[r])
+        else:
+            pos, ln = match
+            code += bytes([pos & 0xFF, ((pos >> 4) & 0xF0) | (ln - (T + 1))])
+        mask = (mask << 1) & 0xFF
+        if mask == 0:
+            out += code; code = bytearray([0]); mask = 1
+        last = match[1]; k = 0
+        while k < last and nxt < len(data):
+            delete(s); text[s] = data[nxt]
+            if s < F - 1: text[s + N] = data[nxt]  # mirror so text[p + i] needs no wrap
+            nxt += 1; s = (s + 1) & (N - 1); r = (r + 1) & (N - 1)
+            insert(r); k += 1
+        while k < last:
+            k += 1
+            delete(s); s = (s + 1) & (N - 1); r = (r + 1) & (N - 1)
+            look -= 1
+            if look: insert(r)
+    if len(code) > 1:
+        out += code
     return bytes(out)
 
 def lzss_literal(data):
@@ -129,6 +187,8 @@ def decode(dat):
 
 def write_checked(path, rows, pal, literal=False):
     dat = build(rows, pal, literal)
+    b = body(rows, pal)
+    assert lzss_decode(dat[0x44:], len(b)) == b, "body mismatch after LZSS round-trip"  # header/palette too, not only cells
     r2, p2 = decode(dat)
     assert r2 == rows, "pixel mismatch"
     used = {c for row in rows for c in row}

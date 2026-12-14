@@ -17,4 +17,6 @@
 
 Trạng thái: Giao, Đang làm, Review, Xong, Không làm. Chỉ Claude đổi trạng thái.
 
+Laptop có thể chạy Antigravity theo lịch để tự nhận phiếu Giao đầu tiên: xem `scripts/antigravity/README.md`.
+
 **Luật chung:** mỗi lúc chỉ chạy MỘT việc (dùng chung thư mục laptop); phiếu UI đang giao có file nào thì BUG-001 không đụng file đó. Không sửa lõi engine (`backend/engine/`: quét float, bảng mã, xuất BMP/.DAT) và không sửa `stitch-codes.json`, `option-lines.json`: để Claude. Không dùng logo, ảnh hay file khách (c19); chỉ mẫu tự vẽ trong `samples/`.

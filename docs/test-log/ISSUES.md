@@ -16,11 +16,11 @@
 | AG-012 | Đề xuất sửa | Thấp | Đã sửa (PR #112, #130; `rules.py:252` sửa 11/12) | Lệch nhãn nút tự chèn mũi bắt sợi giữa Studio và màn Xuất xưởng |
 | AG-013 | Thiếu test | Thấp | Đã sửa (PR #61 bật CI `npm test`; `start.ps1 -Rebuild` và gói .zip kiểm tay trên laptop 11/12) | CI chưa chạy frontend unit test và chưa test được scripts/start.ps1 trên VM Linux |
 | AG-014 | Tài liệu lệch code | Trung bình | Đã sửa (PR #66/#67; Studio vẽ riêng mã dịch 6/7/8 và chuyển 80/90 ở PR #158, BUG-004; mã 20/30 theo AG-015) | Mã 6/7 gán nhóm và nhãn transfer thay vì move (và dùng cho hàng chéo vặn thừng) |
-| AG-015 | Tài liệu lệch code | Cao | Chờ G0/xưởng (đã sửa nhãn & thêm 80/90 ở PR #66) | Mã 20/30 ghi là transfer thuần (thiếu knit +) và bảng mã thiếu cặp transfer thuần 80/90 |
+| AG-015 | Tài liệu lệch code | Cao | Chờ G0/xưởng (nhãn 20/30 = knit + transfer và mã 80/90 đã có ở PR #66; còn chờ xưởng chốt hướng chuyển; kiểm 14/12) | Mã 20/30 ghi là transfer thuần (thiếu knit +) và bảng mã thiếu cặp transfer thuần 80/90 |
 | AG-016 | Tài liệu lệch code | Trung bình | Đã sửa PR #66 | Mã 101/102 ghi nhãn split F→B/B→F và ghi chú "không liệt kê" lệch với Help "Front/back split knit" |
 | AG-017 | Tài liệu lệch code | Trung bình | Sửa một phần (PR #66, #125: đã thêm 8, 80, 90, 122–124; còn 99, 231/232/243 chờ chốt nhóm mã; nhóm mở rộng và 61/71 chờ xưởng) | Thiếu nhiều mã KnitPaint trong stitch-codes.json (8, 99, 122–124, nhóm transfer/move, package) và 61/71 không có ở bảng 02 |
 | AG-018 | Tài liệu lệch code | Nghi vấn | Sửa một phần (PR #66 sửa 216/217; còn 9, 17/18, 91–95, 118/119 chờ xưởng) | Nhãn và ghi chú phạm vi dòng máy của mã 9, 17/18, 91–95, 118/119, 216/217 lệch với Help KnitPaint |
-| AG-019 | Tài liệu lệch code | Cao | Sửa một phần (PR #66 sửa R6, R7, R11; R3 chờ G0) | Nghĩa và dải giá trị các cột Option Line R3, R6, R7, R11 trong option-lines.json lệch Help SSG/SIG và pm.zip |
+| AG-019 | Tài liệu lệch code | Cao | Sửa một phần (R6, R7, R11 đã sửa ở PR #66; còn R3 chờ G0/xưởng; kiểm 14/12) | Nghĩa và dải giá trị các cột Option Line R3, R6, R7, R11 trong option-lines.json lệch Help SSG/SIG và pm.zip |
 | AG-020 | Tài liệu lệch code | Nghi vấn | Sửa một phần (PR #125: đã thêm R2, R4, R16, L20 và giá trị R5, R8, R9; các cột theo dòng máy chờ xưởng) | Các cột Option Line L1, L3, L4, L12–L14, R1/R2, R8, R10, R13, R15 lệch mô hình/dòng máy và thiếu R4, R16, L20 |
 | AG-021 | Tài liệu lệch code | Nghi vấn | Chờ G0/xưởng (KnitPaint xong ở G0 & PR #103; còn HQ-PDS/Raynen) | Bảng màu hiển thị stitch-codes.json và BMP xuất không khớp Table1.cot mặc định của KnitPaint |
 | AG-022 | Tài liệu lệch code | Thấp | Sửa một phần (PR #67 dọn `en.ts`; còn thống nhất `Front/Back` trong `stitch-codes.json`) | Nhãn tiếng Việt/Anh không thống nhất (mặt phải/trước) và có khóa trùng/thừa bị ghi đè trong en.ts |
@@ -38,7 +38,7 @@
 | AG-034 | Tài liệu lệch code | Trung bình | Đã sửa PR #80, PR #81, PR #84 | Bảng ngưỡng "Giá trị đang dùng" trong 01-dac-ta-ky-thuat-det.md (K8 mặc định 5, MaxCarrier=8, vùng kim 85–394, Amin 12G) không khớp preset và code |
 | AG-035 | Tài liệu tự mâu thuẫn | Trung bình | Đã sửa PR #80, PR #81 | Bảng P1 (24 câu khảo sát & 10 mâu thuẫn spec) và docs/sdlc/, docs/ui-ux/ còn giữ nhiều mục đã chốt/đã đóng (14G, điện thoại/tablet, N9, P1 câu 1/8/9/14/15) |
 | AG-036 | Thiếu tài liệu | Trung bình | Đã sửa PR #80 (`README.md:72` lệch lại sau PR #103) | README.md gốc thiếu hướng dẫn start.ps1/KnitAI-Studio.exe, npm test và 10/13 biến môi trường đang dùng; frontend/README.md còn nguyên mẫu mặc định |
-| AG-037 | Dữ kiện chưa có nguồn | Nghi vấn | Mới (còn nguyên) | Bố cục palette .PAK (0x200–0x4FF vs "word 16-bit") ở file 03 không khớp kích thước byte, và tuyên bố Import .000 → .PAT+.CNT ở B5 v2.3 chưa có nguồn đối chứng |
+| AG-037 | Dữ kiện chưa có nguồn | Nghi vấn | Đã sửa (bố cục palette .PAK/.DAT ghi đúng ở PR #110: 3 mặt phẳng × 256 byte, màu mã c ở ô c XOR 1; câu Import .000 ở B5 gắn nhãn "nguồn ngoài, chưa kiểm chứng" ở PR #132, spec 2.46; kiểm 14/12) | Bố cục palette .PAK (0x200–0x4FF vs "word 16-bit") ở file 03 không khớp kích thước byte, và tuyên bố Import .000 → .PAT+.CNT ở B5 v2.3 chưa có nguồn đối chứng |
 | AG-038 | Đề xuất sửa | Thấp | Đã sửa (PR #80/#81, #132; `CLAUDE.md:40-41` và Sơ đồ spec sửa ở spec 2.54, 14/12) | Gộp chi tiết nhỏ/trùng lặp: Sơ đồ P4 ghi 2.21, thứ tự giờ P4, dòng A5 cũ chưa chú thích thay thế, trùng x39, thiếu B5/P5 ở CLAUDE.md, link file:// chết |
 | AG-039 | Tài liệu lệch code | Cao | Đã sửa PR #84 (nối Web UI sang Python hoãn sau G0) | Web UI không gọi engine Python K2–K7 (/api/grid/*, /api/subpatterns, /api/library, /api/export/pack|techsheet); app dựng lưới bằng bộ xử lý RGB riêng trên trình duyệt |
 | AG-040 | Bug | Cao | Đã sửa PR #77 | PUT /api/projects/{pid} (ProjectPatch) âm thầm bỏ qua needles, rows, wcm, hcm khi lưu lại mẫu đã đổi kích thước; thumb lỗi ném ValueError (500) và thiếu kiểm tra 12 MB |
@@ -49,9 +49,9 @@
 | AG-045 | Tài liệu tự mâu thuẫn | Trung bình | Đã sửa (PR #80, #129; script `build_ky_thuat_figures.py` đồng bộ 11/12, sinh lại đúng `dat-mot-hang.svg`) | Bố cục 2 pixel của cột Option Line trái mâu thuẫn giữa dat-mot-hang.svg ([nhãn, giá trị]), doi-chieu-knitout-to-dat.md:29 ([giá trị, nhãn]), .PAK (03:67) và mô tả pm.zip (03:47) |
 | AG-046 | Tài liệu tự mâu thuẫn | Trung bình | Đã sửa PR #80, PR #81, PR #120 | G1-EVAL.md yêu cầu đo cả câu lệnh/tư vấn qua /api/ai/parse; agent/README.md sót PR #67; 05-cau-hoi-chot.md còn mở P1 câu 15; spec #t2 đếm sai số mục MVP/hoãn (8/1 vs 7/2) |
 | AG-047 | Đề xuất sửa | Thấp | Sửa một phần (PR #80/#88/#90; còn `antigravity-test-log-prompt.md:12`, `MachinePicker.tsx`, `commands_schema.py:114`) | Gộp chi tiết nhỏ đợt 2: intent.py/service.py còn 6 Piece cũ, commands_schema.py ghi "4 lệnh" (thực tế 6 op), sdlc/01 & 06 còn thông tin cũ, test-log-prompt chưa ghi luật main 08/12, MachinePicker.tsx thừa |
-| AG-048 | Tài liệu lệch code | Cao | Sửa một phần (PR #81/#103 xong phần spec EX4/EX6/IN5; còn thiếu `DELETE /lock` ở frontend) | Spec A4/A5 (EX6, .lock, IN5, EX4) lệch năng lực thật của code (không lưu ảnh gốc, thiếu nhả khóa trên UI, font 5×7 chỉ ASCII 1 mũi nhưng lại ghi chưa có khung mảnh, khóa cứng BMP 24-bit) và thiếu nhiều tính năng code đang chạy |
+| AG-048 | Tài liệu lệch code | Cao | Sửa một phần (phần spec EX4/EX6/IN5 xong ở PR #81/#103; còn frontend chưa gọi DELETE /api/projects/{pid}/lock để nhả khóa, kiểm 14/12) | Spec A4/A5 (EX6, .lock, IN5, EX4) lệch năng lực thật của code (không lưu ảnh gốc, thiếu nhả khóa trên UI, font 5×7 chỉ ASCII 1 mũi nhưng lại ghi chưa có khung mảnh, khóa cứng BMP 24-bit) và thiếu nhiều tính năng code đang chạy |
 | AG-049 | Tài liệu lệch code | Cao | Đã sửa PR #84 (2 hạng mục tính năng mới hoãn sau G0 theo `A5:451`) | Code làm ngược hoặc chưa thi hành quyết định A5: presets/machines.json vẫn đưa "mũ giày" vào 12G và gộp 16 cò GD-H122S sang WSG122SV (không có cảnh báo vàng MaxCarrier); phiếu thông số thiếu khoảng kim bắt đầu–kết thúc |
-| AG-050 | Tài liệu lệch code | Trung bình | Sửa một phần (PR #81/#84; còn `FALLBACK_GAUGES["7G"]` ở `constants.ts:100`) | Số liệu 7G–12G và thuật toán trong spec lệch presets/machines.json và code: K8 mặc định 5 (preset 4 và 6), A3 "polo 12G còn lại 7G" lệch PIECES/PRODUCTS, FALLBACK_GAUGES lệch machines.json, K3 ghi OKLab nhưng code chỉ dùng CIELAB |
+| AG-050 | Tài liệu lệch code | Trung bình | Sửa một phần (K8, K3/OKLab, FALLBACK_GAUGES đã khớp presets ở PR #81/#84; còn `Bo cổ rời` ở `constants.ts:45` mang cỡ 7G thay vì 12G, kiểm 14/12) | Số liệu 7G–12G và thuật toán trong spec lệch presets/machines.json và code: K8 mặc định 5 (preset 4 và 6), A3 "polo 12G còn lại 7G" lệch PIECES/PRODUCTS, FALLBACK_GAUGES lệch machines.json, K3 ghi OKLab nhưng code chỉ dùng CIELAB |
 | AG-051 | Tài liệu tự mâu thuẫn | Trung bình | Đã sửa (PR #81/#89 xong 2.38; `B4` và Sơ đồ `:102/:104` sửa lại ở spec 2.54, 14/12) | Spec 2.38 mâu thuẫn nội bộ về ngày giờ/phiên bản ở B2, B4, P4 (v0.4-app 11:00 trên v0.3-bmp 16:19; v0.3-spec trích 2.6 thay 2.7; B2 để 08/12 cuối bảng; P4 lệch giờ commit); lỗi JS groupMap.pl, thanh Dashboard Auto-Fix và P5 cũ |
 | AG-052 | Tài liệu lệch code | Trung bình | Đã sửa (PR #81; `spec:258` Tuần 4 sửa ở spec 2.54, 14/12) | Đối chiếu đóng băng tính năng tới G0 (c18): không có feature mới phá c18, nhưng PR #66 đã sửa stitch-codes.json/option-lines.json trước G0 (trái mục "Việc hoãn tới sau G0" spec:250) và PR #47/#49/#61 đã làm xong test dùng chung trước mốc Tuần 4 |
 | AG-053 | Tài liệu tự mâu thuẫn | Cao | Đã sửa PR #80 | `01-ba-user-stories.md` và `01-ba-yeu-cau.md` tự mâu thuẫn nhau và lệch Spec 2.38/code ở 6 điểm (10 MB vs 15 MB, US-04 Image AI, US-06 tẩy/chữ, US-08/K9 Auto-Tuck, US-10 HTML/24-bit, nút "Nạp 6 mẫu ví dụ") và có nhiều AC định tính chưa kiểm được |
@@ -65,7 +65,7 @@
 | AG-061 | Bug | Cao | Đã sửa PR #159 | `PALETTE_WORDS` (`"navy"`) chiếm trước `"xanh navy"` rồi hút `"trắng"` (`#f6f5ef`) về kem `#efe6d2` và đẩy lên nền `colors[0]`, làm trượt `Q01`, `Q03`, `Q11` ở G1-EVAL offline (`16/20 < 17/20`) |
 | AG-062 | Bug | Trung bình | Đã sửa PR #159 | `_Text.accented` bật nhị phân theo cả câu khi có 1 dấu nên bỏ sót cụm gõ thiếu dấu trong câu gõ lẫn (`"bo co 12g sọc ngang..."` → `piece=None`), làm trượt `Q03` ở G1-EVAL |
 | AG-063 | Bug | Cao | Đã sửa PR #159 | `commands_plan.plan_rules` không tách mệnh đề theo `"và"` và chỉ `re.search` 1 lần nên nuốt mất vế chỉnh kích thước thứ hai (`"hẹp bớt 4 kim"`) mà không báo vào `unknown`, làm trượt `Q16` ở G1-EVAL |
-| AG-064 | Bug | Thấp | Mới | Bộ luật `rules.py` vẫn không nhận `"nen"` và `"mau"` gõ không dấu trong câu gõ lẫn có dấu (dò "nền" và đếm "N màu" còn phụ thuộc cờ `_Text.accented` theo cả câu), còn sót sau PR #159 |
+| AG-064 | Bug | Thấp | Còn mở (xác nhận 14/12 sau PR #159: "thêm 3 mau cho áo" chưa nhận số màu, "nen mau xanh" chưa nhận nền) | Bộ luật `rules.py` vẫn không nhận `"nen"` và `"mau"` gõ không dấu trong câu gõ lẫn có dấu (dò "nền" và đếm "N màu" còn phụ thuộc cờ `_Text.accented` theo cả câu), còn sót sau PR #159 |
 
 ---
 
@@ -315,7 +315,7 @@
   - `stitch-codes.json:188-195`: `"code": 20, "group": "transfer", "vi": "Chuyển kim trước → sau", "note": "...tài liệu KnitPaint không liệt kê."`; thiếu hẳn `"code": 80` và `"code": 90` trong danh sách 41 mã.
   - `02-bang-ma-va-option-line.md:37`: `| 20, 30 | Front/back knit + transfer | | ghi "transfer F→B/B→F" | **Lệch**: transfer thuần (không dệt) là **80, 90** |`.
 - Gợi ý giải pháp: Chờ kiểm tra file `.DAT` thật từ xưởng ở G0 để chốt nghĩa `20/30` và bổ sung `80/90` cùng ký hiệu vẽ trong `StudioView`.
-- Trạng thái: Chờ G0/xưởng (đã sửa nhãn & thêm 80/90 ở PR #66)
+- Trạng thái: Chờ G0/xưởng (nhãn 20/30 = knit + transfer và mã 80/90 đã có ở PR #66; còn chờ xưởng chốt hướng chuyển; kiểm 14/12)
 
 ### AG-016 Mã 101/102 ghi nhãn split F→B/B→F và ghi chú "không liệt kê" lệch với Help "Front/back split knit"
 - Ngày giờ (giờ VN), máy (laptop/PC): 08/12/2026 12:35 (UTC+7), VM Linux (hostname: `devbox`)
@@ -386,7 +386,7 @@
 - Bằng chứng:
   - `option-lines.json:145-223` đối chiếu `02-bang-ma-va-option-line.md:16,82,85,86,90,104`.
 - Gợi ý giải pháp: Chờ G0 chốt loại máy và mô hình bản vẽ gốc vs `.QFD`/Auto Process rồi sửa `R3, R6, R7, R11` trong `option-lines.json`.
-- Trạng thái: Sửa một phần (PR #66 sửa R6, R7, R11; R3 chờ G0)
+- Trạng thái: Sửa một phần (R6, R7, R11 đã sửa ở PR #66; còn R3 chờ G0/xưởng; kiểm 14/12)
 
 ### AG-020 Các cột Option Line L1, L3, L4, L12–L14, R1/R2, R8, R10, R13, R15 lệch mô hình/dòng máy và thiếu R4, R16, L20
 - Ngày giờ (giờ VN), máy (laptop/PC): 08/12/2026 12:35 (UTC+7), VM Linux (hostname: `devbox`)
@@ -867,7 +867,7 @@
     - `docs/ky-thuat/03-dinh-dang-file.md:65-66`: `| 0x200–0x4FF | Palette R[256], G[256], B[256], mỗi mặt lưu dạng word 16-bit đảo byte; sau khi đảo, 244–250/256 mục trùng Table 1 |` và `| từ 0x600 | Raster không nén, mỗi hàng 2W byte (W = x2 − x1 + 1) |`.
     - `docs/spec-knit-ai-design.html:510`: `Nhiều dòng máy Trung Quốc (như Weihuan chạy HQ-PDS / Raynen KnitCAD) đều hỗ trợ <b>Import \`.000\`</b> (decompile) rồi xuất ra <code>.PAT</code> + <code>.CNT</code>.`
 - Gợi ý giải pháp: Claude kiểm lại script đọc `.PAK` ở thư mục chia sẻ để ghi rõ số byte/mục tại `03:65` (ví dụ `768 byte = 3×256 byte, mỗi cặp 2 byte liền kề bị đảo endian`), và sửa lại câu ở B5 v2.3 (`:510`) kèm nguồn/nhãn tin cậy rõ ràng (đồng thời đổi `` `.000` `` Markdown sang `<code>.000</code>`).
-- Trạng thái: Mới (còn nguyên)
+- Trạng thái: Đã sửa (bố cục palette .PAK/.DAT ghi đúng ở PR #110: 3 mặt phẳng × 256 byte, màu mã c ở ô c XOR 1; câu Import .000 ở B5 gắn nhãn "nguồn ngoài, chưa kiểm chứng" ở PR #132, spec 2.46; kiểm 14/12)
 
 ### AG-038 Gộp chi tiết nhỏ/trùng lặp: Sơ đồ P4 ghi 2.21, thứ tự giờ P4, dòng A5 cũ chưa chú thích thay thế, trùng x39, thiếu B5/P5 ở CLAUDE.md, link file:// chết
 - Ngày giờ (giờ VN), máy (laptop/PC): 08/12/2026 17:30 (UTC+7), VM Linux (hostname: `devbox`)
@@ -1193,7 +1193,7 @@
   - `docs/spec-knit-ai-design.html:329`: `nét tối thiểu 3 mũi/hàng, chữ đậm nét 2 mũi, có tiếng Việt có dấu (x11, x17) ... chưa có khung theo mảnh` vs `backend/engine/subpatterns.py:111,120`: `Chữ 7 hàng (font 5×7), nét 1 mũi ... chỉ A–Z, 0–9, khoảng trắng` và `frontend/src/lib/knit/constants.ts:6-46` có 13 `PIECES` / 7 `PRODUCTS`.
   - `docs/spec-knit-ai-design.html:362`: `Xuất .bmp không nén (8-bit có bảng màu hoặc 24-bit)` vs `frontend/src/components/views/ExportView.tsx:117`: `<option value="24" disabled>{t("24-bit (chờ P1)")}</option>`.
 - Gợi ý giải pháp: Cập nhật trạng thái chi tiết cho `EX6`, `IN5`, `EX4` trong spec A4 và bổ sung mô tả `drawDesign`/`localParse`/`seedLibrary`/`reindex`; ghi nhận việc thiếu gọi `DELETE /api/projects/{pid}/lock` để xử lý sau khi gỡ khóa hoặc làm bug fix UI/store.
-- Trạng thái: Sửa một phần (PR #81/#103 xong phần spec EX4/EX6/IN5; còn thiếu `DELETE /lock` ở frontend)
+- Trạng thái: Sửa một phần (phần spec EX4/EX6/IN5 xong ở PR #81/#103; còn frontend chưa gọi DELETE /api/projects/{pid}/lock để nhả khóa, kiểm 14/12)
 
 ### AG-049 Code làm ngược hoặc chưa thi hành quyết định A5: presets/machines.json vẫn đưa "mũ giày" vào 12G và gộp 16 cò GD-H122S sang WSG122SV (không có cảnh báo vàng MaxCarrier); phiếu thông số thiếu khoảng kim bắt đầu–kết thúc
 - Ngày giờ (giờ VN), máy: 08/12/2026 18:19, devbox (review tài liệu đợt 2 - spec)
@@ -1247,7 +1247,7 @@
   - `frontend/src/lib/knit/constants.ts:1-2,100-101`: `trùng với presets/machines.json` vs `products: ["Áo len dày", "Mảnh thân Jacquard"]` (7G) khác `presets/machines.json:26` (`4` mục).
   - `docs/spec-knit-ai-design.html:340`: `Chuyển ảnh sang không gian màu CIELAB/OKLab` vs `backend/engine/quantize.py:32`: `cv2.COLOR_RGB2LAB`.
 - Gợi ý giải pháp: Sửa `K8` trong spec thành `7G: 4 (3–5), 12G: 6 (5–7)`; bỏ `/OKLab` ở `K3`; gắn `g: "12G"` cho `neckband` (hoặc đồng bộ quy tắc `PRODUCTS` với `PIECES`); và đồng bộ `FALLBACK_GAUGES` với `presets/machines.json`.
-- Trạng thái: Sửa một phần (PR #81/#84; còn `FALLBACK_GAUGES["7G"]` ở `constants.ts:100`)
+- Trạng thái: Sửa một phần (K8, K3/OKLab, FALLBACK_GAUGES đã khớp presets ở PR #81/#84; còn `Bo cổ rời` ở `constants.ts:45` mang cỡ 7G thay vì 12G, kiểm 14/12)
 
 ### AG-051 Spec 2.38 mâu thuẫn nội bộ về ngày giờ/phiên bản ở B2, B4, P4 (v0.4-app 11:00 trên v0.3-bmp 16:19; v0.3-spec trích 2.6 thay 2.7; B2 để 08/12 cuối bảng; P4 lệch giờ commit); lỗi JS groupMap.pl, thanh Dashboard Auto-Fix và P5 cũ
 - Ngày giờ (giờ VN), máy: 08/12/2026 18:19, devbox (review tài liệu đợt 2 - spec)
@@ -1627,4 +1627,4 @@
 - Vị trí: `backend/app/ai/rules.py` (dò "nền" và đếm "N màu")
 - Thực tế / Mong đợi: câu như `"bo co 12g sọc ngang nen xanh navy 2 mau"` vẫn bỏ sót `"nen"` (nền) và `"2 mau"` (2 màu) vì hai chỗ này còn dùng cờ `accented` theo cả câu; mong đợi nhận cả hai như khi gõ đủ dấu hoặc không dấu hoàn toàn.
 - Gợi ý giải pháp: dùng cùng cách dò dự phòng trên bản bỏ dấu như `_Text.find` đã làm cho cụm nhiều tiếng, riêng với hai từ này (cẩn thận lẫn "mầu"/"màu").
-- Trạng thái: Mới
+- Trạng thái: Còn mở (xác nhận 14/12 sau PR #159: "thêm 3 mau cho áo" chưa nhận số màu, "nen mau xanh" chưa nhận nền)

@@ -15,7 +15,7 @@
 | AG-011 | Bug | Trung bình | Còn nguyên (đồng bộ sau G0) | Tập luật kiểm và thuật toán denoise giữa Python và TypeScript chưa đồng bộ |
 | AG-012 | Đề xuất sửa | Thấp | Đã sửa (PR #112, #130; `rules.py:252` sửa 11/12) | Lệch nhãn nút tự chèn mũi bắt sợi giữa Studio và màn Xuất xưởng |
 | AG-013 | Thiếu test | Thấp | Đã sửa (PR #61 bật CI `npm test`; `start.ps1 -Rebuild` và gói .zip kiểm tay trên laptop 11/12) | CI chưa chạy frontend unit test và chưa test được scripts/start.ps1 trên VM Linux |
-| AG-014 | Tài liệu lệch code | Trung bình | Sửa một phần (PR #66/#67; còn `subpatterns.py:12-13,180`, `StudioView.tsx:221`) | Mã 6/7 gán nhóm và nhãn transfer thay vì move (và dùng cho hàng chéo vặn thừng) |
+| AG-014 | Tài liệu lệch code | Trung bình | Đã sửa (PR #66/#67; Studio vẽ riêng mã dịch 6/7/8 và chuyển 80/90 ở PR #158, BUG-004; mã 20/30 theo AG-015) | Mã 6/7 gán nhóm và nhãn transfer thay vì move (và dùng cho hàng chéo vặn thừng) |
 | AG-015 | Tài liệu lệch code | Cao | Chờ G0/xưởng (đã sửa nhãn & thêm 80/90 ở PR #66) | Mã 20/30 ghi là transfer thuần (thiếu knit +) và bảng mã thiếu cặp transfer thuần 80/90 |
 | AG-016 | Tài liệu lệch code | Trung bình | Đã sửa PR #66 | Mã 101/102 ghi nhãn split F→B/B→F và ghi chú "không liệt kê" lệch với Help "Front/back split knit" |
 | AG-017 | Tài liệu lệch code | Trung bình | Sửa một phần (PR #66, #125: đã thêm 8, 80, 90, 122–124; còn 99, 231/232/243 chờ chốt nhóm mã; nhóm mở rộng và 61/71 chờ xưởng) | Thiếu nhiều mã KnitPaint trong stitch-codes.json (8, 99, 122–124, nhóm transfer/move, package) và 61/71 không có ở bảng 02 |
@@ -58,13 +58,14 @@
 | AG-054 | Tài liệu lệch code | Cao | Đã sửa (PR #80/#88, #130) | Test plan (`03-test-plan-e2e.md`), QA checklist và kịch bản end-user thiếu độ phủ 7 nhóm tính năng đã merge và có 7 ca/bước không chạy được trên app hiện tại (T-LIB-1, T-NEW-1/2, T-STU-1, T-CHK-1/4, T-EXP-3, T-SET-5, 07-end-user, thư mục results/) |
 | AG-055 | Tài liệu lệch code | Trung bình | Đã sửa PR #80 | Hướng dẫn trong app (`docs/huong-dan/ky-thuat.md`) còn 4 điểm lệch giao diện/số liệu hiện tại (bổ sung AG-028): bảng ngưỡng sai dải thanh trượt & mật độ, tự mâu thuẫn nhãn `[[xuong]]` ở vùng 85–394 và GD-H122S, thiếu UI sửa hồ sơ máy, tên nút ở `docs/README.md` sai |
 | AG-056 | Dữ kiện chưa có nguồn | Trung bình | Đã sửa PR #80, PR #88 | Đối chiếu `docs/tham-khao/*` với 7 ảnh máy `weihuan-wsg122sv`: đọc nhầm `05-y-carr-pos.jpg` thành "8 ray mỗi bên" (thực tế 8 ray trái/phải), khổ 48 inch & 336/576 chưa có trong 7 ảnh, và nhiều mục `[Đã kiểm chứng]`/`[Lấy]` thiếu bằng chứng gốc trong repo |
-| AG-057 | Tài liệu tự mâu thuẫn | Trung bình | Sửa một phần (PR #80, #129, #132; `DATA-001.md:3` sửa 11/12; mô tả bản lịch sử `tai-lieu-ky-thuat-knitai` sửa ở spec 2.54, 14/12; còn `g1-eval.md` thuộc phiếu G1-EVAL Bước 2) | Liên kết/đường dẫn tới file không tồn tại (`docs/sdlc/results/`, `backend/data/knitai.db`, `docs/ky-thuat/02`, `g1-eval.md`, 39 link `file://`), `docs/README.md` bỏ sót `docs/tasks/` và `docs/test-log/`, và 3 cặp bản sao trùng nội dung đã lệch nhau |
+| AG-057 | Tài liệu tự mâu thuẫn | Trung bình | Sửa một phần (PR #80, #129, #132; `DATA-001.md:3` sửa 11/12; mô tả bản lịch sử `tai-lieu-ky-thuat-knitai` sửa ở spec 2.54, 14/12; `g1-eval.md` đã có ở PR #157) | Liên kết/đường dẫn tới file không tồn tại (`docs/sdlc/results/`, `backend/data/knitai.db`, `docs/ky-thuat/02`, `g1-eval.md`, 39 link `file://`), `docs/README.md` bỏ sót `docs/tasks/` và `docs/test-log/`, và 3 cặp bản sao trùng nội dung đã lệch nhau |
 | AG-058 | Tài liệu tự mâu thuẫn | Trung bình | Sửa một phần (PR #80/#81 xong số liệu; còn chốt thuật ngữ `carrier` & `Front/Back`) | Thuật ngữ, đơn vị và con số viết không thống nhất giữa các tài liệu: bo cổ `40×8 cm` (12G) ghi `189×44` vs `188×54`, `10 MB` vs `15 MB`, `cò sợi`/`bộ dẫn sợi`/`đầu dẫn sợi`, `mặt phải`/`mặt trước`, tên nút hướng dẫn, và `14G`/`504-864` còn sót |
 | AG-059 | Tài liệu lệch code | Trung bình | Đã sửa PR #80, PR #92, PR #106 | `docs/ui-ux/mockup.html` và `phan-tich-yeu-cau.md` lệch mạnh giao diện thật (thiếu `#cai-dat`, `#tinh-dang`, tab Lệnh, SegFormer, mã 0–255, i18n, wizard 2 tầng, vẫn ghi tablet/sáng-tối); kiểm tra phiếu UI-001..005 xác nhận không có phiếu xong chưa đóng và chỉ rõ nguyên nhân UI-004 (`VariantsView.tsx:56` + `LibraryView.tsx:134`) |
 | AG-060 | Tài liệu lệch code | Thấp | Cần David chọn (quy ước `CLAUDE.md` & `START.md`) | Đối chiếu quy ước `CLAUDE.md` với tài liệu và lịch sử commit: quy tắc commit/comment tiếng Anh, quy tắc gom 1 PR tài liệu/ngày (4 PR spec trong 43 phút chiều 08/12), mục lục/quyền đẩy `ISSUES.md` ở `CLAUDE.md` và `docs/tasks/START.md` chưa đồng bộ |
-| AG-061 | Bug | Cao | Mới | `PALETTE_WORDS` (`"navy"`) chiếm trước `"xanh navy"` rồi hút `"trắng"` (`#f6f5ef`) về kem `#efe6d2` và đẩy lên nền `colors[0]`, làm trượt `Q01`, `Q03`, `Q11` ở G1-EVAL offline (`16/20 < 17/20`) |
-| AG-062 | Bug | Trung bình | Mới | `_Text.accented` bật nhị phân theo cả câu khi có 1 dấu nên bỏ sót cụm gõ thiếu dấu trong câu gõ lẫn (`"bo co 12g sọc ngang..."` → `piece=None`), làm trượt `Q03` ở G1-EVAL |
-| AG-063 | Bug | Cao | Mới | `commands_plan.plan_rules` không tách mệnh đề theo `"và"` và chỉ `re.search` 1 lần nên nuốt mất vế chỉnh kích thước thứ hai (`"hẹp bớt 4 kim"`) mà không báo vào `unknown`, làm trượt `Q16` ở G1-EVAL |
+| AG-061 | Bug | Cao | Đã sửa PR #159 | `PALETTE_WORDS` (`"navy"`) chiếm trước `"xanh navy"` rồi hút `"trắng"` (`#f6f5ef`) về kem `#efe6d2` và đẩy lên nền `colors[0]`, làm trượt `Q01`, `Q03`, `Q11` ở G1-EVAL offline (`16/20 < 17/20`) |
+| AG-062 | Bug | Trung bình | Đã sửa PR #159 | `_Text.accented` bật nhị phân theo cả câu khi có 1 dấu nên bỏ sót cụm gõ thiếu dấu trong câu gõ lẫn (`"bo co 12g sọc ngang..."` → `piece=None`), làm trượt `Q03` ở G1-EVAL |
+| AG-063 | Bug | Cao | Đã sửa PR #159 | `commands_plan.plan_rules` không tách mệnh đề theo `"và"` và chỉ `re.search` 1 lần nên nuốt mất vế chỉnh kích thước thứ hai (`"hẹp bớt 4 kim"`) mà không báo vào `unknown`, làm trượt `Q16` ở G1-EVAL |
+| AG-064 | Bug | Thấp | Mới | Bộ luật `rules.py` vẫn không nhận `"nen"` và `"mau"` gõ không dấu trong câu gõ lẫn có dấu (dò "nền" và đếm "N màu" còn phụ thuộc cờ `_Text.accented` theo cả câu), còn sót sau PR #159 |
 
 ---
 
@@ -297,7 +298,7 @@
   - `stitch-codes.json:94-97`: `"code": 6, "group": "transfer", "vi": "Dệt phải + chuyển sang trái 1", "en": "Front knit + transfer 1 left"`.
   - `02-bang-ma-va-option-line.md:30`: `| 6, 7 | Front knit + **move** 1P trái/phải | 6 có | ghi "transfer" | **Lệch**: help gọi là move; cần sửa nhãn |`.
 - Gợi ý giải pháp: Sau G0 khi đối chiếu bản KnitPaint thật ở xưởng, đổi nhóm/nhãn mã `6`/`7` sang `move` và rà lại mã dùng trong `cable_simple` cùng khóa `en.ts`.
-- Trạng thái: Sửa một phần (PR #66/#67; còn `subpatterns.py:12-13,180`, `StudioView.tsx:221`)
+- Trạng thái: Đã sửa (PR #66/#67; Studio vẽ riêng mã dịch 6/7/8 và chuyển 80/90 ở PR #158, BUG-004; mã 20/30 theo AG-015)
 
 ### AG-015 Mã 20/30 ghi là transfer thuần (thiếu knit +) và bảng mã thiếu cặp transfer thuần 80/90
 - Ngày giờ (giờ VN), máy (laptop/PC): 08/12/2026 12:35 (UTC+7), VM Linux (hostname: `devbox`)
@@ -1463,7 +1464,7 @@
   - `docs/sdlc/03-dev.md:5`: `thư viện SQLite (backend/data/knitai.db, không commit)` · `docs/sdlc/03-test-plan-e2e.md:100`: `docs/sdlc/results/` · `docs/spec-knit-ai-design.html:695`: `docs/ky-thuat/02`.
   - `docs/sdlc/README.md:15-16`: `Spec trên main vẫn ghi 14G; bản 2.3 ... Chưa merge` · `Chốt 03/12 của David chưa vào spec` vs `docs/spec-knit-ai-design.html:700`.
 - Gợi ý giải pháp: Claude cập nhật `docs/README.md`, chạy lại `python scripts/build_ky_thuat_html.py`, gắn banner lịch sử lên `tai-lieu-ky-thuat-knitai.html` và trỏ `spec:538` về `docs/ky-thuat/`.
-- Trạng thái: Sửa một phần (PR #80, #129, #132; `DATA-001.md:3` sửa 11/12; mô tả bản lịch sử `tai-lieu-ky-thuat-knitai` sửa ở spec 2.54, 14/12; còn `g1-eval.md` thuộc phiếu G1-EVAL Bước 2)
+- Trạng thái: Sửa một phần (PR #80, #129, #132; `DATA-001.md:3` sửa 11/12; mô tả bản lịch sử `tai-lieu-ky-thuat-knitai` sửa ở spec 2.54, 14/12; `g1-eval.md` đã có ở PR #157)
 
 ### AG-058 Thuật ngữ, đơn vị và con số viết không thống nhất xuyên suốt `docs/` (`189×44` vs `188×54`, `10 MB` vs `15 MB`, `cò sợi`/`bộ dẫn sợi`/`đầu dẫn sợi`, `mặt phải`/`mặt trước`, `14G`/`504-864` còn sót)
 - Ngày giờ (giờ VN), máy: 08/12/2026 18:41, devbox (review tài liệu đợt 4)
@@ -1578,7 +1579,7 @@
   - `backend/app/ai/rules.py:48,140-145`: `PALETTE_WORDS` có `("navy", "navy")` chạy trước `COLOR_WORDS` (`:51`: `("xanh navy", "Xanh navy", "#1f3a5f")`). Khi khớp `"navy"`, `t.take(m)` khóa vùng `"navy"` khiến vòng tìm màu lẻ `:165-171` bỏ sót `"xanh navy"` (và không đánh dấu `is_bg` cho `"nền xanh navy"`).
   - `backend/app/ai/rules.py:177-184`: vì `out.palette_id == "navy"` đã bật, màu lẻ còn lại (`"trắng"`, `#f6f5ef`) đi vào nhánh `min(base, key=lambda b: _dist(b, h))` và bị hút về `#efe6d2` đứng đầu `colors[0]`.
 - Gợi ý giải pháp: Không ghép `"navy"` thành bảng màu cứng khi đi cùng `"xanh navy"` hoặc khi câu đã nêu rõ ≥ 2 màu lẻ cụ thể (`"trắng với xanh navy"`, `"nền xanh navy chữ trắng"`); ưu tiên `COLOR_WORDS` (`"xanh navy"`) trước `"navy"` trong `PALETTE_WORDS` (chỉ áp `palette_id="navy"` cho `"tông navy"` / `"xanh đậm"` hoặc khi không có màu lẻ đối nghịch).
-- Trạng thái: Mới
+- Trạng thái: Đã sửa PR #159 (14/12/2026; G1-EVAL offline đo lại 20/20)
 
 ### AG-062 Bộ luật `_Text.accented` bật chế độ bắt buộc có dấu toàn câu khi có 1 dấu, làm rơi `piece="polo"` ở câu gõ lẫn (`Q03`)
 - Ngày giờ (giờ VN), máy: 14/12/2026 17:17, devbox (G1-EVAL Bước 2)
@@ -1599,7 +1600,7 @@
     `key = word if self.accented else strip_accents(word)`
   - Khi câu có `"sọc"` và `"trắng"`, `self.accented` trở thành `True`, ép `_Text.find("bo cổ")` tìm đúng `"bo cổ"` có dấu trên chuỗi `"bo co ..."` nên không khớp.
 - Gợi ý giải pháp: Với các cụm từ nhiều tiếng hoặc không nằm trong nhóm dễ nhầm dấu (như `"tim"` vs `"tím"` ở `rules.py:4`), cho phép đối chiếu dự phòng trên bản đã bỏ dấu khi tìm có dấu không ra.
-- Trạng thái: Mới
+- Trạng thái: Đã sửa PR #159 (14/12/2026; G1-EVAL offline đo lại 20/20)
 
 ### AG-063 `commands_plan.plan_rules` không tách hai lệnh chỉnh kích thước nối bằng `"và"` (`"ngắn bớt 6 hàng và hẹp bớt 4 kim"`), làm rơi `delete col` mà không báo `unknown` (`Q16`)
 - Ngày giờ (giờ VN), máy: 14/12/2026 17:17, devbox (G1-EVAL Bước 2)
@@ -1617,4 +1618,13 @@
   - `backend/app/ai/commands_plan.py:130`: `clauses = [s.strip() for s in re.split(r"[,;.\n]|\brồi\b|\bsau đó\b|\broi\b|\bsau do\b|\bxong\b", text) if s.strip()]` (không tách ở `"và"` để tránh vỡ câu như `"hoán đổi trắng và đỏ"`).
   - `backend/app/ai/commands_plan.py:205`: nhánh chỉnh kích thước chỉ gọi `re.search(...)` một lần trên cả cụm `cl.hay`, nên sau khi khớp `"ngắn bớt 6 hàng"` hàm `continue` qua cụm tiếp theo và nuốt mất `"và hẹp bớt 4 kim"`.
 - Gợi ý giải pháp: Dùng `re.finditer` cho nhánh chỉnh kích thước để quét hết các cặp `(hướng, số, đơn vị)` trong cùng một cụm (chú ý phân tách `grow` và `dài/ngắn/rộng/hẹp` theo từng vế khớp hoặc tách trước tại `"và"` khi hai bên đều là động từ/tính từ chỉnh kích thước thay vì cặp tên màu).
+- Trạng thái: Đã sửa PR #159 (14/12/2026; G1-EVAL offline đo lại 20/20)
+
+### AG-064 Bộ luật không nhận `"nen"`/`"mau"` gõ không dấu trong câu gõ lẫn có dấu
+- Ngày giờ (giờ VN), máy: 14/12/2026 17:50, Claude (còn sót sau sửa AG-062 ở PR #159)
+- Loại: Bug
+- Mức độ: Thấp
+- Vị trí: `backend/app/ai/rules.py` (dò "nền" và đếm "N màu")
+- Thực tế / Mong đợi: câu như `"bo co 12g sọc ngang nen xanh navy 2 mau"` vẫn bỏ sót `"nen"` (nền) và `"2 mau"` (2 màu) vì hai chỗ này còn dùng cờ `accented` theo cả câu; mong đợi nhận cả hai như khi gõ đủ dấu hoặc không dấu hoàn toàn.
+- Gợi ý giải pháp: dùng cùng cách dò dự phòng trên bản bỏ dấu như `_Text.find` đã làm cho cụm nhiều tiếng, riêng với hai từ này (cẩn thận lẫn "mầu"/"màu").
 - Trạng thái: Mới

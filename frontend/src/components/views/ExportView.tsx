@@ -161,8 +161,8 @@ export default function ExportView() {
               {P.pal.slice(0, g.k).map((c, i) => {
                 const fg = hex2(c).reduce((a, b) => a + b, 0) > 400 ? "#14213a" : "#fff";
                 return (
-                  <tr key={i}><td className="mono">{i}</td><td><span className="chip" style={{ background: c, color: fg, borderColor: "transparent" }}>{t(P.names[i])}</span></td><td className="mono">{i + 1}</td>
-                    <td><input className="input yarn" value={doc.yarn[i] ?? ""} placeholder={t("VD: NV-10{i}", { i })} aria-label={t("Mã sợi cho màu {i}", { i })} onChange={(e) => setYarn(i, e.target.value)} /></td></tr>
+                  <tr key={i}><td className="mono">{i + BMP_INDEX_OFFSET}</td><td><span className="chip" style={{ background: c, color: fg, borderColor: "transparent" }}>{t(P.names[i])}</span></td><td className="mono">{i + 1}</td>
+                    <td><input className="input yarn" value={doc.yarn[i] ?? ""} placeholder={t("VD: NV-10{i}", { i })} aria-label={t("Mã sợi cho màu {i}", { i: i + BMP_INDEX_OFFSET })} onChange={(e) => setYarn(i, e.target.value)} /></td></tr>
                 );
               })}
             </tbody></table></div>

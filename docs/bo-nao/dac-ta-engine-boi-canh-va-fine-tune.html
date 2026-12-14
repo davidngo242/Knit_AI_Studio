@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPEC-BONAO-01 · Bộ não KnitAI: 3 thư viện bối cảnh, bộ nhớ xưởng và lộ trình fine-tune</title>
+<style>body{font-family:"Times New Roman",Times,serif;font-size:12pt;line-height:1.5;color:#1e2330;max-width:960px;margin:24px auto;padding:0 16px}
+h1{font-size:20pt;margin:0 0 4px}h2{font-size:15pt;margin:28px 0 8px}h3{font-size:13pt;margin:20px 0 6px}
+table{border-collapse:collapse;width:100%;margin:8px 0 16px}th{background:#6b7280;color:#fff;text-align:left;padding:6px 8px;border:1px dotted #9ca3af}
+td{padding:6px 8px;border:1px dotted #9ca3af;vertical-align:top}code{font-family:Consolas,monospace;font-size:10.5pt;background:#f1f3f6;padding:0 3px}
+.key{border:1px solid #d5d9e2;background:#f7f8fa;padding:10px 16px;margin:12px 0}.meta{color:#556070}</style>
+</head>
+<body>
+<h1>SPEC-BONAO-01 · Bộ não KnitAI: 3 thư viện bối cảnh, bộ nhớ xưởng và lộ trình fine-tune</h1>
+<p class="meta">Trạng thái: hướng đã được David duyệt ngày 14/12/2026; còn 3 câu chờ chốt (mục 3). Chưa có code. Từ G0, G1, G2, c17, c18, c19, d14 hiểu theo bảng Thuật ngữ và Phiếu chốt trong spec (<code>../spec-knit-ai-design.html#thuat-ngu</code>).</p>
+
+<div class="key"><b>Ý chính</b>
+<ul>
+<li>Chi tiết hóa mục "Bộ não KnitAI" của spec. Giữ lõi: 3 thư viện bối cảnh, Recipe DSL, bộ kiểm tất định chạy trước mọi đầu ra, lấy bản thợ sửa làm dữ liệu, nhãn tin cậy, c19.</li>
+<li>Không làm gì trong G0. Mỗi phần gắn vào một việc đã có trong lộ trình 8 tuần. Fine-tune sau G2 như spec.</li>
+<li>Không dùng con số chưa đo. Option Line mặc định xưởng vẫn là chưa thử trên KnitPaint.</li>
+</ul></div>
+
+<h2>1. Mục tiêu và phạm vi</h2>
+<p>Mục tiêu: để AI tạo và sửa mẫu dựa trên các mẫu xưởng đã dệt đạt, thay vì đoán số liệu dệt. AI có thể là bộ luật, model qua API hoặc model chạy trong xưởng sau này.</p>
+<p>Vòng 1 chỉ làm bo cổ polo 12G.</p>
+<p>Ngoài phạm vi: lớp thư viện khách hàng (c19), tự sinh file <code>.000</code>, huấn luyện model trước G2.</p>
+
+<h2>2. Kiến trúc</h2>
+<h3>2.1. Ba thư viện và bộ nhớ xưởng</h3>
+<table><tr><th>Phần</th><th>Gồm gì</th><th>Lấy từ đâu</th><th>Khi nào có</th></tr><tr><td><code>tech_profiles</code></td><td>Hồ sơ theo máy, cỡ kim, loại mảnh: vùng bo, Option Line, mật độ</td><td>.DAT bo cổ đã dệt đạt và số đo G0 nhịp 2</td><td>Tuần 3 có hồ sơ đầu tiên cho bo cổ polo 12G</td></tr><tr><td><code>motif_blocks</code></td><td>Khối hoa văn và chữ đã kiểm float, đã bỏ tên và logo khách</td><td>Số hóa kho .DAT cũ bằng <code>dat2png</code></td><td>Tuần 8</td></tr><tr><td><code>workshop_lexicon</code></td><td>Từ thợ hay dùng, tên màu của xưởng, cặp câu và lệnh đã duyệt</td><td>Câu rớt của bộ G1-EVAL, câu thợ và sale gõ trong UAT</td><td>Gom từ tuần 5–6, dùng sau G1</td></tr><tr><td>Bộ nhớ xưởng</td><td>Mẫu đã dệt đạt, cặp bản nháp và bản thợ sửa</td><td>Vết sửa tay tuần 4, các lượt UAT G1</td><td>Tuần 4 bắt đầu ghi; nút "Đã dệt đạt" và "Nạp .DAT đã sửa" sau G1</td></tr></table>
+<p>Lưu trữ giữ nguyên nguyên tắc local-first đã duyệt 03/12:</p>
+<ul>
+<li><code>.context/</code> và <code>.memory/</code> là thư mục con trong thư mục thư viện, đồng bộ cùng kho mẫu.</li>
+<li>Chỉ mục SQLite và chỉ mục tìm kiếm nằm trên từng máy, dựng lại được, không đặt trong Drive.</li>
+<li>Sao lưu theo quyết định 14/12: mỗi đêm ra ổ ngoài và Drive của xưởng.</li>
+</ul>
+<p>Bộ nhớ xưởng có ảnh và .DAT mẫu thật. Việc đồng bộ các file này lên Drive chờ David chốt (câu 2, mục 3).</p>
+
+<h3>2.2. Recipe DSL và bộ kiểm</h3>
+<p>AI chỉ sinh Recipe: một JSON ngắn gồm các vùng (dựng mũi, bo, chữ, kết), các lệnh và tham chiếu hồ sơ máy. Engine tất định dựng lưới và ghi .DAT. Recipe ánh xạ xuống 6 lệnh có sẵn trong <code>backend/app/commands_schema.py</code>.</p>
+<p>Bộ kiểm chạy trước khi xuất, độc lập với AI. Lỗi mức chặn thì khóa nút xuất.</p>
+<table><tr><th>Nhóm</th><th>Luật</th><th>Làm thế nào</th></tr><tr><td>Đã có trong engine</td><td>Float theo kiểu mặt sau, số màu mỗi hàng so với số cò, ô lẻ, khổ kim, vùng khóa màu và mũi</td><td>Dùng lại hàm hiện có (<code>locate</code>, <code>float_check</code>, <code>commands</code>)</td></tr><tr><td>Đi cùng việc tuần 3</td><td>Nét chữ ngang tối thiểu 2 kim, không khử răng cưa</td><td>Đã nằm trong việc chữ bo cổ tuần 3</td></tr><tr><td>Mới, viết sau G0</td><td>Mã mũi ngoài dòng máy, vùng liên tục không chồng lấn, rào c19, tính nhãn tin cậy, kiểm cấu trúc JSON</td><td>Viết mới khi làm Recipe</td></tr><tr><td>Chờ xưởng thử</td><td>Option Line theo máy SES122S</td><td>Chỉ cảnh báo, chưa chặn, cho tới khi Option Line được thử trên KnitPaint</td></tr></table>
+
+<h3>2.3. Nhãn tin cậy</h3>
+<p>Mỗi Recipe, hồ sơ và đầu ra mang một nhãn. Nhãn của kết quả là nhãn thấp nhất trong các nguồn đã dùng. Khi làm, sửa đặc tả MCP (<code>docs/mcp/knitai-mcp-server.md</code>) từ 3 nhãn lên 5 nhãn cho khớp.</p>
+<table><tr><th>Nhãn</th><th>Nguồn</th><th>Được dùng thế nào</th></tr><tr><td><code>verified_workshop</code></td><td>.DAT đã dệt đạt và số đo G0 nhịp 2</td><td>Ưu tiên cao nhất khi tra cứu và khi train</td></tr><tr><td><code>knitpaint_package</code></td><td>Tài liệu và mẫu KnitPaint đã đối chiếu trong <code>docs/ky-thuat/</code></td><td>Làm nền, luôn nhắc khác biệt dòng máy</td></tr><tr><td><code>pending_workshop</code></td><td>Số tạm trong <code>machines.json</code> trước G0 nhịp 2</td><td>Không vào tập train chuẩn, luôn có cảnh báo trên phiếu</td></tr><tr><td><code>synthetic_draft</code></td><td>Biến thể sinh từ khối thật, đã qua bộ kiểm</td><td>Chỉ dùng sau G2, có giới hạn tỷ lệ</td></tr><tr><td><code>external_unverified</code></td><td>Nguồn ngoài hoặc phỏng đoán</td><td>Không tự xuất .DAT, không vào tập train</td></tr></table>
+
+<h3>2.4. Hai tuyến trả lời</h3>
+<ul>
+<li><b>Tuyến 1 (mặc định):</b> bộ luật tích hợp cộng tra cứu 3 thư viện, chạy offline.</li>
+<li><b>Tuyến 2 (khi bật):</b> model qua API như hiện nay, hoặc model chạy trong xưởng sau G2. Đầu ra vẫn qua bộ kiểm. Có lỗi thì cho model tự sửa một lần; vẫn hỏng thì quay về Tuyến 1.</li>
+<li>Thời gian trả lời đo khi làm, chưa đặt con số.</li>
+</ul>
+
+<h3>2.5. Lịch gắn vào lộ trình 8 tuần</h3>
+<table><tr><th>Mốc</th><th>Việc của Bộ não</th><th>Gắn với việc đã có trong spec</th></tr><tr><td>G0 (tuần 1–2)</td><td>Không code. Gom .DAT bo cổ đã dệt đạt kèm ghi chú lỗi</td><td>c18, d14</td></tr><tr><td>Tuần 3</td><td>Đọc .DAT cũ (giải nén, tách lưới, bảng màu, Option Line) để thay ô vùng chữ; lưu kết quả đọc thành hồ sơ bo cổ polo 12G đầu tiên. <code>scripts/g0/write_dat.py</code> đã có phần đọc ngược để dùng lại</td><td>Chữ bo cổ ghi vào .DAT cũ (12/12), bộ ghi .dat c17</td></tr><tr><td>Tuần 4</td><td>Ghi vết sửa tay theo dạng bản ghi diff; đưa số đo G0 vào hồ sơ; sao lưu mỗi đêm</td><td>Lưu vết sửa tay, nạp số G0, sao lưu (14/12)</td></tr><tr><td>Tuần 5</td><td>Đo G1-EVAL 17/20 trên bộ luật; gom câu rớt vào từ điển xưởng</td><td>Lớp AI hiểu tiếng Việt</td></tr><tr><td>Tuần 6–7</td><td>Không thêm việc; ghi lại các lần thợ sửa trong UAT</td><td>G1, tuần đệm</td></tr><tr><td>Tuần 8</td><td>Số hóa kho thành <code>motif_blocks</code>; MCP bản chỉ đọc và tra cứu 3 thư viện nếu David chốt câu 1</td><td>Số hóa kho .DAT cũ, đặc tả MCP</td></tr><tr><td>Sau G2</td><td>Tool MCP ghi dữ liệu, sinh dữ liệu tổng hợp, fine-tune model chạy trong xưởng, chọn cỡ model trên máy thật</td><td>LoRA sau G2 (spec 2.36)</td></tr></table>
+
+<h3>2.6. Ngưỡng để dùng model chạy trong xưởng</h3>
+<p>Chỉ bật model khi đạt đủ cả 4 ngưỡng, đo sau G2:</p>
+<ol>
+<li>Hiểu câu tiếng Việt cao hơn bộ luật trên G1-EVAL, giải được các câu bộ luật đang rớt.</li>
+<li>Không có lỗi nào lọt bộ kiểm.</li>
+<li>Ít nhất 98% đầu ra là JSON hợp lệ.</li>
+<li>Trên 10 mẫu bo cổ 12G thật, thợ phải sửa lại toàn bộ Option Line hoặc hàng bo ở dưới 2 mẫu.</li>
+</ol>
+
+<h3>2.7. Bộ câu bối cảnh C01–C06</h3>
+<ul>
+<li>Tách khỏi mốc 17/20 của G1 (<code>docs/test-log/g1-eval-cau-hoi.md</code> mục 4), dùng làm bài nghiệm thu riêng cho phần tra cứu và cho model sau này.</li>
+<li>C02: Option Line là chưa thử, không phải đã kiểm chứng.</li>
+<li>C03: cần số đo G0 nhịp 2 mới chấm được.</li>
+<li>C04 (mở mẫu cũ, chỉ đổi chữ) trùng việc tuần 3, dùng làm bài thử của tuần 3.</li>
+</ul>
+
+<h2>3. Câu hỏi chờ David chốt</h2>
+<ol>
+<li>MCP chỉ đọc và tra cứu 3 thư viện: thêm vào tuần 8, hay để sau G2?</li>
+<li>Ảnh và .DAT mẫu thật trong bộ nhớ xưởng có được đồng bộ lên Drive của xưởng không?</li>
+<li>Sau G2, có gửi Recipe đã ẩn danh ra GPU thuê để train không, hay chỉ train trên máy trong xưởng?</li>
+</ol>
+
+<h2>4. Đối chiếu bản nháp 1.0 (Antigravity, 12/12)</h2>
+<p>Bản này thay bản nháp 1.0 trên cùng nhánh. Những điểm đổi so với bản nháp:</p>
+<table><tr><th>Điểm</th><th>Bản nháp 1.0</th><th>Bản này</th></tr><tr><td>Hướng tổng thể</td><td>3 thư viện của xưởng, model chỉ là phần cắm vào</td><td>Giữ. Khớp mục Bộ não KnitAI của spec (3 phần do xưởng sở hữu).</td></tr><tr><td>Recipe DSL</td><td>AI sinh JSON ngắn, engine dựng lưới và ghi .DAT</td><td>Giữ. Ánh xạ xuống 6 lệnh có sẵn trong <code>commands_schema</code>.</td></tr><tr><td>Bộ kiểm V01–V12</td><td>12 luật chặn trước khi xuất</td><td>Giữ. 5 luật đã có trong engine (float, số màu mỗi hàng, ô lẻ, khổ kim, vùng khóa), dùng lại, không viết lại.</td></tr><tr><td>Dữ liệu từ bản thợ sửa</td><td>Bản ghi diff giữa bản nháp và bản dệt đạt</td><td>Giữ. Đây là phần 3 "Bộ nhớ xưởng" của spec.</td></tr><tr><td>Nhãn tin cậy</td><td>5 bậc, nhãn thấp nhất thắng</td><td>Giữ. Đặc tả MCP hiện có 3 nhãn, cần sửa lên 5.</td></tr><tr><td>"Đã chốt 12/12"</td><td>5 quyết định ghi là đã chốt</td><td>Sửa. Spec không ghi các quyết định này. Hướng chung được David duyệt ngày 14/12 theo bản này.</td></tr><tr><td>Nhịp A song song G0</td><td>Viết script giải mã 12–50 file .DAT trong G0</td><td>Sửa. c18 chỉ cho script giảm rủi ro G0. Đọc .DAT cũ cần cho tuần 3, nên làm ở tuần 3.</td></tr><tr><td>Nhịp B, RAG, MCP ở tuần 3–5</td><td>Thêm nút, 4 tool MCP, RAG</td><td>Sửa. Lộ trình tuần 3–5 ghi rõ không làm việc khác. Dời sau G1.</td></tr><tr><td>4 tool MCP</td><td>Có 2 tool ghi dữ liệu</td><td>Sửa. Đặc tả MCP bản đầu chỉ đọc và chạy thử. Tool ghi để sau.</td></tr><tr><td>Dữ liệu tổng hợp tuần 6–7</td><td>Sinh 3.000–5.000 mẫu</td><td>Sửa. Tuần 6 là UAT, tuần 7 là đệm. Dời sau G2 cùng fine-tune.</td></tr><tr><td>Ollama, model 3B/7B</td><td>Chạy offline qua Ollama</td><td>Ollama đang hoãn từ 07/12. Chọn cỡ model sau G2, đo trên máy xưởng thật.</td></tr><tr><td>Câu C02</td><td>Option Line bo cổ "đã kiểm chứng"</td><td>Sai so với spec: Option Line mặc định xưởng chưa thử trên KnitPaint.</td></tr><tr><td>Các con số</td><td>Dưới 100 ms, giảm 10–50 lần dữ liệu, 3.000–5.000 mẫu trong 1–2 ngày, tối đa 5 giây</td><td>Chưa đo. Bỏ; đo khi làm.</td></tr><tr><td>Gửi dữ liệu ra GPU thuê</td><td>Recipe ẩn danh đi train ngoài xưởng</td><td>Chờ David chốt (câu 3, mục 3).</td></tr><tr><td>Chữ mẫu tên riêng</td><td>Dùng trong câu thử</td><td>Dùng chữ trung tính (c19).</td></tr></table>
+<p>Nguồn đã đối chiếu: spec bản 2.51 (mục Bộ não KnitAI, lộ trình 8 tuần, c17, c18), <code>docs/mcp/knitai-mcp-server.md</code>, <code>scripts/g0/write_dat.py</code>, <code>backend/engine/locate.py</code>, <code>backend/engine/float_check.py</code>, <code>backend/app/ai/intent.py</code>. Chưa kiểm: cách tách 20 cột Option Line trái và phải trong .DAT, vì <code>write_dat.py</code> chưa đọc phần này.</p>
+</body>
+</html>

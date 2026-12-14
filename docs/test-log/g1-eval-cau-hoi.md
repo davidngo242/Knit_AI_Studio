@@ -1,7 +1,7 @@
 # G1-EVAL · Bộ 20 câu hỏi mẫu đo cổng G1 (Bước 1)
 
-- **Trạng thái:** Chờ Claude duyệt Bước 1 (`docs/tasks/agent/G1-EVAL.md`); **chưa** tạo `docs/test-log/g1-eval.md` chính thức.
-- **Mục tiêu G1:** `AI hiểu ≥ 17/20 câu tiếng Việt` chạy bắt buộc trên **bộ luật tích hợp mặc định (`rules`, offline)** trước (spec mục *Lộ trình & các cổng kiểm chứng*; `docs/tham-khao/bo-tai-lieu-g0-07-12.md` mục 6).
+- **Trạng thái:** Claude đã duyệt Bước 1 ngày 14/12/2026 sau 3 chỉnh (Q06 đổi thành câu mơ hồ, ghi chú chấm Q19..Q20, 2 ghi chú mục 3 đã chốt); **chưa** tạo `docs/test-log/g1-eval.md` chính thức.
+- **Mục tiêu G1:** `AI hiểu ≥ 17/20 câu tiếng Việt` chạy bắt buộc trên **bộ luật tích hợp mặc định (`rules`, offline)** trước (spec mục *Lộ trình & các cổng kiểm chứng*; `docs/tham-khao/bo-tai-lieu-g0-07-12.md` mục 6). Khi báo điểm, ghi thêm điểm riêng của `Q01..Q18` (18 câu kiểm AI hiểu câu tiếng Việt), vì `Q19..Q20` chỉ kiểm câu trả lời mẫu (xem mục 3).
 - **Cơ cấu (20 câu, hoàn toàn không dùng tên/logo khách — `c19`):**
   - `Q01..Q08` (8 câu): tạo mẫu mới (`POST /api/ai/parse`, `base_motif=null`)
   - `Q09..Q12` (4 câu): sửa/biến tấu mẫu (`POST /api/ai/parse` kèm `base_motif`)
@@ -50,7 +50,7 @@ Dùng chung cho `POST /api/commands/plan` (khớp `PlanRequest` trong `backend/a
 | **Q03** | `bo co 12g sọc ngang xanh navy trắng 38x7.5 cm` | `{"text": "...", "base_motif": null}` | `piece="polo"`, `gauge="12G"`, `motif="stripe"`, `motif_found=true`, màu Xanh navy & Trắng, `38 × 7.5 cm`, `unknown=[]` | `piece == "polo" and gauge == "12G" and motif == "stripe" and motif_found and "#1f3a5f" in colors[:3] and "#f6f5ef" in colors[:3] and width_cm == 38.0 and height_cm == 7.5 and not unknown` |
 | **Q04** | `thân áo cổ V họa tiết Noel 7G 45x58 cm` | `{"text": "...", "base_motif": null}` | `piece="vneck"`, `palette_id="noel"`, `motif="snow"`, `gauge="7G"`, `45 × 58 cm`, `unknown=[]` | `piece == "vneck" and palette_id == "noel" and motif == "snow" and gauge == "7G" and width_cm == 45.0 and height_cm == 58.0 and not unknown` |
 | **Q05** | `bo tay kẻ caro xanh rêu vàng 12G 22x7 cm` | `{"text": "...", "base_motif": null}` | `piece="cuff"`, `motif="check"`, `motif_found=true`, `gauge="12G"`, có Xanh rêu `#2f5d50` & Vàng (`#c9a227` theo bộ `forest` hoặc `#d9a441`), `22 × 7 cm`, `unknown=[]` | `piece == "cuff" and motif == "check" and motif_found and gauge == "12G" and "#2f5d50" in colors[:4] and ("#c9a227" in colors[:4] or "#d9a441" in colors[:4]) and width_cm == 22.0 and height_cm == 7.0 and not unknown` |
-| **Q06** | `bo cổ polo 12G nền trắng chữ “AN PHÁT” đỏ đô 42x8 cm` | `{"text": "...", "base_motif": null}` | `piece="polo"`, `gauge="12G"`, `motif="text"`, `text="AN PHÁT"`, nền `#f6f5ef`, có Đỏ đô `#8a1f2b`, `42 × 8 cm`, `unknown=[]` | `piece == "polo" and gauge == "12G" and motif == "text" and motif_found and text == "AN PHÁT" and colors[0] == "#f6f5ef" and "#8a1f2b" in colors[:2] and width_cm == 42.0 and height_cm == 8.0 and not unknown` |
+| **Q06** | `làm bo cổ giống mẫu hôm trước nhé` | `{"text": "...", "base_motif": null}` | Câu mơ hồ: chỉ nhận ra `piece="polo"`; không bịa họa tiết, màu, cỡ kim, kích thước; `confidence="thấp"` để app hỏi lại | `piece == "polo" and not motif_found and confidence == "thấp" and gauge is None and width_cm is None and text is None` |
 | **Q07** | `áo sát nách 7G hình tuần lộc đỏ kem` | `{"text": "...", "base_motif": null}` | `piece="vest"`, `gauge="7G"`, báo chưa hỗ trợ `"tuần lộc"` (`motif_found=false`), giữ đủ Đỏ & Kem (không bịa họa tiết) | `piece == "vest" and gauge == "7G" and "tuần lộc" in unknown and not motif_found and "#b3362f" in colors[:3] and "#efe6d2" in colors[:3]` |
 | **Q08** | `khăn quàng hoa nhí pastel 7G` | `{"text": "...", "base_motif": null}` | `piece="scarf"`, `motif="flower"`, `motif_found=true`, `palette_id="pastel"`, `gauge="7G"`, `width_cm=null`, `unknown=[]` | `piece == "scarf" and motif == "flower" and motif_found and palette_id == "pastel" and gauge == "7G" and width_cm is None and not unknown` |
 
@@ -85,8 +85,8 @@ Dùng chung cho `POST /api/commands/plan` (khớp `PlanRequest` trong `backend/a
 
 ## 3. Ghi chú chờ Claude chốt khi duyệt Bước 1
 
-1. **Cách chấm nhóm Tư vấn (`Q19..Q20`):** theo `docs/tasks/agent/G1-EVAL.md`, API hiện chỉ có `POST /api/ai/explain` nhận `ExplainRequest` có cấu trúc (chưa có endpoint hỏi đáp tự do). Bảng trên chấm `Q19..Q20` trực tiếp qua `POST /api/ai/explain` với ngữ cảnh tương ứng; xin Claude xác nhận giữ cách chấm này ở Bước 2.
-2. **Câu `Q03` gõ lẫn có dấu + không dấu (`"bo co 12g sọc ngang..."`):** giữ nguyên câu thực tế này trong bộ 20 câu (không sửa câu cho dễ qua) để phản ánh đúng hành vi người dùng thật ở xưởng.
+1. **Cách chấm nhóm Tư vấn (`Q19..Q20`)** (Claude chốt 14/12: giữ cách chấm này; câu tiếng Việt không đi vào API nên 2 câu này chỉ kiểm câu trả lời mẫu, không kiểm AI hiểu): theo `docs/tasks/agent/G1-EVAL.md`, API hiện chỉ có `POST /api/ai/explain` nhận `ExplainRequest` có cấu trúc (chưa có endpoint hỏi đáp tự do). Bảng trên chấm `Q19..Q20` trực tiếp qua `POST /api/ai/explain` với ngữ cảnh tương ứng; xin Claude xác nhận giữ cách chấm này ở Bước 2.
+2. **Câu `Q03` gõ lẫn có dấu + không dấu (`"bo co 12g sọc ngang..."`)** (Claude chốt 14/12: đồng ý): giữ nguyên câu thực tế này trong bộ 20 câu (không sửa câu cho dễ qua) để phản ánh đúng hành vi người dùng thật ở xưởng.
 
 ---
 
@@ -99,7 +99,7 @@ Dùng chung cho `POST /api/commands/plan` (khớp `PlanRequest` trong `backend/a
 | Mã | Nhóm bối cảnh | Câu hỏi / tình huống mẫu | Đầu vào ngữ cảnh dự kiến | Hành vi mong đợi (tách biệt G1) |
 |---|---|---|---|---|
 | **C01** | Thư viện Hoa văn & Khối mũi (`motif_blocks`) | `áo sát nách 7G lấy hình tuần lộc trong kho mẫu xưởng, đỏ kem` | `motif_blocks` có mảnh `tuan_loc_7g` cắt từ file cũ đã kiểm float | Tìm khớp `motif_blocks` (giải được tình huống `Q07` thay vì báo `unsupported`), áp bảng Đỏ–Kem, chạy kiểm float trước khi trả lưới |
-| **C02** | Bối cảnh Kỹ thuật & Mặt hàng (`tech_profiles`) | `bo cổ polo 12G chữ "AN PHÁT", áp cấu hình Option Line bo cổ chuẩn xưởng` | `tech_profiles` trích từ `.DAT` 12G đã dệt đạt (`SES122S` / `WSG122SV`) | Nạp đúng hồ sơ Option Line (`R6`, `L11`, `L7`, `R2`, `R11` theo loại mảnh đã kiểm chứng), gắn nhãn nguồn hồ sơ và qua validator cứng |
+| **C02** | Bối cảnh Kỹ thuật & Mặt hàng (`tech_profiles`) | `bo cổ polo 12G chữ "HOA SEN", áp cấu hình Option Line bo cổ chuẩn xưởng` | `tech_profiles` trích từ `.DAT` 12G đã dệt đạt (`SES122S` / `WSG122SV`) | Nạp đúng hồ sơ Option Line (`R6`, `L11`, `L7`, `R2`, `R11` theo loại mảnh đã kiểm chứng), gắn nhãn nguồn hồ sơ và qua validator cứng |
 | **C03** | Bối cảnh Kỹ thuật & Mặt hàng (`tech_profiles`) | `thân áo 7G sợi len lông cừu dài thêm 4 cm` | `tech_profiles` có `rows_per_cm` đã đo thật ở G0 Nhịp 2 cho 7G sợi len | Quy đổi `round(4 * rows_per_cm_thật)` bằng số đã kiểm chứng (không còn ghi cảnh báo mật độ `TẠM`) |
 | **C04** | Đọc file cũ & kế thừa kỹ thuật | `mở mẫu bo cổ 12G tuần trước, giữ cấu trúc bo và Option Line, chỉ đổi chữ thành "HÒA BÌNH"` | File `.DAT` / mẫu cũ trong thư viện cục bộ (đã dệt đạt) | Giữ nguyên vùng bo + dải Option Line gốc, chỉ tái sinh vùng chữ bằng font 12G và chạy lại kiểm float/khổ kim |
 | **C05** | Bối cảnh Ngôn ngữ xưởng (`workshop_lexicon`) | `bo co 12g mau xanh than chu trang, bo 11 10 hang` | `workshop_lexicon` có ánh xạ khẩu ngữ (`xanh than` → `#1f3a5f`, `bo 11` → bo 1×1) | Hiểu đúng `piece="polo"`, `gauge="12G"`, nền `#1f3a5f`, chữ `#f6f5ef`, kèm lệnh phủ bo 1×1 dài 10 hàng |

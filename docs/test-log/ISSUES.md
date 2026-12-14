@@ -62,6 +62,9 @@
 | AG-058 | Tài liệu tự mâu thuẫn | Trung bình | Sửa một phần (PR #80/#81 xong số liệu; còn chốt thuật ngữ `carrier` & `Front/Back`) | Thuật ngữ, đơn vị và con số viết không thống nhất giữa các tài liệu: bo cổ `40×8 cm` (12G) ghi `189×44` vs `188×54`, `10 MB` vs `15 MB`, `cò sợi`/`bộ dẫn sợi`/`đầu dẫn sợi`, `mặt phải`/`mặt trước`, tên nút hướng dẫn, và `14G`/`504-864` còn sót |
 | AG-059 | Tài liệu lệch code | Trung bình | Đã sửa PR #80, PR #92, PR #106 | `docs/ui-ux/mockup.html` và `phan-tich-yeu-cau.md` lệch mạnh giao diện thật (thiếu `#cai-dat`, `#tinh-dang`, tab Lệnh, SegFormer, mã 0–255, i18n, wizard 2 tầng, vẫn ghi tablet/sáng-tối); kiểm tra phiếu UI-001..005 xác nhận không có phiếu xong chưa đóng và chỉ rõ nguyên nhân UI-004 (`VariantsView.tsx:56` + `LibraryView.tsx:134`) |
 | AG-060 | Tài liệu lệch code | Thấp | Cần David chọn (quy ước `CLAUDE.md` & `START.md`) | Đối chiếu quy ước `CLAUDE.md` với tài liệu và lịch sử commit: quy tắc commit/comment tiếng Anh, quy tắc gom 1 PR tài liệu/ngày (4 PR spec trong 43 phút chiều 08/12), mục lục/quyền đẩy `ISSUES.md` ở `CLAUDE.md` và `docs/tasks/START.md` chưa đồng bộ |
+| AG-061 | Bug | Cao | Mới | `PALETTE_WORDS` (`"navy"`) chiếm trước `"xanh navy"` rồi hút `"trắng"` (`#f6f5ef`) về kem `#efe6d2` và đẩy lên nền `colors[0]`, làm trượt `Q01`, `Q03`, `Q11` ở G1-EVAL offline (`16/20 < 17/20`) |
+| AG-062 | Bug | Trung bình | Mới | `_Text.accented` bật nhị phân theo cả câu khi có 1 dấu nên bỏ sót cụm gõ thiếu dấu trong câu gõ lẫn (`"bo co 12g sọc ngang..."` → `piece=None`), làm trượt `Q03` ở G1-EVAL |
+| AG-063 | Bug | Cao | Mới | `commands_plan.plan_rules` không tách mệnh đề theo `"và"` và chỉ `re.search` 1 lần nên nuốt mất vế chỉnh kích thước thứ hai (`"hẹp bớt 4 kim"`) mà không báo vào `unknown`, làm trượt `Q16` ở G1-EVAL |
 
 ---
 
@@ -1554,3 +1557,64 @@
   - `docs/tasks/START.md:18,21`: `- "test-log": theo docs/tasks/antigravity-test-log-prompt.md (mục 1 đến 4; nhánh ag/test-log-YYYYMMDD).` · `Không push main, không force push, không tự merge.`
 - Gợi ý giải pháp: Claude cập nhật `CLAUDE.md` và `docs/tasks/START.md` trong đợt gom PR tài liệu kế tiếp để đồng bộ quy trình làm việc hiện hành.
 - Trạng thái: Cần David chọn (quy ước `CLAUDE.md` & `START.md`)
+
+### AG-061 `PALETTE_WORDS` (`"navy"`) chiếm mất `"xanh navy"` và hút màu Trắng `#f6f5ef` thành Kem `#efe6d2` lên `colors[0]`, làm trượt `Q01`, `Q03`, `Q11` ở G1-EVAL
+- Ngày giờ (giờ VN), máy: 14/12/2026 17:17, devbox (G1-EVAL Bước 2)
+- Loại: Bug
+- Mức độ: Cao
+- Vị trí: `backend/app/ai/rules.py:22,48,51,140-145,165-184`
+- Cách tái hiện:
+  ```bash
+  backend/.venv/bin/python scripts/g1_eval_run.py --rounds 2
+  ```
+- Thực tế / Mong đợi:
+  - Thực tế:
+    1. `Q01` (`Bo cổ polo 12G chữ "KNIT" nền xanh navy chữ trắng 40x8 cm, 2 màu`): API trả `palette_id="navy"`, `color_names=["Trắng"]`, `colors=["#efe6d2", "#1f3a5f", "#d9a441", "#b3362f"]` → trượt `colors[0] == '#1f3a5f'` (màu nền bị đổi thành Kem `'#efe6d2'`) và `'#f6f5ef' in colors[:2]`.
+    2. `Q03` (`bo co 12g sọc ngang xanh navy trắng 38x7.5 cm`): API trả `palette_id="navy"`, `colors=["#efe6d2", "#1f3a5f", "#d9a441", "#b3362f"]` → trượt `'#f6f5ef' in colors[:3]`.
+    3. `Q11` (`đổi thành 2 màu trắng với xanh navy, nền trắng`): API trả `palette_id="navy"`, `colors=["#efe6d2", "#1f3a5f", "#d9a441", "#b3362f"]` → trượt `colors[0] == '#f6f5ef'` (nền Trắng bị đổi thành Kem `'#efe6d2'`).
+  - Mong đợi (theo `docs/test-log/g1-eval-cau-hoi.md` mục 2): Khi người dùng gọi tên màu cụ thể (`"xanh navy"`, `"trắng"`, `"nền xanh navy"`, `"nền trắng"`), `colors[0]` phải giữ đúng màu nền (`#1f3a5f` ở `Q01`, `#f6f5ef` ở `Q11`) và giữ đúng hex `#f6f5ef` của màu Trắng thay vì bị bảng `"navy"` hút sang `#efe6d2`.
+- Bằng chứng:
+  - `backend/app/ai/rules.py:22`: `"navy": ("xanh navy", ["#1f3a5f", "#efe6d2", "#d9a441", "#b3362f"]),` (bảng màu mặc định `navy` chứa `#efe6d2`, không có `#f6f5ef`).
+  - `backend/app/ai/rules.py:48,140-145`: `PALETTE_WORDS` có `("navy", "navy")` chạy trước `COLOR_WORDS` (`:51`: `("xanh navy", "Xanh navy", "#1f3a5f")`). Khi khớp `"navy"`, `t.take(m)` khóa vùng `"navy"` khiến vòng tìm màu lẻ `:165-171` bỏ sót `"xanh navy"` (và không đánh dấu `is_bg` cho `"nền xanh navy"`).
+  - `backend/app/ai/rules.py:177-184`: vì `out.palette_id == "navy"` đã bật, màu lẻ còn lại (`"trắng"`, `#f6f5ef`) đi vào nhánh `min(base, key=lambda b: _dist(b, h))` và bị hút về `#efe6d2` đứng đầu `colors[0]`.
+- Gợi ý giải pháp: Không ghép `"navy"` thành bảng màu cứng khi đi cùng `"xanh navy"` hoặc khi câu đã nêu rõ ≥ 2 màu lẻ cụ thể (`"trắng với xanh navy"`, `"nền xanh navy chữ trắng"`); ưu tiên `COLOR_WORDS` (`"xanh navy"`) trước `"navy"` trong `PALETTE_WORDS` (chỉ áp `palette_id="navy"` cho `"tông navy"` / `"xanh đậm"` hoặc khi không có màu lẻ đối nghịch).
+- Trạng thái: Mới
+
+### AG-062 Bộ luật `_Text.accented` bật chế độ bắt buộc có dấu toàn câu khi có 1 dấu, làm rơi `piece="polo"` ở câu gõ lẫn (`Q03`)
+- Ngày giờ (giờ VN), máy: 14/12/2026 17:17, devbox (G1-EVAL Bước 2)
+- Loại: Bug
+- Mức độ: Trung bình
+- Vị trí: `backend/app/ai/rules.py:92-104`
+- Cách tái hiện:
+  ```bash
+  backend/.venv/bin/python scripts/g1_eval_run.py --rounds 2
+  ```
+- Thực tế / Mong đợi:
+  - Thực tế: Với `Q03` (`"bo co 12g sọc ngang xanh navy trắng 38x7.5 cm"`), API `/api/ai/parse` trả `piece=None` (`understood` không có `piece`), trượt tiêu chí `piece == 'polo'`.
+  - Mong đợi (`docs/test-log/g1-eval-cau-hoi.md` mục 2 & mục 3 ghi chú 2): Câu người thật gõ lẫn có dấu + không dấu vẫn phải nhận ra `piece="polo"` từ `"bo co"`.
+- Bằng chứng:
+  - `backend/app/ai/rules.py:95-100`:
+    `self.accented = bool(VN_MARKS.search(self.low))`
+    `self.hay = self.low if self.accented else strip_accents(self.low)`
+    `key = word if self.accented else strip_accents(word)`
+  - Khi câu có `"sọc"` và `"trắng"`, `self.accented` trở thành `True`, ép `_Text.find("bo cổ")` tìm đúng `"bo cổ"` có dấu trên chuỗi `"bo co ..."` nên không khớp.
+- Gợi ý giải pháp: Với các cụm từ nhiều tiếng hoặc không nằm trong nhóm dễ nhầm dấu (như `"tim"` vs `"tím"` ở `rules.py:4`), cho phép đối chiếu dự phòng trên bản đã bỏ dấu khi tìm có dấu không ra.
+- Trạng thái: Mới
+
+### AG-063 `commands_plan.plan_rules` không tách hai lệnh chỉnh kích thước nối bằng `"và"` (`"ngắn bớt 6 hàng và hẹp bớt 4 kim"`), làm rơi `delete col` mà không báo `unknown` (`Q16`)
+- Ngày giờ (giờ VN), máy: 14/12/2026 17:17, devbox (G1-EVAL Bước 2)
+- Loại: Bug
+- Mức độ: Cao
+- Vị trí: `backend/app/ai/commands_plan.py:130,205`
+- Cách tái hiện:
+  ```bash
+  backend/.venv/bin/python scripts/g1_eval_run.py --rounds 2
+  ```
+- Thực tế / Mong đợi:
+  - Thực tế: Với `Q16` (`"ngắn bớt 6 hàng và hẹp bớt 4 kim"`), `POST /api/commands/plan` chỉ trả `steps=[{"op": "delete", "axis": "row", "at": 10, "count": 6}]`, `unknown=[]` — bỏ sót hoàn toàn bước `delete` 4 kim ở trục `col` và không cảnh báo vào `unknown`.
+  - Mong đợi (`docs/test-log/g1-eval-cau-hoi.md` mục 2 `Q16`): Trả đủ 2 bước `[("delete", "row", 6), ("delete", "col", 4)]`, `notes=[]`, `unknown=[]`.
+- Bằng chứng:
+  - `backend/app/ai/commands_plan.py:130`: `clauses = [s.strip() for s in re.split(r"[,;.\n]|\brồi\b|\bsau đó\b|\broi\b|\bsau do\b|\bxong\b", text) if s.strip()]` (không tách ở `"và"` để tránh vỡ câu như `"hoán đổi trắng và đỏ"`).
+  - `backend/app/ai/commands_plan.py:205`: nhánh chỉnh kích thước chỉ gọi `re.search(...)` một lần trên cả cụm `cl.hay`, nên sau khi khớp `"ngắn bớt 6 hàng"` hàm `continue` qua cụm tiếp theo và nuốt mất `"và hẹp bớt 4 kim"`.
+- Gợi ý giải pháp: Dùng `re.finditer` cho nhánh chỉnh kích thước để quét hết các cặp `(hướng, số, đơn vị)` trong cùng một cụm (chú ý phân tách `grow` và `dài/ngắn/rộng/hẹp` theo từng vế khớp hoặc tách trước tại `"và"` khi hai bên đều là động từ/tính từ chỉnh kích thước thay vì cặp tên màu).
+- Trạng thái: Mới

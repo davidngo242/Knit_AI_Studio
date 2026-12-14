@@ -99,26 +99,13 @@ Dùng chung cho `POST /api/commands/plan` (khớp `PlanRequest` trong `backend/a
 | Mã | Nhóm bối cảnh | Câu hỏi / tình huống mẫu | Đầu vào ngữ cảnh dự kiến | Hành vi mong đợi (tách biệt G1) |
 |---|---|---|---|---|
 | **C01** | Thư viện Hoa văn & Khối mũi (`motif_blocks`) | `áo sát nách 7G lấy hình tuần lộc trong kho mẫu xưởng, đỏ kem` | `motif_blocks` có mảnh `tuan_loc_7g` cắt từ file cũ đã kiểm float | Tìm khớp `motif_blocks` (giải được tình huống `Q07` thay vì báo `unsupported`), áp bảng Đỏ–Kem, chạy kiểm float trước khi trả lưới |
-| **C02** | Bối cảnh Kỹ thuật & Mặt hàng (`tech_profiles`) | `bo cổ polo 12G chữ "HOA SEN", áp cấu hình Option Line bo cổ chuẩn xưởng` | `tech_profiles` trích từ `.DAT` 12G đã dệt đạt (`SES122S` / `WSG122SV`) | Nạp đúng hồ sơ Option Line (`R6`, `L11`, `L7`, `R2`, `R11` theo loại mảnh đã kiểm chứng), gắn nhãn nguồn hồ sơ và qua validator cứng |
+| **C02** | Bối cảnh Kỹ thuật & Mặt hàng (`tech_profiles`) | `bo cổ polo 12G chữ "HOA SEN", áp cấu hình Option Line bo cổ chuẩn xưởng` | `tech_profiles` trích từ `.DAT` 12G đã dệt đạt (`SES122S` / `WSG122SV`) | Nạp đúng hồ sơ Option Line (`R6`, `L11`, `L7`, `R2`, `R11` theo loại mảnh; Option Line mặc định xưởng chưa thử trên KnitPaint nên nhãn còn ở mức chưa kiểm chứng), gắn nhãn nguồn hồ sơ và qua validator cứng |
 | **C03** | Bối cảnh Kỹ thuật & Mặt hàng (`tech_profiles`) | `thân áo 7G sợi len lông cừu dài thêm 4 cm` | `tech_profiles` có `rows_per_cm` đã đo thật ở G0 Nhịp 2 cho 7G sợi len | Quy đổi `round(4 * rows_per_cm_thật)` bằng số đã kiểm chứng (không còn ghi cảnh báo mật độ `TẠM`) |
 | **C04** | Đọc file cũ & kế thừa kỹ thuật | `mở mẫu bo cổ 12G tuần trước, giữ cấu trúc bo và Option Line, chỉ đổi chữ thành "HÒA BÌNH"` | File `.DAT` / mẫu cũ trong thư viện cục bộ (đã dệt đạt) | Giữ nguyên vùng bo + dải Option Line gốc, chỉ tái sinh vùng chữ bằng font 12G và chạy lại kiểm float/khổ kim |
 | **C05** | Bối cảnh Ngôn ngữ xưởng (`workshop_lexicon`) | `bo co 12g mau xanh than chu trang, bo 11 10 hang` | `workshop_lexicon` có ánh xạ khẩu ngữ (`xanh than` → `#1f3a5f`, `bo 11` → bo 1×1) | Hiểu đúng `piece="polo"`, `gauge="12G"`, nền `#1f3a5f`, chữ `#f6f5ef`, kèm lệnh phủ bo 1×1 dài 10 hàng |
 | **C06** | Cổng Validator chặn gợi ý AI sai cơ khí | Đầu vào giả lập AI gợi ý nháp có mã `118` (chỉ SWG-V) hoặc lưới `600` kim ở `12G` (vượt `576`) | Bản nháp mã mũi + Option Line sinh bởi AI (RAG hoặc fine-tune) | Validator tất định bắt buộc chặn, chỉ rõ mã/cột/hàng vi phạm, cấm xuất file xuống máy cho tới khi sửa và thợ kiểm trên KnitPaint |
 
-### 4.2. Kiến trúc đề xuất đã thống nhất với David (12/12/2026)
+### 4.2. Kiến trúc
 
-1. **Ba thư viện bối cảnh dùng chung toàn xưởng (local-first, mở rộng từ `backend/app/library/store.py`):**
-   - `tech_profiles` (hồ sơ Option Line, mật độ thật, khối bắt mũi/bo/kết mũi theo `7G`/`12G` và loại mảnh),
-   - `motif_blocks` (mảnh hoa văn/vặn thừng/đục lỗ từ file cũ),
-   - `workshop_lexicon` (từ điển khẩu ngữ/màu xưởng và cặp câu hỏi ↔ lệnh đã sửa đúng).
-   - **Không đưa lớp Khách hàng/Thương hiệu vào giai đoạn đầu** để bảo đảm `c19` (không rò rỉ logo/mẫu giữa các khách). Khi bật LLM online chỉ gửi nhãn/từ điển kỹ thuật đã tách sạch, tuyệt đối không gửi ảnh hay `.DAT` gốc.
-2. **Lộ trình 2 giai đoạn tiến tới Fine-tune riêng (với quy mô kho cũ hiện tại `< 100` file):**
-   - **Giai đoạn 1 (Trích xuất + RAG cục bộ + Bánh đà dữ liệu):** dùng ngay trên `< 100` file cũ, đồng thời chuẩn hóa sớm bản ghi mẫu *"Đã dệt đạt"* và **cặp diff** `(bản nháp AI → bản .DAT thợ đã sửa trong KnitPaint và dệt đạt)` ngay sau G0 (Tuần 4–5) để không lãng phí dữ liệu UAT Tuần 6–8.
-   - **Giai đoạn 2 (Fine-tune sớm theo 5 đòn bẩy tăng tốc):**
-     1. *Fine-tune trên KnitAI Recipe DSL (JSON cấu trúc)* thay vì pixel/byte `.DAT` thô (giảm 10–50 lần nhu cầu dữ liệu).
-     2. *Nhân bản dữ liệu tổng hợp có kiểm chứng (Synthetic Augmentation + Back-translation):* cắt 30–50 `.DAT` thật thành khối chức năng → tổ hợp biến thể qua Validator cứng → sinh ngược 5–10 cách nói tiếng Việt xưởng để tạo `3.000–5.000` mẫu sạch chỉ trong 1–2 ngày.
-     3. *Bootstrap từ kho `.PAK` / Help KnitPaint chuẩn* đã giải mã trong `docs/ky-thuat/` (gắn nhãn nguồn `verified_workshop` > `knitpaint_package` > `synthetic_draft`; không trộn số liệu `pending_workshop` vào tập chuẩn trước G0 Nhịp 2).
-     4. *Tách 2 mô hình nhỏ chuyên biệt:* Model A (`Qwen 3B–7B` QLoRA) sinh Recipe DSL + lệnh + gợi ý nháp Option Line chạy cục bộ được; phần họa tiết mới ưu tiên Vector/SVG → rasterizer không khử răng cưa + quantize/denoise/float-fix trước khi cần Diffusion LoRA.
-     5. *Học từ diff sửa của thợ (DPO/SFT):* 100 cặp diff thật trước–sau KnitPaint giá trị hơn hàng nghìn mẫu ngẫu nhiên.
-   - **Nguyên tắc an toàn bắt buộc:** mọi gợi ý nháp mã mũi & Option Line từ mô hình fine-tune đều phải đi qua **(1) Validator tất định cứng** và **(2) Thợ mở kiểm lại trong KnitPaint** trước khi chạy máy thật.
+Kiến trúc Bộ não (3 thư viện bối cảnh, bộ nhớ xưởng, bộ kiểm, lộ trình fine-tune) nằm ở `docs/bo-nao/dac-ta-engine-boi-canh-va-fine-tune.html` (SPEC-BONAO-01), David duyệt hướng ngày 14/12/2026. Mục này không nhắc lại để khỏi lệch hai nơi.
 

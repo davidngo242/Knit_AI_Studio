@@ -1,10 +1,21 @@
 # Antigravity tự nhận phiếu theo lịch (laptop Windows)
 
-Task Scheduler gọi `run-agy-task.ps1` lúc 09:00, 12:00, 15:00, 18:00. Mỗi lượt kiểm điều kiện trước, đủ mới gọi Antigravity CLI (`agy -p`) làm phiếu **Giao** đầu tiên trong `docs/tasks/agent/README.md` theo `docs/tasks/START.md`, rồi đẩy nhánh `ag/*` và mở PR. Claude review và merge như cũ.
+Task Scheduler gọi `run-agy-task.ps1` **mỗi 10 phút** (mặc định, tùy chỉnh được bằng `-IntervalMinutes`). Mỗi lượt kiểm điều kiện trước, đủ mới gọi Antigravity CLI (`agy -p`) làm phiếu **Giao** đầu tiên trong `docs/tasks/agent/README.md` theo `docs/tasks/START.md`, rồi đẩy nhánh `ag/*` và mở PR. Claude review và merge như cũ.
 
-Lượt tự bỏ qua (không tốn hạn mức) khi: đang có lượt khác chạy, repo có file sửa dở hoặc không ở `main`, trên origin còn nhánh `ag/*` chưa merge (PR đang chờ Claude), hoặc không còn phiếu Giao. Vì vậy mỗi lúc chỉ có một PR của Antigravity.
+**Im lặng hoàn toàn khi rảnh (không xả rác log):**
+- Không hiện cửa sổ, không in thông báo, và **không tạo file `.log`** khi chưa có phiếu `Giao`, khi còn PR `ag/*` đang mở chờ Claude review, khi đang có lượt khác chạy, hoặc khi repo có file sửa dở.
+- Chỉ tạo `<ngày-giờ>.log` khi thật sự gọi `agy` làm phiếu; khi gặp lỗi thiết lập (thiếu `gh`/`agy`, chưa đăng nhập `gh`, rớt mạng `git fetch`) chỉ ghi đè **1 file duy nhất** `last-error.log` và tự xóa file đó ngay khi quét lại bình thường.
+- Muốn xem lý do bỏ qua khi kiểm tra bằng tay: thêm `-DryRun` hoặc `-VerboseLog`.
 
-Quyền theo danh sách cho phép trong `agy-permissions.json`; không dùng `--dangerously-skip-permissions`. Lệnh ngoài danh sách bị từ chối mềm (agy vẫn chạy tiếp, ghi thông báo vào log). Bị cấm hẳn: push `main`, force push, xóa nhánh, `git reset --hard`/`clean`/`stash`, `gh pr merge`, `gh api`, lệnh xóa file, đọc/ghi `customer/`.
+**Các lỗi Windows PowerShell 5.1 đã vá (PR vá sau PR #152):**
+- Dùng tiến trình `System.Diagnostics.Process` đọc UTF-8 không BOM cho cả `stdout` và `stderr` (tránh lỗi PowerShell 5.1 văng `NativeCommandError` khi `agy` ghi tiến trình ra `stderr` hoặc vỡ chữ UTF-16 LE).
+- Kiểm `gh auth status` trước khi tốn hạn mức gọi `agy`; kiểm PR mở qua `gh pr list --state open` thay vì bị kẹt bởi nhánh `ag/*` cũ; tự phục hồi mutex nếu lượt trước bị tắt ngang (`AbandonedMutexException`).
+- Truyền prompt một dòng không chứa ngoặc kép `"` để PowerShell 5.1 không nuốt chữ.
+- Mở quyền cho `backend\.venv\Scripts\python.exe`, `.venv\Scripts\pytest.exe`, `npm --prefix frontend ...`, `npx ...`, lệnh `git commit`/`gh pr create` nhiều dòng; chặn thêm `customer/`, `.env`, `backend/data` cả ở tầng lệnh shell (`command`).
+
+Quyền theo danh sách cho phép trong `agy-permissions.json`; không dùng `--dangerously-skip-permissions`. Bị cấm hẳn: push `main`, force push, xóa nhánh, `git reset --hard`/`clean`/`stash`, `gh pr merge`, `gh api`, lệnh xóa file, đọc/ghi `customer/` và `.env`.
+
+> **Lưu ý:** Toàn bộ bộ script đã kiểm tra cú pháp và regex trên Linux VM, **chưa chạy thử trực tiếp trên Windows (`HUNG-NGO`)** — cần chạy tay 1 lượt `-DryRun` và 1 lượt thật ở bước 4–5 bên dưới để xác nhận.
 
 ## Cài một lần (David làm trên laptop HUNG-NGO)
 
@@ -12,18 +23,19 @@ Mở PowerShell trong thư mục repo (`D:\Dự án dệt kim`), repo sạch và
 
 1. Cài Antigravity CLI theo hướng dẫn chính thức, rồi chạy `agy` một lần (chế độ tương tác) để đăng nhập. Lượt chạy theo lịch dùng phiên đăng nhập đã lưu này.
 2. Cài GitHub CLI (`winget install GitHub.cli`) rồi `gh auth login` một lần, để agent mở được PR.
-3. Ghi quyền cho agy (có sao lưu file cũ):
+3. Ghi quyền cho `agy` (lưu ý: `~/.gemini/antigravity-cli/settings.json` áp dụng toàn cục cho mọi repo chạy `agy`; có sao lưu file cũ thành `settings.json.bak-*`):
    `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\antigravity\install-permissions.ps1`
-4. Thử điều kiện, không gọi agy:
+4. Thử điều kiện (im lặng ở chế độ nền, nhưng khi bật `-DryRun` sẽ in danh sách phiếu `Giao` hoặc lý do bỏ qua):
    `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\antigravity\run-agy-task.ps1 -DryRun`
 5. Thử một lượt thật bằng lệnh trên bỏ `-DryRun`, xem PR mới trên GitHub.
-6. Đăng ký lịch:
+6. Đăng ký lịch (mặc định quét mỗi 10 phút cả ngày, im lặng khi rảnh):
    `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\antigravity\register-schedule.ps1`
 
-Laptop phải bật và đang đăng nhập Windows vào giờ chạy. Đổi giờ: chạy lại bước 6 với `-Times "09:00","14:00"` (không đặt trước 09:00). Gỡ lịch: `Unregister-ScheduledTask -TaskName "KnitAI-Antigravity" -Confirm:$false`.
+Laptop phải bật và đang đăng nhập Windows vào giờ quét. Đổi chu kỳ (ví dụ mỗi 5 hoặc 15 phút): chạy lại bước 6 với `-IntervalMinutes 5`. Gỡ lịch: `Unregister-ScheduledTask -TaskName "KnitAI-Antigravity" -Confirm:$false`.
 
 ## Xem kết quả
 
-Log mỗi lượt ở `%LOCALAPPDATA%\KnitAI\agy-logs\<ngày-giờ>.log`: lý do bỏ qua, đầu ra JSON của agy (`status` là `SUCCESS` khi xong), và các lệnh bị từ chối mềm. Lệnh hợp lý mà bị từ chối thì thêm vào `allow` trong `agy-permissions.json` rồi chạy lại bước 3.
-
-Nếu một lượt để lại file sửa dở, các lượt sau tự bỏ qua tới khi dọn tay (`git status`).
+- Log các lượt thật nằm ở `%LOCALAPPDATA%\KnitAI\agy-logs\<ngày-giờ>.log`: phiếu đã nhận, đầu ra JSON của `agy` (`status` là `SUCCESS` khi xong), `stderr` (nếu có) và các lệnh bị từ chối mềm.
+- Khi lỗi cấu hình/mạng, xem `%LOCALAPPDATA%\KnitAI\agy-logs\last-error.log`.
+- Lệnh hợp lý mà bị từ chối thì thêm vào `allow` trong `agy-permissions.json` rồi chạy lại bước 3.
+- Nếu một lượt để lại file sửa dở, các lượt sau tự bỏ qua trong im lặng tới khi dọn tay (`git status`).

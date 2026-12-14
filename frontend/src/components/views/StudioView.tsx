@@ -8,7 +8,8 @@ import { freshWz, go, hhmm, useApp, vn } from "../store";
 import { aiExplain, type Advice } from "@/lib/api";
 import { AUTO_TUCK_LABEL, CODES, pieceOf, readableTextColor, stitchNameT } from "@/lib/knit/constants";
 import { CODE_GROUPS, CODE_MAP, OPTION_LINES, isUnverified } from "@/lib/knit/stitchCodes";
-import { autoTuck, computeGrid, isRibRow, isTuck } from "@/lib/knit/engine";
+import { stitchSymbol } from "@/lib/knit/stitchSymbol";
+import { autoTuck, computeGrid, isRibRow } from "@/lib/knit/engine";
 import { simTo } from "@/lib/knit/render";
 import { defaultRatio, saveDoc } from "@/lib/knit/docio";
 import { type Area, type Lock, type Step, NO_LOCK, MAX_CODE, applyCommands, bake, diffEdits, planCommands, toCanvas } from "@/lib/knit/commands";
@@ -211,14 +212,31 @@ function Studio() {
     const o = ov.current!; o.width = c.width; o.height = c.height; o.style.width = c.style.width; o.style.height = c.style.height;
     const hatch = css("--surface-2");
     const symbol = (t: number, x: number, y: number) => {
-      ctx.strokeStyle = "#111"; ctx.lineWidth = 1.4; ctx.beginPath();
+      const sym = stitchSymbol(t);
       const cx = x + CELL / 2, cy = y + ch / 2;
       if (mode === "expert" && CODES[t]) { ctx.fillStyle = CODES[t][1]; ctx.globalAlpha = 0.55; ctx.fillRect(x, y, CELL, ch); ctx.globalAlpha = 1; }
-      if (t === 1 || t === 3) { ctx.moveTo(x + 1.5, y + 2); ctx.lineTo(cx, y + ch - 2); ctx.lineTo(x + CELL - 1.5, y + 2); }
-      if (t === 2 || t === 3) { ctx.moveTo(x + 1.5, cy); ctx.lineTo(x + CELL - 1.5, cy); }
-      else if (t === 16) ctx.arc(cx, cy, 1, 0, 6.3);
-      else if (isTuck(t)) { ctx.strokeStyle = "#7a1f9e"; ctx.moveTo(x + 1.5, y + 2); ctx.lineTo(x + 1.5, y + ch - 3); ctx.lineTo(x + CELL - 1.5, y + ch - 3); ctx.lineTo(x + CELL - 1.5, y + 2); }
-      else if (t === 20 || t === 30 || t === 6 || t === 7) { ctx.moveTo(x + 1.5, y + 2); ctx.lineTo(x + CELL - 1.5, y + ch - 2); ctx.moveTo(x + CELL - 1.5, y + 2); ctx.lineTo(x + 1.5, y + ch - 2); }
+      if (!sym) return;
+      ctx.strokeStyle = "#111"; ctx.lineWidth = 1.4; ctx.beginPath();
+      if (sym === "knit-front" || sym === "knit-both") { ctx.moveTo(x + 1.5, y + 2); ctx.lineTo(cx, y + ch - 2); ctx.lineTo(x + CELL - 1.5, y + 2); }
+      if (sym === "knit-back" || sym === "knit-both") { ctx.moveTo(x + 1.5, cy); ctx.lineTo(x + CELL - 1.5, cy); }
+      else if (sym === "miss") ctx.arc(cx, cy, 1, 0, 6.3);
+      else if (sym === "tuck") { ctx.strokeStyle = "#7a1f9e"; ctx.moveTo(x + 1.5, y + 2); ctx.lineTo(x + 1.5, y + ch - 3); ctx.lineTo(x + CELL - 1.5, y + ch - 3); ctx.lineTo(x + CELL - 1.5, y + 2); }
+      else if (sym === "move-left") {
+        ctx.lineWidth = 1.1;
+        ctx.moveTo(x + CELL - 1.2, cy); ctx.lineTo(x + 1.5, cy);
+        ctx.moveTo(x + 4, y + 1.1); ctx.lineTo(x + 1.5, cy); ctx.lineTo(x + 4, y + ch - 1.1);
+      } else if (sym === "move-right") {
+        ctx.lineWidth = 1.1;
+        ctx.moveTo(x + 1.2, cy); ctx.lineTo(x + CELL - 1.5, cy);
+        ctx.moveTo(x + CELL - 4, y + 1.1); ctx.lineTo(x + CELL - 1.5, cy); ctx.lineTo(x + CELL - 4, y + ch - 1.1);
+      } else if (sym === "transfer") {
+        ctx.lineWidth = 1.0;
+        ctx.moveTo(cx, y + 0.8); ctx.lineTo(x + CELL - 1.2, cy); ctx.lineTo(cx, y + ch - 0.8); ctx.lineTo(x + 1.2, cy); ctx.closePath();
+      } else if (sym === "cable") {
+        ctx.lineWidth = 1.15;
+        ctx.moveTo(x + 1.8, y + 1.1); ctx.lineTo(x + CELL - 1.8, y + ch - 1.1);
+        ctx.moveTo(x + CELL - 1.8, y + 1.1); ctx.lineTo(x + 1.8, y + ch - 1.1);
+      }
       ctx.stroke(); ctx.lineWidth = 1;
     };
     for (let r = 0; r < H; r++) for (let c2 = 0; c2 < W; c2++) {
@@ -504,6 +522,11 @@ function Studio() {
           )}
           <div className="cad-main">
             {mode === "expert" && <div className="banner">{t("Chế độ Chuyên sâu: sửa trực tiếp từng mũi bằng mã 0–255 ở thanh dưới. Sửa sai có thể gây lỗi máy; engine kiểm lại sau mỗi lần sửa và khi xuất.")}</div>}
+            {view === "stitch" && (
+              <div style={{ padding: "4px 16px", fontSize: 12, color: "var(--muted)", background: "var(--surface)", borderBottom: "1px solid var(--line)" }}>
+                {t("Ký hiệu lớp mũi: V dệt phải · — dệt trái · · bỏ mũi · U bắt sợi · ←/→ dịch mũi · ◇ chuyển mũi thuần · × vặn thừng (tạm 20/30)")}
+              </div>
+            )}
             <div className="scroller" ref={sc} data-canvas={cbg}>
               <div className="gridwrap">
                 <div className="corner" title={t("Hàng") + " ↑ " + t("Kim") + " →"}><span>{t("Hàng")} ↑<br />{t("Kim")} →</span></div>

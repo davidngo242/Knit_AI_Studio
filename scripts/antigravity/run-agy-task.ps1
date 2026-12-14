@@ -1,115 +1,262 @@
-﻿# Chạy Antigravity CLI (agy) một lượt, không có người: tự nhận phiếu Giao đầu tiên trong
-# docs/tasks/agent/README.md và mở PR nhánh ag/*. Task Scheduler gọi file này (register-schedule.ps1).
-# Viết cho Windows PowerShell 5.1. Tự bỏ qua lượt (không tốn hạn mức) khi: đang có lượt khác chạy,
-# đang trong thời gian chờ sau một lượt không ra PR, repo không sạch hoặc không ở main, trên origin
-# còn nhánh ag/* chưa merge (đang chờ Claude review), hoặc không còn phiếu Giao.
-# Chạy tay để thử: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\antigravity\run-agy-task.ps1 -DryRun
+﻿# Chạy Antigravity CLI (agy) một lượt không cần người: tự nhận phiếu "Giao" đầu tiên trong
+# docs/tasks/agent/README.md và mở PR nhánh ag/*. Mặc định im lặng hoàn toàn khi rảnh
+# (không tạo file log, không in gì khi không có phiếu hoặc còn PR ag/* chờ Claude review).
+# Chạy tay để kiểm thử:
+#   powershell -NoProfile -ExecutionPolicy Bypass -File scripts\antigravity\run-agy-task.ps1 -DryRun
 
 param(
-  [switch]$DryRun,              # chỉ kiểm điều kiện, không gọi agy
-  [string]$Timeout = "90m",     # thời gian tối đa một lượt agy
-  [int]$CooldownMinutes = 180   # lượt gọi agy mà không ra nhánh ag/* thì nghỉ chừng này phút
+  [switch]$DryRun,            # chỉ kiểm điều kiện và in kết quả ra console, không gọi agy
+  [switch]$VerboseLog,        # in lý do bỏ qua ra console khi kiểm tra tay
+  [string]$Timeout = "90m",   # thời gian tối đa một lượt agy
+  [int]$CooldownMinutes = 180 # lượt gọi agy mà không ra PR ag/* thì nghỉ chừng này phút để không đốt hạn mức
 )
 
-# PowerShell 5.1: lệnh ngoài (git, agy) ghi ra stderr bị coi là lỗi nếu để Stop, nên dùng Continue
-# và tự kiểm $LASTEXITCODE. Đọc/ghi UTF-8 để tiếng Việt trong đầu ra agy không bị lỗi mã.
-$ErrorActionPreference = "Continue"
-[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-$OutputEncoding = [System.Text.Encoding]::UTF8
+$ErrorActionPreference = "Stop"
+$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+[Console]::InputEncoding = $utf8NoBom
+[Console]::OutputEncoding = $utf8NoBom
+$OutputEncoding = $utf8NoBom
 
 $Repo = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 $LogDir = Join-Path $env:LOCALAPPDATA "KnitAI\agy-logs"
-New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
-$Log = Join-Path $LogDir ("{0}.log" -f (Get-Date -Format "yyyyMMdd"))
+$LastErrLog = Join-Path $LogDir "last-error.log"
 $CooldownFile = Join-Path $LogDir "cooldown-until.txt"
 
-function Write-Log([string]$msg) {
-  $line = "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') $msg"
-  Add-Content -Path $Log -Value $line -Encoding UTF8
-  Write-Host $line
+function Skip-Quiet([string]$msg) {
+  if ($DryRun -or $VerboseLog) { Write-Host $msg }
 }
 
-function Get-AgBranches {
-  $r = git ls-remote --heads origin "refs/heads/ag/*" 2>$null
-  if ($LASTEXITCODE -ne 0) { return $null }
-  return ($r | Out-String).Trim()
+function Write-ErrorOnce([string]$msg) {
+  New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
+  $line = "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') $msg`r`n"
+  [System.IO.File]::WriteAllText($LastErrLog, $line, $utf8NoBom)
+  if ($DryRun -or $VerboseLog) { Write-Host $line.TrimEnd() }
+}
+
+function Clear-LastError {
+  if (Test-Path $LastErrLog) {
+    Remove-Item $LastErrLog -Force -ErrorAction SilentlyContinue
+  }
+}
+
+function Format-WinArg([string]$a) {
+  if ($null -eq $a -or $a -eq "") { return '""' }
+  if ($a -notmatch '[\s"]') { return $a }
+  $escaped = [regex]::Replace($a, '(\\*)"', '$1$1\"')
+  $escaped = [regex]::Replace($escaped, '(\\+)$', '$1$1')
+  return '"' + $escaped + '"'
+}
+
+function Invoke-Native([string]$Command, [string[]]$ArgsList, [string]$WorkDir) {
+  $cmdInfo = Get-Command $Command -ErrorAction Stop
+  $exe = $cmdInfo.Source
+  $argStr = ($ArgsList | ForEach-Object { Format-WinArg $_ }) -join " "
+
+  $psi = New-Object System.Diagnostics.ProcessStartInfo
+  if ($exe -match '\.(cmd|bat)$') {
+    $cmdTail = if ($argStr) { " " + $argStr } else { "" }
+    $psi.FileName = "cmd.exe"
+    $psi.Arguments = '/d /c "' + (Format-WinArg $exe) + $cmdTail + '"'
+  } else {
+    $psi.FileName = $exe
+    $psi.Arguments = $argStr
+  }
+  $psi.WorkingDirectory = $WorkDir
+  $psi.UseShellExecute = $false
+  $psi.CreateNoWindow = $true
+  $psi.RedirectStandardOutput = $true
+  $psi.RedirectStandardError = $true
+  $psi.StandardOutputEncoding = $utf8NoBom
+  $psi.StandardErrorEncoding = $utf8NoBom
+
+  $proc = New-Object System.Diagnostics.Process
+  $proc.StartInfo = $psi
+  $proc.Start() | Out-Null
+  $outTask = $proc.StandardOutput.ReadToEndAsync()
+  $errTask = $proc.StandardError.ReadToEndAsync()
+  $proc.WaitForExit()
+  return [pscustomobject]@{
+    Code = $proc.ExitCode
+    Out  = $outTask.GetAwaiter().GetResult()
+    Err  = $errTask.GetAwaiter().GetResult()
+  }
 }
 
 # Một lượt mỗi lúc (luật chung của phiếu: mỗi lúc chỉ chạy MỘT việc).
 $mutex = New-Object System.Threading.Mutex($false, "Global\KnitAI-agy-task")
-if (-not $mutex.WaitOne(0)) { Write-Log "Bỏ qua: đang có lượt agy khác chạy."; exit 0 }
-
+$hasMutex = $false
 try {
-  if (Test-Path $CooldownFile) {
-    $until = [datetime]::Parse((Get-Content $CooldownFile -Raw).Trim())
-    if ((Get-Date) -lt $until) { exit 0 }   # đang nghỉ, không ghi log để log khỏi dài
-    Remove-Item $CooldownFile
+  try {
+    $hasMutex = $mutex.WaitOne(0)
+  } catch [System.Threading.AbandonedMutexException] {
+    $hasMutex = $true
+  }
+  if (-not $hasMutex) {
+    Skip-Quiet "Bỏ qua: đang có lượt agy khác chạy."
+    exit 0
+  }
+
+  if ((Test-Path $CooldownFile) -and -not $DryRun) {
+    $until = [datetime]::Parse(([System.IO.File]::ReadAllText($CooldownFile)).Trim())
+    if ((Get-Date) -lt $until) {
+      Skip-Quiet "Bỏ qua: đang nghỉ tới $($until.ToString('HH:mm')) sau lượt không ra PR."
+      exit 0
+    }
+    Remove-Item $CooldownFile -Force -ErrorAction SilentlyContinue
   }
 
   Set-Location $Repo
-  if (-not (Get-Command agy -ErrorAction SilentlyContinue)) { Write-Log "Dừng: không tìm thấy lệnh agy trong PATH."; exit 1 }
 
-  $dirty = (git status --porcelain | Out-String).Trim()
-  if ($dirty) { Write-Log "Bỏ qua: repo có file sửa dở chưa commit:`n$dirty"; exit 0 }
-  $branch = (git rev-parse --abbrev-ref HEAD | Out-String).Trim()
-  if ($branch -ne "main") { Write-Log "Bỏ qua: repo đang ở nhánh $branch, không phải main."; exit 0 }
+  if (-not (Get-Command agy -ErrorAction SilentlyContinue)) {
+    Write-ErrorOnce "Dừng: không tìm thấy lệnh agy trong PATH."
+    exit 1
+  }
+  if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
+    Write-ErrorOnce "Dừng: không tìm thấy lệnh gh (GitHub CLI) trong PATH."
+    exit 1
+  }
+  $ghAuth = Invoke-Native "gh" @("auth", "status") $Repo
+  if ($ghAuth.Code -ne 0) {
+    Write-ErrorOnce "Dừng: gh chưa đăng nhập hoặc hết hạn (chạy: gh auth login)."
+    exit 1
+  }
 
-  git fetch --quiet origin 2>$null
-  git pull --ff-only --quiet origin main 2>$null
-  if ($LASTEXITCODE -ne 0) { Write-Log "Dừng: git pull --ff-only lỗi (mạng hoặc main lệch)."; exit 1 }
+  $st = Invoke-Native "git" @("status", "--porcelain") $Repo
+  if ($st.Code -ne 0) {
+    Write-ErrorOnce "Dừng: git status lỗi: $($st.Err.Trim())"
+    exit 1
+  }
+  if (-not [string]::IsNullOrWhiteSpace($st.Out)) {
+    Skip-Quiet "Bỏ qua: repo có file sửa dở chưa commit."
+    exit 0
+  }
 
-  # Repo tự xóa nhánh sau khi merge, nên còn nhánh ag/* trên origin nghĩa là PR đang chờ Claude.
-  $pending = Get-AgBranches
-  if ($null -eq $pending) { Write-Log "Dừng: không đọc được nhánh trên origin."; exit 1 }
-  if ($pending) { exit 0 }   # PR đang chờ Claude: bỏ qua lặng lẽ
+  $brRes = Invoke-Native "git" @("rev-parse", "--abbrev-ref", "HEAD") $Repo
+  $branch = $brRes.Out.Trim()
+  if ($branch -ne "main") {
+    Skip-Quiet "Bỏ qua: repo đang ở nhánh $branch, không phải main."
+    exit 0
+  }
 
-  # Còn phiếu có chữ giao ở cột Trạng thái (cột 3 của bảng) không.
-  $readme = Get-Content (Join-Path $Repo "docs\tasks\agent\README.md") -Encoding UTF8
+  $fetchRes = Invoke-Native "git" @("fetch", "--quiet", "origin") $Repo
+  if ($fetchRes.Code -ne 0) {
+    Write-ErrorOnce "Dừng: git fetch origin lỗi: $($fetchRes.Err.Trim())"
+    exit 1
+  }
+  $pullRes = Invoke-Native "git" @("pull", "--ff-only", "--quiet", "origin", "main") $Repo
+  if ($pullRes.Code -ne 0) {
+    Write-ErrorOnce "Dừng: git pull --ff-only lỗi: $($pullRes.Err.Trim())"
+    exit 1
+  }
+
+  Clear-LastError
+
+  # Kiểm PR đang mở thuộc nhánh ag/* (tránh bị kẹt khi nhánh phụ còn sót chưa có PR mở).
+  $prRes = Invoke-Native "gh" @("pr", "list", "--state", "open", "--json", "headRefName,number,title") $Repo
+  if ($prRes.Code -eq 0) {
+    $prs = @()
+    if (-not [string]::IsNullOrWhiteSpace($prRes.Out)) {
+      $prs = @($prRes.Out | ConvertFrom-Json)
+    }
+    $openAg = @($prs | Where-Object { $_.headRefName -like "ag/*" })
+    if ($openAg.Count -gt 0) {
+      Skip-Quiet "Bỏ qua: còn PR nhánh ag/* đang chờ review (#$($openAg[0].number) $($openAg[0].headRefName))."
+      exit 0
+    }
+  } else {
+    $lsRes = Invoke-Native "git" @("ls-remote", "--heads", "origin", "refs/heads/ag/*") $Repo
+    if (-not [string]::IsNullOrWhiteSpace($lsRes.Out)) {
+      Skip-Quiet "Bỏ qua: còn nhánh ag/* trên origin chưa merge."
+      exit 0
+    }
+  }
+
+  # Còn phiếu có chữ "giao" ở cột Trạng thái (cột 4 của bảng) không.
+  $readmePath = Join-Path $Repo "docs\tasks\agent\README.md"
+  $readme = [System.IO.File]::ReadAllLines($readmePath, $utf8NoBom)
   $open = @($readme | Where-Object {
     $cols = $_ -split '\|'
     $_ -match '^\| \[' -and $cols.Count -ge 5 -and $cols[3] -match '(?i)\bgiao\b'
   })
-  if ($open.Count -eq 0) { exit 0 }   # hết phiếu: bỏ qua lặng lẽ
-  Write-Log "Phiếu đang Giao:`n$($open -join "`n")"
-
-  if ($DryRun) { Write-Log "DryRun: đủ điều kiện, không gọi agy."; exit 0 }
-
-  # Không dùng dấu ngoặc kép trong prompt: PowerShell 5.1 làm mất dấu ngoặc kép bên trong
-  # tham số truyền cho chương trình ngoài.
-  $prompt = @"
-Đọc docs/tasks/START.md và làm theo, với các điều chỉnh cho lượt chạy tự động này:
-- Chọn phiếu: phiếu ĐẦU TIÊN trong bảng docs/tasks/agent/README.md có chữ giao ở cột Trạng thái, tôn trọng mục Thứ tự ghi trong phiếu (phiếu phải làm sau một phiếu khác chưa xong thì bỏ, xét phiếu kế). Chỉ làm đúng bước đang giao của phiếu.
-- Không có người trả lời: không hỏi lại. Gặp chỗ cần Claude hoặc David quyết thì làm phần chắc chắn, ghi câu hỏi vào mục Không chắc / cần Claude hoặc David của mô tả PR. Không làm được gì thì không push, in lý do rồi dừng.
-- Làm ngay trong thư mục repo này (đã sạch, đang ở main), không tạo worktree. Không sửa file nào trong scripts/antigravity/.
-- Kết thúc: git push -u origin ag/<mã-phiếu-viết-thường>, mở PR vào main bằng gh pr create (ghi tên máy trong mô tả), rồi git checkout main. Không push main, không force push, không merge, không xóa file ngoài phạm vi phiếu.
-"@
-
-  Write-Log "Gọi agy (timeout $Timeout)."
-  $all = & agy -p $prompt --output-format json --print-timeout $Timeout 2>&1
-  $code = $LASTEXITCODE
-  $err = @($all | Where-Object { $_ -is [System.Management.Automation.ErrorRecord] } | ForEach-Object { $_.ToString() })
-  $out = @($all | Where-Object { $_ -isnot [System.Management.Automation.ErrorRecord] } | ForEach-Object { "$_" })
-  if ($out.Count) { Add-Content -Path $Log -Value $out -Encoding UTF8 }
-  if ($err.Count) { Add-Content -Path $Log -Value ("[stderr]`n" + ($err -join "`n")) -Encoding UTF8 }
-  $status = $null
-  try { $status = (($out -join "`n") | ConvertFrom-Json).status } catch { }
-  Write-Log "agy kết thúc: mã thoát $code, status $status."
-
-  # Trả repo về main nếu agent để lại nhánh nhưng không còn file dở.
-  $after = (git rev-parse --abbrev-ref HEAD | Out-String).Trim()
-  if ($after -ne "main" -and -not (git status --porcelain | Out-String).Trim()) {
-    git checkout --quiet main 2>$null; Write-Log "Đã trả repo về main từ $after."
-  } elseif ($after -ne "main") {
-    Write-Log "Chú ý: repo còn ở nhánh $after với file dở; các lượt sau tự bỏ qua tới khi dọn."
+  if ($open.Count -eq 0) {
+    Skip-Quiet "Bỏ qua: không còn phiếu Giao."
+    exit 0
   }
 
-  # Không ra nhánh ag/* nghĩa là lượt này không mở được PR: nghỉ để không đốt hạn mức mỗi 10 phút.
-  if (-not (Get-AgBranches)) {
+  if ($DryRun) {
+    Write-Host "Phiếu đang Giao:`n$($open -join "`n")"
+    Write-Host "DryRun: đủ điều kiện, không gọi agy."
+    exit 0
+  }
+
+  New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
+  $Stamp = Get-Date -Format "yyyyMMdd-HHmm"
+  $Log = Join-Path $LogDir "$Stamp.log"
+  function Write-RunLog([string]$msg) {
+    $line = "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') $msg`r`n"
+    [System.IO.File]::AppendAllText($Log, $line, $utf8NoBom)
+    Write-Host $line.TrimEnd()
+  }
+
+  Write-RunLog "Phiếu đang Giao: $($open -join '; ')"
+
+  # Một dòng, không dùng dấu ngoặc kép ASCII (") hay ký tự chuyển hướng (<, >) để an toàn khi gọi CLI trên Windows.
+  $promptParts = @(
+    "Đọc docs/tasks/START.md và làm theo, với các điều chỉnh cho lượt chạy tự động này:",
+    "(1) Chọn phiếu ĐẦU TIÊN trong bảng docs/tasks/agent/README.md có chữ 'giao' ở cột Trạng thái, tôn trọng mục 'Thứ tự' ghi trong phiếu (phiếu phải làm sau phiếu khác chưa xong thì bỏ, xét phiếu kế); chỉ làm đúng bước đang giao của phiếu.",
+    "(2) Không có người trả lời nên không hỏi lại; gặp chỗ cần Claude hoặc David quyết thì làm phần chắc chắn và ghi câu hỏi vào mục 'Không chắc / cần Claude hoặc David' trong mô tả PR; không làm được gì thì không push, in lý do rồi dừng.",
+    "(3) Làm ngay trong thư mục repo này (đã sạch, đang ở main), không tạo worktree, không sửa file trong scripts/antigravity; trên Windows chạy từng lệnh riêng lẻ, tránh nối lệnh bằng && hoặc ;.",
+    "(4) Kết thúc: đẩy lên nhánh ag/ma-phieu-viet-thuong (ví dụ ag/bug-004 hoặc ag/g1-eval), mở PR vào main bằng gh pr create (ghi tên máy trong mô tả), rồi chạy git checkout main; không push main, không force push, không merge, không xóa file ngoài phạm vi phiếu."
+  )
+  $prompt = ($promptParts -join " ")
+
+  Write-RunLog "Gọi agy (timeout $Timeout)."
+  $agyRes = Invoke-Native "agy" @("-p", $prompt, "--output-format", "json", "--print-timeout", $Timeout) $Repo
+  if (-not [string]::IsNullOrWhiteSpace($agyRes.Out)) {
+    [System.IO.File]::AppendAllText($Log, $agyRes.Out.TrimEnd() + "`r`n", $utf8NoBom)
+  }
+  if (-not [string]::IsNullOrWhiteSpace($agyRes.Err)) {
+    [System.IO.File]::AppendAllText($Log, "[stderr]`r`n" + $agyRes.Err.TrimEnd() + "`r`n", $utf8NoBom)
+  }
+
+  $status = $null
+  try {
+    if (-not [string]::IsNullOrWhiteSpace($agyRes.Out)) {
+      $status = ($agyRes.Out | ConvertFrom-Json).status
+    }
+  } catch { }
+  Write-RunLog "agy kết thúc: mã thoát $($agyRes.Code), status $status."
+
+  # Trả repo về main nếu agent để lại nhánh nhưng không còn file dở.
+  $afterRes = Invoke-Native "git" @("rev-parse", "--abbrev-ref", "HEAD") $Repo
+  $after = $afterRes.Out.Trim()
+  $afterSt = Invoke-Native "git" @("status", "--porcelain") $Repo
+  if ($after -ne "main" -and [string]::IsNullOrWhiteSpace($afterSt.Out)) {
+    $coRes = Invoke-Native "git" @("checkout", "--quiet", "main") $Repo
+    if ($coRes.Code -eq 0) {
+      Write-RunLog "Đã trả repo về main từ $after."
+    } else {
+      Write-RunLog "Không trả được về main từ ${after}: $($coRes.Err.Trim())"
+    }
+  } elseif ($after -ne "main") {
+    Write-RunLog "Chú ý: repo còn ở nhánh $after với file dở; lượt sau sẽ tự bỏ qua tới khi dọn."
+  }
+
+  # Lượt gọi agy mà không ra PR ag/* đang mở: nghỉ để 10 phút sau không gọi lại cùng phiếu, tốn hạn mức.
+  $prAfter = Invoke-Native "gh" @("pr", "list", "--state", "open", "--json", "headRefName") $Repo
+  $madePr = $false
+  if ($prAfter.Code -eq 0 -and -not [string]::IsNullOrWhiteSpace($prAfter.Out)) {
+    $madePr = @(@($prAfter.Out | ConvertFrom-Json) | Where-Object { $_.headRefName -like "ag/*" }).Count -gt 0
+  }
+  if (-not $madePr) {
     $until = (Get-Date).AddMinutes($CooldownMinutes)
-    Set-Content -Path $CooldownFile -Value $until.ToString("o") -Encoding UTF8
-    Write-Log "Không có PR mới: nghỉ tới $($until.ToString('HH:mm')). Xóa $CooldownFile để chạy lại sớm."
+    [System.IO.File]::WriteAllText($CooldownFile, $until.ToString("o"), $utf8NoBom)
+    Write-RunLog "Không thấy PR ag/* mới: nghỉ tới $($until.ToString('HH:mm')). Xóa $CooldownFile để chạy lại sớm."
   }
 }
 finally {
-  $mutex.ReleaseMutex()
+  if ($hasMutex) {
+    try { $mutex.ReleaseMutex() } catch { }
+  }
+  $mutex.Dispose()
 }

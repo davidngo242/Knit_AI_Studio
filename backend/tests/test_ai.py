@@ -233,3 +233,33 @@ def test_explain_via_module_keeps_title(monkeypatch):
     monkeypatch.setattr(providers, "call_json", lambda *a: {"why": "Sợi nổi dài dễ móc.", "fix": ["Chèn mũi bắt sợi"]})
     a = service.explain(ExplainRequest(kind="float", count=3, limit=4))
     assert a.provider == "ollama" and a.why == "Sợi nổi dài dễ móc." and "4 mũi" in a.title
+
+
+def test_xanh_navy_keeps_named_colors():
+    """AG-061: "navy" inside "xanh navy" must not pull white to cream or push cream onto the background."""
+    r = rules.parse('Bo cổ polo 12G chữ "KNIT" nền xanh navy chữ trắng 40x8 cm, 2 màu')
+    assert r.colors[0] == "#1f3a5f" and r.colors[1] == "#f6f5ef"
+    assert r.color_names == ["Xanh navy", "Trắng"]
+    r = rules.parse("đổi thành 2 màu trắng với xanh navy, nền trắng", base_motif="stripe")
+    assert r.colors[0] == "#f6f5ef" and "#1f3a5f" in r.colors[:2]
+    r = rules.parse("họa tiết thoi xanh navy")
+    assert r.palette_id == "navy" and r.colors == rules.PALETTES["navy"][1]
+
+
+def test_background_marked_on_repeated_color():
+    """AG-061: a later "nền <màu>" marks an already-mentioned colour as the background."""
+    assert rules.parse("sọc đỏ trắng, nền trắng").colors[0] == "#f6f5ef"
+
+
+def test_mixed_accent_sentence_finds_unaccented_phrase():
+    """AG-062: a phrase typed without accents inside an accented sentence is still recognised."""
+    r = rules.parse("bo co 12g sọc ngang xanh navy trắng 38x7.5 cm")
+    assert (r.piece, r.gauge, r.motif) == ("polo", "12G", "stripe")
+    assert "#1f3a5f" in r.colors[:3] and "#f6f5ef" in r.colors[:3]
+    assert rules.parse("than truoc bông tuyết").piece == "front"
+
+
+def test_mixed_accent_single_words_stay_strict():
+    """AG-062: the accent-free fallback is for multi-word phrases only; "tím" is never heart."""
+    r = rules.parse("sọc tím trắng")
+    assert r.motif == "stripe" and "Tím" in r.color_names

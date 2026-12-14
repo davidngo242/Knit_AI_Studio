@@ -94,12 +94,29 @@ class _Text:
         self.low = unicodedata.normalize("NFC", raw).lower()
         self.accented = bool(VN_MARKS.search(self.low))
         self.hay = self.low if self.accented else strip_accents(self.low)
+        # Accent-stripped copy for mixed-typed sentences ("bo co 12g sọc ..."); only usable when
+        # stripping keeps every character position, so match offsets still line up with ``hay``.
+        flat = strip_accents(self.low)
+        self.flat = flat if self.accented and len(flat) == len(self.low) else None
         self.used: list[tuple[int, int]] = []
 
-    def find(self, word: str) -> re.Match | None:
+    def _free(self, m: re.Match) -> bool:
+        return not any(a < m.end() and m.start() < b for a, b in self.used)
+
+    def find_all(self, word: str) -> list[re.Match]:
         key = word if self.accented else strip_accents(word)
-        for m in re.finditer(r"(?<![\w])" + re.escape(key) + r"(?![\w])", self.hay):
-            if not any(a < m.end() and m.start() < b for a, b in self.used):
+        return [m for m in re.finditer(r"(?<![\w])" + re.escape(key) + r"(?![\w])", self.hay) if self._free(m)]
+
+    def find(self, word: str) -> re.Match | None:
+        hits = self.find_all(word)
+        if hits:
+            return hits[0]
+        # Fallback: a multi-word phrase typed without accents inside an accented sentence. Single
+        # words stay strict so "tim" (heart) and "tím" (purple) are not confused.
+        if self.flat is None or " " not in word.strip():
+            return None
+        for m in re.finditer(r"(?<![\w])" + re.escape(strip_accents(word)) + r"(?![\w])", self.flat):
+            if self._free(m) and not VN_MARKS.search(self.low[m.start():m.end()]):
                 return m
         return None
 
@@ -137,11 +154,20 @@ def parse(text: str, base_motif: str | None = None) -> DesignIntent:
             break
 
     # màu đặt tên theo bộ (Noel, biển…)
+    # A palette word sitting inside a longer explicit colour name ("navy" in "xanh navy") keeps the
+    # palette but leaves the words to the colour pass, so the named hexes win over the palette's.
+    exact_colors = False
     for word, pid in PALETTE_WORDS:
         m = t.find(word)
         if m:
             out.palette_id = pid
-            und.append(Understood(field="colors", label=f"Bảng màu {PALETTES[pid][0]}", source=t.take(m)))
+            inside_color = any(
+                len(cw) > len(word) and c.start() <= m.start() and m.end() <= c.end()
+                for cw, _, _ in COLOR_WORDS for c in t.find_all(cw)
+            )
+            src = m.group(0) if inside_color else t.take(m)
+            exact_colors = inside_color
+            und.append(Understood(field="colors", label=f"Bảng màu {PALETTES[pid][0]}", source=src))
             break
 
     # họa tiết ("hoa văn" nghĩa là hoa văn nói chung, không phải hoa)
@@ -167,14 +193,17 @@ def parse(text: str, base_motif: str | None = None) -> DesignIntent:
             t.take(m)
             before = t.hay[max(0, m.start() - 6):m.start()]
             is_bg = ("nền" if t.accented else "nen") in before
-            if all(h != hexv for _, _, h, _ in picked):
+            dup = next((i for i, p in enumerate(picked) if p[2] == hexv), None)
+            if dup is None:
                 picked.append((m.start(), name, hexv, is_bg))
+            elif is_bg and not picked[dup][3]:
+                picked[dup] = (*picked[dup][:3], True)  # "trắng ..., nền trắng": later mention marks the background
     picked.sort(key=lambda p: (not p[3], p[0]))
 
     base = list(PALETTES[out.palette_id or "navy"][1])
     if picked:
         names = [n for _, n, _, _ in picked][:4]
-        if out.palette_id:
+        if out.palette_id and not exact_colors:
             # đã có bộ màu: đưa màu được nhắc (gần nhất trong bộ) lên đầu, giữ đúng tông của bộ
             order: list[str] = []
             for _, _, h, _ in picked:

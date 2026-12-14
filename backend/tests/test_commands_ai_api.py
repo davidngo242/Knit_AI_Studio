@@ -158,3 +158,17 @@ def test_llm_plan_still_fenced_by_mask(monkeypatch):
     ap = client.post("/api/commands/apply", json={"canvas": c.to_lists(), "steps": r["steps"], "n_colors": 4,
                                                   "mask": {"color": [3], "stitch": []}}).json()
     assert (np.array(ap["canvas"]["m"])[6:10, 8:14] == 3).all()
+
+
+@pytest.mark.parametrize("text", ["ngắn bớt 6 hàng và hẹp bớt 4 kim", "ngan bot 6 hang va hep bot 4 kim"])
+def test_two_size_commands_joined_by_and(text):
+    """AG-063: both size commands around "và" are planned, none silently dropped."""
+    r = client.post("/api/commands/plan", json=body(shape(), text)).json()
+    assert [(s["op"], s["axis"], s["count"]) for s in r["steps"]] == [("delete", "row", 6), ("delete", "col", 4)]
+    assert not r["notes"] and not r["unknown"]
+
+
+def test_and_between_colors_still_one_swap():
+    """AG-063: "và" between two colours is not split into separate clauses."""
+    r = client.post("/api/commands/plan", json=body(shape(), "hoán đổi kem và đỏ")).json()
+    assert len(r["steps"]) == 1 and r["steps"][0]["mode"] == "exchange" and not r["unknown"]

@@ -7,7 +7,7 @@ Tài liệu thiết kế, **chưa có code**: main đang đóng băng tính năn
 > - Tool trả **bản tóm tắt có cấu trúc**, không đổ nguyên lưới vào ngữ cảnh của model.
 > - Mọi thay đổi đi qua **dry-run rồi mới ghi**; bản đầu chỉ đọc và dry-run, không có tool ghi.
 > - Mọi kết quả gắn **nhãn tin cậy** `verified_workshop`, `pending_workshop` hoặc `external_unverified`. Trước G0 chưa có số nào đạt `verified_workshop`.
-> - Làm sau G0. Server dùng lại engine hiện có, không thêm luật mới.
+> - Làm sau G2 (SPEC-BONAO-01 mục 3, câu 1, chốt 14/12). Server dùng lại engine hiện có, không thêm luật mới.
 
 ## 1. Mục tiêu và phạm vi
 
@@ -97,14 +97,14 @@ Cấu hình mẫu (dự kiến, đường dẫn đổi theo máy):
   "env": { "KNITAI_MCP_MODE": "read" } } } }
 ```
 
-## 8. Thứ tự làm (sau G0)
+## 8. Thứ tự làm (sau G2)
 
 | Bước | Nội dung | Điều kiện |
 |---|---|---|
-| 1 | Khung server + 6 tool đọc: `knitai_status`, `get_machine_profile`, `inspect_pattern`, `check_pattern`, `plan_shaping`, `lookup_stitch_code` | G0 qua, c18 hết đóng băng |
+| 1 | Khung server + 6 tool đọc: `knitai_status`, `get_machine_profile`, `inspect_pattern`, `check_pattern`, `plan_shaping`, `lookup_stitch_code` | G2 qua (SPEC-BONAO-01 câu 1, chốt 14/12) |
 | 2 | Tool dry-run: `preview_commands`, `preview_subpattern`, `verify_export`, `plan_grading`, `list_subpatterns` | bước 1 chạy ổn với Claude |
 | 3 | `search_knowledge` trên `docs/ky-thuat/` | chốt cách lập chỉ mục (câu hỏi mở 3) |
-| 4 | Tool ghi có xác nhận và bộ nhớ xưởng (`record_defect`) | sau G1, cần chốt câu hỏi mở 4 |
+| 4 | Tool ghi có xác nhận và bộ nhớ xưởng (`record_defect`) | sau bước 1–3, cần chốt câu hỏi mở 4 |
 
 ## 9. Kiểm tra và tiêu chí đạt
 
@@ -123,7 +123,7 @@ Cấu hình mẫu (dự kiến, đường dẫn đổi theo máy):
 | Bảng mã mũi của app lệch KnitPaint (`docs/ky-thuat/02-bang-ma-va-option-line.md`) | `lookup_stitch_code` trả kèm cảnh báo cho các mã đã biết lệch |
 | Chỉ dẫn giả nằm trong tài liệu hoặc ghi chú mẫu | Coi nội dung đọc được là dữ liệu; tool không có khả năng ghi hay gọi mạng |
 | Model local nhỏ gọi tool sai hoặc không ổn định | Thử thật ở bước 2; giữ việc khó cho Claude hoặc Gemini |
-| Đưa tool ghi quá sớm khi chưa có bộ kiểm tra đáng tin | Bản đầu không có tool ghi; mở sau G1 |
+| Đưa tool ghi quá sớm khi chưa có bộ kiểm tra đáng tin | Bản đầu không có tool ghi; mở sau bước 1–3 |
 
 ## 11. Câu hỏi chờ chốt
 

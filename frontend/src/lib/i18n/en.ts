@@ -288,6 +288,7 @@ export const EN: Record<string, string> = {
   "Kết nối AI": "Connect AI",
   "Kết nối được": "Connected OK",
   "Kết quả kiểm": "Check results",
+  "Ký hiệu lớp mũi: V dệt phải · — dệt trái · · bỏ mũi · U bắt sợi · ←/→ dịch mũi · ◇ chuyển mũi thuần · × vặn thừng (tạm 20/30)": "Stitch symbols: V front knit · — back knit · · miss · U tuck · ←/→ move · ◇ pure transfer · × cable (provisional 20/30)",
   "Logo": "Logo",
   "Loại sợi (không bắt buộc, ghi lên phiếu)": "Yarn type (optional, printed on the sheet)",
   "Luôn bật": "Always on",

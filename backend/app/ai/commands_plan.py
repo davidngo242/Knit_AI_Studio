@@ -20,6 +20,18 @@ from app.commands_schema import StepList, step_dicts
 from engine.commands import Canvas, CommandError, Limits, Mask, run_steps
 
 RIB_TILES = {"1x1": [[1, 2]], "2x2": [[1, 1, 2, 2]], "2x1": [[1, 1, 2]]}
+SIZE_RE = re.compile(r"(?<![\w])(dài|dai|ngắn|ngan|rộng|rong|hẹp|hep|cao|thấp|thap)\b.*?(?:thêm|them|bớt|bot|hơn|hon)?"
+                     r"\s*(\d+(?:[.,]\d+)?)\s*(cm|hàng|hang|kim|row|rows)")
+AND_RE = re.compile(r"(?<![\w])(?:và|va)(?![\w])")
+
+
+def _split_size_and(clause: str) -> list[str]:
+    """Split "ngắn bớt 6 hàng và hẹp bớt 4 kim" at "và" only when every part is a size command,
+    so colour pairs like "hoán đổi trắng và đỏ" stay in one clause."""
+    parts = [p.strip() for p in AND_RE.split(clause)]
+    if len(parts) > 1 and all(p and SIZE_RE.search(_Clause(p).hay) for p in parts):
+        return parts
+    return [clause]
 
 
 class Region(BaseModel):
@@ -128,6 +140,7 @@ def plan_rules(text: str, canvas: Canvas, ctx: PlanContext, mask: Mask) -> Plan:
     bg, used = _background(canvas), _used_codes(canvas)
     cname = {c.code: c.name for c in ctx.colors}
     clauses = [s.strip() for s in re.split(r"[,;.\n]|\brồi\b|\bsau đó\b|\broi\b|\bsau do\b|\bxong\b", text) if s.strip()]
+    clauses = [p for c in clauses for p in _split_size_and(c)]
     steps: list[dict] = []
     used_density = False
 
@@ -202,7 +215,7 @@ def plan_rules(text: str, canvas: Canvas, ctx: PlanContext, mask: Mask) -> Plan:
             continue
 
         # --- Dài/ngắn/rộng/hẹp thêm/bớt N cm | hàng | kim
-        m = re.search(r"(?<![\w])(dài|dai|ngắn|ngan|rộng|rong|hẹp|hep|cao|thấp|thap)\b.*?(?:thêm|them|bớt|bot|hơn|hon)?\s*(\d+(?:[.,]\d+)?)\s*(cm|hàng|hang|kim|row|rows)", cl.hay)
+        m = SIZE_RE.search(cl.hay)
         if m:
             word, num, unit = m.group(1), float(m.group(2).replace(",", ".")), m.group(3)
             grow = word in ("dài", "dai", "rộng", "rong", "cao") and not cl.has("bớt", "bot")

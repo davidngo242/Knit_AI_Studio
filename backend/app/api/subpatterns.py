@@ -64,7 +64,7 @@ def insert(sid: str, req: InsertRequest) -> dict:
         preset = load_machines().get(req.check_preset_id)
         if preset is None:
             raise HTTPException(status_code=404, detail=f"Không có preset '{req.check_preset_id}'")
-        limits = CheckLimits.from_preset(preset)
+        limits = CheckLimits.from_preset(preset, check_width=True)
     try:
         out, placed = insert_subpattern(grid, sp, req.row, req.needle, req.colors,
                                         req.repeat_x, req.repeat_y, req.text, req.spacing, req.clip)

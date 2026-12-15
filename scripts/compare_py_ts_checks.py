@@ -57,6 +57,7 @@ for (const tc of data.cases) {
     float_level: issues.find((i) => i.kind === "float")?.l ?? null,
     row_colors_level: issues.find((i) => i.t === "Số màu mỗi hàng")?.l ?? null,
     has_blocking_err: issues.some((i) => i.l === "err"),
+    small_cluster: issues.some((i) => i.kind === "small_cluster"),
     first_float_needle_1based: issues.find((i) => i.kind === "float")?.params?.needle ?? null,
   };
 }
@@ -87,7 +88,7 @@ def main() -> int:
     for tc in data["cases"]:
         cid = tc["id"]
         preset = machines.get(tc["gauge"])
-        lim = CheckLimits.from_preset(preset, tc["back_style"])
+        lim = CheckLimits.from_preset(preset, tc["back_style"], check_width=True)  # TS always checks bed width
         raw = tc["grid"]
         grid = np.empty((0, 0), dtype=int) if not raw else np.array(raw, dtype=int)
         py_floats = [
@@ -98,6 +99,7 @@ def main() -> int:
         py_maxc = max((len(np.unique(r[r >= 0])) for r in grid), default=0)
         py_block = any(i.severity == "error" for i in py_issues)
         py_issue_codes = sorted({f"{i.code}:{i.severity}" for i in py_issues})
+        py_small = any(i.code == "SMALL_CLUSTER" for i in py_issues)
 
         ts = ts_results[cid]
         ts_floats = ts["floats"]
@@ -108,6 +110,7 @@ def main() -> int:
             py_maxc == ts_maxc
             and py_floats == ts_floats
             and py_block == ts_block
+            and py_small == ts["small_cluster"]
             and not tc.get("divergence")
         )
         if same:
@@ -122,7 +125,8 @@ def main() -> int:
 
         print(
             f"| `{cid}` | {tc['gauge']} / {tc['back_style']} | {py_maxc} | {ts_maxc} | "
-            f"{len(py_floats)} {py_issue_codes} | {len(ts_floats)} (float={ts['float_level']}, col={ts['row_colors_level']}) | "
+            f"{len(py_floats)} {py_issue_codes} | {len(ts_floats)} (float={ts['float_level']}, col={ts['row_colors_level']}, "
+            f"small={ts['small_cluster']}) | "
             f"{py_block} | {ts_block} | {status} |"
         )
     print(f"\nSummary: {matches} match, {diverges} diverge out of {len(data['cases'])} cases.")

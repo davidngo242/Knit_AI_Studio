@@ -2,6 +2,7 @@
 import type { IssueKind } from "@/lib/api";
 import { tvi, type TFn } from "@/lib/i18n";
 import { pieceOf } from "./constants";
+import { findSmallClusters } from "./engine";
 import type { GaugeInfo, GridResult, Project, Settings } from "./types";
 
 export type Level = "ok" | "warn" | "err" | "info";
@@ -41,6 +42,12 @@ export function checkGrid(P: Project, g: GridResult, set: Settings, G: GaugeInfo
   if (g.adj.length) {
     const a = g.adj[0];
     L.push({ l: "err", t: t("Mũi bắt sợi liền nhau"), d: t("{n} chỗ hai mũi bắt sợi liền nhau, đầu tiên ở hàng {row}, kim {needle}. Dễ thủng vải.", { n: g.adj.length, row: rowNo(P, a[0]), needle: a[1] + 1 }), act: "adj", kind: "adjacent_tuck", params: { count: g.adj.length, row: rowNo(P, a[0]), needle: a[1] + 1 } });
+  }
+  // AG-011: same rule as backend/engine/locate.py SMALL_CLUSTER: verify ("info") while thresholds are pending, else warning; never blocking.
+  const small = G.minCluster > 1 ? findSmallClusters(g.m, P.W, P.H, G.minCluster) : [];
+  if (small.length) {
+    const s = small.reduce((a, b) => (b.row < a.row || (b.row === a.row && b.needle < a.needle) ? b : a));
+    L.push({ l: G.pending ? "info" : "warn", t: t("Ô lẻ / cụm nhỏ"), d: t("{n} cụm màu nhỏ hơn {min} mũi, đầu tiên ở hàng {row}, kim {needle}. Gộp vào màu xung quanh hoặc vẽ lại cho đủ lớn.", { n: small.length, min: G.minCluster, row: rowNo(P, s.row), needle: s.needle + 1 }), kind: "small_cluster", params: { count: small.length, limit: G.minCluster, row: rowNo(P, s.row), needle: s.needle + 1 } });
   }
   L.push({ l: "info", t: t("Định dạng BMP với phần mềm máy"), d: t("APEX3 / KnitPaint đã nạp thử được (G0 09/12). HQ-PDS và Raynen chưa nạp thử. Nên nạp thử 1 mẫu trước khi chạy hàng."), kind: "bmp_untested" });
   if (expert) L.push({ l: "info", t: t("Sửa tay"), d: t("Đã sửa tay {n} mũi/ô. Engine kiểm lại khi xuất.", { n: edited }) });

@@ -1,6 +1,6 @@
 {
   "$schema_version": 1,
-  "description": "Shared deterministic knit-check test cases (float, row colors, back styles, boundary grids) executed by both Python (pytest) and TypeScript (node:test) to detect parity drift and track AG issues.",
+  "description": "Shared deterministic knit-check test cases (bed width, float, row colors, small clusters, back styles, boundary grids) executed by both Python (pytest) and TypeScript (node:test) to detect parity drift and track AG issues.",
   "cases": [
     {
       "id": "empty_0x0_7g",
@@ -12,7 +12,8 @@
         "max_colors_per_row": 0,
         "float_spans": [],
         "has_float_issue": false,
-        "exceeds_hard_color_limit": false
+        "exceeds_hard_color_limit": false,
+        "has_small_cluster": false
       },
       "divergence": {
         "issue": "AG-008",
@@ -31,13 +32,8 @@
         "max_colors_per_row": 1,
         "float_spans": [],
         "has_float_issue": false,
-        "exceeds_hard_color_limit": false
-      },
-      "divergence": {
-        "issue": "AG-011",
-        "kind": "small_cluster_check",
-        "python_behavior": "locate.check_grid emits SMALL_CLUSTER (verify, size=1 < min_cluster=3).",
-        "ts_behavior": "checks.ts does not report small clusters; all grid checks pass (ok + bmp_untested info)."
+        "exceeds_hard_color_limit": false,
+        "has_small_cluster": true
       }
     },
     {
@@ -50,13 +46,8 @@
         "max_colors_per_row": 1,
         "float_spans": [],
         "has_float_issue": false,
-        "exceeds_hard_color_limit": false
-      },
-      "divergence": {
-        "issue": "AG-011",
-        "kind": "small_cluster_check",
-        "python_behavior": "locate.check_grid emits SMALL_CLUSTER (verify, size=1 < min_cluster=2).",
-        "ts_behavior": "checks.ts does not report small clusters."
+        "exceeds_hard_color_limit": false,
+        "has_small_cluster": true
       }
     },
     {
@@ -69,7 +60,8 @@
         "max_colors_per_row": 2,
         "float_spans": [],
         "has_float_issue": false,
-        "exceeds_hard_color_limit": false
+        "exceeds_hard_color_limit": false,
+        "has_small_cluster": true
       }
     },
     {
@@ -82,7 +74,8 @@
         "max_colors_per_row": 2,
         "float_spans": [{"row": 0, "start": 1, "length": 5}],
         "has_float_issue": true,
-        "exceeds_hard_color_limit": false
+        "exceeds_hard_color_limit": false,
+        "has_small_cluster": true
       }
     },
     {
@@ -96,6 +89,7 @@
         "float_spans": [{"row": 0, "start": 1, "length": 6}],
         "has_float_issue": true,
         "exceeds_hard_color_limit": false,
+        "has_small_cluster": true,
         "float_error": true
       }
     },
@@ -109,7 +103,8 @@
         "max_colors_per_row": 2,
         "float_spans": [],
         "has_float_issue": false,
-        "exceeds_hard_color_limit": false
+        "exceeds_hard_color_limit": false,
+        "has_small_cluster": true
       }
     },
     {
@@ -122,7 +117,8 @@
         "max_colors_per_row": 2,
         "float_spans": [{"row": 0, "start": 1, "length": 7}],
         "has_float_issue": true,
-        "exceeds_hard_color_limit": false
+        "exceeds_hard_color_limit": false,
+        "has_small_cluster": true
       }
     },
     {
@@ -136,6 +132,7 @@
         "float_spans": [{"row": 0, "start": 1, "length": 8}],
         "has_float_issue": true,
         "exceeds_hard_color_limit": false,
+        "has_small_cluster": true,
         "float_error": true
       }
     },
@@ -149,7 +146,8 @@
         "max_colors_per_row": 2,
         "float_spans": [],
         "has_float_issue": false,
-        "exceeds_hard_color_limit": false
+        "exceeds_hard_color_limit": false,
+        "has_small_cluster": true
       }
     },
     {
@@ -162,7 +160,8 @@
         "max_colors_per_row": 2,
         "float_spans": [],
         "has_float_issue": false,
-        "exceeds_hard_color_limit": false
+        "exceeds_hard_color_limit": false,
+        "has_small_cluster": false
       }
     },
     {
@@ -178,7 +177,8 @@
           {"row": 0, "start": 7, "length": 5}
         ],
         "has_float_issue": true,
-        "exceeds_hard_color_limit": false
+        "exceeds_hard_color_limit": false,
+        "has_small_cluster": true
       }
     },
     {
@@ -195,6 +195,7 @@
         ],
         "has_float_issue": true,
         "exceeds_hard_color_limit": false,
+        "has_small_cluster": true,
         "float_error": true
       }
     },
@@ -216,6 +217,7 @@
         ],
         "has_float_issue": true,
         "exceeds_hard_color_limit": false,
+        "has_small_cluster": true,
         "float_error": true
       },
       "divergence": {
@@ -235,7 +237,8 @@
         "max_colors_per_row": 2,
         "float_spans": [],
         "has_float_issue": false,
-        "exceeds_hard_color_limit": false
+        "exceeds_hard_color_limit": false,
+        "has_small_cluster": true
       }
     },
     {
@@ -248,7 +251,8 @@
         "max_colors_per_row": 2,
         "float_spans": [{"row": 0, "start": 1, "length": 7}],
         "has_float_issue": true,
-        "exceeds_hard_color_limit": false
+        "exceeds_hard_color_limit": false,
+        "has_small_cluster": true
       }
     },
     {
@@ -261,7 +265,8 @@
         "max_colors_per_row": 2,
         "float_spans": [{"row": 0, "start": 1, "length": 5}],
         "has_float_issue": true,
-        "exceeds_hard_color_limit": false
+        "exceeds_hard_color_limit": false,
+        "has_small_cluster": true
       }
     },
     {
@@ -274,7 +279,8 @@
         "max_colors_per_row": 3,
         "float_spans": [],
         "has_float_issue": false,
-        "exceeds_hard_color_limit": false
+        "exceeds_hard_color_limit": false,
+        "has_small_cluster": true
       }
     },
     {
@@ -287,7 +293,8 @@
         "max_colors_per_row": 4,
         "float_spans": [],
         "has_float_issue": false,
-        "exceeds_hard_color_limit": false
+        "exceeds_hard_color_limit": false,
+        "has_small_cluster": true
       }
     },
     {
@@ -300,7 +307,8 @@
         "max_colors_per_row": 5,
         "float_spans": [],
         "has_float_issue": false,
-        "exceeds_hard_color_limit": true
+        "exceeds_hard_color_limit": true,
+        "has_small_cluster": true
       }
     },
     {
@@ -313,7 +321,8 @@
         "max_colors_per_row": 2,
         "float_spans": [],
         "has_float_issue": false,
-        "exceeds_hard_color_limit": false
+        "exceeds_hard_color_limit": false,
+        "has_small_cluster": true
       }
     },
     {
@@ -329,7 +338,38 @@
           {"row": 0, "start": 8, "length": 5}
         ],
         "has_float_issue": true,
-        "exceeds_hard_color_limit": false
+        "exceeds_hard_color_limit": false,
+        "has_small_cluster": true
+      }
+    },
+    {
+      "id": "bed_width_exact_336_7g",
+      "description": "7G grid exactly at the bed width (336 needles): no width error",
+      "gauge": "7G",
+      "back_style": "float",
+      "grid": [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]],
+      "expected": {
+        "max_colors_per_row": 1,
+        "float_spans": [],
+        "has_float_issue": false,
+        "exceeds_hard_color_limit": false,
+        "has_small_cluster": false,
+        "bed_width_error": false
+      }
+    },
+    {
+      "id": "bed_width_over_337_7g",
+      "description": "7G grid one needle wider than the bed (337 > 336): blocking width error on both sides (AG-011)",
+      "gauge": "7G",
+      "back_style": "float",
+      "grid": [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]],
+      "expected": {
+        "max_colors_per_row": 1,
+        "float_spans": [],
+        "has_float_issue": false,
+        "exceeds_hard_color_limit": false,
+        "has_small_cluster": false,
+        "bed_width_error": true
       }
     }
   ]

@@ -35,8 +35,10 @@ def remove_small_clusters(grid: np.ndarray, min_stitches: int) -> np.ndarray:
         return grid
     h, w = grid.shape
     # Xử lý cụm nhỏ nhất trước; tính lại sau mỗi lượt để cụm sau khi gộp có thể đủ lớn.
+    # Hòa kích thước: theo màu rồi mũi đầu tiên (hàng, kim), cố định thứ tự cho bản TS (AG-011).
     for _ in range(4):
-        clusters = sorted(find_small_clusters(grid, min_stitches), key=lambda c: c["size"])
+        clusters = sorted(find_small_clusters(grid, min_stitches),
+                          key=lambda c: (c["size"], c["color"], c["row"], c["needle"]))
         if not clusters:
             break
         for c in clusters:

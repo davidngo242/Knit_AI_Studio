@@ -5,7 +5,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { checkGrid, rowNo } from "@/lib/knit/checks";
 import { FALLBACK_GAUGES } from "@/lib/knit/constants";
-import { computeGrid, hex2, stitchBase } from "@/lib/knit/engine";
+import { computeGrid, denoise, hex2, stitchBase } from "@/lib/knit/engine";
 import type { BackStyle, GaugeId, Project, RGB, Settings } from "@/lib/knit/types";
 
 interface FloatSpan {
@@ -25,6 +25,8 @@ interface SharedCase {
     float_spans: FloatSpan[];
     has_float_issue: boolean;
     exceeds_hard_color_limit: boolean;
+    has_small_cluster: boolean;
+    bed_width_error?: boolean;
     float_error?: boolean;
   };
   divergence?: {
@@ -38,6 +40,17 @@ interface SharedCase {
 const THIS_DIR = path.dirname(fileURLToPath(import.meta.url));
 const SHARED_PATH = path.resolve(THIS_DIR, "../../tests/shared/knit_check_cases.json");
 const SHARED_DATA = JSON.parse(fs.readFileSync(SHARED_PATH, "utf8")) as { cases: SharedCase[] };
+interface DenoiseCase {
+  id: string;
+  description: string;
+  min_cluster: number;
+  grid: number[][];
+  expected_grid: number[][];
+}
+const DENOISE_DATA = JSON.parse(
+  fs.readFileSync(path.resolve(THIS_DIR, "../../tests/shared/denoise_cases.json"), "utf8"),
+) as { cases: DenoiseCase[] };
+
 const PALETTE = ["#1f3a5f", "#efe6d2", "#d9a441", "#b3362f", "#2f6b3a", "#9b7fcf"];
 
 function projectFromGrid(grid: number[][], gauge: GaugeId): Project {
@@ -109,6 +122,10 @@ for (const tc of SHARED_DATA.cases) {
       assert.equal(issues.find((i) => i.t === "Số màu mỗi hàng")?.l, "warn");
     }
 
+    // AG-011: same small-cluster and bed-width rules as backend/engine/locate.py
+    assert.equal(issues.some((i) => i.kind === "small_cluster"), tc.expected.has_small_cluster);
+    assert.equal(issues.some((i) => i.kind === "bed_width" && i.l === "err"), tc.expected.bed_width_error ?? false);
+
     // Explicitly assert known remaining Python-vs-TS divergence behaviors on the TS side
     if ("float_error" in tc.expected) {
       assert.equal(floatIssue?.l === "err", tc.expected.float_error);
@@ -149,4 +166,14 @@ for (const tc of SHARED_DATA.cases) {
       }
     });
   }
+}
+
+// AG-011: the TS denoise must give the same grid as backend/engine/denoise.remove_small_clusters
+for (const dc of DENOISE_DATA.cases) {
+  test(`shared denoise case [${dc.id}]: ${dc.description}`, () => {
+    const m = dc.grid.map((r) => r.slice());
+    const H = m.length, W = H > 0 ? m[0].length : 0;
+    denoise(m, W, H, dc.min_cluster);
+    assert.deepEqual(m, dc.expected_grid);
+  });
 }

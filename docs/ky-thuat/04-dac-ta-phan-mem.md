@@ -27,7 +27,16 @@ Nguyên tắc: AI chỉ hiểu ý và tư vấn; lưới, kiểm lỗi, BMP luô
 | Engine | Ở đâu | Ai dùng | Cách làm |
 |---|---|---|---|
 | Engine Python K2–K8 | `backend/engine/`, gọi qua `POST /api/grid/from-image` (`app/api/grid.py`, `image_to_grid`) | API và `pytest`; `POST /api/ai/image/generate` cũng chạy `image_to_grid` nhưng Web UI chỉ lấy ảnh `image`, bỏ qua trường `engine` | Mục 3, 4: Bilateral + `INTER_AREA`, CIELAB K-Means++, CCA, lọc Mode, ép màu/hàng theo hàng |
-| Engine trình duyệt | `frontend/src/lib/knit/engine.ts` (`buildProject`, gọi từ `ProcessingView`) | **Web UI hiện tại** (ảnh tải lên, ảnh AI, mẫu sinh sẵn) | Canvas hạ dần ½ về lưới 3× rồi lấy màu đa số mỗi ô; gom màu theo khoảng cách RGB (histogram 4 bit/kênh); một lượt CCA `denoise`; **không** có Bilateral, CIELAB, lọc Mode (K7) hay ép màu/hàng (K5) theo từng hàng |
+| Engine trình duyệt | `frontend/src/lib/knit/engine.ts` (`buildProject`, gọi từ `ProcessingView`) | **Web UI hiện tại** (ảnh tải lên, ảnh AI, mẫu sinh sẵn) | Canvas hạ dần ½ về lưới 3× rồi lấy màu đa số mỗi ô; gom màu theo khoảng cách RGB (histogram 4 bit/kênh); CCA `denoise` port đúng `denoise.remove_small_clusters` (tối đa 4 lượt, cụm nhỏ nhất trước; AG-011); **không** có Bilateral, CIELAB, lọc Mode (K7) hay ép màu/hàng (K5) theo từng hàng |
+
+**Bộ luật kiểm lỗi** (AG-011, Python `engine/locate.py` là chuẩn; cùng ca `tests/shared/knit_check_cases.json`, `denoise_cases.json`, so bằng `scripts/compare_py_ts_checks.py`):
+
+| Kiểm tra | Python `check_grid` | TS `checks.ts` (xem trước) |
+|---|---|---|
+| Khổ kim (`BED_WIDTH` / `bed_width`, lỗi chặn) | Có, bật bằng `CheckLimits.from_preset(..., check_width=True)`; `/api/grid/*`, `/api/subpatterns` bật; `tech_sheet` không bật (xuất đã chặn ở `api/export.py`) | Có |
+| Float, số màu/hàng, ô lẻ/cụm nhỏ (`SMALL_CLUSTER` / `small_cluster`, không chặn) | Có | Có |
+| Lưới rỗng | Engine trả `[]`, API chặn 422 (AG-008) | Lỗi chặn |
+| Lớp mũi `S`: tuck `11`/`12` liền nhau (`adjacent_tuck`), bo 1×1 lệch (`ribBad`) | Không (engine không nhận lớp mũi) | Chỉ ở TS |
 
 Web UI cũng chưa gọi `/api/grid/*`, `/api/subpatterns` (Studio dùng 5 mẫu dấu cứng `STAMPS`), `/api/library`, `/api/export/pack`, `/api/export/techsheet` (mục 10); màn Xuất xưởng chỉ gọi `POST /api/export/package` với lưới do trình duyệt dựng. Kết quả lưới trên giao diện vì vậy có thể khác kết quả API với cùng ảnh. Nối Web UI sang `/api/grid/from-image` để ảnh chụp thật dùng K2–K7 dự kiến làm **sau G0**.
 

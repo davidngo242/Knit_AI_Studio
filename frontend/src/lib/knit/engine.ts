@@ -183,29 +183,55 @@ export function mergeMap(rgb: RGB[], k: number) {
   });
 }
 
-export function denoise(m: number[][], W: number, H: number, minSize: number) {
+export interface SmallCluster { color: number; size: number; row: number; needle: number; cells: [number, number][] }
+
+const D4 = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
+
+/** Port of backend/engine/denoise.find_small_clusters (Python is the source of truth, AG-011):
+ * same-colour 4-connected clusters with fewer than `minSize` stitches. Colours ascending, then clusters
+ * in raster order of their first stitch; (row, needle) is that first stitch. Cells < 0 (outside the piece) are skipped. */
+export function findSmallClusters(m: number[][], W: number, H: number, minSize: number): SmallCluster[] {
   const seen = m.map((r) => r.map(() => false));
-  const D = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  const found: SmallCluster[] = [];
   for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
     if (seen[r][c] || m[r][c] < 0) continue;
     const col = m[r][c], stack: [number, number][] = [[r, c]], cells: [number, number][] = [];
     seen[r][c] = true;
     while (stack.length) {
       const p = stack.pop()!; cells.push(p);
-      for (const d of D) {
+      for (const d of D4) {
         const a = p[0] + d[0], b = p[1] + d[1];
         if (a >= 0 && a < H && b >= 0 && b < W && !seen[a][b] && m[a][b] === col) { seen[a][b] = true; stack.push([a, b]); }
       }
     }
-    if (cells.length < minSize) {
-      const nb: Record<number, number> = {};
-      for (const p of cells) for (const d of D) {
-        const a = p[0] + d[0], b = p[1] + d[1];
-        if (a >= 0 && a < H && b >= 0 && b < W && m[a][b] !== col && m[a][b] >= 0) nb[m[a][b]] = (nb[m[a][b]] || 0) + 1;
+    if (cells.length < minSize) found.push({ color: col, size: cells.length, row: r, needle: c, cells });
+  }
+  // Raster scan already orders clusters by first stitch; stable sort groups them by colour like np.unique.
+  return found.sort((a, b) => a.color - b.color);
+}
+
+/** Port of backend/engine/denoise.remove_small_clusters (K6), in place: up to 4 passes, smallest cluster first
+ * (ties: colour, row, needle); each cluster takes the most common colour among the distinct in-piece cells
+ * 4-adjacent to it (ties: lowest colour index). Clusters already changed earlier in the same pass are skipped. */
+export function denoise(m: number[][], W: number, H: number, minSize: number) {
+  if (minSize <= 1) return;
+  for (let pass = 0; pass < 4; pass++) {
+    const clusters = findSmallClusters(m, W, H, minSize)
+      .sort((a, b) => a.size - b.size || a.color - b.color || a.row - b.row || a.needle - b.needle);
+    if (!clusters.length) break;
+    for (const cl of clusters) {
+      if (cl.cells.some(([r, c]) => m[r][c] !== cl.color)) continue;
+      const inside = new Set(cl.cells.map(([r, c]) => r * W + c)), ring = new Set<number>();
+      for (const [r, c] of cl.cells) for (const d of D4) {
+        const a = r + d[0], b = c + d[1];
+        if (a >= 0 && a < H && b >= 0 && b < W && m[a][b] >= 0 && !inside.has(a * W + b)) ring.add(a * W + b);
       }
+      if (!ring.size) continue;
+      const nb = new Map<number, number>();
+      for (const q of ring) { const v = m[Math.floor(q / W)][q % W]; nb.set(v, (nb.get(v) ?? 0) + 1); }
       let best = -1, bn = -1;
-      for (const q in nb) if (nb[q] > bn) { bn = nb[q]; best = +q; }
-      if (best >= 0) for (const p of cells) m[p[0]][p[1]] = best;
+      for (const [v, n] of nb) if (n > bn || (n === bn && v < best)) { bn = n; best = v; }
+      for (const [r, c] of cl.cells) m[r][c] = best;
     }
   }
 }

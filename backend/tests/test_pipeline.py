@@ -255,3 +255,20 @@ def test_grid_check_api_accepts_outside_cells():
     ok = client.post("/api/grid/check", json={"preset_id": "7G", "grid": [[-1, 0, 0, 0, 0, -1]]})
     assert ok.status_code == 200
     assert client.post("/api/grid/check", json={"preset_id": "7G", "grid": [[-2, 0]]}).status_code == 422
+
+
+def test_bed_width_check_is_opt_in_and_wired_in_grid_check_api():
+    """AG-011: BED_WIDTH (khổ kim) chỉ kiểm khi bật check_width; /api/grid/check bật sẵn, cùng điều kiện checks.ts."""
+    preset = load_machines().get("7G")
+    wide = np.zeros((1, preset.max_pattern_needles + 1), dtype=int)
+    assert not [i for i in check_grid(wide, CheckLimits.from_preset(preset)) if i.code == "BED_WIDTH"]
+    bw = [i for i in check_grid(wide, CheckLimits.from_preset(preset, check_width=True)) if i.code == "BED_WIDTH"]
+    assert len(bw) == 1 and bw[0].severity == "error" and bw[0].length == preset.max_pattern_needles + 1
+
+    client = TestClient(app)
+    for width, blocked in ((preset.max_pattern_needles, False), (preset.max_pattern_needles + 1, True)):
+        r = client.post("/api/grid/check", json={"preset_id": "7G", "grid": [[0] * width]})
+        assert r.status_code == 200
+        codes = [(i["code"], i["severity"]) for i in r.json()["issues"]]
+        assert (("BED_WIDTH", "error") in codes) is blocked
+        assert r.json()["summary"]["error"] == (1 if blocked else 0)

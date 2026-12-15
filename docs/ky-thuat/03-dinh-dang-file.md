@@ -1,6 +1,6 @@
 # 03. Định dạng file
 
-Bản 1.1, 12/12/2026 15:50 (giờ VN; bản 1.0 ngày 07/12/2026): thêm kết quả G0 lần 2–3 (mục 2.4a). Nhãn tin cậy: xem `README.md`. Gom từ spec P2 ("Định dạng file: điều rút ra"), A5, `tham-khao/tai-lieu-ky-thuat-knitai.md` mục 4, `tham-khao/bo-tai-lieu-g0-07-12.md` mục 1, `tham-khao/knitpaint/doi-chieu-knitout-to-dat.md`, báo cáo đọc bộ cài KnitPaint 07/12 và `backend/engine/bmp_export.py`.
+Bản 1.2, 15/12/2026 14:30 (giờ VN; bản 1.1 ngày 12/12, 1.0 ngày 07/12/2026): bộ đọc ghi `.DAT` chính thức `backend/engine/dat_io.py` (mục 2.5). Nhãn tin cậy: xem `README.md`. Gom từ spec P2 ("Định dạng file: điều rút ra"), A5, `tham-khao/tai-lieu-ky-thuat-knitai.md` mục 4, `tham-khao/bo-tai-lieu-g0-07-12.md` mục 1, `tham-khao/knitpaint/doi-chieu-knitout-to-dat.md`, báo cáo đọc bộ cài KnitPaint 07/12 và `backend/engine/bmp_export.py`.
 
 > **Ý chính**
 > - `.DAT` của xưởng nén LZSS; giải nén ra header 512 byte, bảng màu, ảnh RLE; hàng đầu file là hàng **đáy**.
@@ -95,7 +95,7 @@ Máy: KnitPaint A-51 (About: Sep 29 2006), M/C SES122S. File gốc và file Knit
 
 ### 2.5 Trạng thái
 - **App có ghi được `.DAT` không:** có. KnitPaint xưởng mở đúng cả bản LZSS toàn literal lẫn bản nén thật do script ghi (G0 lần 3, mục 2.4a); bộ nén của script ra giống từng byte KnitPaint. Còn chờ: thử Auto Process ra `.000`. c17 đã chốt 12/12 (David): MVP xuất `.dat`; Option Line mặc định xưởng chưa thử trên KnitPaint.
-- Bộ ghi `.DAT` chưa có trên main; nhánh `claude/dat-writer-draft` không merge (David 07/12), sau G0 viết mới sạch. Ở G0 dùng script dùng một lần, không vào main.
+- Bộ đọc ghi `.DAT` chính thức: `backend/engine/dat_io.py` (P1 tuần 2, 15/12, PR #169), test `backend/tests/test_dat_io.py`. Ghi mới giống từng byte KnitPaint; ghi vào `.DAT` có sẵn chỉ đổi ô trong một vùng (header, bảng màu, lớp bọc và mọi ô ngoài vùng giữ nguyên, chỉ dùng mã đã có trong file gốc); `dat_diff` báo ô đổi theo vùng. `scripts/g0/write_dat.py` nay chỉ là vỏ gọi module. Nhãn “thử nghiệm, chưa dệt kiểm chứng” tới khi buổi xưởng 19–20/12 đạt. Nhánh nháp `claude/dat-writer-draft` vẫn không merge.
 - Kế thừa mã knitout_to_dat_python (MIT, pre-alpha v0.0.4) phải giữ LICENSE và ghi nguồn.
 
 ### 2.6 Soát lại `pm.zip` bằng bộ giải mã mới (10/12/2026)

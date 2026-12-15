@@ -54,6 +54,8 @@ Chat Duet: viết phiếu, theo dõi PR, cập nhật spec B4 và Dash Knit mỗ
 | UI-008 | Màn “Ghi chữ vào bo cổ” (Antigravity, `docs/tasks/ui/UI-008.md`, nhận sau khi P4 merge). | Chọn file, gõ chữ, xem trước, tải `.DAT`; `npm run lint`, `npm run build` qua. | Cắt được: buổi xưởng dùng API/CLI |
 | BUG-005 | AG-050, AG-048 (Antigravity, `docs/tasks/agent/BUG-005.md`). AG-022 chờ David chọn thuật ngữ (AG-058). | Theo phiếu. | Cắt được |
 
+**Tiến độ:** 15/12 14:30: P1 có module `backend/engine/dat_io.py` (PR #169): ghi mới, ghi vào file có sẵn, `dat_diff`; `pytest -q` 539 pass, 1 skip, 1 xfail. Ghi vào file có sẵn mới thử trên bo cổ mẫu G0 (190×40); còn thử trên `.DAT` bo cổ cũ đã dệt đạt khi David gửi (hạn tối 16/12), file đó sẽ thành mẫu test cho P4.
+
 **Lùi sang tuần 3 (21–27/12), không làm tuần này:** nối Web UI sang engine Python `/api/grid/from-image` (AG-011 đã đồng bộ luật kiểm, buổi xưởng không cần ảnh → lưới), sao lưu thư viện mỗi đêm, UX 3 phương án Cơ bản, lưu vết sửa tay, AG-060.
 
 **Thứ tự cắt khi trễ:** UI-008 → ảnh PNG của P2 → K11 (để cảnh báo) → dấu tiếng Việt của P3 (miếng thử dùng chữ không dấu) → BUG-005. **Không cắt:** P1, phần so ô của P4, 4 kiểm đầu của P5, P6. Thiếu một trong các mục này thì buổi xưởng chỉ chạy Auto Process và đo mật độ trên bài cũ, không dệt file KnitAI.

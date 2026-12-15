@@ -84,7 +84,7 @@ Claude làm, theo thứ tự:
 - Ghi đúng vào `.DAT` chưa có nghĩa máy dệt đúng; G0 nạp máy vẫn bắt buộc.
 - Ở KnitPaint đời cũ, bản vẽ gốc dùng chỉ mục (R3 là tổ hợp cò 1–127); số cò thật nhập ở Auto Process và nằm trong `.QFD`, nên nhóm B chỉ cho biết **chỉ mục**, không cho biết số cò thật.
 - Nếu `.DAT` nén LZSS giải không ra, vẫn so được kích thước và thống kê byte nhưng kết luận yếu hơn; báo lại, không đoán.
-- Không có gì ở đây cần code mới; đóng băng tính năng tới G0 vẫn giữ.
+- Không có gì ở đây cần code mới. (Đóng băng tính năng c18 đã gỡ ngày 15/12/2026; xem [kế hoạch tuần 2](ke-hoach-tuan-2-phan-mem-truoc-xuong.md).)
 
 ## 5. Câu hỏi còn mở
 

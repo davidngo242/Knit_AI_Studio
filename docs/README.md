@@ -41,7 +41,7 @@ Ranh giới với spec: spec ghi **cần gì và đã chốt gì** (yêu cầu, 
 
 ## 2b. Đặc tả MCP server
 
-`mcp/knitai-mcp-server.md`: đặc tả KnitAI MCP Server (công cụ cho AI gọi, dry-run, nhãn tin cậy). Chỉ thiết kế, chưa có code; làm sau G0.
+`mcp/knitai-mcp-server.md`: đặc tả KnitAI MCP Server (công cụ cho AI gọi, dry-run, nhãn tin cậy). Chỉ thiết kế, chưa có code; xếp sau G2 (v1.5).
 
 ## 2c. Bộ bài thử hộp đen KnitPaint
 
@@ -49,6 +49,8 @@ Ranh giới với spec: spec ghi **cần gì và đã chốt gì** (yêu cầu, 
 
 `g0/ket-qua-thu-nap-bmp-2026-12-09.md`: kết quả nạp 6 BMP 8-bit vào SDS-ONE Paint → KnitPaint (09/12) và phân tích 6 file `.DAT` lưu ra.
 - `g0/ghi-dat-thu-lan-3.md`: script ghi .DAT cho G0 lần 3 và cách dùng
+
+`g0/ke-hoach-tuan-2-phan-mem-truoc-xuong.md`: kế hoạch tuần 2 (15–20/12/2026) sau khi gỡ đóng băng c18: việc phần mềm theo ngày, tờ in buổi xưởng 19–20/12, 7 điều kiện “Sẵn sàng dệt”, đánh giá rủi ro.
 
 ## 3. Nguồn và bằng chứng (không phải nơi chính)
 

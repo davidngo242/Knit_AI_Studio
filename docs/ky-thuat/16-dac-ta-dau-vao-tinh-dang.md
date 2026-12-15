@@ -115,7 +115,7 @@ Luật kiểm cho tính dáng (mỗi luật có nguồn; cột "SH1" cho biết 
 3. P1: cổ V, raglan, sleeveless, rộng gấu, tay phình, chênh dài trước/sau.
 4. Mỗi bước có test trong `backend/tests/test_shaping.py`; giữ tương thích API `/api/shaping` (trường mới đều có mặc định cũ).
 
-Tất cả chờ: (a) mở khóa đóng băng sau G0, (b) xưởng trả lời mục 9.
+Đóng băng tính năng đã gỡ ngày 15/12/2026, nhưng tuần 2 (15–20/12) chỉ làm việc ghi `.DAT` bo cổ và kiểm trước máy; các bước trên xếp từ tuần 3 trở đi và vẫn chờ xưởng trả lời mục 9.
 
 ## 9. Câu hỏi cho xưởng (đưa vào Phiếu chốt, nhóm tính dáng)
 

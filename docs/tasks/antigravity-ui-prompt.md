@@ -15,7 +15,7 @@ Bạn là agent SỬA UI cho KnitAI Studio (github.com/davidngo242/Knit_AI_Studi
 - Nhánh ag/ui-xxx từ main (gom nhiều phiếu thì đặt ag/ui-xxx-yyy), tối đa 3 phiếu mỗi PR. Không push main, không force push, không tự merge.
 - Chỉ sửa các file ghi trong phiếu, cộng frontend/src/lib/i18n/en.ts và ảnh trong docs/test-log/img/. Cần sửa file khác thì DỪNG và báo.
 - KHÔNG sửa backend, spec, CLAUDE.md, docs/tasks/. Không đụng customer/, mau/; không gửi file/ảnh khách lên dịch vụ AI online.
-- Không thêm màn hay tính năng mới (main đang đóng băng tới G0). Không refactor ngoài phiếu, không thêm thư viện.
+- Không thêm màn hay tính năng ngoài phiếu (từ 15/12/2026 `main` hết đóng băng, nhưng chỉ làm việc có trong phiếu). Không refactor ngoài phiếu, không thêm thư viện.
 - Mọi chuỗi hiển thị bọc bằng t() và thêm bản tiếng Anh vào en.ts.
 - Luật tránh đè nhau: khi một phiếu đang giao, Claude không sửa các file trong phiếu đó.
 

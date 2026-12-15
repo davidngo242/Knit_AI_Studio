@@ -183,6 +183,14 @@ export const deleteProject = (id: string) => req<void>(`/api/projects/${encodeUR
 export interface LockHolder { machine: string; user: string; at: number }
 export const lockProject = (id: string, force = false) =>
   req<{ ok: boolean; holder?: LockHolder }>(`/api/projects/${encodeURIComponent(id)}/lock`, { method: "POST", body: JSON.stringify({ force }) });
+export async function unlockProject(id: string, opts?: { keepalive?: boolean }): Promise<void> {
+  try {
+    const init: RequestInit = opts?.keepalive ? { method: "DELETE", keepalive: true } : { method: "DELETE" };
+    await fetch(`${API_URL}/api/projects/${encodeURIComponent(id)}/lock`, init);
+  } catch {
+    /* lỗi mạng khi nhả khóa không chặn người dùng */
+  }
+}
 
 /* ---------------- Lưu trữ ---------------- */
 export interface StorageInfo { library_dir: string; index_path: string; app_dir: string; count: number; env_override: boolean }

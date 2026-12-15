@@ -66,6 +66,10 @@
 | AG-062 | Bug | Trung bình | Đã sửa PR #159 | `_Text.accented` bật nhị phân theo cả câu khi có 1 dấu nên bỏ sót cụm gõ thiếu dấu trong câu gõ lẫn (`"bo co 12g sọc ngang..."` → `piece=None`), làm trượt `Q03` ở G1-EVAL |
 | AG-063 | Bug | Cao | Đã sửa PR #159 | `commands_plan.plan_rules` không tách mệnh đề theo `"và"` và chỉ `re.search` 1 lần nên nuốt mất vế chỉnh kích thước thứ hai (`"hẹp bớt 4 kim"`) mà không báo vào `unknown`, làm trượt `Q16` ở G1-EVAL |
 | AG-064 | Bug | Thấp | Còn mở (xác nhận 14/12 sau PR #159: "thêm 3 mau cho áo" chưa nhận số màu, "nen mau xanh" chưa nhận nền) | Bộ luật `rules.py` vẫn không nhận `"nen"` và `"mau"` gõ không dấu trong câu gõ lẫn có dấu (dò "nền" và đếm "N màu" còn phụ thuộc cờ `_Text.accented` theo cả câu), còn sót sau PR #159 |
+| AG-065 | Bug | Trung bình | Mới | Chế độ English (`EN`) còn sót nhiều chuỗi tiếng Việt ở `#tao-moi/2–3`, `#tinh-dang`, `#xuat` và `#studio` (kèm 11 khóa `HELP` và 37 tổ hợp sản phẩm/chi tiết chưa dịch) |
+| AG-066 | Bug | Trung bình | Mới | Ở `#studio` Chuyên sâu tại `1366×768`, tab `"Lệnh"` / `"Commands"` tràn mép phải (`+4 px`) khi có badge lỗi và dải `"Mã mũi"` tràn ngang bị cắt |
+| AG-067 | Đề xuất sửa | Thấp | Mới | Form `#tinh-dang` lệch hàng ô nhập (`+20,25 px`) khi nhãn 2 dòng và nút `?` hướng dẫn trong `#studio` nhỏ (`20×20 px`) |
+| AG-068 | Đề xuất sửa | Thấp | Mới | `backend/app/main.py:28` mặc định `KNITAI_CORS_ORIGINS` chỉ cho phép `http://localhost:3000`, thiếu `http://127.0.0.1:3000` |
 
 ---
 
@@ -1247,6 +1251,7 @@
   - `frontend/src/lib/knit/constants.ts:1-2,100-101`: `trùng với presets/machines.json` vs `products: ["Áo len dày", "Mảnh thân Jacquard"]` (7G) khác `presets/machines.json:26` (`4` mục).
   - `docs/spec-knit-ai-design.html:340`: `Chuyển ảnh sang không gian màu CIELAB/OKLab` vs `backend/engine/quantize.py:32`: `cv2.COLOR_RGB2LAB`.
 - Gợi ý giải pháp: Sửa `K8` trong spec thành `7G: 4 (3–5), 12G: 6 (5–7)`; bỏ `/OKLab` ở `K3`; gắn `g: "12G"` cho `neckband` (hoặc đồng bộ quy tắc `PRODUCTS` với `PIECES`); và đồng bộ `FALLBACK_GAUGES` với `presets/machines.json`.
+- Gặp lại ngày 15/12/2026 (devbox, TEST-001): kiểm trực tiếp trên UI `#tao-moi/3` khi chọn thủ công `Bo cổ rời` vẫn ra cỡ `7G` (`112 kim × 32 hàng`) do `frontend/src/lib/knit/constants.ts:45` (`{ id: "neckband", n: "Bo cổ rời", piece: "polo", w: 40, h: 8 }`) thiếu `g: "12G"` khi đi qua `WizardView.tsx:99` (`part.g ?? prod.g`), lệch với `PIECES[0].g = "12G"` (`constants.ts:10`).
 - Trạng thái: Sửa một phần (K8, K3/OKLab, FALLBACK_GAUGES đã khớp presets ở PR #81/#84; còn `Bo cổ rời` ở `constants.ts:45` mang cỡ 7G thay vì 12G, kiểm 14/12)
 
 ### AG-051 Spec 2.38 mâu thuẫn nội bộ về ngày giờ/phiên bản ở B2, B4, P4 (v0.4-app 11:00 trên v0.3-bmp 16:19; v0.3-spec trích 2.6 thay 2.7; B2 để 08/12 cuối bảng; P4 lệch giờ commit); lỗi JS groupMap.pl, thanh Dashboard Auto-Fix và P5 cũ
@@ -1464,6 +1469,7 @@
   - `docs/sdlc/03-dev.md:5`: `thư viện SQLite (backend/data/knitai.db, không commit)` · `docs/sdlc/03-test-plan-e2e.md:100`: `docs/sdlc/results/` · `docs/spec-knit-ai-design.html:695`: `docs/ky-thuat/02`.
   - `docs/sdlc/README.md:15-16`: `Spec trên main vẫn ghi 14G; bản 2.3 ... Chưa merge` · `Chốt 03/12 của David chưa vào spec` vs `docs/spec-knit-ai-design.html:700`.
 - Gợi ý giải pháp: Claude cập nhật `docs/README.md`, chạy lại `python scripts/build_ky_thuat_html.py`, gắn banner lịch sử lên `tai-lieu-ky-thuat-knitai.html` và trỏ `spec:538` về `docs/ky-thuat/`.
+- Gặp lại ngày 15/12/2026 (devbox, TEST-001): các link hỏng cũ (`spec:592`, `spec:767`, `DATA-001.md:3`, `docs/README.md:63-68`, `g1-eval.md`) đã khớp; nhưng bản dựng `docs/ky-thuat/tai-lieu-ky-thuat.html` lại lệch nguồn markdown `03-dinh-dang-file.md` (PR #140) và `04-dac-ta-phan-mem.md` (PR #163) — kiểm tra `scripts/build_ky_thuat_html.py` trả `b.build() == b.OUT.read_text("utf-8") -> False`.
 - Trạng thái: Sửa một phần (PR #80, #129, #132; `DATA-001.md:3` sửa 11/12; mô tả bản lịch sử `tai-lieu-ky-thuat-knitai` sửa ở spec 2.54, 14/12; `g1-eval.md` đã có ở PR #157)
 
 ### AG-058 Thuật ngữ, đơn vị và con số viết không thống nhất xuyên suốt `docs/` (`189×44` vs `188×54`, `10 MB` vs `15 MB`, `cò sợi`/`bộ dẫn sợi`/`đầu dẫn sợi`, `mặt phải`/`mặt trước`, `14G`/`504-864` còn sót)
@@ -1628,3 +1634,55 @@
 - Thực tế / Mong đợi: câu như `"bo co 12g sọc ngang nen xanh navy 2 mau"` vẫn bỏ sót `"nen"` (nền) và `"2 mau"` (2 màu) vì hai chỗ này còn dùng cờ `accented` theo cả câu; mong đợi nhận cả hai như khi gõ đủ dấu hoặc không dấu hoàn toàn.
 - Gợi ý giải pháp: dùng cùng cách dò dự phòng trên bản bỏ dấu như `_Text.find` đã làm cho cụm nhiều tiếng, riêng với hai từ này (cẩn thận lẫn "mầu"/"màu").
 - Trạng thái: Còn mở (xác nhận 14/12 sau PR #159: "thêm 3 mau cho áo" chưa nhận số màu, "nen mau xanh" chưa nhận nền)
+
+### AG-065 Chế độ English (EN) còn sót nhiều chuỗi tiếng Việt ở `#tao-moi/2–3`, `#tinh-dang`, `#xuat` và `#studio`
+- Ngày giờ (giờ VN), máy: 15/12/2026 11:00 (UTC+7), devbox (TEST-001)
+- Loại: Bug
+- Mức độ: Trung bình
+- Vị trí: `frontend/src/components/WizardView.tsx:41,46,190,192,195,203,312,331,338`; `frontend/src/lib/help.ts:19-23,51`; `frontend/src/lib/api.ts:47,50`; `frontend/src/components/ShapingView.tsx:117`; `frontend/src/lib/i18n/en.ts:167,918`
+- Cách tái hiện: Chuyển giao diện sang `English`, mở `#tao-moi` (bước 2–3), `#studio`, `#tinh-dang`, `#xuat` tại `1366×768`; chạy script kiểm tra đối chiếu từ điển `EN`, `HELP`, `PRODUCTS`, `PIECES` và các lời gọi `t("...")` trong `frontend/src/`.
+- Thực tế / Mong đợi:
+  - Thực tế: nhiều nhãn và chuỗi ở chế độ `EN` vẫn là tiếng Việt — tiêu đề và sidebar `#studio` vẫn giữ `"Áo len cổ tròn · Thân trước"`, `#tao-moi/2` giữ `<label>Xem nhanh</label>` và placeholder tiếng Việt, `#tinh-dang` còn chữ tiếng Việt ở phần drawer/cảnh báo offline, `#xuat` có 2 mục tiếng Việt dưới `Still open` và dòng `Source` (`"Ảnh: ..."` / `"AI vẽ: ..."`). Script đối chiếu cũng báo thiếu `11` khóa trong `HELP` và `37` khóa tổ hợp sản phẩm/chi tiết; đồng thời `en.ts:167,918` dùng cứng số nhiều `"1 errors to fix"` và `"1 items to review"`.
+  - Mong đợi: khi bật `English`, toàn bộ nhãn UI, placeholder, mục `HELP`, thông báo và tên sản phẩm/chi tiết mặc định phải hiển thị bằng tiếng Anh đầy đủ.
+- Bằng chứng: Ảnh `docs/test-log/img/test-001-studio-expert-en.png` (sidebar trái và thanh đầu `#studio` hiển thị `"Áo len cổ tròn · Thân trước · Snowfla..."`); kết quả đối chiếu từ điển trên `frontend/src/`: `Missing HELP keys: 11`, `Missing combo keys: 37`.
+- Gợi ý giải pháp: Bổ sung bản dịch EN cho 11 khóa `HELP` và 37 tổ hợp sản phẩm/chi tiết, đưa các chuỗi còn cứng trong `WizardView.tsx`, `ShapingView.tsx`, `api.ts`, `help.ts` qua `t(...)`, và sửa phân biệt số ít/số nhiều ở `en.ts:167,918`.
+- Trạng thái: Mới
+
+### AG-066 Ở `#studio` Chuyên sâu tại `1366×768`, tab `"Lệnh"` / `"Commands"` tràn mép phải (`+4 px`) khi có badge lỗi và dải `"Mã mũi"` tràn ngang bị cắt
+- Ngày giờ (giờ VN), máy: 15/12/2026 11:02 (UTC+7), devbox (TEST-001)
+- Loại: Bug
+- Mức độ: Trung bình
+- Vị trí: `frontend/src/components/StudioView.tsx:585-613`; `frontend/src/app/globals.css:250,265-270,382-387` (`#studio` tại `1366×768`, cả VI và EN)
+- Cách tái hiện: Mở `#studio` ở viewport `1366×768`, bật chế độ Chuyên sâu / `Expert` khi tab kiểm AI có badge lỗi (`AI check 1`), kiểm tra kích thước `.rtabs` và thanh dải `.pal-group` ở đáy màn hình; kiểm tra thêm ở chế độ Cơ bản / `Basic`.
+- Thực tế / Mong đợi:
+  - Thực tế: `.rtabs` rộng `339 px` (`x = 1027..1366`) nhưng khi có badge `AI check 1`, tab thứ 5 (`[4] Commands`) bị đẩy tới `right: 1370.125 px` (tràn `+4.125 px`; bản VI `"Lệnh"` tràn tới `1370.05 px`). Ở thanh đáy, `.pal-group[1]` (`Stitch codes` / `Mã mũi`) rộng `1054.19 px`, tràn ra ngoài `.cad-right` và mép phải `1366 px`, làm khuất các nút lọc `Move`, `Cable`, `Feeder`, `Unassigned` cùng dải mã `7–19, 27–39, 47–255` (tương tự ở chế độ Cơ bản bị cắt nhãn `"Jacquard thoi"` và `"Sọc 2 hàng"`).
+  - Mong đợi: ở độ phân giải đích `1366×768`, thanh tab cột phải và thanh mã mũi/mẫu ở đáy không bị tràn mất chữ hoặc cắt nút ngoài mép phải (có thể cuộn ngang rõ ràng hoặc xuống hàng gọn).
+- Bằng chứng: Ảnh `docs/test-log/img/test-001-studio-expert-en.png` (tab `"Commands"` chạm cắt mép phải màn hình, thanh `"Stitch codes"` chỉ nhìn thấy tới `"Transfer"` và cột mã `0–6`).
+- Gợi ý giải pháp: Cho phép `.rtabs` co gọn/xuống dòng nhẹ hoặc thu padding khi có badge số lượng, và thêm vùng cuộn ngang (`overflow-x: auto`) hoặc bọc dòng hợp lý cho `.pal-group` ở `#studio`.
+- Trạng thái: Mới
+
+### AG-067 Form `#tinh-dang` lệch hàng ô nhập (`+20,25 px`) khi nhãn 2 dòng và nút `?` hướng dẫn trong `#studio` nhỏ (`20×20 px`)
+- Ngày giờ (giờ VN), máy: 15/12/2026 11:04 (UTC+7), devbox (TEST-001)
+- Loại: Đề xuất sửa
+- Mức độ: Thấp
+- Vị trí: `frontend/src/components/ShapingView.tsx:157-162,202` (`#tinh-dang`); `frontend/src/components/Guide.tsx:79`; `frontend/src/app/globals.css:410` (`#studio`)
+- Cách tái hiện: Mở `#tinh-dang` ở `1366×768`, đo vị trí `top` các ô `<input>` trên hàng đầu tiên; mở `#studio` Chuyên sâu và đo kích thước hai nút `.guide-hint` (`?`).
+- Thực tế / Mong đợi:
+  - Thực tế: ở `#tinh-dang`, khi nhãn gập 2 dòng thì `<input id="sh-chest_width">` tụt xuống `top: 510.75` trong khi 4 ô nhập cùng hàng đứng ở `top: 490.5` (lệch `20,25 px`). Tại `#studio`, hai nút `.guide-hint` (`?` cạnh `Back style` và `Float threshold`) có kích thước `20×20 px`.
+  - Mong đợi: các ô nhập cùng một hàng trên `#tinh-dang` căn đều theo hàng ngang, và nút `.guide-hint` (`?`) có vùng bấm thoải mái hơn trên màn hình máy tính.
+- Bằng chứng: Đo DOM tại `1366×768`: `<input id="sh-chest_width">` `top = 510.75` so với 4 ô cùng hàng `top = 490.5`; hai nút `.guide-hint` đo được `20×20 px` (thấy ở cột phải trên ảnh `docs/test-log/img/test-001-studio-expert-en.png`).
+- Gợi ý giải pháp: Căn đáy hàng nhập (`align-items: end` hoặc chiều cao nhãn tối thiểu) trong lưới form của `ShapingView.tsx`, và tăng kích thước vùng bấm `.guide-hint` trong `globals.css:410`.
+- Trạng thái: Mới
+
+### AG-068 `backend/app/main.py:28` mặc định `KNITAI_CORS_ORIGINS` chỉ cho phép `http://localhost:3000`, thiếu `http://127.0.0.1:3000`
+- Ngày giờ (giờ VN), máy: 15/12/2026 11:05 (UTC+7), devbox (TEST-001)
+- Loại: Đề xuất sửa
+- Mức độ: Thấp
+- Vị trí: `backend/app/main.py:28` (đối chiếu `frontend/src/lib/api.ts:4`)
+- Cách tái hiện: Chạy backend uvicorn mặc định (không đặt `KNITAI_CORS_ORIGINS`), gửi `GET http://127.0.0.1:8000/api/machines` với header `Origin: http://localhost:3000` rồi đổi sang `Origin: http://127.0.0.1:3000`.
+- Thực tế / Mong đợi:
+  - Thực tế: `KNITAI_CORS_ORIGINS` mặc định chỉ chứa `"http://localhost:3000"`, nên yêu cầu từ `Origin: http://localhost:3000` nhận `Access-Control-Allow-Origin: http://localhost:3000`, còn yêu cầu từ `Origin: http://127.0.0.1:3000` trả `None`. Nếu frontend được mở qua `http://127.0.0.1:3000` (trùng loopback IPv4 với `http://127.0.0.1:8000` trong `api.ts:4`), trình duyệt sẽ chặn CORS.
+  - Mong đợi: giá trị mặc định của `KNITAI_CORS_ORIGINS` bao gồm cả `http://localhost:3000` và `http://127.0.0.1:3000`.
+- Bằng chứng: `backend/app/main.py:28` đặt mặc định `"http://localhost:3000"`; kiểm thử HTTP trực tiếp vào `/api/machines` với `Origin: http://127.0.0.1:3000` trả `Access-Control-Allow-Origin = None`.
+- Gợi ý giải pháp: Thêm `"http://127.0.0.1:3000"` vào giá trị mặc định của `KNITAI_CORS_ORIGINS` tại `backend/app/main.py:28`.
+- Trạng thái: Mới

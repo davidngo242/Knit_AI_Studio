@@ -35,9 +35,11 @@ class CheckLimits:
     pending: bool = True    # ngưỡng còn là số tạm, chờ xưởng
     back_style: str = "float"   # kiểu mặt sau (K8): float | birdseye | ladder | bag
     check_float: bool = True    # False khi mặt sau đặc (bag): không kiểm float
+    max_needles: int | None = None  # khổ kim tối đa của mẫu; None = không kiểm (opt-in, AG-011)
 
     @classmethod
-    def from_preset(cls, preset, back_style: str = "float") -> "CheckLimits":
+    def from_preset(cls, preset, back_style: str = "float", check_width: bool = False) -> "CheckLimits":
+        """`check_width=True` lấy khổ kim từ preset (`max_pattern_needles`) để kiểm BED_WIDTH như checks.ts."""
         fl = preset.float_limit_for(back_style)  # ValueError nếu kiểu lạ
         return cls(
             max_float=(fl or preset.float_max_stitches).value,
@@ -48,14 +50,15 @@ class CheckLimits:
             pending=preset.pending_workshop or bool(fl and fl.pending_workshop),
             back_style=back_style,
             check_float=fl is not None,
+            max_needles=getattr(preset, "max_pattern_needles", None) if check_width else None,
         )
 
 
 @dataclass(frozen=True)
 class Issue:
     severity: Severity
-    code: str            # FLOAT | ROW_COLORS | SMALL_CLUSTER
-    row: int             # chỉ số hàng trong lưới (từ 0, hàng 0 = hàng trên cùng màn hình)
+    code: str            # BED_WIDTH | FLOAT | ROW_COLORS | SMALL_CLUSTER
+    row: int             # chỉ số hàng trong lưới (từ 0, hàng 0 = hàng trên cùng màn hình); -1 nếu cả lưới
     needle: int          # kim bắt đầu (từ 0); -1 nếu cả hàng
     length: int          # số kim liên quan
     message: str
@@ -84,7 +87,8 @@ def knit_row_no(n_rows: int, row: int) -> int:
 
 
 def check_grid(grid: np.ndarray, limits: CheckLimits) -> list[Issue]:
-    """Kiểm float, số màu mỗi hàng và ô lẻ/cụm nhiễu. Kết quả sắp theo mức rồi hàng.
+    """Kiểm khổ kim (nếu `limits.max_needles`), float, số màu mỗi hàng và ô lẻ/cụm nhiễu.
+    Kết quả sắp theo mức rồi hàng.
 
     `grid[0]` là hàng trên cùng màn hình; `Issue.row` giữ chỉ số đó, còn `Issue.knit_row`
     và nội dung thông báo dùng số hàng dệt (hàng 1 ở dưới cùng, đếm từ dưới lên).
@@ -94,6 +98,14 @@ def check_grid(grid: np.ndarray, limits: CheckLimits) -> list[Issue]:
         raise ValueError("grid phải là mảng 2D (hàng × kim)")
     n_rows = grid.shape[0]
     issues: list[Issue] = []
+
+    # 0) Khổ kim: vượt khổ máy là lỗi chặn (cùng điều kiện với checks.ts `bed_width`)
+    width = grid.shape[1]
+    if limits.max_needles and width > limits.max_needles:
+        issues.append(Issue(
+            "error", "BED_WIDTH", -1, -1, width,
+            f"Lưới {width} kim vượt khổ máy {limits.max_needles} kim.",
+            f"Giảm chiều rộng mẫu xuống ≤ {limits.max_needles} kim.", knit_row=0))
 
     # 1) Float dài
     for f in (find_floats(grid, limits.max_float) if limits.check_float else []):

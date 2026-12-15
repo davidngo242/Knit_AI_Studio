@@ -87,7 +87,7 @@ def image_to_grid(data: bytes, preset, needles: int, n_colors: int = 4, merge_de
     grid, palette = quantize_lab(small, n_colors)
     if merge_delta_e > 0:
         grid, palette = merge_similar_colors(grid, palette, merge_delta_e)
-    limits = CheckLimits.from_preset(preset)
+    limits = CheckLimits.from_preset(preset, check_width=True)
     # Khử nhiễu (K6, K7) trước, ép số màu/hàng (K5) sau cùng để không bị lọc làm vượt cò sợi.
     if denoise:
         grid = remove_small_clusters(grid, limits.min_cluster)
@@ -125,7 +125,7 @@ class CheckRequest(BaseModel):
 
 @router.post("/grid/check")
 def grid_check(req: CheckRequest) -> dict:
-    """Kiểm lỗi kiểu Locate: float, số màu mỗi hàng, ô lẻ."""
+    """Kiểm lỗi kiểu Locate: khổ kim, float, số màu mỗi hàng, ô lẻ."""
     preset = _preset_or_404(req.preset_id)
     width = len(req.grid[0])
     if width == 0 or any(len(r) != width for r in req.grid):
@@ -135,7 +135,7 @@ def grid_check(req: CheckRequest) -> dict:
     grid = np.array(req.grid, dtype=int)
     if grid.min() < -1:
         raise HTTPException(status_code=422, detail="Chỉ số màu phải >= 0, hoặc -1 cho ô ngoài mảnh")
-    limits = CheckLimits.from_preset(preset, req.back_style)
+    limits = CheckLimits.from_preset(preset, req.back_style, check_width=True)
     over = {k: v for k, v in (("max_float", req.max_float), ("max_colors", req.max_colors),
                               ("min_cluster", req.min_cluster)) if v is not None}
     if over:

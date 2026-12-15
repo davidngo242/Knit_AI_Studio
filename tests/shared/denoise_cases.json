@@ -1,0 +1,34 @@
+{
+  "$schema_version": 1,
+  "description": "Shared deterministic denoise (K6) cases run by both Python (backend/engine/denoise.remove_small_clusters, pytest) and TypeScript (frontend/src/lib/knit/engine.ts denoise, node:test). Python is the source of truth (AG-011): up to 4 passes, smallest cluster first, majority of distinct 4-adjacent in-piece cells, ties to the lowest colour index. -1 = outside the piece.",
+  "cases": [
+    {
+      "id": "multi_pass_smallest_first",
+      "description": "Several 1-stitch clusters of three colours; needs smallest-first order and a second pass (the old one-pass TS scan gave a different grid)",
+      "min_cluster": 2,
+      "grid": [[0, 2, 1, 0, 0], [1, 0, 0, 1, 2], [1, 2, 2, 2, 1]],
+      "expected_grid": [[1, 0, 0, 0, 0], [1, 0, 0, 0, 0], [1, 2, 2, 2, 2]]
+    },
+    {
+      "id": "shaped_mask_minus_one_ignored",
+      "description": "Outside-piece cells (-1) are never changed and never counted as neighbours",
+      "min_cluster": 2,
+      "grid": [[1, 2, 1, 2], [2, -1, -1, 0], [0, 2, 2, -1], [0, 2, -1, 2], [-1, 0, 2, 0]],
+      "expected_grid": [[2, 2, 2, 2], [0, -1, -1, 2], [0, 2, 2, -1], [0, 2, -1, 2], [-1, 2, 2, 2]]
+    },
+    {
+      "id": "tie_goes_to_lowest_colour",
+      "description": "A 2-stitch cluster with 3 neighbours of colour 0 and 3 of colour 1 takes colour 0",
+      "min_cluster": 3,
+      "grid": [[0, 0, 1, 1], [0, 2, 2, 1], [0, 0, 1, 1]],
+      "expected_grid": [[0, 0, 1, 1], [0, 0, 0, 1], [0, 0, 1, 1]]
+    },
+    {
+      "id": "min_cluster_1_is_noop",
+      "description": "min_cluster <= 1 leaves the grid unchanged",
+      "min_cluster": 1,
+      "grid": [[0, 0, 0], [0, 1, 0], [0, 0, 0]],
+      "expected_grid": [[0, 0, 0], [0, 1, 0], [0, 0, 0]]
+    }
+  ]
+}

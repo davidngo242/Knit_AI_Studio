@@ -24,6 +24,25 @@ export type TFn = (vi: string, vars?: Record<string, string | number>) => string
 /** Hàm dịch cố định tiếng Việt, dùng cho văn bản gửi máy chủ hoặc chạy ngoài React. */
 export const tvi: TFn = (vi, vars) => translate("vi", vi, vars);
 
+/** Nguồn mẫu (P.origin) lưu bằng tiếng Việt qua tvi("Ảnh: {s}" …); dịch phần cố định khi hiển thị. */
+export function originText(origin: string, t: TFn): string {
+  const one = (pre: string, post = "") =>
+    origin.startsWith(pre) && origin.endsWith(post) && origin.length >= pre.length + post.length
+      ? origin.slice(pre.length, origin.length - post.length) : null;
+  const img = one("Ảnh: ");
+  if (img !== null) {
+    const at = img.lastIndexOf(" · vùng ");
+    const name = (s: string) => (s === "ảnh tải lên" ? t(s) : s);
+    const s = at < 0 ? name(img) : t("{s} · vùng {r}", { s: name(img.slice(0, at)), r: t(img.slice(at + 8)) });
+    return t("Ảnh: {s}", { s });
+  }
+  const lib = one("Biến tấu từ: ");
+  if (lib !== null) return t("Biến tấu từ: {s}", { s: lib });
+  const ai = one("AI vẽ: “", "”");
+  if (ai !== null) return t("AI vẽ: “{s}”", { s: ai });
+  return origin;
+}
+
 interface LangCtx { lang: Lang; setLang: (l: Lang) => void; t: (vi: string, vars?: Record<string, string | number>) => string }
 const C = createContext<LangCtx>({ lang: "vi", setLang: () => {}, t: (vi, vars) => translate("vi", vi, vars) });
 

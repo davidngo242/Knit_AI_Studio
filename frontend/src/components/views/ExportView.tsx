@@ -9,7 +9,7 @@ import { autoTuck, computeGrid, hex2 } from "@/lib/knit/engine";
 import { simTo } from "@/lib/knit/render";
 import { saveDoc } from "@/lib/knit/docio";
 import { checkGrid } from "@/lib/knit/checks";
-import { useLang } from "@/lib/i18n";
+import { originText, useLang } from "@/lib/i18n";
 
 const LBL = { ok: "Đạt", warn: "Xem lại", err: "Lỗi chặn xuất", info: "Cần xác minh" } as const; // dịch khi hiển thị
 const clean = (s: string, n: number) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, n);
@@ -152,7 +152,7 @@ export default function ExportView() {
           <div className="panel"><h2>{t("Phiếu thông số")}</h2>
             <div className="tw"><table><tbody>
               {([["Mẫu", P.name], ["Khách hàng", P.customer || "–"], ["Hình mảnh", `${t(pieceOf(P.piece).n)} · ${vn(P.wcm)}×${vn(P.hcm)} cm`], ["Máy / cỡ kim", `${t(MACHINES.find((m) => m.id === machine)?.label ?? "")} · ${P.gauge}`],
-                ["Mật độ", t("~{a} kim/cm × {b} hàng/cm", { a: vn(G.npc.toFixed(2)), b: vn(G.rpc.toFixed(2)) }) + (G.pending ? " " + t("(tạm)") : "")], ["Lưới", t("{w} kim × {h} hàng", { w: P.W, h: P.H })], ["Float còn lại", t("{n} đoạn > {m} mũi", { n: g.list.length, m: doc.set.fl })], ["Nguồn", P.origin]] as [string, string][])
+                ["Mật độ", t("~{a} kim/cm × {b} hàng/cm", { a: vn(G.npc.toFixed(2)), b: vn(G.rpc.toFixed(2)) }) + (G.pending ? " " + t("(tạm)") : "")], ["Lưới", t("{w} kim × {h} hàng", { w: P.W, h: P.H })], ["Float còn lại", t("{n} đoạn > {m} mũi", { n: g.list.length, m: doc.set.fl })], ["Nguồn", originText(P.origin, t)]] as [string, string][])
                 .map(([k, v]) => <tr key={k}><th>{t(k)}</th><td>{v}</td></tr>)}
             </tbody></table></div>
             <div className="sec" style={{ marginTop: 16 }}>{t("Bảng màu sợi (gõ mã sợi của kho)")}</div>

@@ -66,10 +66,10 @@
 | AG-062 | Bug | Trung bình | Đã sửa PR #159 | `_Text.accented` bật nhị phân theo cả câu khi có 1 dấu nên bỏ sót cụm gõ thiếu dấu trong câu gõ lẫn (`"bo co 12g sọc ngang..."` → `piece=None`), làm trượt `Q03` ở G1-EVAL |
 | AG-063 | Bug | Cao | Đã sửa PR #159 | `commands_plan.plan_rules` không tách mệnh đề theo `"và"` và chỉ `re.search` 1 lần nên nuốt mất vế chỉnh kích thước thứ hai (`"hẹp bớt 4 kim"`) mà không báo vào `unknown`, làm trượt `Q16` ở G1-EVAL |
 | AG-064 | Bug | Thấp | Còn mở (xác nhận 14/12 sau PR #159: "thêm 3 mau cho áo" chưa nhận số màu, "nen mau xanh" chưa nhận nền) | Bộ luật `rules.py` vẫn không nhận `"nen"` và `"mau"` gõ không dấu trong câu gõ lẫn có dấu (dò "nền" và đếm "N màu" còn phụ thuộc cờ `_Text.accented` theo cả câu), còn sót sau PR #159 |
-| AG-065 | Bug | Trung bình | Mới | Chế độ English (`EN`) còn sót nhiều chuỗi tiếng Việt ở `#tao-moi/2–3`, `#tinh-dang`, `#xuat` và `#studio` (kèm 11 khóa `HELP` và 37 tổ hợp sản phẩm/chi tiết chưa dịch) |
-| AG-066 | Bug | Trung bình | Mới | Ở `#studio` Chuyên sâu tại `1366×768`, tab `"Lệnh"` / `"Commands"` tràn mép phải (`+4 px`) khi có badge lỗi và dải `"Mã mũi"` tràn ngang bị cắt |
-| AG-067 | Đề xuất sửa | Thấp | Mới | Form `#tinh-dang` lệch hàng ô nhập (`+20,25 px`) khi nhãn 2 dòng và nút `?` hướng dẫn trong `#studio` nhỏ (`20×20 px`) |
-| AG-068 | Đề xuất sửa | Thấp | Mới | `backend/app/main.py:28` mặc định `KNITAI_CORS_ORIGINS` chỉ cho phép `http://localhost:3000`, thiếu `http://127.0.0.1:3000` |
+| AG-065 | Bug | Trung bình | Đã sửa PR #166 (11 khóa HELP, 37 tổ hợp sản phẩm/chi tiết, chuỗi cứng ở WizardView/ShapingView qua `t()`; lỗi máy chủ ở vài view khác còn hiện tiếng Việt ở EN) | Chế độ English (`EN`) còn sót nhiều chuỗi tiếng Việt ở `#tao-moi/2–3`, `#tinh-dang`, `#xuat` và `#studio` (kèm 11 khóa `HELP` và 37 tổ hợp sản phẩm/chi tiết chưa dịch) |
+| AG-066 | Bug | Trung bình | Đã sửa PR #166 (tab cột phải và dải mã mũi hết tràn ở 1366×768; dải đáy cao hơn khoảng 82 px) | Ở `#studio` Chuyên sâu tại `1366×768`, tab `"Lệnh"` / `"Commands"` tràn mép phải (`+4 px`) khi có badge lỗi và dải `"Mã mũi"` tràn ngang bị cắt |
+| AG-067 | Đề xuất sửa | Thấp | Đã sửa PR #166 | Form `#tinh-dang` lệch hàng ô nhập (`+20,25 px`) khi nhãn 2 dòng và nút `?` hướng dẫn trong `#studio` nhỏ (`20×20 px`) |
+| AG-068 | Đề xuất sửa | Thấp | Đã sửa PR #166 | `backend/app/main.py:28` mặc định `KNITAI_CORS_ORIGINS` chỉ cho phép `http://localhost:3000`, thiếu `http://127.0.0.1:3000` |
 
 ---
 
@@ -1646,7 +1646,7 @@
   - Mong đợi: khi bật `English`, toàn bộ nhãn UI, placeholder, mục `HELP`, thông báo và tên sản phẩm/chi tiết mặc định phải hiển thị bằng tiếng Anh đầy đủ.
 - Bằng chứng: Ảnh `docs/test-log/img/test-001-studio-expert-en.png` (sidebar trái và thanh đầu `#studio` hiển thị `"Áo len cổ tròn · Thân trước · Snowfla..."`); kết quả đối chiếu từ điển trên `frontend/src/`: `Missing HELP keys: 11`, `Missing combo keys: 37`.
 - Gợi ý giải pháp: Bổ sung bản dịch EN cho 11 khóa `HELP` và 37 tổ hợp sản phẩm/chi tiết, đưa các chuỗi còn cứng trong `WizardView.tsx`, `ShapingView.tsx`, `api.ts`, `help.ts` qua `t(...)`, và sửa phân biệt số ít/số nhiều ở `en.ts:167,918`.
-- Trạng thái: Mới
+- Trạng thái: Đã sửa PR #166 (11 khóa HELP, 37 tổ hợp sản phẩm/chi tiết, chuỗi cứng ở WizardView/ShapingView qua `t()`; lỗi máy chủ ở vài view khác còn hiện tiếng Việt ở EN)
 
 ### AG-066 Ở `#studio` Chuyên sâu tại `1366×768`, tab `"Lệnh"` / `"Commands"` tràn mép phải (`+4 px`) khi có badge lỗi và dải `"Mã mũi"` tràn ngang bị cắt
 - Ngày giờ (giờ VN), máy: 15/12/2026 11:02 (UTC+7), devbox (TEST-001)
@@ -1659,7 +1659,7 @@
   - Mong đợi: ở độ phân giải đích `1366×768`, thanh tab cột phải và thanh mã mũi/mẫu ở đáy không bị tràn mất chữ hoặc cắt nút ngoài mép phải (có thể cuộn ngang rõ ràng hoặc xuống hàng gọn).
 - Bằng chứng: Ảnh `docs/test-log/img/test-001-studio-expert-en.png` (tab `"Commands"` chạm cắt mép phải màn hình, thanh `"Stitch codes"` chỉ nhìn thấy tới `"Transfer"` và cột mã `0–6`).
 - Gợi ý giải pháp: Cho phép `.rtabs` co gọn/xuống dòng nhẹ hoặc thu padding khi có badge số lượng, và thêm vùng cuộn ngang (`overflow-x: auto`) hoặc bọc dòng hợp lý cho `.pal-group` ở `#studio`.
-- Trạng thái: Mới
+- Trạng thái: Đã sửa PR #166 (tab cột phải và dải mã mũi hết tràn ở 1366×768; dải đáy cao hơn khoảng 82 px)
 
 ### AG-067 Form `#tinh-dang` lệch hàng ô nhập (`+20,25 px`) khi nhãn 2 dòng và nút `?` hướng dẫn trong `#studio` nhỏ (`20×20 px`)
 - Ngày giờ (giờ VN), máy: 15/12/2026 11:04 (UTC+7), devbox (TEST-001)
@@ -1672,7 +1672,7 @@
   - Mong đợi: các ô nhập cùng một hàng trên `#tinh-dang` căn đều theo hàng ngang, và nút `.guide-hint` (`?`) có vùng bấm thoải mái hơn trên màn hình máy tính.
 - Bằng chứng: Đo DOM tại `1366×768`: `<input id="sh-chest_width">` `top = 510.75` so với 4 ô cùng hàng `top = 490.5`; hai nút `.guide-hint` đo được `20×20 px` (thấy ở cột phải trên ảnh `docs/test-log/img/test-001-studio-expert-en.png`).
 - Gợi ý giải pháp: Căn đáy hàng nhập (`align-items: end` hoặc chiều cao nhãn tối thiểu) trong lưới form của `ShapingView.tsx`, và tăng kích thước vùng bấm `.guide-hint` trong `globals.css:410`.
-- Trạng thái: Mới
+- Trạng thái: Đã sửa PR #166
 
 ### AG-068 `backend/app/main.py:28` mặc định `KNITAI_CORS_ORIGINS` chỉ cho phép `http://localhost:3000`, thiếu `http://127.0.0.1:3000`
 - Ngày giờ (giờ VN), máy: 15/12/2026 11:05 (UTC+7), devbox (TEST-001)
@@ -1685,4 +1685,4 @@
   - Mong đợi: giá trị mặc định của `KNITAI_CORS_ORIGINS` bao gồm cả `http://localhost:3000` và `http://127.0.0.1:3000`.
 - Bằng chứng: `backend/app/main.py:28` đặt mặc định `"http://localhost:3000"`; kiểm thử HTTP trực tiếp vào `/api/machines` với `Origin: http://127.0.0.1:3000` trả `Access-Control-Allow-Origin = None`.
 - Gợi ý giải pháp: Thêm `"http://127.0.0.1:3000"` vào giá trị mặc định của `KNITAI_CORS_ORIGINS` tại `backend/app/main.py:28`.
-- Trạng thái: Mới
+- Trạng thái: Đã sửa PR #166

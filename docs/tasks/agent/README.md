@@ -10,9 +10,9 @@
 | [DATA-002](DATA-002.md) | Thêm mã, thanh Option Line còn thiếu vào JSON app theo dữ liệu đã kiểm chứng (sau SYNC-001) | Xong (PR 125); còn 99, 231/232/243 chờ chốt nhóm | PR `ag/data-002` |
 | [BUG-003](BUG-003.md) | Sửa chuỗi và lỗi hiển thị còn sót sau G0 (ExportView, help, machines.json...), 2 PR | Xong (Claude làm thay vì Antigravity hết hạn mức) | PR #131 và PR này |
 | [DOC-001](DOC-001.md) | Sửa tài liệu lệch code (code là sự thật), 16 mục AG | Xong | PR #129, #130; spec HTML đã sửa ở PR #132; còn lại AG-037 chưa có nguồn (script `.PAK` ngoài git), giữ nguyên |
-| [G1-EVAL](G1-EVAL.md) | Soạn 20 câu hỏi mẫu cho cổng G1 và đo bộ luật mặc định | Bước 1 xong (PR #144); Bước 2 (đo) giao 14/12 | `docs/test-log/g1-eval.md` |
+| [G1-EVAL](G1-EVAL.md) | Soạn 20 câu hỏi mẫu cho cổng G1 và đo bộ luật mặc định | Xong (Bước 1 PR #144, Bước 2 PR #157 đo 16/20, sửa AG-061..063 ở PR #159, đo lại 20/20) | `docs/test-log/g1-eval.md` |
 | [TEST-001](TEST-001.md) | Rà issue trên main: mục AG còn mở và lỗi mới (David hỏi 14/12), không sửa code | Giao | `docs/test-log/ra-soat-2026-12-14.md`, mục AG mới trong `ISSUES.md` |
-| [BUG-004](BUG-004.md) | Dọn lỗi AG còn sót đợt 14/12: ký hiệu mũi dịch/chuyển (6, 7, 8, 80, 90) ở Studio (AG-014); các mục AG khác của đợt đã sửa hoặc thuộc Claude/David, xem phiếu | Giao | PR `ag/bug-004` |
+| [BUG-004](BUG-004.md) | Dọn lỗi AG còn sót đợt 14/12: ký hiệu mũi dịch/chuyển (6, 7, 8, 80, 90) ở Studio (AG-014); các mục AG khác của đợt đã sửa hoặc thuộc Claude/David, xem phiếu | Xong (PR #158) | PR `ag/bug-004` |
 | [CODE-AUDIT](CODE-AUDIT.md) | Đối chiếu bảng mã trong code với [`docs/ky-thuat/02-bang-ma-va-option-line.md`](../../ky-thuat/02-bang-ma-va-option-line.md), chỉ ghi lệch | Xong (PR 64) | mục "Tài liệu lệch code" trong `ISSUES.md` |
 | [DATA-001](DATA-001.md) | Chuyển bảng mã, Option Line, mã package, tham số WG và luật kiểm trong `docs/ky-thuat` thành JSON và bảng luật (chỉ docs, liệt kê lệch với code) | Xong (PR 117, 118) | PR `ag/data-codes`, `ag/data-rules` |
 

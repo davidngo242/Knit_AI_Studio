@@ -1,7 +1,7 @@
 # G1-EVAL Bộ 20 câu hỏi mẫu đo cổng G1 "AI hiểu 17/20 câu tiếng Việt"
 
 - **Nguồn tiêu chí:** spec mục "Lộ trình và các cổng", dòng G1; `docs/tham-khao/bo-tai-lieu-g0-07-12.md` mục 6: đo bắt buộc trên **bộ luật tích hợp** (mặc định, offline) trước; LLM (Gemini/Ollama) nếu bật thì đo thêm một lượt riêng, không trộn điểm.
-- **Tiến độ:** Bước 1 xong (PR #144 merge 14/12/2026, Claude duyệt 14/12). **Bước 2 giao 14/12/2026** (David duyệt), nhánh `ag/g1-eval-do`, 1 PR.
+- **Tiến độ:** Bước 1 xong (PR #144 merge 14/12/2026, Claude duyệt 14/12). **Bước 2 xong** (PR #157 merge 14/12/2026: 16/20; sau sửa AG-061..063 ở PR #159: 20/20).
 - **Phạm vi:** chỉ thêm file trong `docs/test-log/` và script đo tạm trong `scripts/` (nếu cần, không import vào app). KHÔNG sửa `backend/app/ai/`, `backend/engine/`, spec.
 - **Bước 1, soạn bộ câu (nhánh `ag/g1-eval-cau-hoi`):** `docs/test-log/g1-eval-cau-hoi.md` gồm đúng 20 câu tiếng Việt kiểu sale/thợ thật gõ (có câu ngắn, câu thiếu dấu, câu mơ hồ, câu có số đo, câu yêu cầu lệnh như đổi màu/chèn hàng). Mỗi câu: mã Q01..Q20, câu hỏi, loại (tạo mẫu / sửa mẫu / hỏi tư vấn / lệnh), **đáp án mong đợi** viết cụ thể theo trường của `DesignIntent` (`backend/app/ai/intent.py`) hoặc lệnh trong `commands_plan.py` (cỡ kim, sản phẩm, số màu, kích thước...). Tiêu chí "hiểu" cho từng câu ghi rõ, kiểm được bằng máy. Chỉ dùng mẫu tự vẽ; không logo/tên khách (c19).
 - **DỪNG sau bước 1:** mở PR "docs: G1-EVAL bộ 20 câu". Claude duyệt bộ câu và đáp án trước; chưa duyệt thì điểm không tính chính thức.

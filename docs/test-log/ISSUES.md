@@ -12,7 +12,7 @@
 | AG-008 | Bug | Thấp | Đã sửa PR #79 | checks.ts báo ok toàn bộ cho lưới rỗng 0x0 và ưu tiên g.list trước chế độ bag |
 | AG-009 | Bug | Thấp | Đã sửa PR #59 | Frontend toGauge bỏ qua float_limits riêng theo kiểu mặt sau từ machines.json |
 | AG-010 | Bug | Thấp | Đã sửa PR #67 | VariantsView báo nhầm lỗi mất kết nối khi saveDoc thất bại lúc server đang online |
-| AG-011 | Bug | Trung bình | Còn nguyên (đồng bộ sau G0) | Tập luật kiểm và thuật toán denoise giữa Python và TypeScript chưa đồng bộ |
+| AG-011 | Bug | Trung bình | Đã sửa PR #163 (SMALL_CLUSTER và denoise 4 lượt khớp ở TS; khổ kim thêm vào Python, tùy chọn; kiểm lớp mũi tuck/rib chỉ ở TS, đã ghi ở `docs/ky-thuat/04`) | Tập luật kiểm và thuật toán denoise giữa Python và TypeScript chưa đồng bộ |
 | AG-012 | Đề xuất sửa | Thấp | Đã sửa (PR #112, #130; `rules.py:252` sửa 11/12) | Lệch nhãn nút tự chèn mũi bắt sợi giữa Studio và màn Xuất xưởng |
 | AG-013 | Thiếu test | Thấp | Đã sửa (PR #61 bật CI `npm test`; `start.ps1 -Rebuild` và gói .zip kiểm tay trên laptop 11/12) | CI chưa chạy frontend unit test và chưa test được scripts/start.ps1 trên VM Linux |
 | AG-014 | Tài liệu lệch code | Trung bình | Đã sửa (PR #66/#67; Studio vẽ riêng mã dịch 6/7/8 và chuyển 80/90 ở PR #158, BUG-004; mã 20/30 theo AG-015) | Mã 6/7 gán nhóm và nhãn transfer thay vì move (và dùng cho hàng chéo vặn thừng) |
@@ -248,7 +248,7 @@
 - Bằng chứng:
   - Parity script: `single_stitch_1x1_7g | Py ['SMALL_CLUSTER:verify'] | TS col=ok`, `Summary: 12 match, 10 diverge out of 22 cases`.
 - Gợi ý giải pháp: Ghi rõ trong spec những kiểm tra nào chỉ chạy ở Python vs TS, hoặc bổ sung kiểm khổ kim vào `locate.check_grid` và đồng bộ rule sau G0.
-- Trạng thái: Còn nguyên (đồng bộ sau G0)
+- Trạng thái: Đã sửa PR #163 (SMALL_CLUSTER và denoise 4 lượt khớp ở TS; khổ kim thêm vào Python, tùy chọn; kiểm lớp mũi tuck/rib chỉ ở TS, đã ghi ở `docs/ky-thuat/04`)
 
 ### AG-012 Lệch nhãn nút tự chèn mũi bắt sợi giữa Studio và màn Xuất xưởng
 - Ngày giờ (giờ VN), máy (laptop/PC): 08/12/2026 09:42 (UTC+7), VM Linux (Antigravity devbox)

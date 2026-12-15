@@ -106,6 +106,15 @@ Bốn lệnh theo thao tác KnitPaint và một lệnh kẻ nét, thuần numpy,
 
 Ô lặp 2D gồm các khe (slot). Khi chèn, ánh xạ khe → chỉ số màu (hoặc None = trong suốt). Có rib, vặn thừng, jacquard hình học, chữ 7 hàng. Mọi kích thước là số tạm chờ thợ.
 
+### 6.1 Font pixel bo cổ 12G (`engine/pixel_font.py`, P3 tuần 2)
+
+Thử nghiệm, chưa dệt kiểm chứng. Chữ hoa tiếng Việt có dấu cho bo cổ (IN5), sẽ được P4 ghi vào vùng chữ của `.DAT` bo cổ cũ.
+
+- Chữ gốc: font 5×7 của `subpatterns` (A–Z, 0–9). Thêm Đ, Ơ, Ư (rộng 6), “-”, “.”. Chữ có dấu ghép theo tách Unicode (NFD): dấu mũ hoặc dấu trăng, rồi dấu thanh (huyền, sắc, hỏi, ngã) xếp chồng lên trên, mỗi phần cách 1 hàng; dấu nặng dưới chữ, cách 1 hàng. Đủ 93 chữ hoa, không chữ nào trùng hình.
+- `render_text(text, stroke_x=2, stroke_y=3, spacing=1, full_height=False)`: mặt nạ 0/1 `(hàng, kim)`, hàng 0 trên cùng màn hình như `dat_io`. Mỗi điểm font thành `stroke_x` mũi × `stroke_y` hàng, không khử răng cưa; dưới 2 bị từ chối (IN5: đậm nét 2 mũi). Mặc định 2 × 3 vì mũi 12G rộng hơn cao khoảng 1,4 lần (47 × 67 / 10 cm, tạm). `full_height=True` chừa chỗ cho mọi dấu để nhiều dòng chữ thẳng hàng (16 điểm = 48 hàng).
+- `fit_text`, `collar_capacity`: so chữ với bo cổ 40×8 cm = 53 hàng × 188 kim theo mật độ 12G tạm; có mật độ thật thì truyền vào. `stroke_runs` đo nét mảnh nhất (mũi, hàng). CLI: `python -m engine.pixel_font "VIỆT NAM"`.
+- Chưa kiểm float: chữ 2 × 3 rộng 10 mũi nên nền sau chữ trôi tới 10 mũi, vượt ngưỡng 12G tạm 5–7 nếu dệt jacquard mặt sau float; kiểm ở P5 (K8) và Auto Process.
+
 ## 7. Tính dáng và nhảy size (`engine/shaping.py`, SH1)
 
 - Vào: số đo khổ phẳng (cm) và mật độ (`Density`: kim và hàng / 10 cm, cờ `provisional`; `density_from_swatch` quy từ miếng thử).

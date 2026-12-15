@@ -42,7 +42,7 @@ export const PRODUCTS: ProductDef[] = [
   { id: "uneck", n: "Áo cổ U", g: "7G", parts: [{ id: "front", n: "Thân trước", piece: "uneck", w: 50, h: 62 }, BACK, SLV, CUFF, NECK, HEM] },
   { id: "vest", n: "Áo sát nách", g: "7G", parts: [{ id: "front", n: "Thân trước", piece: "vest", w: 46, h: 60 }, { ...BACK, w: 46, h: 60 }, NECK, HEM] },
   { id: "cardigan", n: "Áo cardigan", g: "7G", parts: [{ id: "front", n: "Thân trước (mỗi bên)", piece: "front", w: 26, h: 62 }, BACK, SLV, CUFF, { id: "placket", n: "Nẹp", piece: "placket", w: 5, h: 62, g: "7G" }, HEM] },
-  { id: "other", n: "Khăn, khác", g: "7G", parts: [{ id: "scarf", n: "Khăn quàng", piece: "scarf", w: 20, h: 90 }, { id: "free", n: "Tự đặt khổ", piece: "free", w: 30, h: 30 }, { id: "neckband", n: "Bo cổ rời", piece: "polo", w: 40, h: 8 }] },
+  { id: "other", n: "Khăn, khác", g: "7G", parts: [{ id: "scarf", n: "Khăn quàng", piece: "scarf", w: 20, h: 90 }, { id: "free", n: "Tự đặt khổ", piece: "free", w: 30, h: 30 }, { id: "neckband", n: "Bo cổ rời", piece: "polo", w: 40, h: 8, g: "12G" }] },
 ];
 /** Sản phẩm và chi tiết đầu tiên khớp một hình mảnh cũ (AI hoặc mẫu cũ chỉ biết `piece`). */
 export function locatePiece(piece: string): { product: ProductDef; part: PartDef } {

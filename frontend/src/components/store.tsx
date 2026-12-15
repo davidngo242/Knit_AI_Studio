@@ -2,7 +2,7 @@
 
 /* Trạng thái dùng chung của app: hồ sơ máy, kết nối máy chủ, mẫu đang mở, wizard, điều hướng. */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { aiStatus, fetchMachines, toGauge, type AiStatus, type SegResult } from "@/lib/api";
+import { aiStatus, fetchMachines, toGauge, unlockProject, type AiStatus, type SegResult } from "@/lib/api";
 import { FALLBACK_GAUGES } from "@/lib/knit/constants";
 import type { BuildInput } from "@/lib/knit/engine";
 import type { Variant } from "@/lib/knit/variants";
@@ -99,6 +99,11 @@ interface Ctx {
   setSaver: (fn: (() => Promise<boolean>) | null) => void;
 }
 
+/** Xác định mã mẫu cần nhả khóa khi đổi sang mẫu khác hoặc đóng mẫu (chỉ nhả khi có mẫu trước đó và khác mẫu mới). */
+export function unlockTargetOnDocChange(prevId: string | null, nextId: string | null): string | null {
+  return prevId && prevId !== nextId ? prevId : null;
+}
+
 const C = createContext<Ctx | null>(null);
 export const useApp = () => {
   const c = useContext(C);
@@ -119,6 +124,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [toastMsg, setToastMsg] = useState("");
   const toastT = useRef<ReturnType<typeof setTimeout> | null>(null);
   const saveRef = useRef<(() => Promise<boolean>) | null>(null);
+  const docIdRef = useRef<string | null>(null);
 
   const toast = useCallback((m: string) => {
     setToastMsg(m);
@@ -146,14 +152,40 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("beforeunload", h);
   }, [dirty]);
 
+  // Rời trang / đóng tab: nhả khóa mẫu đang mở trên máy này (AG-048)
+  useEffect(() => {
+    const h = () => {
+      const id = docIdRef.current;
+      if (id) void unlockProject(id, { keepalive: true });
+    };
+    window.addEventListener("pagehide", h);
+    return () => window.removeEventListener("pagehide", h);
+  }, []);
+
+  const setDoc = useCallback((d: Doc | null) => {
+    const prevId = docIdRef.current;
+    const nextId = d?.serverId ?? null;
+    docIdRef.current = nextId;
+    const toUnlock = unlockTargetOnDocChange(prevId, nextId);
+    if (toUnlock) void unlockProject(toUnlock);
+    setDocState(d);
+    setDirty(false);
+    setExportedAt(null);
+  }, []);
+
+  const updateDoc = useCallback((d: Doc, dd = true) => {
+    docIdRef.current = d.serverId ?? null;
+    setDocState(d);
+    if (dd) setDirty(true);
+  }, []);
+
   const value = useMemo<Ctx>(() => ({
     gauges, online, ai, refreshAi, recheck,
-    doc, setDoc: (d) => { setDocState(d); setDirty(false); setExportedAt(null); },
-    updateDoc: (d, dd = true) => { setDocState(d); if (dd) setDirty(true); },
+    doc, setDoc, updateDoc,
     dirty, setDirty, savedAt, setSavedAt, exportedAt, setExportedAt,
     wz, setWz: (fn) => setWzState((w) => fn(w)), job, setJob, toast, toastMsg, saveRef,
     setSaver: (fn) => { saveRef.current = fn; },
-  }), [gauges, online, ai, refreshAi, recheck, doc, dirty, savedAt, exportedAt, wz, job, toast, toastMsg]);
+  }), [gauges, online, ai, refreshAi, recheck, doc, setDoc, updateDoc, dirty, savedAt, exportedAt, wz, job, toast, toastMsg]);
   return <C.Provider value={value}>{children}</C.Provider>;
 }
 

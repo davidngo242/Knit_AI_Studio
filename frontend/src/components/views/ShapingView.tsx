@@ -5,7 +5,7 @@ import Icon from "../Icon";
 import { useApp } from "../store";
 import { useT } from "@/lib/i18n";
 import {
-  shapeDefaults, shapeDensity, shapeGrade, shapePlan,
+  errorText, shapeDefaults, shapeDensity, shapeGrade, shapePlan,
   type ShapeBody, type ShapeDefaults, type ShapeGrade, type ShapeMsg, type ShapePiece, type ShapePlan,
 } from "@/lib/api";
 
@@ -114,7 +114,7 @@ export default function ShapingView() {
       setStep(Object.fromEntries(Object.entries(d.grade_step).map(([k, v]) => [k, String(v)])));
       setDens({ wales: String(d.density.wales), courses: String(d.density.courses), measured: false });
       setPlan(null); setGrade(null); setErr("");
-    }).catch((e) => setErr(e instanceof Error ? e.message : t("Không tải được số mặc định")));
+    }).catch((e) => setErr(errorText(e, t, t("Không tải được số mặc định"))));
   }, [t]);
   useEffect(() => { load(preset); }, [preset, load]);
 
@@ -138,7 +138,7 @@ export default function ShapingView() {
         const g = await shapeGrade({ ...b, base_size: baseSize, sizes, step: st });
         setGrade(g); setPlan(null); setView(g.sizes.includes(view) ? view : g.base_size);
       }
-    } catch (e) { setErr(e instanceof Error ? e.message : t("Không tính được")); }
+    } catch (e) { setErr(errorText(e, t, t("Không tính được"))); }
     finally { setBusy(false); }
   };
   const fromSwatch = async () => {
@@ -146,7 +146,7 @@ export default function ShapingView() {
       const r = await shapeDensity(Object.fromEntries(Object.entries(sw).map(([k, v]) => [k, num(v)])) as { stitches: number; rows: number; width_cm: number; height_cm: number });
       setDens({ wales: String(r.wales), courses: String(r.courses), measured: true });
       app.toast(t("Đã lấy mật độ từ miếng thử"));
-    } catch (e) { setErr(e instanceof Error ? e.message : t("Không tính được mật độ")); }
+    } catch (e) { setErr(errorText(e, t, t("Không tính được mật độ"))); }
   };
   const shown: ShapePlan | null = plan ?? (grade ? grade.plans[view] ?? null : null);
   const copy = async () => {
@@ -199,7 +199,7 @@ export default function ShapingView() {
         </details>
 
         <h2 style={{ fontSize: 15, margin: 0 }}>{mode === "grade" ? t("Số đo size gốc") : t("Số đo")} <small style={{ fontWeight: 400, color: "var(--muted)" }}>{t("(cm, khổ phẳng; mặc định là số tạm)")}</small></h2>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(190px,1fr))", gap: 12 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(190px,1fr))", gap: 12, alignItems: "end" }}>
           {FIELDS.map(([k, l]) => field(k, l, meas[k] ?? "", (v) => setMeas({ ...meas, [k]: v }), "cm"))}
         </div>
 
@@ -212,7 +212,7 @@ export default function ShapingView() {
             </div>
             <details>
               <summary>{t("Gia số mỗi size (cm), tạm chờ bảng size xưởng")}</summary>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(190px,1fr))", gap: 12, marginTop: 8 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(190px,1fr))", gap: 12, alignItems: "end", marginTop: 8 }}>
                 {FIELDS.map(([k, l]) => field("st-" + k, l, step[k] ?? "", (v) => setStep({ ...step, [k]: v })))}
               </div>
             </details>
@@ -221,7 +221,7 @@ export default function ShapingView() {
 
         <details>
           <summary>{t("Quy tắc giảm kim (tạm, chờ xưởng)")}</summary>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(190px,1fr))", gap: 12, marginTop: 8 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(190px,1fr))", gap: 12, alignItems: "end", marginTop: 8 }}>
             {RULES.map(([k, l]) => field("r-" + k, l, rules[k] ?? "", (v) => setRules({ ...rules, [k]: v })))}
           </div>
         </details>

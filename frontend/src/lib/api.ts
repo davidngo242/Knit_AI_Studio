@@ -30,10 +30,21 @@ export type MachinePreset = {
   aspect_ratio: number;
 };
 
+/** Lỗi gọi máy chủ. `message` là câu tiếng Việt đã điền biến; `key` + `vars` để giao diện dịch bằng t(key, vars). */
 export class ApiError extends Error {
-  constructor(message: string, readonly status: number) {
-    super(message);
+  readonly key: string;
+  constructor(message: string, readonly status: number, readonly vars?: Record<string, string | number>) {
+    let s = message;
+    if (vars) for (const [k, v] of Object.entries(vars)) s = s.split(`{${k}}`).join(String(v));
+    super(s);
+    this.key = message;
   }
+}
+
+/** Câu lỗi theo ngôn ngữ đang chọn; câu từ máy chủ (detail) chưa có bản dịch thì giữ nguyên. */
+export function errorText(e: unknown, t: (vi: string, vars?: Record<string, string | number>) => string, fallback: string): string {
+  if (e instanceof ApiError) return t(e.key, e.vars);
+  return e instanceof Error ? t(e.message) : fallback;
 }
 
 export async function req<T>(path: string, init?: RequestInit): Promise<T> {
@@ -47,13 +58,13 @@ export async function req<T>(path: string, init?: RequestInit): Promise<T> {
     throw new ApiError("Chưa kết nối được máy chủ KnitAI. Kiểm tra cửa sổ chạy backend.", 0);
   }
   if (!res.ok) {
-    let msg = `Máy chủ báo lỗi ${res.status}`;
+    let msg: string | null = null;
     try {
       const body = await res.json();
       if (typeof body.detail === "string") msg = body.detail;
       else if (Array.isArray(body.detail) && body.detail[0]?.msg) msg = body.detail[0].msg;
     } catch { /* giữ thông báo mặc định */ }
-    throw new ApiError(msg, res.status);
+    throw msg !== null ? new ApiError(msg, res.status) : new ApiError("Máy chủ báo lỗi {status}", res.status, { status: res.status });
   }
   if (res.status === 204) return undefined as T;
   return res.json() as Promise<T>;
@@ -193,9 +204,9 @@ export async function exportPackage(body: PackageIn): Promise<{ blob: Blob; name
     throw new ApiError("Chưa kết nối được máy chủ KnitAI để tạo gói.", 0);
   }
   if (!res.ok) {
-    let msg = `Máy chủ báo lỗi ${res.status}`;
+    let msg: string | null = null;
     try { const b = await res.json(); if (typeof b.detail === "string") msg = b.detail; } catch { /* bỏ qua */ }
-    throw new ApiError(msg, res.status);
+    throw msg !== null ? new ApiError(msg, res.status) : new ApiError("Máy chủ báo lỗi {status}", res.status, { status: res.status });
   }
   return { blob: await res.blob(), name: res.headers.get("X-Package-Name") || "goi-knitai.zip" };
 }

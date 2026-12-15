@@ -13,7 +13,7 @@ import { autoTuck, computeGrid, isRibRow } from "@/lib/knit/engine";
 import { simTo } from "@/lib/knit/render";
 import { defaultRatio, saveDoc } from "@/lib/knit/docio";
 import { type Area, type Lock, type Step, NO_LOCK, MAX_CODE, applyCommands, bake, diffEdits, planCommands, toCanvas } from "@/lib/knit/commands";
-import { useLang } from "@/lib/i18n";
+import { originText, useLang } from "@/lib/i18n";
 import { checkGrid, rowNo, type Issue, type Level } from "@/lib/knit/checks";
 import { GuideHint, openGuide } from "@/components/Guide";
 import { BACK_STYLES, type BackStyle, type Doc, type Edit, type GridResult, type Project } from "@/lib/knit/types";
@@ -650,7 +650,7 @@ function Studio() {
                   <li><span className="k">{t("Bo")}</span><span className="v">{P.rib === "hem" ? t("Bo 1×1 gấu áo, {n} hàng", { n: P.ribN }) : t("Bo 1×1, 2 hàng trên và dưới")}</span></li>
                   <li><span className="k">{t("Số màu và cò sợi")}</span><span className="v">{t("{k} màu, cò sợi 1–{k}", { k: g.k })}</span></li>
                   <li><span className="k">{t("Mật độ hàng")}</span><span className="v">{vn(G.rpc.toFixed(1))} {t("hàng/cm")} <i className="tmp">{t("số tạm, chờ xưởng")}</i></span></li>
-                  <li><span className="k">{t("Nguồn")}</span><span className="v">{P.origin}</span></li>
+                  <li><span className="k">{t("Nguồn")}</span><span className="v">{originText(P.origin, t)}</span></li>
                 </ul>
                 <details style={{ marginTop: 12, fontSize: 13 }}><summary style={{ cursor: "pointer", fontWeight: 600, minHeight: 32 }}>{t("Nâng cao (dành cho thợ máy)")}</summary>
                   <ul className="cfg" style={{ marginTop: 8 }}><li><span className="k">{t("Tốc độ xe dệt")}</span><span className="v">{t("theo mẫu máy")} <i className="tmp">{t("chờ xưởng")}</i></span></li><li><span className="k">{t("Độ chặt từng cò")}</span><span className="v">{t("mặc định")} <i className="tmp">{t("chờ xưởng")}</i></span></li><li><span className="k">{t("Hướng chạy hàng đầu")}</span><span className="v">{t("trái → phải")}</span></li></ul>

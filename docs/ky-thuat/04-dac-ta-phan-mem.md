@@ -5,10 +5,10 @@ Bản 1.0, 07/12/2026 19:00 (giờ VN), theo mã nguồn trên `main` (`b933147`
 > **Ý chính**
 > - AI chỉ hiểu ý và tư vấn; lưới, kiểm lỗi, BMP luôn do engine tất định tạo ra.
 > - Engine Python chạy theo thứ tự cố định: về lưới (K2) → giảm màu (K3) → khử nhiễu (K6, K7) → ép số màu/hàng (K5) → kiểm float (K8) → xuất.
-> - Hiện có 2 engine: engine Python K2–K8 (API + pytest, Web UI chưa nối) và engine trên trình duyệt (`frontend/src/lib/knit/engine.ts`) mà Web UI đang dùng; nối UI sang `/api/grid/from-image` dự kiến sau G0.
+> - Hiện có 2 engine: engine Python K2–K8 (API + pytest, Web UI chưa nối) và engine trên trình duyệt (`frontend/src/lib/knit/engine.ts`) mà Web UI đang dùng; nối UI sang `/api/grid/from-image` dự kiến tuần 3 (21–27/12/2026).
 > - Lỗi có 3 mức: Lỗi, Cảnh báo, Cần xác minh (vượt ngưỡng còn là số tạm).
 > - Mỗi mẫu là một thư mục file; SQLite chỉ là chỉ mục, hỏng thì dựng lại.
-> - Đang đóng băng tính năng mới tới khi có kết quả cổng G0; vẫn sửa lỗi và đồng bộ tài liệu.
+> - Hết đóng băng tính năng từ 15/12/2026 (David gỡ c18). Tuần 15–18/12 chỉ làm việc phần mềm trong [kế hoạch tuần 2](../g0/ke-hoach-tuan-2-phan-mem-truoc-xuong.md); cuối tuần xuống xưởng.
 
 ## 1. Kiến trúc
 
@@ -161,4 +161,4 @@ Local-first: mỗi mẫu một thư mục là dữ liệu gốc; SQLite chỉ l�
 - Mọi thay đổi `backend/engine/`: chạy `pytest -q` trong `backend/`, ghi số pass/fail; không sửa hay nới test cho qua khi thuật toán sai.
 - Mọi thay đổi `frontend/`: `npm run lint` và `npm run build`.
 - Frontend: `npm test` (`node:test`, thư mục `frontend/tests/`), CI chạy cùng lint và build. Bộ ca dùng chung luật kiểm Python/TypeScript ở `tests/shared/knit_check_cases.json` (`backend/tests/test_shared_checks.py`, `frontend/tests/shared_checks.test.ts`).
-- Đang đóng băng tính năng mới trên main tới khi có kết quả cổng G0 (David 07/12); vẫn cho sửa lỗi và đồng bộ tài liệu.
+- Đóng băng tính năng (c18, David 07/12) đã gỡ ngày 15/12/2026. Tính năng mới trên `main` tới 18/12 chỉ lấy từ [kế hoạch tuần 2](../g0/ke-hoach-tuan-2-phan-mem-truoc-xuong.md); đầu ra `.DAT` mang nhãn thử nghiệm tới khi dệt đạt ở xưởng.

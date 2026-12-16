@@ -36,7 +36,7 @@ Test gần nhất: `pytest -q` 709 pass, 1 skip, 1 xfail (16/12, báo cáo `dat2
 - 16/12: bản nháp bộ luật chung tầng tài khoản ở `docs/bo-luat-chung/` (chờ David duyệt, chưa ghi vào `~/.claude`).
 - 16/12: thêm skill `/grill-me` (`.claude/skills/grill-me/SKILL.md`): Claude hỏi từng câu cho rõ yêu cầu, chờ David duyệt mới sửa. Chỉ chạy khi gõ lệnh.
 
-- 16/12: soát 104 tệp `.000` (khối nén dùng đúng LZSS của `.DAT`; sửa offset và nhóm trong `docs/ky-thuat/03` mục 4) và mã 2xx = màu đăng ký package, mỗi file tự định nghĩa (mục 2.6). `dat2png` báo riêng `package_codes` (≥ 200). Còn hỏi xưởng: nghĩa 222 (MAU 7), `PL2335-B-M.666` nghi đặt nhầm tên.
+- 16/12: soát 104 tệp `.000` (khối nén dùng đúng LZSS của `.DAT`; sửa offset và nhóm trong `docs/ky-thuat/03` mục 4) và mã 2xx = màu đăng ký package, mỗi file tự định nghĩa (mục 2.6). `dat2png` báo riêng `package_codes` (≥ 200). Còn hỏi xưởng: nghĩa 222 (MAU 7).
 
 ## Việc dở trên máy laptop (16/12, chưa xong)
 

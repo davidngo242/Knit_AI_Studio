@@ -49,7 +49,7 @@ Test gần nhất: `pytest -q` 709 pass, 1 skip, 1 xfail (16/12, báo cáo `dat2
 
 | Cần | File |
 |---|---|
-| Quy tắc làm việc, quy ước repo | `CLAUDE.md`; thủ tục theo việc ở `docs/agent/` |
+| Quy tắc làm việc, quy ước repo, chọn model | `CLAUDE.md`; thủ tục theo việc ở `docs/agent/` (chọn model: `chon-model.md`) |
 | Thiết kế, quyết định, tiến độ, lịch sử bản | `docs/spec-knit-ai-design.html` (A5, B1–B4, P4); đọc một mục: `python scripts/spec_section.py a5` |
 | Tìm code, ai gọi ai | `graphify def/callers/outline` (`.claude/CLAUDE.md`) |
 | Issue và lỗi | `docs/test-log/ISSUES.md` |

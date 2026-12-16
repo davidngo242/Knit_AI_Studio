@@ -109,6 +109,12 @@ def test_describe_splits_stitch_and_special_codes():
     assert rep.stitch_codes == [1, 2, 3] and rep.special_codes == []
 
 
+def test_package_codes_are_the_special_codes_from_200():
+    rep = dat2png.DatReport(file="x.DAT", ok=True, codes={c: {"cells": 1, "rgb": [0, 0, 0]} for c in (1, 101, 201, 243)})
+    assert rep.special_codes == [101, 201, 243] and rep.package_codes == [201, 243]
+    assert rep.row()["package_codes"] == "201 243" and rep.to_dict()["package_codes"] == [201, 243]
+
+
 # ------------------------------------------------------------------ folder / report / CLI
 
 def _folder(tmp_path):

@@ -1,6 +1,6 @@
 # START: prompt chung cho Antigravity (mọi máy, mọi phiên)
 
-Phiếu ghi mục "Mức khó / model đề xuất" theo [docs/agent/chon-model.md](../agent/chon-model.md); David chọn model thật.
+Phiếu Antigravity không ghi model đề xuất: Antigravity tự điều phối model (David 16/12).
 
 David chỉ dán một câu cố định: **"Đọc docs/tasks/START.md, làm phiếu <MÃ>."** (ví dụ UI-004, BUG-001, CODE-AUDIT, G1-EVAL, hoặc "test-log" cho việc ghi log kiểm thử).
 

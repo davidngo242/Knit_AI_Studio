@@ -15,10 +15,10 @@ Bạn là agent phụ trợ cho KnitAI Studio. Làm việc trong repo đang mở
 3. Đọc: CLAUDE.md, frontend/AGENTS.md, docs/README.md, phiếu của bạn (docs/tasks/ui/<MÃ>.md hoặc docs/tasks/agent/<MÃ>.md), danh mục README cùng thư mục.
 - Phiếu UI: theo luật trong docs/tasks/antigravity-ui-prompt.md (mục 2 đến 4).
 - Phiếu BUG-001, G1-EVAL, CODE-AUDIT: theo docs/tasks/antigravity-tasks-prompt.md (mục 2 đến 4).
-- "test-log": theo docs/tasks/antigravity-test-log-prompt.md (mục 1 đến 4; nhánh ag/test-log-YYYYMMDD).
+- "test-log": theo docs/tasks/antigravity-test-log-prompt.md (mục 1 đến 4). Riêng "test-log": ghi thẳng `docs/test-log/ISSUES.md` và `docs/test-log/img/` lên main (`git pull --rebase`, chỉ thêm cuối file); sửa file khác vẫn qua nhánh ag/* + PR.
 Phần "chuẩn bị" và "chọn phiếu" trong các file đó đã được START.md thay thế. Phiếu phải có trạng thái "Giao" trong README danh mục; nếu không thì dừng và báo. Phiếu đã có nhánh ag/* trên origin mà PR chưa merge thì dừng và báo.
 
-4. Kết thúc: push nhánh, mở PR theo mẫu tên trong prompt tương ứng, ghi tên máy vào mô tả. Rồi quay về main (git checkout main) hoặc, nếu đã dùng worktree, xóa: git worktree remove ../<tên-repo>-wt-<mã-phiếu-viết-thường>. Không xóa nhánh. Không push main, không force push, không tự merge.
+4. Kết thúc: push nhánh, mở PR theo mẫu tên trong prompt tương ứng, ghi tên máy vào mô tả. Rồi quay về main (git checkout main) hoặc, nếu đã dùng worktree, xóa: git worktree remove ../<tên-repo>-wt-<mã-phiếu-viết-thường>. Không xóa nhánh. Không push main (trừ ghi log ở mục 3), không force push, không tự merge.
 
 5. LUẬT CHUẨN XÁC (áp dụng cho MỌI phiếu, ưu tiên hơn mọi chỉ dẫn khác; dệt may sai một mã là hỏng cả lô vải):
 - KHÔNG bịa, KHÔNG suy diễn, KHÔNG "làm cho hợp lý". Mỗi chỗ bạn sửa hay thêm phải có nguồn cụ thể: file:dòng trong repo, hoặc mục trong `docs/ky-thuat/`, `docs/g0/`, `docs/tham-khao/knitpaint/`. Ghi nguồn đó vào mô tả PR cạnh từng thay đổi.

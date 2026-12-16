@@ -14,7 +14,7 @@ Bản 1.0, 07/12/2026 19:00 (giờ VN). Nhãn tin cậy: xem `README.md`. Thay c
 ### 1.1 Nguyên lý [Nguồn ngoài; kiến thức nền chuẩn]
 - Dệt ngang: mỗi kim hoạt động độc lập; một hàng (course) do một sợi chạy qua khi xe dệt (carriage) quét giường kim.
 - Hai giường kim trước/sau đối nhau hình chữ V. Cam trên xe dệt điều khiển kim: dệt (knit), bắt sợi (tuck), chuyển mũi (transfer), bỏ qua (miss).
-- Đầu dẫn sợi (carrier) chạy trên ray, vào/ra vùng dệt bằng lệnh Yarn In/Yarn Out; bộ kẹp (gripper) và dao cắt giữ đầu sợi.
+- Cò sợi (carrier) chạy trên ray, vào/ra vùng dệt bằng lệnh Yarn In/Yarn Out; bộ kẹp (gripper) và dao cắt giữ đầu sợi.
 - Sàng giường (racking): giường sau trượt ngang so với giường trước, tính bằng bước kim (pitch); dùng cho chuyển mũi lệch, vặn thừng, hiệu ứng lệch.
 - Hàng ngắn (short rows): chỉ dệt một đoạn kim rồi quay đầu, tạo độ cong/phồng.
 - Hệ thống đầu đan (system): một xe có thể mang 2–6 bộ cam; mỗi lượt chạy làm được nhiều hàng. Cách chia hàng cho hệ thống do Option Line R4 quyết định (file 02).
@@ -31,7 +31,7 @@ Bản 1.0, 07/12/2026 19:00 (giờ VN). Nhãn tin cậy: xem `README.md`. Thay c
 | Số kim giường | 7G = 336, 12G = 576 (= khổ × cỡ kim), chưa đếm trên máy | [Nội bộ/giả định] |
 | WSG122SV | 2 hệ thống đầu đan; 8 ray dẫn sợi, mỗi ray có vị trí trái/phải; tốc độ H/M/L 0,65/0,45/0,35 m/s | [Đã kiểm chứng] ảnh máy |
 | WSG122SV vùng mẫu | PAT DEVELOPMENT kim 85–394 (310 kim): vùng mẫu đang khai báo, không phải giới hạn giường | [Đã kiểm chứng] ảnh; cách hiểu "vùng mẫu" là suy luận chưa hỏi thợ |
-| GD-H122S | 16 bộ dẫn sợi, racking tối đa 2 inch; không gộp sang WSG122SV | [Đã kiểm chứng] thông số David đưa |
+| GD-H122S | 16 cò sợi, racking tối đa 2 inch; không gộp sang WSG122SV | [Đã kiểm chứng] thông số David đưa |
 | Nạp chương trình | Mỗi chi tiết một file `.000`, ghép bằng `.SEQ` (ví dụ 357试机.SEQ = B12-TH.000 thân + B12-TAY.000 tay) | [Đã kiểm chứng] ảnh máy |
 | Dữ liệu thật `pm.zip` | 12/12 file `.fls` ghi `Gage=12`, máy ảo `SES122Si`: toàn bộ là 12G, chưa có dữ liệu thật 7G | [Đã kiểm chứng] tự kiểm 07/12 (`tham-khao/bo-tai-lieu-g0-07-12.md` mục 1) |
 | Phần mềm | SDS-ONE KnitPaint (help bản A-56, bộ cài A-51 lite do Shaoxing Jinhao đóng gói); máy xưởng không có tên trong danh sách Select Machine của help | [Đã kiểm chứng] đọc bộ cài 07/12 |
@@ -60,7 +60,7 @@ Bản 1.0, 07/12/2026 19:00 (giờ VN). Nhãn tin cậy: xem `README.md`. Thay c
 | Plain (mặt đơn) | Mọi mũi trên một giường | Nền của mọi kiểu khác | [Nguồn ngoài] |
 | Rib (bo) | Hai giường xen kẽ (1x1: kim chẵn trước, lẻ sau) | Là **mã mũi**, không phải màu: lớp loại mũi tách khỏi lớp màu (David chốt c13) | [Nguồn ngoài]; quyết định [Đã kiểm chứng] |
 | Jacquard | 2–4 màu một hàng; màu không lên mặt trước đi mặt sau | Mặt sau quyết định nghĩa của float (mục 2.2). KnitPaint có "package" tự dịch hình màu thành mặt sau | [Nguồn ngoài] |
-| Intarsia | Mảng màu rời, mỗi mảng một đầu dẫn sợi, không float | Tốn ray; biên giáp ranh khóa bằng edge tuck | [Nguồn ngoài] |
+| Intarsia | Mảng màu rời, mỗi mảng một cò sợi, không float | Tốn ray; biên giáp ranh khóa bằng edge tuck | [Nguồn ngoài] |
 | Bag intarsia 2 màu | Mặt trước nền + họa tiết, mặt sau đặc đảo màu | Hengqiang: kiểu dệt 217, nhóm sợi `3-3+` / `5-5-` | [Nguồn ngoài] sổ tay Hengqiang |
 | Chuyển mũi + racking | Chuyển vòng giữa hai giường, có thể lệch nhờ racking | Nền của tăng/giảm kim, vặn thừng | [Nguồn ngoài] |
 | Doubling, fuse, kick back | Giảm kim chồng mũi, xử lý mép | Có mẫu package thật trong `.PAK` (file 03 mục 3) | [Đã kiểm chứng] tồn tại; nghĩa chi tiết [Chưa biết] |
@@ -70,7 +70,7 @@ Collapse (gom mũi về giường sau) → Shift (racking) → Expand (trả v�
 
 ### 2.2 Float: hai đại lượng khác nhau
 - **Float mặt sau**: đoạn sợi nổi tính bằng số mũi. KnitAI kiểm bằng K8 (file 04). Ngưỡng ở mục 5. [Nội bộ/giả định]
-- **Quãng kéo carrier** (Hengqiang, mục 8.1.2.4 sổ tay): dưới 30 giữ nguyên, 30–80 tự chèn edge tuck/edge transfer, trên 80 báo lỗi. Là khoảng đầu dẫn sợi phải kéo, đơn vị (mũi hay bước kim) chưa rõ. KnitAI ghi thành K11, hoãn code. [Nguồn ngoài]
+- **Quãng kéo carrier** (Hengqiang, mục 8.1.2.4 sổ tay): dưới 30 giữ nguyên, 30–80 tự chèn edge tuck/edge transfer, trên 80 báo lỗi. Là khoảng cò sợi phải kéo, đơn vị (mũi hay bước kim) chưa rõ. KnitAI ghi thành K11, hoãn code. [Nguồn ngoài]
 - Hai đại lượng không thay nhau được.
 - Suy luận chưa có nguồn: 5 mũi × 3,63 mm ≈ 18 mm (7G) và 7 mũi × 2,12 mm ≈ 15 mm (12G) gần cùng chiều dài sợi nổi. Nếu xưởng xác nhận, nên đặt ngưỡng theo mm rồi đổi ra mũi theo cỡ kim.
 - Kiểu mặt sau đổi nghĩa float: sợi nổi (float) dùng Lmax; birdseye và ladder có ngưỡng riêng (đang tạm bằng Lmax); bag đặc thì không kiểm float.
@@ -91,7 +91,7 @@ Collapse (gom mũi về giường sau) → Shift (racking) → Expand (trả v�
 2. Xử lý biên mảnh theo tình trạng chiếm kim; chèn stash/unstash sợi giảm căng.
 3. Lập kế hoạch chuyển mũi 3 pha; kiểm va chạm kim theo racking.
 4. Sinh mã thấp: Knitout `.k`, `.dat`, `.000`.
-5. Đảo chiều xe giữa các lượt liên tiếp cùng đầu dẫn sợi, nếu không sẽ thành float dài.
+5. Đảo chiều xe giữa các lượt liên tiếp cùng cò sợi, nếu không sẽ thành float dài.
 
 ### 4.2 Luồng ở xưởng [Đã kiểm chứng ở mức quan sát; một số bước chưa thử]
 Thiết kế (KnitAI → BMP hoặc `.DAT`) → KnitPaint (Auto Process, mô phỏng, Knitting Assist) → `.000` từng chi tiết → `.SEQ` ghép chi tiết → nạp máy Weihuan.
@@ -99,12 +99,12 @@ Trong KnitPaint, bản vẽ gốc dùng **chỉ mục** (ví dụ R3 là tổ h�
 KnitAI **không tự biên dịch `.000`** ở mọi giai đoạn trước khi có thỏa thuận hoặc kiểm định của hãng (spec A5 02/12, 03/12).
 
 ### 4.3 Điểm cơ khí cần canh
-- `in[hook]` của Knitout chỉ đánh dấu đầu dẫn sợi sẽ vào ở lượt kế tiếp; Hengqiang/Raynen tự quyết thời điểm kẹp/đá sợi. Khác tầng, không mâu thuẫn. [Nguồn ngoài]
+- `in[hook]` của Knitout chỉ đánh dấu cò sợi sẽ vào ở lượt kế tiếp; Hengqiang/Raynen tự quyết thời điểm kẹp/đá sợi. Khác tầng, không mâu thuẫn. [Nguồn ngoài]
 - Chiều racking dương (giường sau sang trái hay phải): **[Chưa biết]**, mỗi máy phải thử (N1).
 - Tràn bộ nhớ điều khiển với mẫu rất dài, mỗi hàng khác nhau (luận án Curtin). Giới hạn của Weihuan [Chưa biết] (N5). [Nguồn ngoài]
 
 ### 4.4 Lỗi hay gặp
-Float quá dài; quá nhiều màu một hàng so với số đầu dẫn sợi; cụm 1–2 mũi lẻ do dithering; va chạm kim khi racking; kéo carrier quá xa; nét chữ mảnh bị lọc nhiễu làm đứt. Mỗi lỗi có một quy tắc kiểm ở file 04 mục 4.
+Float quá dài; quá nhiều màu một hàng so với số cò sợi; cụm 1–2 mũi lẻ do dithering; va chạm kim khi racking; kéo carrier quá xa; nét chữ mảnh bị lọc nhiễu làm đứt. Mỗi lỗi có một quy tắc kiểm ở file 04 mục 4.
 
 ## 5. Bảng ngưỡng và nguồn gốc
 
@@ -142,7 +142,8 @@ Thuần toán, không đụng `.DAT`/`.000`. Code: `backend/engine/shaping.py` (
 | Gauge (cỡ kim) | Số kim trên 1 inch; số nhỏ sợi to, số lớn vải mịn | Số kim cho một kích thước cm |
 | Wale (cột mũi) | Cột mũi chạy dọc vải; đếm theo chiều ngang | Chiều rộng lưới N_kim |
 | Course (hàng mũi) | Một hàng vòng sợi sau một lượt xe | Chiều cao lưới N_hàng |
-| Yarn carrier (cò, đầu dẫn sợi) | Cần đưa sợi qua giường kim | Giới hạn số màu/hàng Krow |
+| Yarn carrier (cò sợi) | Cần đưa sợi qua giường kim | Giới hạn số màu/hàng Krow |
+| Front / Back | Giường kim trước / sau của máy (không phải hai mặt vải); gọi "mặt trước / mặt sau", không dùng "mặt phải / mặt trái" | Bảng mã mũi |
 | Float (sợi nổi) | Đoạn sợi không dệt, kéo trôi mặt sau qua nhiều kim | K8 |
 | Vùng kim dùng được | Đoạn kim cho phép dệt mẫu (ví dụ 85–394) | K1 kiểm khổ |
 | Back style (kiểu mặt sau) | float, birdseye (mắt chim), ladder (thang), bag đặc | Ngưỡng K8 |

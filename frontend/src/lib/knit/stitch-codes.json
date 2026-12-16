@@ -49,7 +49,7 @@
   {
    "code": 1,
    "group": "knit",
-   "vi": "Dệt mặt phải",
+   "vi": "Dệt mặt trước",
    "en": "Front knit (jersey)",
    "color": "#e5493a",
    "basic": true
@@ -57,7 +57,7 @@
   {
    "code": 2,
    "group": "knit",
-   "vi": "Dệt mặt trái",
+   "vi": "Dệt mặt sau",
    "en": "Back knit (reverse jersey)",
    "color": "#3e9b4f",
    "basic": true

@@ -23,7 +23,7 @@
 | AG-019 | Tài liệu lệch code | Cao | Sửa một phần (R6, R7, R11 đã sửa ở PR #66; còn R3 chờ G0/xưởng; kiểm 14/12) | Nghĩa và dải giá trị các cột Option Line R3, R6, R7, R11 trong option-lines.json lệch Help SSG/SIG và pm.zip |
 | AG-020 | Tài liệu lệch code | Nghi vấn | Sửa một phần (PR #125: đã thêm R2, R4, R16, L20 và giá trị R5, R8, R9; các cột theo dòng máy chờ xưởng) | Các cột Option Line L1, L3, L4, L12–L14, R1/R2, R8, R10, R13, R15 lệch mô hình/dòng máy và thiếu R4, R16, L20 |
 | AG-021 | Tài liệu lệch code | Nghi vấn | Chờ G0/xưởng (KnitPaint xong ở G0 & PR #103; còn HQ-PDS/Raynen) | Bảng màu hiển thị stitch-codes.json và BMP xuất không khớp Table1.cot mặc định của KnitPaint |
-| AG-022 | Tài liệu lệch code | Thấp | Sửa một phần (PR #67 dọn `en.ts`; còn thống nhất `Front/Back` trong `stitch-codes.json`) | Nhãn tiếng Việt/Anh không thống nhất (mặt phải/trước) và có khóa trùng/thừa bị ghi đè trong en.ts |
+| AG-022 | Tài liệu lệch code | Thấp | Đã sửa 16/12 (mặt trước/sau) | Nhãn tiếng Việt/Anh không thống nhất (mặt phải/trước) và có khóa trùng/thừa bị ghi đè trong en.ts |
 | AG-023 | Tài liệu lệch code | Nghi vấn | Chờ G0/xưởng | autoTuck và AI giải thích dùng mã 11 (Front tuck) cho float mặt sau trong khi tài liệu tham khảo nêu mã 12 (Back tuck) |
 | AG-024 | Bug | Cao | Đã sửa PR #77 (kiểm chéo PR #112) | API POST /api/projects từ chối 7 loại chi tiết mới của Wizard (Sản phẩm → Chi tiết) bằng HTTP 422 |
 | AG-025 | Tài liệu lệch code | Cao | Đã sửa PR #78 | Quy ước hàng 0 của lưới màu mâu thuẫn giữa đặc tả/engine (đáy→đỉnh) với BMP export/API/frontend (trên→dưới) |
@@ -59,9 +59,9 @@
 | AG-055 | Tài liệu lệch code | Trung bình | Đã sửa PR #80 | Hướng dẫn trong app (`docs/huong-dan/ky-thuat.md`) còn 4 điểm lệch giao diện/số liệu hiện tại (bổ sung AG-028): bảng ngưỡng sai dải thanh trượt & mật độ, tự mâu thuẫn nhãn `[[xuong]]` ở vùng 85–394 và GD-H122S, thiếu UI sửa hồ sơ máy, tên nút ở `docs/README.md` sai |
 | AG-056 | Dữ kiện chưa có nguồn | Trung bình | Đã sửa PR #80, PR #88 | Đối chiếu `docs/tham-khao/*` với 7 ảnh máy `weihuan-wsg122sv`: đọc nhầm `05-y-carr-pos.jpg` thành "8 ray mỗi bên" (thực tế 8 ray trái/phải), khổ 48 inch & 336/576 chưa có trong 7 ảnh, và nhiều mục `[Đã kiểm chứng]`/`[Lấy]` thiếu bằng chứng gốc trong repo |
 | AG-057 | Tài liệu tự mâu thuẫn | Trung bình | Đã sửa (PR #80, #129, #132, PR #181) | Liên kết/đường dẫn tới file không tồn tại (`docs/sdlc/results/`, `backend/data/knitai.db`, `docs/ky-thuat/02`, `g1-eval.md`, 39 link `file://`), `docs/README.md` bỏ sót `docs/tasks/` và `docs/test-log/`, và 3 cặp bản sao trùng nội dung đã lệch nhau |
-| AG-058 | Tài liệu tự mâu thuẫn | Trung bình | Sửa một phần (PR #80/#81 xong số liệu; còn chốt thuật ngữ `carrier` & `Front/Back`) | Thuật ngữ, đơn vị và con số viết không thống nhất giữa các tài liệu: bo cổ `40×8 cm` (12G) ghi `189×44` vs `188×54`, `10 MB` vs `15 MB`, `cò sợi`/`bộ dẫn sợi`/`đầu dẫn sợi`, `mặt phải`/`mặt trước`, tên nút hướng dẫn, và `14G`/`504-864` còn sót |
+| AG-058 | Tài liệu tự mâu thuẫn | Trung bình | Đã sửa 16/12 (cò sợi; mặt trước/sau) | Thuật ngữ, đơn vị và con số viết không thống nhất giữa các tài liệu: bo cổ `40×8 cm` (12G) ghi `189×44` vs `188×54`, `10 MB` vs `15 MB`, `cò sợi`/`bộ dẫn sợi`/`đầu dẫn sợi`, `mặt phải`/`mặt trước`, tên nút hướng dẫn, và `14G`/`504-864` còn sót |
 | AG-059 | Tài liệu lệch code | Trung bình | Đã sửa PR #80, PR #92, PR #106 | `docs/ui-ux/mockup.html` và `phan-tich-yeu-cau.md` lệch mạnh giao diện thật (thiếu `#cai-dat`, `#tinh-dang`, tab Lệnh, SegFormer, mã 0–255, i18n, wizard 2 tầng, vẫn ghi tablet/sáng-tối); kiểm tra phiếu UI-001..005 xác nhận không có phiếu xong chưa đóng và chỉ rõ nguyên nhân UI-004 (`VariantsView.tsx:56` + `LibraryView.tsx:134`) |
-| AG-060 | Tài liệu lệch code | Thấp | Cần David chọn (quy ước `CLAUDE.md` & `START.md`) | Đối chiếu quy ước `CLAUDE.md` với tài liệu và lịch sử commit: quy tắc commit/comment tiếng Anh, quy tắc gom 1 PR tài liệu/ngày (4 PR spec trong 43 phút chiều 08/12), mục lục/quyền đẩy `ISSUES.md` ở `CLAUDE.md` và `docs/tasks/START.md` chưa đồng bộ |
+| AG-060 | Tài liệu lệch code | Thấp | Đã sửa 16/12 | Đối chiếu quy ước `CLAUDE.md` với tài liệu và lịch sử commit: quy tắc commit/comment tiếng Anh, quy tắc gom 1 PR tài liệu/ngày (4 PR spec trong 43 phút chiều 08/12), mục lục/quyền đẩy `ISSUES.md` ở `CLAUDE.md` và `docs/tasks/START.md` chưa đồng bộ |
 | AG-061 | Bug | Cao | Đã sửa PR #159 | `PALETTE_WORDS` (`"navy"`) chiếm trước `"xanh navy"` rồi hút `"trắng"` (`#f6f5ef`) về kem `#efe6d2` và đẩy lên nền `colors[0]`, làm trượt `Q01`, `Q03`, `Q11` ở G1-EVAL offline (`16/20 < 17/20`) |
 | AG-062 | Bug | Trung bình | Đã sửa PR #159 | `_Text.accented` bật nhị phân theo cả câu khi có 1 dấu nên bỏ sót cụm gõ thiếu dấu trong câu gõ lẫn (`"bo co 12g sọc ngang..."` → `piece=None`), làm trượt `Q03` ở G1-EVAL |
 | AG-063 | Bug | Cao | Đã sửa PR #159 | `commands_plan.plan_rules` không tách mệnh đề theo `"và"` và chỉ `re.search` 1 lần nên nuốt mất vế chỉnh kích thước thứ hai (`"hẹp bớt 4 kim"`) mà không báo vào `unknown`, làm trượt `Q16` ở G1-EVAL |
@@ -445,7 +445,7 @@
 - Bằng chứng:
   - `en.ts:97-98,101,113-114,182-185,497,923` và `stitch-codes.json:52,60,120,128,174,182`.
 - Gợi ý giải pháp: Dọn các khóa dịch tay bị ghi đè/thừa trong `en.ts` và thống nhất quy ước dịch `Front`/`Back` (mặt trước/sau hay phải/trái) khi rà lại bảng mã sau G0.
-- Trạng thái: Sửa một phần (PR #67 dọn `en.ts`; còn thống nhất `Front/Back` trong `stitch-codes.json`)
+- Trạng thái: Đã sửa (PR #67 dọn `en.ts`; 16/12 chốt "mặt trước/mặt sau", đổi nhãn mã 1, 2 trong `stitch-codes.json`)
 
 ### AG-023 autoTuck và AI giải thích dùng mã 11 (Front tuck) cho float mặt sau trong khi tài liệu tham khảo nêu mã 12 (Back tuck)
 - Ngày giờ (giờ VN), máy (laptop/PC): 08/12/2026 12:35 (UTC+7), VM Linux (hostname: `devbox`)
@@ -1500,7 +1500,7 @@
   - `docs/huong-dan/ky-thuat.md:39,41`: `mặt trước ... mặt sau` vs `StudioView.tsx:523`: `mặt phải hình chữ V, mặt trái gạch ngang`.
   - `docs/spec-knit-ai-design.html:395`: `Thêm khổ kim bed_needles vào preset (7G 504, 12G 864, chờ xưởng)`.
 - Gợi ý giải pháp: Claude bổ sung bảng chuẩn thuật ngữ ngắn (carrier, mặt vải, cỡ kim, mật độ ví dụ) và rà cập nhật các file cũ đang còn số `189×44`, `10 MB`, `504/864`.
-- Trạng thái: Sửa một phần (PR #80/#81 xong số liệu; còn chốt thuật ngữ `carrier` & `Front/Back`)
+- Trạng thái: Đã sửa (số liệu PR #80/#81; thuật ngữ chốt 16/12: "cò sợi" cho carrier, "mặt trước/mặt sau" cho Front/Back; bảng ở `docs/ky-thuat/01-dac-ta-ky-thuat-det.md` mục 7)
 
 ### AG-059 `docs/ui-ux/mockup.html` và `phan-tich-yeu-cau.md` lệch mạnh giao diện thật; kiểm tra phiếu `UI-001..005` xác nhận không có phiếu xong chưa đóng và chỉ rõ nguyên nhân `UI-004`
 - Ngày giờ (giờ VN), máy: 08/12/2026 18:41, devbox (review tài liệu đợt 4)
@@ -1563,7 +1563,7 @@
   - `CLAUDE.md:11,28`: `- Commit, comment, tên biến theo quy ước repo (mặc định tiếng Anh).` · `- Tài liệu (spec, phiếu, ISSUES.md) gom khoảng 1 PR mỗi ngày, không mở PR riêng cho từng sửa nhỏ.` vs `git log`: `386d6f3 08/12/2026 16:05 Spec 2.35 ... (#72)`, `1b825a4 08/12/2026 16:17 Spec 2.36 ... (#73)`, `4dd897b 08/12/2026 16:21 Spec 2.37 ... (#74)`, `ce28cfd 08/12/2026 16:48 Spec 2.38 ... (#75)`.
   - `docs/tasks/START.md:18,21`: `- "test-log": theo docs/tasks/antigravity-test-log-prompt.md (mục 1 đến 4; nhánh ag/test-log-YYYYMMDD).` · `Không push main, không force push, không tự merge.`
 - Gợi ý giải pháp: Claude cập nhật `CLAUDE.md` và `docs/tasks/START.md` trong đợt gom PR tài liệu kế tiếp để đồng bộ quy trình làm việc hiện hành.
-- Trạng thái: Cần David chọn (quy ước `CLAUDE.md` & `START.md`)
+- Trạng thái: Đã sửa (16/12 David chốt: commit và tên biến tiếng Anh, comment tự do; `CLAUDE.md:11` và `docs/tasks/START.md` đã đồng bộ)
 
 ### AG-061 `PALETTE_WORDS` (`"navy"`) chiếm mất `"xanh navy"` và hút màu Trắng `#f6f5ef` thành Kem `#efe6d2` lên `colors[0]`, làm trượt `Q01`, `Q03`, `Q11` ở G1-EVAL
 - Ngày giờ (giờ VN), máy: 14/12/2026 17:17, devbox (G1-EVAL Bước 2)

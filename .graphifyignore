@@ -1,6 +1,9 @@
-# Graphify indexes code only. Docs, images and machine files stay out, so an
-# accidental full /graphify run cannot send them to a model and spend quota.
-docs/
+# Graphify indexes code, plus the headings of a few Markdown docs (read without
+# a model: `graphify section "<heading>"`). Everything else in docs/, images and
+# machine files stay out, so an accidental full /graphify run (forbidden in
+# .claude/CLAUDE.md) could send at most those ~25 Markdown files to a model.
+# The spec is HTML: read it with scripts/spec_section.py.
+docs/*
 samples/
 customer/
 presets/
@@ -23,3 +26,18 @@ frontend/public/
 *.000
 *.exe
 *.csv
+
+# Markdown docs that go in (headings only, no model): state, G0, .DAT/technical, machines.
+!docs/STATE.md
+!docs/g0/
+!docs/ky-thuat/
+!docs/thong-so-may/
+docs/g0/**
+docs/ky-thuat/**
+docs/thong-so-may/**
+!docs/g0/**/
+!docs/ky-thuat/**/
+!docs/thong-so-may/**/
+!docs/g0/**/*.md
+!docs/ky-thuat/**/*.md
+!docs/thong-so-may/**/*.md

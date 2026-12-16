@@ -16,3 +16,6 @@ customer/
 backend/data/
 .env
 *.env.local
+
+# Dash Knit sync output (scripts/dash/sync_dash.py)
+.dash/

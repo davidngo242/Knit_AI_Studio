@@ -1,0 +1,44 @@
+# STATE: điểm vào cho phiên mới
+
+Cập nhật: 16/12/2026 15:00 (giờ VN), `main` @ `fe8caf3`. Phiên nào xong việc thì sửa file này (ngắn, chỉ hiện trạng; lịch sử để ở spec P4/B4 và git log).
+
+## Đang làm: tuần 2 (15–18/12), phần mềm trước, 19–20/12 xuống xưởng
+
+Kế hoạch đầy đủ, tiêu chí xong, thứ tự cắt: `docs/g0/ke-hoach-tuan-2-phan-mem-truoc-xuong.md`. Khóa bản T6 18/12 17:00.
+
+| Mã | Việc | Hiện trạng |
+|---|---|---|
+| P1 | Bộ ghi `.DAT` (ghi mới, ghi vào file có sẵn, `dat_diff`) | Đã merge PR #169 (`backend/engine/dat_io.py`). Còn thử trên `.DAT` bo cổ cũ David gửi |
+| P2 | Đọc `.DAT`, `python -m engine.dat2png` | Đã merge PR #172; đọc 22/22 `.DAT` G0. Còn chạy trên kho cũ |
+| P3 | Font pixel 12G có dấu (`backend/engine/pixel_font.py`) | Đã merge PR #173; 93 chữ hoa có dấu |
+| P4 | API ghi chữ vào `.DAT` bo cổ cũ + báo cáo so ô | Chưa bắt đầu (cần P1 + P3 + file bo cổ cũ) |
+| P5 | Kiểm trước khi lên máy trên `.DAT` | Chưa bắt đầu |
+| P6 | Bộ file và tờ in buổi xưởng | Chưa bắt đầu |
+| BUG-005 | AG-050, AG-048 (Antigravity) | Xong, PR #170 |
+| UI-008 | Màn “Ghi chữ vào bo cổ” (Antigravity) | Chờ API P4 |
+
+Test gần nhất: `pytest -q` 684 pass, 1 skip, 1 xfail (PR #173).
+
+## Việc tiếp theo
+
+1. P4, rồi P5, P6 (Claude Code, mỗi việc một phiên, một PR).
+2. David: gửi 2–3 `.DAT` bo cổ polo 12G cũ đã dệt đạt (hạn tối 16/12), chốt lịch thợ 19–20/12, chọn chữ và vị trí cho miếng thử (17/12).
+3. Buổi xưởng 19–20/12 đủ 7 điều kiện “Sẵn sàng dệt” (kế hoạch tuần 2, mục 5), rồi họp duyệt G0.
+
+## Quyết định gần nhất (đủ ở spec A5)
+
+- 15/12: gỡ đóng băng c18; phần mềm chuẩn trước, dệt thật sau. Ra máy qua KnitPaint Auto Process (`.DAT` → `.000`); không tự ghi `.000`; HQ-PDS, Raynen tạm bỏ.
+- 12/12: c17 “Mvp xuất dat”; tuần 3 ghi chữ bo cổ thẳng vào `.DAT` có sẵn đã dệt đạt.
+- 16/12: mỗi việc một phiên Claude Code mới; đồng bộ Dash Knit bằng `scripts/dash/sync_dash.py` + Haiku (CLAUDE.md, mục Phiên làm việc).
+
+## Đọc gì khi cần
+
+| Cần | File |
+|---|---|
+| Quy tắc làm việc, quy ước repo | `CLAUDE.md` |
+| Thiết kế, quyết định, tiến độ, lịch sử bản | `docs/spec-knit-ai-design.html` (A5, B1–B4, P4) |
+| Issue và lỗi | `docs/test-log/ISSUES.md` |
+| Phiếu Antigravity | `docs/tasks/agent/README.md`, `docs/tasks/ui/README.md` |
+| Kỹ thuật `.DAT`, bảng mã, Option Line | `docs/ky-thuat/`, `docs/g0/` |
+| Máy xưởng | `docs/thong-so-may/`, `presets/machines.json` |
+| Đồng bộ Dash Knit | `scripts/dash/README.md` |

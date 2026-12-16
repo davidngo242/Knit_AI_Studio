@@ -16,3 +16,6 @@ customer/
 backend/data/
 .env
 *.env.local
+
+# Graphify knowledge graph: built locally (graphify update .), never committed
+graphify-out/

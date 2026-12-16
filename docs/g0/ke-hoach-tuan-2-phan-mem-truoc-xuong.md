@@ -60,6 +60,8 @@ Chat Duet: viết phiếu, theo dõi PR, cập nhật spec B4 và Dash Knit mỗ
 
 **Lùi sang tuần 3 (21–27/12), không làm tuần này:** nối Web UI sang engine Python `/api/grid/from-image` (AG-011 đã đồng bộ luật kiểm, buổi xưởng không cần ảnh → lưới), sao lưu thư viện mỗi đêm, UX 3 phương án Cơ bản, lưu vết sửa tay, AG-060.
 
+16/12 21:39: P4 có module `backend/engine/dat_text.py` và API `/api/dat/inspect`, `/api/dat/text` (PR #195). Thử trên 12 `.DAT` 12G của `pm.zip` (107 mảnh): 56 mảnh ghi được bằng cặp mã 1/2 (đa số trên nền gân), 15 mảnh nền mã 3 phải bật cho phép, 36 mảnh bị từ chối (không đủ chỗ trơn hoặc nền ống 51/52); 127 lần ghi, bộ giải mã độc lập xác nhận 0 ô đổi ngoài vùng chữ. Chưa có `.DAT` bo cổ cũ, chưa mở file kết quả trong KnitPaint.
+
 **Thứ tự cắt khi trễ:** UI-008 → ảnh PNG của P2 → K11 (để cảnh báo) → dấu tiếng Việt của P3 (miếng thử dùng chữ không dấu) → BUG-005. **Không cắt:** P1, phần so ô của P4, 4 kiểm đầu của P5, P6. Thiếu một trong các mục này thì buổi xưởng chỉ chạy Auto Process và đo mật độ trên bài cũ, không dệt file KnitAI.
 
 ## 5. Buổi xưởng 19–20/12 (tờ in)

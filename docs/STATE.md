@@ -21,10 +21,11 @@ Kế hoạch đầy đủ, tiêu chí xong, thứ tự cắt: `docs/g0/ke-hoach-
 Test gần nhất: `pytest -q` 781 pass, 1 skip, 1 xfail (16/12, P5).
 
 ## Việc tiếp theo
+2. P6 (Claude Code, 17/12; David 16/12 dời sang mai vì hạn mức): gọi `dat_text.write_text` rồi `dat_check.check_bytes(data, load_limits('12G'), source)`, in `format_report`.
 
-1. P6 (Claude Code, 17/12; David 16/12 dời sang mai vì hạn mức): gọi `dat_text.write_text` rồi `dat_check.check_bytes(data, load_limits('12G'), source)`, in `format_report`.
-2. David: lấy 2–3 `.DAT` bo cổ polo 12G cũ đã dệt đạt ở buổi xưởng 19–20/12 (không có hạn trước đó; David chỉ ở xưởng được cuối tuần, lúc này làm P1–P6 bằng dữ liệu hiện có), chốt lịch thợ 19–20/12, chọn chữ và vị trí cho miếng thử (17/12).
-3. Buổi xưởng 19–20/12 đủ 7 điều kiện “Sẵn sàng dệt” (kế hoạch tuần 2, mục 5), rồi họp duyệt G0.
+2. P5, rồi P6 (Claude Code, mỗi việc một phiên, một PR).
+3. David: lấy 2–3 `.DAT` bo cổ polo 12G cũ đã dệt đạt ở buổi xưởng 19–20/12 (không có hạn trước đó; David chỉ ở xưởng được cuối tuần, lúc này làm P1–P6 bằng dữ liệu hiện có), chốt lịch thợ 19–20/12, chọn chữ và vị trí cho miếng thử (17/12).
+4. Buổi xưởng 19–20/12 đủ 7 điều kiện “Sẵn sàng dệt” (kế hoạch tuần 2, mục 5), rồi họp duyệt G0.
 
 ## Quyết định gần nhất (đủ ở spec A5)
 

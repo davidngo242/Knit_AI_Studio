@@ -31,5 +31,6 @@
 |---|---|
 | Sửa spec `docs/spec-knit-ai-design.html` (nguồn chính của spec) | `docs/agent/sua-spec.md` |
 | Mở hoặc gom PR, giao hay review phiếu Antigravity | `docs/agent/pr-va-antigravity.md` |
+| Giao việc cho luồng hoặc Antigravity: chọn model (Opus/Sonnet/Haiku), mức suy luận | `docs/agent/chon-model.md` |
 | Đồng bộ Dash Knit | skill `/dash-sync`, `scripts/dash/README.md` |
 | Sửa `CLAUDE.md`, `.claude/` hoặc skill | `docs/agent/doi-quy-tac.md` |

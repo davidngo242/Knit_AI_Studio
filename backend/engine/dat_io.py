@@ -47,6 +47,7 @@ HEADER_SIZE = 0x200
 PALETTE_SIZE = 0x400
 IMAGE_OFFSET = HEADER_SIZE + PALETTE_SIZE  # 0x600
 MAX_BODY = 64 * 1024 * 1024  # largest known body (pm.zip, 4096 x 8192) is well under this
+MAX_CELLS = 1 << 27  # 4 x the workshop frame (4096 x 8192)
 KEEP = -1  # patch value: leave the source cell as it is
 
 _N, _F, _T = 4096, 18, 2  # LZSS ring size, longest match, shortest match - 1
@@ -258,9 +259,12 @@ def rle_decode(data: bytes, width: int, height: int) -> np.ndarray:
     if len(data) % 2:
         raise DatFormatError("RLE part has an odd number of bytes")
     pairs = np.frombuffer(data, dtype=np.uint8).reshape(-1, 2)
+    total = int(pairs[:, 1].sum(dtype=np.int64))
+    if total != width * height:
+        raise DatFormatError(f"RLE gives {total} cells, header says {width} x {height}")
+    if total > MAX_CELLS:  # checked before expanding: a small file can declare a huge drawing
+        raise DatFormatError(f"drawing {width} x {height} is too large")
     flat = np.repeat(pairs[:, 0], pairs[:, 1])
-    if flat.size != width * height:
-        raise DatFormatError(f"RLE gives {flat.size} cells, header says {width} x {height}")
     return flat.reshape(height, width)[::-1].copy()  # file: bottom row first
 
 

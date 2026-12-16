@@ -33,6 +33,7 @@ Phần 1 (các mục trước mục cuối) là quy tắc chung. Phần 2 (mục
 - Phiên mới đọc `docs/STATE.md` trước, rồi chỉ đọc file việc đó cần (theo bảng "Đọc gì khi cần"). Không đọc cả spec hay cả repo để "nắm bối cảnh".
 - Cuối mỗi việc: sửa `docs/STATE.md` (hiện trạng, việc tiếp theo, quyết định mới) trong cùng PR. Giữ file dưới khoảng 60 dòng.
 - Phiên dài (nhiều lượt, đọc nhiều file): `/compact` hoặc mở phiên mới, ghi phần dở vào `docs/STATE.md` trước.
+- Đổi quy tắc trong `CLAUDE.md` hoặc `.claude/` làm thay đổi cách làm việc (không chỉ sửa chữ): trước khi merge, chạy lại một việc cũ nhỏ trên 2 bản repo (trước và sau quy tắc) bằng `claude -p --model haiku --output-format json`, ghi bảng so (đúng sai, số lượt công cụ, token, chi phí) vào mô tả PR. Kết quả kém đi thì không merge.
 - Đồng bộ Dash Knit: chạy `scripts/dash/sync_dash.py` (không dùng AI đọc repo). Cần agent để đăng lên trang thì chạy Haiku: `claude --model haiku "/dash-sync"`. Không đặt lịch đồng bộ bằng AI mỗi giờ. Cách chạy: `scripts/dash/README.md`.
 ## Báo cáo (tác vụ nhiều bước hoặc có thay đổi repo/hệ thống)
 - Trước khi báo xong: kiểm tra `git status` và `git diff` để đảm bảo không sót file rác hoặc sửa ngoài phạm vi.

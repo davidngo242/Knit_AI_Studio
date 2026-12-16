@@ -33,6 +33,7 @@ Test gần nhất: `pytest -q` 709 pass, 1 skip, 1 xfail (16/12, báo cáo `dat2
 - 16/12: mỗi việc một phiên Claude Code mới; đồng bộ Dash Knit bằng `scripts/dash/sync_dash.py` + Haiku (`/dash-sync`, `scripts/dash/README.md`).
 - 16/12: Graphify tự cài khi mở phiên; bản đồ có code, đề mục tài liệu kỹ thuật và cạnh giao diện → API → engine. Spec đọc theo mục bằng `scripts/spec_section.py` (`.claude/CLAUDE.md`, `docs/graphify.md`).
 - 16/12 (tối): gọn quy tắc. `CLAUDE.md` còn lõi 3,5 KB (cũ 7,3 KB); thủ tục sửa spec, PR/Antigravity, đổi quy tắc chuyển sang `docs/agent/` (Graphify lập đề mục). Bỏ hook nhắc Graphify (khuyên `query`, ngược `.claude/CLAUDE.md`). Skill `graphify`, `ui-ux-pro-max`, `diagram-design`, `sdlc` chỉ chạy khi gõ lệnh. Đổi quy tắc: theo `docs/agent/doi-quy-tac.md`.
+- 16/12: bản nháp bộ luật chung tầng tài khoản ở `docs/bo-luat-chung/` (chờ David duyệt, chưa ghi vào `~/.claude`).
 - 16/12: thêm skill `/grill-me` (`.claude/skills/grill-me/SKILL.md`): Claude hỏi từng câu cho rõ yêu cầu, chờ David duyệt mới sửa. Chỉ chạy khi gõ lệnh.
 
 - 16/12: soát 104 tệp `.000` (khối nén dùng đúng LZSS của `.DAT`; sửa offset và nhóm trong `docs/ky-thuat/03` mục 4) và mã 2xx = màu đăng ký package, mỗi file tự định nghĩa (mục 2.6). `dat2png` báo riêng `package_codes` (≥ 200). Còn hỏi xưởng: nghĩa 222 (MAU 7), `PL2335-B-M.666` nghi đặt nhầm tên.

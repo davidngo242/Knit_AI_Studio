@@ -32,8 +32,8 @@ Người làm: **Claude Code** (repo, lõi `backend/engine/`), **Antigravity** (
 
 | Ngày | Claude Code | Antigravity | David |
 |---|---|---|---|
-| **T3 15/12** | P1 bắt đầu: chuyển `scripts/g0/write_dat.py` thành module `backend/engine/dat_io.py` (đọc và ghi), giữ test giống từng byte. | BUG-005 (AG-050 “Bo cổ rời” ra 7G, AG-048 nhả khóa mẫu). | Chép 10–20 `.DAT` cũ đã dệt đạt, **ưu tiên 2–3 file bo cổ polo 12G** kèm `.000` nếu có. Báo thợ máy lịch T7–CN. |
-| **T4 16/12** | P1 xong: chế độ ghi vào `.DAT` có sẵn + công cụ so ô (`dat_diff`). P2: `dat2png` (CLI) đọc kho `.DAT` cũ. | BUG-005 xong, mở PR. | Hạn chót gửi `.DAT` bo cổ cũ: tối 16/12 (cần cho P1, P4). |
+| **T3 15/12** | P1 bắt đầu: chuyển `scripts/g0/write_dat.py` thành module `backend/engine/dat_io.py` (đọc và ghi), giữ test giống từng byte. | BUG-005 (AG-050 “Bo cổ rời” ra 7G, AG-048 nhả khóa mẫu). | Báo thợ máy lịch T7–CN. `.DAT` cũ đã dệt đạt (ưu tiên 2–3 bo cổ polo 12G kèm `.000` nếu có, và kho 10–20 bài): lấy ở xưởng T7–CN, không thúc trước. |
+| **T4 16/12** | P1 xong: chế độ ghi vào `.DAT` có sẵn + công cụ so ô (`dat_diff`). P2: `dat2png` (CLI) đọc kho `.DAT` cũ. | BUG-005 xong, mở PR. | Không có hạn gửi `.DAT` bo cổ cũ (David chỉ ở xưởng được cuối tuần); P1, P4 dùng dữ liệu hiện có. |
 | **T5 17/12** | P3: font pixel 12G có dấu theo IN5. P4: API ghi chữ vào `.DAT` bo cổ. P5 phần 1: kiểm trước máy trên file `.DAT`. | UI-008: màn “Ghi chữ vào bo cổ” ở Xuất xưởng, gọi API P4 (nhận khi P4 đã merge). | Xem ảnh xem trước chữ trên bo cổ, chọn chữ và vị trí cho miếng dệt thử. |
 | **T6 18/12** | P5 phần 2: quãng chạy cò intarsia (K11); chạy bộ kiểm trên toàn kho `.DAT` cũ, chỉnh tới khi 0 lỗi giả. P6: sinh bộ file buổi xưởng. **17:00 khóa bản**: sau giờ này chỉ sửa lỗi chặn buổi xưởng. | UI-008 xong nếu kịp. | Duyệt tờ in buổi xưởng (P6). |
 | **T7 19/12** | | | Xưởng: mục 5. |
@@ -54,7 +54,7 @@ Chat Duet: viết phiếu, theo dõi PR, cập nhật spec B4 và Dash Knit mỗ
 | UI-008 | Màn “Ghi chữ vào bo cổ” (Antigravity, `docs/tasks/ui/UI-008.md`, nhận sau khi P4 merge). | Chọn file, gõ chữ, xem trước, tải `.DAT`; `npm run lint`, `npm run build` qua. | Cắt được: buổi xưởng dùng API/CLI |
 | BUG-005 | AG-050, AG-048 (Antigravity, `docs/tasks/agent/BUG-005.md`). AG-022 chờ David chọn thuật ngữ (AG-058). | Theo phiếu. | Cắt được |
 
-**Tiến độ:** 15/12 14:30: P1 có module `backend/engine/dat_io.py` (PR #169): ghi mới, ghi vào file có sẵn, `dat_diff`; `pytest -q` 539 pass, 1 skip, 1 xfail. Ghi vào file có sẵn mới thử trên bo cổ mẫu G0 (190×40); còn thử trên `.DAT` bo cổ cũ đã dệt đạt khi David gửi (hạn tối 16/12), file đó sẽ thành mẫu test cho P4. 15/12 17:50: P2 có lệnh `python -m engine.dat2png` (PR #172): đọc cả thư mục `.DAT`, xuất PNG đúng hướng và màu như KnitPaint, báo cáo đọc CSV/JSON; đọc đạt 22/22 `.DAT` G0; `pytest -q` 563 pass, 1 skip, 1 xfail. Còn chạy trên kho `.DAT` cũ David gửi.
+**Tiến độ:** 15/12 14:30: P1 có module `backend/engine/dat_io.py` (PR #169): ghi mới, ghi vào file có sẵn, `dat_diff`; `pytest -q` 539 pass, 1 skip, 1 xfail. Ghi vào file có sẵn mới thử trên bo cổ mẫu G0 (190×40); còn thử trên `.DAT` bo cổ cũ đã dệt đạt khi David gửi (hạn tối 16/12 đã bỏ 16/12: lấy ở xưởng 19–20/12), file đó sẽ thành mẫu test cho P4. 15/12 17:50: P2 có lệnh `python -m engine.dat2png` (PR #172): đọc cả thư mục `.DAT`, xuất PNG đúng hướng và màu như KnitPaint, báo cáo đọc CSV/JSON; đọc đạt 22/22 `.DAT` G0; `pytest -q` 563 pass, 1 skip, 1 xfail. Còn chạy trên kho `.DAT` cũ (lấy ở xưởng 19–20/12).
 
 15/12 18:00: P3 có module `backend/engine/pixel_font.py` (PR #173): đủ 93 chữ hoa tiếng Việt có dấu (ghép dấu lên font 5×7 sẵn có, không dùng Tiny5), mỗi điểm font thành 2 mũi × 3 hàng, chữ cao nhất 48 hàng vừa bo cổ 53 × 188 (mật độ 12G tạm); `pytest -q` 684 pass, 1 skip, 1 xfail. Chưa nối P4, chưa kiểm float sau chữ (P5).
 
@@ -118,18 +118,18 @@ Kết quả ghi vào Phiếu thử trên Drive, `docs/thong-so-may/`, spec P3 (d
 
 | Rủi ro | Mức | Giảm thế nào |
 |---|---|---|
-| Thiếu `.DAT` bo cổ cũ đã dệt đạt (P1 chế độ ghi vào file có sẵn, P4 và miếng dệt thử đều cần) | Cao | David gửi trước tối 16/12. Không có thì buổi xưởng chỉ chạy Auto Process + đo mật độ trên bài cũ, không dệt file KnitAI; không tự tạo bo cổ mới từ đầu để dệt. |
+| Thiếu `.DAT` bo cổ cũ đã dệt đạt (P1 chế độ ghi vào file có sẵn, P4 và miếng dệt thử đều cần) | Cao | David lấy ở xưởng T7–CN (không có hạn trước đó); phần mềm P1–P6 làm bằng dữ liệu hiện có (`samples/bmp`, 22 `.DAT` G0, 12 `.DAT` 12G của `pm.zip`). Không lấy được thì buổi xưởng chỉ chạy Auto Process + đo mật độ trên bài cũ, không dệt file KnitAI; không tự tạo bo cổ mới từ đầu để dệt. |
 | `.DAT` ghi sai làm máy chạy sai, gãy kim, kẹt xe chạy | Cao, hậu quả lớn | Chỉ đổi ô màu trong vùng chữ của bài đã dệt đạt; báo cáo so ô; bộ kiểm P5; KnitPaint Auto Process là lớp kiểm thứ hai; 7 điều kiện “Sẵn sàng dệt”; không tự ghi `.000`. |
 | Gộp tính năng vào `main` khi chưa qua máy thật | Trung bình | Đầu ra `.DAT` gắn nhãn “thử nghiệm, chưa dệt kiểm chứng” tới khi buổi xưởng đạt; bộ kiểm chạy trên kho bài cũ như dữ liệu chuẩn; mỗi PR ghi số test. |
 | Phình phạm vi khi vừa gỡ đóng băng | Trung bình | Tới 17:00 T6 chỉ làm P1–P6, UI-008, BUG-005. Việc mới ghi vào tuần 3. |
 | Chữ không đọc được ở 12G (chữ nhỏ, sợi nổi trong chữ) | Trung bình | Xem trước trên ảnh P2 và màn KnitPaint; chọn chữ ngắn, cao tối thiểu theo IN5; kiểm float trước khi dệt. |
 | Mật độ đo một miếng, nghỉ chưa đủ 24 giờ | Thấp | Đo hai lần (sau hơ, sau khoảng 24 giờ); ghi rõ điều kiện; tuần 5 đo thêm trên mẫu G1. |
-| Thợ máy, thợ KnitPaint không có mặt cuối tuần | Trung bình | David chốt lịch trước T4 16/12; thiếu thợ thì không dệt, chỉ hỏi câu và chạy Auto Process. |
+| Thợ máy, thợ KnitPaint không có mặt cuối tuần | Trung bình | David chốt lịch khi tiện (tối đa trước T6 18/12); thiếu thợ thì không dệt, chỉ hỏi câu và chạy Auto Process. |
 | Bộ kiểm báo lỗi giả trên bài cũ, hoặc bỏ sót | Trung bình | Bài đã dệt đạt là chuẩn: lỗi đỏ trên bài đó nghĩa là bộ kiểm sai. Thiếu kho bài cũ thì bộ kiểm chỉ ở mức cảnh báo, ghi rõ trong báo cáo. |
 
 ### 7.3 Việc chỉ David quyết
 
-1. Gửi `.DAT` bo cổ 12G cũ đã dệt đạt (và kho 10–20 bài) trước tối 16/12.
+1. Lấy `.DAT` bo cổ 12G cũ đã dệt đạt (và kho 10–20 bài) ở buổi xưởng T7–CN 19–20/12 (không có hạn trước đó).
 2. Chốt lịch xưởng T7 19/12, CN 20/12 và thợ có mặt.
 3. Chữ và vị trí chữ cho miếng dệt thử (T5 17/12).
 4. Ngày họp duyệt G0 (CN tối 20/12 hay sáng T2 21/12).

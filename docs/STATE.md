@@ -1,6 +1,6 @@
 # STATE: điểm vào cho phiên mới
 
-Cập nhật: 16/12/2026 18:45 (giờ VN), `main` @ `857a09f`. Phiên nào xong việc thì sửa file này (ngắn, chỉ hiện trạng; lịch sử để ở spec P4/B4 và git log).
+Cập nhật: 16/12/2026 21:00 (giờ VN), `main` @ `857a09f`. Phiên nào xong việc thì sửa file này (ngắn, chỉ hiện trạng; lịch sử để ở spec P4/B4 và git log).
 
 ## Đang làm: tuần 2 (15–18/12), phần mềm trước, 19–20/12 xuống xưởng
 
@@ -8,10 +8,10 @@ Kế hoạch đầy đủ, tiêu chí xong, thứ tự cắt: `docs/g0/ke-hoach-
 
 | Mã | Việc | Hiện trạng |
 |---|---|---|
-| P1 | Bộ ghi `.DAT` (ghi mới, ghi vào file có sẵn, `dat_diff`) | Đã merge PR #169 (`backend/engine/dat_io.py`). Còn thử trên `.DAT` bo cổ cũ David gửi |
+| P1 | Bộ ghi `.DAT` (ghi mới, ghi vào file có sẵn, `dat_diff`) | Đã merge PR #169 (`backend/engine/dat_io.py`). Còn thử trên `.DAT` bo cổ cũ (lấy ở xưởng 19–20/12) |
 | P2 | Đọc `.DAT`, `python -m engine.dat2png` | Đã merge PR #172; đọc 22/22 `.DAT` G0. Còn chạy trên kho cũ |
 | P3 | Font pixel 12G có dấu (`backend/engine/pixel_font.py`) | Đã merge PR #173; 93 chữ hoa có dấu |
-| P4 | API ghi chữ vào `.DAT` bo cổ cũ + báo cáo so ô | Chưa bắt đầu (cần P1 + P3 + file bo cổ cũ) |
+| P4 | API ghi chữ vào `.DAT` bo cổ cũ + báo cáo so ô | Chưa bắt đầu (cần P1 + P3; file bo cổ cũ lấy ở xưởng 19–20/12, tạm dùng dữ liệu hiện có) |
 | P5 | Kiểm trước khi lên máy trên `.DAT` | Chưa bắt đầu |
 | P6 | Bộ file và tờ in buổi xưởng | Chưa bắt đầu |
 | BUG-005 | AG-050, AG-048 (Antigravity) | Xong, PR #170 |
@@ -23,7 +23,7 @@ Test gần nhất: `pytest -q` 709 pass, 1 skip, 1 xfail (16/12, báo cáo `dat2
 ## Việc tiếp theo
 
 1. P4, rồi P5, P6 (Claude Code, mỗi việc một phiên, một PR).
-2. David: gửi 2–3 `.DAT` bo cổ polo 12G cũ đã dệt đạt (hạn tối 16/12), chốt lịch thợ 19–20/12, chọn chữ và vị trí cho miếng thử (17/12).
+2. David: lấy 2–3 `.DAT` bo cổ polo 12G cũ đã dệt đạt ở buổi xưởng 19–20/12 (không có hạn trước đó; David chỉ ở xưởng được cuối tuần, lúc này làm P1–P6 bằng dữ liệu hiện có), chốt lịch thợ 19–20/12, chọn chữ và vị trí cho miếng thử (17/12).
 3. Buổi xưởng 19–20/12 đủ 7 điều kiện “Sẵn sàng dệt” (kế hoạch tuần 2, mục 5), rồi họp duyệt G0.
 
 ## Quyết định gần nhất (đủ ở spec A5)

@@ -3,7 +3,7 @@
 Fixtures in tests/fixtures/knitpaint_dat are files KnitPaint A-51 saved at the workshop from
 KnitAI test files built from samples/bmp (G0 lan 2-3, 12/12/2026). No customer data.
 The write-into-existing tests use the G0 polo collar 12G sample until David sends an old
-collar .DAT that was knitted OK (week-2 plan, due 16/12).
+collar .DAT that was knitted OK.
 """
 from pathlib import Path
 

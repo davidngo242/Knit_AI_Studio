@@ -14,7 +14,7 @@ Mỗi ý có nhãn cho biết đáng tin tới đâu:
 ## Máy và cỡ kim {#may}
 
 - Dệt ngang: mỗi kim làm việc riêng, một hàng do một sợi chạy qua khi xe dệt quét giường kim. Máy phẳng có hai giường kim đối nhau hình chữ V. [[hang]]
-- Xe dệt điều khiển kim dệt (knit), bắt sợi (tuck), chuyển mũi (transfer), bỏ qua (miss). Đầu dẫn sợi chạy trên ray, vào và ra bằng lệnh Yarn In / Yarn Out. [[hang]]
+- Xe dệt điều khiển kim dệt (knit), bắt sợi (tuck), chuyển mũi (transfer), bỏ qua (miss). Cò sợi chạy trên ray, vào và ra bằng lệnh Yarn In / Yarn Out. [[hang]]
 - Racking là giường sau trượt ngang so với giường trước, dùng cho chuyển mũi và vặn thừng. [[hang]]
 - Cỡ kim xưởng dùng: **7G** (sợi to, mảng màu lớn) và **12G** (sợi mảnh, giữ nét chữ nhỏ). Không có 14G. [[xuong]]
 - Khe kim = 25,4 / cỡ kim: 7G ≈ 3,63 mm, 12G ≈ 2,12 mm. [[xuong]]
@@ -24,7 +24,7 @@ Mỗi ý có nhãn cho biết đáng tin tới đâu:
 | Máy | Điều đã biết | Nhãn |
 |---|---|---|
 | WEI HUAN WSG122SV | Bộ điều khiển Weihuan, 2 hệ thống đầu đan, 8 ray dẫn sợi (trái/phải). Chạy chuỗi `.SEQ` nối nhiều file `.000`. | [[xuong]] |
-| JINHAO (Jomda) GD-H122S | Khổ 48 inch, 16 bộ dẫn sợi, racking tối đa 2 inch (thông số hãng, chưa có bằng chứng cho WSG122SV). | [[hang]] |
+| JINHAO (Jomda) GD-H122S | Khổ 48 inch, 16 cò sợi, racking tối đa 2 inch (thông số hãng, chưa có bằng chứng cho WSG122SV). | [[hang]] |
 | Khổ 48 inch (122 cm) | Số kim giường suy ra: 7G = 336, 12G = 576. Chưa đếm trên máy. | [[tam]] |
 
 - **Vùng kim dùng được:** máy chỉ dệt trong một đoạn kim (ví dụ bảng PAT DEVELOPMENT của Weihuan ghi kim 85 đến 394, tức 310 kim). Khi hồ sơ máy có khai báo vùng kim dùng được, KnitAI kiểm khổ mẫu theo vùng đó; hiện hồ sơ máy chưa khai báo nên KnitAI đang kiểm theo số kim giường (7G = 336, 12G = 576). Vùng 85–394 hiện hiểu là vùng mẫu đang khai báo, chưa hỏi thợ. [[tam]]
@@ -37,7 +37,7 @@ Mỗi ý có nhãn cho biết đáng tin tới đâu:
 | Plain | Mọi mũi trên một giường. Nền của các kiểu khác. |
 | Rib (bo) | Hai giường, cột trước và sau xen kẽ, co giãn tốt. Vặn thừng dùng chuyển mũi và racking. |
 | Jacquard | 2–4 màu trên một hàng. Màu không dệt ở mặt trước chạy ở mặt sau. |
-| Intarsia | Mảng màu rời, mỗi mảng một đầu dẫn sợi, không có sợi nổi mặt sau. |
+| Intarsia | Mảng màu rời, mỗi mảng một cò sợi, không có sợi nổi mặt sau. |
 | Bag intarsia | Mặt trước nền và họa tiết, mặt sau đặc đảo màu. |
 
 ### Kiểu mặt sau (ô "Kiểu mặt sau" trong Studio) {#mat-sau}
@@ -58,9 +58,9 @@ Float là đoạn sợi chạy ngang mặt sau qua các kim không dùng nó. Qu
 - Đổi ra chiều dài: 5 mũi 7G ≈ 18 mm, 7 mũi 12G ≈ 15 mm, tức hai ngưỡng gần cùng một chiều dài sợi. Nếu xưởng đồng ý có thể đặt ngưỡng theo mm. [[tam]]
 - Cách sửa: chèn mũi bắt sợi (tuck) giữa đoạn, thêm một mũi cùng màu, hoặc đổi kiểu mặt sau.
 
-### Đừng nhầm với quãng chạy của đầu dẫn sợi {#carrier}
+### Đừng nhầm với quãng chạy của cò sợi {#carrier}
 
-Sổ tay Hengqiang có quy tắc riêng cho intarsia: đầu dẫn sợi phải chạy xa giữa hai mảng cùng màu thì dưới 30 giữ nguyên, 30–80 tự chèn edge tuck, trên 80 báo lỗi (đơn vị chưa rõ). Đây là việc khác với float mặt sau. [[hang]] KnitAI chưa kiểm quy tắc này.
+Sổ tay Hengqiang có quy tắc riêng cho intarsia: cò sợi phải chạy xa giữa hai mảng cùng màu thì dưới 30 giữ nguyên, 30–80 tự chèn edge tuck, trên 80 báo lỗi (đơn vị chưa rõ). Đây là việc khác với float mặt sau. [[hang]] KnitAI chưa kiểm quy tắc này.
 
 ## Sợi và mật độ {#soi}
 
@@ -76,7 +76,7 @@ Sổ tay Hengqiang có quy tắc riêng cho intarsia: đầu dẫn sợi phải 
 - Hiện KnitAI xuất BMP. Xuất `.dat` để mở trong KnitPaint là hướng đang cân nhắc, hoãn quyết tới sau khi thử nạp file ở xưởng (cổng G0); chưa có bộ ghi `.dat`. KnitAI **không tự biên dịch `.000`**. [[tam]]
 - BMP xuất ra không nén, 8-bit có bảng màu, 1 pixel = 1 mũi, mã bắt đầu từ 1 (mã 0 là ô trống), 256 màu RGB riêng biệt và không dùng mã từ 100 trở lên. Đã nạp thử thành công vào **SDS-ONE Paint → KnitPaint A-51 (SES122S)** ngày 09/12 (khi Send chọn **Type Intarsia** để giữ nguyên mã); **HQ-PDS và Raynen chưa nạp thử**, và mã màu vẫn có thể bị CAD hiểu thành lệnh mũi nên cần nạp thử một mẫu trước khi chạy hàng. [[tam]]
 - Bảng mã mũi KnitPaint 0–255: đã đối chiếu với Help KnitPaint và 12 file `.DAT` 12G thật của xưởng (07/12). Loại máy chọn trong KnitPaint ở xưởng đã xác nhận là **SES122S** (SES 2 cam, Gauge 12, Bed Length 120, bản A-51); vẫn còn thiếu dữ liệu 7G và cặp `.DAT`/`.000` mẫu mới do thợ vẽ nên mã nâng cao và cột tùy chọn chưa thử trên máy. [[tam]]
-- Hengqiang tự gán đầu dẫn sợi theo mã màu khi không chỉ định: 231→1, 233→3, 235→5, 237→7, 241→9, 243→11, 245→13, 247→15; 211→1, 213→3, 215→5. Chỉ đúng nếu bo mạch máy thật là Hengqiang. Bo Weihuan chưa có bảng này. [[hang]]
+- Hengqiang tự gán cò sợi theo mã màu khi không chỉ định: 231→1, 233→3, 235→5, 237→7, 241→9, 243→11, 245→13, 247→15; 211→1, 213→3, 215→5. Chỉ đúng nếu bo mạch máy thật là Hengqiang. Bo Weihuan chưa có bảng này. [[hang]]
 - Tên file gói: `<7G|12G>-<mã bài>-<tên bài>`, ví dụ `12G-A1-TAYTREN`. [[xuong]]
 
 ## Từ thiết kế đến máy {#quy-trinh}
@@ -91,13 +91,13 @@ Lỗi hay gặp, KnitAI báo ở tab "AI kiểm":
 - Hai mũi bắt sợi liền nhau, dễ thủng vải.
 - Lưới rộng hơn khổ máy.
 
-Cụm 1–2 mũi lẻ được dọn bằng thanh "Độ sạch nhiễu" chứ tab này không báo riêng. Kéo sợi quá xa (quãng đầu dẫn sợi intarsia) và nét chữ mảnh bị đứt do lọc nhiễu: KnitAI chưa kiểm.
+Cụm 1–2 mũi lẻ được dọn bằng thanh "Độ sạch nhiễu" chứ tab này không báo riêng. Kéo sợi quá xa (quãng cò sợi intarsia) và nét chữ mảnh bị đứt do lọc nhiễu: KnitAI chưa kiểm.
 
 Điểm cơ khí cần canh:
 
 - Chiều racking dương (giường sau sang trái hay phải) chưa chốt cho từng máy, cần kiểm khi thử. [[nghi]]
 - Mẫu rất dài có thể tràn bộ nhớ điều khiển. Giới hạn của bo Weihuan chưa biết. [[hang]]
-- Đảo chiều xe dệt giữa các lượt liên tiếp dùng cùng đầu dẫn sợi để sợi không bị kéo căng thành float dài. [[hang]]
+- Đảo chiều xe dệt giữa các lượt liên tiếp dùng cùng cò sợi để sợi không bị kéo căng thành float dài. [[hang]]
 
 ## Bảng ngưỡng đang dùng {#nguong}
 
@@ -109,7 +109,7 @@ Cụm 1–2 mũi lẻ được dọn bằng thanh "Độ sạch nhiễu" chứ t
 | Số màu sau khi giảm | engine 2–8; thanh "Số màu sợi" trong Studio tối đa 4 | [[tam]] |
 | Số kim giường 7G / 12G | 336 / 576 | [[tam]] |
 | Vùng kim Weihuan | 85–394 (310 kim) trên ảnh máy; cách hiểu chưa hỏi thợ, chưa khai báo trong hồ sơ máy | [[tam]] |
-| Quãng đầu dẫn sợi intarsia (Hengqiang) | dưới 30 / 30–80 / trên 80 | [[hang]] |
+| Quãng cò sợi intarsia (Hengqiang) | dưới 30 / 30–80 / trên 80 | [[hang]] |
 | Mật độ mũi và hàng trên cm | số tạm 7G 2,8 × 4,0; 12G 4,7 × 6,7 (khảo sát 10/12 ghi 7G 3 kim/cm, 12G 6–7 kim/cm nhưng chưa rõ cột/hàng và co giãn; chưa đo miếng thử) | [[tam]] |
 
 Các số "tạm" chờ khảo sát xưởng. Khi xưởng xác nhận, người quản trị sửa file `presets/machines.json` trên máy chủ (app chưa có màn sửa hồ sơ máy).

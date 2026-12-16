@@ -8,7 +8,7 @@ Phần 1 (các mục trước mục cuối) là quy tắc chung. Phần 2 (mục
 - Khi yêu cầu là brainstorm, đánh giá hoặc chọn giải pháp: phân tích độc lập, chủ động phản biện và đề xuất phương án tốt hơn ngay cả khi vượt phạm vi hiện tại.
 - Khi thực thi/code: làm đúng phạm vi, không tự refactor hay sửa lan phần không liên quan. Thấy lỗi, rủi ro hoặc cơ hội cải thiện ngoài phạm vi: báo riêng, không tự sửa.
 - Code/repo: tìm bằng grep trước, đọc đủ ngữ cảnh quanh chỗ sửa và các chỗ gọi tới.
-- Commit, comment, tên biến theo quy ước repo (mặc định tiếng Anh).
+- Commit và tên biến: tiếng Anh. Comment trong code: tự do (tiếng Việt hoặc Anh), không dịch lại comment cũ (David chốt 16/12).
 - Quy tắc riêng của repo (`AGENTS.md` / `CLAUDE.md`) được ưu tiên về quy ước code, nhưng không ghi đè mục "Phải chờ đồng ý".
 
 ## Mức xác nhận

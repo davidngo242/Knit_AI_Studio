@@ -132,7 +132,7 @@ Thử nghiệm, chưa dệt kiểm chứng. Chữ hoa tiếng Việt có dấu c
 
 ## 9. Hồ sơ máy (`presets/machines.json`)
 
-Mỗi preset (`7G`, `12G`) có: `gauge`, `needles_per_inch`, `needle_pitch_mm`, `bed_needles`, `machines` (danh sách, **mỗi máy một mục riêng**: `model`, khổ inch/cm, `yarn_carrier_rails`, `max_yarn_carriers`, `max_racking_inch`; `null` = chưa biết. GD-H122S: 16 bộ dẫn sợi, racking 2 inch; WSG122SV: 8 ray theo ảnh máy, số cò và racking chưa biết; không gộp số máy này sang máy kia, AG-049), `products`, `yarn_types`, `density_per_10cm` (wales, courses), `max_colors_per_row`, `float_max_stitches`, `float_limits` (birdseye, ladder), `min_cluster_stitches`, tùy chọn `usable_needles`.
+Mỗi preset (`7G`, `12G`) có: `gauge`, `needles_per_inch`, `needle_pitch_mm`, `bed_needles`, `machines` (danh sách, **mỗi máy một mục riêng**: `model`, khổ inch/cm, `yarn_carrier_rails`, `max_yarn_carriers`, `max_racking_inch`; `null` = chưa biết. GD-H122S: 16 cò sợi, racking 2 inch; WSG122SV: 8 ray theo ảnh máy, số cò và racking chưa biết; không gộp số máy này sang máy kia, AG-049), `products`, `yarn_types`, `density_per_10cm` (wales, courses), `max_colors_per_row`, `float_max_stitches`, `float_limits` (birdseye, ladder), `min_cluster_stitches`, tùy chọn `usable_needles`.
 Mọi trường số dạng `{value, range, pending_workshop, source}`: `range` là giới hạn cứng, `value` là mặc định, `pending_workshop = true` là số tạm. Hiện chưa có kiểm nào dùng `max_yarn_carriers` (cảnh báo vàng số cò theo hồ sơ máy đã chốt ở spec A5, hoãn tới sau G0). Thêm cỡ kim khác chỉ cần thêm preset. Stitch Value của máy không đi vào `density_per_10cm`.
 
 ## 10. API (`backend/app/api/`)

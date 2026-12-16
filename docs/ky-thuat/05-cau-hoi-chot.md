@@ -17,7 +17,7 @@ Bản 1.0, 07/12/2026 19:40 (giờ VN). Mọi câu hỏi kỹ thuật còn mở 
 | N3 (x8) | Kiểu mặt sau Jacquard hay dùng cho 7G/12G; float tối đa theo kiểu và loại sợi | Thợ máy |
 | N4 (x25) | Độ co sau giặt/hơ theo từng sợi | Thợ máy |
 | N5 (x23) | Giới hạn bộ nhớ/số hàng của bo Weihuan | Thợ máy |
-| N6 (x7, x36) | Số đầu dẫn sợi thực dùng (8 hay 16) và số màu/hàng dệt ổn định | Thợ máy |
+| N6 (x7, x36) | Số cò sợi thực dùng (8 hay 16) và số màu/hàng dệt ổn định | Thợ máy |
 | N7 (x2) | Bo mạch thật của GD-H122S (để biết bảng mã nào áp dụng). WSG122SV đã rõ là bộ điều khiển Weihuan qua ảnh khởi động 03/12 | David |
 | N8 (d10) | BMP nạp vào KnitPaint/Paint giữ chỉ số màu hay gán lại — **Đã trả lời 09/12:** giữ nguyên chỉ số bảng màu BMP, không tra lại RGB theo Table 1; bắt buộc 8-bit, mã từ 1 (`0` = trống), 256 RGB đôi một khác nhau để Paint không gộp mã (`g0/ket-qua-thu-nap-bmp-2026-12-09.md`, `03-dinh-dang-file.md` mục 2.4) | Đã đóng 09/12 (David) |
 | x5, x6 | Mật độ w × c trên 10 cm theo sợi | Dệt miếng thử |

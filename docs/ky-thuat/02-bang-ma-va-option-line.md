@@ -94,7 +94,7 @@ Bố cục cột trong file: file 03 mục 2 và 3. Cột "SSG/SIG" lấy từ h
 ## 5. Bảng mã Hengqiang (chỉ áp dụng nếu bo mạch là Hengqiang, N7)
 
 [Nguồn ngoài] sổ tay Hengqiang, chưa tự đọc bản gốc:
-- Mã màu → đầu dẫn sợi khi không chỉ định: 231→1, 233→3, 235→5, 237→7, 241→9, 243→11, 245→13, 247→15; 211→1, 213→3, 215→5.
+- Mã màu → cò sợi khi không chỉ định: 231→1, 233→3, 235→5, 237→7, 241→9, 243→11, 245→13, 247→15; 211→1, 213→3, 215→5.
 - Bag intarsia 2 màu: kiểu dệt 217 (`3: 2Colors → 6: bag`), nhóm sợi cột 1 `3-3+`, cột 2 `5-5-`.
 - Lưu ý: 231, 232, 243, 247 trong KnitPaint có nghĩa khác (mục 2). Không dùng chung bảng giữa hai hãng.
 

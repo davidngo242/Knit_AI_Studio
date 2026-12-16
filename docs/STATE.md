@@ -38,7 +38,6 @@ Test gần nhất: `pytest -q` 707 pass, 1 skip, 1 xfail (PR Graphify 16/12).
 - Tác vụ `KnitAI-Antigravity` đã đổi sang `run-hidden.vbs`, nhưng dry-run `run-agy-task.ps1 -DryRun` trả exit 1. Chưa rõ lỗi; cần chạy trực tiếp để tìm nguyên nhân, hoặc hoàn tác về cách gọi cũ.
 - Tác vụ `KnitAI Git Sync` vẫn chạy `powershell -WindowStyle Hidden` (cửa sổ nhấp nháy). Đổi cần quyền admin: `wscript.exe //B //Nologo "C:\Users\ADMIN\.knit-sync\run-hidden.vbs" "C:\Users\ADMIN\.knit-sync\sync.ps1"`. Chưa xác nhận nhấp nháy đã hết.
 - Graphify đã cài trên laptop và `graphify-out/` đã dựng. Chưa đo lại thời gian hook trên Windows.
-- AG-045 (Option Line, 2 pixel): dữ liệu `MAU 1` cho thấy thứ tự `[nhãn, giá trị]`. `docs/ky-thuat/03-dinh-dang-file.md` (dòng 50) và `doi-chieu-knitout-to-dat.md` (mục 3) còn ghi khác; chưa sửa, chờ quyết định.
 - Quy tắc PR 178 (thử Haiku trước khi merge đổi quy tắc): chưa chạy thử lần nào.
 
 ## Đọc gì khi cần

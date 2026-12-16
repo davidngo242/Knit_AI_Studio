@@ -192,7 +192,7 @@ def parse(text: str, base_motif: str | None = None) -> DesignIntent:
         while (m := t.find(word)) is not None:
             t.take(m)
             before = t.hay[max(0, m.start() - 6):m.start()]
-            is_bg = ("nền" if t.accented else "nen") in before
+            is_bg = bool(re.search(r"(?<!\w)n[eề]n(?!\w)", before))  # "nền" and unaccented "nen", also in mixed sentences
             dup = next((i for i, p in enumerate(picked) if p[2] == hexv), None)
             if dup is None:
                 picked.append((m.start(), name, hexv, is_bg))
@@ -238,7 +238,7 @@ def parse(text: str, base_motif: str | None = None) -> DesignIntent:
             und.append(Understood(field="size", label=f"{_vn(w)} × {_vn(h)} cm", source=m.group(0)))
 
     # số màu "2 màu", "hai màu"
-    for m in re.finditer(r"\b(\w+)\s*" + ("màu" if t.accented else "mau") + r"\b", t.hay):
+    for m in re.finditer(r"\b(\w+)\s*(?:màu|mau)\b", t.hay):
         if m.group(1) in NUMBER_WORDS:
             out.n_colors = NUMBER_WORDS[m.group(1)]
             und.append(Understood(field="n_colors", label=f"{out.n_colors} màu sợi", source=m.group(0)))

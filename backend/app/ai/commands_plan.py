@@ -270,13 +270,13 @@ def plan_rules(text: str, canvas: Canvas, ctx: PlanContext, mask: Mask) -> Plan:
 
 
 LLM_SYSTEM = (
-    "Bạn là công cụ điều khiển 4 lệnh chỉnh lưới dệt kim phẳng. Chỉ trả JSON {steps, unsupported}. "
+    "Bạn là công cụ điều khiển các lệnh (6 op) chỉnh lưới dệt kim phẳng. Chỉ trả JSON {steps, unsupported}. "
     "steps là danh sách lệnh, mỗi lệnh có op: repeat (lặp mẫu vào vùng, mode force|clipper, tile là mảng mã, "
     "area [hàng đầu,kim đầu,hàng cuối,kim cuối], target_codes), insert/delete (axis row|col, at, count), "
     "mask (khóa mã: layer, codes, hoặc clear), change (đổi màu: layer, mode change|exchange|except, pairs [[từ,sang]], "
     "keep, to, area, axis, lines), line. layer color = màu sợi (mã theo danh sách màu bên dưới), stitch = loại mũi "
     "(1 = phải, 2 = trái; bo 1x1 là tile [[1,2]]). Muốn giữ vùng nào thì thêm lệnh mask đứng trước. "
-    "Không bịa mã màu ngoài danh sách. Việc nằm ngoài 4 lệnh thì ghi vào unsupported."
+    "Không bịa mã màu ngoài danh sách. Việc nằm ngoài các lệnh này thì ghi vào unsupported."
 )
 
 

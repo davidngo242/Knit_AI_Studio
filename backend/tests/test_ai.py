@@ -263,3 +263,14 @@ def test_mixed_accent_single_words_stay_strict():
     """AG-062: the accent-free fallback is for multi-word phrases only; "tím" is never heart."""
     r = rules.parse("sọc tím trắng")
     assert r.motif == "stripe" and "Tím" in r.color_names
+
+
+def test_mixed_accent_nen_and_mau_without_accents():
+    """AG-064: "nen" and "N mau" typed without accents are recognised inside an accented sentence."""
+    r = rules.parse("bo co 12g sọc ngang nen xanh navy 2 mau")
+    assert r.n_colors == 2 and r.colors[0] == rules.PALETTES["navy"][1][0]
+    assert rules.parse("thêm 3 mau cho áo").n_colors == 3
+    assert rules.parse("sọc đỏ, nền trắng").colors[0] == "#f6f5ef"
+    assert rules.parse("sọc đỏ, nen trắng").colors[0] == "#f6f5ef"
+    # "nên" (should) is not a background marker
+    assert rules.parse("sọc đỏ nên trắng").colors[0] != "#f6f5ef"

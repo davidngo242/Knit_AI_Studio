@@ -12,9 +12,9 @@ Task Scheduler gọi `run-agy-task.ps1` **mỗi 10 phút từ 09:00 tới 22:00*
 - Dùng tiến trình `System.Diagnostics.Process` đọc UTF-8 không BOM cho cả `stdout` và `stderr` (tránh lỗi PowerShell 5.1 văng `NativeCommandError` khi `agy` ghi tiến trình ra `stderr` hoặc vỡ chữ UTF-16 LE).
 - Kiểm `gh auth status` trước khi tốn hạn mức gọi `agy`; kiểm PR mở qua `gh pr list --state open` thay vì bị kẹt bởi nhánh `ag/*` cũ; tự phục hồi mutex nếu lượt trước bị tắt ngang (`AbandonedMutexException`).
 - Truyền prompt một dòng không chứa ngoặc kép `"` để PowerShell 5.1 không nuốt chữ.
-- Mở quyền cho `backend\.venv\Scripts\python.exe`, `.venv\Scripts\pytest.exe`, `npm --prefix frontend ...`, `npx ...`, lệnh `git commit`/`gh pr create` nhiều dòng; chặn thêm `customer/`, `.env`, `backend/data` cả ở tầng lệnh shell (`command`).
+- Mở quyền cho `backend\.venv\Scripts\python.exe`, `.venv\Scripts\pytest.exe`, `npm --prefix frontend ...`, `npx ...`, lệnh `git commit`/`gh pr create` nhiều dòng; chặn thêm `.env`, `backend/data` cả ở tầng lệnh shell (`command`); `customer/` chỉ được đọc (David 16/12, cho phiếu TEST-002), công cụ `write_file` vào `customer/` vẫn bị chặn.
 
-Quyền theo danh sách cho phép trong `agy-permissions.json`; không dùng `--dangerously-skip-permissions`. Bị cấm hẳn: push `main`, force push, xóa nhánh, `git reset --hard`/`clean`/`stash`, `gh pr merge`, `gh api`, lệnh xóa file, đọc/ghi `customer/` và `.env`.
+Quyền theo danh sách cho phép trong `agy-permissions.json`; không dùng `--dangerously-skip-permissions`. Bị cấm hẳn: push `main`, force push, xóa nhánh, `git reset --hard`/`clean`/`stash`, `gh pr merge`, `gh api`, lệnh xóa file, ghi `customer/` bằng công cụ `write_file`, đọc/ghi `.env`.
 
 > **Lưu ý:** Toàn bộ bộ script đã kiểm tra cú pháp và regex trên Linux VM, **chưa chạy thử trực tiếp trên Windows (`HUNG-NGO`)** — cần chạy tay 1 lượt `-DryRun` và 1 lượt thật ở bước 4–5 bên dưới để xác nhận.
 

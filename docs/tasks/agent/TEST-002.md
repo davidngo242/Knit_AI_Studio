@@ -8,7 +8,7 @@
 ## Dữ liệu thử
 
 - **Phần 1, luôn làm (không có dữ liệu khách):** 6 file `.DAT` trong `backend/tests/fixtures/knitpaint_dat/` (kể cả `compress_off/`), và các `.DAT` tự sinh bằng `backend/engine/dat_io.py` hoặc `samples/` nếu cần trường hợp biên.
-- **Phần 2, CHỈ khi David đã mở quyền đọc `customer/` cho phiếu này:** 12 `.DAT` 12G `MAU 1` đến `MAU 12` trong `pm.zip` (nguồn: `docs/tham-khao/bo-tai-lieu-g0-07-12.md` mục 1), giải nén ở `customer/` (nếu chưa có). `scripts/antigravity/agy-permissions.json` đang chặn đọc/ghi `customer/` (dòng 19–25) và prompt test-log cấm đụng dữ liệu khách: nếu bị chặn thì DỪNG Phần 2, ghi "Phần 2 chưa làm: bị chặn quyền `customer/`" vào mô tả PR, KHÔNG tìm cách vòng, KHÔNG copy file khách ra ngoài `customer/`.
+- **Phần 2, David đã mở quyền đọc `customer/` (16/12, `scripts/antigravity/agy-permissions.json`; David chạy lại `install-permissions.ps1` trên máy để có hiệu lực):** 12 `.DAT` 12G `MAU 1` đến `MAU 12` trong `pm.zip` (nguồn: `docs/tham-khao/bo-tai-lieu-g0-07-12.md` mục 1), giải nén ở `customer/` (nếu chưa có). Prompt test-log cấm đụng `customer/` nhưng phiếu này được David cho phép đọc; công cụ `write_file` vào `customer/` vẫn bị chặn, kết quả ghi bằng lệnh (`-o customer/_out`). Nếu vẫn bị chặn đọc thì DỪNG Phần 2, ghi "Phần 2 chưa làm: bị chặn quyền `customer/`" vào mô tả PR, KHÔNG tìm cách vòng, KHÔNG copy file khách ra ngoài `customer/`.
 - Với dữ liệu khách: kết quả (`.DAT` mới, PNG, báo cáo) chỉ ghi trong `customer/_out/`; KHÔNG commit, KHÔNG đưa ảnh khách vào `docs/test-log/img/`, KHÔNG dán nội dung ô/ảnh khách vào `ISSUES.md` (chỉ ghi tên file `MAU n`, số mảnh, mã lỗi, số liệu tổng).
 
 ## Việc (không sửa code app, chỉ chạy và ghi)

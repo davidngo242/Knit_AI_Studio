@@ -16,13 +16,12 @@
       "command(regex:^(cd|Set-Location|pushd|popd)( [^;&|]*)?$)"
     ],
     "deny": [
-      "read_file({{REPO}}\\customer)",
       "write_file({{REPO}}\\customer)",
       "read_file({{REPO}}\\.env)",
       "read_file({{REPO}}\\backend\\.env)",
       "read_file({{REPO}}\\frontend\\.env)",
       "read_file({{REPO}}\\backend\\data)",
-      "command(regex:(?is).*([/\\\\\\s\"']|^)(customer|\\.env|backend[/\\\\]data)([/\\\\\\s\"']|$).*)",
+      "command(regex:(?is).*([/\\\\\\s\"']|^)(\\.env|backend[/\\\\]data)([/\\\\\\s\"']|$).*)",
       "command(regex:(?s)^git push.*(--force|--delete|--mirror| -f( |$)| -d( |$)|\\bmain\\b|:))",
       "command(regex:(?s)^git (reset --hard|clean|stash|rebase|merge|worktree remove)( .*)?$)",
       "command(regex:(?s)^gh (pr merge|api|repo|secret|auth)( .*)?$)",

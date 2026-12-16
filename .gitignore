@@ -19,3 +19,6 @@ backend/data/
 
 # Dash Knit sync output (scripts/dash/sync_dash.py)
 .dash/
+
+# Graphify knowledge graph: built locally (graphify update .), never committed
+graphify-out/

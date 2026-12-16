@@ -1,0 +1,25 @@
+# Graphify indexes code only. Docs, images and machine files stay out, so an
+# accidental full /graphify run cannot send them to a model and spend quota.
+docs/
+samples/
+customer/
+presets/
+frontend/public/
+.claude/
+*.html
+*.md
+*.mdx
+*.txt
+*.rst
+*.skill
+*.pdf
+*.png
+*.jpg
+*.jpeg
+*.bmp
+*.svg
+*.DAT
+*.dat
+*.000
+*.exe
+*.csv

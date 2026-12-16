@@ -30,11 +30,23 @@
         ]
       },
       {
-        "matcher": "Read|Glob",
+        "matcher": "Read",
         "hooks": [
           {
             "type": "command",
             "command": "bash \"$CLAUDE_PROJECT_DIR/scripts/graphify/gfy.sh\" hook-guard read || true",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/scripts/graphify/gfy.sh\" refresh || true",
             "timeout": 10
           }
         ]

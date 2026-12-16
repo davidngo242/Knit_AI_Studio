@@ -17,7 +17,7 @@ Kế hoạch đầy đủ, tiêu chí xong, thứ tự cắt: `docs/g0/ke-hoach-
 | BUG-005 | AG-050, AG-048 (Antigravity) | Xong, PR #170 |
 | UI-008 | Màn “Ghi chữ vào bo cổ” (Antigravity) | Chờ API P4 |
 
-Test gần nhất: `pytest -q` 684 pass, 1 skip, 1 xfail (PR #173).
+Test gần nhất: `pytest -q` 707 pass, 1 skip, 1 xfail (PR Graphify 16/12).
 
 ## Việc tiếp theo
 
@@ -30,13 +30,15 @@ Test gần nhất: `pytest -q` 684 pass, 1 skip, 1 xfail (PR #173).
 - 15/12: gỡ đóng băng c18; phần mềm chuẩn trước, dệt thật sau. Ra máy qua KnitPaint Auto Process (`.DAT` → `.000`); không tự ghi `.000`; HQ-PDS, Raynen tạm bỏ.
 - 12/12: c17 “Mvp xuất dat”; tuần 3 ghi chữ bo cổ thẳng vào `.DAT` có sẵn đã dệt đạt.
 - 16/12: mỗi việc một phiên Claude Code mới; đồng bộ Dash Knit bằng `scripts/dash/sync_dash.py` + Haiku (CLAUDE.md, mục Phiên làm việc).
+- 16/12: Graphify tự cài khi mở phiên; bản đồ có code, đề mục tài liệu kỹ thuật và cạnh giao diện → API → engine. Spec đọc theo mục bằng `scripts/spec_section.py` (`.claude/CLAUDE.md`, `docs/graphify.md`).
 
 ## Đọc gì khi cần
 
 | Cần | File |
 |---|---|
 | Quy tắc làm việc, quy ước repo | `CLAUDE.md` |
-| Thiết kế, quyết định, tiến độ, lịch sử bản | `docs/spec-knit-ai-design.html` (A5, B1–B4, P4) |
+| Thiết kế, quyết định, tiến độ, lịch sử bản | `docs/spec-knit-ai-design.html` (A5, B1–B4, P4); đọc một mục: `python scripts/spec_section.py a5` |
+| Tìm code, ai gọi ai | `graphify def/callers/outline` (`.claude/CLAUDE.md`) |
 | Issue và lỗi | `docs/test-log/ISSUES.md` |
 | Phiếu Antigravity | `docs/tasks/agent/README.md`, `docs/tasks/ui/README.md` |
 | Kỹ thuật `.DAT`, bảng mã, Option Line | `docs/ky-thuat/`, `docs/g0/` |

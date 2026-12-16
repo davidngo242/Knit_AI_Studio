@@ -1,7 +1,7 @@
 """engine.dat2png (P2): read .DAT drawings and save them as PNG, plus a read report.
 
 Fixtures are the KnitPaint A-51 re-saves of G0 lan 2-3 (tests/fixtures/knitpaint_dat), built
-from samples/bmp. No customer data. The old drawings David sends (week-2 plan, due 16/12) are
+from samples/bmp. No customer data. The old drawings David sends are
 read with the CLI outside the repo; they stay in customer/.
 """
 import csv

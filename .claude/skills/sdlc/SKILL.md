@@ -1,6 +1,7 @@
 ---
 name: sdlc
-description: Quy trình SDLC nhiều vai cho KnitAI (BA, Design, Dev, Test, QA, Reviewer, End-user). Dùng khi bắt đầu/hoàn thành một tính năng, hoặc khi David bảo "chạy quy trình", "nghiệm thu", "review".
+description: Quy trình SDLC nhiều vai cho KnitAI (BA, Design, Dev, Test, QA, Reviewer, End-user). Chỉ chạy khi David gõ /sdlc ("chạy quy trình", "nghiệm thu").
+disable-model-invocation: true
 ---
 
 # SDLC nhiều vai cho KnitAI Studio
@@ -40,8 +41,8 @@ Việc nhỏ (fix lặt vặt) thì một mình làm nhưng vẫn tự đi qua c
 
 ## 5. QA
 - Vào: kết quả Test, `docs/sdlc/04-qa-review-checklist.md` (phần QA).
-- Ra: bản nghiệm thu chất lượng: dữ liệu đúng (kích thước BMP, 1 pixel = 1 mũi, số màu/hàng), hiệu năng, trường hợp biên (ảnh lớn, ảnh hỏng, 1 màu, 16 triệu màu), khả năng phục hồi (reload không mất dự án).
-- Gate: không còn lỗi mức Chặn; gói xuất qua kiểm cấu trúc BMP độc lập (không dùng chính code xuất để kiểm).
+- Ra: bản nghiệm thu chất lượng: dữ liệu đúng (kích thước file xuất `.DAT`/BMP, 1 ô = 1 mũi, số màu/hàng), hiệu năng, trường hợp biên (ảnh lớn, ảnh hỏng, 1 màu, 16 triệu màu), khả năng phục hồi (reload không mất dự án).
+- Gate: không còn lỗi mức Chặn; file xuất qua kiểm cấu trúc độc lập (`.DAT` đọc lại bằng `dat2png`/KnitPaint, BMP bằng thư viện ngoài; không dùng chính code xuất để kiểm).
 
 ## 6. Reviewer
 - Vào: diff của nhánh, `04-qa-review-checklist.md` (phần Review).
@@ -52,7 +53,7 @@ Việc nhỏ (fix lặt vặt) thì một mình làm nhưng vẫn tự đi qua c
 ## 7. End-user
 - Vào: `docs/sdlc/05-enduser-scenarios.md`, bản chạy được cho thợ/nhân viên mẫu.
 - Ra: phản hồi thật của người dùng (David, nhân viên mẫu, thợ máy): làm được không cần hỏi, mất bao lâu, chỗ vấp. Claude không giả vai End-user để tuyên bố "đạt"; chỉ chuẩn bị kịch bản, quan sát, ghi lại.
-- Gate: ít nhất 1 thợ không biết vẽ hoàn thành kịch bản E1–E3 mà không cần hướng dẫn miệng. Việc nạp thử vào APEX3/HQ-PDS/KnitCAD thật là của David/xưởng.
+- Gate: ít nhất 1 thợ không biết vẽ hoàn thành kịch bản E1–E3 mà không cần hướng dẫn miệng. Việc nạp thử thật (`.DAT` → KnitPaint Auto Process → `.000` → máy) là của David/xưởng.
 
 ## Hồ sơ mốc (bản ghi kết quả từng vai)
 Ngoài tài liệu đầu vào ở trên, mỗi mốc lớn để lại một bản ghi ngắn theo vai trong `docs/sdlc/`, thêm mục mới có ngày, không ghi đè mốc trước:

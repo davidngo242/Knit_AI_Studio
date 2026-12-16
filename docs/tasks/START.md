@@ -12,7 +12,7 @@ Bạn là agent phụ trợ cho KnitAI Studio. Làm việc trong repo đang mở
 - Thư mục đang ở nhánh ag/* chưa xong (có phiên khác đang làm trên máy này): KHÔNG đụng. Tạo worktree cạnh repo: git fetch origin main && git worktree add ../<tên-repo>-wt-<mã-phiếu-viết-thường> -b ag/<mã-phiếu-viết-thường> origin/main, rồi làm toàn bộ trong thư mục đó (frontend cần npm install lại trong worktree).
 - Thư mục sạch và ở main: git pull --ff-only, rồi git checkout -b ag/<mã-phiếu-viết-thường>.
 
-3. Đọc: CLAUDE.md, frontend/AGENTS.md, docs/README.md, phiếu của bạn (docs/tasks/ui/<MÃ>.md hoặc docs/tasks/agent/<MÃ>.md), danh mục README cùng thư mục.
+3. Đọc: CLAUDE.md, docs/agent/pr-va-antigravity.md, frontend/AGENTS.md, docs/README.md, phiếu của bạn (docs/tasks/ui/<MÃ>.md hoặc docs/tasks/agent/<MÃ>.md), danh mục README cùng thư mục.
 - Phiếu UI: theo luật trong docs/tasks/antigravity-ui-prompt.md (mục 2 đến 4).
 - Phiếu BUG-001, G1-EVAL, CODE-AUDIT: theo docs/tasks/antigravity-tasks-prompt.md (mục 2 đến 4).
 - "test-log": theo docs/tasks/antigravity-test-log-prompt.md (mục 1 đến 4). Riêng "test-log": ghi thẳng `docs/test-log/ISSUES.md` và `docs/test-log/img/` lên main (`git pull --rebase`, chỉ thêm cuối file); sửa file khác vẫn qua nhánh ag/* + PR.

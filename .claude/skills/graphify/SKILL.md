@@ -1,6 +1,7 @@
 ---
 name: graphify
-description: "Use for any question about a codebase, its architecture, file relationships, or project content — especially when graphify-out/ exists, where the existing graph should answer the question before any raw file search. Turns any input (code, docs, papers, images, videos) into a persistent knowledge graph with god nodes, community detection, and query/path/explain tools."
+description: "Dựng hoặc dựng lại bản đồ Graphify bằng model (tốn hạn mức). Chỉ chạy khi David gõ /graphify. Tra bản đồ hằng ngày dùng CLI theo .claude/CLAUDE.md, không cần skill này."
+disable-model-invocation: true
 ---
 
 # /graphify

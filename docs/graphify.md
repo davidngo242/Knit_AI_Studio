@@ -28,13 +28,13 @@ Máy chưa đăng nhập GitHub cho git thì dùng `uv tool install graphifyy==0
 
 ## Đã cài sẵn trong repo
 
-- `.claude/skills/graphify/`: skill `/graphify` cho Claude Code.
-- `.claude/settings.json`: hook mở phiên (tự cài, cập nhật bản đồ), hook cập nhật sau khi sửa file, và hook nhắc Claude Code tra bản đồ trước khi grep hoặc đọc file code. Hook nhắc tối đa 5 lần mỗi phiên (khoảng 1.000 token). Máy chưa cài `graphify` thì các hook im lặng.
-- `scripts/graphify/gfy.sh`: tìm và chạy `graphify` ở nơi đã cài. Lệnh Bash không có grep/rg/find/sed/awk và lệnh đọc file không phải code thì bỏ qua ngay bằng bash, không khởi động Python (6 ms thay vì 75 ms mỗi lệnh, đo trên Linux).
+- `.claude/skills/graphify/`: skill `/graphify` cho Claude Code (dựng bản đồ bằng model). Chỉ chạy khi gõ lệnh (`disable-model-invocation`), Claude không tự nạp 52 KB hướng dẫn của nó.
+- `.claude/settings.json`: hook mở phiên (tự cài, cập nhật bản đồ) và hook cập nhật sau khi sửa file. Đã bỏ hook nhắc trước khi grep/đọc file (16/12): lời nhắc của Graphify khuyên `graphify query`, ngược với `.claude/CLAUDE.md` (ưu tiên `def/callers`), mà `.claude/CLAUDE.md` đã luôn nạp. Máy chưa cài `graphify` thì các hook im lặng.
+- `scripts/graphify/gfy.sh`: tìm và chạy `graphify` ở nơi đã cài. Nhánh `hook-guard` còn giữ để bật lại hook nhắc nếu cần.
 - `scripts/graphify/session_start.sh`: tự cài.
 - `scripts/graphify/link_api.py`: Graphify đọc từng ngôn ngữ riêng nên không thấy giao diện gọi backend qua HTTP. Script này thêm một nút cho mỗi đường API (vd `POST /api/commands/plan`) và cạnh `calls` từ hàm frontend tới hàm xử lý FastAPI. Chạy lại sau mỗi lần cập nhật, chỉ thay phần do nó thêm (`_origin: knitai-api`).
 - `.claude/CLAUDE.md`: quy tắc dùng bản đồ.
-- `.graphifyignore`: bản đồ có code và đề mục Markdown của `docs/STATE.md`, `docs/g0/`, `docs/ky-thuat/`, `docs/thong-so-may/` (đọc một mục bằng `graphify section "<đề mục>"`). Phần còn lại của `docs/`, ảnh, `.DAT`, mẫu khách ở ngoài.
+- `.graphifyignore`: bản đồ có code và đề mục Markdown của `docs/STATE.md`, `docs/agent/`, `docs/g0/`, `docs/ky-thuat/`, `docs/thong-so-may/` (đọc một mục bằng `graphify section "<đề mục>"`). Phần còn lại của `docs/`, ảnh, `.DAT`, mẫu khách ở ngoài.
 
 Spec là HTML nên không có trong bản đồ. Đọc theo mục bằng `python scripts/spec_section.py b2` (chỉ phần chữ: mục A1 khoảng 6 KB thay vì 154 KB HTML).
 

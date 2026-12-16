@@ -27,8 +27,10 @@ frontend/public/
 *.exe
 *.csv
 
-# Markdown docs that go in (headings only, no model): state, G0, .DAT/technical, machines.
+# Markdown docs that go in (headings only, no model): state, agent procedures, G0, .DAT/technical, machines.
 !docs/STATE.md
+!docs/agent/
+!docs/agent/*.md
 !docs/g0/
 !docs/ky-thuat/
 !docs/thong-so-may/

@@ -1,6 +1,6 @@
 # STATE: điểm vào cho phiên mới
 
-Cập nhật: 16/12/2026 17:55 (giờ VN), `main` @ `3defdee`. Phiên nào xong việc thì sửa file này (ngắn, chỉ hiện trạng; lịch sử để ở spec P4/B4 và git log).
+Cập nhật: 16/12/2026 18:45 (giờ VN), `main` @ `857a09f`. Phiên nào xong việc thì sửa file này (ngắn, chỉ hiện trạng; lịch sử để ở spec P4/B4 và git log).
 
 ## Đang làm: tuần 2 (15–18/12), phần mềm trước, 19–20/12 xuống xưởng
 
@@ -30,9 +30,9 @@ Test gần nhất: `pytest -q` 709 pass, 1 skip, 1 xfail (16/12, báo cáo `dat2
 
 - 15/12: gỡ đóng băng c18; phần mềm chuẩn trước, dệt thật sau. Ra máy qua KnitPaint Auto Process (`.DAT` → `.000`); không tự ghi `.000`; HQ-PDS, Raynen tạm bỏ.
 - 12/12: c17 “Mvp xuất dat”; tuần 3 ghi chữ bo cổ thẳng vào `.DAT` có sẵn đã dệt đạt.
-- 16/12: mỗi việc một phiên Claude Code mới; đồng bộ Dash Knit bằng `scripts/dash/sync_dash.py` + Haiku (CLAUDE.md, mục Phiên làm việc).
+- 16/12: mỗi việc một phiên Claude Code mới; đồng bộ Dash Knit bằng `scripts/dash/sync_dash.py` + Haiku (`/dash-sync`, `scripts/dash/README.md`).
 - 16/12: Graphify tự cài khi mở phiên; bản đồ có code, đề mục tài liệu kỹ thuật và cạnh giao diện → API → engine. Spec đọc theo mục bằng `scripts/spec_section.py` (`.claude/CLAUDE.md`, `docs/graphify.md`).
-- 16/12: đổi quy tắc cho Claude thì chạy lại một việc cũ trên 2 bản bằng Haiku rồi so, ghi vào PR (CLAUDE.md, mục Phiên làm việc).
+- 16/12 (tối): gọn quy tắc. `CLAUDE.md` còn lõi 3,5 KB (cũ 7,3 KB); thủ tục sửa spec, PR/Antigravity, đổi quy tắc chuyển sang `docs/agent/` (Graphify lập đề mục). Bỏ hook nhắc Graphify (khuyên `query`, ngược `.claude/CLAUDE.md`). Skill `graphify`, `ui-ux-pro-max`, `diagram-design`, `sdlc` chỉ chạy khi gõ lệnh. Đổi quy tắc: theo `docs/agent/doi-quy-tac.md`.
 - 16/12: thêm skill `/grill-me` (`.claude/skills/grill-me/SKILL.md`): Claude hỏi từng câu cho rõ yêu cầu, chờ David duyệt mới sửa. Chỉ chạy khi gõ lệnh.
 
 - 16/12: soát 104 tệp `.000` (khối nén dùng đúng LZSS của `.DAT`; sửa offset và nhóm trong `docs/ky-thuat/03` mục 4) và mã 2xx = màu đăng ký package, mỗi file tự định nghĩa (mục 2.6). `dat2png` báo riêng `package_codes` (≥ 200). Còn hỏi xưởng: nghĩa 222 (MAU 7), `PL2335-B-M.666` nghi đặt nhầm tên.
@@ -42,13 +42,13 @@ Test gần nhất: `pytest -q` 709 pass, 1 skip, 1 xfail (16/12, báo cáo `dat2
 - Tác vụ `KnitAI-Antigravity` đã đổi sang `run-hidden.vbs`, nhưng dry-run `run-agy-task.ps1 -DryRun` trả exit 1. Chưa rõ lỗi; cần chạy trực tiếp để tìm nguyên nhân, hoặc hoàn tác về cách gọi cũ.
 - Tác vụ `KnitAI Git Sync` vẫn chạy `powershell -WindowStyle Hidden` (cửa sổ nhấp nháy). Đổi cần quyền admin: `wscript.exe //B //Nologo "C:\Users\ADMIN\.knit-sync\run-hidden.vbs" "C:\Users\ADMIN\.knit-sync\sync.ps1"`. Chưa xác nhận nhấp nháy đã hết.
 - Graphify đã cài trên laptop và `graphify-out/` đã dựng. Chưa đo lại thời gian hook trên Windows.
-- Quy tắc PR 178 (thử Haiku trước khi merge đổi quy tắc): chưa chạy thử lần nào.
+- Phiên thật đầu tiên sau khi gọn quy tắc: nếu Claude bỏ sót thủ tục đã chuyển sang `docs/agent/`, ghi lại đây.
 
 ## Đọc gì khi cần
 
 | Cần | File |
 |---|---|
-| Quy tắc làm việc, quy ước repo | `CLAUDE.md` |
+| Quy tắc làm việc, quy ước repo | `CLAUDE.md`; thủ tục theo việc ở `docs/agent/` |
 | Thiết kế, quyết định, tiến độ, lịch sử bản | `docs/spec-knit-ai-design.html` (A5, B1–B4, P4); đọc một mục: `python scripts/spec_section.py a5` |
 | Tìm code, ai gọi ai | `graphify def/callers/outline` (`.claude/CLAUDE.md`) |
 | Issue và lỗi | `docs/test-log/ISSUES.md` |

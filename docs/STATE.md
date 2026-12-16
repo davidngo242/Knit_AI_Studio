@@ -33,6 +33,7 @@ Test gần nhất: `pytest -q` 707 pass, 1 skip, 1 xfail (PR Graphify 16/12).
 - 16/12: mỗi việc một phiên Claude Code mới; đồng bộ Dash Knit bằng `scripts/dash/sync_dash.py` + Haiku (CLAUDE.md, mục Phiên làm việc).
 - 16/12: Graphify tự cài khi mở phiên; bản đồ có code, đề mục tài liệu kỹ thuật và cạnh giao diện → API → engine. Spec đọc theo mục bằng `scripts/spec_section.py` (`.claude/CLAUDE.md`, `docs/graphify.md`).
 - 16/12: đổi quy tắc cho Claude thì chạy lại một việc cũ trên 2 bản bằng Haiku rồi so, ghi vào PR (CLAUDE.md, mục Phiên làm việc).
+- 16/12: thêm skill `/grill-me` (`.claude/skills/grill-me/SKILL.md`): Claude hỏi từng câu cho rõ yêu cầu, chờ David duyệt mới sửa. Chỉ chạy khi gõ lệnh.
 
 ## Việc dở trên máy laptop (16/12, chưa xong)
 

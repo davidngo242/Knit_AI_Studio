@@ -1,6 +1,6 @@
 # STATE: điểm vào cho phiên mới
 
-Cập nhật: 16/12/2026 15:00 (giờ VN), `main` @ `fe8caf3`. Phiên nào xong việc thì sửa file này (ngắn, chỉ hiện trạng; lịch sử để ở spec P4/B4 và git log).
+Cập nhật: 16/12/2026 17:40 (giờ VN), `main` @ `d5819e7`. Phiên nào xong việc thì sửa file này (ngắn, chỉ hiện trạng; lịch sử để ở spec P4/B4 và git log).
 
 ## Đang làm: tuần 2 (15–18/12), phần mềm trước, 19–20/12 xuống xưởng
 
@@ -32,6 +32,14 @@ Test gần nhất: `pytest -q` 707 pass, 1 skip, 1 xfail (PR Graphify 16/12).
 - 16/12: mỗi việc một phiên Claude Code mới; đồng bộ Dash Knit bằng `scripts/dash/sync_dash.py` + Haiku (CLAUDE.md, mục Phiên làm việc).
 - 16/12: Graphify tự cài khi mở phiên; bản đồ có code, đề mục tài liệu kỹ thuật và cạnh giao diện → API → engine. Spec đọc theo mục bằng `scripts/spec_section.py` (`.claude/CLAUDE.md`, `docs/graphify.md`).
 - 16/12: đổi quy tắc cho Claude thì chạy lại một việc cũ trên 2 bản bằng Haiku rồi so, ghi vào PR (CLAUDE.md, mục Phiên làm việc).
+
+## Việc dở trên máy laptop (16/12, chưa xong)
+
+- Tác vụ `KnitAI-Antigravity` đã đổi sang `run-hidden.vbs`, nhưng dry-run `run-agy-task.ps1 -DryRun` trả exit 1. Chưa rõ lỗi; cần chạy trực tiếp để tìm nguyên nhân, hoặc hoàn tác về cách gọi cũ.
+- Tác vụ `KnitAI Git Sync` vẫn chạy `powershell -WindowStyle Hidden` (cửa sổ nhấp nháy). Đổi cần quyền admin: `wscript.exe //B //Nologo "C:\Users\ADMIN\.knit-sync\run-hidden.vbs" "C:\Users\ADMIN\.knit-sync\sync.ps1"`. Chưa xác nhận nhấp nháy đã hết.
+- Graphify đã cài trên laptop và `graphify-out/` đã dựng. Chưa đo lại thời gian hook trên Windows.
+- AG-045 (Option Line, 2 pixel): dữ liệu `MAU 1` cho thấy thứ tự `[nhãn, giá trị]`. `docs/ky-thuat/03-dinh-dang-file.md` (dòng 50) và `doi-chieu-knitout-to-dat.md` (mục 3) còn ghi khác; chưa sửa, chờ quyết định.
+- Quy tắc PR 178 (thử Haiku trước khi merge đổi quy tắc): chưa chạy thử lần nào.
 
 ## Đọc gì khi cần
 

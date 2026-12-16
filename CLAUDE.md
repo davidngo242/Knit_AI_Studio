@@ -1,6 +1,6 @@
 # KnitAI Studio: quy tắc làm việc cho Claude
 
-Phần 1 (3 mục đầu) là quy tắc chung. Phần 2 (mục cuối) là quy ước riêng của repo này.
+Phần 1 (các mục trước mục cuối) là quy tắc chung. Phần 2 (mục cuối) là quy ước riêng của repo này.
 
 ## Quy tắc làm việc
 - Trả lời bằng tiếng Việt, ngắn gọn, đi thẳng vào kết quả. Chỉ giải thích chi tiết khi được hỏi lý do hoặc cách hoạt động.
@@ -28,6 +28,12 @@ Phần 1 (3 mục đầu) là quy tắc chung. Phần 2 (mục cuối) là quy �
 - Tài liệu (spec, phiếu, `ISSUES.md`) gom khoảng 1 PR mỗi ngày, không mở PR riêng cho từng sửa nhỏ.
 - Antigravity gom 2–3 phiếu UI nhỏ vào 1 PR (tối đa 3), không gom phiếu dùng chung file với phiếu đang chờ merge. Khi chạy tay chỉ kiểm phần liên quan file đã sửa; bộ test đầy đủ để CI chạy.
 
+## Phiên làm việc và hạn mức (David chốt 16/12/2026)
+- Một việc một phiên Claude Code mới. Xong việc thì đóng phiên; không kéo một phiên qua nhiều việc.
+- Phiên mới đọc `docs/STATE.md` trước, rồi chỉ đọc file việc đó cần (theo bảng "Đọc gì khi cần"). Không đọc cả spec hay cả repo để "nắm bối cảnh".
+- Cuối mỗi việc: sửa `docs/STATE.md` (hiện trạng, việc tiếp theo, quyết định mới) trong cùng PR. Giữ file dưới khoảng 60 dòng.
+- Phiên dài (nhiều lượt, đọc nhiều file): `/compact` hoặc mở phiên mới, ghi phần dở vào `docs/STATE.md` trước.
+- Đồng bộ Dash Knit: chạy `scripts/dash/sync_dash.py` (không dùng AI đọc repo). Cần agent để đăng lên trang thì chạy Haiku: `claude --model haiku "/dash-sync"`. Không đặt lịch đồng bộ bằng AI mỗi giờ. Cách chạy: `scripts/dash/README.md`.
 ## Báo cáo (tác vụ nhiều bước hoặc có thay đổi repo/hệ thống)
 - Trước khi báo xong: kiểm tra `git status` và `git diff` để đảm bảo không sót file rác hoặc sửa ngoài phạm vi.
 - Báo theo 3 mục: Đã làm gì / Kiểm tra thế nào / Còn dang dở.

@@ -15,7 +15,7 @@ Kế hoạch đầy đủ, tiêu chí xong, thứ tự cắt: `docs/g0/ke-hoach-
 | P5 | Kiểm trước khi lên máy trên `.DAT` | Chưa bắt đầu |
 | P6 | Bộ file và tờ in buổi xưởng | Chưa bắt đầu |
 | BUG-005 | AG-050, AG-048 (Antigravity) | Xong, PR #170 |
-| FIX-AG | AG-064, AG-047, AG-057 | Xong, PRNUM. Còn chờ David duyệt xóa `frontend/src/components/MachinePicker.tsx` (không ai import) |
+| FIX-AG | AG-064, AG-047, AG-057 | Xong, PR #181. Còn chờ David duyệt xóa `frontend/src/components/MachinePicker.tsx` (không ai import) |
 | UI-008 | Màn “Ghi chữ vào bo cổ” (Antigravity) | Chờ API P4 |
 
 Test gần nhất: `pytest -q` 707 pass, 1 skip, 1 xfail (PR Graphify 16/12).

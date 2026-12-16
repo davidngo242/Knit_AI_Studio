@@ -62,6 +62,8 @@ Chat Duet: viết phiếu, theo dõi PR, cập nhật spec B4 và Dash Knit mỗ
 
 16/12 21:39: P4 có module `backend/engine/dat_text.py` và API `/api/dat/inspect`, `/api/dat/text` (PR #195). Thử trên 12 `.DAT` 12G của `pm.zip` (107 mảnh): 56 mảnh ghi được bằng cặp mã 1/2 (đa số trên nền gân), 15 mảnh nền mã 3 phải bật cho phép, 36 mảnh bị từ chối (không đủ chỗ trơn hoặc nền ống 51/52); 127 lần ghi, bộ giải mã độc lập xác nhận 0 ô đổi ngoài vùng chữ. Chưa có `.DAT` bo cổ cũ, chưa mở file kết quả trong KnitPaint.
 
+16/12 22:00: P5 có module `backend/engine/dat_check.py` (lệnh `python -m engine.dat_check`): đủ 4 kiểm đầu, thêm float và K11 ở mức cảnh báo vàng. Đo 16/12 trên 12 `.DAT` 12G của `pm.zip` (107 mảnh): 0 lỗi đỏ, 13 cảnh báo vàng (11 quãng sợi bỏ qua 7–13 kim ở giữa mảnh, 2 K11 ở MAU 11, dài nhất 47 kim). 15 `.DAT` G0 tìm lại được: 13 file 0 lỗi đỏ; 2 file gửi kiểu Jacquard (mã 101–104, chưa qua Dev.) báo đỏ đúng luật. Thiếu 2 gói G0.2.zip, G0.3.zip nên chưa chạy đủ 22 file. 2 file P4 đã ghi chữ (MAU 1, MAU 3) so với file gốc: 0 lỗi đỏ.
+
 **Thứ tự cắt khi trễ:** UI-008 → ảnh PNG của P2 → K11 (để cảnh báo) → dấu tiếng Việt của P3 (miếng thử dùng chữ không dấu) → BUG-005. **Không cắt:** P1, phần so ô của P4, 4 kiểm đầu của P5, P6. Thiếu một trong các mục này thì buổi xưởng chỉ chạy Auto Process và đo mật độ trên bài cũ, không dệt file KnitAI.
 
 ## 5. Buổi xưởng 19–20/12 (tờ in)

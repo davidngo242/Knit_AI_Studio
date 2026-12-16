@@ -1,6 +1,6 @@
 # STATE: điểm vào cho phiên mới
 
-Cập nhật: 16/12/2026 21:39 (giờ VN), sau PR #195. Phiên nào xong việc thì sửa file này (ngắn, chỉ hiện trạng; lịch sử để ở spec P4/B4 và git log).
+Cập nhật: 16/12/2026 22:00 (giờ VN), sau P5. Phiên nào xong việc thì sửa file này (ngắn, chỉ hiện trạng; lịch sử để ở spec P4/B4 và git log).
 
 ## Đang làm: tuần 2 (15–18/12), phần mềm trước, 19–20/12 xuống xưởng
 
@@ -12,23 +12,24 @@ Kế hoạch đầy đủ, tiêu chí xong, thứ tự cắt: `docs/g0/ke-hoach-
 | P2 | Đọc `.DAT`, `python -m engine.dat2png` | Đã merge PR #172; đọc 22/22 `.DAT` G0. Còn chạy trên kho cũ |
 | P3 | Font pixel 12G có dấu (`backend/engine/pixel_font.py`) | Đã merge PR #173; 93 chữ hoa có dấu |
 | P4 | API ghi chữ vào `.DAT` bo cổ cũ + báo cáo so ô | Xong, PR #195 (`backend/engine/dat_text.py`, `POST /api/dat/inspect`, `POST /api/dat/text`, CLI `python -m engine.dat_text`). Thử trên 12 `.DAT` 12G của `pm.zip` (107 mảnh): 56 mảnh ghi được bằng cặp mã 1/2 (đa số trên nền gân), 15 mảnh nền mã 3 phải bật cho phép, 36 mảnh bị từ chối (không đủ chỗ trơn hoặc nền ống 51/52); 127 lần ghi, bộ giải mã độc lập xác nhận 0 ô đổi ngoài vùng chữ. Còn: mở file kết quả trong KnitPaint, thử trên `.DAT` bo cổ cũ (19–20/12), dệt |
-| P5 | Kiểm trước khi lên máy trên `.DAT` | Chưa bắt đầu |
+| P5 | Kiểm trước khi lên máy trên `.DAT` | Xong, PR #199 (`backend/engine/dat_check.py`, CLI `python -m engine.dat_check FILE --source GỐC`). Đo 16/12 trên 12 `.DAT` 12G của `pm.zip` (107 mảnh): 0 lỗi đỏ, 13 cảnh báo vàng (11 quãng sợi bỏ qua 7–13 kim ở giữa mảnh, 2 K11 ở MAU 11, dài nhất 47 kim). 15 `.DAT` G0 tìm lại được: 13 file 0 lỗi đỏ; 2 file gửi kiểu Jacquard (mã 101–104, chưa qua Dev.) báo đỏ đúng luật. Thiếu 2 gói G0.2.zip, G0.3.zip nên chưa chạy đủ 22 file. Còn: chạy trên `.DAT` bo cổ cũ (19–20/12), ngưỡng kim giường và Lmax chờ xưởng |
 | P6 | Bộ file và tờ in buổi xưởng | Chưa bắt đầu |
 | BUG-005 | AG-050, AG-048 (Antigravity) | Xong, PR #170 |
 | FIX-AG | AG-064, AG-047, AG-057 | Xong, PR #181. Đã xóa `MachinePicker.tsx` (David duyệt 16/12) |
 | UI-008 | Màn “Ghi chữ vào bo cổ” (Antigravity) | API P4 đã có, làm được (phiếu ghi sẵn tham số) |
 
-Test gần nhất: `pytest -q` 749 pass, 1 skip, 1 xfail (16/12, P4).
+Test gần nhất: `pytest -q` 781 pass, 1 skip, 1 xfail (16/12, P5).
 
 ## Việc tiếp theo
 
 1. Phiếu TEST-002 (Antigravity thử ghi chữ `.DAT` của P4, giao bằng "Đọc docs/tasks/START.md, làm phiếu TEST-002."; Phần 2 trên `pm.zip` cần David mở quyền `customer/` cho Antigravity). Antigravity không cần model đề xuất (David 16/12).
-2. P5, rồi P6 (Claude Code, mỗi việc một phiên, một PR).
+2. P6 (Claude Code, 17/12; David 16/12 dời sang mai vì hạn mức): gọi `dat_text.write_text` rồi `dat_check.check_bytes(data, load_limits('12G'), source)`, in `format_report`.
 3. David: lấy 2–3 `.DAT` bo cổ polo 12G cũ đã dệt đạt ở buổi xưởng 19–20/12 (không có hạn trước đó; David chỉ ở xưởng được cuối tuần, lúc này làm P1–P6 bằng dữ liệu hiện có), chốt lịch thợ 19–20/12, chọn chữ và vị trí cho miếng thử (17/12).
 4. Buổi xưởng 19–20/12 đủ 7 điều kiện “Sẵn sàng dệt” (kế hoạch tuần 2, mục 5), rồi họp duyệt G0.
 
 ## Quyết định gần nhất (đủ ở spec A5)
 
+- 16/12 (P5): mã 100–199 trong vùng kim luôn là lỗi đỏ, kể cả bản G0 gửi kiểu Jacquard (101–104 chờ Dev.); R3 là chỉ mục nên chỉ đếm số tổ hợp khác nhau, giá trị 9 chỉ báo tin.
 - 16/12: chữ trên `.DAT` có sẵn mặc định chỉ dùng cặp mã 1/2 (chữ nổi cùng màu sợi); mã 3, 51, 52 phải bật cho phép; chữ khác màu sợi cần thêm cò, chưa làm.
 - 15/12: gỡ đóng băng c18; phần mềm chuẩn trước, dệt thật sau. Ra máy qua KnitPaint Auto Process (`.DAT` → `.000`); không tự ghi `.000`; HQ-PDS, Raynen tạm bỏ.
 - 12/12: c17 “Mvp xuất dat”; tuần 3 ghi chữ bo cổ thẳng vào `.DAT` có sẵn đã dệt đạt.

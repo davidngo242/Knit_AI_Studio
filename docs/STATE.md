@@ -18,7 +18,7 @@ Kế hoạch đầy đủ, tiêu chí xong, thứ tự cắt: `docs/g0/ke-hoach-
 | FIX-AG | AG-064, AG-047, AG-057 | Xong, PR #181. Đã xóa `MachinePicker.tsx` (David duyệt 16/12) |
 | UI-008 | Màn “Ghi chữ vào bo cổ” (Antigravity) | Chờ API P4 |
 
-Test gần nhất: `pytest -q` 707 pass, 1 skip, 1 xfail (PR Graphify 16/12).
+Test gần nhất: `pytest -q` 709 pass, 1 skip, 1 xfail (16/12, báo cáo `dat2png` thêm cột `package_codes`).
 
 ## Việc tiếp theo
 
@@ -34,6 +34,8 @@ Test gần nhất: `pytest -q` 707 pass, 1 skip, 1 xfail (PR Graphify 16/12).
 - 16/12: Graphify tự cài khi mở phiên; bản đồ có code, đề mục tài liệu kỹ thuật và cạnh giao diện → API → engine. Spec đọc theo mục bằng `scripts/spec_section.py` (`.claude/CLAUDE.md`, `docs/graphify.md`).
 - 16/12: đổi quy tắc cho Claude thì chạy lại một việc cũ trên 2 bản bằng Haiku rồi so, ghi vào PR (CLAUDE.md, mục Phiên làm việc).
 - 16/12: thêm skill `/grill-me` (`.claude/skills/grill-me/SKILL.md`): Claude hỏi từng câu cho rõ yêu cầu, chờ David duyệt mới sửa. Chỉ chạy khi gõ lệnh.
+
+- 16/12: soát 104 tệp `.000` (khối nén dùng đúng LZSS của `.DAT`; sửa offset và nhóm trong `docs/ky-thuat/03` mục 4) và mã 2xx = màu đăng ký package, mỗi file tự định nghĩa (mục 2.6). `dat2png` báo riêng `package_codes` (≥ 200). Còn hỏi xưởng: nghĩa 222 (MAU 7), `PL2335-B-M.666` nghi đặt nhầm tên.
 
 ## Việc dở trên máy laptop (16/12, chưa xong)
 

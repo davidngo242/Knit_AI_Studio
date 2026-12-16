@@ -42,10 +42,12 @@ from engine import dat_io
 from engine.dat_io import DatImage, read_dat
 
 SPECIAL_FROM = 100  # codes >= 100 are control codes or special colours, not stitch codes
+PACKAGE_FROM = 200  # codes >= 200 are Package Software registered colours (Free Color Mode): each file
+# defines their meaning with its own base pattern, so there is no shared table (docs/ky-thuat/03 s2.6)
 MAX_PIXELS = 1 << 28  # largest PNG this tool writes (4096 x 8192 at scale 2 fits)
 REPORT_FIELDS = (
     "file", "ok", "error", "width", "height", "compressed", "n_codes",
-    "stitch_codes", "special_codes", "png",
+    "stitch_codes", "special_codes", "package_codes", "png",
 )
 
 
@@ -119,6 +121,11 @@ class DatReport:
     def special_codes(self) -> list[int]:
         return [c for c in sorted(self.codes) if c >= SPECIAL_FROM]
 
+    @property
+    def package_codes(self) -> list[int]:
+        """Subset of special codes that are registered package colours (not expanded by KnitAI)."""
+        return [c for c in self.special_codes if c >= PACKAGE_FROM]
+
     def row(self) -> dict:
         return {
             "file": self.file,
@@ -130,6 +137,7 @@ class DatReport:
             "n_codes": len(self.codes),
             "stitch_codes": " ".join(map(str, self.stitch_codes)),
             "special_codes": " ".join(map(str, self.special_codes)),
+            "package_codes": " ".join(map(str, self.package_codes)),
             "png": self.png,
         }
 
@@ -137,6 +145,7 @@ class DatReport:
         d = self.row()
         d["stitch_codes"] = self.stitch_codes
         d["special_codes"] = self.special_codes
+        d["package_codes"] = self.package_codes
         d["codes"] = {str(c): v for c, v in sorted(self.codes.items())}
         return d
 
@@ -236,6 +245,8 @@ def main(argv=None) -> int:
     for r in reports:
         if r.ok:
             special = f", codes >= {SPECIAL_FROM}: {r.special_codes}" if r.special_codes else ""
+            if r.package_codes:
+                special += f" (>= {PACKAGE_FROM}: package registered colours, not expanded)"
             note = f"  ({r.error})" if r.error else ""
             print(f"OK   {r.file}: {r.width} x {r.height}, codes {r.stitch_codes}{special}{note}")
         else:

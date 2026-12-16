@@ -18,6 +18,7 @@
 | [CODE-AUDIT](CODE-AUDIT.md) | Đối chiếu bảng mã trong code với [`docs/ky-thuat/02-bang-ma-va-option-line.md`](../../ky-thuat/02-bang-ma-va-option-line.md), chỉ ghi lệch | Xong (PR 64) | mục "Tài liệu lệch code" trong `ISSUES.md` |
 | [DATA-001](DATA-001.md) | Chuyển bảng mã, Option Line, mã package, tham số WG và luật kiểm trong `docs/ky-thuat` thành JSON và bảng luật (chỉ docs, liệt kê lệch với code) | Xong (PR 117, 118) | PR `ag/data-codes`, `ag/data-rules` |
 | [BUG-005](BUG-005.md) | Hai lỗi chặn buổi xưởng 19/12: “Bo cổ rời” ra 7G (AG-050), frontend nhả khóa mẫu (AG-048) | Xong (PR #170) | PR `ag/bug-005` |
+| [TEST-002](TEST-002.md) | Thử ghi chữ vào `.DAT` có sẵn (P4, PR #195): đường vui, giá trị biên, lỗi; ghi lỗi vào `ISSUES.md`, không sửa code | Giao | `docs/test-log/p4-thu-ghi-chu-*.md`, mục AG mới |
 | [UI-008](../ui/UI-008.md) | Màn “Ghi chữ vào bo cổ” ở Xuất xưởng (tuần 2), API ghi chữ (P4) đã có | Sẵn sàng | PR `ag/ui-008` |
 
 Trạng thái: Giao, Đang làm, Review, Xong, Không làm. Chỉ Claude đổi trạng thái.
@@ -25,3 +26,10 @@ Trạng thái: Giao, Đang làm, Review, Xong, Không làm. Chỉ Claude đổi 
 Laptop có thể chạy Antigravity theo lịch để tự nhận phiếu Giao đầu tiên: xem `scripts/antigravity/README.md`.
 
 **Luật chung:** mỗi lúc chỉ chạy MỘT việc (dùng chung thư mục laptop); phiếu UI đang giao có file nào thì BUG-001 không đụng file đó. Không sửa lõi engine (`backend/engine/`: quét float, bảng mã, xuất BMP/.DAT) và không sửa `stitch-codes.json`, `option-lines.json`: để Claude. Không dùng logo, ảnh hay file khách (c19); chỉ mẫu tự vẽ trong `samples/`.
+
+## Mẫu phiếu
+
+Phiếu mới theo khung: tiêu đề `MÃ Việc`, rồi các mục đầu phiếu theo thứ tự sau.
+
+- **Chuẩn xác:** theo mục 5 của `docs/tasks/START.md`.
+- **Vì sao**, **Nguồn**, **Phạm vi** (nhánh `ag/<mã>`, số PR), **KHÔNG làm**, **Tiêu chí đạt**, **Sau khi sửa** (nếu có).

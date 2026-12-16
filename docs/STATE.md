@@ -22,9 +22,10 @@ Test gần nhất: `pytest -q` 749 pass, 1 skip, 1 xfail (16/12, P4).
 
 ## Việc tiếp theo
 
-1. P5, rồi P6 (Claude Code, mỗi việc một phiên, một PR).
-2. David: lấy 2–3 `.DAT` bo cổ polo 12G cũ đã dệt đạt ở buổi xưởng 19–20/12 (không có hạn trước đó; David chỉ ở xưởng được cuối tuần, lúc này làm P1–P6 bằng dữ liệu hiện có), chốt lịch thợ 19–20/12, chọn chữ và vị trí cho miếng thử (17/12).
-3. Buổi xưởng 19–20/12 đủ 7 điều kiện “Sẵn sàng dệt” (kế hoạch tuần 2, mục 5), rồi họp duyệt G0.
+1. Phiếu TEST-002 (Antigravity thử ghi chữ `.DAT` của P4, giao bằng "Đọc docs/tasks/START.md, làm phiếu TEST-002."; Phần 2 trên `pm.zip` cần David mở quyền `customer/` cho Antigravity). Antigravity không cần model đề xuất (David 16/12).
+2. P5, rồi P6 (Claude Code, mỗi việc một phiên, một PR).
+3. David: lấy 2–3 `.DAT` bo cổ polo 12G cũ đã dệt đạt ở buổi xưởng 19–20/12 (không có hạn trước đó; David chỉ ở xưởng được cuối tuần, lúc này làm P1–P6 bằng dữ liệu hiện có), chốt lịch thợ 19–20/12, chọn chữ và vị trí cho miếng thử (17/12).
+4. Buổi xưởng 19–20/12 đủ 7 điều kiện “Sẵn sàng dệt” (kế hoạch tuần 2, mục 5), rồi họp duyệt G0.
 
 ## Quyết định gần nhất (đủ ở spec A5)
 

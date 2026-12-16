@@ -70,6 +70,12 @@
 | AG-066 | Bug | Trung bình | Đã sửa PR #166 (tab cột phải và dải mã mũi hết tràn ở 1366×768; dải đáy cao hơn khoảng 82 px) | Ở `#studio` Chuyên sâu tại `1366×768`, tab `"Lệnh"` / `"Commands"` tràn mép phải (`+4 px`) khi có badge lỗi và dải `"Mã mũi"` tràn ngang bị cắt |
 | AG-067 | Đề xuất sửa | Thấp | Đã sửa PR #166 | Form `#tinh-dang` lệch hàng ô nhập (`+20,25 px`) khi nhãn 2 dòng và nút `?` hướng dẫn trong `#studio` nhỏ (`20×20 px`) |
 | AG-068 | Đề xuất sửa | Thấp | Đã sửa PR #166 | `backend/app/main.py:28` mặc định `KNITAI_CORS_ORIGINS` chỉ cho phép `http://localhost:3000`, thiếu `http://127.0.0.1:3000` |
+| AG-069 | Bug | Trung bình | Mới | P4: `POST /api/dat/text` kiểm `max_length=40` trước khi chuẩn hóa NFC nên từ chối chuỗi tiếng Việt NFD ≤ 40 ký tự (lệch CLI) |
+| AG-070 | Bug | Trung bình | Mới | P4: `POST /api/dat/text` trả `detail` dạng mảng tiếng Anh của Pydantic khi tham số vượt biên, lệch hợp đồng `UI-008` |
+| AG-071 | Bug | Trung bình | Mới | P4: `_choose_ink` dùng `src.codes()` gồm cả nhãn cột Option Line (`L2..L20`/`R2..R20`) nên vẫn lấy mã 2/3 dù không mảnh nào dùng |
+| AG-072 | Tài liệu lệch code | Thấp | Mới | P4: Docstring CLI `dat_text.py`, `03-dinh-dang-file.md`, `dat.py`/`UI-008` và spec B4 chưa khớp đủ cờ và quy tắc chọn mảnh/mã chữ |
+| AG-073 | Đề xuất sửa | Thấp | Mới | P4: Chưa cắt khoảng trắng đầu/cuối trong `text` nên làm phình vùng chữ và làm mất thêm gân khi bật `panel` |
+| AG-074 | Đề xuất sửa | Thấp | Mới | P4: Thông báo lỗi `panel=True` khi chữ cách mép mảnh dưới 2 ô báo sai nguyên nhân sang kiểm tra mã 1 và 2 |
 
 ---
 
@@ -1686,3 +1692,86 @@
 - Bằng chứng: `backend/app/main.py:28` đặt mặc định `"http://localhost:3000"`; kiểm thử HTTP trực tiếp vào `/api/machines` với `Origin: http://127.0.0.1:3000` trả `Access-Control-Allow-Origin = None`.
 - Gợi ý giải pháp: Thêm `"http://127.0.0.1:3000"` vào giá trị mặc định của `KNITAI_CORS_ORIGINS` tại `backend/app/main.py:28`.
 - Trạng thái: Đã sửa PR #166
+
+### AG-069 P4: `POST /api/dat/text` kiểm `max_length=40` trước khi chuẩn hóa NFC nên từ chối chuỗi tiếng Việt NFD ≤ 40 ký tự (lệch CLI)
+- Ngày giờ (giờ VN), máy: 16/12/2026 22:20 (UTC+7), devbox (TEST-002)
+- Loại: Bug
+- Mức độ: Trung bình
+- Vị trí: `backend/app/api/dat.py:53` (đối chiếu `backend/engine/pixel_font.py:45,179-183` và CLI `backend/engine/dat_text.py:444-446`)
+- Cách tái hiện: Truyền chuỗi tiếng Việt 15 ký tự tách dấu chuẩn NFD (`unicodedata.normalize("NFD", "Ầ" * 15)`, `len=45` code point, tương đương 15 chữ NFC) vào cả hai đường trên mảnh phẳng đủ chỗ (`260 × 50`):
+  1. API: `POST /api/dat/text` với `text` NFD 15 chữ (`len=45`).
+  2. CLI: `python -m engine.dat_text FILE "$(python3 -c 'import unicodedata; print(unicodedata.normalize("NFD", "Ầ"*15))')" -o /tmp/out`.
+- Thực tế / Mong đợi:
+  - Thực tế: CLI trả `exit code 0`, ghi thành công (`178 × 39`, đổi `2070` ô), vì `pixel_font.text_glyphs` (`pixel_font.py:179-183`) chuẩn hóa `NFC` trước rồi mới kiểm `len(text) > MAX_TEXT_LEN` (`40`). Ngược lại, `POST /api/dat/text` từ chối với `HTTP 422` (`string_too_long`: `"String should have at most 40 characters"`) do `dat.py:53` đặt `max_length=pixel_font.MAX_TEXT_LEN` trực tiếp lên trường `Form(...)` thô trước khi gọi `dat_text.write_text`. Chuỗi 40 chữ `"Ầ" * 40` dạng NFC qua được API (`HTTP 200`), còn dạng NFD (`len=120`) cũng trượt `HTTP 422`.
+  - Mong đợi: API chuẩn hóa `NFC` (tương tự `pixel_font.py:179`) trước khi kiểm giới hạn 40 ký tự để thống nhất với CLI và hỗ trợ bộ gõ/hệ thống xuất Unicode NFD.
+- Bằng chứng: Chạy thử `TEST-002` trên `uvicorn`: `NFD15 (len=45) API -> 422 [{'type': 'string_too_long', 'loc': ['body', 'text'], 'msg': 'String should have at most 40 characters', ...}]`; `NFD15 (len=45) CLI -> rc=0, 178 × 39, {'1->2': 2070}`; `text_40_vn_nfc_api -> 200` vs `text_40_vn_nfd_api (len=120) -> 422`.
+- Gợi ý giải pháp: Bỏ `min_length`/`max_length` trên `Form(...)` ở `backend/app/api/dat.py:53` (hoặc chuẩn hóa `NFC` rồi mới kiểm tra), để `pixel_font.text_glyphs` kiểm độ dài sau NFC và trả lỗi thống nhất qua `DatTextError`.
+- Trạng thái: Mới
+
+### AG-070 P4: `POST /api/dat/text` trả `detail` dạng mảng tiếng Anh của Pydantic khi tham số vượt biên, lệch hợp đồng `UI-008`
+- Ngày giờ (giờ VN), máy: 16/12/2026 22:20 (UTC+7), devbox (TEST-002)
+- Loại: Bug
+- Mức độ: Trung bình
+- Vị trí: `backend/app/api/dat.py:43,53-60` (đối chiếu `docs/tasks/ui/UI-008.md:8` và `backend/engine/dat_text.py:338`, `backend/engine/pixel_font.py:171-203`)
+- Cách tái hiện: Gửi `POST /api/dat/text` với file `.DAT` hợp lệ kèm một trong các giá trị biên: `text=""`, `text="A"*41`, `stroke_x=1` hoặc `7`, `stroke_y=1` hoặc `7`, `spacing=-1` hoặc `5`, `piece=0` hoặc `-1`, `x=-1`, `ink=-1` hoặc `256`, hoặc file hỏng (`not_dat`). So sánh với CLI `python -m engine.dat_text`.
+- Thực tế / Mong đợi:
+  - Thực tế: Dù `pixel_font.py` và `dat_text.py` đã viết sẵn thông báo tiếng Việt (`"Cần nhập chữ"`, `"Chữ tối đa 40 ký tự"`, `"stroke_x phải từ 2 đến 6 (IN5: nét không mảnh hơn 2 mũi)"`, `"Khoảng cách chữ từ 0 đến 4 điểm"`, `"Không có mảnh số 0..."`, `"Mã 256 không dùng làm chữ được..."`), các ràng buộc `Form(..., min_length/max_length/ge/le)` tại `dat.py:53-60` bị FastAPI/Pydantic chặn trước nên API trả HTTP `422` với `detail` là mảng object tiếng Anh (ví dụ `[{"type": "missing", "loc": ["body", "text"], "msg": "Field required", "input": None}]` hoặc `"Input should be less than or equal to 6"`). Ngoài ra với `text=""`, trường rỗng bị báo `"Field required"` (khác `"   "` trả `"Cần nhập chữ"`). File `.DAT` hỏng qua `dat.py:43` / `dat_text.py:338` cũng nối thông báo tiếng Anh thô từ `DatFormatError` (như `"Không đọc được file .DAT: LZSS stream gives 0 bytes, header says 11776"`).
+  - Mong đợi: Theo `docs/tasks/ui/UI-008.md:8` (`"Lỗi: detail tiếng Việt, mã 400, 413, 422"`), API cần trả `detail` tiếng Việt dạng chuỗi nhất quán để giao diện người dùng hiển thị trực tiếp được.
+- Bằng chứng: Chạy thử `TEST-002`: `text_empty_api -> HTTP 422: [{'type': 'missing', ... 'msg': 'Field required'}]`, `stroke_x_1_api -> [{'type': 'greater_than_equal', ... 'msg': 'Input should be greater than or equal to 2'}]`, `spacing_5_api -> [{'type': 'less_than_equal', ...}]`, `piece_0_api -> [{'type': 'greater_than_equal', ...}]`, `xy_negative_api -> [{'type': 'greater_than_equal', ...}]`, `ink_256_api -> [{'type': 'less_than_equal', ...}]`; trong khi CLI cùng các giá trị đó trả `rc=2` kèm thông báo tiếng Việt từ `dat_text.py`/`pixel_font.py`.
+- Gợi ý giải pháp: Bỏ `ge/le/min_length/max_length` trên `Form` (hoặc thêm handler `RequestValidationError` riêng cho `/api/dat/*`) và kiểm tọa độ `x, y < 0`, `piece < 1` trong `dat_text.py` để luôn trả `detail: str` tiếng Việt.
+- Trạng thái: Mới
+
+### AG-071 P4: `_choose_ink` dùng `src.codes()` gồm cả nhãn cột Option Line (`L2..L20`/`R2..R20`) nên vẫn lấy mã 2/3 dù không mảnh nào dùng
+- Ngày giờ (giờ VN), máy: 16/12/2026 22:20 (UTC+7), devbox (TEST-002)
+- Loại: Bug
+- Mức độ: Trung bình
+- Vị trí: `backend/engine/dat_text.py:187-198,207-208,349` (đối chiếu `backend/tests/test_dat_text.py:169-172` và `docs/ky-thuat/03-dinh-dang-file.md:52,100`)
+- Cách tái hiện: Tạo `.DAT` có Option Line chuẩn (`L20..L2` = 20..2, `R2..R20` = 2..20, `L1=6`, `R1=7`):
+  1. Bàn kim mảnh 1 chỉ toàn mã `1` (`{'1': 6000}`), không có bất kỳ ô mã `2` hay `3` nào trên bàn kim bất kỳ mảnh nào; gọi `write_text(src, "A")`.
+  2. Bàn kim mảnh 1 có `{0, 1, 2, 13}` (không có mã `3` trên bàn kim); gọi `write_text(src, "A", ink=3, allow_structure_change=True)`.
+- Thực tế / Mong đợi:
+  - Thực tế: Ở ca (1), `dat_text.write_text` ghi thành công với `ink=2` kèm cảnh báo `"Mã chữ 2 có trong bản vẽ nhưng chưa dùng ở mảnh này"`, dù mã `2` hoàn toàn không xuất hiện trong vùng kim của bất kỳ mảnh nào mà chỉ xuất hiện làm nhãn cột Option Line (`L2`, `R2`). Ở ca (2), dù không mảnh nào có mã `3`, `ink=3` vẫn qua kiểm tra `ink not in all_codes` và ghi mã `3` vào bàn kim vì `src.codes()` quét cả mảng `L20..L2`/`R2..R20` (chứa đủ giá trị `2..20`). Test hiện có `test_one_code_drawing_has_no_text_code` (`test_dat_text.py:169`) chỉ thử trên file không có Option Line nên bỏ sót ca này.
+  - Mong đợi: Xác định danh sách mã mũi sẵn có của bản vẽ chỉ xét vùng bàn kim các mảnh (`pieces`) thay vì lấy cả nhãn số cột Option Line `L20..L2`/`R2..R20` (hoặc kiểm phân biệt rõ bảng màu vs mã đã dùng trong bàn kim để không báo nhầm "có trong bản vẽ").
+- Bằng chứng: Thử trên `.DAT` tự sinh có `L1=6, R1=7`, bàn kim chỉ mã `1`: `p['codes'] = {'1': 6000}`, `src.codes()` chứa `[0, 1, 2, 3, ..., 20]`, `write_text(src, "A")` trả `ink=2, warnings=['Mã chữ 2 có trong bản vẽ nhưng chưa dùng ở mảnh này']`; trên `synth_plain12_ol.DAT` (bàn kim không có mã `3`), `write_text(..., ink=3, allow_structure_change=True)` thành công với `ink=3`.
+- Gợi ý giải pháp: Tính tập mã hiện dùng trong bản vẽ từ vùng kim các mảnh `pieces` (`{int(c) for p in pieces for c in np.unique(p.bed(src.cells))}`), tách biệt với cột nhãn Option Line khi kiểm `_choose_ink` (`dat_text.py:349`).
+- Trạng thái: Mới
+
+### AG-072 P4: Docstring CLI `dat_text.py`, `03-dinh-dang-file.md`, `dat.py`/`UI-008` và spec B4 chưa khớp đủ cờ và quy tắc chọn mảnh/mã chữ
+- Ngày giờ (giờ VN), máy: 16/12/2026 22:20 (UTC+7), devbox (TEST-002)
+- Loại: Tài liệu lệch code
+- Mức độ: Thấp
+- Vị trí: `backend/engine/dat_text.py:30-32,143-147,187-189,328-329,426-432`; `backend/app/api/dat.py:54`; `docs/tasks/ui/UI-008.md:6`; `docs/ky-thuat/03-dinh-dang-file.md:100`; `docs/ky-thuat/tai-lieu-ky-thuat.html:201`; `docs/spec-knit-ai-design.html:534`
+- Cách tái hiện: Đối chiếu các câu mô tả cách dùng CLI, `piece`, và chọn `ink` trong tài liệu/docstring với hành vi thực tế trong `dat_text.py` và kết quả chạy thử `TEST-002`.
+- Thực tế / Mong đợi:
+  1. Thiếu cờ CLI: `dat_text.py:30-32` chỉ liệt kê `[--piece N] [--x X --y Y] [--ink CODE] [--panel]`, thiếu 5 cờ đã cài đặt ở `dat_text.py:426-432` (`--stroke-x`, `--stroke-y`, `--spacing`, `--rotate180`, `--allow-structure-change`). `03-dinh-dang-file.md:100` (và `tai-lieu-ky-thuat.html:201`) còn thiếu cả `--ink`.
+  2. Quy tắc chọn mảnh khi có nhiều mảnh: `dat.py:54` mô tả `piece`: `"Số mảnh lấy từ /inspect; bắt buộc khi bản vẽ có nhiều mảnh"` và `UI-008.md:6` viết `"Nhiều mảnh thì người dùng phải chọn một mảnh."`, nhưng thực tế `_pick_piece` (`dat_text.py:143-147`) cho phép bỏ trống `piece` nếu có truyền `(x, y)` (thử trên `synth_multipiece_ol.DAT` 2 mảnh với `x=70, y=20` và không truyền `piece` trả `HTTP 200`).
+  3. Nguồn chọn `ink`: `spec-knit-ai-design.html:534` (B4 `main 16/12 (2)`) viết `"chọn mã chữ từ chính mảnh đó"` và `dat_text.py:328-329` viết `"(default: chosen from the codes of the piece)"`, nhưng thực tế `_choose_ink` (`dat_text.py:187-189`) nếu mảnh chỉ có 1 mã thì vẫn lấy mã khác từ `all_codes` toàn bản vẽ và phát cảnh báo `"Mã chữ ... có trong bản vẽ nhưng chưa dùng ở mảnh này"`.
+- Bằng chứng: Chạy `[multipiece_no_piece_with_xy_p1]` trả `HTTP 200 OK chg=108`; đọc đối chiếu trực tiếp các dòng mã và tài liệu nêu trên.
+- Gợi ý giải pháp: Cập nhật đủ 5 cờ CLI vào docstring `dat_text.py` và `03-dinh-dang-file.md` (cùng bản HTML); làm rõ ở `dat.py:54` là `"bắt buộc khi bản vẽ có nhiều mảnh và không nhập x, y"`, và cập nhật câu mô tả chọn mã ở spec B4 / docstring `write_text`.
+- Trạng thái: Mới
+
+### AG-073 P4: Chưa cắt khoảng trắng đầu/cuối trong `text` nên làm phình vùng chữ và làm mất thêm gân khi bật `panel`
+- Ngày giờ (giờ VN), máy: 16/12/2026 22:20 (UTC+7), devbox (TEST-002)
+- Loại: Đề xuất sửa
+- Mức độ: Thấp
+- Vị trí: `backend/engine/pixel_font.py:179-185` (đối chiếu `backend/engine/dat_text.py:340,364-376`)
+- Cách tái hiện: Gửi `POST /api/dat/text` trên `synth_plain12_ol.DAT` và `synth_rib12_ol.DAT` với `text="  KNIT  "` so với `text="KNIT"`, bật và tắt `panel=True`.
+- Thực tế / Mong đợi:
+  - Thực tế: `pixel_font.text_glyphs` (`pixel_font.py:180`) kiểm `if not text.strip()` để chặn chuỗi toàn khoảng trắng, nhưng không `.strip()` chuỗi đầu vào trước vòng lặp `for ch in text` (`:185`). Hai khoảng trắng đầu và cuối được vẽ thành khối trống khiến `text_box.width` phình từ `46` thành `94` kim (dễ làm một mảnh vừa đủ bị từ chối nhầm vì không đủ chỗ, và nếu bật `panel=True` trên bo gân `synth_rib12_ol.DAT` thì vùng phẳng làm mất gân phình từ `50 × 25`, `625` ô đổi lên `98 × 25`, `1225` ô đổi).
+  - Mong đợi: Cắt khoảng trắng dư ở đầu/cuối `text` (giữ nguyên khoảng trắng giữa các từ) trước khi dựng bitmap, hoặc thông báo rõ cho người dùng nếu khoảng trắng được giữ cố ý để dịch chữ.
+- Bằng chứng: Thử `TEST-002`: `text_leading_trailing_spaces -> width_spaced=94 vs width_plain=46`; trên `synth_rib12_ol.DAT` bật `panel=True`: `"KNIT"` có `region = (115, 27, 50, 25)`, `changed = 625`; `"  KNIT  "` có `region = (91, 27, 98, 25)`, `changed = 1225`.
+- Gợi ý giải pháp: Dùng `text = text.strip()` tại `backend/engine/pixel_font.py:179` (chỉ khoảng trắng đầu/cuối; khoảng trắng giữa hai từ giữ nguyên để cách từ).
+- Trạng thái: Mới
+
+### AG-074 P4: Thông báo lỗi `panel=True` khi chữ cách mép mảnh dưới 2 ô báo sai nguyên nhân sang kiểm tra mã 1 và 2
+- Ngày giờ (giờ VN), máy: 16/12/2026 22:20 (UTC+7), devbox (TEST-002)
+- Loại: Đề xuất sửa
+- Mức độ: Thấp
+- Vị trí: `backend/engine/dat_text.py:364-367`
+- Cách tái hiện: Trên mảnh 80 × 40 không có Option Line (`x=0..79, y=0..39`) chỉ chứa toàn mã `1` và `2` (không có bất kỳ mã nào khác), gọi `POST /api/dat/text` với `text="A"`, `x=0`, `y=0`, `panel=True` (khung chữ `10 × 21` nằm gọn trong mảnh, nhưng lề `MARGIN=2` tràn ra `x=-2, y=-2`).
+- Thực tế / Mong đợi:
+  - Thực tế: Vì `dat_text.py:366` gộp `not target.contains(*region)` chung với kiểm tra `area <= RELIEF` và `ink in RELIEF`, hàm báo lỗi: `"Làm nền phẳng cho chữ cần vùng chỉ có mã 1 và 2, kể cả 2 ô lề mỗi phía"`, dù toàn mảnh chỉ có đúng mã `1` và `2`. Người dùng nhìn thông báo sẽ không biết lý do thật là vùng mở rộng 2 ô bị tràn mép mảnh (`x >= 2, y >= 2`).
+  - Mong đợi: Tách nhánh báo lỗi riêng khi `not target.contains(*region)` (ví dụ nhắc vị trí `x, y` cần cách mép mảnh ít nhất 2 ô để chừa lề khi bật làm nền phẳng).
+- Bằng chứng: Kiểm thử `TEST-002` trên mảnh `80 × 40` toàn `{1, 2}`: `x=0, y=0, panel=True -> HTTP 422: Làm nền phẳng cho chữ cần vùng chỉ có mã 1 và 2, kể cả 2 ô lề mỗi phía`; `x=2, y=2, panel=True -> HTTP 200`.
+- Gợi ý giải pháp: Tách điều kiện `if not target.contains(*region): raise DatTextError(...)` trước điều kiện kiểm tra mã `RELIEF` tại `backend/engine/dat_text.py:366`.
+- Trạng thái: Mới

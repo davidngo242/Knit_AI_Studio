@@ -26,7 +26,7 @@ import subprocess
 import sys
 import urllib.error
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path, PurePosixPath
 
 SLUG = "davidngo242/knit_ai_studio"
@@ -76,6 +76,34 @@ def trs(html_: str) -> list[list[str]]:
     return out
 
 
+def cut(s: str, n: int) -> str:
+    """s shortened to n characters, with "…" when something was cut (AG-083)."""
+    return s if len(s) <= n else s[:n - 1].rstrip() + "…"
+
+
+def utc(iso: str) -> str:
+    """ISO time in one form (UTC, "+00:00"), so "Z" vs "+00:00" never reads as a change (AG-082)."""
+    try:
+        return datetime.fromisoformat(iso.replace("Z", "+00:00")).astimezone(timezone.utc).isoformat(
+            timespec="seconds")
+    except (ValueError, AttributeError):
+        return iso
+
+
+def issue_time(when: str) -> str:
+    """ISO time from an ISSUES.md "Ngày giờ" line ("17/12/2026 16:00 (UTC+7), ..."), '' if none."""
+    m = re.match(r"\s*(\d{1,2})/(\d{1,2})/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?", when or "")
+    if not m:
+        return ""
+    d, mo, y, hh, mm = m.groups()
+    try:
+        t = datetime(int(y), int(mo), int(d), int(hh or 0), int(mm or 0),
+                     tzinfo=timezone(timedelta(hours=7)))
+    except ValueError:
+        return ""
+    return t.astimezone(timezone.utc).isoformat(timespec="seconds")
+
+
 def ddmm(iso: str) -> str:
     try:
         t = datetime.fromisoformat(iso.replace("Z", "+00:00")).astimezone(
@@ -104,7 +132,7 @@ class Repo:
     def changed_at(self, rel: str) -> str:
         """ISO time of the last commit on ref that touched rel ('' if none)."""
         try:
-            return self._git("log", "-1", "--format=%cI", self.ref, "--", rel).strip()
+            return utc(self._git("log", "-1", "--format=%cI", self.ref, "--", rel).strip())
         except subprocess.CalledProcessError:
             return ""
 
@@ -145,9 +173,10 @@ def parse_issues(text: str) -> list[dict]:
         if len(c) < 5 or not c[0].startswith("AG-"):
             continue
         st = plain(c[3])
-        done = st.startswith("Đã sửa") or st.startswith("Không làm")
-        group = ("Xong" if done else "Chờ G0/xưởng" if "Chờ G0" in st else
-                 "Sửa một phần" if "một phần" in st else
+        partial = "một phần" in st.lower()  # "Đã sửa một phần" stays open (AG-076)
+        done = not partial and bool(re.match(r"(Đã sửa|Không làm|Không sửa)", st))
+        group = ("Xong" if done else "Sửa một phần" if partial else
+                 "Chờ G0/xưởng" if "Chờ G0" in st else
                  "Cần David chọn" if "David" in st else "Còn mở")
         issues.append({"id": c[0], "type": plain(c[1]), "severity": plain(c[2]), "status": st,
                        "group": group, "open": not done, "title": plain(c[4])})
@@ -169,7 +198,7 @@ def parse_issues(text: str) -> list[dict]:
                     d[key] = hit[1]
             elif key and line.strip():
                 d[key] = (d.get(key, "") + "\n" + line.rstrip()).strip()
-        detail[code] = {k: plain(v)[:1500] for k, v in d.items()}
+        detail[code] = {k: cut(plain(v), 1500) for k, v in d.items()}
     for r in issues:
         r.update({k: detail.get(r["id"], {}).get(k, "")
                   for k in ("when", "where", "repro", "actual", "evidence", "fix")})
@@ -201,8 +230,8 @@ def parse_spec(spec: str) -> dict:
     miles = []
     for tds in trs(_tbody(spec, "b4")):
         if len(tds) >= 6:
-            m = re.search(r"pytest -q (\d+) pass", tds[3])
-            miles.append({"version": tds[0], "when": tds[2], "content": tds[3][:900],
+            m = re.search(r"pytest -q:?\s*(\d+)\s*pass", tds[3], re.I)  # "pytest -q: 781 pass" too (AG-075)
+            miles.append({"version": tds[0], "when": tds[2], "content": cut(tds[3], 900),
                           "kind": tds[1], "evidence": tds[4], "status": tds[5],
                           "pytest_pass": int(m.group(1)) if m else None})
     b1, stat = _between(spec, "b1", "b2"), []
@@ -216,7 +245,7 @@ def parse_spec(spec: str) -> dict:
     for t in trs(_between(spec, "p4", "p5")):
         if len(t) >= 3:
             hist.append({"version": re.sub(r"\s*Mới .*$", "", t[0]).strip(), "when": t[1],
-                         "change": t[2][:900]})
+                         "change": cut(t[2], 900)})
     version = f"bản {ver.group(1)}, {ver.group(2)}" if ver else ""
     return {"version": version, "work": work, "milestones": miles, "spec_status": stat,
             "uat": uat, "spec_history": hist}
@@ -245,17 +274,31 @@ def parse_cards(index_path: str, text: str) -> list[dict]:
 
 
 def card_done(status: str) -> bool:
-    """Same rule as the page (kd2.js agDone)."""
-    if re.match(r"^(Giao|Chờ|Đang|Nháp|Làm)", status, re.I):
+    """Same rule as the page (kd2.js agDone): the card is closed (done or dropped)."""
+    if re.match(r"^(Giao|Chờ|Đang|Nháp|Làm|Review|Chưa)", status, re.I):
         return False
-    return bool(re.search(r"xong|không làm|^bỏ", status, re.I))
+    if re.search(r"đang làm|chưa xong|còn làm", status, re.I):  # "Đợt 1 xong, đợt 2 đang làm" (AG-076)
+        return False
+    return bool(re.search(r"\bxong\b|không làm|^bỏ|^(đã )?hủy|^hoãn", status, re.I))
+
+
+def card_dropped(status: str) -> bool:
+    """A closed card that was dropped rather than done ("Hoãn, không làm", "Đã hủy", "Bỏ")."""
+    return bool(re.search(r"không làm|^bỏ|hủy|^hoãn", status, re.I))
+
+
+def plan_tag(n: str) -> re.Pattern:
+    """PR title tag for plan code P<n>: "(P4)" or "(P4/P5)"; a bare "P4" or "(P4 docs)" is not one."""
+    return re.compile(r"\((?:P\d+\s*[/,]\s*)*P" + n + r"(?:\s*[/,]\s*P\d+)*\)")
 
 
 # ---------------------------------------------------------------- pm.json
 
 def _advance(task: dict, status: str, when: str, result: str, why: str, changes: list) -> None:
-    old = task.get("status", "Cần làm")
-    if TASK_RANK.get(status, -1) <= TASK_RANK.get(old, 0):
+    old = task.get("status") or "Cần làm"
+    if old not in TASK_RANK:  # a status typed by hand on the page: leave it (AG-076)
+        return
+    if TASK_RANK.get(status, -1) <= TASK_RANK[old]:
         return
     task["status"] = status
     if when:
@@ -268,12 +311,14 @@ def _advance(task: dict, status: str, when: str, result: str, why: str, changes:
 def derive_pm(pm: dict, prs: list[dict], issues: list[dict], cards: list[dict]) -> list[str]:
     """Move task status forward from repo evidence. Edits pm in place, returns change lines.
 
-    Rules (never backwards, never touches Hoàn thành / Đã hủy):
-      - ref is an Antigravity card id (or title starts with "<id>:"): card done -> Hoàn thành
-        ("Không làm" -> Đã hủy); card "Đang làm"/"Review" -> Đang làm.
-      - ref is an AG-xxx issue: issue fixed -> Hoàn thành ("Không làm" -> Đã hủy).
-      - ref is a plan code P<n>: open PR titled "(P<n>)" -> Đang làm; merged PR -> Hoàn thành
-        (a merged PR is done; shop-floor checks are separate tasks owned by David).
+    Rules (never backwards, never touches Hoàn thành / Đã hủy or a status typed by hand):
+      - ref is an Antigravity card id (or title starts with "<id>:"): card closed -> Hoàn thành
+        ("Không làm", "Hoãn", "Hủy", "Bỏ" -> Đã hủy); card "Review" -> Chờ duyệt;
+        card "Đang làm" -> Đang làm.
+      - ref holds AG-xxx issues (several allowed, "AG-050, AG-048"; or in the title when ref is
+        empty): all of them fixed -> Hoàn thành (all "Không làm"/"Không sửa" -> Đã hủy).
+      - ref is a plan code P<n>: PR titled "(P<n>)" or "(P<n>/P<m>)": merged -> Hoàn thành
+        (shop-floor checks are separate tasks owned by David); open -> Chờ duyệt; draft -> Đang làm.
     """
     changes: list[str] = []
     by_card = {c["id"]: c for c in cards}
@@ -288,46 +333,63 @@ def derive_pm(pm: dict, prs: list[dict], issues: list[dict], cards: list[dict]) 
         if card:
             st = card["status"]
             if card_done(st):
-                target = "Đã hủy" if re.match(r"không làm|bỏ", st, re.I) else "Hoàn thành"
+                target = "Đã hủy" if card_dropped(st) else "Hoàn thành"
                 _advance(t, target, card.get("updated", ""), st, f"phiếu {card['id']}: {st}", changes)
-            elif re.match(r"^(Đang làm|Review)", st, re.I):
+            elif re.match(r"^Review", st, re.I):
+                _advance(t, "Chờ duyệt", card.get("updated", ""), "", f"phiếu {card['id']}: {st}", changes)
+            elif re.match(r"^Đang làm", st, re.I):
                 _advance(t, "Đang làm", card.get("updated", ""), "", f"phiếu {card['id']}: {st}", changes)
             continue
-        issue = by_issue.get(ref)
-        if issue:
-            if not issue["open"]:
-                target = "Đã hủy" if issue["status"].startswith("Không làm") else "Hoàn thành"
-                _advance(t, target, issue.get("updated", ""), issue["status"][:200],
-                         f"{ref}: {issue['status'][:60]}", changes)
+        codes = re.findall(r"AG-\d+", ref) or ([] if ref else re.findall(r"AG-\d+", title))
+        found = [by_issue[c] for c in codes if c in by_issue]
+        if found and len(found) == len(codes):
+            if not any(i["open"] for i in found):
+                dropped = all(re.match(r"Không (làm|sửa)", i["status"]) for i in found)
+                last = max(found, key=lambda i: i.get("updated", ""))
+                status = "; ".join(f"{i['id']}: {i['status'][:80]}" for i in found) if len(found) > 1 \
+                    else last["status"][:200]
+                _advance(t, "Đã hủy" if dropped else "Hoàn thành", last.get("updated", ""), status,
+                         f"{', '.join(codes)}: {last['status'][:60]}", changes)
             continue
         m = re.fullmatch(r"P(\d+)", ref)
         if m:
-            tag = re.compile(r"\(P" + m.group(1) + r"\)")
+            tag = plan_tag(m.group(1))
             hits = [p for p in prs if tag.search(p["title"])]
             merged = [p for p in hits if p["state"] == "Đã merge"]
+            open_ = [p for p in hits if p["state"] == "Đang mở"]
+            draft = [p for p in hits if p["state"] == "Nháp"]
             if merged:
                 p = max(merged, key=lambda x: x["updated"])
                 _advance(t, "Hoàn thành", p["updated"],
                          f"PR #{p['number']} đã merge {ddmm(p['updated'])}",
                          f"PR #{p['number']} đã merge", changes)
-            elif any(p["state"] in ("Đang mở", "Nháp") for p in hits):
-                p = next(p for p in hits if p["state"] in ("Đang mở", "Nháp"))
-                _advance(t, "Đang làm", p["updated"], "", f"PR #{p['number']} đang mở", changes)
+            elif open_:
+                p = open_[0]
+                _advance(t, "Chờ duyệt", p["updated"], "", f"PR #{p['number']} đang mở", changes)
+            elif draft:
+                p = draft[0]
+                _advance(t, "Đang làm", p["updated"], "", f"PR #{p['number']} nháp", changes)
     return changes
 
 
 # ---------------------------------------------------------------- GitHub snapshot
 
-def fetch_prs() -> list[dict]:
+def fetch_prs(max_pages: int = 5) -> list[dict]:
+    """Open PRs, then merged PRs newest first; closed PRs are paged (repo has > 200, AG-076)."""
     prs = []
-    for p in github_get(f"repos/{SLUG}/pulls?state=open&per_page=50"):
+    for p in github_get(f"repos/{SLUG}/pulls?state=open&per_page=100"):
         prs.append({"number": p["number"], "title": p["title"], "branch": p["head"]["ref"],
                     "state": "Nháp" if p.get("draft") else "Đang mở",
-                    "updated": p["updated_at"], "url": p["html_url"]})
-    for p in github_get(f"repos/{SLUG}/pulls?state=closed&sort=updated&direction=desc&per_page=100"):
-        if p.get("merged_at"):
-            prs.append({"number": p["number"], "title": p["title"], "branch": p["head"]["ref"],
-                        "state": "Đã merge", "updated": p["merged_at"], "url": p["html_url"]})
+                    "updated": utc(p["updated_at"]), "url": p["html_url"]})
+    for page in range(1, max_pages + 1):
+        batch = github_get(f"repos/{SLUG}/pulls?state=closed&sort=updated&direction=desc"
+                           f"&per_page=100&page={page}")
+        for p in batch:
+            if p.get("merged_at"):
+                prs.append({"number": p["number"], "title": p["title"], "branch": p["head"]["ref"],
+                            "state": "Đã merge", "updated": utc(p["merged_at"]), "url": p["html_url"]})
+        if len(batch) < 100:
+            break
     return prs
 
 
@@ -335,8 +397,8 @@ def fetch_branches() -> list[dict]:
     out = []
     for b in github_get(f"repos/{SLUG}/branches?per_page=100"):
         c = github_get(f"repos/{SLUG}/commits/{b['commit']['sha']}")
-        out.append({"name": b["name"], "last_commit": c["commit"]["committer"]["date"],
-                    "message": c["commit"]["message"].splitlines()[0][:120]})
+        out.append({"name": b["name"], "last_commit": utc(c["commit"]["committer"]["date"]),
+                    "message": cut(c["commit"]["message"].splitlines()[0], 120)})
     return out
 
 
@@ -362,7 +424,7 @@ def build(repo: Repo, prev: Path | None, offline: bool, now: str, log) -> dict[s
     issues = parse_issues(repo.show(ISSUES_PATH))
     issues_at = repo.changed_at(ISSUES_PATH)
     for r in issues:
-        r["updated"] = issues_at  # internal, stripped before write
+        r["updated"] = issue_time(r.get("when", "")) or issues_at  # internal, stripped before write
     files["issues"] = wrap(issues, ISSUES_PATH)
 
     spec = parse_spec(repo.show(SPEC_PATH))
@@ -411,7 +473,12 @@ def _key(row: dict, i: int):
     return i
 
 
+def _norm(row: dict) -> dict:
+    return {k: utc(v) if k in ("updated", "last_commit") and isinstance(v, str) else v for k, v in row.items()}
+
+
 def diff_rows(old: list[dict], new: list[dict]) -> str:
+    old, new = [_norm(r) for r in old], [_norm(r) for r in new]
     a = {_key(r, i): r for i, r in enumerate(old)}
     b = {_key(r, i): r for i, r in enumerate(new)}
     added = [k for k in b if k not in a]
@@ -423,14 +490,18 @@ def diff_rows(old: list[dict], new: list[dict]) -> str:
     return "; ".join(part(t, ks) for t, ks in (("thêm", added), ("bớt", removed), ("đổi", changed)) if ks)
 
 
-def derive_overlay(path: Path, prs: list[dict], issues: list[dict], cards: list[dict]) -> list[dict]:
+def derive_overlay(path: Path, prs: list[dict], issues: list[dict], cards: list[dict],
+                   base: list[dict] | None = None) -> list[dict]:
     """Same forward-only rules as derive_pm, applied to the page's hand-edited task docs.
 
     The page's db overlay beats pm.json, so a task edited or re-sent on the page would
-    otherwise stay "Cần làm" after its PR merged. Returns db_write ops (merge, ifVersion).
+    otherwise stay "Cần làm" after its PR merged. A doc may hold only the fields edited on
+    the page, so the pm.json task with the same id is the base (ref, title) (AG-077).
+    Returns db_write ops (merge, ifVersion).
     """
     docs = _load(path) or []
-    tasks = [{**d.get("data", {}), "id": d["id"]} for d in docs]
+    by_id = {t.get("id"): t for t in base or []}
+    tasks = [{**by_id.get(d["id"], {}), **d.get("data", {}), "id": d["id"]} for d in docs]
     old = {t["id"]: t.get("status") for t in tasks}
     derive_pm({"tasks": tasks}, prs, issues, cards)
     ver = {d["id"]: d.get("version") for d in docs}
@@ -472,7 +543,8 @@ def main(argv: list[str] | None = None) -> int:
         pm_changes = derive_pm(pm, prs_all, files["issues"]["rows"], cards)
     elif pm_path:
         log(f"[cảnh báo] không đọc được {pm_path}; bỏ qua pm.json")
-    overlay_ops = derive_overlay(args.overlay, prs_all, files["issues"]["rows"], cards) if args.overlay else []
+    base = (_load(pm_path) or {}).get("tasks", []) if pm_path else []  # before derive_pm moved it
+    overlay_ops = derive_overlay(args.overlay, prs_all, files["issues"]["rows"], cards, base) if args.overlay else []
     for r in files["issues"]["rows"]:
         r.pop("updated", None)  # ISSUES.md rows already carry their own "when"
 

@@ -19,9 +19,11 @@ Từ 16/12/2026 thay cho cách cũ (Claude Code đọc main, PR, phiếu rồi t
 
 Luật cho `pm.json` (task có `ref`):
 
-- `ref` là mã phiếu Antigravity (hoặc tiêu đề bắt đầu `MÃ:`): phiếu Xong → Hoàn thành; Không làm/Bỏ → Đã hủy; Đang làm/Review → Đang làm.
-- `ref` là `AG-xxx`: issue Đã sửa → Hoàn thành; Không làm → Đã hủy.
-- `ref` là `P1`…`P6`: có PR tiêu đề chứa `(Pn)` đang mở → Đang làm; đã merge → **Hoàn thành** (PR đã merge là xong; phần kiểm trên máy xưởng tách thành việc riêng của David, không để việc code treo “Chờ duyệt”). “Chờ duyệt” chỉ dành cho PR đang mở.
+- `ref` là mã phiếu Antigravity (hoặc tiêu đề bắt đầu `MÃ:`): phiếu Xong → Hoàn thành; Không làm/Hoãn/Hủy/Bỏ → Đã hủy; Review → Chờ duyệt; Đang làm → Đang làm. “Chưa xong”, “đợt 1 xong, đợt 2 đang làm” là chưa xong.
+- `ref` là một hoặc nhiều `AG-xxx` (“AG-050, AG-048”; `ref` trống thì lấy mã trong tiêu đề): mọi issue Đã sửa (không tính “một phần”) → Hoàn thành; tất cả Không làm/Không sửa → Đã hủy.
+- `ref` là `P1`…`P6`: PR tiêu đề có thẻ `(Pn)` hoặc `(Pn/Pm)` (chữ `Pn` trần hay `(Pn tài liệu)` không tính): đang mở → Chờ duyệt; nháp → Đang làm; đã merge → **Hoàn thành** (PR đã merge là xong; phần kiểm trên máy xưởng tách thành việc riêng của David, không để việc code treo “Chờ duyệt”). “Chờ duyệt” chỉ dành cho PR đang mở.
+- Việc có trạng thái gõ tay ngoài bộ chuẩn (Cần làm, Đang làm, Chờ duyệt, Hoàn thành, Đã hủy) thì giữ nguyên.
+- Giờ ghi theo một dạng UTC (`+00:00`) để `Z` và `+00:00` không bị báo là đổi; chuỗi cắt ngắn có `…`.
 - `urgent` không ghi: trang tự tính (Cấp bách khi bị chặn, quá hạn, chờ duyệt…). Các phần khác của `pm.json` (decisions, phases, quota, `week`…) giữ nguyên.
 - Trang có lớp cơ sở dữ liệu (`data/pm/...`) đè lên `pm.json`: việc đã sửa tay trên trang thì bản sửa tay thắng.
 
@@ -45,10 +47,10 @@ Tham số: `--pm` (mặc định `<prev>/pm.json`), `--prev` (thư mục chứa 
 claude --model haiku "/dash-sync"
 ```
 
-Skill `.claude/skills/dash-sync/SKILL.md` làm đúng 3 bước: tải `data/pm.json` của trang vào `.dash/in/`, chạy script, đăng các file trong `.dash/out/publish.json` bằng một lần `publish_files` (mode patch). Không đọc spec, PR hay phiếu bằng AI.
+Skill `.claude/skills/dash-sync/SKILL.md`: tải `data/pm.json` và các việc sửa tay (`db_list` của `data/pm/tasks`) vào `.dash/in/`, chạy script với `--overlay`, đăng các file trong `.dash/out/publish.json` bằng một lần `publish_files` (mode patch), rồi đẩy `.dash/out/overlay_ops.json` bằng một lần `db_write`. Không đọc spec, PR hay phiếu bằng AI.
 
 Test: `backend/tests/test_sync_dash.py` (chạy trong `pytest -q` của `backend/`).
 
 ## Việc sửa tay trên trang (overlay)
 
-Việc đã sửa hoặc bấm "Gửi lại Claude" trên trang nằm ở `data/pm/tasks/<id>` và **đè lên** `pm.json`, nên PR đã merge không tự đổi trạng thái của chúng. Thêm `--overlay FILE` (FILE là JSON `[{"id","version","data"}]`, kết quả `db_list` của `data/pm/tasks`): script áp cùng luật tiến-chứ-không-lùi cho các việc này và ghi `.dash/out/overlay_ops.json` (các lệnh `db_write` merge kèm `ifVersion`). Claude đẩy file đó lên trang bằng một lần `db_write`.
+Việc đã sửa hoặc bấm "Gửi lại Claude" trên trang nằm ở `data/pm/tasks/<id>` và **đè lên** `pm.json`, nên PR đã merge không tự đổi trạng thái của chúng. Thêm `--overlay FILE` (FILE là JSON `[{"id","version","data"}]`, kết quả `db_list` của `data/pm/tasks`): script lấy việc cùng `id` trong `pm.json` làm nền (bản ghi trên trang có thể chỉ giữ các trường đã sửa), áp cùng luật tiến-chứ-không-lùi cho các việc này và ghi `.dash/out/overlay_ops.json` (các lệnh `db_write` merge kèm `ifVersion`). Claude đẩy file đó lên trang bằng một lần `db_write`.

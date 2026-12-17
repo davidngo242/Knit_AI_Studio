@@ -4,6 +4,7 @@
 import { useState } from "react";
 import Icon from "./Icon";
 import { useLang } from "@/lib/i18n";
+import { errorText } from "@/lib/api";
 import { stitchNameT } from "@/lib/knit/constants";
 import { type Area, type Lock, type PlanResult, type Step, MAX_CODE } from "@/lib/knit/commands";
 import type { GaugeInfo, GridResult, Project } from "@/lib/knit/types";
@@ -62,7 +63,7 @@ export default function CommandsPanel({ P, g, lock, setLock, sel, setSel, baseAr
   const selText = sel ? t("Vùng chọn: hàng {a}–{b}, kim {c}–{d}", { a: H - sel[2], b: H - sel[0], c: sel[1] + 1, d: sel[3] + 1 }) : t("Chưa chọn vùng, lệnh áp dụng cho cả lưới");
   const exec = async (steps: Step[]) => {
     setErr(""); setBusy(true);
-    try { return await run(steps); } catch (e) { setErr(e instanceof Error ? e.message : t("Lệnh không chạy được")); return false; } finally { setBusy(false); }
+    try { return await run(steps); } catch (e) { setErr(errorText(e, t, t("Lệnh không chạy được"))); return false; } finally { setBusy(false); }
   };
 
   const toggleColor = (c: number) => setLock({ ...lock, color: lock.color.includes(c) ? lock.color.filter((x) => x !== c) : [...lock.color, c].sort((a, b) => a - b) });
@@ -75,7 +76,7 @@ export default function CommandsPanel({ P, g, lock, setLock, sel, setSel, baseAr
   const doPlan = async () => {
     if (!text.trim()) return;
     setErr(""); setBusy(true); setPl(null);
-    try { setPl(await plan(text.trim())); } catch (e) { setErr(e instanceof Error ? e.message : t("AI chưa lập được kế hoạch")); } finally { setBusy(false); }
+    try { setPl(await plan(text.trim())); } catch (e) { setErr(errorText(e, t, t("AI chưa lập được kế hoạch"))); } finally { setBusy(false); }
   };
 
   const doRepeat = () => {

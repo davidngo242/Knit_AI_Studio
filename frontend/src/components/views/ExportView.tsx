@@ -10,6 +10,7 @@ import { simTo } from "@/lib/knit/render";
 import { saveDoc } from "@/lib/knit/docio";
 import { checkGrid } from "@/lib/knit/checks";
 import { originText, useLang } from "@/lib/i18n";
+import { datText } from "@/lib/i18n/dat";
 
 const LBL = { ok: "Đạt", warn: "Xem lại", err: "Lỗi chặn xuất", info: "Cần xác minh" } as const; // dịch khi hiển thị
 const clean = (s: string, n: number) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, n);
@@ -71,7 +72,8 @@ export default function ExportView() {
 
 function StudioExportPanel({ doc, g }: { doc: ExportDoc; g: ExportGrid }) {
   const app = useApp();
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  const num = (n: number | string) => (lang === "en" ? String(n) : vn(n)); // dấu thập phân theo ngôn ngữ (AG-088)
   const [machine, setMachine] = useState<string>(MACHINES[0].id);
   const [yarnType, setYarnType] = useState("");
   const [code, setCode] = useState("");
@@ -122,7 +124,7 @@ function StudioExportPanel({ doc, g }: { doc: ExportDoc; g: ExportGrid }) {
       setDone({ name, size: blob.size, url });
       app.toast(t("Gói đã sẵn sàng, đang tải về"));
     } catch (e) {
-      setErr(e instanceof Error ? e.message : t("Không tạo được gói"));
+      setErr(errorText(e, t, t("Không tạo được gói")));
     } finally { setBusy(false); }
   };
 
@@ -133,7 +135,7 @@ function StudioExportPanel({ doc, g }: { doc: ExportDoc; g: ExportGrid }) {
           <div className="chk">
             {L.map((c) => (
               <div key={c.t}>
-                <span className={"pill " + (c.l === "info" ? "warn" : c.l)}>{t(LBL[c.l])}</span>
+                <span className={"pill " + c.l}>{t(LBL[c.l])}</span>
                 <span><b>{c.t}</b><p>{c.d}</p></span>
                 {(c.act === "apply" || c.act === "adj" || c.l === "err") && (
                   <span className="acts">
@@ -162,7 +164,7 @@ function StudioExportPanel({ doc, g }: { doc: ExportDoc; g: ExportGrid }) {
               <li><span title={`${nm}-mockup.png`}>{breakFileName(`${nm}-mockup.png`)}</span><span className="muted">{t("ảnh mô phỏng gửi khách")}</span></li>
               <li><span title={`${nm}-phieu-thong-so.pdf`}>{breakFileName(`${nm}-phieu-thong-so.pdf`)}</span><span className="muted">{t("phiếu thông số, in được")}</span></li>
               <li><span title={`${nm}-luoi.json`}>{breakFileName(`${nm}-luoi.json`)}</span><span className="muted">{t("lưới + bảng màu để nạp lại")}</span></li>
-              <li className="off"><span title={`${nm}.dat`}>{breakFileName(`${nm}.dat`)}</span><span className="muted">{t("mở trong KnitPaint → ra .000 · chờ bảng mã xưởng")}</span></li>
+              <li className="off"><span title={`${nm}.dat`}>{breakFileName(`${nm}.dat`)}</span><span className="muted">{t("gói này chưa xuất .DAT thân áo; ghi chữ bo cổ vào .DAT có sẵn ở tab “Ghi chữ vào bo cổ”")}</span></li>
             </ul>
             <div style={{ marginTop: 12 }}>
               {block ? <div className="block err" id="xBlockMsg"><Icon n="alert" /><span>{t("Còn {n} lỗi chặn, sửa xong mới tải được", { n: blockN })}</span></div>
@@ -185,8 +187,8 @@ function StudioExportPanel({ doc, g }: { doc: ExportDoc; g: ExportGrid }) {
           </div>
           <div className="panel"><h2>{t("Phiếu thông số")}</h2>
             <div className="tw"><table><tbody>
-              {([["Mẫu", P.name], ["Khách hàng", P.customer || "–"], ["Hình mảnh", `${t(pieceOf(P.piece).n)} · ${vn(P.wcm)}×${vn(P.hcm)} cm`], ["Máy / cỡ kim", `${t(MACHINES.find((m) => m.id === machine)?.label ?? "")} · ${P.gauge}`],
-                ["Mật độ", t("~{a} kim/cm × {b} hàng/cm", { a: vn(G.npc.toFixed(2)), b: vn(G.rpc.toFixed(2)) }) + (G.pending ? " " + t("(tạm)") : "")], ["Lưới", t("{w} kim × {h} hàng", { w: P.W, h: P.H })], ["Float còn lại", t("{n} đoạn > {m} mũi", { n: g.list.length, m: doc.set.fl })], ["Nguồn", originText(P.origin, t)]] as [string, string][])
+              {([["Mẫu", P.name], ["Khách hàng", P.customer || "–"], ["Hình mảnh", `${t(pieceOf(P.piece).n)} · ${num(P.wcm)}×${num(P.hcm)} cm`], ["Máy / cỡ kim", `${t(MACHINES.find((m) => m.id === machine)?.label ?? "")} · ${P.gauge}`],
+                ["Mật độ", t("~{a} kim/cm × {b} hàng/cm", { a: num(G.npc.toFixed(2)), b: num(G.rpc.toFixed(2)) }) + (G.pending ? " " + t("(tạm)") : "")], ["Lưới", t("{w} kim × {h} hàng", { w: P.W, h: P.H })], ["Float còn lại", t("{n} đoạn > {m} mũi", { n: g.list.length, m: doc.set.fl })], ["Nguồn", originText(P.origin, t)]] as [string, string][])
                 .map(([k, v]) => <tr key={k}><th>{t(k)}</th><td>{v}</td></tr>)}
             </tbody></table></div>
             <div className="sec" style={{ marginTop: 16 }}>{t("Bảng màu sợi (gõ mã sợi của kho)")}</div>
@@ -213,9 +215,11 @@ function parseOptionalInt(raw: string): number | null {
   return Number.isFinite(n) ? Math.trunc(n) : null;
 }
 
+const MAX_TEXT = 40;
+
 function CollarTextPanel() {
   const app = useApp();
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const [file, setFile] = useState<File | null>(null);
   const [dragOver, setDragOver] = useState(false);
   const [inspecting, setInspecting] = useState(false);
@@ -273,7 +277,7 @@ function CollarTextPanel() {
       if (info.pieces.length === 1) setPiece(String(info.pieces[0].index));
     } catch (ex) {
       if (inspectReqRef.current !== reqId) return;
-      setErr(errorText(ex, t, "Không đọc được file .DAT"));
+      setErr(datText(errorText(ex, t, t("Không đọc được file .DAT")), lang));
     } finally {
       if (inspectReqRef.current === reqId) setInspecting(false);
     }
@@ -308,6 +312,13 @@ function CollarTextPanel() {
     setResult(null);
   };
 
+  /* AG-085: hỏi lại trước khi xóa file .DAT vừa ghi xong. */
+  const askReset = () => {
+    if (busy) return;
+    if (result && !window.confirm(t("Bỏ file .DAT vừa ghi và nhập lại từ đầu?"))) return;
+    resetAll();
+  };
+
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!file || busy) return;
@@ -334,7 +345,7 @@ function CollarTextPanel() {
       app.toast(t("Đã ghi chữ vào .DAT xong"));
     } catch (ex) {
       if (writeReqRef.current !== reqId) return;
-      setErr(errorText(ex, t, "Không ghi được chữ vào file .DAT"));
+      setErr(datText(errorText(ex, t, t("Không ghi được chữ vào file .DAT")), lang));
     } finally {
       if (writeReqRef.current === reqId) setBusy(false);
     }
@@ -343,6 +354,8 @@ function CollarTextPanel() {
   const selectedPieceIdx = parseOptionalInt(piece);
   const activePiece = inspect?.pieces.find((p) => p.index === selectedPieceIdx) ?? (inspect?.pieces.length === 1 ? inspect.pieces[0] : null);
   const partialXY = (x.trim() !== "") !== (y.trim() !== "");
+  const offline = app.online === false;
+  const textLen = Array.from(text.trim().normalize("NFC")).length;
   const codeEntries = activePiece ? Object.entries(activePiece.codes).slice(0, 6) : [];
   const rep = result?.report;
   const diffEntries = rep ? Object.entries(rep.diff.code_changes) : [];
@@ -354,6 +367,12 @@ function CollarTextPanel() {
         <span className="pill warn">{t("Thử nghiệm, chưa dệt kiểm chứng")}</span>
         <span className="muted">{t("Chỉ đổi các ô nét chữ theo mã mũi có sẵn trong bản vẽ; giữ nguyên header, palette và Option Line.")}</span>
       </div>
+      {offline && (
+        <div className="block err" role="alert">
+          <Icon n="alert" />
+          <span>{t("Chưa kết nối máy chủ KnitAI nên chưa đọc và ghi được file .DAT. Bật backend rồi bấm Thử lại ở thanh trên cùng.")}</span>
+        </div>
+      )}
 
       <div className="dat-grid">
         <div className="panel">
@@ -386,7 +405,7 @@ function CollarTextPanel() {
             <div className="dat-inspect">
               <div className="row" style={{ gap: 6 }}>
                 <span className="chip mono">{t("Kích thước: {w} × {h}", { w: inspect.width, h: inspect.height })}</span>
-                <span className="chip">{inspect.compressed ? t("Có nén LZSS") : t("Không nén")}</span>
+                <span className="chip">{inspect.compressed ? t("File có nén") : t("Không nén")}</span>
                 <span className="chip">{t("Số mảnh: {n}", { n: inspect.pieces.length })}</span>
               </div>
               {inspect.pieces.length === 0 ? (
@@ -397,7 +416,7 @@ function CollarTextPanel() {
                     <li key={p.index}>
                       <div className="row" style={{ gap: 6 }}>
                         <b>{t("Mảnh {index}: {w} × {h} (x={x}, y={y})", { index: p.index, w: p.width, h: p.height, x: p.x, y: p.y })}</b>
-                        {p.option_line && <span className="chip">{t("Có Option Line")}</span>}
+                        {p.option_line && <span className="chip">{t("Có cột Option Line")}</span>}
                       </div>
                       <small className="muted mono">{t("Mã trên mảnh: ")}{Object.entries(p.codes).slice(0, 6).map(([c, n]) => `${c} (${n})`).join(", ")}</small>
                     </li>
@@ -410,8 +429,11 @@ function CollarTextPanel() {
           <form noValidate className="dat-form" onSubmit={onSubmit}>
             <div className="field">
               <label htmlFor="datText">{t("Nội dung chữ")}</label>
-              <input id="datText" className="input" type="text" autoComplete="off" value={text} onChange={(e) => setText(e.target.value)} placeholder={t("VD: KIM 12G")} />
-              <small>{t("Tối đa 40 ký tự theo bộ chữ 12G (dấu tiếng Việt và chữ in hoa/thường theo bảng nét).")}</small>
+              <input id="datText" className="input" type="text" autoComplete="off" value={text} onChange={(e) => setText(e.target.value)} placeholder={t("VD: KIM 12G")} aria-describedby="datTextCount" />
+              <small id="datTextCount">
+                <span className={"mono" + (textLen > MAX_TEXT ? " bad" : "")}>{textLen}/{MAX_TEXT}</span>{" · "}
+                {t("Tối đa 40 ký tự theo bộ chữ 12G (dấu tiếng Việt và chữ in hoa/thường theo bảng nét).")}
+              </small>
             </div>
 
             <div className="dat-row2">
@@ -435,7 +457,7 @@ function CollarTextPanel() {
                     value={t("Mảnh {index} ({w}×{h})", { index: inspect.pieces[0].index, w: inspect.pieces[0].width, h: inspect.pieces[0].height })}
                   />
                 ) : (
-                  <input id="datPiece" className="input" type="number" min={1} value={piece} onChange={(e) => setPiece(e.target.value)} placeholder={t("Tự chọn (nếu chỉ có 1 mảnh)")} />
+                  <input id="datPiece" className="input" type="number" min={1} value={piece} onChange={(e) => setPiece(e.target.value)} placeholder={t("Tự chọn")} title={t("Tự chọn (nếu chỉ có 1 mảnh)")} />
                 )}
                 {inspect && inspect.pieces.length > 1 && !piece.trim() && (x.trim() === "" || y.trim() === "") && (
                   <small>{t("File có {n} mảnh: hãy chọn 1 mảnh hoặc nhập đủ cả x và y.", { n: inspect.pieces.length })}</small>
@@ -443,7 +465,7 @@ function CollarTextPanel() {
               </div>
 
               <div className="field">
-                <label htmlFor="datInk">{t("Mã mũi chữ (ink)")}</label>
+                <label htmlFor="datInk">{t("Mã mũi chữ")}</label>
                 <input id="datInk" className="input" type="number" value={ink} onChange={(e) => setInk(e.target.value)} placeholder={t("Tự chọn")} />
                 <small>{codeEntries.length ? t("Mã trên mảnh: ") + codeEntries.map(([c]) => c).join(", ") : t("Bỏ trống để tự chọn mã mũi trên mảnh.")}</small>
               </div>
@@ -465,17 +487,17 @@ function CollarTextPanel() {
 
             <div className="dat-row3">
               <div className="field">
-                <label htmlFor="datStrokeX">{t("Nét ngang (stroke_x)")}</label>
+                <label htmlFor="datStrokeX">{t("Độ rộng nét (kim)")}</label>
                 <input id="datStrokeX" className="input" type="number" min={2} max={6} value={strokeX} onChange={(e) => setStrokeX(e.target.value)} />
                 <small>2–6</small>
               </div>
               <div className="field">
-                <label htmlFor="datStrokeY">{t("Nét dọc (stroke_y)")}</label>
+                <label htmlFor="datStrokeY">{t("Độ cao nét (hàng)")}</label>
                 <input id="datStrokeY" className="input" type="number" min={2} max={6} value={strokeY} onChange={(e) => setStrokeY(e.target.value)} />
                 <small>2–6</small>
               </div>
               <div className="field">
-                <label htmlFor="datSpacing">{t("Giãn chữ (spacing)")}</label>
+                <label htmlFor="datSpacing">{t("Khoảng cách chữ (kim)")}</label>
                 <input id="datSpacing" className="input" type="number" min={0} max={4} value={spacing} onChange={(e) => setSpacing(e.target.value)} />
                 <small>0–4</small>
               </div>
@@ -510,21 +532,11 @@ function CollarTextPanel() {
               </div>
             )}
 
-            {busy && (
-              <div className="dat-busy" role="status" aria-live="polite">
-                <span className="spin" aria-hidden="true" />
-                <div>
-                  <b>{t("Đang ghi chữ vào file .DAT…")}</b>
-                  <small className="muted" style={{ display: "block" }}>{t("Bản vẽ lớn có thể mất khoảng 15–20 giây để tạo xong và dựng ảnh xem trước.")}</small>
-                </div>
-              </div>
-            )}
-
             <div className="row">
-              <button type="submit" className="btn primary" disabled={busy || !file}>
+              <button type="submit" className="btn primary" disabled={busy || !file || offline}>
                 {busy ? <><span className="spin" aria-hidden="true" />{t("Đang xử lý…")}</> : <><Icon n="pen" />{t("Ghi chữ vào .DAT")}</>}
               </button>
-              <button type="button" className="btn" disabled={busy && !file} onClick={resetAll}>{t("Đặt lại")}</button>
+              <button type="button" className="btn" disabled={busy || (!file && !result && !err && !text.trim())} onClick={askReset}>{t("Đặt lại")}</button>
             </div>
           </form>
         </div>
@@ -581,7 +593,7 @@ function CollarTextPanel() {
                 {rep.warnings.length > 0 ? (
                   <ul className="dat-warns">
                     {rep.warnings.map((w, idx) => (
-                      <li key={idx}>{w}</li>
+                      <li key={idx}>{datText(w, lang)}</li>
                     ))}
                   </ul>
                 ) : (
@@ -595,12 +607,12 @@ function CollarTextPanel() {
                   <dt>{t("Số ô đã đổi")}</dt><dd className="mono">{rep.diff.changed}</dd>
                   <dt>{t("Ngoài vùng chữ")}</dt><dd className={"mono " + (rep.diff.outside !== 0 ? "bad" : "good")}>{rep.diff.outside}</dd>
                   <dt>{t("Mảnh")}</dt><dd className="mono">#{rep.piece.index} · {rep.piece.width} × {rep.piece.height}</dd>
-                  <dt>{t("Vùng chữ (text_box)")}</dt><dd className="mono">x={rep.text_box.x}, y={rep.text_box.y} · {rep.text_box.width} × {rep.text_box.height}</dd>
-                  <dt>{t("Vùng ghi (region)")}</dt><dd className="mono">x={rep.region.x}, y={rep.region.y} · {rep.region.width} × {rep.region.height}</dd>
+                  <dt>{t("Vùng chữ")}</dt><dd className="mono">x={rep.text_box.x}, y={rep.text_box.y} · {rep.text_box.width} × {rep.text_box.height}</dd>
+                  <dt>{t("Vùng đã xử lý")}</dt><dd className="mono">x={rep.region.x}, y={rep.region.y} · {rep.region.width} × {rep.region.height}</dd>
                   <dt>{t("Mã chữ / nền")}</dt><dd className="mono">{rep.ink_code} / [{rep.background_codes.join(", ")}]</dd>
                   <dt>{t("Tương phản / số ô nét")}</dt><dd className="mono">{Math.round(rep.contrast * 100)}% · {rep.letter_cells}</dd>
                   <dt>{t("Chi tiết đổi mã")}</dt><dd className="mono">{diffEntries.length ? diffEntries.map(([k, v]) => `${k}: ${v}`).join(", ") : "–"}</dd>
-                  <dt>{t("Cấu trúc file gốc")}</dt><dd>{intact ? t("Giữ nguyên kích thước, header, palette, wrapper") : t("Có sai khác cấu trúc ngoài vùng chữ")}</dd>
+                  <dt>{t("Cấu trúc file gốc")}</dt><dd>{intact ? t("Giữ nguyên kích thước, phần đầu file và bảng màu") : t("Có sai khác cấu trúc ngoài vùng chữ")}</dd>
                 </dl>
               </div>
             </div>

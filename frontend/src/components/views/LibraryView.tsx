@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Icon from "../Icon";
 import { freshWz, go, useApp } from "../store";
-import { ApiError, deleteProject, getProject, listProjects, lockProject, type ProjectSummary } from "@/lib/api";
+import { deleteProject, getProject, listProjects, lockProject, type ProjectSummary, errorText } from "@/lib/api";
 import { docFromRecord, seedLibrary } from "@/lib/knit/docio";
 import { LIB_SEEDS, PIECES, PRODUCTS, pieceOf } from "@/lib/knit/constants";
 import { useLang } from "@/lib/i18n";
@@ -51,7 +51,7 @@ export default function LibraryView() {
         }
         if (alive) { setItems(rows); setErr(""); }
       } catch (e) {
-        if (alive) setErr(e instanceof ApiError ? e.message : t("Không tải được thư viện."));
+        if (alive) setErr(errorText(e, t, t("Không tải được thư viện.")));
       }
     }, q ? 250 : 0);
     return () => { alive = false; clearTimeout(tm); };
@@ -80,7 +80,7 @@ export default function LibraryView() {
         go("studio");
       }
     } catch (e) {
-      toast(e instanceof Error ? e.message : t("Không mở được mẫu"));
+      toast(errorText(e, t, t("Không mở được mẫu")));
     } finally {
       setBusy(null);
     }
@@ -96,7 +96,7 @@ export default function LibraryView() {
       toast(t("Đã xóa “{name}”", { name: it.name }));
       setReload((n) => n + 1);
     } catch (e) {
-      toast(e instanceof Error ? e.message : t("Không xóa được"));
+      toast(errorText(e, t, t("Không xóa được")));
     }
   };
 

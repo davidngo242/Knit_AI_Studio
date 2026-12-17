@@ -5,7 +5,7 @@ import Icon from "../Icon";
 import CommandsPanel from "../CommandsPanel";
 import ParamField from "../ParamField";
 import { freshWz, go, hhmm, useApp, vn } from "../store";
-import { aiExplain, type Advice } from "@/lib/api";
+import { aiExplain, type Advice, errorText } from "@/lib/api";
 import { AUTO_TUCK_LABEL, CODES, pieceOf, readableTextColor, stitchNameT } from "@/lib/knit/constants";
 import { CODE_GROUPS, CODE_MAP, OPTION_LINES, isUnverified } from "@/lib/knit/stitchCodes";
 import { stitchSymbol } from "@/lib/knit/stitchSymbol";
@@ -102,6 +102,9 @@ function Studio() {
   const rc = useRef<HTMLCanvasElement>(null), rr = useRef<HTMLCanvasElement>(null), lf = useRef<HTMLCanvasElement>(null), fc = useRef<HTMLCanvasElement>(null);
   const simRef = useRef<HTMLCanvasElement>(null), simPane = useRef<HTMLDivElement>(null);
   const hist = useRef<Hist[]>([]), redoS = useRef<Redo[]>([]);
+  /* AG-086: số bước hoàn tác/làm lại giữ ở state để khóa nút khi lịch sử rỗng (không đọc ref lúc render). */
+  const [hc, setHc] = useState({ u: 0, r: 0 });
+  const syncHist = () => setHc({ u: hist.current.length, r: redoS.current.length });
   const selDrag = useRef<[number, number] | null>(null);
   const down = useRef(false), pan = useRef<{ x: number; y: number; l: number; t: number } | null>(null), lastCell = useRef<[number, number] | null>(null);
   const flash = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -117,16 +120,17 @@ function Studio() {
   const commit = useCallback((next: Partial<Pick<Doc, "set" | "edits" | "sedits">>) => app.updateDoc({ ...doc, ...next }), [app, doc]);
   const push = (k: "e" | "s", add: Edit[]) => {
     if (!add.length) return;
-    hist.current.push({ k, n: add.length }); redoS.current = [];
+    hist.current.push({ k, n: add.length }); redoS.current = []; syncHist();
     commit(k === "e" ? { edits: [...doc.edits, ...add] } : { sedits: [...doc.sedits, ...add] });
   };
   const pushBoth = (e: Edit[], sx: Edit[]) => {
     if (!e.length && !sx.length) return;
-    hist.current.push({ k: "b", n: e.length, ns: sx.length }); redoS.current = [];
+    hist.current.push({ k: "b", n: e.length, ns: sx.length }); redoS.current = []; syncHist();
     commit({ edits: [...doc.edits, ...e], sedits: [...doc.sedits, ...sx] });
   };
   const restore = (sn: Snap) => { setSelA(null); setHover(null); app.updateDoc({ ...doc, ...sn }); };
-  const undo = () => {
+  const undo = () => { undoStep(); syncHist(); };
+  const undoStep = () => {
     const h = hist.current.pop(); if (!h) return;
     if (h.k === "snap") { redoS.current.push({ k: "snap", items: [], prev: h.prev, next: h.next }); restore(h.prev!); return; }
     if (h.k === "b") {
@@ -138,7 +142,8 @@ function Studio() {
     redoS.current.push({ k: h.k, items });
     commit(h.k === "s" ? { sedits: arr } : { edits: arr });
   };
-  const redo = () => {
+  const redo = () => { redoStep(); syncHist(); };
+  const redoStep = () => {
     const h = redoS.current.pop(); if (!h) return;
     if (h.k === "snap") { hist.current.push({ k: "snap", n: 0, prev: h.prev, next: h.next }); restore(h.next!); return; }
     if (h.k === "b") { hist.current.push({ k: "b", n: h.items.length, ns: h.sitems?.length ?? 0 }); commit({ edits: [...doc.edits, ...h.items], sedits: [...doc.sedits, ...(h.sitems ?? [])] }); return; }
@@ -170,7 +175,7 @@ function Studio() {
       const nb = bake(P, set, res.canvas), prev: Snap = { P, set, edits: doc.edits, sedits: doc.sedits };
       const next: Snap = { P: nb.P, set: nb.set, edits: nb.edits, sedits: nb.sedits };
       KEYS.set(nb.P, keyOf(P));  // cùng khóa: Studio không khởi tạo lại, giữ lịch sử hoàn tác
-      hist.current.push({ k: "snap", n: 0, prev, next }); redoS.current = [];
+      hist.current.push({ k: "snap", n: 0, prev, next }); redoS.current = []; syncHist();
       setSelA(null); setBaseArea(null);
       app.updateDoc({ ...doc, ...next });
     }
@@ -196,7 +201,7 @@ function Studio() {
       app.toast(t("Đã lưu “{name}” vào thư viện", { name: P.name }));
       return true;
     } catch (e) {
-      app.toast(e instanceof Error ? e.message : t("Không lưu được"));
+      app.toast(errorText(e, t, t("Không lưu được")));
       return false;
     } finally { setSaving(false); }
   }, [app, doc, G, P.name, t]);
@@ -452,7 +457,7 @@ function Studio() {
     const key = it.t + JSON.stringify(it.params ?? {});
     setAdvice({ key, a: null });
     try { setAdvice({ key, a: await aiExplain({ kind: it.kind, gauge: P.gauge, ...it.params }) }); }
-    catch (e) { setAdvice({ key, a: null, err: e instanceof Error ? e.message : t("Không hỏi được AI") }); }
+    catch (e) { setAdvice({ key, a: null, err: errorText(e, t, t("Không hỏi được AI")) }); }
   };
   const locRows: [Level, number, number, string][] = [
     ...g.adj.map((a) => ["err", a[0], a[1], t("Hai mũi bắt sợi liền nhau")] as [Level, number, number, string]),
@@ -501,8 +506,8 @@ function Studio() {
               <button key={tl} className="tool" aria-pressed={tool === tl} title={t(ti)} aria-label={t(ti)} onClick={() => chooseTool(tl)}><Icon n={ic} /></button>
             ))}
             <span style={{ flex: 1 }} />
-            <button className="tool" title={t("Hoàn tác (Ctrl+Z)")} aria-label={t("Hoàn tác")} onClick={undo}><Icon n="undo" /></button>
-            <button className="tool" title={t("Làm lại (Ctrl+Y)")} aria-label={t("Làm lại")} onClick={redo}><Icon n="redo" /></button>
+            <button className="tool" title={t("Hoàn tác (Ctrl+Z)")} aria-label={t("Hoàn tác")} disabled={hc.u === 0} onClick={undo}><Icon n="undo" /></button>
+            <button className="tool" title={t("Làm lại (Ctrl+Y)")} aria-label={t("Làm lại")} disabled={hc.r === 0} onClick={redo}><Icon n="redo" /></button>
             <button className="tool" title={cbg === "grey" ? t("Nền lưới tối") : t("Nền lưới xám")} aria-label={cbg === "grey" ? t("Nền lưới tối") : t("Nền lưới xám")} aria-pressed={cbg === "dark"} onClick={() => setCbg(cbg === "grey" ? "dark" : "grey")}><span aria-hidden="true">◐</span></button>
             <button className="tool" title={t("Phím tắt (?)")} aria-label={t("Phím tắt")} aria-expanded={keysOpen} aria-controls="keysPop" onClick={() => setKeysOpen((v) => !v)}><span aria-hidden="true">?</span></button>
             <button className="tool" title={t("Ẩn/hiện bảng bên phải")} aria-label={t("Ẩn hiện bảng phải")} onClick={() => setRclosed((v) => !v)}><Icon n="panel" /></button>
@@ -601,7 +606,7 @@ function Studio() {
                   <div className="codeinfo"><label className="codein">{t("Mã")} <input type="number" min={0} max={MAX_CODE} value={pen} aria-label={t("Nhập mã mũi 0–255")} onChange={(e) => { const v = Math.round(+e.target.value); if (v >= 0 && v <= MAX_CODE) { setPen(v); if (view !== "stitch") setView("stitch"); } }} /></label>
                     <b>{stitchNameT(pen, t)}{isUnverified(pen) && <i className="tmp">{t("chưa kiểm chứng")}</i>}</b>
                     {CODE_MAP[pen] && <span>{t("Nhóm")}: {t(CODE_GROUPS.find((g) => g.id === CODE_MAP[pen].group)?.vi ?? "")}{CODE_MAP[pen].note ? ` · ${t(CODE_MAP[pen].note!)}` : ""}</span>}
-                    <span>{isUnverified(pen) ? t("Chưa kiểm chứng với file .dat thật. Xưởng quy ước ý nghĩa cuối cùng.") : t("Theo quy ước KnitPaint (tạm, chờ bảng mã của xưởng). Mã chưa gán vẫn dùng được, xưởng quy ước ý nghĩa.")}</span></div>
+                    <span title={isUnverified(pen) ? t("Chưa kiểm chứng với file .dat thật. Xưởng quy ước ý nghĩa cuối cùng.") : t("Theo quy ước KnitPaint (tạm, chờ bảng mã của xưởng). Mã chưa gán vẫn dùng được, xưởng quy ước ý nghĩa.")}>{isUnverified(pen) ? t("Chưa kiểm chứng với file .dat thật.") : t("Theo KnitPaint, chờ bảng mã xưởng.")}</span></div>
                 </div>
               )}
             </div>

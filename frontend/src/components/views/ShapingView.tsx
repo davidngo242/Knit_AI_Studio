@@ -48,7 +48,7 @@ function Msgs({ list }: { list: ShapeMsg[] }) {
   return (
     <ul style={{ listStyle: "none", padding: 0, margin: "8px 0", display: "grid", gap: 4 }}>
       {list.map((m, i) => (
-        <li key={i} className="row" style={{ gap: 8, fontSize: 13, color: m.level === "error" ? "var(--danger, #b3261e)" : undefined }}>
+        <li key={i} className="row" style={{ gap: 8, fontSize: 13, color: m.level === "error" ? "var(--err)" : undefined }}>
           <Icon n={icon[m.level]} /><span>{t(m.msg, m.params)}</span>
         </li>
       ))}
@@ -169,6 +169,7 @@ export default function ShapingView() {
           <p>{t("Nhập số đo và mật độ, nhận số kim, số hàng, lịch tăng giảm và hình dáng từng mảnh. Nhảy size từ size gốc theo gia số.")}</p>
         </div>
       </div>
+      {app.online === false && <div className="block warn" role="status"><Icon n="alert" /><span>{t("Cần máy chủ KnitAI để tải số mặc định và tính dáng.")}</span></div>}
 
       <div className="panel" style={{ display: "grid", gap: 14 }}>
         <div className="row">
@@ -231,7 +232,7 @@ export default function ShapingView() {
           <button className="btn" onClick={() => load(preset)} disabled={busy}><Icon n="regen" />{t("Về số mặc định")}</button>
           {def?.max_needles ? <span style={{ fontSize: 13, color: "var(--muted)" }}>{t("Giường máy dùng được {n} kim", { n: def.max_needles })}</span> : null}
         </div>
-        {err && <div role="alert" className="row" style={{ color: "var(--danger, #b3261e)" }}><Icon n="alert" />{err}</div>}
+        {err && <div role="alert" className="block err"><Icon n="alert" /><span>{err}</span></div>}
       </div>
 
       {grade && (

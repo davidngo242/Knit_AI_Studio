@@ -6,8 +6,7 @@ import { useApp } from "../store";
 import { useT } from "@/lib/i18n";
 import {
   aiDisconnect, aiProviders, aiSaveProvider, aiSetTasks, aiTest, getStorage, imageAi, imageDisconnect, imageSaveProvider, imageSetActive, imageSetLimit, imageTest,
-  reindexStorage, setStorage, type AiModule, type AiProviders, type ImageAi, type StorageInfo,
-} from "@/lib/api";
+  reindexStorage, setStorage, type AiModule, type AiProviders, type ImageAi, type StorageInfo, errorText } from "@/lib/api";
 
 type TestOut = { ok: boolean; ms?: number; sample?: string; error?: string };
 type TestRes = TestOut | "busy";
@@ -45,17 +44,17 @@ function ModuleCard<P>({ m, onChange, ops }: { m: AiModule; onChange: (p: P) => 
       setVals((v) => Object.fromEntries(Object.entries(v).map(([k, x]) => [k, m.fields.find((f) => f.key === k)?.secret ? "" : x])));
       app.toast(t("Đã lưu {name}", { name: t(m.label) }));
       setOpen(false);
-    } catch (e) { setErr(e instanceof Error ? e.message : t("Không lưu được")); }
+    } catch (e) { setErr(errorText(e, t, t("Không lưu được"))); }
     finally { setBusy(false); }
   };
   const runTest = async () => {
     setTest("busy");
-    try { setTest(await ops.test(m.id)); } catch (e) { setTest({ ok: false, error: e instanceof Error ? e.message : t("Không gọi được") }); }
+    try { setTest(await ops.test(m.id)); } catch (e) { setTest({ ok: false, error: errorText(e, t, t("Không gọi được")) }); }
   };
   const disconnect = async () => {
     if (!window.confirm(t("Ngắt kết nối {name}? Khóa đã lưu trên máy chủ sẽ bị xóa, {note}.", { name: t(m.label), note: t(ops.disconnectNote) }))) return;
     try { onChange(await ops.disconnect(m.id)); app.toast(t("Đã ngắt {name}", { name: t(m.label) })); setTest(null); }
-    catch (e) { setErr(e instanceof Error ? e.message : t("Không ngắt được")); }
+    catch (e) { setErr(errorText(e, t, t("Không ngắt được"))); }
   };
 
   return (
@@ -109,12 +108,12 @@ function ImagePanel() {
   useEffect(() => {
     if (online !== true) return;
     let alive = true;
-    imageAi().then((d) => { if (alive) { setData(d); setErr(""); } }).catch((e) => { if (alive) setErr(e instanceof Error ? e.message : t("Không tải được")); });
+    imageAi().then((d) => { if (alive) { setData(d); setErr(""); } }).catch((e) => { if (alive) setErr(errorText(e, t, t("Không tải được"))); });
     return () => { alive = false; };
   }, [online, t]);
 
   const act = async (fn: () => Promise<ImageAi>, ok: string) => {
-    try { setData(await fn()); app.toast(ok); } catch (e) { app.toast(e instanceof Error ? e.message : t("Không đổi được")); }
+    try { setData(await fn()); app.toast(ok); } catch (e) { app.toast(errorText(e, t, t("Không đổi được"))); }
   };
 
   if (online !== true) return null;
@@ -160,14 +159,14 @@ function StoragePanel() {
   useEffect(() => {
     if (online !== true) return;
     let alive = true;
-    getStorage().then((d) => { if (alive) { setInfo(d); setDir(d.library_dir); } }).catch((e) => { if (alive) setErr(e instanceof Error ? e.message : t("Không tải được")); });
+    getStorage().then((d) => { if (alive) { setInfo(d); setDir(d.library_dir); } }).catch((e) => { if (alive) setErr(errorText(e, t, t("Không tải được"))); });
     return () => { alive = false; };
   }, [online, t]);
 
   const run = async (fn: () => Promise<StorageInfo>, ok: string) => {
     setBusy(true); setErr("");
     try { const d = await fn(); setInfo(d); setDir(d.library_dir); app.toast(ok); }
-    catch (e) { setErr(e instanceof Error ? e.message : t("Không lưu được")); }
+    catch (e) { setErr(errorText(e, t, t("Không lưu được"))); }
     finally { setBusy(false); }
   };
 
@@ -204,7 +203,7 @@ export default function SettingsView() {
   useEffect(() => {
     if (online !== true) return;
     let alive = true;
-    aiProviders().then((d) => { if (alive) { setData(d); setErr(""); } }).catch((e) => { if (alive) setErr(e instanceof Error ? e.message : t("Không tải được")); });
+    aiProviders().then((d) => { if (alive) { setData(d); setErr(""); } }).catch((e) => { if (alive) setErr(errorText(e, t, t("Không tải được"))); });
     return () => { alive = false; };
   }, [online, t]);
 
@@ -212,7 +211,7 @@ export default function SettingsView() {
   const setTask = async (task: string, pid: string) => {
     if (!data) return;
     try { change(await aiSetTasks({ ...data.tasks, [task]: pid })); app.toast(t("Đã đổi module AI")); }
-    catch (e) { app.toast(e instanceof Error ? e.message : t("Không đổi được")); }
+    catch (e) { app.toast(errorText(e, t, t("Không đổi được"))); }
   };
 
   return (
@@ -221,7 +220,7 @@ export default function SettingsView() {
         <p>{t("AI chỉ hiểu mô tả và giải thích lỗi. Lưới mũi, kiểm lỗi và file BMP luôn do engine tất định làm. Không kết nối gì thì app vẫn chạy bằng bộ luật tích hợp, miễn phí.")}</p></div></header>
       {online === false && <div className="block warn"><Icon n="alert" /><span>{t("Cần máy chủ KnitAI để xem và đổi kết nối AI.")}</span></div>}
       {err && <div className="block err"><Icon n="alert" /><span>{err}</span></div>}
-      {online && !data && !err && <p className="muted"><span className="spin" /> {t("Đang tải…")}</p>}
+      {online && !data && !err && <p className="muted" role="status" aria-busy="true"><span className="spin" /> {t("Đang tải…")}</p>}
       {data && (
         <>
           <div className="panel" style={{ marginBottom: 20 }}>

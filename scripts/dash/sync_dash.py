@@ -323,7 +323,7 @@ def fetch_prs() -> list[dict]:
         prs.append({"number": p["number"], "title": p["title"], "branch": p["head"]["ref"],
                     "state": "Nháp" if p.get("draft") else "Đang mở",
                     "updated": p["updated_at"], "url": p["html_url"]})
-    for p in github_get(f"repos/{SLUG}/pulls?state=closed&sort=updated&direction=desc&per_page=10"):
+    for p in github_get(f"repos/{SLUG}/pulls?state=closed&sort=updated&direction=desc&per_page=30"):
         if p.get("merged_at"):
             prs.append({"number": p["number"], "title": p["title"], "branch": p["head"]["ref"],
                         "state": "Đã merge", "updated": p["merged_at"], "url": p["html_url"]})

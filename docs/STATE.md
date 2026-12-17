@@ -18,7 +18,7 @@ Kế hoạch đầy đủ, tiêu chí xong, thứ tự cắt: `docs/g0/ke-hoach-
 | FIX-AG | AG-064, AG-047, AG-057 | Xong, PR #181. Đã xóa `MachinePicker.tsx` (David duyệt 16/12) |
 | UI-008 | Màn “Ghi chữ vào bo cổ” (Antigravity) | API P4 đã có, làm được (phiếu ghi sẵn tham số) |
 
-Test gần nhất: `pytest -q` 802 pass, 1 skip, 1 xfail (17/12, sửa AG-069..074).
+Test gần nhất: `pytest -q` 805 pass, 1 skip, 1 xfail (17/12, sửa AG-069..074).
 
 ## Việc tiếp theo
 

@@ -256,6 +256,7 @@ def test_api_inspect_and_text():
 @pytest.mark.parametrize("content, data, status", [
     (b"", {"text": "A"}, 400),
     (b"not a drawing", {"text": "A"}, 422),
+    (b"\x00" * 40, {"text": "A"}, 422),
     (None, {"text": "KIM", "ink": 1}, 422),
     (None, {"text": "€"}, 422),
     (None, {"text": "A", "stroke_x": 1}, 422),
@@ -338,3 +339,12 @@ def test_panel_near_edge_reports_margin():  # AG-074
     with pytest.raises(DatTextError, match="cách mép mảnh"):
         write_text(src, "A", piece=1, x=60, y=10, panel=True)
     assert write_text(src, "A", piece=1, x=62, y=12, panel=True).report["panel"]
+
+
+def test_unreadable_dat_message_is_vietnamese_only():  # AG-070
+    for content in (b"not a drawing", drawing(bed())[:60]):
+        for url, kw in (("/api/dat/text", {"data": {"text": "A"}}), ("/api/dat/inspect", {})):
+            r = client.post(url, files={"file": ("a.DAT", content)}, **kw)
+            assert r.status_code == 422 and r.json()["detail"] == dat_text.UNREADABLE_MESSAGE
+    with pytest.raises(DatTextError, match="hỏng hoặc không phải"):
+        write_text(b"junk", "A")

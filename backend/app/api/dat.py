@@ -40,7 +40,7 @@ def inspect_dat(file: UploadFile = File(...)) -> dict:
         img = read_dat(_read_upload(file))
         pieces = dat_text.describe_pieces(img)
     except DatFormatError as e:
-        raise HTTPException(422, f"Không đọc được file .DAT: {e}") from e
+        raise HTTPException(422, dat_text.UNREADABLE_MESSAGE) from e
     except DatTextError as e:
         raise HTTPException(422, str(e)) from e
     return {"status": dat_text.STATUS_LABEL, "width": img.width, "height": img.height,

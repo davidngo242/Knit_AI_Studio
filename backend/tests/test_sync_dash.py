@@ -116,7 +116,7 @@ def test_derive_pm_moves_status_forward_only():
         sync.parse_cards("docs/tasks/ui/README.md", UI)[:1]
     changes = sync.derive_pm(pm, prs, issues, cards)
     t = {x["id"]: x for x in pm["tasks"]}
-    assert t["T-p1"]["status"] == "Chờ duyệt"
+    assert t["T-p1"]["status"] == "Hoàn thành"
     assert t["T-p1"]["updated"] == "2026-12-15T07:30:00Z"
     assert t["T-p1"]["result"].startswith("PR #169 đã merge 15/12")
     assert t["T-p4"]["status"] == "Đang làm"
@@ -167,7 +167,7 @@ def test_main_offline_end_to_end(tmp_path, capsys):
     assert sync.main(["--repo", str(repo), "--ref", "HEAD", "--offline", "--prev", str(prev),
                       "--out", str(out)]) == 0
     printed = capsys.readouterr().out
-    assert "T-p1: Cần làm -> Chờ duyệt" in printed
+    assert "T-p1: Cần làm -> Hoàn thành" in printed
 
     publish = json.loads((out / "publish.json").read_text(encoding="utf-8"))
     assert sorted(p["as"] for p in publish) == sorted(
@@ -180,6 +180,6 @@ def test_main_offline_end_to_end(tmp_path, capsys):
     prs = json.loads((out / "data" / "prs.json").read_text(encoding="utf-8"))
     assert prs["rows"][0]["number"] == 169 and "bản cũ" in prs["meta"][0]["value"]
     pm = json.loads((out / "data" / "pm.json").read_text(encoding="utf-8"))
-    assert pm["week"] == {"title": "W"} and pm["tasks"][0]["status"] == "Chờ duyệt"
+    assert pm["week"] == {"title": "W"} and pm["tasks"][0]["status"] == "Hoàn thành"
     issues = json.loads((out / "data" / "issues.json").read_text(encoding="utf-8"))
     assert "updated" not in issues["rows"][0]

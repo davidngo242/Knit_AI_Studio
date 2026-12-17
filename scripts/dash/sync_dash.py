@@ -271,8 +271,8 @@ def derive_pm(pm: dict, prs: list[dict], issues: list[dict], cards: list[dict]) 
       - ref is an Antigravity card id (or title starts with "<id>:"): card done -> Hoàn thành
         ("Không làm" -> Đã hủy); card "Đang làm"/"Review" -> Đang làm.
       - ref is an AG-xxx issue: issue fixed -> Hoàn thành ("Không làm" -> Đã hủy).
-      - ref is a plan code P<n>: open PR titled "(P<n>)" -> Đang làm; merged PR -> Chờ duyệt
-        (David checks the plan's done criteria, the script does not judge them).
+      - ref is a plan code P<n>: open PR titled "(P<n>)" -> Đang làm; merged PR -> Hoàn thành
+        (a merged PR is done; shop-floor checks are separate tasks owned by David).
     """
     changes: list[str] = []
     by_card = {c["id"]: c for c in cards}
@@ -306,8 +306,8 @@ def derive_pm(pm: dict, prs: list[dict], issues: list[dict], cards: list[dict]) 
             merged = [p for p in hits if p["state"] == "Đã merge"]
             if merged:
                 p = max(merged, key=lambda x: x["updated"])
-                _advance(t, "Chờ duyệt", p["updated"],
-                         f"PR #{p['number']} đã merge {ddmm(p['updated'])}; chờ đối chiếu tiêu chí xong",
+                _advance(t, "Hoàn thành", p["updated"],
+                         f"PR #{p['number']} đã merge {ddmm(p['updated'])}",
                          f"PR #{p['number']} đã merge", changes)
             elif any(p["state"] in ("Đang mở", "Nháp") for p in hits):
                 p = next(p for p in hits if p["state"] in ("Đang mở", "Nháp"))

@@ -15,9 +15,9 @@ from PIL import Image
 from pydantic import BaseModel, Field, field_validator
 
 from app.ai import image, providers, segment, service
+from app.ai.intent import Advice, DesignIntent, ExplainRequest, ParseRequest
 from app.api.grid import image_to_grid
 from app.config import load_machines
-from app.ai.intent import Advice, DesignIntent, ExplainRequest, ParseRequest
 
 router = APIRouter(prefix="/api/ai", tags=["ai"])
 

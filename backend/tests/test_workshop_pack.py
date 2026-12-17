@@ -2,8 +2,9 @@
 import json
 from pathlib import Path
 
-from engine import dat_io, workshop_pack
+from engine import dat_io
 from engine.workshop_pack import build, main
+
 from tests.test_dat_text import bed, drawing, rib
 
 COLLAR = Path(__file__).parent / "fixtures" / "knitpaint_dat" / "g02_3_polo_collar_12g_8bit_idx1_kp.DAT"

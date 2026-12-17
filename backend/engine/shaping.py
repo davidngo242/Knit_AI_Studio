@@ -100,7 +100,7 @@ class Measurements:
             if not isinstance(v, (int, float)) or v != v or v < 0 or (v == 0 and f.name != "shoulder_slope"):
                 raise ValueError(f"Số đo {f.name} phải > 0")
 
-    def check(self) -> list["Msg"]:
+    def check(self) -> list[Msg]:
         out: list[Msg] = []
         m = self
         if m.shoulder_width > m.chest_width:
@@ -341,7 +341,7 @@ def plan_body(m: Measurements, d: Density, rules: Rules, front: bool = True) -> 
     return Plan(
         piece="body_front" if front else "body_back", label="Thân trước" if front else "Thân sau", cast_on=W, total_rows=total,
         widest=W, stitches_total=sum(width), sections=sections, profile=profile, messages=msgs, density=d,
-        final_needles=final if final > 0 else 0,
+        final_needles=max(0, final),
     )
 
 
@@ -493,6 +493,19 @@ def render_text(plan: Plan) -> str:
 
 
 __all__ = [
-    "Density", "Rules", "Measurements", "Plan", "Msg", "schedule", "plan_body", "plan_sleeve", "plan_garment",
-    "grade", "plan_grading", "density_from_swatch", "render_text", "DEFAULT_GRADE_STEP", "DEFAULT_SIZES",
+    "DEFAULT_GRADE_STEP",
+    "DEFAULT_SIZES",
+    "Density",
+    "Measurements",
+    "Msg",
+    "Plan",
+    "Rules",
+    "density_from_swatch",
+    "grade",
+    "plan_body",
+    "plan_garment",
+    "plan_grading",
+    "plan_sleeve",
+    "render_text",
+    "schedule",
 ]

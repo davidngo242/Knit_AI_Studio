@@ -4,11 +4,11 @@ from __future__ import annotations
 
 from dataclasses import asdict
 
+from engine import shaping as sh
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from app.config import load_machines
-from engine import shaping as sh
 
 router = APIRouter(prefix="/api/shaping", tags=["shaping"])
 

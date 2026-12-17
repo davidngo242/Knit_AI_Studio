@@ -2,8 +2,6 @@ import io
 
 import numpy as np
 import pytest
-from PIL import Image
-
 from engine.bmp_export import (
     BI_RGB,
     EXPORT_PROFILES,
@@ -13,6 +11,7 @@ from engine.bmp_export import (
     export_bmp,
     read_bmp_info,
 )
+from PIL import Image
 
 PALETTE = [(255, 255, 255), (200, 16, 46), (0, 51, 160), (20, 20, 20)]
 

@@ -103,8 +103,7 @@ def download() -> dict:
             if r.status_code != 200:
                 raise SegmentError(f"Không tải được model (mã {r.status_code}).", 502)
             with open(tmp, "wb") as f:
-                for chunk in r.iter_bytes(1 << 20):
-                    f.write(chunk)
+                f.writelines(r.iter_bytes(1 << 20))
         if tmp.stat().st_size < 1_000_000:
             raise SegmentError("File model tải về không hợp lệ (quá nhỏ).", 502)
         os.replace(tmp, p)

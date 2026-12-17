@@ -2,17 +2,21 @@ import io
 
 import numpy as np
 import pytest
-from fastapi.testclient import TestClient
-from PIL import Image
-
 from app.config import load_machines
 from app.main import app
 from engine.denoise import remove_small_clusters
 from engine.float_check import FloatRun, find_floats
 from engine.locate import CheckLimits, check_grid, summarize
-from engine.quantize import (enforce_row_color_limit, colors_per_row, map_to_yarn_palette,
-                             merge_similar_colors, quantize_lab)
+from engine.quantize import (
+    colors_per_row,
+    enforce_row_color_limit,
+    map_to_yarn_palette,
+    merge_similar_colors,
+    quantize_lab,
+)
 from engine.resample import grid_size_for_image, resample_to_grid
+from fastapi.testclient import TestClient
+from PIL import Image
 
 client = TestClient(app)
 
@@ -224,8 +228,8 @@ def test_float_check_follows_back_style():
 
 
 def test_grid_check_api_accepts_back_style():
-    from fastapi.testclient import TestClient
     from app.main import app
+    from fastapi.testclient import TestClient
     client = TestClient(app)
     r = client.post("/api/grid/check", json={"preset_id": "12G", "grid": [[0] * 3 + [1] + [0] * 20 + [1]], "back_style": "bag"})
     assert r.status_code == 200 and r.json()["back_style"] == "bag"
@@ -247,9 +251,8 @@ def test_outside_piece_cells_are_not_yarn():
 
 
 def test_grid_check_api_accepts_outside_cells():
-    from fastapi.testclient import TestClient
-
     from app.main import app
+    from fastapi.testclient import TestClient
 
     client = TestClient(app)
     ok = client.post("/api/grid/check", json={"preset_id": "7G", "grid": [[-1, 0, 0, 0, 0, -1]]})

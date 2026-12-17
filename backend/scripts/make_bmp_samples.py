@@ -10,7 +10,6 @@ import sys
 from pathlib import Path
 
 import numpy as np
-
 from engine.bmp_export import encode_bmp
 
 WHITE, NAVY, RED, BLACK, YELLOW, GREEN = (

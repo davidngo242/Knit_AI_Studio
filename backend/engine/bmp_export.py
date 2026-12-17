@@ -30,9 +30,10 @@ pending the P1 survey, so the variants are kept in ``EXPORT_PROFILES``.
 from __future__ import annotations
 
 import struct
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal, Sequence
+from typing import Literal
 
 import numpy as np
 

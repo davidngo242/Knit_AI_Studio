@@ -4,10 +4,18 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-
 from engine import dat_check, dat_io
-from engine.dat_check import ERROR, INFO, WARNING, Limits, check_bytes, load_limits, yarn_gaps
+from engine.dat_check import (
+    ERROR,
+    INFO,
+    WARNING,
+    Limits,
+    check_bytes,
+    load_limits,
+    yarn_gaps,
+)
 from engine.dat_text import write_text
+
 from tests.test_dat_text import bed, drawing, rib
 
 FIXTURES = Path(__file__).parent / "fixtures" / "knitpaint_dat"

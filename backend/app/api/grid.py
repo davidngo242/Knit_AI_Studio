@@ -6,15 +6,15 @@ import io
 from typing import Literal
 
 import numpy as np
-from fastapi import APIRouter, File, Form, HTTPException, UploadFile
-from pydantic import BaseModel, Field
-from PIL import Image
-
-from app.config import load_machines
 from engine.denoise import mode_filter_preserve_lines, remove_small_clusters
 from engine.locate import CheckLimits, check_grid, summarize
 from engine.quantize import enforce_row_color_limit, merge_similar_colors, quantize_lab
 from engine.resample import grid_size_for_image, resample_to_grid
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from PIL import Image
+from pydantic import BaseModel, Field
+
+from app.config import load_machines
 
 router = APIRouter(prefix="/api", tags=["grid"])
 

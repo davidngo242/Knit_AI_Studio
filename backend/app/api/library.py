@@ -58,7 +58,7 @@ class PatternIn(BaseModel):
         return [c.lower() for c in v]
 
     @model_validator(mode="after")
-    def _gp(self) -> "PatternIn":
+    def _gp(self) -> PatternIn:
         _check_grid_palette(self.grid, self.palette)
         return self
 
@@ -85,7 +85,7 @@ class PatternPatch(BaseModel):
         return v
 
     @model_validator(mode="after")
-    def _gp(self) -> "PatternPatch":
+    def _gp(self) -> PatternPatch:
         if self.grid is not None and self.palette is not None:
             _check_grid_palette(self.grid, self.palette)
         elif self.grid is not None:

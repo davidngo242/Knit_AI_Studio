@@ -19,7 +19,7 @@ class RangedValue(BaseModel):
     source: str = ""
 
     @model_validator(mode="after")
-    def _value_in_range(self) -> "RangedValue":
+    def _value_in_range(self) -> RangedValue:
         lo, hi = self.range
         if not lo <= self.value <= hi:
             raise ValueError(f"value {self.value} nằm ngoài range {self.range}")
@@ -55,7 +55,7 @@ class UsableNeedles(BaseModel):
     source: str = ""
 
     @model_validator(mode="after")
-    def _ordered(self) -> "UsableNeedles":
+    def _ordered(self) -> UsableNeedles:
         if self.last < self.first:
             raise ValueError("last phải >= first")
         return self

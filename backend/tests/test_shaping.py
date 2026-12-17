@@ -1,10 +1,18 @@
 import pytest
-from fastapi.testclient import TestClient
-
 from app.main import app
 from engine.shaping import (
-    Density, Measurements, Rules, density_from_swatch, grade, plan_body, plan_garment, plan_grading, plan_sleeve, schedule,
+    Density,
+    Measurements,
+    Rules,
+    density_from_swatch,
+    grade,
+    plan_body,
+    plan_garment,
+    plan_grading,
+    plan_sleeve,
+    schedule,
 )
+from fastapi.testclient import TestClient
 
 client = TestClient(app)
 D7 = Density(28, 40)

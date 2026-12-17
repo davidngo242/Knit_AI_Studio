@@ -4,11 +4,10 @@ import json
 import shutil
 import sqlite3
 
-from fastapi.testclient import TestClient
-
 from app import db
 from app.ai import providers
 from app.main import app
+from fastapi.testclient import TestClient
 
 client = TestClient(app)
 

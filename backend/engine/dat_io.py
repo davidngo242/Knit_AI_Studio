@@ -152,8 +152,7 @@ def lzss_encode(data: bytes) -> bytes:
         insert(r - k)
     insert(r)
     while look > 0:
-        if match[1] > look:
-            match[1] = look
+        match[1] = min(match[1], look)
         if match[1] <= T:
             match[1] = 1
             code[0] |= mask

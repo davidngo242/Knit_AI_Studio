@@ -1,6 +1,5 @@
 import numpy as np
 import pytest
-
 from engine import PIPELINE_ORDER
 from engine.quantize import colors_per_row
 from engine.resample import target_grid_size

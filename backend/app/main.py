@@ -5,11 +5,23 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from app import db
-from app.api import ai, commands, dat, export, grid, library, machines, projects, settings, shaping, subpatterns
+from app.api import (
+    ai,
+    commands,
+    dat,
+    export,
+    grid,
+    library,
+    machines,
+    projects,
+    settings,
+    shaping,
+    subpatterns,
+)
 
 log = logging.getLogger("knitai")
 
@@ -20,7 +32,7 @@ async def lifespan(_app: FastAPI):
         moved = db.migrate_legacy_db()
         if moved:
             log.info("Đã chuyển %d mẫu từ DB cũ sang thư mục thư viện", moved)
-    except Exception:  # noqa: BLE001 - lỗi chuyển dữ liệu không được chặn app khởi động
+    except Exception:
         log.exception("Chuyển dữ liệu từ DB cũ lỗi")
     yield
 

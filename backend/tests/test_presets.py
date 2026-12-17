@@ -1,7 +1,6 @@
 import json
 
 import pytest
-
 from app.config import DEFAULT_PRESETS_PATH, load_machines
 from app.schemas import MachinesConfig
 
@@ -38,7 +37,7 @@ def test_value_outside_range_is_rejected():
 
 
 # ---- Spec 2.21: vùng kim dùng được (K1) và ngưỡng float theo kiểu mặt sau (K8)
-from app.schemas import UsableNeedles  # noqa: E402
+from app.schemas import UsableNeedles
 
 
 def test_usable_needles_count_and_validation():

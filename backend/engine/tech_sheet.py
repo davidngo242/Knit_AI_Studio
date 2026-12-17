@@ -11,13 +11,13 @@ import html
 import io
 import os
 import unicodedata
+from collections.abc import Sequence
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Sequence
 
 import numpy as np
 
-from engine.locate import CheckLimits, Issue, SEVERITY_LABEL, check_grid, summarize
+from engine.locate import CheckLimits, Issue, check_grid, summarize
 from engine.preview import hex_to_rgb, render_png
 
 MAX_LISTED_ISSUES = 30

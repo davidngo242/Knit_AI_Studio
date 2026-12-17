@@ -10,12 +10,11 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from fastapi.testclient import TestClient
-from PIL import Image
-
 from app.main import app
 from engine import dat_io, dat_text, pixel_font
 from engine.dat_text import DatTextError, find_pieces, write_text
+from fastapi.testclient import TestClient
+from PIL import Image
 
 COLLAR = Path(__file__).parent / "fixtures" / "knitpaint_dat" / "g02_3_polo_collar_12g_8bit_idx1_kp.DAT"
 RGB = [((c * 37) % 256, (c * 91) % 256, (c * 53) % 256) for c in range(256)]

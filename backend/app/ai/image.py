@@ -365,7 +365,7 @@ def generate(prompt: str, palette: list[str], n_colors: int) -> tuple[bytes, dic
             data = _recraft_generate(s, text, palette)
         else:
             data = _gemini_generate(s, text)
-    except Exception as e:  # noqa: BLE001 - đổi mọi lỗi sang câu tiếng Việt
+    except Exception as e:
         raise _http_error(e, label) from e
     if not data or len(data) > MAX_IMAGE_BYTES:
         raise ImageAIError(f"{label} trả ảnh rỗng hoặc quá lớn.")

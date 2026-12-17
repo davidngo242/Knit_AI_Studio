@@ -91,7 +91,10 @@ def test_parse_cards_resolves_card_file_paths():
 
 @pytest.mark.parametrize("status,done", [("Xong (PR #170)", True), ("Không làm", True),
                                          ("Chờ API P4", False), ("Đang làm", False),
-                                         ("Giao", False), ("Bỏ vì trùng", True)])
+                                         ("Giao", False), ("Bỏ vì trùng", True),
+                                         # AG-076 edge cases
+                                         ("Chưa xong", False), ("Đợt 1 xong (PR 59), đợt 2 đang làm", False),
+                                         ("Đã hủy", True), ("Hoãn, không làm", True), ("Review", False)])
 def test_card_done_matches_page_rule(status, done):
     assert sync.card_done(status) is done
 
@@ -119,7 +122,7 @@ def test_derive_pm_moves_status_forward_only():
     assert t["T-p1"]["status"] == "Hoàn thành"
     assert t["T-p1"]["updated"] == "2026-12-15T07:30:00Z"
     assert t["T-p1"]["result"].startswith("PR #169 đã merge 15/12")
-    assert t["T-p4"]["status"] == "Đang làm"
+    assert t["T-p4"]["status"] == "Chờ duyệt"  # open PR = Chờ duyệt (scripts/dash/README.md)
     assert t["T-p5"]["status"] == "Chờ duyệt"  # open PR never moves a task back
     assert t["T-ag2"]["status"] == "Hoàn thành"
     assert t["T-ag1"]["status"] == "Cần làm"
@@ -200,3 +203,74 @@ def test_derive_overlay_pushes_hand_edited_tasks_forward(tmp_path):
     op = ops[0]
     assert op["op"] == "merge" and op["path"] == "data/pm/tasks/T-p1" and op["ifVersion"] == 3
     assert op["data"]["status"] == "Hoàn thành" and op["data"]["updated"] == "2026-12-15T07:30:00Z"
+
+
+def test_derive_pm_edge_cases_ag076():
+    """AG-076: draft PR, (P4/P5) tag, bare P4, several AG refs, AG code in the title, odd status."""
+    pm = {"tasks": [
+        _task("T-p6", ref="P6"),
+        _task("T-p7", ref="P7"),
+        _task("T-p8", ref="P8"),
+        _task("T-multi", ref="AG-002, AG-001"),
+        _task("T-multi2", ref="AG-002, AG-003"),
+        _task("T-title", title="AG-002 cần anh chọn"),
+        _task("T-odd", ref="P6", status="Tạm dừng"),
+    ]}
+    prs = [_pr(190, "feat: pack (P6/P7)", "Đã merge", "2026-12-16T07:30:00Z"),
+           _pr(191, "test: thử P8", "Đã merge", "2026-12-16T08:00:00Z"),
+           _pr(192, "docs: ticket (P8 docs)", "Đã merge", "2026-12-16T08:00:00Z")]
+    issues = [{"id": "AG-001", "status": "Mới", "open": True},
+              {"id": "AG-002", "status": "Đã sửa PR #9", "open": False, "updated": "2026-12-16T01:00:00+00:00"},
+              {"id": "AG-003", "status": "Không sửa", "open": False}]
+    sync.derive_pm(pm, prs, issues, [])
+    t = {x["id"]: x["status"] for x in pm["tasks"]}
+    assert t["T-p6"] == "Hoàn thành" and t["T-p7"] == "Hoàn thành"
+    assert t["T-p8"] == "Cần làm"  # "P8" without its own (P8) tag is not the plan item
+    assert t["T-multi"] == "Cần làm"  # AG-001 still open
+    assert t["T-multi2"] == "Hoàn thành"
+    assert t["T-title"] == "Hoàn thành"
+    assert t["T-odd"] == "Tạm dừng"  # status typed by hand is kept
+    pm = {"tasks": [_task("T-d", ref="P9")]}
+    sync.derive_pm(pm, [_pr(193, "wip (P9)", "Nháp")], [], [])
+    assert pm["tasks"][0]["status"] == "Đang làm"
+
+
+def test_parse_issues_status_groups_ag076():
+    text = """| Mã | Loại | Mức độ | Trạng thái | Tiêu đề |
+|---|---|---|---|---|
+| AG-001 | Bug | Cao | Không sửa | a |
+| AG-002 | Bug | Cao | Đã sửa một phần (PR #9) | b |
+| AG-003 | Bug | Cao | Đã sửa PR #9 | c |
+
+### AG-003 c
+- Ngày giờ (giờ VN), máy: 17/12/2026 16:00 (UTC+7), devbox
+"""
+    rows = {r["id"]: r for r in sync.parse_issues(text)}
+    assert rows["AG-001"]["open"] is False
+    assert rows["AG-002"]["open"] is True and rows["AG-002"]["group"] == "Sửa một phần"
+    assert rows["AG-003"]["open"] is False
+    assert sync.issue_time(rows["AG-003"]["when"]) == "2026-12-17T09:00:00+00:00"
+
+
+def test_milestone_pytest_count_with_colon_ag075():
+    spec = (Path(__file__).resolve().parents[2] / "docs/spec-knit-ai-design.html").read_text(encoding="utf-8")
+    miles = sync.parse_spec(spec)["milestones"]
+    assert sum(m["pytest_pass"] is not None for m in miles) > 3
+
+
+def test_times_and_cut_ag082_ag083():
+    assert sync.utc("2026-12-17T03:00:00Z") == sync.utc("2026-12-17T03:00:00+00:00")
+    assert sync.utc("2026-12-17T10:00:00+07:00") == "2026-12-17T03:00:00+00:00"
+    assert sync.diff_rows([{"id": "a", "updated": "2026-12-17T03:00:00Z"}],
+                          [{"id": "a", "updated": "2026-12-17T03:00:00+00:00"}]) == "không đổi"
+    assert sync.cut("abcdef", 4) == "abc…" and sync.cut("abc", 4) == "abc"
+
+
+def test_derive_overlay_uses_pm_base_ag077(tmp_path):
+    docs = [{"id": "T-p1", "version": 4, "data": {"status": "Đang làm"}}]
+    path = tmp_path / "overlay.json"
+    path.write_text(json.dumps(docs, ensure_ascii=False), encoding="utf-8")
+    prs = [_pr(169, "feat: dat_io (P1)", "Đã merge", "2026-12-15T07:30:00Z")]
+    assert sync.derive_overlay(path, prs, [], []) == []  # no ref without the base
+    ops = sync.derive_overlay(path, prs, [], [], base=[_task("T-p1", ref="P1")])
+    assert len(ops) == 1 and ops[0]["data"]["status"] == "Hoàn thành" and ops[0]["ifVersion"] == 4

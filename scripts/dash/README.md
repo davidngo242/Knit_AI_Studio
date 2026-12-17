@@ -21,7 +21,7 @@ Luật cho `pm.json` (task có `ref`):
 
 - `ref` là mã phiếu Antigravity (hoặc tiêu đề bắt đầu `MÃ:`): phiếu Xong → Hoàn thành; Không làm/Bỏ → Đã hủy; Đang làm/Review → Đang làm.
 - `ref` là `AG-xxx`: issue Đã sửa → Hoàn thành; Không làm → Đã hủy.
-- `ref` là `P1`…`P6`: có PR tiêu đề chứa `(Pn)` đang mở → Đang làm; đã merge → **Chờ duyệt** (David đối chiếu tiêu chí “xong” trong kế hoạch tuần; script không tự chấm).
+- `ref` là `P1`…`P6`: có PR tiêu đề chứa `(Pn)` đang mở → Đang làm; đã merge → **Hoàn thành** (PR đã merge là xong; phần kiểm trên máy xưởng tách thành việc riêng của David, không để việc code treo “Chờ duyệt”). “Chờ duyệt” chỉ dành cho PR đang mở.
 - `urgent` không ghi: trang tự tính (Cấp bách khi bị chặn, quá hạn, chờ duyệt…). Các phần khác của `pm.json` (decisions, phases, quota, `week`…) giữ nguyên.
 - Trang có lớp cơ sở dữ liệu (`data/pm/...`) đè lên `pm.json`: việc đã sửa tay trên trang thì bản sửa tay thắng.
 

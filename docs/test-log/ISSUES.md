@@ -76,6 +76,16 @@
 | AG-072 | Tài liệu lệch code | Thấp | Đã sửa PR #203 | P4: Docstring CLI `dat_text.py`, `03-dinh-dang-file.md`, `dat.py`/`UI-008` và spec B4 chưa khớp đủ cờ và quy tắc chọn mảnh/mã chữ |
 | AG-073 | Đề xuất sửa | Thấp | Đã sửa PR #203 | P4: Chưa cắt khoảng trắng đầu/cuối trong `text` nên làm phình vùng chữ và làm mất thêm gân khi bật `panel` |
 | AG-074 | Đề xuất sửa | Thấp | Đã sửa PR #203 | P4: Thông báo lỗi `panel=True` khi chữ cách mép mảnh dưới 2 ô báo sai nguyên nhân sang kiểm tra mã 1 và 2 |
+| AG-075 | Bug | Cao | Mới | Dash Knit: Regex `pytest -q (\d+) pass` bỏ qua dấu `:` nên `milestones[0].pytest_pass` là `null` và KPI `pytest pass` hiện `—` |
+| AG-076 | Bug | Cao | Mới | Dash Knit: `card_done`, `parse_issues`, `derive_pm` (`P1..P6`) và `fetch_prs` (100 PR đóng) phân loại sai nhiều trạng thái biên |
+| AG-077 | Bug | Cao | Mới | Dash Knit: Skill `/dash-sync` chưa dùng `--overlay` và `derive_overlay()` bỏ qua bản ghi `merge` thiếu `ref`/`title` |
+| AG-078 | Bug | Trung bình | Mới | Dash Knit: Dữ liệu `pm.json` lệch `main`/`STATE.md` (`T-d8` chờ `AG-060` đã sửa, `T-b8` quá hạn sai, thiếu 3 phiếu `Giao`, thừa `decisions`/`blockers`) |
+| AG-079 | Bug | Trung bình | Mới | Dash Knit: Lệch đếm & lọc trên trang (`u-plan` thiếu ở `urgentAll`, `AGENT_AS` thiếu `Claude Code`, `k-doing` không lọc, thiếu `Đã hủy` và `Nghiêm trọng`) |
+| AG-080 | Bug | Trung bình | Mới | Dash Knit: Bảng `Chặn tiến độ` giấu lỗi tải dữ liệu dưới thông báo rỗng và `rt.js` văng `ReferenceError: claude is not defined` |
+| AG-081 | Bug | Trung bình | Mới | Dash Knit: Nút `Gửi lại Claude` mở cả cho việc của David/người thường và `#week-strip` hiển thị sai trạng thái PR `Nháp`/đã merge |
+| AG-082 | Bug | Trung bình | Mới | Dash Knit: Bất đồng bộ múi giờ `+00:00` vs `Z` làm 21 dòng `agtasks.json` đổi giả, `when()` bỏ qua chuỗi khoảng ngày/thiếu năm và cộng `+24h` vào `due` |
+| AG-083 | Đề xuất sửa | Thấp | Mới | Dash Knit: Hardcode mốc G0/Tuần 2 lỗi thời (`KD_WEEKS=9` vs `trên 8`), trộn nhãn Anh–Việt và cắt chuỗi dài không dấu `…` |
+| AG-084 | Đề xuất sửa | Thấp | Mới | Dash Knit: Lỗi truy cập bàn phím (6 KPI `<div>`, 9 `<h3>` lồng nút/input, `<th>` rỗng, nút dòng thiếu ngữ cảnh, `l-ty` thiếu `Hiệu năng`) |
 
 ---
 
@@ -1775,3 +1785,166 @@
 - Bằng chứng: Kiểm thử `TEST-002` trên mảnh `80 × 40` toàn `{1, 2}`: `x=0, y=0, panel=True -> HTTP 422: Làm nền phẳng cho chữ cần vùng chỉ có mã 1 và 2, kể cả 2 ô lề mỗi phía`; `x=2, y=2, panel=True -> HTTP 200`.
 - Gợi ý giải pháp: Tách điều kiện `if not target.contains(*region): raise DatTextError(...)` trước điều kiện kiểm tra mã `RELIEF` tại `backend/engine/dat_text.py:366`.
 - Trạng thái: Đã sửa PR #203
+
+### AG-075 Dash Knit: Regex `pytest -q (\d+) pass` bỏ qua dấu `:` nên `milestones[0].pytest_pass` là `null` và KPI `pytest pass` hiện `—`
+- Ngày giờ (giờ VN), máy: 17/12/2026 15:50 (UTC+7), devbox (DASH-AUDIT)
+- Loại: Bug
+- Mức độ: Cao
+- Vị trí: `scripts/dash/sync_dash.py:204-207`, `docs/test-log/dash-snapshot/kd2.js:187-188`, tab `Source code` (`kpi-test`) của Dash Knit
+- Cách tái hiện: Chạy `python3 scripts/dash/sync_dash.py --offline --prev docs/test-log/dash-snapshot/data --out /tmp/dash-audit-off` và mở `docs/test-log/dash-snapshot/index.html` trên tab `Source code`.
+- Thực tế / Mong đợi:
+  - Thực tế: `sync_dash.py:204` tìm số pass bằng `re.search(r"pytest -q (\d+) pass", tds[3])`, nên chỉ khớp 3/27 mốc (`main 12/12`, `AG-026/039/049`, `main 09/12`). Cả 16 mốc còn lại trong `docs/spec-knit-ai-design.html` mục B4 ghi dạng `pytest -q: 781 pass` (`main 16/12 (3)` ở đầu bảng), `pytest -q: 709 pass`… đều trả `pytest_pass: null`. Vì `kd2.js:187` chỉ đọc `rows('milestones')[0].pytest_pass`, KPI `pytest pass` hiển thị `—` (`Mốc main 16/12 (3)`).
+  - Mong đợi: Regex nhận cả dấu `:` tuỳ chọn (`pytest -q:?\s*(\d+)\s*pass`), và `kd2.js` lùi tìm mốc mới nhất có `pytest_pass != null` nếu mốc đầu bảng không nhắc số test.
+- Bằng chứng: Chạy trên `main` (`ea5e2b7`): `milestones.json` có 24/27 mốc `pytest_pass=None`; `milestones[0]` là `main 16/12 (3)` (`pytest -q: 781 pass, 1 skip, 1 xfail`) có `pytest_pass=None`; Playwright tại `1366×768` đo `k-test: "—"`, `k-test-when: "Mốc main 16/12 (3)"`.
+- Gợi ý giải pháp: Sửa `sync_dash.py:204` thành `re.search(r"pytest -q:?\s*(\d+)\s*pass", tds[3], re.I)` và ở `kd2.js:187-188` dùng `(rows('milestones') || []).find((m) => m.pytest_pass != null)`.
+- Trạng thái: Mới
+
+### AG-076 Dash Knit: `card_done`, `parse_issues`, `derive_pm` (`P1..P6`) và `fetch_prs` (100 PR đóng) phân loại sai nhiều trạng thái biên
+- Ngày giờ (giờ VN), máy: 17/12/2026 15:50 (UTC+7), devbox (DASH-AUDIT)
+- Loại: Bug
+- Mức độ: Cao
+- Vị trí: `scripts/dash/sync_dash.py:148-151, 247-251, 290-294, 303-315, 327` (Dash Knit)
+- Cách tái hiện: Truyền các chuỗi trạng thái hợp lệ/biên vào `sync_dash.card_done()`, `sync_dash.parse_issues()`, `sync_dash.derive_pm()`, và đối chiếu `fetch_prs()` với `gh api repos/davidngo242/knit_ai_studio/pulls?state=closed&sort=updated&direction=desc&per_page=100&page=2`.
+- Thực tế / Mong đợi:
+  - Thực tế:
+    1. `card_done()` (`sync_dash.py:249-251`): `"Chưa xong"` không khớp đầu `^(Giao|Chờ|Đang|Nháp|Làm)` nhưng chứa `xong` → trả `True` (`Hoàn thành`); `"Đợt 1 xong (PR 59), đợt 2 đang làm"` → trả `True` (`Hoàn thành`); `"Hoãn, không làm"` có `card_done=True` nhưng `:291` chỉ `re.match` đầu câu nên gán `"Hoàn thành"` thay vì `"Đã hủy"`; `"Đã hủy"` trả `False`; `"Review"` gán `"Đang làm"` dù bảng task có `"Chờ duyệt"`.
+    2. `parse_issues()` (`sync_dash.py:148-151`): `"Không sửa"` (nằm trong danh sách trạng thái chuẩn của `docs/tasks/antigravity-test-log-prompt.md`) bị gán `open=True`, nhóm `"Còn mở"`; `"Đã sửa một phần"` khớp `startswith("Đã sửa")` trước `"một phần"` nên bị đóng (`open=False`, nhóm `"Xong"`).
+    3. `derive_pm()` (`:284-315`): quy tắc `P(\d+)` đòi dấu ngoặc `\(P\d+\)` nên bỏ sót tiêu đề PR kiểu `P4` không ngoặc (vd PR #198) hoặc `(P4/P5)`; PR `"Nháp"` bị gán `"Đang làm"` ngang PR `"Đang mở"` dù `scripts/dash/README.md` và `docs/agent/pr-va-antigravity.md` quy định PR đang mở = `"Chờ duyệt"`; `ref` nhiều mã (`AG-050, AG-048`) hoặc mã đặt trong `title` (`T-d8`: `"AG-060 cần anh chọn"`, `ref=""`) bị bỏ qua; task có status lạ ngoài `TASK_RANK` (`TASK_RANK.get(old, 0) == 0`) vẫn bị ép ghi đè.
+    4. `fetch_prs()` (`:327`): chỉ gọi 1 trang `per_page=100` nên không thấy các PR đóng ở trang 2+ (repo đã có > 200 PR đóng).
+  - Mong đợi: Khớp đúng từ khóa theo ranh giới từ và nghĩa phủ định, nhận `"Không sửa"` là đóng, ưu tiên `"một phần"` trước `"Đã sửa"`, tách PR đang mở/nháp và hỗ trợ phân trang `closed` PRs.
+- Bằng chứng: Chạy thử kiểm tra trên `main` (`ea5e2b7`): `card_done("Chưa xong") -> True | task.status='Hoàn thành'`; `parse_issues` với `AG-901` (`Không sửa`) -> `group='Còn mở', open=True`; `gh api ...&page=2` vẫn trả đủ `100` PR đóng (gồm `PR #21` chứa `P5` bị sót ở trang 1).
+- Gợi ý giải pháp: Đặt `"Chưa xong"` / `"Đợt 1 xong... đang làm"` vào điều kiện phủ định hoặc yêu cầu khớp đầu câu; đặt kiểm tra `"một phần"` trước `"Đã sửa"` và thêm `"Không sửa"` vào `done`; lặp phân trang `fetch_prs(state=closed)` (hoặc tìm kiếm PR cho danh sách `P1..Pn`); không ép nâng status khi `old not in TASK_RANK`.
+- Trạng thái: Mới
+
+### AG-077 Dash Knit: Skill `/dash-sync` chưa dùng `--overlay` và `derive_overlay()` bỏ qua bản ghi `merge` thiếu `ref`/`title`
+- Ngày giờ (giờ VN), máy: 17/12/2026 15:50 (UTC+7), devbox (DASH-AUDIT)
+- Loại: Bug
+- Mức độ: Cao
+- Vị trí: `.claude/skills/dash-sync/SKILL.md:15-18`, `scripts/dash/sync_dash.py:426-442`, `scripts/dash/README.md:52-54` (Dash Knit)
+- Cách tái hiện: Đối chiếu quy trình trong `.claude/skills/dash-sync/SKILL.md` với `scripts/dash/README.md:52-54`, và chạy `sync_dash.derive_overlay()` với tệp JSON chứa `[{"id": "T-partial", "version": 4, "data": {"status": "Đang làm"}}]` (kiểu dữ liệu ghi đè từng phần do `db_write` merge tạo ra).
+- Thực tế / Mong đợi:
+  - Thực tế:
+    1. `.claude/skills/dash-sync/SKILL.md:15-18` chỉ tải `pm.json`, `prs.json`, `branches.json`, chạy `sync_dash.py --fetch --prev .dash/in` và `publish_files`; **không gọi `db_list` để truyền `--overlay`** và **không gọi `db_write` để đẩy `.dash/out/overlay_ops.json`**. Mọi việc từng được sửa tay hoặc bấm `"Gửi lại Claude"` trên trang (lưu ở `data/pm/tasks/<id>`, vốn đè lên `pm.json` theo `rt.js:54`) đều bị kẹt trạng thái cũ sau khi PR merge.
+    2. `derive_overlay()` (`sync_dash.py:433`) dựng task từ `{**d.get("data", {}), "id": d["id"]}` mà không trộn bản gốc trong `pm.json` trước khi gọi `derive_pm()`. Nếu doc trên DB chỉ lưu các trường được sửa tay (không có `ref` hay `title`), `derive_pm()` thấy `ref=""` và bỏ qua, không tạo `op` cập nhật trạng thái lên `"Hoàn thành"`.
+  - Mong đợi: `derive_overlay()` trộn bản ghi `pm.json` theo `id` làm nền trước khi chạy `derive_pm()`, và skill `/dash-sync` cập nhật đầy đủ bước `db_list` + `--overlay` + `db_write`.
+- Bằng chứng: Chạy `derive_overlay()` với `T-partial` (`data={"status": "Đang làm"}`, không có `ref`) và `T-full` (`ref="P1"`): `ops` chỉ trả ra `1` lệnh cho `T-full`, bỏ qua `T-partial`. Đọc `.claude/skills/dash-sync/SKILL.md:15-18` xác nhận hoàn toàn không có `--overlay` hay `db_list`/`db_write`.
+- Gợi ý giải pháp: Truyền `pm["tasks"]` vào `derive_overlay()` để hợp nhất `{**base_by_id.get(tid, {}), **d.get("data", {}), "id": tid}`, và bổ sung bước `--overlay` + `db_write` vào `.claude/skills/dash-sync/SKILL.md`.
+- Trạng thái: Mới
+
+### AG-078 Dash Knit: Dữ liệu `pm.json` lệch `main`/`STATE.md` (`T-d8` chờ `AG-060` đã sửa, `T-b8` quá hạn sai, thiếu 3 phiếu `Giao`, thừa `decisions`/`blockers`)
+- Ngày giờ (giờ VN), máy: 17/12/2026 15:50 (UTC+7), devbox (DASH-AUDIT)
+- Loại: Bug
+- Mức độ: Trung bình
+- Vị trí: `docs/test-log/dash-snapshot/data/pm.json`, đối chiếu `docs/STATE.md`, `docs/test-log/ISSUES.md`, `docs/tasks/agent/README.md`, `docs/tasks/ui/README.md`, `docs/spec-knit-ai-design.html` mục B2 (Dash Knit)
+- Cách tái hiện: Chạy `sync_dash.py --dry-run` với `docs/test-log/dash-snapshot/data/pm.json` và đối chiếu từng dòng việc đang mở với `docs/STATE.md`, `ISSUES.md`, hai `README.md` phiếu và `rt.js:49`.
+- Thực tế / Mong đợi:
+  - Thực tế:
+    1. `T-d8` (`"AG-060 cần anh chọn"`, `status: "Chờ duyệt"`, `ref: ""`): `AG-060` đã `"Đã sửa 16/12"` trong `ISSUES.md`, nhưng `T-d8` vẫn treo `"Chờ duyệt"` trong mục `"Việc cần David xử lý"` vì `ref` để trống.
+    2. `T-b8` (`"Gửi .DAT bo cổ 12G cũ đã dệt đạt..."`, `due: "2026-12-16"`, `blocked: true`): bị trang tô đỏ `"Quá hạn 16/12 · Bị chặn"` dù `docs/STATE.md` ghi rõ `"không có hạn trước đó; David chỉ ở xưởng được cuối tuần"` (19–20/12).
+    3. `T-d12` (`"Chọn chữ và vị trí chữ cho miếng dệt thử"`, `due: "2026-12-17"`, `ref: "Kế hoạch tuần 2"`): PR #214 (`2d4efc3`) và `STATE.md` xác nhận chữ thử đã chốt 17/12 (in hoa không dấu), chỉ còn chọn vị trí, nhưng `pm.json` chưa cập nhật.
+    4. Ba phiếu đang `Giao` trong `agtasks.json` (`TEST-002`, `DASH-AUDIT`, `UI-AUDIT`) chưa có task tương ứng trong `pm.json` (`TEST-002` đã có PR #198 merge phần 1 nhưng `docs/tasks/agent/README.md` giữ `Giao` chờ phần 2).
+    5. `pm.json` vẫn giữ mảng `decisions` (12 mục) và `blockers` (10 mục, trong đó `b6, b8, b9, b10` `"Đang mở"` trùng nội dung với `tasks`), không được `rt.js:49` (`const PM = ['tasks', 'agents', 'rules', ...]`) nạp hay hiển thị. Ngoài ra trong snapshot, `work.json` dòng 2 (`spec B2`) vẫn ghi `BUG-005; UI-008` là `"Đã giao"`, và `agents.a3.doing` ghi cứng `"Đã merge PR #147, #148, #149 ngày 14/12"`.
+  - Mong đợi: Dữ liệu `pm.json` và overlay trên trang khớp `STATE.md`/`main`; mọi việc gắn `ref` hợp lệ; bỏ hoặc sử dụng mảng `decisions`/`blockers` thừa.
+- Bằng chứng: Chạy `sync_dash.py --fetch --prev docs/test-log/dash-snapshot/data --dry-run` cho `pm.json: 0 việc đổi trạng thái`, xác nhận 8 việc mở có `ref=""` (`T-d3..T-d9`, `T-b6`) và 4 việc có `ref` tự do (`T-b8`, `T-d11`, `T-d12`, `T-xuong`).
+- Gợi ý giải pháp: Đóng/gắn `ref: "AG-060"` cho `T-d8`, bỏ hạn `2026-12-16` trên `T-b8`, cập nhật `T-d12`, đồng bộ `decisions`/`blockers` và rà mục B2 trong spec.
+- Trạng thái: Mới
+
+### AG-079 Dash Knit: Lệch đếm & lọc trên trang (`u-plan` thiếu ở `urgentAll`, `AGENT_AS` thiếu `Claude Code`, `k-doing` không lọc, thiếu `Đã hủy` và `Nghiêm trọng`)
+- Ngày giờ (giờ VN), máy: 17/12/2026 15:50 (UTC+7), devbox (DASH-AUDIT)
+- Loại: Bug
+- Mức độ: Trung bình
+- Vị trí: `docs/test-log/dash-snapshot/kd2.js:118, 134-142, 154-155, 201, 275, 393, 495, 674`, `docs/test-log/dash-snapshot/rt.js:34`, `docs/test-log/dash-snapshot/index.html:61, 86, 225` (Dash Knit)
+- Cách tái hiện: Mở `docs/test-log/dash-snapshot/index.html` trên trình duyệt ở `1366×768`, bấm thẻ KPI `Đang làm`, kiểm tab `Công việc`, `Issue`, `Nhóm và quy trình`, và đối chiếu mã `urgentAll()` với `u-plan`.
+- Thực tế / Mong đợi:
+  - Thực tế:
+    1. `u-plan` (`kd2.js:275`) đếm `(rows('work') || []).filter((r) => pWork(r).urgent).length` để hiện badge đỏ trên tab `Kế hoạch, tiến độ`, nhưng `urgentAll()` (`kd2.js:134-142`) chỉ gộp `tasks`, `agtasks`, `prs`, `issues` — không có `work`, dẫn đến lệch số lượng giữa badge tab Kế hoạch và bảng `Chặn tiến độ` (`nb-ov`, `k-urg`) ngay khi có dòng `work` cấp bách.
+    2. `AGENT_AS` (`kd2.js:393`) thiếu ánh xạ cho `'Claude Code'` (`a3` trong `pm.json`), nên dòng `Claude Code` trên tab `Nhóm` luôn hiển thị chuỗi cứng `r.doing` cũ thay vì đếm việc đang mở; danh sách `<select>` phụ trách ở `index.html:75, 225` có `'Lam'` nhưng không có `'Claude Code'`.
+    3. Bấm thẻ KPI `Đang làm` (`k-doing`, `index.html:61`) chỉ mang `data-go="tasks"` nên `kd2.js:674` chỉ chuyển sang tab `Công việc` và giữ nguyên bộ lọc `Đang mở` (hiện 12 dòng) thay vì lọc theo trạng thái `Đang làm` (0 dòng).
+    4. Nhóm chip `t-stats` (`kd2.js:201`) thiếu trạng thái `Đã hủy` (chỉ có `Đang mở`, `Cần làm`, `Đang làm`, `Chờ duyệt`, `Hoàn thành`, `Tất cả`) dù hộp thoại sửa và `TS` (`:157`) có `Đã hủy`.
+    5. Mức độ `Nghiêm trọng` (nêu trong `docs/tasks/antigravity-test-log-prompt.md` mục 3) không có trong `l-sev` (`index.html:86`), `sevRank` (`kd2.js:154`), `SC` (`kd2.js:495`), `sevCls` (`kd2.js:155`), `pIss` (`kd2.js:118`) và `c_open_high` (`rt.js:34`).
+  - Mong đợi: `urgentAll()` thống nhất nguồn với mọi badge tab; `k-doing` lọc đúng `S.tst = 'Đang làm'`; `AGENT_AS`, `t-stats` và `l-sev` khớp đầy đủ vai trò và giá trị dữ liệu.
+- Bằng chứng: Chạy Playwright trên snapshot: bấm KPI `Đang làm` (`k-doing="0"`) ra kết quả `{'tasksVisible': True, 'tstPressed': 'open', 'tRows': 12}`; tab `Nhóm` in hàng `Claude Code` = `'Đã merge PR #147, #148, #149 ngày 14/12'`.
+- Gợi ý giải pháp: Thêm nguồn `work` vào `urgentAll()` (hoặc bỏ badge đỏ nếu không tính chặn tiến độ), thêm `data-flt-status="Đang làm"` vào `k-doing`, đồng bộ `AGENT_AS`/`<select>`, bổ sung nút lọc `Đã hủy` và mức `Nghiêm trọng`.
+- Trạng thái: Mới
+
+### AG-080 Dash Knit: Bảng `Chặn tiến độ` giấu lỗi tải dữ liệu dưới thông báo rỗng và `rt.js` văng `ReferenceError: claude is not defined`
+- Ngày giờ (giờ VN), máy: 17/12/2026 15:50 (UTC+7), devbox (DASH-AUDIT)
+- Loại: Bug
+- Mức độ: Trung bình
+- Vị trí: `docs/test-log/dash-snapshot/kd2.js:254-268`, `docs/test-log/dash-snapshot/rt.js:66, 82` (Dash Knit)
+- Cách tái hiện: Mở `docs/test-log/dash-snapshot/index.html` qua HTTP cục bộ bằng Playwright, hoặc mô phỏng một file JSON (`tasks`, `agtasks`, `prs`, `issues`) trả HTTP `404`/`500`.
+- Thực tế / Mong đợi:
+  - Thực tế:
+    1. `rt.js:66, 82` gọi `claude.use('db')` và `claude.use('mcp')` không kiểm tra `typeof claude === 'undefined'`, làm văng 2 ngoại lệ `ReferenceError: claude is not defined` khi chạy ngoài runtime artifact Claude; `drive_docs` bị kẹt vĩnh viễn ở `"Đang tải…"` trên tab Tài liệu và `feedback` không nhận status lỗi.
+    2. `dash.draw('urgent')` (`kd2.js:254-268`) chỉ kiểm tra `need.some((g) => g.status === 'loading')` và bỏ qua `g.status === 'error'`. Khi dữ liệu bị lỗi mạng/HTTP, `urgentAll()` trả mảng rỗng `[]` và bảng hiển thị thông báo xanh rỗng `"Không có việc nào đang chặn tiến độ."` thay vì cảnh báo lỗi tải nguồn như hàm `body()` (`kd2.js:28`).
+  - Mong đợi: Chặn an toàn khi thiếu `window.claude` (đặt `status: 'error'`), và bảng `urgent` phải báo `"Không tải được nguồn dữ liệu."` khi có ít nhất 1 nguồn ở trạng thái `error`.
+- Bằng chứng: Chạy Playwright trên snapshot HTTP: `page_errors: ['claude is not defined', 'claude is not defined']`, `drive-tbody: "Đang tải…"`.
+- Gợi ý giải pháp: Kiểm tra `if (typeof claude === 'undefined')` ở đầu hai IIFE trong `rt.js`, và thêm `if (need.some((g) => g.status === 'error'))` trước `urgentAll()` trong `kd2.js:257`.
+- Trạng thái: Mới
+
+### AG-081 Dash Knit: Nút `Gửi lại Claude` mở cả cho việc của David/người thường và `#week-strip` hiển thị sai trạng thái PR `Nháp`/đã merge
+- Ngày giờ (giờ VN), máy: 17/12/2026 15:50 (UTC+7), devbox (DASH-AUDIT)
+- Loại: Bug
+- Mức độ: Trung bình
+- Vị trí: `docs/test-log/dash-snapshot/kd2.js:279-292, 321-339, 612-621, 646-653`, `docs/test-log/dash-snapshot/index.html:238` (Dash Knit)
+- Cách tái hiện: Trên trang Dash Knit snapshot, bấm mở hộp thoại sửa việc `T-b6` hoặc `T-d3` (`assignee = "David"`) và đọc logic `taskPrompt()` + `pState()` trong `kd2.js`.
+- Thực tế / Mong đợi:
+  - Thực tế:
+    1. `<button class="btn tedit tresend">Gửi lại Claude</button>` (`index.html:238`) luôn hiển thị và bật cho mọi việc đang sửa (`resendVisible: True, resendDisabled: False` trên việc của `David`), dù ghi chú bên dưới vừa nói `"Dash Knit chưa tự nhắn cho người này"`. Khi bấm nút, `taskPrompt(t)` (`kd2.js:322`) gán `who = 'Claude'` rồi gửi comment đánh thức Claude bảo sửa `data/pm/tasks/<id>` cho một việc của người khác.
+    2. `taskPrompt()` (`:327`) yêu cầu luồng nhận việc tự ghi thẳng vào `data/pm/tasks/<id>` bằng `db_write`, không khớp quy định cập nhật qua `/dash-sync` (`docs/agent/pr-va-antigravity.md:18-20`) và `sync_dash.py --overlay`.
+    3. Hàm `pState()` của `#week-strip` (`kd2.js:279-292`): `open = prs.find((p) => p.state !== 'Đã merge')` biến cả PR `Nháp` (`Draft`) thành nhãn đỏ `"PR #N chờ duyệt"` (`:286`), trong khi PR đã merge chưa đóng task lại báo `"Có PR #N, làm tiếp"` (`:288`, trái quy tắc `PR đã merge = Hoàn thành` ở `scripts/dash/README.md:24`); regex `prMatch` (`:279`) cho phép khớp cả `"spec P4"` không có dấu ngoặc.
+  - Mong đợi: Ẩn hoặc khóa `.tresend` khi `!AI.includes(t.assignee)`; đồng bộ nội dung `taskPrompt` với quy trình `--overlay`; tách PR `Nháp` khỏi `"chờ duyệt"` và cập nhật chuỗi PR đã merge theo quy tắc hiện hành.
+- Bằng chứng: Chạy Playwright mở hộp thoại dòng đầu bảng `Việc cần David xử lý` (`T-b6`/`T-d3`): `{'open': True, 'assignee': 'David', 'resendVisible': True, 'resendDisabled': False, 'tnote': 'Việc lưu trong bảng cho David. Dash Knit chưa tự nhắn cho người này, anh báo trực tiếp.'}`.
+- Gợi ý giải pháp: Đặt `.tresend { hidden = !AI.includes(row.assignee) }` khi mở/đổi `.ta` trong `openTask` và event `change`; sửa `pState` chỉ gán `"chờ duyệt"` cho `state === 'Đang mở'` và siết `prMatch`.
+- Trạng thái: Mới
+
+### AG-082 Dash Knit: Bất đồng bộ múi giờ `+00:00` vs `Z` làm 21 dòng `agtasks.json` đổi giả, `when()` bỏ qua chuỗi khoảng ngày/thiếu năm và cộng `+24h` vào `due`
+- Ngày giờ (giờ VN), máy: 17/12/2026 15:50 (UTC+7), devbox (DASH-AUDIT)
+- Loại: Bug
+- Mức độ: Trung bình
+- Vị trí: `scripts/dash/sync_dash.py:79-85, 105-107, 363-365, 463, 476-477`, `docs/test-log/dash-snapshot/kd2.js:44-57, 84, 90-92, 131` (Dash Knit)
+- Cách tái hiện: Chạy `python3 scripts/dash/sync_dash.py --offline --prev docs/test-log/dash-snapshot/data --dry-run` và kiểm tra cột ngày giờ của các bảng trên snapshot.
+- Thực tế / Mong đợi:
+  - Thực tế:
+    1. `sync_dash.py:107` lấy `updated` của `agtasks.json` từ `git log -1 --format=%cI` trả hậu tố `Z`, còn bản `dash-snapshot/data/agtasks.json` lưu `+00:00` nên `diff_rows` báo toàn bộ `21` dòng cũ bị `"đổi"` dù dữ liệu không đổi. Ngoài ra, `sync_dash.py:363-365` gắn `issues_at` (giờ commit cuối của cả file `ISSUES.md`) cho tất cả 74 issue để `derive_pm` dùng rồi xóa `updated` trước khi ghi JSON (`:476`), bỏ qua `when` riêng của từng issue.
+    2. Trong `kd2.js:44-56`, `when()` trả `null` cho các chuỗi khoảng ngày như `"07–13/12"` hoặc `"19–20/12"`, khiến toàn bộ 7 dòng `Chờ xưởng (B3)` trong `work.json` hiển thị `—` ở cột Cập nhật; khi gặp chuỗi ngày thiếu năm (`dd/mm`), nếu `t - NOW() > 60 * DAY` hàm tự lùi 1 năm (`yNow - 1`) — dễ lùi sai từ đầu năm sau về năm trước vào dịp cuối năm.
+    3. `fmtW` (`:57`) chỉ in `dd/mm[ HH:MM]` (mất năm), trong khi 4 bảng (`quota`, `rules`, `milestones`, `branches`) không thống nhất gọi `vn()` / `fmtW()`. Với hạn `due` (`:84`), `due.t + DAY - NOW()` luôn cộng thêm 24 giờ ngay cả khi `due` là ngày kèm giờ cụ thể.
+  - Mong đợi: Chuẩn hóa ISO UTC (`Z`) trước khi ghi và so `diff_rows`; lấy ngày giờ từng issue từ `r["when"]`; giữ năm ở `fmtW` khi khác năm hiện tại và chuẩn hóa cách tính `left` cho `due`.
+- Bằng chứng: Output `sync_dash.py --offline --dry-run`: `agtasks.json: 23 dòng, thêm 2 (DASH-AUDIT, UI-AUDIT); đổi 21 (BUG-001, BUG-002, SYNC-001, DATA-002, BUG-003, DOC-001, …)`; kiểm snapshot Playwright: `work_when_dash: 7` (trên 13 dòng).
+- Gợi ý giải pháp: Dùng `datetime.fromisoformat(...).astimezone(timezone.utc).isoformat()` thống nhất trong `sync_dash.py`; ưu tiên `when` của từng issue trong `derive_pm`; chỉ cộng `+ DAY` trong `pTask` khi `!due.time`.
+- Trạng thái: Mới
+
+### AG-083 Dash Knit: Hardcode mốc G0/Tuần 2 lỗi thời (`KD_WEEKS=9` vs `trên 8`), trộn nhãn Anh–Việt và cắt chuỗi dài không dấu `…`
+- Ngày giờ (giờ VN), máy: 17/12/2026 15:50 (UTC+7), devbox (DASH-AUDIT)
+- Loại: Đề xuất sửa
+- Mức độ: Thấp
+- Vị trí: `docs/test-log/dash-snapshot/index.html:26, 31, 50-58, 95, 99, 141, 143, 154, 210`, `docs/test-log/dash-snapshot/rt.js:78`, `docs/test-log/dash-snapshot/kd2.js:6, 71-76, 150`, `scripts/dash/sync_dash.py:172, 205, 218-219` (Dash Knit)
+- Cách tái hiện: Đọc `docs/test-log/dash-snapshot/index.html`, `kd2.js`, `rt.js` và `scripts/dash/sync_dash.py`.
+- Thực tế / Mong đợi:
+  - Thực tế:
+    1. Mốc ở thanh bên (`index.html:31`), dải 7 cổng (`:50-58`), chú thích kế hoạch (`:95, 99`) và `WEEK_DEF` (`kd2.js:71-76`) đều ghi cứng trong HTML/JS; `KD_WEEKS = 9` (`kd2.js:6`) dùng tính vạch "Hôm nay" trên Gantt không khớp nhãn `"Tuần X trên 8"` (`kd2.js:150`).
+    2. Nhiều nhãn giao diện trộn tiếng Anh giữa tiếng Việt: `"Source code"` (`index.html:26, 67, 141`), `"Pull request"` (`:154`), `"pytest pass"` (`:143`), `"Settings, Usage"` (`:210`), `"Docs"`/`"Sheets"`/`"Slides"` (`rt.js:78`).
+    3. `sync_dash.py` cắt chuỗi `[:900]` (`milestones`, `spec_history` dòng `205, 219`), `[:1500]` (`issues` dòng `172`) và xóa cụm `"Mới ..."` ở `spec_history` (`:218`) mà không chèn dấu `…` báo bị cắt.
+  - Mong đợi: Đồng bộ tiêu đề/mốc G0 từ dữ liệu, nhất quán nhãn tiếng Việt (hoặc giữ thuật ngữ cố định có giải thích), căn khớp `KD_WEEKS` và thêm `…` khi cắt ngắn chuỗi.
+- Bằng chứng: Chụp đối chiếu trực tiếp tại `docs/test-log/dash-snapshot/index.html:26-210`, `kd2.js:6, 71-76, 150` và `sync_dash.py:172, 205, 218-219`.
+- Gợi ý giải pháp: Chuyển mốc G0/Tuần sang `pm.json`; chỉnh `KD_WEEKS = 8` hoặc đọc chiều rộng cột từ DOM; dùng helper cắt chuỗi có thêm `…`.
+- Trạng thái: Mới
+
+### AG-084 Dash Knit: Lỗi truy cập bàn phím (6 KPI `<div>`, 9 `<h3>` lồng nút/input, `<th>` rỗng, nút dòng thiếu ngữ cảnh, `l-ty` thiếu `Hiệu năng`)
+- Ngày giờ (giờ VN), máy: 17/12/2026 15:50 (UTC+7), devbox (DASH-AUDIT)
+- Loại: Đề xuất sửa
+- Mức độ: Thấp
+- Vị trí: `docs/test-log/dash-snapshot/index.html:47, 59-67, 86, 105, 116, 134, 148, 154, 190, 196, 198, 207`, `docs/test-log/dash-snapshot/kd2.js:244-245, 386-389` (Dash Knit)
+- Cách tái hiện: Kiểm tra cây DOM của `docs/test-log/dash-snapshot/index.html` và các bảng dữ liệu qua Playwright ở `1366×768` và `1920×1080`.
+- Thực tế / Mong đợi:
+  - Thực tế:
+    1. Cả 6 thẻ KPI bấm được trên Tổng quan (`index.html:60-65`: `<div class="card kpi go" data-go=...>`) không phải `<button>` và không có `role="button"`, `tabindex="0"` hay handler `keydown`, nên không dùng được bằng bàn phím.
+    2. Có 9 thẻ `<h3>` chứa trực tiếp `<button>`, `.seg` hoặc `<input class="flt">` (`index.html:67, 105, 116, 134, 148, 154, 190, 196, 207`), trộn phần tử tương tác vào tiêu đề semantic.
+    3. Bảng `mine` (`:47`) và `cleanup` (`:198`) có cột cuối `<th></th>` rỗng; các nút thao tác từng dòng (`Duyệt`, `Không`, `Xong`, `Gửi lại`) không ghi mã việc trong `aria-label`.
+    4. Bộ lọc Loại issue `l-ty` (`:86`) thiếu `Hiệu năng` (có trong mẫu `antigravity-test-log-prompt.md` mục 3), đồng thời thiếu lưu ý phân biệt `Bug` vs `Lỗi`.
+    5. Ghi chú phạm vi: Do `docs/test-log/dash-snapshot/` không kèm `base.css`, `kd.css`, `kd2.css` (`docs/test-log/dash-snapshot/README.md:3`), không kiểm được CSS tràn ngang, chữ `< 11px`, tương phản màu và cuộn bảng trong đợt rà soát này.
+  - Mong đợi: Thẻ KPI điều hướng được bằng bàn phím; phần tử điều khiển đặt cạnh `<h3>` trong `div` bọc ngoài; cột và nút có nhãn trợ năng đầy đủ; bộ lọc Loại đủ các giá trị chuẩn.
+- Bằng chứng: Kiểm tĩnh HTML qua Playwright & Python trên `index.html`: đếm được `6` thẻ `kpi go` dạng `<div>`, `9` thẻ `<h3>` chứa control tương tác, `2` cột `<th></th>` rỗng; `4` file CSS/JSON thiếu trong snapshot (`404`).
+- Gợi ý giải pháp: Thay `<div class="card kpi go">` bằng `<button type="button">` hoặc thêm `role="button" tabindex="0"` + `Enter`/`Space`; tách toolbar khỏi `<h3>`; thêm `sr-only` text vào `<th>` và `aria-label` vào nút dòng; bổ sung `Hiệu năng` vào `l-ty` và chụp thêm 3 file CSS vào snapshot nếu cần rà soát pixel.
+- Trạng thái: Mới
+

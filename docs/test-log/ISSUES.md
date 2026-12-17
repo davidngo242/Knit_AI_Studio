@@ -86,6 +86,12 @@
 | AG-082 | Bug | Trung bình | Mới | Dash Knit: Bất đồng bộ múi giờ `+00:00` vs `Z` làm 21 dòng `agtasks.json` đổi giả, `when()` bỏ qua chuỗi khoảng ngày/thiếu năm và cộng `+24h` vào `due` |
 | AG-083 | Đề xuất sửa | Thấp | Mới | Dash Knit: Hardcode mốc G0/Tuần 2 lỗi thời (`KD_WEEKS=9` vs `trên 8`), trộn nhãn Anh–Việt và cắt chuỗi dài không dấu `…` |
 | AG-084 | Đề xuất sửa | Thấp | Mới | Dash Knit: Lỗi truy cập bàn phím (6 KPI `<div>`, 9 `<h3>` lồng nút/input, `<th>` rỗng, nút dòng thiếu ngữ cảnh, `l-ty` thiếu `Hiệu năng`) |
+| AG-085 | Bug | Cao | Mới | UI-008: tab "Ghi chữ vào bo cổ" chưa báo trạng thái mất kết nối, nút "Đặt lại" sai logic khóa (`busy && !file`), lệch hàng 3 ô nét ở EN (VI thẳng khi nạp đủ Fira Sans) và cắt placeholder ô "Mảnh" |
+| AG-086 | Bug | Trung bình | Mới | Chọn phương án hoặc bấm "Hủy" ở Tạo mẫu mới làm mất dữ liệu đang mở mà không hỏi xác nhận; Studio chưa khóa nút Hoàn tác/Làm lại khi lịch sử rỗng |
+| AG-087 | Bug | Trung bình | Mới | `#studio`: khi `app.online=false` (chụp gốc gặp do sandbox chặn `127.0.0.1:8000`), thanh `.offline` đẩy khung CAD tràn xuống đáy (bản online không bị); `.codeinfo` cắt chữ ở cả 2 chế độ |
+| AG-088 | Bug | Trung bình | Mới | Chế độ English còn sót 20 chỗ lỗi API hiện nguyên `e.message` (+ 2 chỗ `t(e.message)`), lỗi/cảnh báo `/api/dat/*`, gợi ý `#tao-moi/2`, slug file xuất, dấu phẩy thập phân và cắt phụ đề sidebar |
+| AG-089 | Đề xuất sửa | Trung bình | Mới | `ExportView` gán pill vàng cho `"Cần xác minh"`, dòng `.dat` mờ dễ gây hiểu nhầm cạnh tab Ghi chữ bo cổ; `ShapingView` dùng `--danger` (2.50:1 dark) và thiếu trạng thái offline; `SettingsView` thiếu `aria-busy` |
+| AG-090 | Đề xuất sửa | Thấp | Mới | UI-008: tab "Ghi chữ vào bo cổ" lộ tên biến kỹ thuật (`ink`, `stroke_x/y`, `spacing`, `text_box`, `region`, `LZSS`) và thiếu đếm ký tự `N/40` |
 
 ---
 
@@ -1946,5 +1952,107 @@
   - Mong đợi: Thẻ KPI điều hướng được bằng bàn phím; phần tử điều khiển đặt cạnh `<h3>` trong `div` bọc ngoài; cột và nút có nhãn trợ năng đầy đủ; bộ lọc Loại đủ các giá trị chuẩn.
 - Bằng chứng: Kiểm tĩnh HTML qua Playwright & Python trên `index.html`: đếm được `6` thẻ `kpi go` dạng `<div>`, `9` thẻ `<h3>` chứa control tương tác, `2` cột `<th></th>` rỗng; `4` file CSS/JSON thiếu trong snapshot (`404`).
 - Gợi ý giải pháp: Thay `<div class="card kpi go">` bằng `<button type="button">` hoặc thêm `role="button" tabindex="0"` + `Enter`/`Space`; tách toolbar khỏi `<h3>`; thêm `sr-only` text vào `<th>` và `aria-label` vào nút dòng; bổ sung `Hiệu năng` vào `l-ty` và chụp thêm 3 file CSS vào snapshot nếu cần rà soát pixel.
+- Trạng thái: Mới
+
+### AG-085 UI-008: tab "Ghi chữ vào bo cổ" chưa báo trạng thái mất kết nối, nút "Đặt lại" sai logic khóa (`busy && !file`), lệch hàng 3 ô nét ở EN (VI thẳng khi nạp đủ Fira Sans) và cắt placeholder ô "Mảnh"
+- Ngày giờ (giờ VN), máy: 17/12/2026 16:00 (UTC+7), devbox (UI-AUDIT; ảnh hưởng trực tiếp buổi xưởng 19/12; đã kiểm lại trên `main` `ea5e2b7`)
+- Loại: Bug
+- Mức độ: Cao
+- Vị trí: `frontend/src/components/views/ExportView.tsx:216-542`; `frontend/src/app/globals.css:473-474` (`#xuat` tab `Ghi chữ vào bo cổ`, cả `1366×768` và `1920×1080`, VI & EN)
+- Cách tái hiện:
+  1. Mở `#xuat`, chuyển sang tab `Ghi chữ vào bo cổ` (`Collar text (.DAT)`) khi máy chủ offline hoặc khi chưa chọn file ở cả `1366×768` và `1920×1080`, tiếng Việt và English.
+  2. Kiểm tra điều kiện khóa của nút `Đặt lại` (`ExportView.tsx:527`), đo tọa độ `y` hàng 3 ô `.dat-row3` trên trình duyệt trực tiếp (không qua proxy `403` font), kiểm tra placeholder ô `Mảnh` (`ExportView.tsx:438`), và khối hiển thị khi `busy === true` (`ExportView.tsx:513-541`).
+  3. Lưu ý phạm vi không bấm trực tiếp được trong sandbox ban đầu: upload `.DAT` trên giao diện trình duyệt bị sandbox chặn `http://127.0.0.1:8000` (`net::ERR_FAILED`), nên khối `.dat-busy` kép và nút `Đặt lại` lúc `busy` đối chiếu trực tiếp qua code `ExportView.tsx:513-541`, còn API `/api/dat/inspect` và `/api/dat/text` kiểm trực tiếp qua HTTP trên `127.0.0.1:8000`.
+- Thực tế / Mong đợi:
+  - Thực tế:
+    1. `CollarTextPanel` không kiểm tra `app.online === false`, nên khi mất kết nối backend, màn hình không hiện cảnh báo offline tại chỗ — người dùng vẫn chọn file, điền đủ tham số rồi bấm `Ghi chữ vào .DAT` mới nhận lỗi `ApiError`.
+    2. Nút `Đặt lại` đặt `disabled={busy && !file}` (`ExportView.tsx:527`). Vì form chỉ gửi được khi đã chọn file (`!file` là `false` mỗi khi `busy` là `true`), biểu thức `busy && !file` **luôn là `false`**: nút sáng bật cả lúc form trống lẫn lúc đang xử lý 15–20 giây (`busy`), và bấm nhầm sẽ xóa sạch file/tham số/kết quả (cùng `writeReqRef` hủy kết quả đang chờ) mà không hỏi xác nhận.
+    3. Hàng 3 cột `.dat-row3` dùng `align-items: start` (`globals.css:474`): khi mở ở **English** (kể cả khi nạp đủ font trực tiếp từ `next start`), hai nhãn đầu gập 2 dòng khiến ô thứ 3 lệch lên `+20 px` (`ys=[783, 783, 763]` ở cả `1366×768` và `1920×1080`; trong ảnh chụp qua proxy offline ở `1366×768`/`1920×1080` là `[386, 386, 366]` và `[839, 839, 819]`). Khi mở **Tiếng Việt** trực tiếp và nạp đủ font `Fira Sans` (`200 OK`), cả 3 ô thẳng hàng (`ys=[744, 744, 744]`); ở lượt chụp gốc qua proxy sandbox chặn asset font (`403`), font thay thế rộng hơn làm `Nét ngang (stroke_x)` gập 2 dòng nên tụt `+20 px` (`y=821` vs `y=800` ở `1920×1080`).
+    4. Placeholder ô `Mảnh` (`"Tự chọn (nếu chỉ có 1 mảnh)"`) bị cắt thành `"Tự chọn (nếu chỉ có 1 m"` trong ô rộng `194 px` ở cả `1366×768` và `1920×1080`; ngoài ra khi `busy === true`, giao diện vẽ 2 hộp `.dat-busy` trùng nội dung ở cả cột trái (`:513-521`) và cột phải (`:534-541`).
+  - Mong đợi: báo rõ khi mất kết nối backend như `#thu-vien`/`#cai-dat`; khóa `Đặt lại` khi `!file && !result && !err && !text` và khóa luôn lúc `busy`, hỏi xác nhận nếu đã có `result` hoặc thay đổi; căn đáy hàng `.dat-row3` (`align-items: end`) để thẳng hàng ở mọi ngôn ngữ/font; rút gọn placeholder ô `Mảnh` cho vừa khung và chỉ giữ 1 khối trạng thái đang xử lý.
+- Bằng chứng: Ảnh `docs/test-log/img/ui-audit-collar-text-1366-vi.png`, `docs/test-log/img/ui-audit-collar-text-1920-vi.png`; đo Playwright trực tiếp trên `127.0.0.1:3000` + `127.0.0.1:8000` (`EN ys=[783, 783, 763]`, `VI ys=[744, 744, 744]`, `pieceWidth=194`); đọc trực tiếp `ExportView.tsx:438,513-541` và `globals.css:474`.
+- Gợi ý giải pháp: Sửa `ExportView.tsx:527` thành `disabled={busy || (!file && !result && !text && !err)}` (kèm xác nhận khi có `result`), thêm banner cảnh báo khi `app.online === false`, đổi `align-items: end` cho `.dat-row3`, rút ngắn placeholder `"Tự chọn (1 mảnh)"`, và giữ một khối `.dat-busy`.
+- Trạng thái: Mới
+
+### AG-086 Chọn phương án hoặc bấm "Hủy" ở Tạo mẫu mới làm mất dữ liệu đang mở mà không hỏi xác nhận; Studio chưa khóa nút Hoàn tác/Làm lại khi lịch sử rỗng
+- Ngày giờ (giờ VN), máy: 17/12/2026 16:00 (UTC+7), devbox (UI-AUDIT; liên quan an toàn dữ liệu trước buổi xưởng 19/12; đã kiểm lại trên `main` `ea5e2b7`)
+- Loại: Bug
+- Mức độ: Trung bình
+- Vị trí: `frontend/src/components/views/VariantsView.tsx:54-69` (`choose`); `frontend/src/components/views/WizardView.tsx:214` (`cancel`); `frontend/src/components/views/StudioView.tsx:104,504-505` (nút Undo/Redo)
+- Cách tái hiện: Mở hoặc chỉnh sửa một mẫu trong Studio sao cho `app.dirty === true`, sau đó qua `#tao-moi` tạo mẫu mới rồi bấm `"Chọn và mở Studio"` ở `#phuong-an`; hoặc đang nhập liệu ở `#tao-moi/2–3` rồi bấm `"Hủy"`; hoặc mở `#studio` lúc chưa sửa ô nào và nhìn trạng thái nút Hoàn tác/Làm lại.
+- Thực tế / Mong đợi:
+  - Thực tế:
+    1. `VariantsView.tsx:62` gọi `app.setDoc(doc)` đè thẳng mẫu Studio đang sửa dù `app.dirty === true`, làm mất toàn bộ chỉnh sửa chưa lưu mà không hỏi `window.confirm` (trong khi `LibraryView.tsx:61` có kiểm tra `if (app.dirty && !vary && !window.confirm(...)) return`).
+    2. `WizardView.tsx:214` (`cancel`) xóa thẳng toàn bộ `wz` về `freshWz()` không hỏi lại dù người dùng đã tải ảnh/nhập mô tả/đặt tên mẫu.
+    3. `StudioView.tsx:504-505` không đặt `disabled` cho nút `"Hoàn tác"` / `"Làm lại"` khi ngăn xếp lịch sử (`hist` / `redoS` ở `:104`) đang rỗng, dễ gây hiểu nhầm bấm không ăn.
+  - Mong đợi: hỏi xác nhận trước khi ghi đè mẫu `app.dirty` ở `VariantsView`, hỏi xác nhận nếu wizard đã có dữ liệu khi bấm `Hủy`, và khóa (`disabled`) nút Hoàn tác/Làm lại khi không có thao tác để hoàn tác/làm lại.
+- Bằng chứng: Đọc trực tiếp `VariantsView.tsx:54-69` so với `LibraryView.tsx:61`; `WizardView.tsx:214`; `StudioView.tsx:104,504-505`.
+- Gợi ý giải pháp: Thêm kiểm tra `app.dirty` + `window.confirm` vào `VariantsView.tsx:55`; thêm `window.confirm` vào `WizardView.tsx:214` khi `wz.src` khác null; thêm `disabled` theo độ dài `hist`/`redoS` (chuyển sang state hoặc đếm từ ref đồng bộ render) ở `StudioView.tsx:504-505`.
+- Trạng thái: Mới
+
+### AG-087 `#studio`: thanh mất kết nối `.offline` (khi `app.online=false`; gặp lúc chụp gốc do sandbox chặn `127.0.0.1:8000`) đẩy khung CAD tràn xuống đáy (bản online không bị); `.codeinfo` cắt chữ ở cả hai chế độ và cả `1366×768` lẫn `1920×1080`
+- Ngày giờ (giờ VN), máy: 17/12/2026 16:00 (UTC+7), devbox (UI-AUDIT; đã tách & đo lại online vs offline trên `main` `ea5e2b7`)
+- Loại: Bug
+- Mức độ: Trung bình
+- Vị trí: `frontend/src/components/KnitApp.tsx:90-97`; `frontend/src/app/globals.css:223-224,250,393,452`; `frontend/src/components/views/StudioView.tsx:510`
+- Cách tái hiện:
+  1. Đo `#studio` (`Chuyên sâu`, bật popover `?`) ở `1366×768` và `1920×1080` trong **hai trạng thái riêng**: (a) nối trực tiếp tới backend `127.0.0.1:8000` (`app.online === true`), và (b) khi backend ngắt kết nối (`app.online === false`, cũng là trạng thái xảy ra trong lượt chụp gốc vì sandbox chặn `127.0.0.1:8000`).
+  2. Đo bounding box của `.offline`, `.studio-view`, `.cad`, `.cad-status`, `.keys-pop` và `scrollHeight` / `clientHeight` của `.codeinfo` ở cả hai chế độ.
+- Thực tế / Mong đợi:
+  - Thực tế:
+    1. **Tách riêng trường hợp chỉ do sandbox vs lỗi thật:** Trong lượt chụp ảnh gốc, thanh `.offline` chỉ xuất hiện do trình duyệt sandbox bị chặn gọi `http://127.0.0.1:8000`. Khi đo lại trực tiếp với backend online trên `127.0.0.1:8000` (`app.online === true`), `.offline` không xuất hiện và khung CAD vừa khít viewport (`1366×768`: `.studio-view`/`.cad` `0..768`, `.cad-status` `737..768`, `.keys-pop` `448..729`; `1920×1080`: `.studio-view`/`.cad` `0..1080`, `.cad-status` `1049..1080`, `.keys-pop` `760..1041`).
+    2. **Lỗi CSS thật khi mất kết nối (`app.online === false`):** Dù ban đầu lộ ra vì sandbox chặn `127.0.0.1:8000`, đây vẫn là lỗi CSS thật mỗi khi backend ngừng chạy hoặc mất mạng thật (`app.online === false`). `KnitApp.tsx:90-97` đặt `<main>` `display: flex; flex-direction: column` chứa `.offline` (`56 px`) phía trên `.studio-view`, nhưng `globals.css:223` lại đặt `.studio-view { height: 100% }` thay vì `flex: 1; min-height: 0`. Khi hiện `.offline`, toàn bộ `.cad` bị đẩy xuống `+56 px`: ở `1366×768`, `.cad` nằm `56..824` (che khuất `.cad-status` ở `793..824` và đẩy `.keys-pop` tới `504..785` cắt đáy dưới `768 px`); ở `1920×1080`, `.cad` nằm `56..1097` (đẩy `.cad-status` tới `1066..1097` ra khỏi `1080 px`; ở lượt chụp proxy trước đó `.cad` lên tới `56..1121`).
+    3. **Lỗi độc lập với online/offline — `.codeinfo` cắt chữ:** Hộp mô tả mã mũi `.codeinfo` (`max-height: 104px; overflow: auto`, `globals.css:393`) tràn và cắt dòng giải thích ở **cả hai chế độ online và offline**, trên cả hai cỡ màn (`1366×768`: `scrollHeight=154 > clientHeight=104`; `1920×1080`: `scrollHeight=120 > clientHeight=104`).
+  - Mong đợi: `.studio-view` co giãn đúng phần chiều cao còn lại của `<main>` (`flex: 1; min-height: 0`) để `.cad-status` và `.keys-pop` luôn nằm trọn trong viewport kể cả khi mất kết nối backend (`app.online === false`); `.codeinfo` không bị cắt chữ ở `1366×768` và `1920×1080`.
+- Bằng chứng: Đo Playwright trên `main` (`ea5e2b7`): `ONLINE 1366×768` (`offline=None`, `cad=0..768`, `cadStatus=737..768`, `keysPop=448..729`, `codeinfo=154>104`), `ONLINE 1920×1080` (`offline=None`, `cad=0..1080`, `cadStatus=1049..1080`, `keysPop=760..1041`, `codeinfo=120>104`); `OFFLINE 1366×768` (`offline=0..56`, `cad=56..824`, `cadStatus=793..824`, `keysPop=504..785`, `codeinfo=154>104`), `OFFLINE 1920×1080` (`offline=0..56`, `cad=56..1097`, `cadStatus=1066..1097`, `codeinfo=120>104`). Ảnh trạng thái `app.online === false` khi sandbox chặn `127.0.0.1:8000`: `docs/test-log/img/ui-audit-studio-expert-1366-en.png`, `docs/test-log/img/ui-audit-studio-shortcuts-1366-en.png`, `docs/test-log/img/ui-audit-studio-expert-1920-en.png`.
+- Gợi ý giải pháp: Thay `height: 100%` ở `.studio-view` thành `flex: 1; min-height: 0` (`globals.css:223`), giữ `.keys-pop` nằm gọn trong `.scroller`/viewport (`max-height: calc(100% - 16px); overflow: auto`), và nới `max-height` hoặc thu gọn padding của `.codeinfo` khi đủ chỗ.
+- Trạng thái: Mới
+
+### AG-088 Chế độ English còn sót 20 chỗ lỗi API hiện nguyên `e.message` (+ 2 chỗ `t(e.message)`), lỗi/cảnh báo `/api/dat/*`, gợi ý `#tao-moi/2`, slug file xuất, dấu phẩy thập phân và cắt phụ đề sidebar
+- Ngày giờ (giờ VN), máy: 17/12/2026 16:00 (UTC+7), devbox (UI-AUDIT; ảnh hưởng buổi xưởng nếu thử bằng tiếng Anh; đã kiểm lại trên `main` `ea5e2b7`)
+- Loại: Bug
+- Mức độ: Trung bình
+- Vị trí: `frontend/src/components/views/SettingsView.tsx:48,53,58,112,117,163,170,207,215`; `frontend/src/components/CommandsPanel.tsx:65,78`; `frontend/src/components/views/ExportView.tsx:15,125,161-165,188-189,276,337,510,584`; `frontend/src/components/views/LibraryView.tsx:54,83,99`; `frontend/src/components/views/StudioView.tsx:199,455`; `frontend/src/components/views/WizardView.tsx:128,178,312-313,331,334`; `frontend/src/components/views/ProcessingView.tsx:41`; `frontend/src/components/views/SegmentPanel.tsx:30,45`; `frontend/src/lib/i18n/en.ts`; `frontend/src/components/KnitApp.tsx:55-56,67`
+- Cách tái hiện: Bật `English`, kiểm tra `#tao-moi/2` (Biến tấu / Mô tả AI), `#xuat` (cả Tab 1 lẫn Tab 2), phụ đề menu trái, quét mọi lời gọi `t(...)` và xử lý `e.message` trong `frontend/src/components/`, và gọi HTTP thật tới `/api/dat/inspect`, `/api/dat/text`.
+- Thực tế / Mong đợi:
+  - Thực tế:
+    1. **20 chỗ bắt lỗi API lấy thẳng `e.message`** chưa qua `errorText(e, t, ...)` (`SettingsView.tsx:48,53,58,112,117,163,170,207,215` [9]; `LibraryView.tsx:54,83,99` [3]; `CommandsPanel.tsx:65,78` [2]; `StudioView.tsx:199,455` [2]; `WizardView.tsx:128,178` [2]; `ExportView.tsx:125` [1]; `ProcessingView.tsx:41` [1]), cộng **2 chỗ** dùng `t(e.message)` ở `SegmentPanel.tsx:30,45` chưa qua `errorText(...)` (tổng **22 chỗ**), nên lỗi `ApiError` tiếng Việt từ backend có thể hiện nguyên tiếng Việt khi bật EN.
+    2. Tab 2 `Ghi chữ vào bo cổ` (`ExportView.tsx:276,337,584`) có gọi `errorText`, nhưng các thông báo `detail` tiếng Việt từ `/api/dat/*` (`"File rỗng"`, `"Cần nhập chữ"`, `"Chữ tối đa 40 ký tự"`, `"Ký tự chưa hỗ trợ..."`, `"Không có vùng trơn nào đủ chỗ..."`) và `rep.warnings[]` đều chưa có bản dịch trong `en.ts`. Lưu ý thêm: `docs/tasks/ui/UI-008.md:14` hiện yêu cầu hiển thị `report.warnings[]` `"đúng như API trả về, không thêm bớt"`, nên muốn dịch sang English cần thống nhất bổ sung vào hợp đồng hoặc ánh xạ chuỗi cố định.
+    3. `#tao-moi/2` chế độ Mô tả & Biến tấu (`WizardView.tsx:312-313,331,334`): placeholder pha Việt (`"Example: đổi màu Noel"`, `"Example: bo cổ polo 12G, sọc ngang xanh navy viền vàng"`); 5 nút gợi ý Biến tấu (`:313`) và 5 nút gợi ý Mô tả AI (`:334`) render `{s}` trực tiếp không bọc `t(s)`, đồng thời 7/10 chuỗi (`"đổi màu Noel"`, `"nền đỏ đô, chữ vàng"` và cả 5 gợi ý Mô tả AI) chưa có khóa riêng trong `en.ts` (`en.ts:136` chỉ dịch cả câu `"Chọn mẫu của xưởng, gõ “đổi màu Noel”."`, riêng `"tông biển"`, `"đen trắng"`, `"pastel nhạt"` có trong `en.ts` nhưng `:313` không gọi `t()`).
+    4. `#xuat` Tab 1 ở EN hiển thị tên file xuất mang slug tiếng Việt (`-phieu-thong-so.pdf`, `-luoi.json` ở `ExportView.tsx:161-165`) và dấu thập phân kiểu phẩy qua `vn(...)` (`~2,80 needles/cm`, `0,70` ở `ExportView.tsx:188-189`). Ngoài ra ở sidebar trái cả `1366×768` lẫn `1920×1080` (`KnitApp.tsx:55-56,67`), 2 phụ đề EN bị cắt `…`: `"Needles, rows, increase/d..."` và `"Check and download pac..."`.
+    *(Ghi chú loại trừ khi đối chiếu lại trên `main`: `SettingsView.tsx:78` `t(" (từ biến môi trường)")` đã khớp `en.ts:39` nhờ `translate()` ở `i18n/index.tsx:16-17` trim khoảng trắng; 4 chuỗi `/api/ai/providers` `"Google Gemini"`, `"Claude (Anthropic)"`, `"API key (Google AI Studio)"`, `"API key (console.anthropic.com)"` vốn đã là tiếng Anh.)*
+  - Mong đợi: bổ sung đủ bản dịch vào `en.ts` (kể cả chuỗi gợi ý, bộ lỗi/cảnh báo `/api/dat/*` sau khi chốt với `UI-008.md`), thống nhất dùng `errorText(e, t, ...)` ở 22 chỗ còn lại, tách thông tin tên file/dấu thập phân theo ngôn ngữ và rút gọn phụ đề sidebar EN vừa chiều rộng `150 px`.
+- Bằng chứng: Ảnh `docs/test-log/img/ui-audit-wizard-describe-en.png`, `docs/test-log/img/ui-audit-export-tab1-en.png`; kết quả `rg` trên `frontend/src/components/` (`20` chỗ `e.message` + `2` chỗ `t(e.message)`), kiểm tra `frontend/src/lib/i18n/en.ts`, và HTTP test `/api/dat/*` (`empty_file -> detail='File rỗng'`, `too_long -> detail='Chữ tối đa 40 ký tự'`, `write_text('KNIT') -> warnings=['Bản vẽ không có Option Line...']`).
+- Gợi ý giải pháp: Chuyển 22 dòng dùng `e.message` sang `errorText(e, t, ...)`, bổ sung các khóa thiếu vào `en.ts`, dịch hoặc tách phần hiển thị gợi ý `#tao-moi/2` (ghi rõ ô nhập vẫn nhận tiếng Việt nếu AI chỉ đọc tiếng Việt), chỉnh định dạng số ở `ExportView.tsx:188-189` theo `lang`, và viết gọn phụ đề EN sidebar.
+- Trạng thái: Mới
+
+### AG-089 `ExportView` gán pill vàng cho `"Cần xác minh"`, dòng `.dat` mờ gây hiểu nhầm cạnh tab Ghi chữ bo cổ; `ShapingView` dùng `--danger` (2.50:1 dark) và thiếu trạng thái offline; `SettingsView` thiếu `aria-busy`
+- Ngày giờ (giờ VN), máy: 17/12/2026 16:00 (UTC+7), devbox (UI-AUDIT; ảnh hưởng độ rõ khi xuất file buổi xưởng 19/12; đã kiểm lại trên `main` `ea5e2b7`)
+- Loại: Đề xuất sửa
+- Mức độ: Trung bình
+- Vị trí: `frontend/src/components/views/ExportView.tsx:136,165`; `frontend/src/components/views/ShapingView.tsx:117-120,234`; `frontend/src/components/views/SettingsView.tsx:224`
+- Cách tái hiện: Mở `#xuat` Tab 1 với máy `Hengqiang HQ-PDS` trong chế độ EN/VI; mở `#tinh-dang` khi mất kết nối máy chủ hoặc khi có lỗi API ở dark mode; kiểm tra `#cai-dat` lúc đang tải.
+- Thực tế / Mong đợi:
+  - Thực tế:
+    1. `ExportView.tsx:136` đặt `className={"pill " + (c.l === "info" ? "warn" : c.l)}`, ép mức `"info"` (`"Cần xác minh"` / `"Needs verification"`) dùng tam giác vàng `▲` giống mức `"warn"` (`"Xem lại"`) thay vì class `"info"` (`◆` xám đá theo `UI-006`).
+    2. `ExportView.tsx:165` hiện dòng `.dat` xám mờ `"mở trong KnitPaint → ra .000 · chờ bảng mã xưởng"` ngay cạnh tab `"Ghi chữ vào bo cổ"` (`UI-008`), dễ khiến người thao tác buổi xưởng hiểu nhầm app chưa có chức năng ghi `.DAT`.
+    3. `ShapingView.tsx:234` hiển thị thông báo lỗi với `style={{ color: "var(--danger, #b3261e)" }}` dù `globals.css` không định nghĩa `--danger` (chỉ có `--err`). Trên nền tối dark mode (`--surface: #152033`), `#b3261e` chỉ đạt tương phản **2.50:1** (`< 4.5:1` WCAG AA). Đồng thời khi `online === false`, `#tinh-dang` chỉ hiện các ô nhập trống trơn và nút bị khóa mà không có thông báo offline như `#thu-vien`/`#cai-dat`.
+    4. `SettingsView.tsx:224` dòng `"Đang tải…"` thiếu `role="status"` và `aria-busy="true"`.
+  - Mong đợi: dùng `.pill.info` cho `"Cần xác minh"`; diễn đạt rõ ở dòng `.dat` là gói Studio chưa xuất `.DAT` thân áo còn ghi chữ bo cổ dùng tab `"Ghi chữ vào bo cổ"`; dùng `.block.err` + hiển thị thông báo offline ở `ShapingView`; thêm `role="status"` và `aria-busy="true"` ở `SettingsView:224`.
+- Bằng chứng: Ảnh `docs/test-log/img/ui-audit-export-tab1-en.png`, `docs/test-log/img/ui-audit-shaping-offline-1366-en.png`; đọc `ExportView.tsx:136,165`, `ShapingView.tsx:234`, `SettingsView.tsx:224` và tính tỉ lệ tương phản `#b3261e` trên `#152033` = `2.50:1`.
+- Gợi ý giải pháp: Sửa `c.l === "info" ? "warn" : c.l` thành `c.l`, cập nhật câu mô tả ở `ExportView.tsx:165`, thay `<div role="alert" className="block err">` và thêm hộp `.offline`/`.block.warn` ở `ShapingView`, và bổ sung `role="status" aria-busy="true"` ở `SettingsView:224`.
+- Trạng thái: Mới
+
+### AG-090 UI-008: tab "Ghi chữ vào bo cổ" lộ tên biến kỹ thuật (`ink`, `stroke_x/y`, `spacing`, `text_box`, `region`, `LZSS`) và thiếu đếm ký tự `N/40`
+- Ngày giờ (giờ VN), máy: 17/12/2026 16:00 (UTC+7), devbox (UI-AUDIT; cải thiện trải nghiệm thao tác buổi xưởng 19/12; đã kiểm lại trên `main` `ea5e2b7`)
+- Loại: Đề xuất sửa
+- Mức độ: Thấp
+- Vị trí: `frontend/src/components/views/ExportView.tsx:389,400,412-415,446,468-478,598-603`
+- Cách tái hiện: Mở `#xuat` tab `Ghi chữ vào bo cổ`, rà toàn bộ nhãn ô nhập, chip thông tin file `.DAT` và bảng `Báo cáo so ô`.
+- Thực tế / Mong đợi:
+  - Thực tế: giao diện cho thợ/vận hành xưởng vẫn để lộ nhiều từ khóa lập trình/API trong ngoặc đơn và tên kỹ thuật: `"Có nén LZSS"`, `"Có Option Line"`, `"Mã mũi chữ (ink)"`, `"Nét ngang (stroke_x)"`, `"Nét dọc (stroke_y)"`, `"Giãn chữ (spacing)"`, `"Vùng chữ (text_box)"`, `"Vùng ghi (region)"`, `"Giữ nguyên kích thước, header, palette, wrapper"`. Ngoài ra ô `"Nội dung chữ"` chỉ ghi chú `"Tối đa 40 ký tự..."` mà chưa có bộ đếm `N/40` theo từng ký tự gõ.
+  - Mong đợi: dùng ngôn ngữ xưởng dệt dễ hiểu cho người không chuyên lập trình (nếu cần tên kỹ thuật có thể đưa vào tooltip `title`), và thêm bộ đếm `N/40` ở ô nhập chữ để tránh gửi nhầm rồi chờ 15–20 giây mới báo lỗi quá độ dài.
+- Bằng chứng: Ảnh `docs/test-log/img/ui-audit-collar-text-1366-vi.png`; đọc trực tiếp `ExportView.tsx:389,400,412-415,446,468-478,598-603`.
+- Gợi ý giải pháp: Việt hóa tự nhiên các nhãn người dùng (ví dụ `"Có nén file"`, `"Có cột chức năng Option Line"`, `"Độ rộng nét"`, `"Độ cao nét"`, `"Khoảng cách chữ"`, `"Vị trí đặt chữ"`, `"Vùng đã xử lý"`), và hiển thị `Array.from(text.trim().normalize("NFC")).length + "/40"` ngay dưới ô `Nội dung chữ`.
 - Trạng thái: Mới
 

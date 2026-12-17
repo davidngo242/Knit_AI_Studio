@@ -3,11 +3,12 @@
 Đây là lõi, luôn nạp. Thủ tục chi tiết nằm ở `docs/agent/`, chỉ đọc khi làm đúng việc đó (bảng cuối file).
 
 ## Cách làm
-- Trả lời tiếng Việt, ngắn gọn, vào thẳng kết quả. Chỉ giải thích chi tiết khi được hỏi lý do hoặc cách hoạt động.
+- Trả lời tiếng Việt, ngắn gọn, kết quả trước, không lời đệm. Chỉ giải thích chi tiết khi được hỏi lý do hoặc cách hoạt động.
 - Brainstorm, đánh giá, chọn giải pháp: phân tích độc lập, phản biện, đề xuất cách tốt hơn kể cả ngoài phạm vi.
 - Thực thi: làm đúng phạm vi, không refactor lan. Thấy lỗi, rủi ro ngoài phạm vi: báo riêng, không tự sửa.
 - Commit và tên biến tiếng Anh. Comment trong code tiếng Việt hoặc Anh, không dịch lại comment cũ.
 - Một việc một phiên. Mở phiên đọc `docs/STATE.md`, rồi chỉ đọc file việc đó cần. Xong việc sửa `docs/STATE.md` (dưới khoảng 60 dòng) trong cùng PR. Phiên dài thì ghi phần dở vào `docs/STATE.md` rồi `/compact` hoặc mở phiên mới.
+- Sau MỌI merge vào `main` (kể cả PR Antigravity, David): nhờ luồng Dash Knit cập nhật ngay, không chờ nhắc (`docs/agent/pr-va-antigravity.md`).
 - Tìm code: tra bản đồ Graphify trước (`.claude/CLAUDE.md`), rồi mới grep hoặc đọc file.
 
 ## Mức xác nhận

@@ -1,0 +1,47 @@
+{
+ "rows": [
+  {
+   "name": "ag/fix-agy-runner-windows",
+   "last_commit": "2026-12-14T09:05:28Z",
+   "message": "fix(antigravity): vá lỗi PowerShell 5.1, quét mỗi 10 phút im lặng khi rảnh"
+  },
+  {
+   "name": "claude/dat-writer-draft",
+   "last_commit": "2026-12-03T03:47:53Z",
+   "message": "Add draft KnitPaint .dat container reader/writer and operation code table (unverified)"
+  },
+  {
+   "name": "claude/project-thread-b5kkqc",
+   "last_commit": "2026-12-03T09:21:01Z",
+   "message": "Merge pull request #4 from davidngo242/claude/project-thread-05m8v6"
+  },
+  {
+   "name": "local/dev",
+   "last_commit": "2026-12-05T10:32:49Z",
+   "message": "Merge remote-tracking branch 'origin/main' into local/dev"
+  },
+  {
+   "name": "main",
+   "last_commit": "2026-12-17T08:18:09Z",
+   "message": "feat(dash): --overlay pushes repo status into hand-edited page tasks (db overlay beats pm.json) (#215)"
+  }
+ ],
+ "meta": [
+  {
+   "label": "Nguồn",
+   "value": "GitHub davidngo242/knit_ai_studio branches"
+  },
+  {
+   "label": "main",
+   "value": "e677d29"
+  },
+  {
+   "label": "Chụp lúc",
+   "value": "2026-12-17T08:18:16+00:00"
+  },
+  {
+   "label": "Script",
+   "value": "scripts/dash/sync_dash.py"
+  }
+ ]
+}

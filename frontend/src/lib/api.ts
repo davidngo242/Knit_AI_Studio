@@ -245,3 +245,108 @@ export const shapeGrade = (b: ShapeBody & { base_size: string; sizes: string[]; 
   req<ShapeGrade>("/api/shaping/grade", { method: "POST", body: JSON.stringify(b) });
 export const shapeDensity = (b: { stitches: number; rows: number; width_cm: number; height_cm: number }) =>
   req<{ wales: number; courses: number }>("/api/shaping/density", { method: "POST", body: JSON.stringify(b) });
+
+// --- P4: ghi chữ vào file .DAT có sẵn ---
+
+export interface DatPiece {
+  index: number;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  option_line: boolean;
+  codes: Record<string, number>;
+}
+export interface DatInspectResult {
+  status: string;
+  width: number;
+  height: number;
+  compressed: boolean;
+  pieces: DatPiece[];
+}
+export interface DatTextOptions {
+  text: string;
+  piece?: number | null;
+  x?: number | null;
+  y?: number | null;
+  ink?: number | null;
+  stroke_x?: number;
+  stroke_y?: number;
+  spacing?: number;
+  rotate180?: boolean;
+  panel?: boolean;
+  allow_structure_change?: boolean;
+}
+export interface DatBox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+export interface DatTextReport {
+  status: string;
+  text: string;
+  drawing: { width: number; height: number; compressed: boolean };
+  piece: Omit<DatPiece, "codes">;
+  text_box: DatBox & { y_from_bottom: number };
+  region: DatBox;
+  panel: boolean;
+  background_codes: number[];
+  ink_code: number;
+  letter_cells: number;
+  contrast: number;
+  diff: {
+    same_size: boolean;
+    header_same: boolean;
+    palette_same: boolean;
+    wrapper_same: boolean;
+    changed: number;
+    bbox: [number, number, number, number] | null;
+    by_region: Record<string, number>;
+    outside: number;
+    code_changes: Record<string, number>;
+    only_inside_regions: boolean;
+  };
+  warnings: string[];
+}
+export interface DatTextResult {
+  filename: string;
+  dat_base64: string;
+  before_png: string;
+  after_png: string;
+  report: DatTextReport;
+}
+
+export function buildDatTextFormData(file: File | Blob, options: DatTextOptions, fileName = "collar.dat"): FormData {
+  const fd = new FormData();
+  fd.set("file", file, file instanceof File ? file.name : fileName);
+  fd.set("text", options.text);
+  if (options.piece != null) fd.set("piece", String(options.piece));
+  if (options.x != null) fd.set("x", String(options.x));
+  if (options.y != null) fd.set("y", String(options.y));
+  if (options.ink != null) fd.set("ink", String(options.ink));
+  if (options.stroke_x != null) fd.set("stroke_x", String(options.stroke_x));
+  if (options.stroke_y != null) fd.set("stroke_y", String(options.stroke_y));
+  if (options.spacing != null) fd.set("spacing", String(options.spacing));
+  fd.set("rotate180", String(Boolean(options.rotate180)));
+  fd.set("panel", String(Boolean(options.panel)));
+  fd.set("allow_structure_change", String(Boolean(options.allow_structure_change)));
+  return fd;
+}
+
+export const datInspect = (file: File | Blob, fileName = "collar.dat") => {
+  const fd = new FormData();
+  fd.set("file", file, file instanceof File ? file.name : fileName);
+  return req<DatInspectResult>("/api/dat/inspect", { method: "POST", body: fd });
+};
+
+export const datWriteText = (file: File | Blob, options: DatTextOptions, fileName?: string) =>
+  req<DatTextResult>("/api/dat/text", { method: "POST", body: buildDatTextFormData(file, options, fileName) });
+
+export function decodeBase64ToBytes(b64: string): Uint8Array<ArrayBuffer> {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+

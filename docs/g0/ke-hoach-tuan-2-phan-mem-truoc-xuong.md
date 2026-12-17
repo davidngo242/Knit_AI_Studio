@@ -135,6 +135,6 @@ Kết quả ghi vào Phiếu thử trên Drive, `docs/thong-so-may/`, spec P3 (d
 
 1. Lấy `.DAT` bo cổ 12G cũ đã dệt đạt (và kho 10–20 bài) ở buổi xưởng T7–CN 19–20/12 (không có hạn trước đó).
 2. Chốt lịch xưởng T7 19/12, CN 20/12 và thợ có mặt.
-3. Chữ và vị trí chữ cho miếng dệt thử (T5 17/12).
+3. Chữ cho miếng dệt thử: **đã chốt 17/12, chữ KHÔNG dấu, in hoa** (phần dấu tiếng Việt của P3 không dùng tuần này). Vị trí chữ trên bo cổ: chưa chốt, chờ xem ảnh xem trước (T5 17/12).
 4. Ngày họp duyệt G0 (CN tối 20/12 hay sáng T2 21/12).
 5. Duyệt các tiêu chí G0 bổ sung ở mục 1 (Auto Process ra `.000`, dệt đạt 1 miếng bo cổ từ file KnitAI) là đề xuất, chưa chốt.

@@ -24,13 +24,14 @@ Test gần nhất: `pytest -q` 805 pass, 1 skip, 1 xfail (17/12, sửa AG-069..0
 
 1. Phiếu TEST-002 (Antigravity thử ghi chữ `.DAT` của P4, giao bằng "Đọc docs/tasks/START.md, làm phiếu TEST-002."; Phần 2 trên `pm.zip` cần David mở quyền `customer/` cho Antigravity). Antigravity không cần model đề xuất (David 16/12).
 2. P6 phần lệnh đã xong (17/12). Chạy `python -m engine.workshop_pack` trên `.DAT` bo cổ cũ khi có; Chat Duet soạn tờ in (T6 18/12).
-3. David: lấy 2–3 `.DAT` bo cổ polo 12G cũ đã dệt đạt ở buổi xưởng 19–20/12 (không có hạn trước đó; David chỉ ở xưởng được cuối tuần, lúc này làm P1–P6 bằng dữ liệu hiện có), chốt lịch thợ 19–20/12, chọn chữ và vị trí cho miếng thử (17/12).
+3. David: lấy 2–3 `.DAT` bo cổ polo 12G cũ đã dệt đạt ở buổi xưởng 19–20/12 (không có hạn trước đó; David chỉ ở xưởng được cuối tuần, lúc này làm P1–P6 bằng dữ liệu hiện có), chốt lịch thợ 19–20/12, chữ miếng thử đã chốt 17/12 (không dấu, in hoa); còn chọn vị trí chữ (17/12).
 4. Buổi xưởng 19–20/12 đủ 7 điều kiện “Sẵn sàng dệt” (kế hoạch tuần 2, mục 5), rồi họp duyệt G0.
 
 ## Quyết định gần nhất (đủ ở spec A5)
 
 - 16/12 (P5): mã 100–199 trong vùng kim luôn là lỗi đỏ, kể cả bản G0 gửi kiểu Jacquard (101–104 chờ Dev.); R3 là chỉ mục nên chỉ đếm số tổ hợp khác nhau, giá trị 9 chỉ báo tin.
 - 16/12: chữ trên `.DAT` có sẵn mặc định chỉ dùng cặp mã 1/2 (chữ nổi cùng màu sợi); mã 3, 51, 52 phải bật cho phép; chữ khác màu sợi cần thêm cò, chưa làm.
+- 17/12 (David): miếng dệt thử tuần này dùng chữ KHÔNG dấu, in hoa; dấu tiếng Việt của P3 không dùng cho miếng thử. Vị trí chữ chưa chốt.
 - 15/12: gỡ đóng băng c18; phần mềm chuẩn trước, dệt thật sau. Ra máy qua KnitPaint Auto Process (`.DAT` → `.000`); không tự ghi `.000`; HQ-PDS, Raynen tạm bỏ.
 - 12/12: c17 “Mvp xuất dat”; tuần 3 ghi chữ bo cổ thẳng vào `.DAT` có sẵn đã dệt đạt.
 - 16/12: mỗi việc một phiên Claude Code mới; đồng bộ Dash Knit bằng `scripts/dash/sync_dash.py` + Haiku (`/dash-sync`, `scripts/dash/README.md`).

@@ -1,6 +1,6 @@
 # STATE: điểm vào cho phiên mới
 
-Cập nhật: 17/12/2026 (giờ VN), sau P6. Luật mới 17/12: `customer/` (pm.zip, G0.x) được commit lên git (David cho phép; đã đẩy lên 17/12 khi repo còn public, David sẽ chuyển private sau); chỉ `customer/_out/` gitignore; Antigravity chỉ đọc; David tự `git add` file khách, Claude không tự thêm. Phiên nào xong việc thì sửa file này (ngắn, chỉ hiện trạng; lịch sử để ở spec P4/B4 và git log).
+Cập nhật: 17/12/2026 (giờ VN), sau P6 và sửa UI-AUDIT. Luật mới 17/12: `customer/` (pm.zip, G0.x) được commit lên git (David cho phép; đã đẩy lên 17/12 khi repo còn public, David sẽ chuyển private sau); chỉ `customer/_out/` gitignore; Antigravity chỉ đọc; David tự `git add` file khách, Claude không tự thêm. Phiên nào xong việc thì sửa file này (ngắn, chỉ hiện trạng; lịch sử để ở spec P4/B4 và git log).
 
 ## Đang làm: tuần 2 (15–18/12), phần mềm trước, 19–20/12 xuống xưởng
 
@@ -16,6 +16,7 @@ Kế hoạch đầy đủ, tiêu chí xong, thứ tự cắt: `docs/g0/ke-hoach-
 | P6 | Bộ file và tờ in buổi xưởng | Phần lệnh xong (`backend/engine/workshop_pack.py`, CLI `python -m engine.workshop_pack FILE_HOẶC_THƯ_MỤC "CHỮ" -o THƯ_MỤC`): mỗi file ra GỐC, KNITAI.DAT, ảnh trước/sau, báo cáo so ô (md+json), báo cáo kiểm P5 (txt+json), cộng `TONG-KET.md`; file không ghi được thì bỏ qua và ghi lý do. Chưa chạy trên `.DAT` bo cổ cũ (mẫu G0 40 hàng không đủ chỗ cho chữ). Còn: tờ in (Chat Duet), chạy bài thật 19–20/12 |
 | BUG-005 | AG-050, AG-048 (Antigravity) | Xong, PR #170 |
 | FIX-AG | AG-064, AG-047, AG-057 | Xong, PR #181. Đã xóa `MachinePicker.tsx` (David duyệt 16/12) |
+| UI-AUDIT | AG-085..090 (giao diện, English) | Xong, PR #222 (17/12): tab Ghi chữ báo mất kết nối, khóa và hỏi trước khi Đặt lại, đếm N/40, nhãn dễ hiểu; hỏi trước khi bỏ mẫu chưa lưu; khóa Hoàn tác/Làm lại khi rỗng; Studio không tràn khi mất kết nối; English: 22 chỗ lỗi qua `errorText`, lỗi và cảnh báo `/api/dat/*` dịch theo mẫu (`frontend/src/lib/i18n/dat.ts`). lint, 76 test, build pass |
 | UI-008 | Màn “Ghi chữ vào bo cổ” (Antigravity) | Xong, PR #212 (17/12): tab “Ghi chữ vào bo cổ” ở Xuất xưởng, gọi `/api/dat/inspect` và `/api/dat/text`. lint, 74 test, build pass. Chưa có API P5 nên chưa khóa nút tải theo lỗi đỏ (chỉ cảnh báo khi `diff.outside` ≠ 0); chưa thử trên `.DAT` bo cổ cũ |
 
 Test gần nhất: `pytest -q` 805 pass, 1 skip, 1 xfail (17/12, sửa AG-069..074).
@@ -24,14 +25,14 @@ Test gần nhất: `pytest -q` 805 pass, 1 skip, 1 xfail (17/12, sửa AG-069..0
 
 1. Phiếu TEST-002 (Antigravity thử ghi chữ `.DAT` của P4, giao bằng "Đọc docs/tasks/START.md, làm phiếu TEST-002."; Phần 2 trên `pm.zip` cần David mở quyền `customer/` cho Antigravity). Antigravity không cần model đề xuất (David 16/12).
 2. P6 phần lệnh đã xong (17/12). Chạy `python -m engine.workshop_pack` trên `.DAT` bo cổ cũ khi có; Chat Duet soạn tờ in (T6 18/12).
-3. David: lấy 2–3 `.DAT` bo cổ polo 12G cũ đã dệt đạt ở buổi xưởng 19–20/12 (không có hạn trước đó; David chỉ ở xưởng được cuối tuần, lúc này làm P1–P6 bằng dữ liệu hiện có), chốt lịch thợ 19–20/12, chữ miếng thử đã chốt 17/12 (không dấu, in hoa); còn chọn vị trí chữ (17/12).
+3. David: lấy 2–3 `.DAT` bo cổ polo 12G cũ đã dệt đạt ở buổi xưởng 19–20/12 (không có hạn trước đó; David chỉ ở xưởng được cuối tuần, lúc này làm P1–P6 bằng dữ liệu hiện có), chốt lịch thợ 19–20/12, chữ miếng thử đã chốt 17/12 (không dấu, in hoa, vị trí để ngẫu nhiên).
 4. Buổi xưởng 19–20/12 đủ 7 điều kiện “Sẵn sàng dệt” (kế hoạch tuần 2, mục 5), rồi họp duyệt G0.
 
 ## Quyết định gần nhất (đủ ở spec A5)
 
 - 16/12 (P5): mã 100–199 trong vùng kim luôn là lỗi đỏ, kể cả bản G0 gửi kiểu Jacquard (101–104 chờ Dev.); R3 là chỉ mục nên chỉ đếm số tổ hợp khác nhau, giá trị 9 chỉ báo tin.
 - 16/12: chữ trên `.DAT` có sẵn mặc định chỉ dùng cặp mã 1/2 (chữ nổi cùng màu sợi); mã 3, 51, 52 phải bật cho phép; chữ khác màu sợi cần thêm cò, chưa làm.
-- 17/12 (David): miếng dệt thử tuần này dùng chữ KHÔNG dấu, in hoa; dấu tiếng Việt của P3 không dùng cho miếng thử. Vị trí chữ chưa chốt.
+- 17/12 (David): miếng dệt thử tuần này dùng chữ KHÔNG dấu, in hoa; dấu tiếng Việt của P3 không dùng cho miếng thử. Vị trí chữ để ngẫu nhiên (David 17/12).
 - 15/12: gỡ đóng băng c18; phần mềm chuẩn trước, dệt thật sau. Ra máy qua KnitPaint Auto Process (`.DAT` → `.000`); không tự ghi `.000`; HQ-PDS, Raynen tạm bỏ.
 - 12/12: c17 “Mvp xuất dat”; tuần 3 ghi chữ bo cổ thẳng vào `.DAT` có sẵn đã dệt đạt.
 - 16/12: mỗi việc một phiên Claude Code mới; đồng bộ Dash Knit bằng `scripts/dash/sync_dash.py` + Haiku (`/dash-sync`, `scripts/dash/README.md`).
@@ -39,7 +40,6 @@ Test gần nhất: `pytest -q` 805 pass, 1 skip, 1 xfail (17/12, sửa AG-069..0
 - 16/12 (tối): gọn quy tắc. `CLAUDE.md` còn lõi 3,5 KB (cũ 7,3 KB); thủ tục sửa spec, PR/Antigravity, đổi quy tắc chuyển sang `docs/agent/` (Graphify lập đề mục). Bỏ hook nhắc Graphify (khuyên `query`, ngược `.claude/CLAUDE.md`). Skill `graphify`, `ui-ux-pro-max`, `diagram-design`, `sdlc` chỉ chạy khi gõ lệnh. Đổi quy tắc: theo `docs/agent/doi-quy-tac.md`.
 - 16/12: bản nháp bộ luật chung tầng tài khoản ở `docs/bo-luat-chung/` (chờ David duyệt, chưa ghi vào `~/.claude`).
 - 16/12: thêm skill `/grill-me` (`.claude/skills/grill-me/SKILL.md`): Claude hỏi từng câu cho rõ yêu cầu, chờ David duyệt mới sửa. Chỉ chạy khi gõ lệnh.
-
 - 16/12: soát 104 tệp `.000` (khối nén dùng đúng LZSS của `.DAT`; sửa offset và nhóm trong `docs/ky-thuat/03` mục 4) và mã 2xx = màu đăng ký package, mỗi file tự định nghĩa (mục 2.6). `dat2png` báo riêng `package_codes` (≥ 200). David 16/12: bỏ câu hỏi nghĩa 222, theo help là màu đăng ký package, app báo riêng, không hỏi xưởng.
 
 ## Việc dở trên máy laptop (16/12, chưa xong)

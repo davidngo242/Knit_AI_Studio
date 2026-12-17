@@ -1,0 +1,126 @@
+{
+ "rows": [
+  {
+   "section": "Đang làm (B2)",
+   "updated": "15/12",
+   "kind": "Phần mềm",
+   "item": "Tuần 2, P1–P6: bộ ghi .dat trên main (ghi vào file có sẵn, so ô; P1 có module ở PR #169, còn thử trên .DAT bo cổ cũ của David), đọc .DAT/dat2png (P2 ở PR #172, còn chạy trên kho cũ của David), font pixel 12G (P3 ở PR #173, chờ dệt), API ghi chữ bo cổ (P4 ở PR #195, còn thử trên .DAT bo cổ cũ và mở trong KnitPaint), kiểm trước máy (P5 xong, còn chạy trên .DAT bo cổ cũ), bộ file buổi xưởng (P6, làm 17/12); khóa bản 18/12 17:00",
+   "who": "Claude Code",
+   "status": "Đang làm"
+  },
+  {
+   "section": "Đang làm (B2)",
+   "updated": "15/12",
+   "kind": "Antigravity",
+   "item": "BUG-005 (AG-050, AG-048); UI-008 màn “Ghi chữ vào bo cổ” sau khi API P4 merge",
+   "who": "Antigravity",
+   "status": "Đã giao"
+  },
+  {
+   "section": "Đang làm (B2)",
+   "updated": "15/12",
+   "kind": "Dữ liệu",
+   "item": "2–3 .DAT bo cổ polo 12G cũ đã dệt đạt (kèm .000 nếu có) và kho 10–20 bài cũ, lấy ở buổi xưởng cuối tuần 19–20/12 (David chỉ ở xưởng được cuối tuần); trong lúc đó làm phần mềm P1–P6 bằng dữ liệu hiện có (samples/bmp, 22 .DAT G0, 12 .DAT 12G của pm.zip). Không có hạn",
+   "who": "David (tại xưởng 19–20/12)",
+   "status": "Lấy ở xưởng 19–20/12"
+  },
+  {
+   "section": "Đang làm (B2)",
+   "updated": "15/12",
+   "kind": "Cổng G0",
+   "item": "G0 ở xưởng: thử file đạt (lần 1 BMP 09/12; lần 2 BMP idx1 và lần 3 .DAT tự ghi 12/12); buổi xưởng 19–20/12 gộp dệt bo cổ và đo mật độ, rồi họp duyệt G0 (Lộ trình, P1)",
+   "who": "David + thợ máy",
+   "status": "Chờ chốt lịch xưởng"
+  },
+  {
+   "section": "Đang làm (B2)",
+   "updated": "07/12",
+   "kind": "Nghiên cứu",
+   "item": "Kiểm file .dat thật 7G: R3, R6, L10 (12 file .DAT 12G của pm.zip đã tự kiểm 07/12)",
+   "who": "David gửi file",
+   "status": "Chờ file"
+  },
+  {
+   "section": "Đang làm (B2)",
+   "updated": "03/12",
+   "kind": "Tài liệu",
+   "item": "Video giới thiệu cho khách 1:52 (video/knitai-gioi-thieu-khach-hang.mp4, không nằm trong repo)",
+   "who": "David xem",
+   "status": "Chờ David xem"
+  },
+  {
+   "section": "Chờ xưởng (B3)",
+   "updated": "",
+   "kind": "Nghiệm thu",
+   "item": "G0, buổi xưởng 19–20/12: Auto Process bài bo cổ gốc và file KnitAI ra .000, nạp Weihuan WSG122SV, dệt 1 miếng bo cổ 12G (đủ 7 điều kiện “Sẵn sàng dệt”); hỏi hướng 20/30 và 80/90, R3/R6, số kim 12G thật (tạm 576), ngưỡng sợi nổi",
+   "who": "Anh + Thợ máy + thợ KnitPaint",
+   "status": "Chờ chốt lịch"
+  },
+  {
+   "section": "Chờ xưởng (B3)",
+   "updated": "",
+   "kind": "Nghiệp vụ",
+   "item": "G0: Khảo sát kỹ thuật viên Shima Seiki & Weihuan, chốt chuẩn file .bmp nhập APEX3/KnitPaint, HQ-PDS và Raynen KnitCAD (8-bit hay 24-bit, quy ước màu nền)",
+   "who": "Anh + Thợ máy",
+   "status": "Chờ lịch xưởng"
+  },
+  {
+   "section": "Chờ xưởng (B3)",
+   "updated": "",
+   "kind": "Dữ liệu",
+   "item": "G0: Thu thập bảng mật độ chuẩn (Wale × Course trên 10 cm) cho 2 cỡ kim chủ lực 7G và 12G; 12G đo trên miếng bo cổ dệt 19/12 (sau hơ và sau khoảng 24 giờ), 7G tùy chọn",
+   "who": "Thợ máy",
+   "status": "Buổi xưởng 19–20/12"
+  },
+  {
+   "section": "Chờ xưởng (B3)",
+   "updated": "",
+   "kind": "Dữ liệu",
+   "item": "G0: Xin 10–20 mẫu cũ của xưởng (ảnh vải + lưới màu) để làm bộ test chuẩn cho thuật toán",
+   "who": "Thợ máy / Sale",
+   "status": "Chờ dữ liệu"
+  },
+  {
+   "section": "Chờ xưởng (B3)",
+   "updated": "",
+   "kind": "Nghiệp vụ",
+   "item": "G0: Tìm thợ lập trình KnitPaint từng làm bo cổ polo 12G; xin 2–3 chương trình mẫu kèm cột chức năng và cho xem quy trình dựng (phục vụ v1.5)",
+   "who": "Anh + Thợ máy",
+   "status": "Chờ lịch xưởng"
+  },
+  {
+   "section": "Chờ xưởng (B3)",
+   "updated": "",
+   "kind": "Nghiệp vụ",
+   "item": "G0: Nạp thử BMP vào KnitPaint (lần 1 đạt 09/12, lần 2 đạt 12/12); APEX3 khi có dịp, HQ-PDS và Raynen tạm bỏ qua (15/12); xin cặp .dat/.000 mẫu mới và ảnh tem máy để kiểm chứng bộ ghi .dat",
+   "who": "Anh + Thợ máy",
+   "status": "Chờ David / xưởng"
+  },
+  {
+   "section": "Chờ xưởng (B3)",
+   "updated": "",
+   "kind": "Nghiệm thu",
+   "item": "G1: Dệt thử 3 mẫu thật tại xưởng (bo cổ chữ, Jacquard 2–3 màu, mẫu biến tấu) theo bộ UAT P3",
+   "who": "Anh + Thợ máy",
+   "status": "Chờ mẫu dệt thật"
+  }
+ ],
+ "meta": [
+  {
+   "label": "Nguồn",
+   "value": "docs/spec-knit-ai-design.html bản 2.65, 16/12/2026 22:00"
+  },
+  {
+   "label": "main",
+   "value": "e677d29"
+  },
+  {
+   "label": "Chụp lúc",
+   "value": "2026-12-17T08:18:16+00:00"
+  },
+  {
+   "label": "Script",
+   "value": "scripts/dash/sync_dash.py"
+  }
+ ]
+}

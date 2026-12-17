@@ -1,0 +1,57 @@
+{
+ "rows": [
+  {
+   "id": "UAT-01",
+   "scenario": "Bo cổ có sọc và chữ/logo",
+   "input": "Logo PNG + chữ thương hiệu, khổ bo cổ 40×8 cm, 12G, 2 màu",
+   "criteria": "Nét chữ không bị đứt sau khi khử nhiễu; nạp KnitPaint không phát sinh màu rác; dệt thật đọc rõ chữ, không bị dẹt hình.",
+   "result": "Chưa test"
+  },
+  {
+   "id": "UAT-02",
+   "scenario": "Mảnh Jacquard 3 màu từ ảnh chụp thật",
+   "input": "Ảnh chụp bằng điện thoại 1 mảnh áo len Jacquard hơi nghiêng góc",
+   "criteria": "Căn phẳng góc chụp, nén đúng 3 màu sợi, không vượt Krow, cảnh báo đúng các đoạn float dài; thời gian xử lý + sửa tay dưới 10 phút.",
+   "result": "Chưa test"
+  },
+  {
+   "id": "UAT-03",
+   "scenario": "Biến tấu nhanh từ mẫu cũ trong kho",
+   "input": "1 mẫu cũ của xưởng + yêu cầu đổi phối màu & thêm chi tiết",
+   "criteria": "AI sinh được mẫu mới đúng bố cục; xuất gói .bmp + Mockup + Tech Sheet khớp 100% số kim và bảng màu.",
+   "result": "Chưa test"
+  },
+  {
+   "id": "UAT-04",
+   "scenario": "Kiểm thử người dùng không chuyên",
+   "input": "Giao cho 1 nhân viên sale/không biết vẽ tự thao tác không cần hướng dẫn dài",
+   "criteria": "Tự tải ảnh, chỉnh thanh trượt và xuất được ảnh Mockup gửi khách trong dưới 5 phút.",
+   "result": "Chưa test"
+  },
+  {
+   "id": "UAT-05",
+   "scenario": "Kiểm thử giới hạn & lỗi biên",
+   "input": "Ảnh 16 triệu màu gradient phức tạp, ép về 2 màu/hàng, ngưỡng float 4 mũi",
+   "criteria": "Hệ thống không treo; ảnh đầu ra chỉ có đúng 2 mã màu duy nhất (không có pixel màu trung gian); cảnh báo đủ 100% đoạn float > 4 mũi.",
+   "result": "Chưa test"
+  }
+ ],
+ "meta": [
+  {
+   "label": "Nguồn",
+   "value": "docs/spec-knit-ai-design.html mục P3 (UAT cổng G1)"
+  },
+  {
+   "label": "main",
+   "value": "e677d29"
+  },
+  {
+   "label": "Chụp lúc",
+   "value": "2026-12-17T08:18:16+00:00"
+  },
+  {
+   "label": "Script",
+   "value": "scripts/dash/sync_dash.py"
+  }
+ ]
+}

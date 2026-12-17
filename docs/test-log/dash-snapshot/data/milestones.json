@@ -1,0 +1,265 @@
+{
+ "rows": [
+  {
+   "version": "main 16/12 (3)",
+   "when": "16/12/2026 22:00",
+   "content": "P5 tuần 2: backend/engine/dat_check.py kiểm file .DAT trước khi lên máy: MaxCarrier, khổ kim, mã ≥ 100 trong vùng kim, Option Line so với file gốc; thêm float và K11 ở mức cảnh báo. CLI python -m engine.dat_check, báo cáo JSON. Đo 16/12 trên 12 .DAT 12G của pm.zip (107 mảnh): 0 lỗi đỏ, 13 cảnh báo vàng (11 quãng sợi bỏ qua 7–13 kim ở giữa mảnh, 2 K11 ở MAU 11, dài nhất 47 kim). 15 .DAT G0 tìm lại được: 13 file 0 lỗi đỏ; 2 file gửi kiểu Jacquard (mã 101–104, chưa qua Dev.) báo đỏ đúng luật. Thiếu 2 gói G0.2.zip, G0.3.zip nên chưa chạy đủ 22 file. 2 file P4 đã ghi chữ (MAU 1, MAU 3) so với file gốc: 0 lỗi đỏ. pytest -q: 781 pass, 1 skip, 1 xfail",
+   "kind": "Tính năng",
+   "evidence": "PR #199",
+   "status": "Thử nghiệm, chưa dệt",
+   "pytest_pass": null
+  },
+  {
+   "version": "main 16/12 (2)",
+   "when": "16/12/2026 21:39",
+   "content": "P4 tuần 2: backend/engine/dat_text.py ghép font P3 với bộ ghi P1. Tự tách từng mảnh theo khối Option Line, tự tìm chỗ trơn gần giữa mảnh (hoặc nhận x, y), chọn mã chữ ưu tiên mã đã dùng ở mảnh đó (không có thì lấy mã khác của bản vẽ, kèm cảnh báo), ghi rồi đọc lại và so ô; trả .DAT mới, ảnh trước và sau có thước tọa độ, báo cáo JSON. API POST /api/dat/inspect, POST /api/dat/text; CLI python -m engine.dat_text. Thử trên 12 .DAT 12G của pm.zip (107 mảnh): 56 mảnh ghi được bằng cặp mã 1/2 (đa số trên nền gân), 15 mảnh nền mã 3 phải bật cho phép, 36 mảnh bị từ chối (không đủ chỗ trơn hoặc nền ống 51/52); 127 lần ghi, bộ giải mã độc lập xác nhận 0 ô đổi ngoài vùng chữ. Không file nào trong pm.zip mang tên bo cổ; T1-CO.000, M1-CO.000 là file máy, không phải .DAT. Một lần ghi trên khung 4096 × 8192 mất khoảng 15–20 giây (bộ nén). Chưa mở file kết quả trong KnitPaint, chưa dệt. pytest -q: 749 pa",
+   "kind": "Tính năng",
+   "evidence": "PR #195",
+   "status": "Thử nghiệm, chưa dệt",
+   "pytest_pass": null
+  },
+  {
+   "version": "main 16/12 (1)",
+   "when": "16/12/2026 20:30",
+   "content": "Soát cấu trúc 104 tệp .000 (khối nén dùng LZSS của .DAT, 819/819 khối khớp kích thước) và nghĩa mã 2xx (màu đăng ký package); dat2png báo riêng package_codes (mã ≥ 200). pytest -q: 709 pass, 1 skip, 1 xfail",
+   "kind": "Tính năng",
+   "evidence": "PR #185, #186",
+   "status": "Đã merge",
+   "pytest_pass": null
+  },
+  {
+   "version": "main 15/12 (5)",
+   "when": "15/12/2026 18:00",
+   "content": "P3 tuần 2: module backend/engine/pixel_font.py, font pixel cho chữ bo cổ 12G. Chữ gốc là font 5×7 của thư viện mẫu con; thêm Đ, Ơ, Ư, dấu “-” “.”; các chữ còn lại ghép từ dấu mũ, dấu trăng và 5 dấu thanh xếp chồng phía trên (cách 1 hàng), dấu nặng phía dưới. Mỗi điểm font thành 2 mũi × 3 hàng (chỉnh được 2–6), không khử răng cưa; hàng 0 là hàng trên cùng màn hình như dat_io. fit_text so kích thước chữ với bo cổ 40×8 cm (53 hàng × 188 kim theo mật độ 12G tạm 47 × 67); CLI python -m engine.pixel_font \"VIỆT NAM\" in xem trước. Tiny5 (OFL 1.1, có tiếng Việt) không dùng vì chữ hoa 5 điểm làm dấu dính sát và khác font thư viện. pytest -q: 684 pass, 1 skip, 1 xfail (121 test mới)",
+   "kind": "Tính năng",
+   "evidence": "PR #173",
+   "status": "Thử nghiệm, chưa dệt kiểm chứng",
+   "pytest_pass": null
+  },
+  {
+   "version": "main 15/12 (4)",
+   "when": "15/12/2026 17:50",
+   "content": "P2 tuần 2: backend/engine/dat2png.py, lệnh python -m engine.dat2png FILE_HOẶC_THƯ_MỤC -o OUT [--scale N] [--no-png]. Đọc mọi .DAT trong thư mục (tìm cả thư mục con), file hỏng chỉ ghi lỗi chứ không dừng; mỗi file ra một PNG như KnitPaint hiển thị (hàng trên cùng ở trên, màu lấy từ bảng màu trong .DAT), ảnh 8-bit có giá trị điểm ảnh chính là mã mũi nên không mất mã; báo cáo dat2png_report.csv/.json ghi khổ, nén, mã mũi (< 100), mã ≥ 100, màu, số ô. Đọc đạt 22/22 .DAT G0 của xưởng; ảnh file hiệu chuẩn khớp ảnh chụp màn KnitPaint lần 2. Còn chạy trên kho .DAT cũ đã dệt đạt khi David gửi. pytest -q: 563 pass, 1 skip, 1 xfail",
+   "kind": "Tính năng",
+   "evidence": "PR #172",
+   "status": "Thử nghiệm, chưa dệt kiểm chứng",
+   "pytest_pass": null
+  },
+  {
+   "version": "main 15/12 (3)",
+   "when": "15/12/2026 14:30",
+   "content": "P1 tuần 2: module backend/engine/dat_io.py đọc và ghi .DAT KnitPaint: ghi mới giống từng byte KnitPaint (6 file xưởng đọc rồi ghi lại giống từng byte, kể cả bản Compress OFF); ghi vào .DAT có sẵn chỉ đổi ô trong vùng chỉ định (header, bảng màu, lớp bọc và mọi ô ngoài vùng giữ nguyên; chỉ dùng mã đã có trong file gốc); dat_diff so ô theo vùng; CLI python -m engine.dat_io. scripts/g0/write_dat.py thành vỏ mỏng, ra file giống hệt. Ghi vào file có sẵn mới thử trên bo cổ mẫu G0, chưa thử trên bo cổ cũ đã dệt đạt. pytest -q: 539 pass, 1 skip, 1 xfail",
+   "kind": "Tính năng",
+   "evidence": "PR #169",
+   "status": "Thử nghiệm, chưa dệt kiểm chứng",
+   "pytest_pass": null
+  },
+  {
+   "version": "main 15/12 (2)",
+   "when": "15/12/2026 12:00",
+   "content": "AG-065..068 (TEST-001): bản dịch English cho 11 mục trợ giúp và 37 tên sản phẩm/chi tiết; Studio 1366×768 hết tràn thanh tab và dải mã mũi; ô form Tính dáng căn đều, nút ? có vùng bấm 28×28; CORS mặc định thêm 127.0.0.1:3000. pytest -q: 505 pass, 1 skip, 1 xfail; npm test 67 pass",
+   "kind": "Sửa lỗi",
+   "evidence": "PR #166",
+   "status": "Chờ dùng thử",
+   "pytest_pass": null
+  },
+  {
+   "version": "main 15/12",
+   "when": "15/12/2026 10:20",
+   "content": "AG-011: kiểm cụm nhỏ (SMALL_CLUSTER) và thuật toán denoise 4 lượt ở TypeScript khớp Python; Python thêm kiểm khổ kim (tùy chọn, bật ở API lưới và mẫu con); kiểm lớp mũi tuck/rib chỉ ở TypeScript, ghi ở docs/ky-thuat/04. pytest -q: 502 pass, 1 skip, 1 xfail; npm test 62 pass; so sánh Python/TS 22/24 khớp",
+   "kind": "Sửa lỗi",
+   "evidence": "PR #163",
+   "status": "Chờ dùng thử",
+   "pytest_pass": null
+  },
+  {
+   "version": "main 14/12",
+   "when": "14/12/2026 17:55",
+   "content": "Antigravity đo G1-EVAL bước 2 trên bộ luật tích hợp: 16/20 và 3 lỗi mới AG-061..063 (PR #157); Studio vẽ riêng ký hiệu mã dịch 6/7/8 và chuyển 80/90 (PR #158, AG-014); sửa 3 lỗi bộ luật, đo lại 20/20 (PR #159). pytest -q: 495 pass, 1 skip, 1 xfail.",
+   "kind": "Sửa lỗi, tài liệu",
+   "evidence": "PR #157, #158, #159",
+   "status": "Chờ dùng thử",
+   "pytest_pass": null
+  },
+  {
+   "version": "main 12/12",
+   "when": "12/12/2026 15:38",
+   "content": "G0 lần 2–3: bộ nén LZSS của scripts/g0/write_dat.py đổi sang Okumura LZSS.C (vòng đệm khởi tạo 0), ra luồng giống từng byte 12 file KnitPaint lưu; bản cũ giải ra 334 byte sai ở header và bảng màu (ô không ảnh hưởng). Test mới backend/tests/test_g0_write_dat.py so với 5 file KnitPaint. Tài liệu docs/ky-thuat/03, docs/g0 ghi kết quả lần 2–3. pytest -q 488 pass, 1 skip, 1 xfail; CI backend, frontend xanh",
+   "kind": "Sửa lỗi, tài liệu",
+   "evidence": "PR #139",
+   "status": "Chờ G0 nhịp 2",
+   "pytest_pass": 488
+  },
+  {
+   "version": "main 11/12",
+   "when": "11/12/2026 18:20",
+   "content": "Từ 10/12: dữ liệu bảng mã và luật kiểm chuyển sang JSON (DATA-001, DATA-002: thêm mã 122–124, thanh L20/R2/R4/R16, sửa R5/R8/R9); đối chiếu 60 mục AG với main (SYNC-001: 35 đã sửa, 18 sửa một phần, 3 còn nguyên, 1 cần David chọn, 3 chờ G0/xưởng) và cập nhật ISSUES.md; đề xuất đặc tả đầu vào tính dáng (docs/ky-thuat/16); script một lần ghi .DAT cho G0 lần 3; UI-007 chữ nhỏ, tương phản thấp; BUG-003 sửa chuỗi sau G0 (bỏ tùy chọn 24-bit ở machines.json, nhãn mã ô ngoài mảnh); DOC-001 cập nhật tài liệu kỹ thuật 02–05, hướng dẫn và sdlc theo G0",
+   "kind": "Dữ liệu, tài liệu",
+   "evidence": "PR #114–#131",
+   "status": "Chờ dùng thử",
+   "pytest_pass": null
+  },
+  {
+   "version": "main 10/12",
+   "when": "10/12/2026 09:40",
+   "content": "Bộ xuất BMP sửa theo kết luận G0: bỏ profile 24-bit, mã từ 1, 256 mục bảng màu đều khác RGB, chặn mã từ 100 (tối đa 98 màu), phiếu in mã BMP đúng; sinh lại 6 mẫu 8-bit; pytest -q: 474 pass",
+   "kind": "Sửa lỗi, test",
+   "evidence": "G0 09/12; PR sau #102",
+   "status": "Chờ dùng thử",
+   "pytest_pass": null
+  },
+  {
+   "version": "AG-026/039/049",
+   "when": "09/12/2026 14:30",
+   "content": "Tài liệu khớp thứ tự engine thật (K5 sau K6, K7; K2 có thu sơ bộ 4×) và hiện trạng 2 engine; presets/machines.json bỏ mũ giày ở 12G, tách thông số GD-H122S và WSG122SV (machines[], số chưa biết để null). pytest -q 420 pass, 1 skip, 1 xfail; npm test 43 pass, 0 fail; npm run lint, npm run build qua",
+   "kind": "Sửa tài liệu, dữ liệu",
+   "evidence": "PR #84",
+   "status": "Chờ G0",
+   "pytest_pass": 420
+  },
+  {
+   "version": "main 09/12",
+   "when": "09/12/2026 09:51",
+   "content": "Đã merge sau v0.9 (từ 07/12 chỉ sửa lỗi, test và tài liệu, theo c18): K1 vùng kim dùng được và K8 theo kiểu mặt sau (PR #28, 05/12 17:01); Wizard Sản phẩm → Chi tiết (PR #33); SH1 Tính dáng & nhảy size (PR #36, 05/12 17:39); bộ test dùng chung Python/TS (PR #47) và CI chạy npm test (PR #61); bảng mã 44 mã, R6/R7/R11 theo Help KnitPaint (PR #66); các sửa lỗi AG-002..AG-044, BUG-001, UI-001 (PR #53, #54, #59, #67, #70, #77, #78, #79). Đo lại trên main 09/12 (8571324): pytest -q 420 pass, 1 skip, 1 xfail; npm test 43 pass, 0 fail",
+   "kind": "Sửa lỗi, test",
+   "evidence": "PR #28–#79",
+   "status": "Chờ G0",
+   "pytest_pass": 420
+  },
+  {
+   "version": "v0.9-code-table",
+   "when": "03/12/2026 23:05",
+   "content": "Bảng mã mũi 0–255 có tên và nhóm (41 mã, 7 nhóm), nhãn chưa kiểm chứng đúng chỗ, bảng Option Line, tài liệu đối chiếu knitout_to_dat_python; pytest 286 pass, npm run lint và build qua",
+   "kind": "Vibecode",
+   "evidence": "PR #20",
+   "status": "Chờ dùng thử",
+   "pytest_pass": null
+  },
+  {
+   "version": "v0.8-kp-tools",
+   "when": "03/12/2026 22:55",
+   "content": "4 lệnh kiểu KnitPaint (lặp mẫu Force/Clipper, chèn/xóa dòng, Mask khóa màu, đổi màu), AI lập kế hoạch gọi 4 lệnh, mã 0–255, tab Lệnh và công cụ Chọn vùng ở Studio; pytest 280 pass, npm run lint và build qua",
+   "kind": "Vibecode",
+   "evidence": "PR #18",
+   "status": "Chờ dùng thử",
+   "pytest_pass": null
+  },
+  {
+   "version": "v0.7-i18n",
+   "when": "03/12/2026 22:12",
+   "content": "Theo đáp án phiếu: giao diện Việt + Anh (c8), lớp loại mũi riêng cho mẫu con (c13), tên file gói 12G-A1-TAYTREN với ô “Mã bài” và “Loại sợi” (x23, c9), phiếu thông số xuất PDF; pytest 241 pass, npm run lint và build qua",
+   "kind": "Vibecode",
+   "evidence": "PR #13, #14, #15, #16",
+   "status": "Chờ dùng thử",
+   "pytest_pass": null
+  },
+  {
+   "version": "v0.6.1-bed48",
+   "when": "03/12/2026 19:40",
+   "content": "Khổ giường 48 inch (7G = 336, 12G = 576 kim) và tách vùng trang phục khi nạp ảnh",
+   "kind": "Vibecode",
+   "evidence": "PR #11",
+   "status": "Chờ dùng thử",
+   "pytest_pass": null
+  },
+  {
+   "version": "v0.6-image-ai",
+   "when": "03/12/2026 16:47",
+   "content": "Image AI khe cắm thứ hai (A5): ComfyUI trên máy, Recraft, Gemini tạo ảnh; màn Cài đặt có nhãn TRẢ PHÍ, chọn module, giới hạn lượt/ngày; bước Mô tả có nút vẽ hình (chưa kết nối thì “Cần kết nối Image AI” + mở Cài đặt); ảnh AI qua engine lưới rồi mới thành 3 phương án; nhãn “Biến thể tự động (Bộ luật)” khi không dùng Image AI. pytest -q: 222 pass, 0 fail (13 test Image AI giả lập cả 3 module, sai khóa, lỗi mạng, quá giờ, hết lượt); npm run lint sạch; npm run build OK; chạy thử trên trình duyệt với ComfyUI giả lập: vẽ hình → 3 phương án 2 màu; chưa thử dịch vụ thật (cần GPU hoặc khóa trả phí)",
+   "kind": "Vibecode",
+   "evidence": "IN4, A3 màn 6",
+   "status": "Chờ thử với ComfyUI/khóa thật",
+   "pytest_pass": null
+  },
+  {
+   "version": "v0.5-storage",
+   "when": "03/12/2026 16:39",
+   "content": "Lưu trữ local-first (A5): mỗi mẫu một thư mục, chỉ mục SQLite tự dựng lại, chọn thư mục thư viện trong Cài đặt, khóa mẫu giữa các máy, chuyển dữ liệu DB cũ (đã chuyển 9 mẫu trên máy David), gói xuất lưu kèm trong thư mục mẫu, gom /api/library về cùng kho. pytest -q: 207 pass, 0 fail; npm run lint sạch; npm run build OK; chạy thử: Thư viện hiện đủ 9 mẫu cũ, mở mẫu ghi khóa, màn Cài đặt hiện thư mục thư viện",
+   "kind": "Vibecode",
+   "evidence": "EX6",
+   "status": "Chờ dùng thử 2 máy",
+   "pytest_pass": null
+  },
+  {
+   "version": "v0.4.1-launcher",
+   "when": "03/12/2026 16:28",
+   "content": "Launcher KnitAI-Studio.exe + shortcut Desktop mở app v0.4 chạy từ mã nguồn; chưa có bản cài setup (hoãn)",
+   "kind": "Vibecode",
+   "evidence": "PR #7 (đã merge)",
+   "status": "Chờ dùng thử",
+   "pytest_pass": null
+  },
+  {
+   "version": "v0.4-app",
+   "when": "03/12/2026 16:28",
+   "content": "App dùng thử nội bộ: frontend 7 màn theo prototype + Kết nối AI; backend AI module cắm được, thư viện SQLite, gói xuất .zip. pytest -q: 127 pass, 0 fail; npm run lint sạch; npm run build OK; chạy thử trọn luồng trên trình duyệt (mô tả → 3 phương án → Studio → gói .zip 46 KB; biến tấu; Kết nối AI)",
+   "kind": "Vibecode",
+   "evidence": "IN1–IN5, EX1–EX6; PR #7 (code 03/12 10:57)",
+   "status": "Chờ dùng thử + nạp BMP",
+   "pytest_pass": null
+  },
+  {
+   "version": "v0.3-spec",
+   "when": "03/12/2026 16:28",
+   "content": "Cập nhật theo kết quả 03/12: máy thật và luồng .dat → KnitPaint → .000, UI Studio 2 chế độ, lớp AI plugin không API trả phí, trạng thái backend, mâu thuẫn spec từ docs/sdlc",
+   "kind": "Spec BA",
+   "evidence": "Bản spec 2.7 (PR #7)",
+   "status": "Đã merge",
+   "pytest_pass": null
+  },
+  {
+   "version": "v0.3-bmp",
+   "when": "03/12/2026 16:19",
+   "content": "Bộ xuất BMP không nén 8-bit indexed / 24-bit (EX4) + 9 file mẫu 7G/12G; pytest -q: 62 pass, 0 fail",
+   "kind": "Vibecode",
+   "evidence": "EX4; PR #6",
+   "status": "Chờ nạp thử CAD",
+   "pytest_pass": null
+  },
+  {
+   "version": "v0.2.1",
+   "when": "02/12/2026 14:28",
+   "content": "Khung monorepo: frontend/ (Next.js + Tailwind, màn Wizard chọn cỡ kim), backend/ (FastAPI /api/machines, engine stub), presets/machines.json preset 7G/12G (số liệu tạm pending_workshop); gộp cả CLAUDE.md và spec vào docs/ (PR #2). Merge vào main 02/12/2026, CI xanh",
+   "kind": "Vibecode",
+   "evidence": "PR #1, #2",
+   "status": "Đã merge",
+   "pytest_pass": null
+  },
+  {
+   "version": "v0.2",
+   "when": "02/12/2026 10:55",
+   "content": "Cập nhật mở rộng đa dòng máy kim phẳng (bổ sung Weihuan dùng Hengqiang HQ-PDS / Raynen KnitCAD), khóa 2 bộ Preset cỡ kim chủ lực 7G và 14G, bổ sung đánh giá & lộ trình tách file nhị phân .000 sang v2.3",
+   "kind": "Spec BA",
+   "evidence": "Bản spec 2",
+   "status": "Đã chốt",
+   "pytest_pass": null
+  },
+  {
+   "version": "v0.1",
+   "when": "02/12/2026 10:10",
+   "content": "Khởi tạo tài liệu Spec BA bản 1: phân loại 3 dòng máy (Shima Seiki, Saehwa, Taining), chốt phạm vi 22 yêu cầu MVP, kiến trúc Next.js + FastAPI, lộ trình 4 tuần và checklist khảo sát xưởng",
+   "kind": "Spec BA",
+   "evidence": "Bản spec 1",
+   "status": "Đã chốt",
+   "pytest_pass": null
+  }
+ ],
+ "meta": [
+  {
+   "label": "Nguồn",
+   "value": "docs/spec-knit-ai-design.html mục B4"
+  },
+  {
+   "label": "main",
+   "value": "e677d29"
+  },
+  {
+   "label": "Chụp lúc",
+   "value": "2026-12-17T08:18:16+00:00"
+  },
+  {
+   "label": "Script",
+   "value": "scripts/dash/sync_dash.py"
+  }
+ ]
+}

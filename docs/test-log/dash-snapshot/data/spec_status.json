@@ -1,0 +1,124 @@
+{
+ "rows": [
+  {
+   "id": "ok1",
+   "col": "Đã xong",
+   "order": 1,
+   "item": "App dùng thử chạy local: 8 màn, Studio 2 chế độ (Cơ bản, Chuyên sâu), thư viện mẫu lưu local-first, AI dạng plugin (bộ luật mặc định), giao diện Việt + Anh"
+  },
+  {
+   "id": "ok2",
+   "col": "Đã xong",
+   "order": 2,
+   "item": "Từ ảnh đến lưới: quét float, kiểm cò, mật độ, vùng kim dùng được, 4 lệnh kiểu KnitPaint, bảng mã mũi 0–255"
+  },
+  {
+   "id": "ok3",
+   "col": "Đã xong",
+   "order": 3,
+   "item": "Xuất gói: BMP không nén, phiếu thông số PDF, mô phỏng sợi; 9 file BMP mẫu 7G/12G"
+  },
+  {
+   "id": "ok4",
+   "col": "Đã xong",
+   "order": 4,
+   "item": "Wizard chọn Sản phẩm rồi Chi tiết; module Tính dáng & nhảy size bản đầu (số tạm)"
+  },
+  {
+   "id": "ok5",
+   "col": "Đã xong",
+   "order": 5,
+   "item": "Chạy được khi không có máy chủ AI: bộ sinh hoa văn trên trình duyệt (7 motif), bộ hiểu câu tiếng Việt dự phòng, 6 mẫu ví dụ và 3 ảnh mẫu nạp sẵn; nút “Quét lại thư viện”; API thư viện lưới thô /api/library (nhân bản, lọc thẻ)"
+  },
+  {
+   "id": "ok6",
+   "col": "Đã xong",
+   "order": 6,
+   "item": "Tài liệu: bộ docs/ky-thuat/ và popup Tài liệu kỹ thuật trong app; Lộ trình & các cổng, bảng Thuật ngữ, Tầm nhìn"
+  },
+  {
+   "id": "ok7",
+   "col": "Đã xong",
+   "order": 7,
+   "item": "Tự kiểm pm.zip xong; G0 lần 1 (09/12) nạp BMP 8-bit vào KnitPaint đạt, bộ xuất BMP đã sửa theo kết luận; G0 lần 2 (12/12) nạp BMP idx1 đạt, mã giữ nguyên; G0 lần 3 (12/12) KnitPaint mở đúng .DAT do script một lần scripts/g0/write_dat.py ghi, bộ nén của script nay ra giống từng byte KnitPaint; từ 15/12 bộ đọc ghi .DAT chính thức nằm ở backend/engine/dat_io.py (P1: ghi mới, ghi vào file có sẵn, so ô; nhãn “thử nghiệm, chưa dệt kiểm chứng”); P2 có lệnh python -m engine.dat2png đọc cả thư mục .DAT, xuất ảnh PNG đúng hướng và màu như KnitPaint kèm báo cáo đọc; P3 có font pixel bo cổ 12G có dấu ở backend/engine/pixel_font.py; P4 ghi chữ vào .DAT có sẵn kèm ảnh trước/sau và báo cáo so ô ở backend/engine/dat_text.py; P5 kiểm .DAT trước khi lên máy ở backend/engine/dat_check.py"
+  },
+  {
+   "id": "wait1",
+   "col": "Việc còn mở",
+   "order": 1,
+   "item": "Cặp .DAT/.000 mẫu mới từ xưởng và kiểm R3, R6, L10, palette (đã có file .DAT lưu từ BMP và MAU 1.DAT)"
+  },
+  {
+   "id": "wait2",
+   "col": "Việc còn mở",
+   "order": 2,
+   "item": "Mật độ thật 7G/12G và số kim giường (xưởng đo, đếm)"
+  },
+  {
+   "id": "wait3",
+   "col": "Việc còn mở",
+   "order": 3,
+   "item": "Tuần 2 (15–18/12): bộ ghi .dat trên main ghi chữ vào .DAT bo cổ cũ, font pixel 12G, kiểm trước khi lên máy; đọc thử kho .DAT cũ bằng dat2png khi David gửi"
+  },
+  {
+   "id": "wait4",
+   "col": "Việc còn mở",
+   "order": 4,
+   "item": "David dùng thử app và duyệt"
+  },
+  {
+   "id": "wait5",
+   "col": "Việc còn mở",
+   "order": 5,
+   "item": "Số liệu K1 (vùng kim) và K8 (ngưỡng theo mặt sau) từ xưởng; trả lời N1–N8 trong Phiếu chốt"
+  },
+  {
+   "id": "wait6",
+   "col": "Việc còn mở",
+   "order": 6,
+   "item": "Cổng G0: thử file đạt; buổi xưởng 19–20/12 (Auto Process file KnitAI, dệt 1 miếng bo cổ 12G, đo mật độ), họp duyệt G0; rồi dệt thử 3 mẫu UAT ở G1 (P3)"
+  },
+  {
+   "id": "risk1",
+   "col": "Rủi ro",
+   "order": 1,
+   "item": "Ngưỡng float, mật độ, mã mũi, bộ ghi .dat chưa kiểm chứng với file và máy thật; tính năng tuần 2 vào main trước khi dệt kiểm chứng, nên chỉ dệt khi đủ điều kiện “Sẵn sàng dệt”"
+  },
+  {
+   "id": "risk2",
+   "col": "Rủi ro",
+   "order": 2,
+   "item": "Chưa có .DAT bo cổ cũ đã dệt đạt (lấy ở buổi xưởng 19–20/12, trong lúc đó làm P1–P6 bằng dữ liệu hiện có) thì buổi xưởng không dệt file KnitAI"
+  },
+  {
+   "id": "risk3",
+   "col": "Rủi ro",
+   "order": 3,
+   "item": "Chưa đo người không thạo vẽ có thật sự cần app (P5)"
+  },
+  {
+   "id": "risk4",
+   "col": "Rủi ro",
+   "order": 4,
+   "item": "Bản cài setup hoãn, đang chạy từ mã nguồn"
+  }
+ ],
+ "meta": [
+  {
+   "label": "Nguồn",
+   "value": "docs/spec-knit-ai-design.html mục B1, bản 2.65, 16/12/2026 22:00"
+  },
+  {
+   "label": "main",
+   "value": "e677d29"
+  },
+  {
+   "label": "Chụp lúc",
+   "value": "2026-12-17T08:18:16+00:00"
+  },
+  {
+   "label": "Script",
+   "value": "scripts/dash/sync_dash.py"
+  }
+ ]
+}

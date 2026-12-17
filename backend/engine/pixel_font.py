@@ -176,8 +176,8 @@ def _check_stroke(stroke_x: int, stroke_y: int) -> None:
 
 
 def text_glyphs(text: str) -> list[Glyph]:
-    text = unicodedata.normalize("NFC", (text or "").upper())
-    if not text.strip():
+    text = unicodedata.normalize("NFC", (text or "").upper()).strip()  # NFC before the length check; edge spaces are dropped
+    if not text:
         raise FontError("Cần nhập chữ")
     if len(text) > MAX_TEXT_LEN:
         raise FontError(f"Chữ tối đa {MAX_TEXT_LEN} ký tự")

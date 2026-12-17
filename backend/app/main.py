@@ -2,7 +2,10 @@ import logging
 import os
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import db
@@ -22,6 +25,17 @@ async def lifespan(_app: FastAPI):
     yield
 
 app = FastAPI(title="KnitAI Studio API", version="0.3.0", lifespan=lifespan)
+
+
+
+@app.exception_handler(RequestValidationError)
+async def _validation_error(request: Request, exc: RequestValidationError):
+    """/api/dat/*: detail là chuỗi tiếng Việt (UI-008); các đường khác giữ dạng mặc định."""
+    if not request.url.path.startswith("/api/dat/"):
+        return JSONResponse({"detail": jsonable_encoder(exc.errors())}, status_code=422)
+    fields = ", ".join(dict.fromkeys(str(e["loc"][-1]) for e in exc.errors()))
+    return JSONResponse({"detail": f"Tham số không hợp lệ hoặc thiếu: {fields}"}, status_code=422)
+
 
 app.add_middleware(
     CORSMiddleware,

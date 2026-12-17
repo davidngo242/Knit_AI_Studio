@@ -50,6 +50,7 @@ from engine.dat2png import palette_rgb
 from engine.dat_io import KEEP, DatFormatError, DatImage, read_dat, write_checked, write_into
 
 STATUS_LABEL = dat_io.STATUS_LABEL
+UNREADABLE_MESSAGE = "Không đọc được file .DAT: file hỏng hoặc không phải bản vẽ KnitPaint (.DAT)"
 
 RELIEF = frozenset({1, 2})               # front knit / back knit
 PLAIN = frozenset({1, 2, 3, 51, 52})     # plain knitting; the only codes read or written here
@@ -337,7 +338,7 @@ def write_text(src_bytes: bytes, text: str, *, piece: int | None = None, x: int 
     try:
         src = read_dat(src_bytes)
     except DatFormatError as e:
-        raise DatTextError(f"Không đọc được file .DAT: {e}") from e
+        raise DatTextError(UNREADABLE_MESSAGE) from e
     try:
         mask = pixel_font.render_text(text, stroke_x, stroke_y, spacing).astype(bool)
     except pixel_font.FontError as e:

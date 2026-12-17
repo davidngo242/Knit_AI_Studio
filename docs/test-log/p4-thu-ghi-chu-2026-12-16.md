@@ -1,11 +1,11 @@
 # Ghi chú thử nghiệm P4 — Ghi chữ vào `.DAT` có sẵn (TEST-002)
 
-- **Ngày giờ (giờ VN):** 16/12/2026 22:25 (UTC+7)
+- **Ngày giờ (giờ VN):** Phần 1: 16/12/2026 22:25 (UTC+7); Phần 2: 17/12/2026 10:32 (UTC+7)
 - **Máy chạy:** `devbox` (Linux, Python 3.12, FastAPI `uvicorn` chạy thật tại `http://127.0.0.1:8012`)
-- **Commit gốc trên `main`:** `0bff6b6` (code P4 từ PR #195; log mới `AG-069..AG-074` đẩy thẳng `main` ở `313f3ac`)
+- **Commit gốc trên `main`:** Phần 1 ở `0bff6b6` (P4 PR #195; log `AG-069..AG-074` đẩy thẳng `main` ở `313f3ac`); Phần 2 ở `decf976` (PR #199 P5, #200 P6, #201–#202 `customer/pm.zip`)
 - **Phạm vi dữ liệu:**
-  - **Phần 1 (đã chạy đầy đủ):** 6 file `.DAT` trong `backend/tests/fixtures/knitpaint_dat/` (gồm `compress_off/`) và các `.DAT` tự sinh trong bộ nhớ/`/tmp` qua `backend/engine/dat_io.py`.
-  - **Phần 2 (chưa làm):** Thư mục `customer/` (12 `.DAT` trong `pm.zip`) **không tồn tại trên `devbox`** nên chưa chạy Phần 2 và chưa đối chiếu được các con số đo trên `pm.zip` (`56 ghi được, 15 bật cho phép, 36 từ chối`).
+  - **Phần 1 (đã chạy đầy đủ):** 6 file `.DAT` trong `backend/tests/fixtures/knitpaint_dat/` (gồm `compress_off/`) và các `.DAT` tự sinh qua `backend/engine/dat_io.py`.
+  - **Phần 2 (đã chạy đầy đủ):** 12 file `.DAT` 12G `MAU 1`–`MAU 12` giải nén cục bộ từ `customer/pm.zip` vào `customer/_out/pm/` (107 mảnh); chỉ ghi số liệu tổng, không đưa dữ liệu ô hay ảnh khách lên git.
   - **Mở được trong KnitPaint:** **Chưa kiểm** (`devbox` không có KnitPaint; để David tự kiểm trên máy xưởng).
 
 ---
@@ -35,10 +35,44 @@
 | 3. Upload file rỗng, > 8 MB, hỏng, cắt cụt, tên file, không traceback | File 0B; 8MB+1B; đúng 8MB toàn 0; `.txt`; `.png`; cắt cụt 1B..1536B; RLE lẻ; header 65536×65536; 10 mẫu tên file (`Bo cổ polo`, Windows path `C:\...`, `../`, `.DAT`, `---.DAT`, `Đầm.DAT`, `""`). Kiểm log `uvicorn` | Rỗng -> `400 File rỗng`; >8MB -> `413`; mọi file hỏng/cắt cụt -> `422` (0 lỗi `500`, `NO_TRACEBACK_OR_500`). Tên file `Đầm.DAT -> Dam-KNITAI.DAT`, Windows path -> `bo_co-KNITAI.DAT`, `.DAT -> DAT-KNITAI.DAT`, `"" -> 422 Pydantic` (không UploadFile). `DatFormatError` nối đuôi thông báo tiếng Anh. | Đạt (lưu ý Pydantic/EN) | `AG-070` |
 | 3. Ghi 2 lần liên tiếp & tính tất định | Ghi `KNIT` rồi dùng file `-KNITAI.DAT` ghi tiếp `TÂM` (chồng chỗ, tách chỗ `y=38`, tự đặt); gửi 2 lần cùng yêu cầu trên `synth_collar_188x54` và `g03_1 A` | Tự đặt & tách chỗ (`y=38`) đều tránh chữ cũ thành công (`200 OK`, `300` ô); ghi đè trùng `(68, 15)` ghi chồng lên bình thường (`200 OK`, `222` ô). Gửi 2 lần giống hệt nhau: phản hồi JSON và byte `.DAT` trùng 100% (`True`). | Đạt | — |
 | 4. Đối chiếu tài liệu (`spec A5`, `B4`, `STATE`, `dat_text.py`, `03-dinh-dang-file`, `UI-008`) | So spec A5 (`16/12`), B4 `main 16/12 (2)`, `STATE.md` P4, docstring `dat_text.py:30-32,328-329`, `dat.py:54`, `UI-008:6,8`, `03-dinh-dang-file:100` | Quy tắc mã `1/2`, từ chối `3/51/52` khi tắt cho phép, cấm đè `0`/chuyển mũi/`13`/`≥100` ở spec A5 khớp code. Lệch ở docstring CLI & `03-dinh-dang-file` (thiếu 5 cờ `--stroke-x/y`, `--spacing`, `--rotate180`, `--allow-structure-change`), `dat.py:54`/`UI-008:6` (`piece` không bắt buộc khi có `x,y`), spec B4 (nói chọn mã từ chính mảnh nhưng code fallback sang toàn bản vẽ), và `UI-008:8` (`detail` tiếng Việt). | Lệch tài liệu | `AG-070`, `AG-072` |
-| 5. Chạy `pytest` | `cd backend && PYTHONPATH=.:.venv/lib/python3.12/site-packages pytest -q tests/test_dat_text.py` (và `pytest -q`) | `tests/test_dat_text.py`: **`40 passed, 1 warning in 16.86s`**. Toàn bộ `pytest -q` (chạy nền trước đó trên cùng commit code `0bff6b6`): **`749 passed, 1 skipped, 1 xfailed, 1 warning in 31.68s`**. | Đạt | — |
+| 5. Chạy `pytest` | `cd backend && PYTHONPATH=.:.venv/lib/python3.12/site-packages pytest -q tests/test_dat_text.py` (và `pytest -q`) | Trên `main` (`decf976`): `tests/test_dat_text.py` **`40 passed, 1 warning in 15.28s`**; toàn bộ `pytest -q` **`785 passed, 1 skipped, 1 xfailed, 1 warning in 41.21s`** (bản baseline `0bff6b6` trước khi merge P5/P6 đạt `40 passed` và `749 passed, 1 skipped, 1 xfailed`). | Đạt | — |
+
+---
+
+## Phần 2: Thử trên kho xưởng `customer/pm.zip` (12 file `.DAT` 12G, 107 mảnh)
+
+> Giải nén cục bộ từ `customer/pm.zip` vào `customer/_out/pm/`, chạy backend `uvicorn` thật tại `127.0.0.1:8012` và CLI `python -m engine.dat_text`; chỉ kiểm tra ảnh `before_png`/`after_png` và `dat2png` bằng mã Python cục bộ (không gửi ảnh khách ra ngoài, không ghi ô khách vào log). **Mở được trong KnitPaint: Chưa kiểm.**
+
+### 1. Bảng từng file `MAU 1`..`MAU 12` (Mục 1, 2, 3, kiểm độc lập & P5)
+
+| File | Số mảnh (`--list` = `/inspect`) | Phân loại nhanh (`KNIT` 46×21) | Thử nghiệm thực tế qua API (`POST /api/dat/text`) & CLI (`out=0`, `header/palette/OL` giữ nguyên, P5 `0` lỗi đỏ) | Đạt / Lỗi | Mã AG |
+|---|---|---|---|---|---|
+| `MAU 1.DAT` | 16 (khớp) | `1/2`: 8 · mã `3`: 7 · từ chối: 1 | Benchmark `p1 KNIT` (`159` ô, `39.27s`), `p1 TÂM` CLI=API (`150`, `38.82s`, `dat2png` khớp), `p1 HÙNG --panel` CLI=API (`850`, `38.34s`), `p4 KIM allow` (`258`, `39.76s`, cảnh báo `R3 [4,5]`), thiếu `piece` có `(x,y)` khớp byte `p1` (`38.21s`), thiếu cả hai -> `422`, `p4` mặc định -> `422`, `p16` (`367×33`) -> `422`/CLI `rc=2`. | Đạt | — |
+| `MAU 2.DAT` | 5 (khớp) | `1/2`: 2 · mã `3`: 1 · từ chối: 2 | `p1 TÂM --panel` (`633`, `37.44s`), `p2 KNIT allow=True` -> `422` (không đủ chỗ trơn/nền `51/52`). | Đạt | — |
+| `MAU 3.DAT` | 15 (khớp) | `1/2`: 6 · mã `3`: 0 · từ chối: 9 | `p15 HÙNG` (`207`, `52.35s`), `p15 KNIT` CLI=API (`159`, `35.12s`), `p3 allow=True` -> `422`. P5 ghi nhận 3 cảnh báo vàng sẵn có của file. | Đạt | — |
+| `MAU 4.DAT` | 9 (khớp) | `1/2`: 7 · mã `3`: 0 · từ chối: 2 | `p9 TÂM --panel` (`627`, `28.23s`, cảnh báo `R6 [5, 15]`), `p3 KNIT` -> `422`. P5: 0 đỏ, 2 cảnh báo vàng sẵn có. | Đạt | — |
+| `MAU 5.DAT` | 7 (khớp) | `1/2`: 5 · mã `3`: 2 · từ chối: 0 | `p1 HÙNG` (`207`, `30.51s`, cảnh báo nền gân 50%). | Đạt | — |
+| `MAU 6.DAT` | 10 (khớp) | `1/2`: 6 · mã `3`: 3 · từ chối: 1 | `p1 KNIT` CLI=API (`159`, `57.44s`), `p7 KIM` mặc định -> `422` / `allow=True` CLI=API (`258`, `51.95s`, cảnh báo thợ phải kiểm), `p10` -> `422`. | Đạt | — |
+| `MAU 7.DAT` | 6 (khớp) | `1/2`: 4 (trơn `1`) · mã `3`: 0 · từ chối: 2 | `p1 KNIT` đặt trên nền trơn `1` (`ink=2`, `318` ô, `43.76s`, 0 cảnh báo, `dat2png` khớp), `p1 TÂM --panel` đặt trên vùng gân (`ink=1`, `646` ô, `43.47s`), `p3` (có mã `222`) -> `422`/CLI `rc=2`. | Đạt | — |
+| `MAU 8.DAT` | 4 (khớp) | `1/2`: 3 · mã `3`: 1 · từ chối: 0 | `p1 KNIT` (`159`, `25.39s`, cảnh báo `R3 [3, 4, 5]`). | Đạt | — |
+| `MAU 9.DAT` | 5 (khớp) | `1/2`: 5 · mã `3`: 0 · từ chối: 0 | `p1 HÙNG --panel` (`850`, `27.14s`). | Đạt | — |
+| `MAU 10.DAT` | 4 (khớp) | `1/2`: 3 · mã `3`: 1 · từ chối: 0 | `p1 KNIT` CLI=API (`159`, `33.02s`), `p1 TÂM rotate180` (`150`, `33.3s`), `p4 KIM` mặc định -> `422` / `allow=True` (`258`, `22.7s`, `R3 [4,5]`), ghi 2 lần `p1 -> p2 TÂM --panel` (`665` ô, tổng so gốc `824` ô, `out=0`, `R6 [5, 15]`), tất định 2 lần giống từng byte. | Đạt | — |
+| `MAU 11.DAT` | 7 (khớp) | `1/2`: 4 · mã `3`: 0 · từ chối: 3 | `p7 TÂM --panel` (`495×89`) CLI=API (`722`, `31.53s`, `R6 [5, 15]`, `dat2png` khớp), `p5` (`39×754`) -> `422`. | Đạt | — |
+| `MAU 12.DAT` | 19 (khớp) | `1/2`: 3 · mã `3`: 0 · từ chối: 16 | `p9 KNIT` (`159`, `26.9s`), `p2` (có mã `202/212/201` + `51/52`) -> `422`/CLI `rc=2`. | Đạt | — |
+
+### 2. Đối chiếu số liệu `docs/STATE.md` & phép thử bổ sung Phần 2
+
+| Hạng mục đối chiếu / Thử nghiệm | Số liệu tài liệu (`STATE.md` / `spec B4` / `UI-008`) | Số liệu đo thực tế trên 12 file `pm.zip` (107 mảnh) | Kết quả | Mã AG |
+|---|---|---|---|---|
+| Phân loại mảnh với chữ 21 hàng (`KNIT` `46×21`, `KIM` `34×21`) | `56` ghi được cặp `1/2` (đa số nền gân), `15` nền mã `3` bật cho phép, `36` bị từ chối | **Khớp tuyệt đối: `56` cặp `1/2` (`52` nền gân, `4` nền trơn mã `1` ở `MAU 7`), `15` nền mã `3` phải bật cho phép, `0` nền `51/52`, `36` từ chối** (`36/36` mảnh từ chối đều mang mã `51/52`, trong đó `16` mảnh có thêm mã `2xx` và `1` mảnh hẹp `39×754`). | Đạt (khớp 100%) | — |
+| Phân loại mảnh với chữ có dấu 30 hàng (`TÂM` `34×30`, `HÙNG` `46×30`) | Chưa nêu riêng trong `STATE.md` | `42` ghi được cặp `1/2` (cả `42` trên nền gân), `19` phải bật cho phép mã `3`, `46` bị từ chối (`14` mảnh gân `1/2` hẹp < 34 hàng bị loại, `4` mảnh có thêm vùng mã `3` cao hơn chuyển sang nhóm cho phép). | Đạt (ghi nhận thêm) | — |
+| Kiểm tra thực địa lỗi `AG-071` trên `pm.zip` | Đã ghi `AG-071` từ mẫu tự sinh chỉ có mã `1` + Option Line | `0/107` mảnh của `pm.zip` chỉ có 1 mã trơn đơn lẻ trong bàn kim (mảnh `MAU 7 p1,2,4,5` vẫn có sẵn mã `2` trong bàn kim ở vùng gân). Lỗi chưa phát tác trên `pm.zip`, vẫn giữ mức Trung bình ở `ISSUES.md`. | Đạt | `AG-071` |
+| Thời gian ghi 1 file `4096 × 8192` | `spec B4` & `UI-008:8` ước lượng `15–20 giây` | Trên `devbox` (2 vCPU): đơn luồng `MAU 1` mất **`38.01s`**; chạy 2 luồng song song qua 22 lượt `200 OK` hết **`19.21s–57.44s`** (khác cấu hình phần cứng so với laptop của David). | Ghi nhận | — |
+| Kiểm chứng ảnh xem trước, `dat2png`, log server `uvicorn` & P5 | Không lỗi `500`, `outside == 0`, ảnh đúng vùng chữ | Toàn bộ `22` lượt ghi ở 2 batch (+ `1` benchmark) trả `outside = 0`, `header/palette/wrapper/Option Line` giữ nguyên, `before_png`/`after_png` chỉ khác pixel trong hộp vùng chữ dự kiến, `dat2png.to_png` + `png_codes` khớp 100% trên `MAU 1, 7, 11`, P5 `dat_check` `0` lỗi đỏ, log `uvicorn` **`0` HTTP 500 / `0` traceback**. | Đạt | — |
+| Mở kết quả trong KnitPaint xưởng | Nạp `.DAT` mới vào KnitPaint, xem hình và chạy Auto Process | Chưa kiểm (không có KnitPaint trên `devbox`; để David kiểm tại máy xưởng). | Chưa kiểm | — |
 
 ---
 
 ## Tóm tắt cho David
 
-Đợt `TEST-002` (Phần 1 trên 6 fixture + mẫu tự sinh ở `devbox`; Phần 2 trên `pm.zip` chưa chạy do thiếu `customer/`) đã thực hiện **16 phép thử Mục 1**, **38 lượt ghi Mục 2** (32 cặp CLI/API mặc định + 6 ca `g02_3` thử `stroke_y=2/3` + kiểm 4 cặp PNG bằng mắt), **154 phép thử biên/lỗi/tính tất định Mục 3** (`114` ca trong script chính + `40` ca thăm dò bổ sung), **4 điểm đối chiếu tài liệu Mục 4** và **2 đợt `pytest` Mục 5** (`40 pass` và `749 pass, 1 skip, 1 xfail`). Không phát hiện lỗi **Nghiêm trọng** hay **Cao** (0 lần HTTP 500, 0 ô ghi tràn ngoài vùng chữ, `dat2png` khớp 100% ma trận `.DAT`). Đã ghi **6 mục mới (`AG-069..AG-074`)** vào `ISSUES.md` (3 Trung bình, 3 Thấp), nặng nhất cần sửa trước `UI-008`/buổi xưởng là API chặn `max_length=40` trước chuẩn hóa NFC làm trượt tiếng Việt NFD (`AG-069`), trả `detail` mảng tiếng Anh của Pydantic (`AG-070`), và `_choose_ink` nhận nhầm nhãn cột Option Line `L2/R2, L3/R3` là mã màu đã dùng (`AG-071`). Việc mở file kết quả trong KnitPaint hiện là **chưa kiểm** để David kiểm tra trên máy xưởng.
+Đợt `TEST-002` đã hoàn tất **cả Phần 1 và Phần 2** trên `devbox`: Phần 1 (6 fixture + mẫu tự sinh) gồm **16 ca Mục 1**, **38 lượt ghi Mục 2** (kiểm 4 cặp PNG bằng mắt) và **154 phép thử Mục 3**; Phần 2 (toàn bộ 12 `.DAT` 12G `MAU 1`–`MAU 12` từ `customer/pm.zip`, **107 mảnh**) khớp **100% 12/12 file** giữa CLI `--list` và `/api/dat/inspect`, khớp tuyệt đối **`56` / `15` / `36`** của `STATE.md` với `KNIT`/`KIM` (`42` / `19` / `46` với `TÂM`/`HÙNG`), qua **23 lượt ghi thật `200 OK`** (`22` ở Batch 1–2 + `1` benchmark, `7` cặp CLI=API từng byte) và **12 ca từ chối `422`** với **`0` HTTP 500**, **`0` ô tràn ngoài vùng chữ** và **`0` lỗi đỏ P5** (thời gian ghi `4096×8192` trên `devbox` đo `19.2–57.4s`, đơn luồng `MAU 1` `38.01s`). Bộ `pytest` mới nhất trên `main` (`decf976`) đạt **`40 passed`** (`tests/test_dat_text.py`) và **`785 passed, 1 skipped, 1 xfailed`** toàn bộ backend. Phần 2 không phát sinh thêm lỗi mới ngoài **6 mục (`AG-069..AG-074`)** đã ghi lên `main` (3 Trung bình, 3 Thấp; ưu tiên sửa `AG-069`, `AG-070`, `AG-071`), còn việc mở file `-KNITAI.DAT` trong KnitPaint vẫn là **chưa kiểm** để David kiểm trên máy xưởng.

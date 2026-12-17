@@ -48,3 +48,7 @@ claude --model haiku "/dash-sync"
 Skill `.claude/skills/dash-sync/SKILL.md` làm đúng 3 bước: tải `data/pm.json` của trang vào `.dash/in/`, chạy script, đăng các file trong `.dash/out/publish.json` bằng một lần `publish_files` (mode patch). Không đọc spec, PR hay phiếu bằng AI.
 
 Test: `backend/tests/test_sync_dash.py` (chạy trong `pytest -q` của `backend/`).
+
+## Việc sửa tay trên trang (overlay)
+
+Việc đã sửa hoặc bấm "Gửi lại Claude" trên trang nằm ở `data/pm/tasks/<id>` và **đè lên** `pm.json`, nên PR đã merge không tự đổi trạng thái của chúng. Thêm `--overlay FILE` (FILE là JSON `[{"id","version","data"}]`, kết quả `db_list` của `data/pm/tasks`): script áp cùng luật tiến-chứ-không-lùi cho các việc này và ghi `.dash/out/overlay_ops.json` (các lệnh `db_write` merge kèm `ifVersion`). Claude đẩy file đó lên trang bằng một lần `db_write`.

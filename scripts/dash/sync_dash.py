@@ -423,6 +423,25 @@ def diff_rows(old: list[dict], new: list[dict]) -> str:
     return "; ".join(part(t, ks) for t, ks in (("thêm", added), ("bớt", removed), ("đổi", changed)) if ks)
 
 
+def derive_overlay(path: Path, prs: list[dict], issues: list[dict], cards: list[dict]) -> list[dict]:
+    """Same forward-only rules as derive_pm, applied to the page's hand-edited task docs.
+
+    The page's db overlay beats pm.json, so a task edited or re-sent on the page would
+    otherwise stay "Cần làm" after its PR merged. Returns db_write ops (merge, ifVersion).
+    """
+    docs = _load(path) or []
+    tasks = [{**d.get("data", {}), "id": d["id"]} for d in docs]
+    old = {t["id"]: t.get("status") for t in tasks}
+    derive_pm({"tasks": tasks}, prs, issues, cards)
+    ver = {d["id"]: d.get("version") for d in docs}
+    ops = []
+    for t in tasks:
+        if t.get("status") != old[t["id"]]:
+            data = {k: t[k] for k in ("status", "updated", "result") if t.get(k)}
+            ops.append({"op": "merge", "path": f"data/pm/tasks/{t['id']}", "ifVersion": ver[t["id"]], "data": data})
+    return ops
+
+
 def main(argv: list[str] | None = None) -> int:
     root = Path(__file__).resolve().parents[2]
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
@@ -433,6 +452,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--prev", type=Path, help="folder with the page's current data/*.json, for the diff")
     ap.add_argument("--out", type=Path, default=root / ".dash" / "out", help="output folder")
     ap.add_argument("--offline", action="store_true", help="do not call GitHub (keep prs/branches from --prev)")
+    ap.add_argument("--overlay", type=Path, help="page db task docs as JSON list [{id, version, data}] "
+                    "(db_list of data/pm/tasks); writes overlay_ops.json so hand-edited tasks also follow repo status")
     ap.add_argument("--dry-run", action="store_true", help="print what would change, write nothing")
     args = ap.parse_args(argv)
     log = lambda s: print(s, file=sys.stderr)
@@ -451,6 +472,7 @@ def main(argv: list[str] | None = None) -> int:
         pm_changes = derive_pm(pm, prs_all, files["issues"]["rows"], cards)
     elif pm_path:
         log(f"[cảnh báo] không đọc được {pm_path}; bỏ qua pm.json")
+    overlay_ops = derive_overlay(args.overlay, prs_all, files["issues"]["rows"], cards) if args.overlay else []
     for r in files["issues"]["rows"]:
         r.pop("updated", None)  # ISSUES.md rows already carry their own "when"
 
@@ -465,6 +487,10 @@ def main(argv: list[str] | None = None) -> int:
         for c in pm_changes:
             print(f"    {c}")
 
+    if args.overlay:
+        print(f"  overlay: {len(overlay_ops)} việc sửa tay cần đẩy trạng thái")
+        for o in overlay_ops:
+            print(f"    {o['path']}: {o['data']['status']}")
     if args.dry_run:
         print("--dry-run: không ghi file")
         return 0
@@ -481,6 +507,10 @@ def main(argv: list[str] | None = None) -> int:
         publish.append({"as": "data/pm.json", "path": str(p.resolve())})
     (args.out / "publish.json").write_text(json.dumps(publish, indent=1), encoding="utf-8")
     print(f"Đã ghi {len(publish)} file vào {data}; danh sách đăng: {args.out / 'publish.json'}")
+    if args.overlay:
+        (args.out / "overlay_ops.json").write_text(json.dumps(overlay_ops, ensure_ascii=False, indent=1),
+                                                   encoding="utf-8")
+        print(f"Ghi {len(overlay_ops)} lệnh db_write vào {args.out / 'overlay_ops.json'} (db_write một lần)")
     return 0
 
 

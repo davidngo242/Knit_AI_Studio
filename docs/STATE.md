@@ -1,6 +1,6 @@
 # STATE: điểm vào cho phiên mới
 
-Cập nhật: 17/12/2026 (giờ VN), sau P6. Luật mới 17/12: `customer/` (pm.zip, G0.x) được commit lên git (David cho phép; repo private); chỉ `customer/_out/` gitignore; Antigravity chỉ đọc; David tự `git add` file khách, Claude không tự thêm. Phiên nào xong việc thì sửa file này (ngắn, chỉ hiện trạng; lịch sử để ở spec P4/B4 và git log).
+Cập nhật: 17/12/2026 (giờ VN), sau P6. Luật mới 17/12: `customer/` (pm.zip, G0.x) được commit lên git (David cho phép; đã đẩy lên 17/12 khi repo còn public, David sẽ chuyển private sau); chỉ `customer/_out/` gitignore; Antigravity chỉ đọc; David tự `git add` file khách, Claude không tự thêm. Phiên nào xong việc thì sửa file này (ngắn, chỉ hiện trạng; lịch sử để ở spec P4/B4 và git log).
 
 ## Đang làm: tuần 2 (15–18/12), phần mềm trước, 19–20/12 xuống xưởng
 

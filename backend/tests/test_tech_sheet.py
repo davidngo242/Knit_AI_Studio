@@ -3,14 +3,13 @@ import zipfile
 
 import numpy as np
 import pytest
-from fastapi.testclient import TestClient
-from PIL import Image
-
 from app.config import load_machines
 from app.main import app
 from engine.bmp_export import read_bmp_info
 from engine.export_pack import build_export_pack, build_tech_sheet, safe_name
 from engine.tech_sheet import render_html, render_pdf
+from fastapi.testclient import TestClient
+from PIL import Image
 
 client = TestClient(app)
 PAL = ["#ffffff", "#c8102e", "#0033a0"]
@@ -113,9 +112,8 @@ def test_ag006_sheet_rows_are_bottom_up_1based():
 
 
 def test_ag044_package_pdf_lists_outside_piece_row(monkeypatch):
-    from reportlab.pdfgen import canvas
-
     from engine.export_pack import build_package_sheet, render_package_pdf
+    from reportlab.pdfgen import canvas
 
     drawn: list[str] = []
     orig = canvas.Canvas.drawString

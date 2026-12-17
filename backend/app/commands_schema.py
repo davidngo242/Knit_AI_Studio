@@ -7,7 +7,7 @@ Mỗi lệnh là một đối tượng có khóa ``op``. Lớp AI chỉ được
 
 from __future__ import annotations
 
-from typing import Annotated, Literal, Union
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
@@ -103,7 +103,7 @@ class LineStep(_Step):
 
 
 Step = Annotated[
-    Union[RepeatStep, InsertStep, DeleteStep, MaskStep, ChangeStep, LineStep], Field(discriminator="op")
+    RepeatStep | InsertStep | DeleteStep | MaskStep | ChangeStep | LineStep, Field(discriminator="op")
 ]
 
 

@@ -9,7 +9,6 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-
 from engine import pixel_font as pf
 from engine.subpatterns import _FONT_5X7
 

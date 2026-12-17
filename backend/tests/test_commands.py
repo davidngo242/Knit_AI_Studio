@@ -1,6 +1,5 @@
 import numpy as np
 import pytest
-
 from engine.bmp_export import encode_bmp, read_bmp_info
 from engine.commands import (
     Canvas,
@@ -105,7 +104,7 @@ def test_insert_cols_fill_and_valid_follow_neighbour():
     c = canvas(h=6, w=8, hole=(0, 0, 1, 1))
     out, _ = insert_lines(c, axis="col", at=1, count=1, repeat=False, fill_color=2, fill_stitch=3, limits=LIM)
     assert out.W == 9 and out.m.shape == out.valid.shape == out.S.shape
-    assert out.valid[0, 1] == c.valid[0, 0] == False  # noqa: E712 - cột chèn kế thừa hình mảnh của cột sát bên
+    assert out.valid[0, 1] == c.valid[0, 0] == False
     assert out.m[3, 1] == 2 and out.S[3, 1] == 3
     assert (out.m[~out.valid] == -1).all()
 

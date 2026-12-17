@@ -9,7 +9,6 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-
 from engine import dat_io
 
 ROOT = Path(__file__).resolve().parents[2]

@@ -6,12 +6,11 @@ import time
 import cv2
 import numpy as np
 import pytest
-from fastapi.testclient import TestClient
-from PIL import Image
-
 from app.main import app
 from engine.denoise import mode_filter_preserve_lines
 from engine.resample import resample_to_grid
+from fastapi.testclient import TestClient
+from PIL import Image
 
 client = TestClient(app)
 

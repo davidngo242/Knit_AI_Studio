@@ -15,13 +15,12 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import threading
 from pathlib import Path
 from typing import Any
 
 import httpx
-
-import shutil
 
 from app.db import REPO_BACKEND, app_dir
 

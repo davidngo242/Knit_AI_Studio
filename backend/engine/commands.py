@@ -20,7 +20,7 @@ Quy ước KnitAI (tạm, chờ đối chiếu với KnitPaint thật của xư�
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
@@ -42,7 +42,7 @@ class Canvas:
     valid: np.ndarray
 
     @classmethod
-    def from_lists(cls, m, S, valid) -> "Canvas":
+    def from_lists(cls, m, S, valid) -> Canvas:
         a, b, v = np.asarray(m, dtype=np.int64), np.asarray(S, dtype=np.int64), np.asarray(valid, dtype=bool)
         if a.ndim != 2 or a.shape != b.shape or a.shape != v.shape:
             raise CommandError("Các lớp lưới phải là mảng 2 chiều cùng kích thước")
@@ -58,7 +58,7 @@ class Canvas:
     def W(self) -> int:
         return int(self.m.shape[1])
 
-    def copy(self) -> "Canvas":
+    def copy(self) -> Canvas:
         return Canvas(self.m.copy(), self.S.copy(), self.valid.copy())
 
     def layer(self, name: str) -> np.ndarray:
@@ -93,12 +93,12 @@ class Mask:
     def of(self, layer: str) -> frozenset[int]:
         return self.color if layer == "color" else self.stitch
 
-    def with_codes(self, layer: str, codes) -> "Mask":
+    def with_codes(self, layer: str, codes) -> Mask:
         s = frozenset(int(c) for c in codes)
         return Mask(self.color | s, self.stitch) if layer == "color" else Mask(self.color, self.stitch | s)
 
     @classmethod
-    def from_dict(cls, d: dict | None) -> "Mask":
+    def from_dict(cls, d: dict | None) -> Mask:
         d = d or {}
         return cls(frozenset(int(x) for x in d.get("color", [])), frozenset(int(x) for x in d.get("stitch", [])))
 

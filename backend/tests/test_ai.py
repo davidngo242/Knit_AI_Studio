@@ -1,10 +1,9 @@
 import httpx
 import pytest
-from fastapi.testclient import TestClient
-
 from app.ai import providers, rules, service
 from app.ai.intent import ExplainRequest
 from app.main import app
+from fastapi.testclient import TestClient
 
 client = TestClient(app)
 

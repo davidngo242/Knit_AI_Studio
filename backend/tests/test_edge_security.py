@@ -3,10 +3,9 @@ import io
 import zipfile
 
 import pytest
+from app.main import app
 from fastapi.testclient import TestClient
 from PIL import Image
-
-from app.main import app
 
 client = TestClient(app, raise_server_exceptions=False)
 PAL = ["#ffffff", "#c8102e"]
@@ -198,6 +197,7 @@ def test_no_secret_in_responses(monkeypatch):
 
 def test_from_image_endpoint_runs_in_threadpool():
     import inspect
+
     from app.api.grid import grid_from_image
     assert not inspect.iscoroutinefunction(grid_from_image)
 

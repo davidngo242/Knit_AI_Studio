@@ -9,15 +9,14 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from fastapi.testclient import TestClient
-from PIL import Image
-
 from app.config import load_machines
 from app.main import app
 from engine import commands
 from engine.bmp_export import BI_RGB, EXPORT_PROFILES, encode_bmp, read_bmp_info
 from engine.float_check import FloatRun, find_floats
 from engine.locate import CheckLimits, check_grid, summarize
+from fastapi.testclient import TestClient
+from PIL import Image
 from scripts.make_bmp_samples import SAMPLES, VARIANTS, jacquard_7g, polo_collar_12g
 
 REPO_ROOT = Path(__file__).resolve().parents[2]

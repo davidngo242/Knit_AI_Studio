@@ -8,12 +8,11 @@ from __future__ import annotations
 import base64
 from pathlib import PurePath
 
-from fastapi import APIRouter, File, Form, HTTPException, UploadFile
-
 from engine import dat_text, pixel_font
 from engine.dat_io import DatFormatError, read_dat
 from engine.dat_text import DatTextError
 from engine.export_pack import safe_name
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 
 router = APIRouter(prefix="/api/dat", tags=["dat"])
 

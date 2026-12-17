@@ -38,7 +38,7 @@ class CheckLimits:
     max_needles: int | None = None  # khổ kim tối đa của mẫu; None = không kiểm (opt-in, AG-011)
 
     @classmethod
-    def from_preset(cls, preset, back_style: str = "float", check_width: bool = False) -> "CheckLimits":
+    def from_preset(cls, preset, back_style: str = "float", check_width: bool = False) -> CheckLimits:
         """`check_width=True` lấy khổ kim từ preset (`max_pattern_needles`) để kiểm BED_WIDTH như checks.ts."""
         fl = preset.float_limit_for(back_style)  # ValueError nếu kiểu lạ
         return cls(

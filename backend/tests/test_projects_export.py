@@ -3,10 +3,9 @@ import json
 import zipfile
 
 import pytest
-from fastapi.testclient import TestClient
-
 from app.main import app
 from engine.bmp_export import read_bmp_info
+from fastapi.testclient import TestClient
 
 client = TestClient(app)
 
@@ -223,6 +222,7 @@ def test_frontend_bmp_index_offset_matches_profiles():
     """BUG-003: ExportView shows 'outside code = colours + BMP_INDEX_OFFSET'; keep it equal to every profile offset."""
     import re
     from pathlib import Path
+
     from engine.bmp_export import EXPORT_PROFILES
     src = (Path(__file__).resolve().parents[2] / "frontend/src/lib/knit/constants.ts").read_text(encoding="utf-8")
     m = re.search(r"export const BMP_INDEX_OFFSET = (\d+);", src)

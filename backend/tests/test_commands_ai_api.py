@@ -1,10 +1,9 @@
 import numpy as np
 import pytest
-from fastapi.testclient import TestClient
-
 from app.ai import commands_plan, providers
 from app.main import app
-from engine.commands import Canvas, Limits, Mask, run_steps
+from engine.commands import Canvas
+from fastapi.testclient import TestClient
 
 client = TestClient(app)
 

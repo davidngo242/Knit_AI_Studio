@@ -1,10 +1,16 @@
 import numpy as np
 import pytest
-from fastapi.testclient import TestClient
-
 from app.main import app
-from engine.subpatterns import (FONT_CHARS, SUBPATTERNS, SubpatternError, build_text,
-                                get_subpattern, insert_subpattern, list_subpatterns)
+from engine.subpatterns import (
+    FONT_CHARS,
+    SUBPATTERNS,
+    SubpatternError,
+    build_text,
+    get_subpattern,
+    insert_subpattern,
+    list_subpatterns,
+)
+from fastapi.testclient import TestClient
 
 client = TestClient(app)
 

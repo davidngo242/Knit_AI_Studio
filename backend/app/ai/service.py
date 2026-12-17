@@ -13,7 +13,15 @@ from typing import Literal
 from pydantic import BaseModel, Field, ValidationError
 
 from app.ai import providers, rules
-from app.ai.intent import MOTIF_LABEL, PIECE_LABEL, Advice, DesignIntent, ExplainRequest, Piece, Understood
+from app.ai.intent import (
+    MOTIF_LABEL,
+    PIECE_LABEL,
+    Advice,
+    DesignIntent,
+    ExplainRequest,
+    Piece,
+    Understood,
+)
 
 
 def _label(pid: str) -> str:

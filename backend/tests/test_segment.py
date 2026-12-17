@@ -8,11 +8,10 @@ from pathlib import Path
 import httpx
 import numpy as np
 import pytest
-from fastapi.testclient import TestClient
-from PIL import Image
-
 from app.ai import segment
 from app.main import app
+from fastapi.testclient import TestClient
+from PIL import Image
 
 client = TestClient(app)
 

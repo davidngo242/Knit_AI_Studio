@@ -6,11 +6,10 @@ import json
 
 import httpx
 import pytest
-from fastapi.testclient import TestClient
-from PIL import Image
-
 from app.ai import image
 from app.main import app
+from fastapi.testclient import TestClient
+from PIL import Image
 
 client = TestClient(app)
 SECRET = "sk-test-SECRET-1234567890"

@@ -35,9 +35,9 @@ import threading
 import time
 import unicodedata
 import uuid
+from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Iterator
 
 REPO_BACKEND = Path(__file__).resolve().parents[1]
 LEGACY_DB_PATH = REPO_BACKEND / "data" / "knitai.db"

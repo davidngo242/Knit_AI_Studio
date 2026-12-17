@@ -7,7 +7,6 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-
 from app.config import load_machines
 from engine.denoise import remove_small_clusters
 from engine.float_check import find_floats

@@ -18,7 +18,7 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from engine import dat_check, dat_io, pixel_font
+from engine import dat_check, pixel_font
 from engine.dat2png import find_dat
 from engine.dat_check import CheckReport
 from engine.dat_io import STATUS_LABEL, DatFormatError

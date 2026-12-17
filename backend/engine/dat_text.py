@@ -47,7 +47,14 @@ from PIL import Image, ImageDraw, ImageFont
 
 from engine import dat_io, pixel_font
 from engine.dat2png import palette_rgb
-from engine.dat_io import KEEP, DatFormatError, DatImage, read_dat, write_checked, write_into
+from engine.dat_io import (
+    KEEP,
+    DatFormatError,
+    DatImage,
+    read_dat,
+    write_checked,
+    write_into,
+)
 
 STATUS_LABEL = dat_io.STATUS_LABEL
 UNREADABLE_MESSAGE = "Không đọc được file .DAT: file hỏng hoặc không phải bản vẽ KnitPaint (.DAT)"

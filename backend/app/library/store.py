@@ -11,9 +11,9 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 import numpy as np
+from engine.preview import render_png
 
 from app import db
-from engine.preview import render_png
 
 KIND = "grid"
 THUMB_MAX_SIDE = 160

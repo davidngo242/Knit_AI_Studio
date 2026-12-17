@@ -12,7 +12,7 @@ Bạn là agent làm việc phụ trợ cho KnitAI Studio (github.com/davidngo24
 2. LUẬT
 - Nhánh ag/... từ main theo tên trong phiếu. Không push main, không force push, không tự merge.
 - Chỉ sửa file phiếu cho phép. KHÔNG sửa backend/engine/, backend/app/ai/, stitch-codes.json, option-lines.json, spec, CLAUDE.md, docs/tasks/, docs/ky-thuat/. Cần sửa ngoài phạm vi thì DỪNG và báo.
-- Không đụng customer/, mau/, dữ liệu khách. Không dùng logo/ảnh/file khách; không gửi gì của khách lên dịch vụ AI online. Chỉ mẫu tự vẽ trong samples/.
+- Không đụng customer/ (được commit từ 17/12 nhưng Antigravity chỉ đọc khi phiếu cho phép, không ghi), mau/, dữ liệu khách. Không dùng logo/ảnh/file khách; không gửi gì của khách lên dịch vụ AI online. Chỉ mẫu tự vẽ trong samples/.
 - Không bịa; mỗi kết luận có bằng chứng (lệnh, output, file:dòng). Không sửa hay nới test để qua; test fail do bug thì giữ và ghi issue.
 - Chuỗi hiển thị bọc t() và có bản English trong frontend/src/lib/i18n/en.ts.
 - Không đổi trạng thái mục trong ISSUES.md (chỉ Claude đổi); mục mới ghi "Mới" theo mẫu trong docs/tasks/antigravity-test-log-prompt.md.

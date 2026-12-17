@@ -1,0 +1,36 @@
+GÓI THỬ G0 - KnitAI Studio
+
+Tất cả file trong gói CHỈ ĐỂ MỞ THỬ trên phần mềm. Chưa dệt, chưa chạy máy.
+Hai mẫu jacquard 7G và polo 12G: chỉ thử mở, KHÔNG dệt (jacquard 7G có float dài hơn mức cho phép).
+
+THỨ TỰ NẠP
+1. calibration_8bit.bmp, calibration_8bit_idx1.bmp, calibration_24bit.bmp
+2. polo_collar_12g (3 file)
+3. jacquard_7g (3 file)
+4. KNITAI-A2-RAW.DAT rồi KNITAI-A2-LZSS.DAT (mở bằng KnitPaint)
+
+ĐÚNG THÌ THẤY
+- calibration: 64 kim x 32 hàng, chữ L đỏ ở góc TRÊN TRÁI, không lật gương.
+- polo_collar_12g: 190 x 40.   jacquard_7g: 110 x 80.
+- Hai file .DAT: mảnh 40 x 40, chữ F xanh lá đứng thẳng trên nền đỏ.
+
+GHI KẾT QUẢ (phần mềm: ______________  phiên bản: ______________)
+File                            Mở được?  Đúng kích thước?  Đúng hướng?  Mã màu / lỗi hiện ra
+calibration_8bit.bmp            ______    ______            ______       ________________
+calibration_8bit_idx1.bmp       ______    ______            ______       ________________
+calibration_24bit.bmp           ______    ______            ______       ________________
+polo_collar_12g_8bit.bmp        ______    ______            ______       ________________
+polo_collar_12g_8bit_idx1.bmp   ______    ______            ______       ________________
+polo_collar_12g_24bit.bmp       ______    ______            ______       ________________
+jacquard_7g_8bit.bmp            ______    ______            ______       ________________
+jacquard_7g_8bit_idx1.bmp       ______    ______            ______       ________________
+jacquard_7g_24bit.bmp           ______    ______            ______       ________________
+KNITAI-A2-RAW.DAT               ______    ______            ______       ________________
+KNITAI-A2-LZSS.DAT              ______    ______            ______       ________________
+
+HỎI TẠI MÁY (chụp ảnh màn hình càng tốt)
+1. KnitPaint, mục Select Machine đang chọn loại máy nào? Gauge và Bed Length?
+2. Mã 20/30 và 80/90 chuyển mũi theo hướng nào?
+3. Cột Option Line R3 và R6 xưởng điền gì, nghĩa là gì?
+4. Nạp BMP vào thì phần mềm giữ chỉ số màu hay gán lại?
+5. Mảnh Jacquard 7G / 12G hay dùng mặt sau kiểu gì? Float tối đa bao nhiêu kim?

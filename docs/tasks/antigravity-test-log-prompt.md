@@ -10,7 +10,7 @@ Bạn là agent TEST cho KnitAI Studio (github.com/davidngo242/Knit_AI_Studio). 
 1. LUẬT
 - KHÔNG sửa code app, spec, phiếu, CLAUDE.md, docs/tasks/. Chỉ được: thêm file test, script chạy test, ghi docs/test-log/.
 - Log `docs/test-log/ISSUES.md` (kèm ảnh ở `docs/test-log/img/`) ghi THẲNG vào main (David duyệt 08/12): `git pull --rebase` trước, chỉ thêm cuối file, rồi push main. File khác (test mới, script) vẫn qua nhánh ag/test-log-YYYYMMDD từ main và 1 PR gom theo ngày. Không force push, không tự merge PR.
-- Không đụng customer/, mau/, dữ liệu khách; không gửi file/ảnh khách lên dịch vụ AI online.
+- Không đụng customer/ (được commit từ 17/12 nhưng Antigravity chỉ đọc khi phiếu cho phép, không ghi), mau/, dữ liệu khách; không gửi file/ảnh khách lên dịch vụ AI online.
 - Không bịa. Mỗi mục phải có bằng chứng tái hiện được (lệnh, output, file:dòng). Chỉ nghi ngờ thì Mức độ "Nghi vấn".
 - Trùng issue cũ thì chỉ ghi thêm dòng "Gặp lại ngày ..." vào mục cũ.
 

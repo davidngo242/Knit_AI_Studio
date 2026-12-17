@@ -38,6 +38,7 @@ SPEC_PATH = "docs/spec-knit-ai-design.html"
 CARD_INDEXES = ("docs/tasks/agent/README.md", "docs/tasks/ui/README.md")
 
 # Task status order on the page (kd2.js TS). The script only moves a task forward.
+SHOW_MERGED = 10  # merged PRs listed on the page; derive_pm looks back further
 TASK_RANK = {"Cần làm": 0, "Đang làm": 1, "Chờ duyệt": 2, "Hoàn thành": 3, "Đã hủy": 3}
 
 
@@ -323,7 +324,7 @@ def fetch_prs() -> list[dict]:
         prs.append({"number": p["number"], "title": p["title"], "branch": p["head"]["ref"],
                     "state": "Nháp" if p.get("draft") else "Đang mở",
                     "updated": p["updated_at"], "url": p["html_url"]})
-    for p in github_get(f"repos/{SLUG}/pulls?state=closed&sort=updated&direction=desc&per_page=30"):
+    for p in github_get(f"repos/{SLUG}/pulls?state=closed&sort=updated&direction=desc&per_page=100"):
         if p.get("merged_at"):
             prs.append({"number": p["number"], "title": p["title"], "branch": p["head"]["ref"],
                         "state": "Đã merge", "updated": p["merged_at"], "url": p["html_url"]})
@@ -394,6 +395,10 @@ def build(repo: Repo, prev: Path | None, offline: bool, now: str, log) -> dict[s
             old = _load(prev / f"{name}.json") if prev else None
             rows = (old or {}).get("rows", [])
             source += " (bản cũ, lần này không gọi GitHub)"
+        if name == "prs":
+            files["_prs_all"] = {"rows": rows}  # full lookback for derive_pm
+            merged = [r for r in rows if r["state"] == "Đã merge"][:SHOW_MERGED]
+            rows = [r for r in rows if r["state"] != "Đã merge"] + merged
         files[name] = wrap(rows, source)
     files["_cards"] = {"rows": cards}
     return files
@@ -437,12 +442,13 @@ def main(argv: list[str] | None = None) -> int:
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
     files = build(Repo(args.repo, args.ref), args.prev, args.offline, now, log)
     cards = files.pop("_cards")["rows"]
+    prs_all = files.pop("_prs_all")["rows"]
 
     pm_path = args.pm or (args.prev / "pm.json" if args.prev else None)
     pm = _load(pm_path) if pm_path else None
     pm_changes: list[str] = []
     if pm is not None:
-        pm_changes = derive_pm(pm, files["prs"]["rows"], files["issues"]["rows"], cards)
+        pm_changes = derive_pm(pm, prs_all, files["issues"]["rows"], cards)
     elif pm_path:
         log(f"[cảnh báo] không đọc được {pm_path}; bỏ qua pm.json")
     for r in files["issues"]["rows"]:

@@ -19,7 +19,7 @@
 | [DATA-001](DATA-001.md) | Chuyển bảng mã, Option Line, mã package, tham số WG và luật kiểm trong `docs/ky-thuat` thành JSON và bảng luật (chỉ docs, liệt kê lệch với code) | Xong (PR 117, 118) | PR `ag/data-codes`, `ag/data-rules` |
 | [BUG-005](BUG-005.md) | Hai lỗi chặn buổi xưởng 19/12: “Bo cổ rời” ra 7G (AG-050), frontend nhả khóa mẫu (AG-048) | Xong (PR #170) | PR `ag/bug-005` |
 | [TEST-002](TEST-002.md) | Thử ghi chữ vào `.DAT` có sẵn (P4, PR #195): đường vui, giá trị biên, lỗi; ghi lỗi vào `ISSUES.md`, không sửa code | Giao | `docs/test-log/p4-thu-ghi-chu-*.md`, mục AG mới |
-| [UI-008](../ui/UI-008.md) | Màn “Ghi chữ vào bo cổ” ở Xuất xưởng (tuần 2), API ghi chữ (P4) đã có | Giao | PR `ag/ui-008` |
+| [UI-008](../ui/UI-008.md) | Màn “Ghi chữ vào bo cổ” ở Xuất xưởng (tuần 2), API ghi chữ (P4) đã có | Xong (PR 212) | PR `ag/ui-008` |
 
 Trạng thái: Giao, Đang làm, Review, Xong, Không làm. Chỉ Claude đổi trạng thái.
 

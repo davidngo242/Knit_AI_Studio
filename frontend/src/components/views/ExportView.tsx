@@ -1,9 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type DragEvent, type FormEvent } from "react";
 import Icon from "../Icon";
 import { freshWz, go, hhmm, useApp, vn } from "../store";
-import { exportPackage } from "@/lib/api";
+import { datInspect, datWriteText, decodeBase64ToBytes, errorText, exportPackage, type DatInspectResult, type DatTextResult } from "@/lib/api";
 import { AUTO_TUCK_LABEL, BMP_INDEX_OFFSET, MACHINES, pieceOf } from "@/lib/knit/constants";
 import { autoTuck, computeGrid, hex2 } from "@/lib/knit/engine";
 import { simTo } from "@/lib/knit/render";
@@ -18,27 +18,66 @@ const baseName = (gauge: string, code: string, name: string) => [clean(gauge, 4)
 /** Cho phép xuống dòng tại dấu gạch ngang/gạch dưới thay vì gãy giữa chữ. */
 const breakFileName = (s: string) => s.split(/([-_])/).map((p, i) => (p === "-" || p === "_" ? <span key={i}>{p}<wbr /></span> : p));
 
+type ExportDoc = NonNullable<ReturnType<typeof useApp>["doc"]>;
+type ExportGrid = NonNullable<ReturnType<typeof computeGrid>>;
+
 export default function ExportView() {
   const app = useApp();
   const { t } = useLang();
+  const [tab, setTab] = useState<"pack" | "collar">("pack");
   const doc = app.doc;
+  const g = useMemo(() => (doc ? computeGrid(doc.P, doc.set, doc.edits, doc.sedits) : null), [doc]);
+
+  const subtitle = tab === "collar"
+    ? t("Ghi chữ trực tiếp vào file .DAT có sẵn trên máy 12G.")
+    : doc && g
+      ? <>{doc.P.name} · {doc.P.gauge} · {t("{w} kim × {h} hàng", { w: doc.P.W, h: doc.P.H })}{app.dirty ? " · " + t("có thay đổi chưa lưu (sẽ lưu khi tạo gói)") : ""}</>
+      : t("Kiểm tra mẫu Studio trước khi xuất hoặc ghi chữ trực tiếp vào file .DAT có sẵn.");
+
+  return (
+    <section className="view page">
+      <header className="ph">
+        <div>
+          <h1 tabIndex={-1}>{t("Xuất xưởng")}</h1>
+          <p>{subtitle}</p>
+        </div>
+        <div className="ph-act">
+          <div className="seg" role="tablist" aria-label={t("Chế độ xuất xưởng")}>
+            <button type="button" role="tab" aria-selected={tab === "pack"} onClick={() => setTab("pack")}>{t("Gói xuất từ Studio")}</button>
+            <button type="button" role="tab" aria-selected={tab === "collar"} onClick={() => setTab("collar")}>{t("Ghi chữ vào bo cổ")}</button>
+          </div>
+          {doc && <a className="btn" href="#studio"><Icon n="back" />{t("Về Studio")}</a>}
+        </div>
+      </header>
+      {tab === "collar" ? (
+        <CollarTextPanel />
+      ) : !doc || !g ? (
+        <div className="empty">
+          <span className="ring"><Icon n="down" /></span>
+          <h2 tabIndex={-1} style={{ fontSize: 19 }}>{t("Chưa có mẫu để xuất")}</h2>
+          <p>{t("Mở một mẫu trong Studio trước, rồi quay lại đây để kiểm tra và tải gói cho thợ máy.")}</p>
+          <div className="row" style={{ justifyContent: "center" }}>
+            <a className="btn" href="#thu-vien">{t("Mở từ thư viện")}</a>
+            <button className="btn primary" onClick={() => { app.setWz(() => freshWz()); go("tao-moi/1"); }}>{t("Tạo mẫu mới")}</button>
+            <button type="button" className="btn" onClick={() => setTab("collar")}>{t("Ghi chữ vào bo cổ")}</button>
+          </div>
+        </div>
+      ) : (
+        <StudioExportPanel doc={doc} g={g} />
+      )}
+    </section>
+  );
+}
+
+function StudioExportPanel({ doc, g }: { doc: ExportDoc; g: ExportGrid }) {
+  const app = useApp();
+  const { t } = useLang();
   const [machine, setMachine] = useState<string>(MACHINES[0].id);
   const [yarnType, setYarnType] = useState("");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<{ name: string; size: number; url: string } | null>(null);
   const [err, setErr] = useState("");
-  const g = useMemo(() => (doc ? computeGrid(doc.P, doc.set, doc.edits, doc.sedits) : null), [doc]);
-
-  if (!doc || !g) {
-    return (
-      <section className="view page">
-        <div className="empty"><span className="ring"><Icon n="down" /></span><h1 tabIndex={-1} style={{ fontSize: 19 }}>{t("Chưa có mẫu để xuất")}</h1>
-          <p>{t("Mở một mẫu trong Studio trước, rồi quay lại đây để kiểm tra và tải gói cho thợ máy.")}</p>
-          <div className="row" style={{ justifyContent: "center" }}><a className="btn" href="#thu-vien">{t("Mở từ thư viện")}</a><button className="btn primary" onClick={() => { app.setWz(() => freshWz()); go("tao-moi/1"); }}>{t("Tạo mẫu mới")}</button></div></div>
-      </section>
-    );
-  }
   const P = doc.P, G = app.gauges[P.gauge];
   // Bản tiếng Việt gửi kèm phiếu cho thợ máy; bản theo ngôn ngữ đang chọn để hiển thị
   const rawVi = checkGrid(P, g, doc.set, G, false, 0);
@@ -88,12 +127,7 @@ export default function ExportView() {
   };
 
   return (
-    <section className="view page">
-      <header className="ph">
-        <div><h1 tabIndex={-1}>{t("Xuất xưởng")}</h1><p>{P.name} · {P.gauge} · {t("{w} kim × {h} hàng", { w: P.W, h: P.H })}{app.dirty ? " · " + t("có thay đổi chưa lưu (sẽ lưu khi tạo gói)") : ""}</p></div>
-        <div className="ph-act"><a className="btn" href="#studio"><Icon n="back" />{t("Về Studio")}</a></div>
-      </header>
-      <div className="xgrid">
+    <div className="xgrid">
         <div className="panel"><h2>{t("Kiểm tra trước khi gửi thợ máy")}</h2>
           <p className="muted" style={{ margin: "-6px 0 12px", fontSize: 13 }}>{t("Xanh: đạt. Vàng: nên xem lại. Đỏ: phải sửa mới tải được. Danh sách do engine tính lại từ lưới.")}</p>
           <div className="chk">
@@ -168,7 +202,412 @@ export default function ExportView() {
             </tbody></table></div>
           </div>
         </div>
-      </div>
-    </section>
+    </div>
   );
 }
+
+function parseOptionalInt(raw: string): number | null {
+  const s = raw.trim();
+  if (!s) return null;
+  const n = Number(s);
+  return Number.isFinite(n) ? Math.trunc(n) : null;
+}
+
+function CollarTextPanel() {
+  const app = useApp();
+  const { t } = useLang();
+  const [file, setFile] = useState<File | null>(null);
+  const [dragOver, setDragOver] = useState(false);
+  const [inspecting, setInspecting] = useState(false);
+  const [inspect, setInspect] = useState<DatInspectResult | null>(null);
+  const [text, setText] = useState("");
+  const [piece, setPiece] = useState("");
+  const [x, setX] = useState("");
+  const [y, setY] = useState("");
+  const [ink, setInk] = useState("");
+  const [strokeX, setStrokeX] = useState("2");
+  const [strokeY, setStrokeY] = useState("3");
+  const [spacing, setSpacing] = useState("1");
+  const [panel, setPanel] = useState(false);
+  const [rotate180, setRotate180] = useState(false);
+  const [allowStructureChange, setAllowStructureChange] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const [result, setResult] = useState<DatTextResult | null>(null);
+  const inspectReqRef = useRef(0);
+  const writeReqRef = useRef(0);
+
+  const downloadData = useMemo(() => {
+    if (!result?.dat_base64) return null;
+    const bytes = decodeBase64ToBytes(result.dat_base64);
+    const url = URL.createObjectURL(new Blob([bytes], { type: "application/octet-stream" }));
+    return { url, size: bytes.byteLength };
+  }, [result]);
+
+  useEffect(() => {
+    return () => { if (downloadData?.url) URL.revokeObjectURL(downloadData.url); };
+  }, [downloadData]);
+
+  const pickFile = async (f: File | null) => {
+    inspectReqRef.current += 1;
+    writeReqRef.current += 1;
+    const reqId = inspectReqRef.current;
+    setFile(f);
+    setInspect(null);
+    setResult(null);
+    setErr("");
+    setPiece("");
+    setX("");
+    setY("");
+    setInk("");
+    setBusy(false);
+    if (!f) {
+      setInspecting(false);
+      return;
+    }
+    setInspecting(true);
+    try {
+      const info = await datInspect(f);
+      if (inspectReqRef.current !== reqId) return;
+      setInspect(info);
+      if (info.pieces.length === 1) setPiece(String(info.pieces[0].index));
+    } catch (ex) {
+      if (inspectReqRef.current !== reqId) return;
+      setErr(errorText(ex, t, "Không đọc được file .DAT"));
+    } finally {
+      if (inspectReqRef.current === reqId) setInspecting(false);
+    }
+  };
+
+  const onDrop = (e: DragEvent<HTMLLabelElement>) => {
+    e.preventDefault();
+    setDragOver(false);
+    const dropped = e.dataTransfer.files?.[0] ?? null;
+    if (dropped) void pickFile(dropped);
+  };
+
+  const resetAll = () => {
+    inspectReqRef.current += 1;
+    writeReqRef.current += 1;
+    setFile(null);
+    setInspect(null);
+    setInspecting(false);
+    setText("");
+    setPiece("");
+    setX("");
+    setY("");
+    setInk("");
+    setStrokeX("2");
+    setStrokeY("3");
+    setSpacing("1");
+    setPanel(false);
+    setRotate180(false);
+    setAllowStructureChange(false);
+    setBusy(false);
+    setErr("");
+    setResult(null);
+  };
+
+  const onSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!file || busy) return;
+    writeReqRef.current += 1;
+    const reqId = writeReqRef.current;
+    setErr("");
+    setBusy(true);
+    try {
+      const res = await datWriteText(file, {
+        text,
+        piece: parseOptionalInt(piece),
+        x: parseOptionalInt(x),
+        y: parseOptionalInt(y),
+        ink: parseOptionalInt(ink),
+        stroke_x: parseOptionalInt(strokeX) ?? undefined,
+        stroke_y: parseOptionalInt(strokeY) ?? undefined,
+        spacing: parseOptionalInt(spacing) ?? undefined,
+        rotate180,
+        panel,
+        allow_structure_change: allowStructureChange,
+      });
+      if (writeReqRef.current !== reqId) return;
+      setResult(res);
+      app.toast(t("Đã ghi chữ vào .DAT xong"));
+    } catch (ex) {
+      if (writeReqRef.current !== reqId) return;
+      setErr(errorText(ex, t, "Không ghi được chữ vào file .DAT"));
+    } finally {
+      if (writeReqRef.current === reqId) setBusy(false);
+    }
+  };
+
+  const selectedPieceIdx = parseOptionalInt(piece);
+  const activePiece = inspect?.pieces.find((p) => p.index === selectedPieceIdx) ?? (inspect?.pieces.length === 1 ? inspect.pieces[0] : null);
+  const partialXY = (x.trim() !== "") !== (y.trim() !== "");
+  const codeEntries = activePiece ? Object.entries(activePiece.codes).slice(0, 6) : [];
+  const rep = result?.report;
+  const diffEntries = rep ? Object.entries(rep.diff.code_changes) : [];
+  const intact = rep ? rep.diff.same_size && rep.diff.header_same && rep.diff.palette_same && rep.diff.wrapper_same : false;
+
+  return (
+    <div className="dat-wrap">
+      <div className="panel dat-banner">
+        <span className="pill warn">{t("Thử nghiệm, chưa dệt kiểm chứng")}</span>
+        <span className="muted">{t("Chỉ đổi các ô nét chữ theo mã mũi có sẵn trong bản vẽ; giữ nguyên header, palette và Option Line.")}</span>
+      </div>
+
+      <div className="dat-grid">
+        <div className="panel">
+          <h2>{t("1. Chọn file .DAT và thông số")}</h2>
+          <label
+            className={"drop dat-drop" + (dragOver ? " over" : "")}
+            onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+            onDragLeave={() => setDragOver(false)}
+            onDrop={onDrop}
+          >
+            <input
+              type="file"
+              accept=".dat,.DAT"
+              onClick={(e) => { e.currentTarget.value = ""; }}
+              onChange={(e) => void pickFile(e.currentTarget.files?.[0] ?? null)}
+            />
+            <Icon n="upload" />
+            <b>{file ? t("Đã chọn: {name} ({kb} KB)", { name: file.name, kb: Math.max(1, Math.round(file.size / 1024)) }) : t("Chọn hoặc kéo thả file .DAT vào đây")}</b>
+            <span>{t("Chấp nhận file KnitPaint .DAT (tối đa 8 MB).")}</span>
+          </label>
+
+          {inspecting && (
+            <div className="dat-busy" role="status" aria-live="polite" style={{ marginTop: 12 }}>
+              <span className="spin" aria-hidden="true" />
+              <span>{t("Đang đọc cấu trúc file .DAT…")}</span>
+            </div>
+          )}
+
+          {inspect && (
+            <div className="dat-inspect">
+              <div className="row" style={{ gap: 6 }}>
+                <span className="chip mono">{t("Kích thước: {w} × {h}", { w: inspect.width, h: inspect.height })}</span>
+                <span className="chip">{inspect.compressed ? t("Có nén LZSS") : t("Không nén")}</span>
+                <span className="chip">{t("Số mảnh: {n}", { n: inspect.pieces.length })}</span>
+              </div>
+              {inspect.pieces.length === 0 ? (
+                <p className="muted" style={{ margin: "8px 0 0", fontSize: 13 }}>{t("Không tìm thấy mảnh nào trong file .DAT.")}</p>
+              ) : (
+                <ul className="dat-pieces">
+                  {inspect.pieces.map((p) => (
+                    <li key={p.index}>
+                      <div className="row" style={{ gap: 6 }}>
+                        <b>{t("Mảnh {index}: {w} × {h} (x={x}, y={y})", { index: p.index, w: p.width, h: p.height, x: p.x, y: p.y })}</b>
+                        {p.option_line && <span className="chip">{t("Có Option Line")}</span>}
+                      </div>
+                      <small className="muted mono">{t("Mã trên mảnh: ")}{Object.entries(p.codes).slice(0, 6).map(([c, n]) => `${c} (${n})`).join(", ")}</small>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+
+          <form noValidate className="dat-form" onSubmit={onSubmit}>
+            <div className="field">
+              <label htmlFor="datText">{t("Nội dung chữ")}</label>
+              <input id="datText" className="input" type="text" autoComplete="off" value={text} onChange={(e) => setText(e.target.value)} placeholder={t("VD: KIM 12G")} />
+              <small>{t("Tối đa 40 ký tự theo bộ chữ 12G (dấu tiếng Việt và chữ in hoa/thường theo bảng nét).")}</small>
+            </div>
+
+            <div className="dat-row2">
+              <div className="field">
+                <label htmlFor="datPiece">{t("Mảnh")}</label>
+                {inspect && inspect.pieces.length > 1 ? (
+                  <select id="datPiece" className="input" value={piece} onChange={(e) => setPiece(e.target.value)}>
+                    <option value="">{t("Tự chọn theo x, y hoặc chọn mảnh")}</option>
+                    {inspect.pieces.map((p) => (
+                      <option key={p.index} value={String(p.index)}>
+                        {t("Mảnh {index}: {w} × {h} (x={x}, y={y})", { index: p.index, w: p.width, h: p.height, x: p.x, y: p.y })}
+                      </option>
+                    ))}
+                  </select>
+                ) : inspect && inspect.pieces.length === 1 ? (
+                  <input
+                    id="datPiece"
+                    className="input"
+                    type="text"
+                    readOnly
+                    value={t("Mảnh {index} ({w}×{h})", { index: inspect.pieces[0].index, w: inspect.pieces[0].width, h: inspect.pieces[0].height })}
+                  />
+                ) : (
+                  <input id="datPiece" className="input" type="number" min={1} value={piece} onChange={(e) => setPiece(e.target.value)} placeholder={t("Tự chọn (nếu chỉ có 1 mảnh)")} />
+                )}
+                {inspect && inspect.pieces.length > 1 && !piece.trim() && (x.trim() === "" || y.trim() === "") && (
+                  <small>{t("File có {n} mảnh: hãy chọn 1 mảnh hoặc nhập đủ cả x và y.", { n: inspect.pieces.length })}</small>
+                )}
+              </div>
+
+              <div className="field">
+                <label htmlFor="datInk">{t("Mã mũi chữ (ink)")}</label>
+                <input id="datInk" className="input" type="number" value={ink} onChange={(e) => setInk(e.target.value)} placeholder={t("Tự chọn")} />
+                <small>{codeEntries.length ? t("Mã trên mảnh: ") + codeEntries.map(([c]) => c).join(", ") : t("Bỏ trống để tự chọn mã mũi trên mảnh.")}</small>
+              </div>
+            </div>
+
+            <div className="dat-row2">
+              <div className="field">
+                <label htmlFor="datX">{t("Tọa độ x (kim từ trái)")}</label>
+                <input id="datX" className="input" type="number" value={x} onChange={(e) => setX(e.target.value)} placeholder={t("Tự động")} />
+              </div>
+              <div className="field">
+                <label htmlFor="datY">{t("Tọa độ y (hàng từ trên)")}</label>
+                <input id="datY" className="input" type="number" value={y} onChange={(e) => setY(e.target.value)} placeholder={t("Tự động")} />
+              </div>
+            </div>
+            <small className="muted" style={{ marginTop: -8 }}>
+              {partialXY ? t("Cần nhập đủ cả x và y, hoặc bỏ trống cả hai.") : t("Để trống cả x và y để tự chọn vị trí; nếu nhập thì nhập đủ cả hai.")}
+            </small>
+
+            <div className="dat-row3">
+              <div className="field">
+                <label htmlFor="datStrokeX">{t("Nét ngang (stroke_x)")}</label>
+                <input id="datStrokeX" className="input" type="number" min={2} max={6} value={strokeX} onChange={(e) => setStrokeX(e.target.value)} />
+                <small>2–6</small>
+              </div>
+              <div className="field">
+                <label htmlFor="datStrokeY">{t("Nét dọc (stroke_y)")}</label>
+                <input id="datStrokeY" className="input" type="number" min={2} max={6} value={strokeY} onChange={(e) => setStrokeY(e.target.value)} />
+                <small>2–6</small>
+              </div>
+              <div className="field">
+                <label htmlFor="datSpacing">{t("Giãn chữ (spacing)")}</label>
+                <input id="datSpacing" className="input" type="number" min={0} max={4} value={spacing} onChange={(e) => setSpacing(e.target.value)} />
+                <small>0–4</small>
+              </div>
+            </div>
+
+            <div className="dat-checks">
+              <label className="dat-chk">
+                <input type="checkbox" checked={panel} onChange={(e) => setPanel(e.target.checked)} />
+                <span>{t("Làm nền phẳng quanh chữ (nền gân mã 1 và 2)")}</span>
+              </label>
+              <label className="dat-chk">
+                <input type="checkbox" checked={rotate180} onChange={(e) => setRotate180(e.target.checked)} />
+                <span>{t("Quay ngược chữ 180° (bo cổ gập đôi)")}</span>
+              </label>
+              <label className="dat-chk">
+                <input type="checkbox" checked={allowStructureChange} onChange={(e) => setAllowStructureChange(e.target.checked)} />
+                <span>{t("Cho phép đổi cấu trúc mũi (ngoài cặp 1 / 2)")}</span>
+              </label>
+              <small className="muted">{t("Mặc định tắt để chỉ đổi giữa mũi trước/sau (1 và 2).")}</small>
+              {allowStructureChange && (
+                <div className="block warn" role="note">
+                  <Icon n="alert" />
+                  <span>{t("Cảnh báo: bật tùy chọn này cho phép dùng cặp mã khác 1 / 2 làm đổi kiểu dệt ở vùng chữ; thợ máy phải mở kiểm kỹ trong KnitPaint trước khi dệt.")}</span>
+                </div>
+              )}
+            </div>
+
+            {err && (
+              <div className="block err" role="alert">
+                <Icon n="alert" />
+                <span>{err}</span>
+              </div>
+            )}
+
+            {busy && (
+              <div className="dat-busy" role="status" aria-live="polite">
+                <span className="spin" aria-hidden="true" />
+                <div>
+                  <b>{t("Đang ghi chữ vào file .DAT…")}</b>
+                  <small className="muted" style={{ display: "block" }}>{t("Bản vẽ lớn có thể mất khoảng 15–20 giây để tạo xong và dựng ảnh xem trước.")}</small>
+                </div>
+              </div>
+            )}
+
+            <div className="row">
+              <button type="submit" className="btn primary" disabled={busy || !file}>
+                {busy ? <><span className="spin" aria-hidden="true" />{t("Đang xử lý…")}</> : <><Icon n="pen" />{t("Ghi chữ vào .DAT")}</>}
+              </button>
+              <button type="button" className="btn" disabled={busy && !file} onClick={resetAll}>{t("Đặt lại")}</button>
+            </div>
+          </form>
+        </div>
+
+        <div className="panel">
+          <h2>{t("2. Xem trước Trước / Sau & tải .DAT")}</h2>
+          {busy ? (
+            <div className="dat-busy" role="status" aria-live="polite">
+              <span className="spin" aria-hidden="true" />
+              <div>
+                <b>{t("Đang ghi chữ vào file .DAT…")}</b>
+                <small className="muted" style={{ display: "block" }}>{t("Bản vẽ lớn có thể mất khoảng 15–20 giây để tạo xong và dựng ảnh xem trước.")}</small>
+              </div>
+            </div>
+          ) : !result || !rep || !downloadData ? (
+            <div className="dat-empty">
+              <p className="muted">{t("Chọn một file .DAT bo cổ bên trái, nhập chữ rồi bấm “Ghi chữ vào .DAT” để xem trước và tải về.")}</p>
+            </div>
+          ) : (
+            <div className="dat-result">
+              <div className="dat-dlbar">
+                <a className="btn primary" href={downloadData.url} download={result.filename}>
+                  <Icon n="down" />
+                  {t("Tải {name}", { name: result.filename })}
+                </a>
+                <span className="chip mono">{Math.max(1, Math.round(downloadData.size / 1024))} KB</span>
+                {rep.diff.outside !== 0 && (
+                  <div className="block warn dat-outside-warn" role="alert">
+                    <Icon n="alert" />
+                    <span>{t("Cảnh báo: có {n} ô đổi ngoài vùng chữ! Hãy kiểm tra kỹ trước khi đưa ra máy.", { n: rep.diff.outside })}</span>
+                  </div>
+                )}
+              </div>
+
+              <div className="dat-previews">
+                <figure className="dat-fig">
+                  <figcaption>{t("Trước (file gốc)")}</figcaption>
+                  <div className="dat-imgwrap">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={result.before_png} alt={t("Ảnh vùng chữ trước khi ghi")} />
+                  </div>
+                </figure>
+                <figure className="dat-fig">
+                  <figcaption>{t("Sau (đã ghi chữ)")}</figcaption>
+                  <div className="dat-imgwrap">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={result.after_png} alt={t("Ảnh vùng chữ sau khi ghi")} />
+                  </div>
+                </figure>
+              </div>
+
+              <div className="dat-warns-box">
+                <h3>{t("Cảnh báo từ engine ({n})", { n: rep.warnings.length })}</h3>
+                {rep.warnings.length > 0 ? (
+                  <ul className="dat-warns">
+                    {rep.warnings.map((w, idx) => (
+                      <li key={idx}>{w}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="muted" style={{ margin: 0, fontSize: 13 }}>{t("Không có cảnh báo từ engine.")}</p>
+                )}
+              </div>
+
+              <div className="dat-report">
+                <h3>{t("Báo cáo so ô")}</h3>
+                <dl className="dat-metrics">
+                  <dt>{t("Số ô đã đổi")}</dt><dd className="mono">{rep.diff.changed}</dd>
+                  <dt>{t("Ngoài vùng chữ")}</dt><dd className={"mono " + (rep.diff.outside !== 0 ? "bad" : "good")}>{rep.diff.outside}</dd>
+                  <dt>{t("Mảnh")}</dt><dd className="mono">#{rep.piece.index} · {rep.piece.width} × {rep.piece.height}</dd>
+                  <dt>{t("Vùng chữ (text_box)")}</dt><dd className="mono">x={rep.text_box.x}, y={rep.text_box.y} · {rep.text_box.width} × {rep.text_box.height}</dd>
+                  <dt>{t("Vùng ghi (region)")}</dt><dd className="mono">x={rep.region.x}, y={rep.region.y} · {rep.region.width} × {rep.region.height}</dd>
+                  <dt>{t("Mã chữ / nền")}</dt><dd className="mono">{rep.ink_code} / [{rep.background_codes.join(", ")}]</dd>
+                  <dt>{t("Tương phản / số ô nét")}</dt><dd className="mono">{Math.round(rep.contrast * 100)}% · {rep.letter_cells}</dd>
+                  <dt>{t("Chi tiết đổi mã")}</dt><dd className="mono">{diffEntries.length ? diffEntries.map(([k, v]) => `${k}: ${v}`).join(", ") : "–"}</dd>
+                  <dt>{t("Cấu trúc file gốc")}</dt><dd>{intact ? t("Giữ nguyên kích thước, header, palette, wrapper") : t("Có sai khác cấu trúc ngoài vùng chữ")}</dd>
+                </dl>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+

@@ -12,6 +12,7 @@
 | [UI-006](UI-006.md) | Studio, Xuất xưởng, Thư viện, toàn app | Xong (PR 105) | Tách màu thương hiệu/trạng thái, nền CAD xám và tối, 4 trạng thái hệ thống, phông local |
 | [UI-007](UI-007.md) | Studio, menu | Xong (PR 114) | Chữ nhỏ dưới 11px và tương phản thấp (quét Impeccable, 10 mục) |
 | [UI-008](UI-008.md) | Xuất xưởng | Xong (PR 212) | Màn “Ghi chữ vào bo cổ” (tuần 2, cắt được nếu trễ) |
+| [UI-AUDIT](UI-AUDIT.md) | Toàn app | Giao | Rà giao diện trước buổi xưởng 19/12, chỉ ghi lỗi vào `ISSUES.md`, không sửa code |
 
 Trạng thái: Giao, Đang làm, Review, Xong, Không làm. App chỉ dùng trên máy tính (David chốt 08/12/2026). Chỉ Claude đổi trạng thái.
 

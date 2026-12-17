@@ -16,7 +16,7 @@ Kế hoạch đầy đủ, tiêu chí xong, thứ tự cắt: `docs/g0/ke-hoach-
 | P6 | Bộ file và tờ in buổi xưởng | Phần lệnh xong (`backend/engine/workshop_pack.py`, CLI `python -m engine.workshop_pack FILE_HOẶC_THƯ_MỤC "CHỮ" -o THƯ_MỤC`): mỗi file ra GỐC, KNITAI.DAT, ảnh trước/sau, báo cáo so ô (md+json), báo cáo kiểm P5 (txt+json), cộng `TONG-KET.md`; file không ghi được thì bỏ qua và ghi lý do. Chưa chạy trên `.DAT` bo cổ cũ (mẫu G0 40 hàng không đủ chỗ cho chữ). Còn: tờ in (Chat Duet), chạy bài thật 19–20/12 |
 | BUG-005 | AG-050, AG-048 (Antigravity) | Xong, PR #170 |
 | FIX-AG | AG-064, AG-047, AG-057 | Xong, PR #181. Đã xóa `MachinePicker.tsx` (David duyệt 16/12) |
-| UI-008 | Màn “Ghi chữ vào bo cổ” (Antigravity) | Giao 17/12: "Đọc docs/tasks/START.md, làm phiếu UI-008." Hạn 18/12, cắt được. Chưa có API P5, nên chưa khóa nút tải theo lỗi đỏ |
+| UI-008 | Màn “Ghi chữ vào bo cổ” (Antigravity) | Xong, PR #212 (17/12): tab “Ghi chữ vào bo cổ” ở Xuất xưởng, gọi `/api/dat/inspect` và `/api/dat/text`. lint, 74 test, build pass. Chưa có API P5 nên chưa khóa nút tải theo lỗi đỏ (chỉ cảnh báo khi `diff.outside` ≠ 0); chưa thử trên `.DAT` bo cổ cũ |
 
 Test gần nhất: `pytest -q` 805 pass, 1 skip, 1 xfail (17/12, sửa AG-069..074).
 

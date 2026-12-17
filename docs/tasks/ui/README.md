@@ -11,7 +11,7 @@
 | [UI-005](UI-005.md) | Menu, Studio, Xuất xưởng | Xong (PR 92) | Tên dài bị cắt và gãy giữa chữ |
 | [UI-006](UI-006.md) | Studio, Xuất xưởng, Thư viện, toàn app | Xong (PR 105) | Tách màu thương hiệu/trạng thái, nền CAD xám và tối, 4 trạng thái hệ thống, phông local |
 | [UI-007](UI-007.md) | Studio, menu | Xong (PR 114) | Chữ nhỏ dưới 11px và tương phản thấp (quét Impeccable, 10 mục) |
-| [UI-008](UI-008.md) | Xuất xưởng | Giao | Màn “Ghi chữ vào bo cổ” (tuần 2, cắt được nếu trễ) |
+| [UI-008](UI-008.md) | Xuất xưởng | Xong (PR 212) | Màn “Ghi chữ vào bo cổ” (tuần 2, cắt được nếu trễ) |
 
 Trạng thái: Giao, Đang làm, Review, Xong, Không làm. App chỉ dùng trên máy tính (David chốt 08/12/2026). Chỉ Claude đổi trạng thái.
 

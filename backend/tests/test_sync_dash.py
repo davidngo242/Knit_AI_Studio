@@ -183,3 +183,20 @@ def test_main_offline_end_to_end(tmp_path, capsys):
     assert pm["week"] == {"title": "W"} and pm["tasks"][0]["status"] == "Hoàn thành"
     issues = json.loads((out / "data" / "issues.json").read_text(encoding="utf-8"))
     assert "updated" not in issues["rows"][0]
+
+
+def test_derive_overlay_pushes_hand_edited_tasks_forward(tmp_path):
+    docs = [
+        {"id": "T-p1", "version": 3, "data": {"ref": "P1", "title": "Bộ ghi .DAT", "status": "Cần làm"}},
+        {"id": "T-p2", "version": 2, "data": {"ref": "P2", "title": "x", "status": "Hoàn thành"}},
+        {"id": "T-d", "version": 1, "data": {"ref": "Kế hoạch tuần 2", "title": "y", "status": "Cần làm"}},
+    ]
+    path = tmp_path / "overlay.json"
+    path.write_text(json.dumps(docs, ensure_ascii=False), encoding="utf-8")
+    prs = [_pr(169, "feat: dat_io (P1)", "Đã merge", "2026-12-15T07:30:00Z"),
+           _pr(172, "feat: read (P2)", "Đã merge", "2026-12-15T08:00:00Z")]
+    ops = sync.derive_overlay(path, prs, [], [])
+    assert len(ops) == 1
+    op = ops[0]
+    assert op["op"] == "merge" and op["path"] == "data/pm/tasks/T-p1" and op["ifVersion"] == 3
+    assert op["data"]["status"] == "Hoàn thành" and op["data"]["updated"] == "2026-12-15T07:30:00Z"

@@ -4,7 +4,7 @@ import { useState } from "react";
 import Icon from "../Icon";
 import type { Wizard } from "../store";
 import { useLang } from "@/lib/i18n";
-import { ApiError, segDownload, segStatus, segmentImage, type SegStatus } from "@/lib/api";
+import { segDownload, segStatus, segmentImage, type SegStatus, errorText } from "@/lib/api";
 
 /** Tách vùng trang phục (áo, quần, mũ...) bằng AI chạy trên máy chủ KnitAI của xưởng, không gửi ra Internet.
  *  Không bấm tách hoặc tách lỗi thì engine dùng cả ảnh như cũ. */
@@ -27,7 +27,7 @@ export default function SegmentPanel({ wz, setWz, online }: {
       if (!r.regions.length) setMsg(t("Không thấy áo, quần, mũ... trong ảnh. Engine sẽ dùng cả ảnh."));
       setWz((w) => ({ ...w, seg: r, segPick: null, segImg: null }));
     } catch (e) {
-      setMsg((e instanceof ApiError || e instanceof Error ? t(e.message) : t("Không tách được vùng")) + " " + t("Engine sẽ dùng cả ảnh như cũ."));
+      setMsg((errorText(e, t, t("Không tách được vùng"))) + " " + t("Engine sẽ dùng cả ảnh như cũ."));
     } finally {
       setBusy("");
     }
@@ -42,7 +42,7 @@ export default function SegmentPanel({ wz, setWz, online }: {
       setNeed(null);
       if (st.ready) await run();
     } catch (e) {
-      setMsg(e instanceof Error ? t(e.message) : t("Không tải được model"));
+      setMsg(errorText(e, t, t("Không tải được model")));
     } finally {
       setBusy("");
     }

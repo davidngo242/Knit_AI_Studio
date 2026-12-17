@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Icon from "../Icon";
-import { ApiError } from "@/lib/api";
+import { ApiError, errorText } from "@/lib/api";
 import { useLang, type TFn } from "@/lib/i18n";
 import { freshWz, go, hhmm, useApp } from "../store";
 import { makeVariants, type Variant } from "@/lib/knit/variants";
@@ -30,7 +30,7 @@ export function chooseSaveToast(
     return t("Đã tạo “{name}”. Chưa lưu được vì chưa kết nối máy chủ.", { name });
   }
   const detail = saveErr instanceof Error && saveErr.message.trim()
-    ? t(saveErr.message.trim())
+    ? errorText(saveErr, t, t("Không lưu được"))
     : t("Không lưu được");
   return t("Đã tạo “{name}”, nhưng chưa lưu được: {err}", { name, err: detail });
 }
@@ -52,6 +52,8 @@ export default function VariantsView() {
   };
 
   const choose = async (v: Variant) => {
+    /* AG-086: không đè mẫu Studio chưa lưu khi chưa hỏi (như LibraryView.open). */
+    if (app.dirty && !window.confirm(t("Mẫu đang mở có thay đổi chưa lưu. Bỏ thay đổi và mở mẫu khác?"))) return;
     setBusy(v.id);
     const doc: Doc = { P, set: { ...v.set }, edits: [], sedits: v.sedits.slice(), yarn: [], serverId: null, status: "Nháp", tags: [...(job.o.productName ? [job.o.productName] : []), pieceOf(P.piece).n, "Mới"] }; // nhãn lưu vào mẫu: giữ tiếng Việt
     let saved = false;

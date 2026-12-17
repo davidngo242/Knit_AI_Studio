@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Icon from "../Icon";
 import { tvi, useLang, type TFn } from "@/lib/i18n";
 import { freshWz, go, useApp, vn, type Wizard } from "../store";
-import { ApiError, getProject, imageAi, imageGenerate, listProjects, type DesignIntent, type ImageAi, type ProjectSummary } from "@/lib/api";
+import { getProject, imageAi, imageGenerate, listProjects, type DesignIntent, type ImageAi, type ProjectSummary, errorText } from "@/lib/api";
 import { MOTN, PALN, PRODUCTS, SAMPLES, locatePiece, pieceOf } from "@/lib/knit/constants";
 import { drawDesign } from "@/lib/knit/design";
 import { gridSize, recolorCanvas, type Source } from "@/lib/knit/engine";
@@ -125,7 +125,7 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
       setDims({ w: String(d.P.wcm), h: String(d.P.hcm) });
       setWz((w) => ({ ...w, libId: it.id, libName: it.name, libMotif: d.P.motif ?? null, libP: d.P, product: locatePiece(d.P.piece).product.id, part: locatePiece(d.P.piece).part.id, piece: d.P.piece, gauge: d.P.gauge, wcm: d.P.wcm, hcm: d.P.hcm, customer: w.customer || d.P.customer, err: {} }));
     } catch (e) {
-      setErr("e2", e instanceof Error ? e.message : t("Không mở được mẫu gốc"));
+      setErr("e2", errorText(e, t, t("Không mở được mẫu gốc")));
     } finally {
       setLibBusy(null);
     }
@@ -175,7 +175,7 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
       im.src = r.image;
       setImgAi((s) => (s ? { ...s, used_today: r.used_today } : s));
     } catch (e) {
-      setErr("e2", e instanceof ApiError || e instanceof Error ? e.message : t("Không tạo được hình"));
+      setErr("e2", errorText(e, t, t("Không tạo được hình")));
     } finally {
       setGenBusy(false);
     }
@@ -211,7 +211,12 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
     go("dang-tao");
   };
 
-  const cancel = () => { setWz(() => freshWz()); go("thu-vien"); app.toast(t("Đã hủy mẫu mới")); };
+  const cancel = () => {
+    /* AG-086: hỏi lại khi đã có ảnh, mẫu gốc, mô tả hoặc tên. */
+    const started = wz.src !== null || wz.step > 1 || !!(wz.name.trim() || wz.aiPrompt.trim() || wz.libPrompt.trim());
+    if (started && !window.confirm(t("Bỏ mẫu mới đang nhập dở?"))) return;
+    setWz(() => freshWz()); go("thu-vien"); app.toast(t("Đã hủy mẫu mới"));
+  };
 
   /* ---------- bước 3: tính lưới ---------- */
   const wNum = parseFloat(dims.w.replace(",", ".")), hNum = parseFloat(dims.h.replace(",", "."));
@@ -310,7 +315,7 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
               <div className="field" style={{ marginTop: 16 }}>
                 <label htmlFor="libPrompt">{t("Muốn đổi gì? (không bắt buộc)")}</label>
                 <input className="input" id="libPrompt" placeholder={t("Ví dụ: {s}", { s: "đổi màu Noel" })} value={wz.libPrompt} maxLength={500} onChange={(e) => { const v = e.target.value; setWz((w) => ({ ...w, libPrompt: v })); }} />
-                <div className="chips">{["đổi màu Noel", "tông biển", "đen trắng", "pastel nhạt", "nền đỏ đô, chữ vàng"].map((s) => <button key={s} className="sugg" onClick={() => setWz((w) => ({ ...w, libPrompt: s }))}>{s}</button>)}</div>
+                <div className="chips">{["đổi màu Noel", "tông biển", "đen trắng", "pastel nhạt", "nền đỏ đô, chữ vàng"].map((s) => <button key={s} className="sugg" lang="vi" title={t(s)} onClick={() => setWz((w) => ({ ...w, libPrompt: s }))}>{s}</button>)}</div>
                 <IntentPanel intent={lib.intent} loading={lib.loading} empty={t("Để trống thì giữ nguyên màu gốc.")} hide={["motif", "text", "piece", "gauge", "size"]}
                   extra={<><span className="chip">{t("Giữ hình: {name}", { name: wz.libName })}</span><span className="chip">{recolors(lib.intent) ? t("Đổi màu") : t("Giữ màu gốc")}</span></>} />
                 {lib.intent && recolors(lib.intent) && (
@@ -331,7 +336,7 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
                 <textarea className="input" id="aiPrompt" maxLength={500} placeholder={t("Ví dụ: {s}", { s: "bo cổ polo 12G, sọc ngang xanh navy viền vàng" })} value={wz.aiPrompt}
                   onChange={(e) => { const v = e.target.value; setWz((w) => ({ ...w, aiPrompt: v, aiImg: null, aiImgLabel: "", err: {} })); }} />
                 <small>{t("Nói về họa tiết (thoi, bông tuyết, sọc, caro, tim, hoa, chữ “ABC”), màu (Noel, biển, navy, nền đỏ…), có thể thêm hình mảnh, cỡ kim, kích thước (40x8 cm). Hiện AI hiểu câu mô tả bằng tiếng Việt.")}</small>
-                <div className="chips">{["bông tuyết đỏ trắng kiểu Noel", "họa tiết thoi xanh navy", "bo cổ polo 12G sọc ngang tông biển", "chữ “AN PHAT” trên nền navy", "thân áo 7G caro nâu đất 50x60 cm"].map((s) => <button key={s} className="sugg" onClick={() => setWz((w) => ({ ...w, aiPrompt: s, aiImg: null, aiImgLabel: "", err: {} }))}>{s}</button>)}</div>
+                <div className="chips">{["bông tuyết đỏ trắng kiểu Noel", "họa tiết thoi xanh navy", "bo cổ polo 12G sọc ngang tông biển", "chữ “AN PHAT” trên nền navy", "thân áo 7G caro nâu đất 50x60 cm"].map((s) => <button key={s} className="sugg" lang="vi" title={t(s)} onClick={() => setWz((w) => ({ ...w, aiPrompt: s, aiImg: null, aiImgLabel: "", err: {} }))}>{s}</button>)}</div>
                 <IntentPanel intent={ai.intent} loading={ai.loading} empty={t("Gõ mô tả hoặc bấm một gợi ý để xem AI hiểu thế nào.")} />
               </div>
               <div className="field">

@@ -81,7 +81,7 @@ Lưu ý khi áp dụng: ngưỡng "AI hiểu 17/20" cần nói rõ đo trên c�
 - **c18 (đóng băng tính năng mới trên `main` tới khi có kết quả G0): ĐÃ CHỐT, đồng ý.** Vẫn cho sửa lỗi, đồng bộ tài liệu và việc giảm rủi ro G0 (script dùng một lần không vào `main`).
 - **c17 (xuất `.DAT` có Option Line mặc định xưởng trong MVP): TẠM HOÃN CHỐT TỚI SAU G0.** Không đưa bộ ghi `.DAT` vào `main` trước G0. Ở G0 nạp thử song song 9 file `.BMP` và 1 `.DAT` do script dùng một lần sinh; kết quả mở trên KnitPaint xưởng quyết định MVP xuất `.BMP`, `.DAT` hay cả hai.
 - **PR #19:** đã đóng, không merge (07/12).
-- **pm.zip (d12):** David sẽ chép vào `customer/` (đã bị `.gitignore` chặn, không commit); Claude tự đếm lại cấu trúc bằng script dùng một lần rồi đổi nhãn "chưa tự kiểm" ở mục 1 cho phần kiểm được. **Xong 07/12 14:10**: đã tự kiểm phần cốt lõi, số lệch đã sửa ở mục 1; phiếu d12 đóng. File `.DAT` thử cho bước A2 đã sinh ở `customer/_out` trên laptop (chưa mở KnitPaint).
+- **pm.zip (d12):** David sẽ chép vào `customer/` (từ 17/12 được phép commit; `customer/_out/` vẫn gitignore); Claude tự đếm lại cấu trúc bằng script dùng một lần rồi đổi nhãn "chưa tự kiểm" ở mục 1 cho phần kiểm được. **Xong 07/12 14:10**: đã tự kiểm phần cốt lõi, số lệch đã sửa ở mục 1; phiếu d12 đóng. File `.DAT` thử cho bước A2 đã sinh ở `customer/_out` trên laptop (chưa mở KnitPaint).
 - **Mốc G1 "AI hiểu 17/20 câu tiếng Việt":** đo bắt buộc trên bộ luật tích hợp (mặc định, offline) trước; nếu bật plugin LLM thì đo thêm một lượt riêng để đối chiếu.
 
 ## 7. Lộ trình 8 tuần điều chỉnh (đề xuất của Claude, David đồng ý điều chỉnh tuần đệm và giảm tải tuần 3, 4, 7–8)

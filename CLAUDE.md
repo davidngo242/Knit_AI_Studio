@@ -24,7 +24,7 @@
 - Sửa `backend/engine/`: chạy `pytest -q` trong `backend/`, ghi số pass/fail. Không sửa, xóa, nới test cho qua khi thuật toán sai.
 - Sửa `frontend/`: đọc `frontend/AGENTS.md` trước; chạy `npm run lint` và `npm run build` trong `frontend/`, ghi kết quả.
 - Trước khi báo xong: `git status` và `git diff`, không sót file rác hay sửa ngoài phạm vi. Báo 3 mục: Đã làm / Kiểm tra thế nào / Còn dang dở. Chưa kiểm được thì ghi rõ, không báo "xong".
-- Ảnh và file `.bmp`/`.000`/`.DAT` của khách chỉ để trong `customer/` (đã gitignore), không commit. `samples/bmp/` là mẫu hiệu chuẩn tự sinh, được giữ trong repo.
+- Ảnh và file `.bmp`/`.000`/`.DAT`, `pm.zip`, G0.x của khách để trong `customer/`; David cho phép commit lên git từ 17/12/2026 (repo private; nếu đổi sang public phải gỡ trước). Kết quả sinh ra ở `customer/_out/` vẫn gitignore. Claude không tự thêm file khách vào commit: David tự thêm; chỉ `git add` đường dẫn cụ thể, không `git add -A`. Không gửi file khách lên dịch vụ AI online. `samples/bmp/` là mẫu hiệu chuẩn tự sinh, được giữ trong repo.
 
 ## Đọc thêm khi làm việc cụ thể
 | Khi | Đọc |

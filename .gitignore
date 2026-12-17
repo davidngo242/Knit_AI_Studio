@@ -9,8 +9,9 @@ __pycache__/
 .vscode/
 .idea/
 
-# Customer files (images, .bmp, .000): keep local, never commit
-customer/
+# customer/ (pm.zip, G0.x, customer files) may be committed since 17/12/2026 (David).
+# Only generated output stays local.
+customer/_out/
 
 # Local data and secrets
 backend/data/

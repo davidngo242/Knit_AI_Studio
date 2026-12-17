@@ -50,19 +50,22 @@ def inspect_dat(file: UploadFile = File(...)) -> dict:
 @router.post("/text")
 def write_dat_text(
     file: UploadFile = File(...),
-    text: str = Form(..., min_length=1, max_length=pixel_font.MAX_TEXT_LEN),
-    piece: int | None = Form(None, ge=1, description="Số mảnh lấy từ /inspect; bắt buộc khi bản vẽ có nhiều mảnh"),
-    x: int | None = Form(None, ge=0, description="Cột trái của chữ trong bản vẽ; bỏ trống cả x và y để tự chọn"),
-    y: int | None = Form(None, ge=0, description="Hàng trên của chữ, tính từ mép trên bản vẽ"),
-    ink: int | None = Form(None, ge=0, le=255, description="Mã mũi của chữ; bỏ trống để tự chọn"),
-    stroke_x: int = Form(pixel_font.DEFAULT_STROKE_X, ge=pixel_font.MIN_STROKE, le=pixel_font.MAX_STROKE),
-    stroke_y: int = Form(pixel_font.DEFAULT_STROKE_Y, ge=pixel_font.MIN_STROKE, le=pixel_font.MAX_STROKE),
-    spacing: int = Form(1, ge=0, le=4),
+    text: str = Form(""),
+    piece: int | None = Form(None, description="Số mảnh lấy từ /inspect; bắt buộc khi bản vẽ có nhiều mảnh và không nhập x, y"),
+    x: int | None = Form(None, description="Cột trái của chữ trong bản vẽ; bỏ trống cả x và y để tự chọn"),
+    y: int | None = Form(None, description="Hàng trên của chữ, tính từ mép trên bản vẽ"),
+    ink: int | None = Form(None, description="Mã mũi của chữ; bỏ trống để tự chọn"),
+    stroke_x: int = Form(pixel_font.DEFAULT_STROKE_X),
+    stroke_y: int = Form(pixel_font.DEFAULT_STROKE_Y),
+    spacing: int = Form(1),
     rotate180: bool = Form(False),
     panel: bool = Form(False, description="Làm nền phẳng quanh chữ khi nền là gân mã 1 và 2"),
     allow_structure_change: bool = Form(False, description="Cho phép cặp mã khác 1/2 (thợ phải kiểm)"),
 ) -> dict:
-    """Ghi chữ vào một mảnh: chỉ ô trong vùng chữ đổi, dùng mã đã có trong bản vẽ."""
+    """Ghi chữ vào một mảnh: chỉ ô trong vùng chữ đổi, dùng mã đã có trong bản vẽ.
+
+    Giới hạn tham số do engine kiểm để `detail` luôn là chuỗi tiếng Việt (giống CLI).
+    """
     data = _read_upload(file)
     try:
         res = dat_text.write_text(data, text, piece=piece, x=x, y=y, ink=ink, stroke_x=stroke_x,

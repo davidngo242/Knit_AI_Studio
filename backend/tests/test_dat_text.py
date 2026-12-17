@@ -269,3 +269,72 @@ def test_api_errors(content, data, status):
 def test_api_rejects_large_upload(monkeypatch):
     monkeypatch.setattr("app.api.dat.MAX_DAT_BYTES", 10)
     assert client.post("/api/dat/inspect", files={"file": ("a.DAT", b"x" * 11)}).status_code == 413
+
+
+# --- AG-069..074 ---
+
+def _post(content, **data):
+    return client.post("/api/dat/text", files={"file": ("a.DAT", content)}, data=data)
+
+
+def test_api_accepts_nfd_text_within_limit():  # AG-069
+    import unicodedata
+    nfd = unicodedata.normalize("NFD", "Ầ" * 14)
+    assert len(nfd) == 42
+    r = _post(drawing(bed(h=80, w=160)), text=nfd, stroke_x=2, spacing=0)
+    assert r.status_code == 200
+    assert _post(drawing(bed()), text="A" * 41).json()["detail"] == "Chữ tối đa 40 ký tự"
+
+
+@pytest.mark.parametrize("data, fragment", [
+    ({"text": ""}, "Cần nhập chữ"),
+    ({"text": "A" * 41}, "tối đa 40"),
+    ({"text": "A", "stroke_x": 1}, "stroke_x"),
+    ({"text": "A", "stroke_y": 7}, "stroke_y"),
+    ({"text": "A", "spacing": 5}, "Khoảng cách"),
+    ({"text": "A", "spacing": -1}, "Khoảng cách"),
+    ({"text": "A", "piece": 0}, "Không có mảnh"),
+    ({"text": "A", "piece": -1}, "Không có mảnh"),
+    ({"text": "A", "x": -1, "y": 20}, "không nằm trong"),
+    ({"text": "A", "piece": 1, "x": -1, "y": 20}, "ra ngoài"),
+    ({"text": "A", "ink": 256}, "không dùng làm chữ"),
+    ({"text": "A", "ink": -1}, "không dùng làm chữ"),
+    ({"text": "A", "ink": "abc"}, "Tham số không hợp lệ"),
+])
+def test_api_detail_is_vietnamese_string(data, fragment):  # AG-070
+    r = _post(drawing(bed()), **data)
+    assert r.status_code == 422
+    assert isinstance(r.json()["detail"], str) and fragment in r.json()["detail"]
+
+
+def test_api_missing_text_is_vietnamese_string():  # AG-070
+    r = client.post("/api/dat/text", files={"file": ("a.DAT", drawing(bed()))})
+    assert r.status_code == 422 and isinstance(r.json()["detail"], str)
+
+
+def test_ink_ignores_option_line_labels():  # AG-071
+    b = np.full((60, 120), 1)
+    b[:, [0, 1, -2, -1]] = 0
+    src = drawing(b)  # Option Line labels hold 2..20, the bed holds only 0 and 1
+    with pytest.raises(DatTextError, match="không có mã mũi trơn nào khác"):
+        write_text(src, "A")
+    with pytest.raises(DatTextError, match="chưa có trong bản vẽ gốc"):
+        write_text(src, "A", ink=3, allow_structure_change=True)
+
+
+def test_text_edge_spaces_are_trimmed():  # AG-073
+    a = write_text(drawing(bed()), "  KIM  ").report
+    b = write_text(drawing(bed()), "KIM").report
+    assert a["text_box"]["width"] == b["text_box"]["width"]
+    inner = pixel_font.render_text("A B", 2, 2, 1)
+    assert inner.shape == pixel_font.render_text("  A B ", 2, 2, 1).shape
+    with pytest.raises(DatTextError, match="Cần nhập chữ"):
+        write_text(drawing(bed()), "   ")
+
+
+def test_panel_near_edge_reports_margin():  # AG-074
+    b = np.where(np.arange(120) % 2, 2, 1) * np.ones((60, 1), dtype=int)
+    src = drawing(b)
+    with pytest.raises(DatTextError, match="cách mép mảnh"):
+        write_text(src, "A", piece=1, x=60, y=10, panel=True)
+    assert write_text(src, "A", piece=1, x=62, y=12, panel=True).report["panel"]

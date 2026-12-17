@@ -29,7 +29,8 @@ CLI::
 
     python -m engine.dat_text FILE.DAT --list
     python -m engine.dat_text FILE.DAT "TEXT" -o OUT_DIR [--piece N] [--x X --y Y] [--ink CODE]
-                              [--panel]
+                              [--stroke-x N] [--stroke-y N] [--spacing N] [--rotate180] [--panel]
+                              [--allow-structure-change]
 """
 
 from __future__ import annotations
@@ -324,9 +325,10 @@ def write_text(src_bytes: bytes, text: str, *, piece: int | None = None, x: int 
                allow_structure_change: bool = False) -> TextResult:
     """Write ``text`` into the drawing and report every changed cell.
 
+    ``piece``: needed when the drawing has several pieces and no ``x``, ``y`` is given.
     ``x``, ``y``: top-left cell of the text in the drawing (both or neither). Without them the
     text goes to the plain area closest to the middle of the piece. ``ink``: code of the letters
-    (default: chosen from the codes of the piece). ``rotate180`` turns the text upside down, for
+    (default: a code used on this piece's needle bed first, else another code of the drawing, with a warning). ``rotate180`` turns the text upside down, for
     a piece that is worn folded over. ``panel`` (background 1 and 2 only) clears the text box and
     :data:`MARGIN` cells around it to the other code first, so text on a rib is readable. Raises :class:`DatTextError` when it cannot be done safely.
     """
@@ -346,7 +348,9 @@ def write_text(src_bytes: bytes, text: str, *, piece: int | None = None, x: int 
 
     pieces = find_pieces(src)
     target = _pick_piece(pieces, piece, x, y)
-    bed, all_codes = target.bed(src.cells), src.codes()
+    bed = target.bed(src.cells)
+    # codes of the needle beds only: src.codes() also holds the Option Line labels (2..20)
+    all_codes = {int(c) for p in pieces for c in np.unique(p.bed(src.cells))}
     if x is None or y is None:
         row, col = _auto_place(bed, mask, ink, all_codes, allow_structure_change)
         x, y = target.x + col, target.y + row
@@ -363,7 +367,11 @@ def write_text(src_bytes: bytes, text: str, *, piece: int | None = None, x: int 
     if panel:
         region = (x - MARGIN, y - MARGIN, w + 2 * MARGIN, h + 2 * MARGIN)
         area = src.cells[max(region[1], 0):y + h + MARGIN, max(region[0], 0):x + w + MARGIN]
-        if not target.contains(*region) or not set(np.unique(area).tolist()) <= RELIEF or ink not in RELIEF:
+        if not target.contains(*region):
+            raise DatTextError(f"Làm nền phẳng cần chừa {MARGIN} ô lề mỗi phía: chữ phải cách mép mảnh ít nhất "
+                               f"{MARGIN} kim và {MARGIN} hàng (mảnh {target.index}: x {target.x} đến "
+                               f"{target.x + target.width - 1}, y {target.y} đến {target.y + target.height - 1})")
+        if not set(np.unique(area).tolist()) <= RELIEF or ink not in RELIEF:
             raise DatTextError(f"Làm nền phẳng cho chữ cần vùng chỉ có mã 1 và 2, kể cả {MARGIN} ô lề mỗi phía")
         ground = 3 - ink
         if ground not in all_codes:

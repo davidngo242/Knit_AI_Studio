@@ -11,14 +11,14 @@ Kế hoạch đầy đủ, tiêu chí xong, thứ tự cắt: `docs/g0/ke-hoach-
 | P1 | Bộ ghi `.DAT` (ghi mới, ghi vào file có sẵn, `dat_diff`) | Đã merge PR #169 (`backend/engine/dat_io.py`). Còn thử trên `.DAT` bo cổ cũ (lấy ở xưởng 19–20/12) |
 | P2 | Đọc `.DAT`, `python -m engine.dat2png` | Đã merge PR #172; đọc 22/22 `.DAT` G0. Còn chạy trên kho cũ |
 | P3 | Font pixel 12G có dấu (`backend/engine/pixel_font.py`) | Đã merge PR #173; 93 chữ hoa có dấu |
-| P4 | API ghi chữ vào `.DAT` bo cổ cũ + báo cáo so ô | Xong, PR #195 (`backend/engine/dat_text.py`, `POST /api/dat/inspect`, `POST /api/dat/text`, CLI `python -m engine.dat_text`). Thử trên 12 `.DAT` 12G của `pm.zip` (107 mảnh): 56 mảnh ghi được bằng cặp mã 1/2 (đa số trên nền gân), 15 mảnh nền mã 3 phải bật cho phép, 36 mảnh bị từ chối (không đủ chỗ trơn hoặc nền ống 51/52); 127 lần ghi, bộ giải mã độc lập xác nhận 0 ô đổi ngoài vùng chữ. Còn: mở file kết quả trong KnitPaint, thử trên `.DAT` bo cổ cũ (19–20/12), dệt |
+| P4 | API ghi chữ vào `.DAT` bo cổ cũ + báo cáo so ô | Xong, PR #195 (`backend/engine/dat_text.py`, `POST /api/dat/inspect`, `POST /api/dat/text`, CLI `python -m engine.dat_text`). Thử trên 12 `.DAT` 12G của `pm.zip` (107 mảnh): 56 mảnh ghi được bằng cặp mã 1/2 (đa số trên nền gân), 15 mảnh nền mã 3 phải bật cho phép, 36 mảnh bị từ chối (không đủ chỗ trơn hoặc nền ống 51/52); 127 lần ghi, bộ giải mã độc lập xác nhận 0 ô đổi ngoài vùng chữ. 17/12: sửa AG-069..074 (NFC trước khi kiểm độ dài, `detail` tiếng Việt, mã chữ chỉ xét bàn kim, cắt khoảng trắng đầu/cuối, lỗi lề `panel`). Còn: mở file kết quả trong KnitPaint, thử trên `.DAT` bo cổ cũ (19–20/12), dệt |
 | P5 | Kiểm trước khi lên máy trên `.DAT` | Xong, PR #199 (`backend/engine/dat_check.py`, CLI `python -m engine.dat_check FILE --source GỐC`). Đo 16/12 trên 12 `.DAT` 12G của `pm.zip` (107 mảnh): 0 lỗi đỏ, 13 cảnh báo vàng (11 quãng sợi bỏ qua 7–13 kim ở giữa mảnh, 2 K11 ở MAU 11, dài nhất 47 kim). 15 `.DAT` G0 tìm lại được: 13 file 0 lỗi đỏ; 2 file gửi kiểu Jacquard (mã 101–104, chưa qua Dev.) báo đỏ đúng luật. Thiếu 2 gói G0.2.zip, G0.3.zip nên chưa chạy đủ 22 file. Còn: chạy trên `.DAT` bo cổ cũ (19–20/12), ngưỡng kim giường và Lmax chờ xưởng |
 | P6 | Bộ file và tờ in buổi xưởng | Phần lệnh xong (`backend/engine/workshop_pack.py`, CLI `python -m engine.workshop_pack FILE_HOẶC_THƯ_MỤC "CHỮ" -o THƯ_MỤC`): mỗi file ra GỐC, KNITAI.DAT, ảnh trước/sau, báo cáo so ô (md+json), báo cáo kiểm P5 (txt+json), cộng `TONG-KET.md`; file không ghi được thì bỏ qua và ghi lý do. Chưa chạy trên `.DAT` bo cổ cũ (mẫu G0 40 hàng không đủ chỗ cho chữ). Còn: tờ in (Chat Duet), chạy bài thật 19–20/12 |
 | BUG-005 | AG-050, AG-048 (Antigravity) | Xong, PR #170 |
 | FIX-AG | AG-064, AG-047, AG-057 | Xong, PR #181. Đã xóa `MachinePicker.tsx` (David duyệt 16/12) |
 | UI-008 | Màn “Ghi chữ vào bo cổ” (Antigravity) | API P4 đã có, làm được (phiếu ghi sẵn tham số) |
 
-Test gần nhất: `pytest -q` 785 pass, 1 skip, 1 xfail (17/12, P6).
+Test gần nhất: `pytest -q` 802 pass, 1 skip, 1 xfail (17/12, sửa AG-069..074).
 
 ## Việc tiếp theo
 

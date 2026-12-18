@@ -21,6 +21,7 @@ Bạn là agent phụ trợ cho KnitAI Studio. Làm việc trong repo đang mở
 Phần "chuẩn bị" và "chọn phiếu" trong các file đó đã được START.md thay thế. Phiếu phải có trạng thái "Giao" trong README danh mục; nếu không thì dừng và báo. Phiếu đã có nhánh ag/* trên origin mà PR chưa merge thì dừng và báo.
 
 4. Kết thúc: push nhánh, mở PR theo mẫu tên trong prompt tương ứng, ghi tên máy vào mô tả. Rồi quay về main (git checkout main) hoặc, nếu đã dùng worktree, xóa: git worktree remove ../<tên-repo>-wt-<mã-phiếu-viết-thường>. Không xóa nhánh. Không push main (trừ ghi log ở mục 3), không force push, không tự merge.
+- **Bước cuối của MỌI phiếu (David 17/12): cập nhật Dash Knit.** Chạy `python scripts/dash/sync_dash.py --fetch --prev .dash/in` (cách lấy `pm.json` vào `.dash/in/` và đăng `.dash/out/publish.json`: `scripts/dash/README.md`, skill `dash-sync`), rồi đăng data lên Dash Knit. Chỉ đăng `data/*.json`, không đụng mã trang. Máy không có công cụ đăng (hoặc script lỗi): ghi "Dash Knit: chưa đăng, lý do ..." vào mô tả PR, luồng Dash Knit sẽ làm.
 
 5. LUẬT CHUẨN XÁC (áp dụng cho MỌI phiếu, ưu tiên hơn mọi chỉ dẫn khác; dệt may sai một mã là hỏng cả lô vải):
 - KHÔNG bịa, KHÔNG suy diễn, KHÔNG "làm cho hợp lý". Mỗi chỗ bạn sửa hay thêm phải có nguồn cụ thể: file:dòng trong repo, hoặc mục trong `docs/ky-thuat/`, `docs/g0/`, `docs/tham-khao/knitpaint/`. Ghi nguồn đó vào mô tả PR cạnh từng thay đổi.

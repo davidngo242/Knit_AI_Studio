@@ -42,3 +42,4 @@
 ## Tiêu chí đạt
 
 Bảng ghi chú đủ mọi mục 1–5 (mục nào không làm được ghi lý do); mỗi dòng "lỗi/lạ" có mã AG và bằng chứng chạy lại được; số pass/fail pytest ghi rõ; diff PR chỉ là `p4-thu-ghi-chu-*.md`; `git status` sạch file rác; không có file hay ảnh khách trong git.
+- **Bước cuối (Dash Knit):** chạy `python scripts/dash/sync_dash.py --fetch --prev .dash/in` rồi đăng các file trong `.dash/out/publish.json` lên Dash Knit, theo `scripts/dash/README.md` (cách Claude Code chạy). Không có công cụ đăng thì ghi "Dash Knit: chưa đăng" vào mô tả PR để luồng Dash Knit làm. Chi tiết: `docs/tasks/START.md` mục 4.

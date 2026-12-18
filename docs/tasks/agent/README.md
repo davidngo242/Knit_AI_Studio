@@ -34,3 +34,8 @@ Phiếu mới theo khung: tiêu đề `MÃ Việc`, rồi các mục đầu phi�
 
 - **Chuẩn xác:** theo mục 5 của `docs/tasks/START.md`.
 - **Vì sao**, **Nguồn**, **Phạm vi** (nhánh `ag/<mã>`, số PR), **KHÔNG làm**, **Tiêu chí đạt**, **Sau khi sửa** (nếu có).
+- **Bước cuối (Dash Knit):** bắt buộc ở mọi phiếu, ghi một dòng như bên dưới (David 17/12).
+
+```text
+chạy `python scripts/dash/sync_dash.py --fetch --prev .dash/in` rồi đăng các file trong `.dash/out/publish.json` lên Dash Knit, theo `scripts/dash/README.md` (cách Claude Code chạy). Không có công cụ đăng thì ghi "Dash Knit: chưa đăng" vào mô tả PR để luồng Dash Knit làm. Chi tiết: `docs/tasks/START.md` mục 4.
+```

@@ -11,3 +11,4 @@
   - Báo cáo `docs/test-log/ra-soat-ui-2026-12-17.md`: bảng mã AG | màn | mô tả | mức độ | ảnh/file:dòng, cuối file 3 đến 5 dòng tóm tắt (lỗi nào nên sửa trước buổi xưởng).
 - **KHÔNG làm:** không sửa code, spec, `docs/tasks/`, `CLAUDE.md`; không đổi trạng thái mục AG cũ; không dùng ảnh hay file khách (chỉ mẫu tự vẽ trong `samples/`); không đụng `customer/`.
 - **Tiêu chí đạt:** đủ các màn trong phạm vi ở cả hai cỡ màn và hai ngôn ngữ; mỗi lỗi có bằng chứng; PR ghi số lỗi theo mức độ và các mã AG mới; diff chỉ gồm báo cáo, ảnh và `ISSUES.md` (chỉ thêm).
+- **Bước cuối (Dash Knit):** chạy `python scripts/dash/sync_dash.py --fetch --prev .dash/in` rồi đăng các file trong `.dash/out/publish.json` lên Dash Knit, theo `scripts/dash/README.md` (cách Claude Code chạy). Không có công cụ đăng thì ghi "Dash Knit: chưa đăng" vào mô tả PR để luồng Dash Knit làm. Chi tiết: `docs/tasks/START.md` mục 4.

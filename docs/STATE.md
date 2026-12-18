@@ -35,6 +35,7 @@ Test gần nhất: `pytest -q` 816 pass, 1 skip, 1 xfail (17/12, sửa AG-075..0
 - 17/12 (David): miếng dệt thử tuần này dùng chữ KHÔNG dấu, in hoa; dấu tiếng Việt của P3 không dùng cho miếng thử. Vị trí chữ để ngẫu nhiên (David 17/12).
 - 15/12: gỡ đóng băng c18; phần mềm chuẩn trước, dệt thật sau. Ra máy qua KnitPaint Auto Process (`.DAT` → `.000`); không tự ghi `.000`; HQ-PDS, Raynen tạm bỏ.
 - 12/12: c17 “Mvp xuất dat”; tuần 3 ghi chữ bo cổ thẳng vào `.DAT` có sẵn đã dệt đạt.
+- 17/12: mọi phiếu Antigravity có bước cuối cập nhật Dash Knit (`docs/tasks/START.md` mục 4, mẫu phiếu trong `docs/tasks/agent/README.md`).
 - 16/12: mỗi việc một phiên Claude Code mới; đồng bộ Dash Knit bằng `scripts/dash/sync_dash.py` + Haiku (`/dash-sync`, `scripts/dash/README.md`).
 - 16/12: Graphify tự cài khi mở phiên; bản đồ có code, đề mục tài liệu kỹ thuật và cạnh giao diện → API → engine. Spec đọc theo mục bằng `scripts/spec_section.py` (`.claude/CLAUDE.md`, `docs/graphify.md`).
 - 16/12 (tối): gọn quy tắc. `CLAUDE.md` còn lõi 3,5 KB (cũ 7,3 KB); thủ tục sửa spec, PR/Antigravity, đổi quy tắc chuyển sang `docs/agent/` (Graphify lập đề mục). Bỏ hook nhắc Graphify (khuyên `query`, ngược `.claude/CLAUDE.md`). Skill `graphify`, `ui-ux-pro-max`, `diagram-design`, `sdlc` chỉ chạy khi gõ lệnh. Đổi quy tắc: theo `docs/agent/doi-quy-tac.md`.

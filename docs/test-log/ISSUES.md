@@ -1853,7 +1853,7 @@
   - Mong đợi: Dữ liệu `pm.json` và overlay trên trang khớp `STATE.md`/`main`; mọi việc gắn `ref` hợp lệ; bỏ hoặc sử dụng mảng `decisions`/`blockers` thừa.
 - Bằng chứng: Chạy `sync_dash.py --fetch --prev docs/test-log/dash-snapshot/data --dry-run` cho `pm.json: 0 việc đổi trạng thái`, xác nhận 8 việc mở có `ref=""` (`T-d3..T-d9`, `T-b6`) và 4 việc có `ref` tự do (`T-b8`, `T-d11`, `T-d12`, `T-xuong`).
 - Gợi ý giải pháp: Đóng/gắn `ref: "AG-060"` cho `T-d8`, bỏ hạn `2026-12-16` trên `T-b8`, cập nhật `T-d12`, đồng bộ `decisions`/`blockers` và rà mục B2 trong spec.
-- Trạng thái: Đã sửa PR #223 (17/12, dữ liệu trang): T-d8 gắn ref AG-060 và đóng; T-b8 đổi hạn sang 19/12 theo câu trả lời "thứ 7" của David; T-d12 xong (chữ không dấu in hoa, vị trí ngẫu nhiên); thêm việc cho TEST-002, DASH-AUDIT, UI-AUDIT; spec B2 ghi BUG-005, UI-008 xong; `agents.a3.doing` hết ghi cứng. Không sửa: mảng `decisions`/`blockers` giữ nguyên vì xóa dữ liệu cần David đồng ý; trang không nạp nên không gây sai số.
+- Trạng thái: Đã sửa PR #223 (17/12, dữ liệu trang): T-d8 gắn ref AG-060 và đóng; T-b8 đổi hạn sang 19/12 theo câu trả lời "thứ 7" của David; T-d12 xong (chữ không dấu in hoa, vị trí ngẫu nhiên); thêm việc cho TEST-002, DASH-AUDIT, UI-AUDIT; spec B2 ghi BUG-005, UI-008 xong; `agents.a3.doing` hết ghi cứng. Mảng `decisions`/`blockers` đã bỏ khỏi `pm.json` của trang 18/12 (David duyệt).
 
 ### AG-079 Dash Knit: Lệch đếm & lọc trên trang (`u-plan` thiếu ở `urgentAll`, `AGENT_AS` thiếu `Claude Code`, `k-doing` không lọc, thiếu `Đã hủy` và `Nghiêm trọng`)
 - Ngày giờ (giờ VN), máy: 17/12/2026 15:50 (UTC+7), devbox (DASH-AUDIT)

@@ -24,7 +24,7 @@ Luật cho `pm.json` (task có `ref`):
 - `ref` là `P1`…`P6`: PR tiêu đề có thẻ `(Pn)` hoặc `(Pn/Pm)` (chữ `Pn` trần hay `(Pn tài liệu)` không tính): đang mở → Chờ duyệt; nháp → Đang làm; đã merge → **Hoàn thành** (PR đã merge là xong; phần kiểm trên máy xưởng tách thành việc riêng của David, không để việc code treo “Chờ duyệt”). “Chờ duyệt” chỉ dành cho PR đang mở.
 - Việc có trạng thái gõ tay ngoài bộ chuẩn (Cần làm, Đang làm, Chờ duyệt, Hoàn thành, Đã hủy) thì giữ nguyên.
 - Giờ ghi theo một dạng UTC (`+00:00`) để `Z` và `+00:00` không bị báo là đổi; chuỗi cắt ngắn có `…`.
-- `urgent` không ghi: trang tự tính (Cấp bách khi bị chặn, quá hạn, chờ duyệt…). Các phần khác của `pm.json` (decisions, phases, quota, `week`…) giữ nguyên.
+- `urgent` không ghi: trang tự tính (Cấp bách khi bị chặn, quá hạn, chờ duyệt…). Các phần khác của `pm.json` (phases, quota, `week`…) giữ nguyên. Mảng `decisions`, `blockers` đã bỏ 18/12 (David duyệt), trang không đọc.
 - Trang có lớp cơ sở dữ liệu (`data/pm/...`) đè lên `pm.json`: việc đã sửa tay trên trang thì bản sửa tay thắng.
 
 Meta mỗi file: Nguồn, `main` (commit), Chụp lúc, Script. Không nhúng mã script vào meta nữa (bản cũ nhúng ~10 KB vào mỗi file).

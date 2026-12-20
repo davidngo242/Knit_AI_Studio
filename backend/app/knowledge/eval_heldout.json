@@ -1,0 +1,246 @@
+{
+ "_mo_ta": "Bộ câu GIỮ RIÊNG (held-out): viết sau khi đã chỉnh tham số reranker dự phòng trên eval_set.json; chỉ dùng để đo, không dùng để chỉnh tham số. Định dạng như eval_set.json.",
+ "cau": [
+  {
+   "q": "L13 L14 có dùng cho máy flat thường không",
+   "gold": [
+    [
+     "02-bang-ma",
+     "4. Option Line"
+    ]
+   ]
+  },
+  {
+   "q": "mã 99 là gì",
+   "gold": [
+    [
+     "02-bang-ma",
+     "2. Mã mũi chính"
+    ]
+   ]
+  },
+  {
+   "q": "tăng mũi bằng tách mũi split knit",
+   "gold": [
+    [
+     "10-shaping",
+     "2.2 Split knit"
+    ]
+   ]
+  },
+  {
+   "q": "vẽ tay áo trong shaping",
+   "gold": [
+    [
+     "10-shaping",
+     "5. Tay áo"
+    ]
+   ]
+  },
+  {
+   "q": "rib shaping 2x2",
+   "gold": [
+    [
+     "10-shaping",
+     "10.3 Rib shaping 2x2"
+    ]
+   ]
+  },
+  {
+   "q": "mu tay phang flat sleeve cap",
+   "gold": [
+    [
+     "15-wholegarment",
+     "flat sleeve cap"
+    ]
+   ]
+  },
+  {
+   "q": "bước Connect nối thân và tay của WG",
+   "gold": [
+    [
+     "11-wholegarment",
+     "Connect"
+    ],
+    [
+     "15-wholegarment",
+     "Connect"
+    ]
+   ]
+  },
+  {
+   "q": "số hiệu dữ liệu dệt Knitting No",
+   "gold": [
+    [
+     "11-wholegarment",
+     "7. Số hiệu"
+    ]
+   ]
+  },
+  {
+   "q": "Slide Process vẽ mã chuyển mũi lên mẫu",
+   "gold": [
+    [
+     "14-knitpaint",
+     "4. Slide Process"
+    ]
+   ]
+  },
+  {
+   "q": "Integrate phối cấu trúc với intarsia jacquard",
+   "gold": [
+    [
+     "14-knitpaint",
+     "6. Integrate"
+    ]
+   ]
+  },
+  {
+   "q": "pin tuck nep ghim",
+   "gold": [
+    [
+     "07-package",
+     "Pin-tuck"
+    ]
+   ]
+  },
+  {
+   "q": "jacquard ống 2 màu hai mặt đảo",
+   "gold": [
+    [
+     "07-package",
+     "4-2. 2-color Tubular"
+    ]
+   ]
+  },
+  {
+   "q": "intarsia 2 màu tạo mũi nối bằng Shadow",
+   "gold": [
+    [
+     "08-package",
+     "4-17"
+    ]
+   ]
+  },
+  {
+   "q": "ép hàng Layer Packing khi bung",
+   "gold": [
+    [
+     "06-package",
+     "5.2 Ép hàng"
+    ]
+   ]
+  },
+  {
+   "q": "lặp chéo bias repeat đăng ký 4 5",
+   "gold": [
+    [
+     "06-package",
+     "4.4 Đăng ký 4 và 5"
+    ]
+   ]
+  },
+  {
+   "q": "R7 nén nhiều hàng thành một",
+   "gold": [
+    [
+     "09-package-option-line",
+     "7. R7"
+    ],
+    [
+     "thanh-option-line.json",
+     "R7"
+    ]
+   ]
+  },
+  {
+   "q": "ma 231 232 243 trong mau goc",
+   "gold": [
+    [
+     "09-package-option-line",
+     "10. Mã 231"
+    ],
+    [
+     "02-bang-ma",
+     "2. Mã mũi chính"
+    ]
+   ]
+  },
+  {
+   "q": "Ladder Backing Draw R4 = 5",
+   "gold": [
+    [
+     "12-knitpaint",
+     "5. Ladder Backing Draw"
+    ]
+   ]
+  },
+  {
+   "q": "khai triển intarsia jacquard thành màu thường bằng Dev.",
+   "gold": [
+    [
+     "12-knitpaint",
+     "2. Dev."
+    ]
+   ]
+  },
+  {
+   "q": "file .LG của CKS-KNITTING có giống .DAT không",
+   "gold": [
+    [
+     "03-dinh-dang",
+     "6. Hãng khác"
+    ]
+   ]
+  },
+  {
+   "q": "vùng mẫu kim 85 đến 394 trên máy Weihuan",
+   "gold": [
+    [
+     "01-dac-ta",
+     "1.2 Máy thật"
+    ],
+    [
+     "01-dac-ta",
+     "5. Bảng ngưỡng"
+    ]
+   ]
+  },
+  {
+   "q": "mức lỗi của locate",
+   "gold": [
+    [
+     "04-dac-ta",
+     "4.1 Mức lỗi"
+    ]
+   ]
+  },
+  {
+   "q": "backend có những API nào",
+   "gold": [
+    [
+     "04-dac-ta",
+     "10. API"
+    ]
+   ]
+  },
+  {
+   "q": "cờ đi kèm số đo khi tính dáng",
+   "gold": [
+    [
+     "16-dac-ta",
+     "2.1 Cờ đi kèm"
+    ]
+   ]
+  },
+  {
+   "q": "cần hỏi xưởng gì cho phần tính dáng",
+   "gold": [
+    [
+     "16-dac-ta",
+     "9. Câu hỏi cho xưởng"
+    ]
+   ]
+  }
+ ]
+}

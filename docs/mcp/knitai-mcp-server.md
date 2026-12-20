@@ -51,7 +51,7 @@ Cột "Mã nguồn" là hàm hoặc API đang có trong repo. Dòng đánh dấu
 | `plan_grading` | đọc | `engine.shaping.plan_grading`, `grade` | như trên, size gốc, danh sách size | bảng số kim và hàng từng size |
 | `verify_export` | đọc | kiểm đầu vào trong `app/api/export.py` `_validate` (nên tách xuống engine), `engine.bmp_export.read_bmp_info` | `pattern_id`, `preset_id`, hoặc một file BMP trong gói xuất | khổ kim so với vùng kim dùng được, số màu mỗi hàng so với cò, độ sâu bit BMP, lỗi nếu có |
 | `lookup_stitch_code` | đọc | `frontend/src/lib/knit/stitch-codes.json`, `option-lines.json` (**mới**: bộ đọc phía backend) | mã 0–255 hoặc tên | tên, nhóm, cột Option Line, nhãn tin cậy, cảnh báo nếu bảng mã đang lệch với KnitPaint (xem `docs/ky-thuat/02-bang-ma-va-option-line.md`) |
-| `search_knowledge` | đọc | **mới**, trên `docs/ky-thuat/*.md` | câu hỏi hoặc từ khóa | tối đa 5 đoạn: file, mục, 2–3 dòng, nhãn tin cậy lấy từ nhãn của chính tài liệu |
+| `search_knowledge` | đọc | `app.knowledge.service` (`GET /api/knowledge/search`, 20/12; xem `docs/bo-nao/kho-tri-thuc-ky-thuat.md`) | câu hỏi hoặc từ khóa | tối đa 5 đoạn: file, mục, 2–3 dòng, nhãn tin cậy lấy từ nhãn của chính tài liệu |
 
 **Chưa có trong bản đầu:** `record_defect` và `list_defects` (bộ nhớ xưởng, phần 3 của Bộ não), `apply_commands` (ghi), `lookup_option_line` riêng (đã gộp vào `lookup_stitch_code`).
 

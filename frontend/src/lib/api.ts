@@ -160,6 +160,20 @@ export function motifFromImage(file: File, o: { name: string; aliases?: string; 
   fd.append("gauge", o.gauge);
   return req<MotifBlock>("/api/motifs/from-image", { method: "POST", body: fd });
 }
+export interface DrawCheck { key: string; ok: boolean; text: string; detail: string }
+export interface DrawResult {
+  subject: string; core: string; gauge: GaugeId; via: "kho" | "model" | "dung_san" | null; provider: string | null;
+  label: string | null; label_text?: string; message: string; notes?: string[]; aliases?: string[]; ok?: boolean; refused?: boolean;
+  block_id?: string;
+  block: (Partial<MotifBlock> & { cells: number[][]; colors: string[]; width: number; height: number; thumb: string | null;
+    fixes?: string[]; checks?: { ok: boolean; items: DrawCheck[] } }) | null;
+}
+/** Bộ não tự vẽ chủ thể kho chưa có (chưa lưu; nhãn phỏng đoán, khóa xuất .DAT). */
+export const drawMotif = (body: { text: string; gauge: GaugeId; colors?: string[]; prefer_model?: boolean }) =>
+  req<DrawResult>("/api/motifs/draw", { method: "POST", body: JSON.stringify(body) });
+/** Thợ duyệt bản vẽ: máy chủ kiểm lại rồi đưa vào kho (nhãn chưa dệt thử). */
+export const saveDrawnMotif = (body: { name: string; aliases: string[]; cells: number[][]; colors: string[]; gauge: GaugeId; via: string }) =>
+  req<MotifBlock>("/api/motifs/draw/save", { method: "POST", body: JSON.stringify(body) });
 export function motifImportDat(file: File, gauge: GaugeId, verified: boolean) {
   const fd = new FormData();
   fd.append("file", file);

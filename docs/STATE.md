@@ -19,9 +19,10 @@ Kế hoạch đầy đủ, tiêu chí xong, thứ tự cắt: `docs/g0/ke-hoach-
 | DASH-AUDIT | AG-075..084 (Dash Knit) | Xong, PR #223 (17/12): sync_dash đúng trạng thái biên, giờ UTC, overlay lấy pm.json làm nền, `/dash-sync` có db_list + `--overlay` + db_write; trang đã đăng bản sửa (đếm, lọc, bàn phím). Bỏ `decisions`/`blockers` khỏi pm.json 18/12 (David duyệt) |
 | UI-008 | Màn “Ghi chữ vào bo cổ” (Antigravity) | Xong, PR #212 (17/12): tab “Ghi chữ vào bo cổ” ở Xuất xưởng, gọi `/api/dat/inspect` và `/api/dat/text`. lint, 74 test, build pass. Chưa có API P5 nên chưa khóa nút tải theo lỗi đỏ (chỉ cảnh báo khi `diff.outside` ≠ 0); chưa thử trên `.DAT` bo cổ cũ |
 | TU-DO | Bước Mô tả hoa văn hiểu câu gõ tự do; kho họa tiết `motif_blocks` + RAG (David giao 20/12) | PR #229 chờ David duyệt merge. `backend/app/rag/` (lõi tìm dùng chung), `backend/app/ai/freeform.py`, `backend/app/library/motifs.py`, API `/api/motifs`, CLI `python -m engine.motif_blocks`, `python -m app.library.motifs`. G1-EVAL 20/20; bộ câu tự do 20/20 + 4/4 (`docs/test-log/tu-do-eval.md`). Đặc tả: SPEC-BONAO-01 mục 2.8. Còn: kho cần `.DAT` có hoa văn hình từ xưởng (pm.zip chỉ ra 5 khối màu); hoa văn nổi mã 1/2 chưa cắt; chưa đo với Ollama/Gemini thật |
+| TU-VE | Bộ não tự vẽ họa tiết kho chưa có (David giao 20/12) | PR chờ David duyệt. `backend/engine/motif_draw.py` (tự sửa: mũi đỡ sợi, màu mỗi hàng, khổ), `backend/engine/pictograms.py` (24 hình dựng sẵn), `backend/app/ai/draw.py`, API `/api/motifs/draw`, `/api/motifs/draw/save`, khung `MotifDraw.tsx`; thử trên Dash Knit: `scripts/dash/page/brain-draw.js`. Đặc tả SPEC-BONAO-01 mục 2.9. Còn: đo hình model vẽ thật, dệt thử một khối tự vẽ |
 | SOAT-G1 | Soát app so với backend và engine cho bản G1 | Xong 18/12: `docs/ui-ux/soat-app-vs-backend.md`; phiếu Nháp UI-009..013 (chưa giao). Cần cho G1: UI-009 (P5 có API, khóa nút tải), UI-010 (`.DAT` thân áo trong gói xuất, c17), UI-011 (mẫu con và chữ từ backend). Nên: UI-012 (nối engine Python, tuần 3), UI-013 (nhập `.DAT` cũ, chờ David) |
 
-Test gần nhất: `pytest -q` 850 pass, 1 skip, 1 xfail (20/12, kho họa tiết + câu tự do).
+Test gần nhất: `pytest -q` 871 pass, 1 skip, 1 xfail (20/12, tự vẽ họa tiết); frontend 78 test, lint, build pass.
 
 ## Việc tiếp theo
 

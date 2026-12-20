@@ -15,6 +15,7 @@ from app.api import (
     dat,
     export,
     grid,
+    knowledge,
     library,
     machines,
     motifs,
@@ -71,6 +72,7 @@ app.include_router(shaping.router)
 app.include_router(settings.router)
 app.include_router(commands.router)
 app.include_router(dat.router)
+app.include_router(knowledge.router)
 app.include_router(motifs.router)
 
 

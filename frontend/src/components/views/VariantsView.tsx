@@ -75,7 +75,7 @@ export default function VariantsView() {
       <header className="ph">
         <div><h1 tabIndex={-1}>{t("Chọn một phương án")}</h1><p>{P.name} · {t(pieceOf(P.piece).n)} · {P.gauge} · {t("{w} kim × {h} hàng", { w: P.W, h: P.H })}. {t("Engine tách được {n} màu từ nguồn.", { n: P.pal.length })}</p>
           <p><span className="pill info">{job.o.src.label.startsWith("Image AI") ? t("Biến thể của hình Image AI, đã qua engine lưới") : t("Biến thể tự động (Bộ luật)")}</span></p></div>
-        <div className="ph-act"><a className="btn" href="#tao-moi/3"><Icon n="back" />{t("Sửa đầu vào")}</a><button className="btn" onClick={regen}><Icon n="regen" />{t("Tạo lại")}</button></div>
+        <div className="ph-act"><a className="btn" href="#tao-moi/4"><Icon n="back" />{t("Sửa đầu vào")}</a><button className="btn" onClick={regen}><Icon n="regen" />{t("Tạo lại")}</button></div>
       </header>
       <div className="vgrid">
         {job.variants.map((v) => {

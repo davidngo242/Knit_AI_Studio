@@ -1,0 +1,30 @@
+{
+  "updated": "20/12/2026 20:50",
+  "rows": [
+    {
+      "title": "Hiểu câu tự do + kho họa tiết",
+      "state": "Hoàn thành",
+      "note": "PR #229 đã merge"
+    },
+    {
+      "title": "Kho tri thức kỹ thuật + xếp hạng lại",
+      "state": "Hoàn thành",
+      "note": "PR #227 đã merge; ô Hỏi kỹ thuật dùng dữ liệu xuất từ main"
+    },
+    {
+      "title": "Tự vẽ họa tiết khi kho chưa có",
+      "state": "Đang làm",
+      "note": "Gắn vào tab qua brain-draw.js"
+    },
+    {
+      "title": "Cập nhật KNITAI-BN-01",
+      "state": "Chờ David",
+      "note": "Tài liệu .docx trên Drive"
+    },
+    {
+      "title": "Tab Bộ não AI",
+      "state": "Hoàn thành",
+      "note": "Logic port từ backend, so khớp với Python"
+    }
+  ]
+}

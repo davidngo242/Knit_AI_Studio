@@ -1,6 +1,6 @@
 # STATE: điểm vào cho phiên mới
 
-Cập nhật: 20/12/2026 (giờ VN), sau kho họa tiết + câu gõ tự do (PR #229 chờ David duyệt). Luật mới 17/12: `customer/` (pm.zip, G0.x) được commit lên git (David cho phép; đã đẩy lên 17/12 khi repo còn public, David sẽ chuyển private sau); chỉ `customer/_out/` gitignore; Antigravity chỉ đọc; David tự `git add` file khách, Claude không tự thêm. Phiên nào xong việc thì sửa file này (ngắn, chỉ hiện trạng; lịch sử để ở spec P4/B4 và git log).
+Cập nhật: 20/12/2026 (giờ VN), sau kho họa tiết + câu gõ tự do (PR #229), kho tri thức kỹ thuật (PR #227) và Tạo mẫu mới 4 bước (UI-014, PR #230). Luật mới 17/12: `customer/` (pm.zip, G0.x) được commit lên git (David cho phép; đã đẩy lên 17/12 khi repo còn public, David sẽ chuyển private sau); chỉ `customer/_out/` gitignore; Antigravity chỉ đọc; David tự `git add` file khách, Claude không tự thêm. Phiên nào xong việc thì sửa file này (ngắn, chỉ hiện trạng; lịch sử để ở spec P4/B4 và git log).
 
 ## Đang làm: tuần 2 (15–18/12), phần mềm trước, 19–20/12 xuống xưởng
 
@@ -21,8 +21,11 @@ Kế hoạch đầy đủ, tiêu chí xong, thứ tự cắt: `docs/g0/ke-hoach-
 | TU-DO | Bước Mô tả hoa văn hiểu câu gõ tự do; kho họa tiết `motif_blocks` + RAG (David giao 20/12) | PR #229 chờ David duyệt merge. `backend/app/rag/` (lõi tìm dùng chung), `backend/app/ai/freeform.py`, `backend/app/library/motifs.py`, API `/api/motifs`, CLI `python -m engine.motif_blocks`, `python -m app.library.motifs`. G1-EVAL 20/20; bộ câu tự do 20/20 + 4/4 (`docs/test-log/tu-do-eval.md`). Đặc tả: SPEC-BONAO-01 mục 2.8. Còn: kho cần `.DAT` có hoa văn hình từ xưởng (pm.zip chỉ ra 5 khối màu); hoa văn nổi mã 1/2 chưa cắt; chưa đo với Ollama/Gemini thật |
 | TU-VE | Bộ não tự vẽ họa tiết kho chưa có (David giao 20/12) | PR chờ David duyệt. `backend/engine/motif_draw.py` (tự sửa: mũi đỡ sợi, màu mỗi hàng, khổ), `backend/engine/pictograms.py` (24 hình dựng sẵn), `backend/app/ai/draw.py`, API `/api/motifs/draw`, `/api/motifs/draw/save`, khung `MotifDraw.tsx`; thử trên Dash Knit: `scripts/dash/page/brain-draw.js`. Đặc tả SPEC-BONAO-01 mục 2.9. Còn: đo hình model vẽ thật, dệt thử một khối tự vẽ |
 | SOAT-G1 | Soát app so với backend và engine cho bản G1 | Xong 18/12: `docs/ui-ux/soat-app-vs-backend.md`; phiếu Nháp UI-009..013 (chưa giao). Cần cho G1: UI-009 (P5 có API, khóa nút tải), UI-010 (`.DAT` thân áo trong gói xuất, c17), UI-011 (mẫu con và chữ từ backend). Nên: UI-012 (nối engine Python, tuần 3), UI-013 (nhập `.DAT` cũ, chờ David) |
+| RAG-KT | Kho tri thức kỹ thuật: tìm BM25 + vector + RRF + rerank, offline | Merge PR #227 (20/12): `backend/app/search/` (lõi tìm của kho kỹ thuật; kho họa tiết dùng `backend/app/rag/` riêng, nên gộp sau), `backend/app/knowledge/`, `GET /api/knowledge/search`. 749 đoạn, bảng không bị cắt, nhãn tin cậy 5 bậc + dẫn nguồn. Đo bản dự phòng: Hit@5 0,97, MRR 0,853 (40 câu). Còn: tải model ONNX trên máy xưởng (`scripts/rag/fetch_models.py`) rồi đo lại; nối vào câu trả lời của model. `docs/bo-nao/kho-tri-thuc-ky-thuat.md` |
+| DASH-BRAIN | Tab “Bộ não AI” trên Dash Knit: phòng thử Bộ não (David 20/12: mọi thứ Bộ não dựng thử ở đây trước khi code engine) | Đã đăng 20/12, PR #228. Logic port từ `freeform.py`/`motifs.py`/`rag/` (26/26 câu khớp Python) và kho tri thức `app/knowledge/` (40/40 câu top 5 khớp). Nguồn `scripts/dash/page/`, dữ liệu xuất bằng `export_brain_data.py`. Chưa gọi API thật; tự vẽ gắn qua `brain-draw.js` (luồng khác) |
+| UI-014 | Tạo mẫu mới 4 bước, chọn áo trước (David chốt 20/12) | Xong, PR #230 (merge 20/12, `b6bd93f`): áo & cỡ kim → bộ mảnh & số đo S/M/L/XL (bộ luật, số tạm) → nguồn → nạp hoa văn (`frontend/src/lib/knit/kit.ts`, `WizardView.tsx`); bỏ AC2.4; BMP 24-bit hiện lại nhưng khóa. lint, 83 test, build pass. Thử tay trên trình duyệt: giao Antigravity phiếu TEST-003 |
 
-Test gần nhất: `pytest -q` 871 pass, 1 skip, 1 xfail (20/12, tự vẽ họa tiết); frontend 78 test, lint, build pass.
+Test gần nhất: `pytest -q` sau gộp main (20/12, tự vẽ họa tiết), xem PR #233.
 
 ## Việc tiếp theo
 

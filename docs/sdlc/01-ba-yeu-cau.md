@@ -14,7 +14,7 @@ Bản **dùng thử nội bộ tại xưởng**, chưa phải bản bán. Vì sa
 
 Cần đạt:
 1. Chạy trên một máy Windows bằng một lệnh, mở trình duyệt là dùng.
-2. Đi hết luồng chính: Thư viện → Tạo mới 3 bước → AI dựng lưới → chọn phương án → Studio → Xuất xưởng (gói .zip).
+2. Đi hết luồng chính: Thư viện → Tạo mới 4 bước → AI dựng lưới → chọn phương án → Studio → Xuất xưởng (gói .zip).
 3. Thư viện lưu bền, tắt máy mở lại vẫn còn. (09/12: mỗi mẫu một thư mục file là dữ liệu gốc, SQLite chỉ là chỉ mục.)
 4. Gói xuất có BMP 8-bit do engine Python ghi, có phiếu thông số và ảnh mô phỏng.
 5. Toàn bộ test backend pass; frontend `lint` và `build` sạch.
@@ -47,12 +47,13 @@ Là nhân viên mẫu, tôi muốn tìm lại mẫu cũ trong vài giây để s
 - **AC1.4** Mở → Studio; Biến tấu → bước 2 Tạo mới, chọn sẵn mẫu gốc; Xóa phải hỏi xác nhận.
 - **AC1.5** Máy chủ tắt thì báo rõ "Chưa kết nối máy chủ" kèm cách bật, không hiện danh sách rỗng gây hiểu nhầm.
 
-### US2 · Tạo mẫu mới 3 bước (A3-1, IN1–IN5, K1)
-- **AC2.1** Bước 1 chọn 1 trong 3 nguồn; bấm Tiếp tục khi chưa chọn thì báo lỗi cạnh ô.
+### US2 · Tạo mẫu mới 4 bước, chọn áo trước (A3-1, IN1–IN5, K1; đổi 20/12/2026 theo prototype, David chốt)
+- **AC2.0** Bước 1 chọn áo và cỡ kim cho thân (cỡ khác thói quen của áo thì cảnh báo). Bước 2: bộ mảnh gợi ý theo áo (bỏ tick mảnh không làm, còn ít nhất 1), cỡ kim riêng từng mảnh (bo cổ, bo tay 12G khi thân 7G), bảng số đo S/M/L/XL theo bộ luật (số tạm), sửa tay từng dòng, chọn mảnh vẽ hoa văn trước.
+- **AC2.1** Bước 3 chọn 1 trong 3 nguồn; bấm Tiếp tục khi chưa chọn thì báo lỗi cạnh ô.
 - **AC2.2** Ảnh: kéo thả hoặc chọn PNG/JPG/WEBP/BMP ≤ 15 MB; sai định dạng, quá dung lượng hoặc ảnh hỏng thì báo lỗi bằng câu cụ thể. Có 3 ảnh mẫu.
 - **AC2.3** Mô tả AI: mỗi lần gõ, khung "AI hiểu là" hiện các thông số AI rút ra, nguồn AI (bộ luật hoặc module đã kết nối), từ AI chưa hiểu; ảnh phác cập nhật theo.
-- **AC2.4** Mô tả có hình mảnh/cỡ kim/kích thước thì bước 3 điền sẵn, có nhãn "AI điền".
-- **AC2.5** Bước 3: số kim × số hàng tính ngay theo preset máy từ máy chủ, nhãn "số tạm, chờ xưởng"; vượt khổ máy thì chặn.
+- **AC2.4** (bỏ 20/12/2026) Áo, mảnh, cỡ kim, kích thước chọn ở bước 1–2 trước khi mô tả, nên AI không điền đè; khung "AI hiểu là" ở bước 4 không hiện các ý đó.
+- **AC2.5** Bước 2: số kim × số hàng của mảnh vẽ trước (size M) tính ngay theo preset máy từ máy chủ, nhãn "số tạm, chờ xưởng"; vượt khổ máy thì chặn.
 
 ### US3 · AI dựng lưới và 3 phương án (A3-2, K3, K6, K8)
 - **AC3.1** Màn "đang dựng" liệt kê đúng thứ tự engine, mỗi bước có nhãn Engine hoặc AI.

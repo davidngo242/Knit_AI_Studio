@@ -1,9 +1,10 @@
 {
-  "updated": "20/12/2026 20:40",
+  "updated": "20/12/2026 20:50",
   "rows": [
-    {"title": "Hiểu câu tự do + kho họa tiết", "state": "Đang làm", "note": "RAG + LLM → Recipe JSON, motif_blocks từ .DAT cũ"},
-    {"title": "Kho tri thức kỹ thuật + xếp hạng lại", "state": "Đang làm", "note": "docs/ky-thuat, bảng mã KnitPaint, machines.json"},
+    {"title": "Hiểu câu tự do + kho họa tiết", "state": "Hoàn thành", "note": "PR #229 đã merge"},
+    {"title": "Kho tri thức kỹ thuật + xếp hạng lại", "state": "Chờ duyệt", "note": "PR #227 đang mở; tab đã chạy thử trên dữ liệu của PR này"},
+    {"title": "Tự vẽ họa tiết khi kho chưa có", "state": "Đang làm", "note": "Gắn vào tab qua brain-draw.js"},
     {"title": "Cập nhật KNITAI-BN-01", "state": "Chờ David", "note": "Tài liệu .docx trên Drive"},
-    {"title": "Tab Bộ não AI (demo)", "state": "Hoàn thành", "note": "Bản mô phỏng; nối API thật khi 2 PR xong"}
+    {"title": "Tab Bộ não AI", "state": "Hoàn thành", "note": "Logic port từ backend, so khớp với Python"}
   ]
 }

@@ -28,9 +28,13 @@ export interface GaugeInfo {
   products: string[];
 }
 
+/** Khối hoa văn từ kho (lưới chỉ số màu, 0 = nền), lặp kín mảnh. */
+export interface BlockGrid { id: string; name: string; w: number; h: number; cells: number[][] }
+
 export interface DesignSpec {
   motif: Motif;
   pal: string[];
+  block?: BlockGrid | null;
   text?: string | null;
   photo?: boolean;
   seed?: number;

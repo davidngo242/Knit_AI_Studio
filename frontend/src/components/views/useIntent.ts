@@ -7,10 +7,10 @@ import type { Motif } from "@/lib/knit/types";
 import type { TFn } from "@/lib/i18n";
 
 /** Gọi AI hiểu mô tả (có trễ 350 ms khi gõ). Mất máy chủ thì dùng bộ luật rút gọn trên trình duyệt. */
-export function useIntent(text: string, base: Motif | null, online: boolean | null) {
+export function useIntent(text: string, base: Motif | null, online: boolean | null, rev = 0) {
   const t = text.trim();
   const [res, setRes] = useState<{ key: string; intent: DesignIntent } | null>(null);
-  const key = t + "|" + (base ?? "");
+  const key = t + "|" + (base ?? "") + "|" + rev;
 
   useEffect(() => {
     if (!t) return;

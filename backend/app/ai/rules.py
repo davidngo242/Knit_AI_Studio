@@ -171,8 +171,9 @@ def parse(text: str, base_motif: str | None = None) -> DesignIntent:
             break
 
     # họa tiết ("hoa văn" nghĩa là hoa văn nói chung, không phải hoa)
-    while (m := t.find("hoa văn")) is not None:
-        t.take(m)
+    for generic in ("hoa văn", "họa tiết", "hoạ tiết"):
+        while (m := t.find(generic)) is not None:
+            t.take(m)
     if not out.motif_found:
         for word, motif in MOTIF_WORDS:
             m = t.find(word)

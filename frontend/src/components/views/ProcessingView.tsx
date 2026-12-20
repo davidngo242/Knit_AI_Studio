@@ -39,8 +39,8 @@ export default function ProcessingView() {
           job.P = P; job.variants = variants;
         } catch (e) {
           setJob(null);
-          setWz((w) => ({ ...w, err: { e3: t("Engine không dựng được lưới từ nguồn này ({err}). Thử ảnh khác.", { err: errorText(e, t, String(e)) }) } }));
-          go("tao-moi/3", true);
+          setWz((w) => ({ ...w, err: { e4: t("Engine không dựng được lưới từ nguồn này ({err}). Thử ảnh khác.", { err: errorText(e, t, String(e)) }) } }));
+          go("tao-moi/4", true);
           return;
         }
       }
@@ -72,7 +72,7 @@ export default function ProcessingView() {
         </ol>
         <div className="bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={t("Tiến độ")}><i style={{ width: pct + "%" }} /></div>
         <div className="row" style={{ marginTop: 16, justifyContent: "flex-end" }}>
-          <button className="btn" onClick={() => { setJob(null); go("tao-moi/3"); }}>{t("Hủy và sửa đầu vào")}</button>
+          <button className="btn" onClick={() => { setJob(null); go("tao-moi/4"); }}>{t("Hủy và sửa đầu vào")}</button>
         </div>
       </div>
     </section>

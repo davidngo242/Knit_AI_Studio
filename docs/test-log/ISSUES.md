@@ -92,6 +92,11 @@
 | AG-088 | Bug | Trung bình | Đã sửa PR #222 (trừ tên file xuất, xem ghi chú) | Chế độ English còn sót 20 chỗ lỗi API hiện nguyên `e.message` (+ 2 chỗ `t(e.message)`), lỗi/cảnh báo `/api/dat/*`, gợi ý `#tao-moi/2`, slug file xuất, dấu phẩy thập phân và cắt phụ đề sidebar |
 | AG-089 | Đề xuất sửa | Trung bình | Đã sửa PR #222 | `ExportView` gán pill vàng cho `"Cần xác minh"`, dòng `.dat` mờ dễ gây hiểu nhầm cạnh tab Ghi chữ bo cổ; `ShapingView` dùng `--danger` (2.50:1 dark) và thiếu trạng thái offline; `SettingsView` thiếu `aria-busy` |
 | AG-090 | Đề xuất sửa | Thấp | Đã sửa PR #222 | UI-008: tab "Ghi chữ vào bo cổ" lộ tên biến kỹ thuật (`ink`, `stroke_x/y`, `spacing`, `text_box`, `region`, `LZSS`) và thiếu đếm ký tự `N/40` |
+| AG-091 | Bug | Cao | Mới | UI-014: Chặn nhảy cóc địa chỉ `#tao-moi/3,4` chỉ ghìm render mà không đổi URL hash nên gõ sửa tên hoặc chọn nguồn bị tự nhảy bước |
+| AG-092 | Bug | Trung bình | Mới | UI-014: Dòng phụ Tạo mẫu mới trên thanh trái giữ `"4 bước, AI gợi ý"` ở bước 1–3 trước khi chọn nguồn và hiển thị sai số bước khi nhảy URL hoặc bấm Back/Forward trình duyệt |
+| AG-093 | Bug | Thấp | Mới | UI-014: Chế độ English còn sót placeholder tiếng Việt ở bước 4 (dù `en.ts` đã có khóa) và dấu thập phân phẩy `vn()` ở bước 1, 2, 4 |
+| AG-094 | Bug | Thấp | Mới | UI-014: Bấm chip gợi ý ở bước 4 Mô tả AI không xóa `blockPick` đã chọn trước đó |
+| AG-095 | Đề xuất sửa | Thấp | Mới | UI-014: Ở English `1366×768`, hàng checkbox `"Use"` lệch `+18 px` trên 3 thẻ `12G` ở bước 2 và thanh nút chân bước 1 tràn `24 px` dưới nếp gấp `768 px` |
 
 ---
 
@@ -2055,4 +2060,82 @@
 - Bằng chứng: Ảnh `docs/test-log/img/ui-audit-collar-text-1366-vi.png`; đọc trực tiếp `ExportView.tsx:389,400,412-415,446,468-478,598-603`.
 - Gợi ý giải pháp: Việt hóa tự nhiên các nhãn người dùng (ví dụ `"Có nén file"`, `"Có cột chức năng Option Line"`, `"Độ rộng nét"`, `"Độ cao nét"`, `"Khoảng cách chữ"`, `"Vị trí đặt chữ"`, `"Vùng đã xử lý"`), và hiển thị `Array.from(text.trim().normalize("NFC")).length + "/40"` ngay dưới ô `Nội dung chữ`.
 - Trạng thái: Đã sửa PR #222 (17/12): nhãn đổi thành "File có nén", "Có cột Option Line", "Mã mũi chữ", "Độ rộng nét (kim)", "Độ cao nét (hàng)", "Khoảng cách chữ (kim)", "Vùng chữ", "Vùng đã xử lý", "Giữ nguyên kích thước, phần đầu file và bảng màu"; thêm bộ đếm `N/40` (đỏ khi quá) nối `aria-describedby`.
+
+### AG-091 UI-014: Chặn nhảy cóc địa chỉ `#tao-moi/3,4` chỉ ghìm render mà không đổi URL hash nên gõ sửa tên hoặc chọn nguồn bị tự nhảy bước
+- Ngày giờ (giờ VN), máy: 20/12/2026 21:05 (UTC+7), devbox (`TEST-003`)
+- Loại: Bug
+- Mức độ: Cao
+- Vị trí: `frontend/src/components/views/WizardView.tsx:104-107`
+- Cách tái hiện:
+  1. Ở `#tao-moi/2`, xóa trắng ô `Tên mẫu` (`#pname`) để `kitError(...)` báo lỗi, rồi gõ thẳng địa chỉ `#tao-moi/3` hoặc `#tao-moi/4`. Màn hình hiển thị bước 2, sau đó gõ lại tên hợp lệ vào `#pname`.
+  2. Hoặc khi chưa chọn nguồn (`!wz.src`), gõ thẳng địa chỉ `#tao-moi/4`. Màn hình hiển thị bước 3, sau đó bấm chọn một thẻ nguồn hoa văn (không bấm `Tiếp tục`).
+- Thực tế / Mong đợi:
+  - Thực tế: `WizardView.tsx:105-107` chỉ gán lại biến cục bộ `step` khi render mà không gọi `go("tao-moi/" + step, true)`. URL hash vẫn giữ `#tao-moi/4`. Ngay khi điều kiện lỗi biến mất (gõ ký tự đầu vào `#pname` ở bước 2 → `teleport_after_fix_name: {"hash": "tao-moi/4", "step": "3\nNguồn hoa văn"}`, hoặc bấm thẻ nguồn ở bước 3 → nhảy thẳng sang `4 Nạp hoa văn` mà không bấm `Tiếp tục`), giao diện tự nhảy bước đột ngột làm mất form đang thao tác.
+  - Mong đợi (phiếu `TEST-003` mục 3): bị đưa về đúng bước còn thiếu (cả URL hash lẫn `wz.step`), sửa xong dữ liệu hoặc chọn nguồn xong vẫn đứng ở bước đó cho tới khi bấm `Tiếp tục`.
+- Bằng chứng: Playwright trên `9b323f9` / đối chiếu code `4ba6cde`: `jump4_on_s2err` giữ `hash="tao-moi/4"` (`step 2`), gõ `"Áo len test"` vào `#pname` nhảy thẳng `step="3\nNguồn hoa văn"`; `jump4_no_src` giữ `hash="tao-moi/4"` (`step 3`), bấm thẻ ảnh nhảy thẳng `step="4\nNạp hoa văn"`. Ảnh: `docs/test-log/img/test-003-ag091-ag092-jump-and-sidebar.png`.
+- Gợi ý giải pháp: Thêm `useEffect` trong `WizardView.tsx` sau dòng 107 để đồng bộ `go("tao-moi/" + step, true)` khi `Number(stepParam) !== step` và cập nhật `wz.step` khi `wz.step !== step`.
+- Trạng thái: Mới
+
+### AG-092 UI-014: Dòng phụ Tạo mẫu mới trên thanh trái giữ `"4 bước, AI gợi ý"` ở bước 1–3 trước khi chọn nguồn và hiển thị sai số bước khi nhảy URL hoặc bấm Back/Forward trình duyệt
+- Ngày giờ (giờ VN), máy: 20/12/2026 21:05 (UTC+7), devbox (`TEST-003`)
+- Loại: Bug
+- Mức độ: Trung bình
+- Vị trí: `frontend/src/components/KnitApp.tsx:53`, `frontend/src/components/views/WizardView.tsx:104-107`
+- Cách tái hiện:
+  1. Đi lần lượt `#tao-moi/1` → `#tao-moi/2` → `#tao-moi/3` (chưa chọn nguồn) và quan sát dòng phụ dưới mục `Tạo mẫu mới` ở thanh trái.
+  2. Từ `#tao-moi/1`, gõ thẳng `#tao-moi/4`, rồi bấm chọn thẻ nguồn ảnh.
+  3. Từ `#tao-moi/4`, bấm bước 2 trên thanh bước, rồi bấm nút Back của trình duyệt để quay lại `#tao-moi/4`.
+- Thực tế / Mong đợi:
+  - Thực tế:
+    1. `KnitApp.tsx:53` chỉ hiện `"Đang ở bước {n}/4"` khi `app.wz.src` khác null nên ở bước 1–3 trước khi chọn nguồn vẫn hiện `"4 bước, AI gợi ý"`.
+    2. Sau khi nhảy `#tao-moi/4` (lúc `wz.step = 1`) rồi bấm chọn nguồn, màn hình nhảy lên bước 4 nhưng thanh trái hiện **`"Đang ở bước 1/4"`**.
+    3. Sau khi bấm Back trình duyệt từ `#tao-moi/2` về `#tao-moi/4`, màn hình ở bước 4 nhưng thanh trái kẹt ở **`"Đang ở bước 2/4"`** vì `wz.step` không cập nhật theo URL hash.
+  - Mong đợi (phiếu `TEST-003` mục 4): thanh trái hiển thị đúng `"Đang ở bước n/4"` theo bước đang đứng ở cả bước 1–4, khi quay lại thanh bước, nhảy URL và bấm Back/Forward trình duyệt.
+- Bằng chứng: Playwright đo `a[href="#tao-moi"] small`: `step1_sub_at_1="4 bước, AI gợi ý"`, `step2_sub_before_src="4 bước, AI gợi ý"`, `sub_step3_after_pick_src="Đang ở bước 1/4"`, `ag91_state={"hash":"tao-moi/4","step":"4\nNạp hoa văn","sidebar_sub":"Đang ở bước 1/4"}`, `browser_back_to_s4={"hash":"tao-moi/4","step":"4\nNạp hoa văn","sub":"Đang ở bước 2/4"}`. Ảnh: `docs/test-log/img/test-003-ag091-ag092-jump-and-sidebar.png`, `docs/test-log/img/test-003-step2-1366-vi.png`.
+- Gợi ý giải pháp: Sửa `KnitApp.tsx:53` hiển thị `"Đang ở bước {n}/4"` khi `route === "tao-moi" || app.wz.src || app.wz.step > 1`, và đồng bộ `wz.step` với `step` trong `useEffect` của `WizardView.tsx`.
+- Trạng thái: Mới
+
+### AG-093 UI-014: Chế độ English còn sót placeholder tiếng Việt ở bước 4 (dù `en.ts` đã có khóa) và dấu thập phân phẩy `vn()` ở bước 1, 2, 4
+- Ngày giờ (giờ VN), máy: 20/12/2026 21:05 (UTC+7), devbox (`TEST-003`)
+- Loại: Bug
+- Mức độ: Thấp
+- Vị trí: `frontend/src/components/views/WizardView.tsx:166,357,376,455,502,508,526,527,535,536` (ghi chú câu chữ liên quan: `WizardView.tsx:295`, `frontend/src/components/help.ts:15`)
+- Cách tái hiện: Chuyển ngôn ngữ sang `English`, mở `#tao-moi/1`, `#tao-moi/2`, `#tao-moi/4` (kho mẫu & mô tả AI) và thử nạp ảnh >15 MB.
+- Thực tế / Mong đợi:
+  - Thực tế:
+    1. `WizardView.tsx:357` và `:376` truyền thẳng chuỗi tiếng Việt vào tham số `{ s: ... }` của `t("Ví dụ: {s}", ...)`, hiển thị `"Example: đổi màu Noel"` và `"Example: sọc ngang xanh navy viền vàng"`, dù `frontend/src/lib/i18n/en.ts:1062` và `:1197` đã có sẵn bản dịch tiếng Anh. *(Riêng các nút chip gợi ý giữ chữ tiếng Việt kèm `title={t(s)}` theo thiết kế `AG-088` PR #222.)*
+    2. Các số thập phân ở bước 1, 2, 4 dùng thẳng `vn(...)` thay vì theo ngôn ngữ (khác với `ExportView.tsx:76`): hiện `pitch ~3,63 mm`, `pitch ~2,12 mm`, `+0,5/size`, `17,5`, `2,80 needles/cm`, `0,70`, `16,0 MB`.
+    3. Ghi chú để Claude/David rà câu chữ: `WizardView.tsx:295` và `help.ts:15` vẫn ghi `"tiếng Việt"`, trong khi `WizardView.tsx:378` đã ghi nhận chấp nhận `"có dấu hay không dấu, sai chính tả hay tiếng Anh đều được"`.
+  - Mong đợi: dùng `t(...)` cho placeholder bước 4 và định dạng dấu thập phân `.` khi `lang === "en"` (như `ExportView.tsx:76`).
+- Bằng chứng: Playwright đo English: `s4_lib_placeholder="Example: đổi màu Noel"`, `s4_ai_placeholder="Example: sọc ngang xanh navy viền vàng"`; ảnh `docs/test-log/img/test-003-step1-1366-en.png`, `docs/test-log/img/test-003-step4-ai-1366-en.png`.
+- Gợi ý giải pháp: Bọc `t("đổi màu Noel")` (`:357`) và `t("sọc ngang xanh navy viền vàng")` (`:376`), thêm `const num = (n: number | string) => (lang === "en" ? String(n) : vn(n));` và thay 8 chỗ gọi `vn(...)` trong `WizardView.tsx`.
+- Trạng thái: Mới
+
+### AG-094 UI-014: Bấm chip gợi ý ở bước 4 Mô tả AI không xóa `blockPick` đã chọn trước đó
+- Ngày giờ (giờ VN), máy: 20/12/2026 21:05 (UTC+7), devbox (`TEST-003`)
+- Loại: Bug
+- Mức độ: Thấp
+- Vị trí: `frontend/src/components/views/WizardView.tsx:379` (so với `:377`)
+- Cách tái hiện: Chọn một khối họa tiết trong `Kho họa tiết` (khi kho có dữ liệu, đặt `wz.blockPick`), sau đó bấm một chip gợi ý mô tả ở bước 4 (ví dụ `"caro nâu đất"`).
+- Thực tế / Mong đợi:
+  - Thực tế: Handler `onChange` của ô `#aiPrompt` (`WizardView.tsx:377`) đặt lại `blockPick: undefined`, nhưng handler `onClick` của các chip gợi ý (`:379`) chỉ đặt `{ ...w, aiPrompt: s, aiImg: null, aiImgLabel: "", err: {} }` nên giữ nguyên `blockPick` cũ.
+  - Mong đợi: bấm chip gợi ý xóa `blockPick` giống khi người dùng gõ thay đổi ô mô tả.
+- Bằng chứng: Đọc trực tiếp `frontend/src/components/views/WizardView.tsx:377` vs `:379` (trên kho tạm trống của `TEST-003` chưa có khối họa tiết để bấm trực tiếp trên trình duyệt).
+- Gợi ý giải pháp: Thêm `blockPick: undefined` vào object cập nhật `setWz` ở `WizardView.tsx:379`.
+- Trạng thái: Mới
+
+### AG-095 UI-014: Ở English `1366×768`, hàng checkbox `"Use"` lệch `+18 px` trên 3 thẻ `12G` ở bước 2 và thanh nút chân bước 1 tràn `24 px` dưới nếp gấp `768 px`
+- Ngày giờ (giờ VN), máy: 20/12/2026 21:05 (UTC+7), devbox (`TEST-003`)
+- Loại: Đề xuất sửa
+- Mức độ: Thấp
+- Vị trí: `frontend/src/app/globals.css` (`.kitc`, `.kitpick`, `.wz-foot`), `frontend/src/components/views/WizardView.tsx:440-487`
+- Cách tái hiện: Chuyển sang `English` ở cửa sổ `1366×768`, xem `#tao-moi/1` (chân trang) và `#tao-moi/2` (6 thẻ bộ mảnh).
+- Thực tế / Mong đợi:
+  - Thực tế:
+    1. Ở bước 2 English, nhãn `"12G (differs from body)"` trên `Cuff rib`, `Collar rib`, `Hem band` gập 2 dòng làm hàng checkbox `.kitchk` tụt xuống `top=403` so với `top=385` (`+18 px`) trên `Front panel`, `Back panel`, `Sleeve`.
+    2. Ở bước 1 English `1366×768`, hai hàng thẻ áo và thẻ cỡ kim dài hơn tiếng Việt nên thanh nút chân `.wz-foot` (`Cancel` / `Continue`) nằm ở `y=731..792`, tụt `24 px` dưới nếp gấp `768 px` (vẫn cuộn xuống được; bản Tiếng Việt là `692..753`).
+  - Mong đợi: các checkbox `Use` thẳng hàng ngang trên 6 thẻ bộ mảnh; cân nhắc thu gọn padding/lưới thẻ bước 1 để nút `Continue` hiện gọn ở `1366×768` English.
+- Bằng chứng: Đo Playwright ở `1366×768`: `chk_ys_en=[385, 385, 385, 403, 403, 403]`, `foot_en_1366={top:731, bottom:792, vh:768}`, `foot_vi_1366={top:692, bottom:753, vh:768}`. Ảnh: `docs/test-log/img/test-003-step2-1366-en.png`, `docs/test-log/img/test-003-step1-1366-en.png`.
+- Gợi ý giải pháp: Đặt `.kitc { display: flex; flex-direction: column }` và `.kitpick { flex: 1 }` (hoặc `margin-top: auto` cho `.kitchk`) trong `globals.css`; giữ ngoài Phần B vì `TEST-003` không cho sửa `globals.css`.
+- Trạng thái: Mới
 

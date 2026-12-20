@@ -29,6 +29,26 @@ class Understood(BaseModel):
     source: str = Field("", description="Cụm từ trong mô tả dẫn tới kết luận này")
 
 
+class BlockMatch(BaseModel):
+    """Một khối trong kho họa tiết hợp với câu mô tả (tìm kết hợp từ khóa, lỗi gõ, theo nghĩa)."""
+
+    id: str
+    name: str
+    score: float = Field(description="0..1")
+    via: Literal["phrase", "bm25", "semantic", "llm"] = Field(
+        description="phrase: khớp tên/từ gọi (kể cả gõ sai); bm25: trùng từ; semantic: theo nghĩa; llm: model chọn")
+    matched: str = ""
+    motif: Motif | None = Field(None, description="Họa tiết engine vẽ sẵn (khối dựng sẵn không có lưới)")
+    label: str = Field("", description="Nhãn tin cậy SPEC-BONAO-01 mục 2.3")
+    label_text: str = ""
+    width: int = 0
+    height: int = 0
+    thumb: str | None = None
+    float_ok: bool | None = None
+    max_float: int | None = None
+    float_limit: int | None = None
+
+
 class DesignIntent(BaseModel):
     motif: Motif = "diamond"
     motif_found: bool = False
@@ -43,6 +63,10 @@ class DesignIntent(BaseModel):
     n_colors: int | None = Field(None, ge=2, le=4)
     understood: list[Understood] = Field(default_factory=list)
     unknown: list[str] = Field(default_factory=list, description="Ý trong mô tả mà AI chưa hỗ trợ")
+    block_id: str | None = Field(None, description="Khối trong kho họa tiết được chọn để lặp lên mảnh")
+    blocks: list[BlockMatch] = Field(default_factory=list, description="Khối trong kho hợp với câu, điểm cao trước")
+    missing: list[str] = Field(default_factory=list, description="Họa tiết người dùng muốn mà kho chưa có")
+    trust_label: str | None = Field(None, description="Nhãn tin cậy thấp nhất của nguồn đã dùng (khi dùng khối kho)")
     confidence: Literal["cao", "trung bình", "thấp"] = "thấp"
     provider: str = "rules"
     provider_label: str = "Bộ luật tiếng Việt (chạy trên máy, miễn phí)"

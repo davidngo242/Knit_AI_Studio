@@ -50,6 +50,8 @@ export interface Wizard {
   aiPrompt: string;
   aiImg: HTMLImageElement | null;
   aiImgLabel: string;
+  /** Khối kho người dùng tự chọn: undefined = theo AI, null = không dùng khối */
+  blockPick?: string | null;
   product: string;
   part: string;
   piece: PieceId;

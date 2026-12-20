@@ -17,6 +17,7 @@ from app.api import (
     grid,
     library,
     machines,
+    motifs,
     projects,
     settings,
     shaping,
@@ -70,6 +71,7 @@ app.include_router(shaping.router)
 app.include_router(settings.router)
 app.include_router(commands.router)
 app.include_router(dat.router)
+app.include_router(motifs.router)
 
 
 @app.get("/api/health")

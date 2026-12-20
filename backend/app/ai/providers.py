@@ -24,8 +24,9 @@ import httpx
 
 from app.db import REPO_BACKEND, app_dir
 
-TASKS = ("parse", "explain")
-TASK_LABEL = {"parse": "Hiểu mô tả tiếng Việt", "explain": "Giải thích lỗi và cách sửa"}
+TASKS = ("parse", "explain", "search")
+TASK_LABEL = {"parse": "Hiểu mô tả tiếng Việt", "explain": "Giải thích lỗi và cách sửa",
+              "search": "Tìm họa tiết theo nghĩa (model nhúng)"}
 
 CATALOG: dict[str, dict[str, Any]] = {
     "rules": {
@@ -43,6 +44,8 @@ CATALOG: dict[str, dict[str, Any]] = {
         "fields": [
             {"key": "url", "label": "Địa chỉ Ollama", "secret": False, "default": "http://127.0.0.1:11434"},
             {"key": "model", "label": "Model", "secret": False, "default": "qwen2.5:7b"},
+            {"key": "embed_model", "label": "Model nhúng (tìm theo nghĩa)", "secret": False,
+             "default": "paraphrase-multilingual"},
         ],
     },
     "gemini": {
@@ -54,6 +57,8 @@ CATALOG: dict[str, dict[str, Any]] = {
         "fields": [
             {"key": "api_key", "label": "API key (Google AI Studio)", "secret": True, "env": "GEMINI_API_KEY"},
             {"key": "model", "label": "Model", "secret": False, "default": "gemini-2.5-flash"},
+            {"key": "embed_model", "label": "Model nhúng (tìm theo nghĩa)", "secret": False,
+             "default": "gemini-embedding-001"},
         ],
     },
     "claude": {
@@ -75,6 +80,7 @@ CATALOG: dict[str, dict[str, Any]] = {
             {"key": "base_url", "label": "Địa chỉ API (…/v1)", "secret": False, "default": "http://127.0.0.1:1234/v1"},
             {"key": "api_key", "label": "API key (nếu có)", "secret": True},
             {"key": "model", "label": "Model", "secret": False, "default": ""},
+            {"key": "embed_model", "label": "Model nhúng (tìm theo nghĩa, nếu có)", "secret": False, "default": ""},
         ],
     },
 }
@@ -100,7 +106,10 @@ def config_path() -> Path:
 def _default_tasks() -> dict[str, str]:
     p = os.environ.get("KNITAI_AI_PROVIDER", "rules").strip().lower()
     p = p if p in CATALOG else "rules"
-    return {t: p for t in TASKS}
+    out = {t: p for t in TASKS}
+    if p == "claude":
+        out["search"] = "rules"  # Anthropic không có API nhúng
+    return out
 
 
 def load_config() -> dict:

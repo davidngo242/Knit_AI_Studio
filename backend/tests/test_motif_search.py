@@ -1,4 +1,4 @@
-"""Kho họa tiết, lõi tìm kiếm dùng chung (app.rag) và hiểu câu gõ tự do (app.ai.freeform)."""
+"""Kho họa tiết trên lõi tìm kiếm chung (app.search) và hiểu câu gõ tự do (app.ai.freeform)."""
 
 import io
 
@@ -10,9 +10,7 @@ from PIL import Image
 from app.ai import providers, service
 from app.library import motifs
 from app.main import app
-from app.rag import embed as embedding
-from app.rag.index import Doc, HybridIndex
-from app.rag.text import fold, levenshtein, phrase_score, tokens
+from app.search.text import fold_words, folded_tokens, levenshtein, phrase_score
 from engine import dat_io
 from engine import motif_blocks as mb
 
@@ -23,15 +21,16 @@ client = TestClient(app)
 def _rules_only(tmp_path, monkeypatch):
     monkeypatch.setenv("KNITAI_AI_CONFIG_PATH", str(tmp_path / "ai.json"))
     monkeypatch.delenv("KNITAI_AI_PROVIDER", raising=False)
-    monkeypatch.setattr(embedding, "_cache", None)
+    monkeypatch.setenv("KNITAI_EMBED", "ngram")
+    monkeypatch.setenv("KNITAI_RERANK", "lexical")
     motifs._index_cache = None
 
 
-# ---------------- app.rag.text ----------------
+# ---------------- app.search.text: khớp từ gọi có lỗi gõ ----------------
 
-def test_fold_and_tokens():
-    assert fold("Bông Tuyết, ĐỎ!") == "bong tuyet do"
-    assert tokens("ngôi-sao  vàng") == ["ngoi", "sao", "vang"]
+def test_fold_words_and_tokens():
+    assert fold_words("Bông Tuyết, ĐỎ!") == "bong tuyet do"
+    assert folded_tokens("ngôi-sao  vàng") == ["ngoi", "sao", "vang"]
 
 
 def test_levenshtein_transposition_and_cutoff():
@@ -48,66 +47,53 @@ def test_levenshtein_transposition_and_cutoff():
     ("hong", "bông", 0.0),
 ])
 def test_phrase_score(query, phrase, ok):
-    assert phrase_score(tokens(query), phrase)[0] == ok
+    assert phrase_score(folded_tokens(query), phrase)[0] == ok
 
 
-def test_hybrid_index_phrase_bm25_and_semantic(monkeypatch):
-    idx = HybridIndex([Doc("a", ["tuần lộc", "reindeer"], "con vật Noel kéo xe trượt tuyết"),
-                       Doc("b", ["cây thông"], "cây Noel")])
-    top = idx.search("ao co hinh tuan loc")[0]
-    assert (top.id, top.via, top.score) == ("a", "phrase", 1.0)
-    assert idx.search("xe truot tuyet")[0].via == "bm25"
-    assert idx.search("xin chao") == []
-
-    # theo nghĩa: model nhúng giả, "con nai" gần "tuần lộc"
-    vec = {"con nai": [1, 0], "con vật Noel kéo xe trượt tuyết": [0.95, 0.1], "cây Noel": [0, 1]}
-    monkeypatch.setattr(embedding, "active", lambda: ("ollama", "fake"))
-    monkeypatch.setattr(embedding, "embed", lambda texts, target=None: [vec.get(t, [0.5, 0.5]) for t in texts])
-    hit = idx.search("con nai")[0]
-    assert (hit.id, hit.via) == ("a", "semantic") and hit.score > 0.8
+def test_motif_index_suggests_by_shared_word_and_ignores_noise():
+    hits = motifs.search("cây noel nhỏ xinh")
+    assert hits and hits[0][0].id == "seed-cay-thong"  # "cây noel" là từ gọi của cây thông
+    assert motifs.search("tại sao float dài vậy") == []
+    assert motifs.search("làm cho tôi cái áo đẹp") == []
 
 
-def test_semantic_failure_falls_back_to_keywords(monkeypatch):
-    monkeypatch.setattr(embedding, "active", lambda: ("ollama", "fake"))
+class _FakeOnnx:
+    """Model nhúng giả (thay cho ONNX thật): "thú kéo xe" gần "tuần lộc"."""
 
-    def boom(*a, **k):
-        raise embedding.EmbedError("down")
+    name = "fake-onnx"
 
-    monkeypatch.setattr(embedding, "embed", boom)
-    idx = HybridIndex([Doc("a", ["ngôi sao"])])
-    assert idx.search("ngoi sao")[0].id == "a"
+    def fit(self, passages):
+        pass
 
+    def encode(self, texts, kind="passage"):
+        rows = [[1.0, 0.0] if ("tuan loc" in fold_words(t) or "keo xe" in fold_words(t)) else [0.0, 1.0] for t in texts]
+        return np.asarray(rows, dtype=np.float32)
 
-def test_embed_uses_cache_and_cooldown(monkeypatch):
-    calls = []
+    def state(self):
+        return {}
 
-    def fake_call(pid, model, texts):
-        calls.append(list(texts))
-        return [[float(len(t)), 1.0] for t in texts]
-
-    monkeypatch.setattr(embedding, "_call", fake_call)
-    target = ("ollama", "m")
-    assert embedding.embed(["ab", "abc"], target) == [[2.0, 1.0], [3.0, 1.0]]
-    embedding.embed(["ab", "abcd"], target)
-    assert calls == [["ab", "abc"], ["abcd"]]
-
-    import httpx
-
-    def down(*a, **k):
-        raise httpx.ConnectError("no")
-
-    monkeypatch.setattr(embedding, "_call", down)
-    monkeypatch.setattr(embedding, "_failed_until", {})
-    with pytest.raises(embedding.EmbedError):
-        embedding.embed(["new"], target)
-    with pytest.raises(embedding.EmbedError, match="tạm dùng"):
-        embedding.embed(["new2"], target)
+    def load_state(self, state):
+        pass
 
 
-def test_search_semantic_needs_explicit_task():
-    assert embedding.active() is None  # mặc định: chỉ từ khóa, không gọi mạng
-    providers.set_tasks({"search": "ollama"})
-    assert embedding.active() == ("ollama", "paraphrase-multilingual")
+def test_semantic_suggestion_only_with_real_embedder(tmp_path, monkeypatch):
+    rgb = np.full((20, 20, 3), 240, dtype=np.uint8)
+    rgb[5:15, 5:15] = (150, 30, 30)
+    rec = motifs.import_image(rgb, name="tuần lộc", needles=10)
+    motifs._index_cache = None
+    hits = [h for h, _ in motifs.search("thú kéo xe ông già", semantic=True)]
+    assert all(h.via != "semantic" for h in hits)  # bản n-gram dự phòng không gợi ý theo nghĩa
+    monkeypatch.setattr(motifs, "load_embedder", lambda: _FakeOnnx())
+    motifs._index_cache = None
+    hit, r = motifs.search("vẽ thú kéo xe")[0]
+    assert r["id"] == rec["id"] and hit.via == "semantic" and hit.score < freeform_auto()
+    intent = service.parse("áo len vẽ thú kéo xe")
+    assert intent.block_id is None and intent.blocks[0].id == rec["id"]  # gợi ý, không tự chọn
+
+
+def freeform_auto():
+    from app.ai.freeform import AUTO
+    return AUTO
 
 
 # ---------------- engine.motif_blocks ----------------

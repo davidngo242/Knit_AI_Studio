@@ -1,0 +1,97 @@
+"""Xuất dữ liệu thật của Bộ não cho tab "Bộ não AI" trên Dash Knit (phòng thử chạy trong trình duyệt).
+
+Phòng thử port logic của backend sang JS; file này lấy **số liệu và danh sách thật** từ code Python để
+hai bên không lệch nhau:
+
+* ``motifs`` → ``brain_motifs.json``: từ khóa của bộ luật (``app.ai.rules``), kho họa tiết dựng sẵn,
+  nhóm đồng nghĩa, nhãn tin cậy (``app.library.motifs``), ngưỡng chọn của ``app.ai.freeform``, ngưỡng
+  float theo cỡ kim (``engine.motif_blocks.float_limit``, số tạm của presets/machines.json).
+* ``kb`` → ``brain_kb.json``: toàn bộ đoạn của kho tri thức kỹ thuật (``app.knowledge``: cắt đoạn, nguồn,
+  nhãn tin cậy), từ điển đồng nghĩa và các tham số tìm kiếm (``app.search``).
+
+Chạy trong ``backend/`` của nhánh có code đó (sau khi PR #229 và #227 vào main thì chạy trên main)::
+
+    python ../scripts/dash/page/export_brain_data.py motifs kb --out ../scripts/dash/page
+
+Chỉ đọc repo, không gọi mạng, không cần model.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+
+def export_motifs() -> dict:
+    from app.ai import freeform, rules
+    from app.library import motifs
+    from app.rag import index as rag_index
+    from app.rag.text import STOPWORDS
+    from engine.motif_blocks import float_limit
+
+    seeds = []
+    for r in motifs._seeds():
+        seeds.append({k: r.get(k) for k in ("id", "name", "aliases", "motif", "cells", "colors", "width", "height",
+                                             "label", "float", "tags")})
+    return {
+        "labels": motifs.LABELS,
+        "concepts": motifs.CONCEPTS,
+        "seeds": seeds,
+        "seed_colors": motifs.SEED_COLORS,
+        "rules": {
+            "palettes": {k: list(v) for k, v in rules.PALETTES.items()},
+            "motif_words": rules.MOTIF_WORDS,
+            "palette_words": rules.PALETTE_WORDS,
+            "color_words": rules.COLOR_WORDS,
+            "piece_words": rules.PIECE_WORDS,
+            "unsupported": rules.UNSUPPORTED_MOTIFS,
+            "number_words": rules.NUMBER_WORDS,
+        },
+        "freeform": {
+            "auto": freeform.AUTO, "suggest": freeform.SUGGEST, "max_suggest": freeform.MAX_SUGGEST,
+            "generic": freeform.GENERIC, "en_colors": freeform.EN_COLORS, "cues": list(freeform.CUES),
+        },
+        "index": {"sem_floor": rag_index.SEM_FLOOR, "bm25_weight": rag_index.BM25_WEIGHT, "k1": rag_index.K1,
+                  "b": rag_index.B, "stopwords": sorted(STOPWORDS)},
+        "float_limit": {g: float_limit(g) for g in ("7G", "12G")},
+    }
+
+
+def export_kb() -> dict:
+    from app.knowledge.service import GLOSSARY_PATH, cite
+    from app.knowledge.sources import SUPERSEDED_BOOST, load_chunks
+    from app.knowledge.trust import TRUST_NOTE
+    from app.search import hybrid, rerank, text
+
+    cfg = hybrid.SearchConfig()
+    lex = rerank.LexicalReranker()
+    chunks = load_chunks(None)
+    return {
+        "chunks": [{"t": c.title, "x": c.text, "c": cite(c), "tr": c.trust, "b": SUPERSEDED_BOOST if c.superseded else 0}
+                   for c in chunks],
+        "glossary": json.loads(GLOSSARY_PATH.read_text(encoding="utf-8")).get("nhom", []),
+        "trust_note": TRUST_NOTE,
+        "stop": {"accented": sorted(text.STOP_ACCENTED), "folded": sorted(text.STOP_FOLDED), "en": sorted(text.STOP_EN)},
+        "cfg": {"candidates": cfg.candidates, "rerank_k": cfg.rerank_k, "rrf_k": cfg.rrf_k,
+                "expansion_weight": cfg.expansion_weight, "vector_weight_ngram": 0.5, "dim": 4096,
+                "prior_weight": lex.prior_weight, "key_weight": lex.key_weight},
+    }
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("parts", nargs="+", choices=["motifs", "kb"])
+    ap.add_argument("--out", type=Path, default=Path(__file__).resolve().parent)
+    a = ap.parse_args()
+    sys.path.insert(0, str(Path.cwd()))
+    for part in a.parts:
+        data = export_motifs() if part == "motifs" else export_kb()
+        p = a.out / f"brain_{part}.json"
+        p.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        print(f"{p}: {p.stat().st_size} B")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,138 @@
+/* Dash Knit, tab Bộ não AI (nguồn: scripts/dash/page/brain.css). Chỉ áp trong #brain. */
+.kd #brain{--bn-on:var(--color-accent);--bn-ok:var(--color-ok);--bn-bad:var(--color-bad);--bn-warn:var(--color-warn)}
+.kd #brain .phead{align-items:center}
+.kd #brain .bn-tag{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;color:var(--color-fg-muted);border:1px dashed var(--color-border-line);border-radius:999px;padding:5px 10px}
+.kd #brain .bn-sub{font-size:12px;color:var(--color-fg-muted)}
+.kd #brain .num{font-variant-numeric:tabular-nums;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+
+/* Dải tiến độ */
+.kd #brain .bn-prog{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 var(--cds-gap-md)}
+.kd #brain .bn-pg{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;border:1px solid var(--color-border-line);border-radius:999px;padding:3px 10px;background:var(--color-panel)}
+.kd #brain .bn-pg i{width:7px;height:7px;border-radius:50%;background:var(--bn-warn)}
+.kd #brain .bn-pg.ok i{background:var(--bn-ok)} .kd #brain .bn-pg.bad i{background:var(--bn-bad)}
+.kd #brain .bn-pg small{color:var(--color-fg-muted);font-size:11px}
+
+/* Phòng thử */
+.kd #brain .bn-lab{background-image:radial-gradient(color-mix(in srgb,var(--color-fg) 9%,transparent) 1px,transparent 1px);background-size:14px 14px}
+.kd #brain .bn-in{display:flex;gap:8px}
+.kd #brain .bn-q{flex:1;font:inherit;font-size:15px;padding:9px 12px;border:1px solid var(--color-border-line);border-radius:10px;background:var(--color-bg);color:var(--color-fg)}
+.kd #brain .bn-exs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+.kd #brain .bn-ex{font:inherit;font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--color-border-line);background:var(--color-bg);color:var(--color-fg-muted);cursor:pointer}
+.kd #brain .bn-ex:hover{color:var(--color-fg);border-color:var(--color-fg-muted)}
+
+.kd #brain .bn-flow{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:center;margin-bottom:10px}
+.kd #brain .bn-node{position:relative;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:6px 11px;border-radius:9px;border:1px solid var(--color-border-line);background:var(--color-bg);color:var(--color-fg-muted);transition:all .25s}
+.kd #brain .bn-node b{font:600 11px/1 ui-monospace,monospace;width:18px;height:18px;border-radius:50%;display:inline-grid;place-items:center;background:var(--color-panel)}
+.kd #brain .bn-node:not(:last-child)::after{content:"";position:absolute;right:-18px;top:50%;width:14px;height:1px;background:var(--color-border-line)}
+.kd #brain .bn-node.on{color:var(--color-fg);border-color:var(--bn-on);box-shadow:0 0 0 3px color-mix(in srgb,var(--bn-on) 22%,transparent)}
+.kd #brain .bn-node.on b{background:var(--bn-on);color:var(--color-bg)}
+.kd #brain .bn-node.done{color:var(--color-fg);border-color:color-mix(in srgb,var(--bn-ok) 55%,var(--color-border-line))}
+.kd #brain .bn-node.done b{background:var(--bn-ok);color:var(--color-bg)}
+.kd #brain .bn-node.bad{color:var(--color-fg);border-color:var(--bn-bad)}
+.kd #brain .bn-node.bad b{background:var(--bn-bad);color:var(--color-bg)}
+.kd #brain .bn-verdict{min-height:20px;font-size:13px;margin-bottom:8px}
+.kd #brain .bn-verdict .ok{color:var(--bn-ok)} .kd #brain .bn-verdict .bad{color:var(--bn-bad)}
+
+.kd #brain .bn-panels{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.kd #brain .bn-panel{border:1px solid var(--color-border-line);border-radius:12px;padding:10px 12px;background:var(--color-bg);opacity:.35;transition:opacity .3s}
+.kd #brain .bn-panel.on{opacity:1}
+.kd #brain .bn-panel[data-st="g"]{grid-row:span 2}
+.kd #brain .bn-ph{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--color-fg-muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px}
+.kd #brain .bn-ph b{font:600 11px/1 ui-monospace,monospace;width:18px;height:18px;border-radius:50%;display:inline-grid;place-items:center;background:var(--color-panel);color:var(--color-fg)}
+.kd #brain .bn-body:empty::before{content:"—";color:var(--color-fg-muted)}
+
+.kd #brain .bn-chips{display:flex;flex-wrap:wrap;gap:5px}
+.kd #brain .bn-chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:2px 9px;border-radius:999px;background:var(--color-panel);border:1px solid var(--color-border-line)}
+.kd #brain .bn-chip b{width:10px;height:10px;border-radius:3px;border:1px solid var(--color-border-line)}
+.kd #brain .bn-chip.dim{color:var(--color-fg-muted)}
+.kd #brain .bn-chip.bad{color:var(--bn-bad);border-color:color-mix(in srgb,var(--bn-bad) 45%,transparent)}
+.kd #brain .bn-chip.hl{border-color:var(--bn-on);color:var(--color-fg)}
+.kd #brain .bn-panel .bn-sub{margin-top:8px}
+
+.kd #brain .bn-tb{width:100%;border-collapse:collapse;font-size:12.5px}
+.kd #brain .bn-tb th{font-weight:400;color:var(--color-fg-muted);text-align:left;padding:0 4px 4px;font-size:11px}
+.kd #brain .bn-tb td{padding:3px 4px;vertical-align:middle}
+.kd #brain .bn-bar{display:inline-block;width:64px;height:6px;border-radius:3px;background:var(--color-panel);overflow:hidden;vertical-align:middle}
+.kd #brain .bn-bar i{display:block;height:100%;background:var(--bn-on)}
+.kd #brain .bn-bar.b i{background:color-mix(in srgb,var(--bn-on) 50%,var(--bn-ok))}
+
+.kd #brain .bn-rank{list-style:none;margin:0;padding:0;font-size:12.5px}
+.kd #brain .bn-rank li{display:grid;grid-template-columns:1fr auto;gap:0 8px;padding:4px 6px;border-radius:7px}
+.kd #brain .bn-rank li.top{background:color-mix(in srgb,var(--bn-on) 12%,transparent);font-weight:600}
+.kd #brain .bn-rank small{grid-column:1/-1;font-weight:400;color:var(--color-fg-muted);font-size:11px}
+.kd #brain .bn-rank em{font-style:normal;font-size:11px}
+.kd #brain .bn-rank em.up{color:var(--bn-ok)} .kd #brain .bn-rank em.dn{color:var(--bn-bad)}
+
+.kd #brain .bn-json{margin:0;font:11.5px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;word-break:break-word;background:var(--color-panel);border-radius:8px;padding:8px;max-height:220px;overflow:auto}
+
+.kd #brain .bn-ck{list-style:none;margin:0;padding:0;font-size:12.5px}
+.kd #brain .bn-ck li{display:grid;grid-template-columns:12px 1fr;gap:0 8px;align-items:center;padding:2px 0}
+.kd #brain .bn-ck li i{width:9px;height:9px;border-radius:50%;background:var(--bn-ok)}
+.kd #brain .bn-ck li.warn i{background:var(--bn-warn)} .kd #brain .bn-ck li.bad i{background:var(--bn-bad)}
+.kd #brain .bn-ck small{grid-column:2;color:var(--color-fg-muted);font-size:11px}
+.kd #brain .bn-gate{margin-top:8px;font-size:12px;font-weight:600;padding:5px 9px;border-radius:8px;text-align:center}
+.kd #brain .bn-gate.ok{color:var(--bn-ok);background:color-mix(in srgb,var(--bn-ok) 12%,transparent)}
+.kd #brain .bn-gate.bad{color:var(--bn-bad);background:color-mix(in srgb,var(--bn-bad) 12%,transparent)}
+
+.kd #brain .bn-cv{display:block;max-width:100%;height:auto;border-radius:6px;image-rendering:pixelated;border:1px solid var(--color-border-line)}
+.kd #brain .bn-label{margin:10px 0 8px;font-weight:600;font-size:14px;display:flex;flex-direction:column}
+.kd #brain .bn-label small{font:400 11px ui-monospace,monospace;color:var(--color-fg-muted)}
+.kd #brain .bn-label.l0{color:var(--bn-ok)} .kd #brain .bn-label.l2{color:var(--bn-warn)} .kd #brain .bn-label.l4{color:var(--bn-bad)}
+
+/* Vòng học */
+.kd #brain .bn-loop{display:block;width:100%;height:auto;max-height:300px}
+.kd #brain .bn-loop .ring{fill:none;stroke:var(--color-border-line);stroke-width:1.5;stroke-dasharray:4 6}
+.kd #brain .bn-loop .lp rect,.kd #brain .bn-loop .ftn rect{fill:var(--color-bg);stroke:var(--color-border-line);stroke-width:1.2;transition:all .3s}
+.kd #brain .bn-loop text{fill:var(--color-fg);font-size:13px;font-weight:600;text-anchor:middle}
+.kd #brain .bn-loop text.s{fill:var(--color-fg-muted);font-size:10.5px;font-weight:400}
+.kd #brain .bn-loop .lp.pulse rect{stroke:var(--bn-on);stroke-width:2;fill:color-mix(in srgb,var(--bn-on) 14%,var(--color-bg))}
+.kd #brain .bn-loop .ftn rect{stroke-dasharray:5 4}
+.kd #brain .bn-loop .ft{fill:none;stroke:var(--color-fg-muted);stroke-width:1.2;stroke-dasharray:5 4}
+.kd #brain .bn-loop marker path{fill:var(--color-fg-muted)}
+.kd #brain .bn-gatebar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+/* Bản 2: port logic backend */
+.kd #brain .bn-node.warn{color:var(--color-fg);border-color:var(--bn-warn)}
+.kd #brain .bn-node.warn b{background:var(--bn-warn);color:var(--color-bg)}
+.kd #brain .bn-verdict .warn{color:var(--bn-warn)}
+.kd #brain .bn-chip.warn{color:var(--bn-warn);border-color:color-mix(in srgb,var(--bn-warn) 45%,transparent)}
+.kd #brain .bn-mono{font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--color-panel);border-radius:6px;padding:4px 7px;margin:3px 0 7px;word-break:break-word}
+.kd #brain .bn-tb tr.pick td:first-child{font-weight:600}
+.kd #brain .bn-tb tr.low{opacity:.45}
+.kd #brain .bn-tb td small{display:block;font-size:10.5px;color:var(--color-fg-muted)}
+.kd #brain .bn-thr{position:relative;height:22px;margin:8px 0 2px;border-top:1px solid var(--color-border-line)}
+.kd #brain .bn-thr span{position:absolute;top:3px;transform:translateX(-50%);font:10.5px ui-monospace,monospace;color:var(--color-fg-muted);white-space:nowrap}
+.kd #brain .bn-thr span::before{content:"";position:absolute;left:50%;top:-7px;height:6px;border-left:1px dashed var(--color-fg-muted)}
+.kd #brain .bn-thr i{position:absolute;top:-5px;width:9px;height:9px;margin-left:-4px;border-radius:50%;background:var(--bn-on)}
+.kd #brain .bn-miss{margin-top:8px;padding:8px;border:1px dashed var(--bn-bad);border-radius:9px;display:flex;flex-direction:column;gap:6px;font-size:12.5px}
+.kd #brain .bn-miss b{color:var(--bn-bad)}
+.kd #brain .bn-up{display:inline-flex;cursor:pointer;font-size:12px;border:1px solid var(--color-border-line);border-radius:999px;padding:3px 10px;background:var(--color-bg);align-self:flex-start}
+.kd #brain .bn-up:hover{border-color:var(--color-fg-muted)}
+.kd #brain .bn-up input{position:absolute;width:1px;height:1px;opacity:0}
+.kd #brain .bn-up:focus-within{outline:2px solid var(--color-accent);outline-offset:2px}
+.kd #brain .bn-route{display:flex;gap:6px;margin-top:8px;font-size:12px}
+.kd #brain .bn-route span{padding:3px 9px;border-radius:7px;border:1px solid var(--color-border-line)}
+.kd #brain .bn-route .off{color:var(--color-fg-muted);text-decoration:line-through}
+.kd #brain .bn-route .on{border-color:var(--bn-ok);color:var(--bn-ok)}
+.kd #brain .bn-empty{font-size:12.5px;color:var(--color-fg-muted);padding:18px 0;text-align:center;border:1px dashed var(--color-border-line);border-radius:8px}
+.kd #brain .bn-panel .btn.sm{margin:4px 6px 0 0}
+.kd #brain .bn-kres{margin-top:4px}
+.kd #brain .bn-kh{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.kd #brain .bn-kh li{border:1px solid var(--color-border-line);border-radius:9px;padding:7px 10px;background:var(--color-bg)}
+.kd #brain .bn-kh li.top{border-color:var(--bn-on)}
+.kd #brain .bn-kh-h{display:flex;align-items:center;gap:6px;font-size:12px}
+.kd #brain .bn-kh-h code{font:11.5px ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all}
+.kd #brain .bn-kh-x{font-size:12.5px;color:var(--color-fg-muted);margin:3px 0}
+.kd #brain .bn-kh-s{display:flex;flex-wrap:wrap;gap:4px 10px;font:11px ui-monospace,monospace;color:var(--color-fg-muted)}
+.kd #brain .bn-kh-s .dn{color:var(--bn-bad)}
+.kd #brain .bn-dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--color-fg-muted)}
+.kd #brain .bn-dot.t-verified_workshop{background:var(--bn-ok)} .kd #brain .bn-dot.t-knitpaint_package{background:var(--bn-on)}
+.kd #brain .bn-dot.t-pending_workshop{background:var(--bn-warn)} .kd #brain .bn-dot.t-external_unverified{background:var(--bn-bad)}
+.kd #brain .bn-know .bn-exs button{font:inherit;font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--color-border-line);background:var(--color-bg);color:var(--color-fg-muted);cursor:pointer}
+.kd #brain .bn-kho{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.kd #brain .bn-kb{display:flex;flex-direction:column;align-items:center;gap:2px;width:62px;font-size:10.5px;text-align:center;color:var(--color-fg-muted)}
+.kd #brain .bn-kb canvas,.kd #brain .bn-kb em{width:36px;height:36px;border-radius:7px;border:2px solid var(--color-border-line);image-rendering:pixelated}
+.kd #brain .bn-kb em{display:grid;place-items:center;font-style:normal;font-size:9px;background:var(--color-panel);color:var(--color-fg)}
+.kd #brain .bn-kb.l0 canvas,.kd #brain .bn-kb.l0 em{border-color:var(--bn-ok)}
+.kd #brain .bn-kb.l4 canvas,.kd #brain .bn-kb.l4 em{border-color:var(--bn-bad)}
+.kd #brain .bn-kb small{line-height:1.2}
+@media(prefers-reduced-motion:reduce){.kd #brain *{transition:none!important}}

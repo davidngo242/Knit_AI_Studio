@@ -374,8 +374,9 @@
     if (rec) srcs.push({n: rec.name, l: labelOf(rec)});
     if (it.missing.length && !drawn) srcs.push({n: it.missing.join(', '), l: 'external_unverified'});
     const order = LABELS(); const label = srcs.reduce((a, s) => (order.indexOf(s.l) > order.indexOf(a) ? s.l : a), order[0]);
-    const hardBad = ck.some((c) => c.s === 'bad') || (label === 'external_unverified' && !drawn && !(rec && rec.cells));
-    const state = it.missing.length && !drawn ? 'missing' : hardBad ? 'blocked' : drawn ? 'drawn' : (!it.motifFound || it.leftover.length) ? 'ask' : 'ok';
+    /* SPEC-BONAO-01 2.3: nhãn external_unverified (ảnh tải lên, bản tự vẽ chưa duyệt) không tự xuất .DAT */
+    const hardBad = ck.some((c) => c.s === 'bad') || label === 'external_unverified';
+    const state = it.missing.length && !drawn ? 'missing' : drawn ? 'drawn' : hardBad ? 'blocked' : (!it.motifFound || it.leftover.length) ? 'ask' : 'ok';
     const blocked = hardBad || state === 'ask'; /* chưa rõ câu thì chưa cho xuất */
     return {raw, it, gauge, cands, cells, src, rec, recipe, ck, srcs, label, blocked, state, drawn, cols: it.colors.slice(0, 2)};
   }
@@ -442,7 +443,7 @@
       node.classList.remove('on'); node.classList.add(bad ? 'bad' : warn ? 'warn' : 'done');
     }
     const [cls, txt] = VERDICT[r.state];
-    $('.bn-verdict').innerHTML = '<b class="' + cls + '">' + txt + '</b>' + (r.state === 'missing' ? ' · khóa xuất .DAT, tải ảnh để thêm vào kho' : r.state === 'ask' ? ' · ' + (r.it.leftover.length ? 'còn từ chưa hiểu' : 'chưa nói họa tiết') : ' · ' + esc(M.labels[r.label] || r.label));
+    $('.bn-verdict').innerHTML = '<b class="' + cls + '">' + txt + '</b>' + (r.state === 'missing' ? ' · khóa xuất .DAT, tải ảnh để thêm vào kho' : r.state === 'ask' ? ' · ' + (r.it.leftover.length ? 'còn từ chưa hiểu' : 'chưa nói họa tiết') : ' · ' + esc(M.labels[r.label] || r.label) + (r.state === 'drawn' && r.blocked ? ' · khóa xuất .DAT' : ''));
     loopPulse(r.state === 'missing' ? [2] : [2, 3, 4]);
     if (r.state === 'missing') tryDraw(r, id);
   }

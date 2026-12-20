@@ -13,6 +13,7 @@ import { docFromRecord, defaultRatio } from "@/lib/knit/docio";
 import { localParse } from "@/lib/knit/localParse";
 import type { BlockGrid, GaugeId, GaugeInfo } from "@/lib/knit/types";
 import IntentPanel from "./IntentPanel";
+import MotifDraw from "./MotifDraw";
 import MotifUpload from "./MotifUpload";
 import SegmentPanel from "./SegmentPanel";
 import { useIntent } from "./useIntent";
@@ -397,7 +398,9 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
                 )}
                 {!!ai.intent?.missing?.length && online === true && !wz.aiImg && (
                   <div className="block warn" style={{ marginTop: 8, display: "block" }}>
-                    <span><Icon n="info" /> {t("Kho họa tiết chưa có: {w}. Chọn họa tiết khác, hoặc thêm vào kho từ ảnh.", { w: ai.intent.missing.join(", ") })}</span>
+                    <span><Icon n="info" /> {t("Kho họa tiết chưa có: {w}. Để Bộ não tự vẽ, chọn họa tiết khác, hoặc thêm vào kho từ ảnh.", { w: ai.intent.missing.join(", ") })}</span>
+                    <MotifDraw key={"d" + ai.intent.missing[0]} text={ai.intent.missing[0]} gauge={pg} colors={ai.intent.colors.slice(0, 2)}
+                      onDone={(b) => { setWz((w) => ({ ...w, blockPick: b.id })); setMotifRev((n) => n + 1); app.toast(t("Đã thêm “{name}” vào kho họa tiết", { name: b.name })); }} />
                     <MotifUpload key={ai.intent.missing[0]} name0={ai.intent.missing[0]} gauge={pg}
                       onDone={(b) => { setWz((w) => ({ ...w, blockPick: b.id })); setMotifRev((n) => n + 1); app.toast(t("Đã thêm “{name}” vào kho họa tiết", { name: b.name })); }} />
                   </div>

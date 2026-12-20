@@ -1,0 +1,208 @@
+"""Bộ não tự vẽ họa tiết khi kho chưa có (engine.motif_draw, app.ai.draw, /api/motifs/draw)."""
+
+import numpy as np
+import pytest
+from fastapi.testclient import TestClient
+
+from app.ai import draw, providers, rules, service
+from app.library import motifs
+from app.main import app
+from engine import motif_blocks as mb
+from engine import motif_draw as md
+
+client = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def _rules_only(tmp_path, monkeypatch):
+    monkeypatch.setenv("KNITAI_AI_CONFIG_PATH", str(tmp_path / "ai.json"))
+    monkeypatch.delenv("KNITAI_AI_PROVIDER", raising=False)
+    monkeypatch.setenv("KNITAI_EMBED", "ngram")
+    monkeypatch.setenv("KNITAI_RERANK", "lexical")
+    motifs._index_cache = None
+
+
+# ---------------- engine.motif_draw ----------------
+
+@pytest.mark.parametrize("gauge", ["7G", "12G"])
+@pytest.mark.parametrize("n_colors", [2, 3])
+def test_every_pictogram_repairs_to_pass_checks(gauge, n_colors):
+    lim = mb.float_limit(gauge)
+    for p in md.PICTOGRAMS:
+        d = md.repair(p.cells, gauge, n_colors)
+        a = np.asarray(d.cells)
+        assert d.checks["ok"], (p.id, d.checks)
+        assert mb.float_report(a, lim).ok, p.id
+        assert max(a.shape) <= md.size_of(gauge)["max"] + 2 * max(md.MARGIN), p.id
+        assert max(len(np.unique(r)) for r in a) <= md.max_colors_per_row(gauge)
+        if n_colors == 2:
+            assert a.max() <= 1
+
+
+def test_pictograms_cover_common_subjects():
+    assert len(md.PICTOGRAMS) >= 20
+    for word in ["con rùa", "con rua", "turtle", "tuần lộc", "quả táo", "con mèo đen", "butterfly"]:
+        assert md.find_pictogram(word) is not None, word
+    assert md.find_pictogram("con rùa").id == "rua"
+    assert md.find_pictogram("khủng long") is None
+    assert md.find_pictogram("ô vuông") is None  # "ô" một chữ không khớp cái ô (dễ nhầm caro)
+
+
+def test_tie_down_breaks_long_floats_on_wrapped_row():
+    row = np.array([[1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1]])  # nền trôi 0, sợi 1 trôi 11 (và qua mối nối)
+    out, n = md.tie_down(row, 4)
+    assert n > 0
+    assert mb.float_report(out, 4).ok
+    assert out[0, 0] == 1 and out[0, 12] == 1  # mũi cũ giữ nguyên
+
+
+def test_clean_specks_drops_lone_yarn_but_keeps_holes():
+    a = np.zeros((7, 7), dtype=np.int16)
+    a[1:5, 1:5] = 1
+    a[2, 2] = 0       # mắt: lỗ nền trong thân, giữ
+    a[6, 6] = 1       # mũi lẻ giữa nền, bỏ
+    out, n = md.clean_specks(a)
+    assert n == 1 and out[6, 6] == 0 and out[2, 2] == 0 and out[1, 1] == 1
+
+
+def test_parse_rows_and_fit():
+    cells = md.parse_rows(["..#..", ".###.", "#####", "  "])
+    assert cells.shape == (3, 5)
+    big = np.ones((40, 30), dtype=np.int16)
+    small, note = md.fit(big, "12G")
+    assert max(small.shape) == 24 and note
+    with pytest.raises(ValueError):
+        md.parse_rows([".....", "....."])
+
+
+# ---------------- app.ai.draw ----------------
+
+def test_subject_of_strips_cues_and_colors():
+    assert draw.subject_of("hình con rùa xanh lá") == ("con rùa", "rùa")
+    assert draw.subject_of("họa tiết quả táo") == ("quả táo", "quả táo")
+    assert draw.is_protected("con Pikachu vàng") and not draw.is_protected("con rùa")
+
+
+def test_draw_offline_uses_pictogram_with_unverified_label():
+    r = draw.draw("con rùa")
+    assert r["via"] == "dung_san" and r["subject"] == "con rùa"
+    assert r["label"] == "external_unverified" and r["ok"]
+    b = r["block"]
+    assert b["checks"]["ok"] and b["float"]["ok"] and b["thumb"].startswith("data:image/png")
+    assert "rùa" in r["aliases"]
+
+
+def test_draw_unknown_offline_asks_for_model_or_image():
+    r = draw.draw("con khủng long")
+    assert r["via"] is None and r["block"] is None
+    assert "Ollama" in r["message"]
+
+
+def test_draw_refuses_protected_characters():
+    r = draw.draw("chuột Mickey")
+    assert r["via"] is None and r.get("refused")
+
+
+def _fake_model(monkeypatch, answer):
+    calls = []
+    monkeypatch.setattr(draw, "_model_provider", lambda: "ollama")
+
+    def fake(pid, system, user, schema):
+        calls.append(user)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+    monkeypatch.setattr(providers, "call_json", fake)
+    return calls
+
+
+DINO = ["......####....", ".....######...", ".....##.####..", ".....#######..", "#....####.....",
+        "##..######....", ".##########...", "..#########...", "...#######....", "...##...##....", "...##...##...."]
+
+
+def test_draw_with_model_repairs_its_grid(monkeypatch):
+    calls = _fake_model(monkeypatch, {"refuse": False, "name_vi": "khủng long", "name_en": "dinosaur", "rows": DINO})
+    r = draw.draw("con khủng long", gauge="12G")
+    assert calls == ["Vẽ: con khủng long"]
+    assert r["via"] == "model" and r["provider"] == "ollama" and r["ok"]
+    assert "dinosaur" in r["aliases"]
+    assert any("mũi đỡ sợi" in f for f in r["block"]["fixes"])
+
+
+def test_pictogram_first_unless_model_preferred(monkeypatch):
+    calls = _fake_model(monkeypatch, {"refuse": False, "name_vi": "rùa", "rows": DINO})
+    assert draw.draw("con rùa")["via"] == "dung_san" and calls == []
+    assert draw.draw("con rùa", prefer_model=True)["via"] == "model" and calls
+
+
+def test_draw_model_bad_output_falls_back_to_pictogram(monkeypatch):
+    _fake_model(monkeypatch, {"refuse": False, "rows": ["xyz", "abc"]})
+    r = draw.draw("con rùa", prefer_model=True)
+    assert r["via"] == "dung_san" and r["notes"]
+    _fake_model(monkeypatch, providers.ProviderError("Hết thời gian chờ phản hồi"))
+    r = draw.draw("con mèo", prefer_model=True)
+    assert r["via"] == "dung_san" and "Hết thời gian" in r["notes"][0]
+
+
+def test_draw_model_refusal_is_reported(monkeypatch):
+    _fake_model(monkeypatch, {"refuse": True, "reason": "nhân vật có bản quyền", "rows": []})
+    r = draw.draw("con khủng long")
+    assert r["via"] is None and r["refused"]
+
+
+def test_approve_puts_drawing_in_library_and_next_search_finds_it():
+    r = draw.draw("con rùa")
+    rec = draw.save(r["subject"], r["block"]["cells"], aliases=r["aliases"], colors=r["block"]["colors"],
+                    via=r["via"])
+    assert rec["label"] == "synthetic_draft" and rec["status"] == "named" and rec["source"]["kind"] == "draw"
+    motifs._index_cache = None
+    again = draw.draw("hình con rùa")
+    assert again["via"] == "kho" and again["block_id"] == rec["id"]
+    # câu gõ tự do ở bước Mô tả hoa văn chọn luôn khối vừa duyệt
+    intent = service.parse("áo len 12G con rùa nền kem")
+    assert intent.block_id == rec["id"] and not intent.missing
+
+
+def test_save_rejects_protected_and_bad_grids():
+    with pytest.raises(ValueError):
+        draw.save("pikachu", [[0, 1], [1, 0]])
+    with pytest.raises(ValueError):
+        draw.save("rùa", [[0, 5], [1, 0]])
+
+
+# ---------------- API ----------------
+
+def test_api_draw_and_save_round_trip():
+    r = client.post("/api/motifs/draw", json={"text": "con thỏ", "gauge": "7G", "colors": ["#ffffff", "#b3362f"]})
+    assert r.status_code == 200
+    d = r.json()
+    assert d["via"] == "dung_san" and d["block"]["colors"][:2] == ["#ffffff", "#b3362f"]
+    s = client.post("/api/motifs/draw/save", json={"name": d["subject"], "aliases": d["aliases"],
+                                                   "cells": d["block"]["cells"], "colors": d["block"]["colors"],
+                                                   "gauge": "7G", "via": d["via"]})
+    assert s.status_code == 200 and s.json()["label"] == "synthetic_draft"
+    motifs._index_cache = None
+    found = client.get("/api/motifs/search", params={"q": "con thỏ"}).json()["items"]
+    assert found and found[0]["id"] == s.json()["id"]
+    bad = client.post("/api/motifs/draw/save", json={"name": "logo nike", "cells": [[0, 1]]})
+    assert bad.status_code == 422
+
+
+def test_rules_color_words_still_cover_draw_stripping():
+    assert any(w == "xanh lá" for w, _, _ in rules.COLOR_WORDS)
+
+
+def test_partial_pictogram_match_is_flagged_and_not_aliased():
+    r = draw.draw("con cá voi")
+    assert r["via"] == "dung_san" and any("dùng tạm" in n for n in r["notes"])
+    assert "cá" not in r["aliases"] and "fish" not in r["aliases"]
+
+
+def test_dash_page_copy_of_pictograms_is_in_sync():
+    """brain-draw.js (tab Bộ não AI) giữ bản sao hình dựng sẵn: lệch thì chạy gen_brain_draw.py."""
+    import subprocess
+    import sys
+    from pathlib import Path
+    script = Path(__file__).resolve().parents[2] / "scripts" / "dash" / "page" / "gen_brain_draw.py"
+    r = subprocess.run([sys.executable, str(script), "--check"], capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout + r.stderr

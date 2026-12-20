@@ -15,6 +15,7 @@ from fastapi import APIRouter, File, Form, HTTPException, Query, UploadFile
 from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel, Field
 
+from app.ai import draw as drawing
 from app.library import motifs
 
 router = APIRouter(prefix="/api/motifs", tags=["motifs"])
@@ -42,6 +43,42 @@ def list_motifs(status: str | None = Query(None, pattern="^(named|unnamed)$")) -
 def search_motifs(q: str = Query(min_length=1, max_length=200), k: int = Query(5, ge=1, le=20)) -> dict:
     return {"items": [{**motifs.public(r), "score": h.score, "via": h.via, "matched": h.matched}
                       for h, r in motifs.search(q, k)]}
+
+
+class DrawRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=200, description="chủ thể cần vẽ, ví dụ \"con rùa\"")
+    gauge: str = Field("12G", pattern="^(7G|12G)$")
+    colors: list[str] = Field(default_factory=list, max_length=3, description="hex: nền, sợi chính, sợi phụ")
+    n_colors: int = Field(2, ge=2, le=3)
+    use_model: bool = True
+    prefer_model: bool = Field(False, description="hỏi model trước cả hình dựng sẵn (nút Vẽ lại)")
+
+
+@router.post("/draw")
+def motif_draw(body: DrawRequest) -> dict:
+    """Bộ não tự vẽ chủ thể kho chưa có (chưa lưu). Bản vẽ mang nhãn phỏng đoán, khóa xuất .DAT."""
+    return drawing.draw(body.text, gauge=body.gauge, colors=body.colors, n_colors=body.n_colors,
+                        use_model=body.use_model, prefer_model=body.prefer_model)
+
+
+class DrawSave(BaseModel):
+    name: str = Field(min_length=1, max_length=60)
+    aliases: list[str] = Field(default_factory=list, max_length=30)
+    cells: list[list[int]] = Field(min_length=1, max_length=60)
+    colors: list[str] = Field(default_factory=list, max_length=3)
+    gauge: str = Field("12G", pattern="^(7G|12G)$")
+    via: str = Field("", max_length=20)
+
+
+@router.post("/draw/save")
+def motif_draw_save(body: DrawSave) -> dict:
+    """Thợ duyệt bản vẽ: kiểm lại rồi đưa vào kho (nhãn "chưa dệt thử"), lần sau tìm thấy bằng từ vừa gõ."""
+    try:
+        rec = drawing.save(body.name, body.cells, aliases=body.aliases, colors=body.colors, gauge=body.gauge,
+                           via=body.via)
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from e
+    return motifs.public(rec, with_cells=True)
 
 
 @router.get("/{bid}")

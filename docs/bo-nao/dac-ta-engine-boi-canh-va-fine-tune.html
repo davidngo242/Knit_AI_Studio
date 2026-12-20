@@ -12,7 +12,7 @@ td{padding:6px 8px;border:1px dotted #9ca3af;vertical-align:top}code{font-family
 </head>
 <body>
 <h1>SPEC-BONAO-01 · Bộ não KnitAI: 3 thư viện bối cảnh, bộ nhớ xưởng và lộ trình fine-tune</h1>
-<p class="meta">Trạng thái: hướng đã được David duyệt ngày 14/12/2026; 3 câu còn lại David giao Claude chốt cùng ngày (mục 3), David đổi được bất cứ lúc nào. Cập nhật 20/12/2026 (David giao làm ngay): <code>motif_blocks</code>, tìm kiếm (RAG) và lớp hiểu câu gõ tự do đã có code (mục 2.8); phần còn lại chưa có code. Từ G0, G1, G2, c17, c18, c19, d14 hiểu theo bảng Thuật ngữ và Phiếu chốt trong spec (<code>../spec-knit-ai-design.html#thuat-ngu</code>).</p>
+<p class="meta">Trạng thái: hướng đã được David duyệt ngày 14/12/2026; 3 câu còn lại David giao Claude chốt cùng ngày (mục 3), David đổi được bất cứ lúc nào. Cập nhật 20/12/2026 (David giao làm ngay): <code>motif_blocks</code>, tìm kiếm (RAG) và lớp hiểu câu gõ tự do đã có code (mục 2.8); tự vẽ họa tiết khi kho chưa có đã có code (mục 2.9); phần còn lại chưa có code. Từ G0, G1, G2, c17, c18, c19, d14 hiểu theo bảng Thuật ngữ và Phiếu chốt trong spec (<code>../spec-knit-ai-design.html#thuat-ngu</code>).</p>
 
 <div class="key"><b>Ý chính</b>
 <ul>
@@ -88,6 +88,23 @@ td{padding:6px 8px;border:1px dotted #9ca3af;vertical-align:top}code{font-family
 <li>Cắt .DAT chỉ lấy vùng mã màu (101 trở lên: Jacquard 101–104, màu đăng ký package 2xx); hoa văn nổi bằng mũi phải/trái (1/2) chưa cắt. Thử trên 14 .DAT của <code>pm.zip</code> và G0: 5 khối, không có hình con vật; kho cần .DAT có hoa văn hình từ xưởng.</li>
 <li>Kho tri thức kỹ thuật (docs/ky-thuat, bảng mã KnitPaint, <code>machines.json</code>) dùng cùng lõi <code>app/search</code> (PR #227, <code>docs/bo-nao/kho-tri-thuc-ky-thuat.md</code>). Kho họa tiết chuyển sang lõi này ngày 20/12 và bỏ lõi riêng <code>app/rag</code>.</li>
 <li>Đo: G1-EVAL 20/20 (giữ Q07 báo chưa có tuần lộc khi kho chưa có); bộ câu gõ tự do <code>docs/test-log/tu-do-eval.md</code>.</li>
+</ul>
+
+<h3>2.9. Tự vẽ họa tiết khi kho chưa có (làm 20/12/2026)</h3>
+<p>Mục tiêu (David 20/12): gõ con vật, đồ vật kho chưa có (ví dụ "con rùa") thì Bộ não tự nhận diện chủ thể, tự vẽ lưới mũi, tự sửa cho qua bộ kiểm; thợ duyệt thì vào kho với từ vừa gõ, lần sau tìm thấy ngay. Dựng thử trước trên tab Bộ não AI của Dash Knit (<code>scripts/dash/page/brain-draw.js</code>, thẻ "Tự vẽ khi kho chưa có"), rồi mới viết code.</p>
+<table><tr><th>Bước</th><th>Làm gì</th><th>Ở đâu</th></tr>
+<tr><td>1. Nhận diện</td><td>Lấy chủ thể từ phần câu kho không hiểu (<code>missing</code> của lớp câu tự do): bỏ từ báo họa tiết ("hình", "họa tiết"), bỏ tên màu, giữ "con" để hiển thị, lõi để tra ("con rùa" → "rùa")</td><td><code>backend/app/ai/draw.py</code> <code>subject_of</code></td></tr>
+<tr><td>2. Tìm kho</td><td>Từ gọi đã có (thợ duyệt lần trước) thì dùng luôn, không vẽ lại</td><td><code>app.library.motifs.search</code></td></tr>
+<tr><td>3. Vẽ</td><td>Thứ tự: hình dựng sẵn khớp trọn tên (24 hình KnitAI tự vẽ, không cần mạng: rùa, cá, mèo, chó, chim, thỏ, voi, bướm, gà, vịt, cú, gấu, ngựa, tuần lộc, nấm, táo, trăng, mặt trời, nhà, thuyền, ô, chuông, hộp quà, kẹo gậy) → model đang chọn cho việc "Hiểu mô tả" (Ollama, Gemini free, dịch vụ tương thích OpenAI; Claude API chỉ khi xưởng bật) vẽ lưới JSON <code>.</code> <code>#</code> <code>+</code> → hình dựng sẵn khớp một phần ("cá voi" → hình cá, ghi rõ là hình tạm). Nút "Nhờ model vẽ lại" hỏi model trước. Lưới model sai khuôn, quá nhỏ hoặc gần kín ô thì bỏ, quay về hình dựng sẵn</td><td><code>backend/engine/pictograms.py</code>, <code>draw.py</code></td></tr>
+<tr><td>4. Tự sửa</td><td>Thu về khổ hợp cỡ kim (12G: 12–24 mũi, 7G: 8–14, giữ tỉ lệ); khối 2 màu mặc định (sợi phụ thành lỗ nền); bỏ mũi sợi đứng một mình giữa nền; giới hạn số màu mỗi hàng; thêm nền quanh hình; thêm mũi đỡ sợi cho mọi đoạn trôi dài quá ngưỡng float, tính cả mối nối khi lặp, hai hàng liền kề lệch nhau, sợi phụ đỡ trong thân hình. Ghi lại từng bước đã sửa để thợ thấy</td><td><code>backend/engine/motif_draw.py</code></td></tr>
+<tr><td>5. Bộ kiểm</td><td>Float khi lặp 3×3 ≤ <code>float_max_stitches</code>, ≤ <code>max_colors_per_row</code> màu mỗi hàng (số tạm trong <code>presets/machines.json</code>, chờ xưởng). Cả 24 hình dựng sẵn qua bộ kiểm ở 7G và 12G</td><td><code>motif_draw.checks</code></td></tr>
+<tr><td>6. Nhãn</td><td>Bản vẽ chưa duyệt: <code>external_unverified</code> (phỏng đoán, khóa xuất .DAT). Thợ duyệt: máy chủ kiểm lại lưới rồi lưu vào kho, nhãn <code>synthetic_draft</code> (đã qua bộ kiểm, chưa dệt thử). Dệt đạt ở xưởng thì đổi <code>verified_workshop</code></td><td><code>POST /api/motifs/draw</code>, <code>POST /api/motifs/draw/save</code></td></tr>
+</table>
+<ul>
+<li>Không vẽ nhân vật, logo, thương hiệu có bản quyền: chặn bằng danh sách ngắn trước khi gọi model; model được dặn từ chối; lưu vào kho cũng chặn.</li>
+<li>Giao diện: ở bước Mô tả hoa văn, họa tiết kho chưa có hiện khung "Bộ não tự vẽ" (xem trước, bộ kiểm, các bước đã sửa, nút "Duyệt, thêm vào kho"), cạnh khung thêm từ ảnh (<code>frontend/src/components/views/MotifDraw.tsx</code>).</li>
+<li>Trang Dash Knit gọi Claude qua quyền "sample" của trang (dùng tài khoản Claude của người mở, không phải API trả phí) để vẽ từ lạ; không được gọi thì dùng hình dựng sẵn. Danh sách hình trên trang sinh từ <code>pictograms.py</code>: <code>python scripts/dash/page/gen_brain_draw.py</code>.</li>
+<li>Chưa làm: chưa đo chất lượng hình model thật vẽ (Ollama, Gemini chưa gọi thật); chưa dệt thử khối tự vẽ nào; mũi đỡ sợi là cách chung, xưởng có thể muốn dùng mặt sau mắt chim thay vì chấm đỡ (chờ P1 câu 11).</li>
 </ul>
 
 <h2>3. Ba câu đã chốt (14/12/2026)</h2>

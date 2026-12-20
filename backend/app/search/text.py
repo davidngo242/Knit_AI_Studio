@@ -83,3 +83,77 @@ def char_ngrams(s: str, ns: Iterable[int] = (3, 4)) -> list[str]:
                 continue
             out.extend(f[i : i + n] for i in range(len(f) - n + 1))
     return out
+
+
+# --- khớp cụm từ gọi khi gõ sai (kho họa tiết, chuyển từ app/rag 20/12) -----------------------
+
+def folded_tokens(s: str) -> list[str]:
+    """Các từ ở dạng bỏ dấu, giữ cả từ hư (để giữ vị trí từ trong câu)."""
+    return [fold(w) for w in words(s)]
+
+
+def fold_words(s: str) -> str:
+    """Câu bỏ dấu, các từ cách nhau một khoảng trắng, bỏ dấu câu."""
+    return " ".join(folded_tokens(s))
+
+
+def levenshtein(a: str, b: str, cutoff: int | None = None) -> int:
+    """Số phép sửa (thêm, bớt, thay, đổi chỗ hai ký tự liền nhau) để từ ``a`` thành ``b``."""
+    if a == b:
+        return 0
+    if cutoff is not None and abs(len(a) - len(b)) > cutoff:
+        return cutoff + 1
+    prev2: list[int] | None = None
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        cur = [i] + [0] * len(b)
+        for j, cb in enumerate(b, 1):
+            cur[j] = min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb))
+            if prev2 is not None and i > 1 and j > 1 and ca == b[j - 2] and a[i - 2] == cb:
+                cur[j] = min(cur[j], prev2[j - 2] + 1)
+        if cutoff is not None and min(cur) > cutoff:
+            return cutoff + 1
+        prev2, prev = prev, cur
+    return prev[-1]
+
+
+def allowed_typos(n: int) -> int:
+    """Số lỗi gõ chấp nhận theo độ dài (chữ đã bỏ dấu, không tính khoảng trắng).
+
+    Từ ≤ 4 ký tự phải đúng hẳn: bỏ dấu đã làm nhiều từ ngắn trùng nhau ("hồng"/"bông" chỉ cách 1 chữ).
+    """
+    if n <= 4:
+        return 0
+    if n <= 7:
+        return 1
+    return 2
+
+
+def phrase_score(query_tokens: list[str], phrase: str) -> tuple[float, tuple[int, int] | None]:
+    """Độ khớp (0..1) của cụm ``phrase`` trong câu đã tách từ bỏ dấu, và vị trí từ khớp (đầu, cuối).
+
+    1.0: đúng nguyên cụm (bỏ dấu). 0.97: chỉ khác chỗ tách từ ("bongtuyet"). 0.85 / 0.75: sai 1 / 2
+    chữ trong giới hạn :func:`allowed_typos`. 0: không khớp. Cụm một từ ≤ 4 ký tự phải đúng hẳn.
+    """
+    ph = folded_tokens(phrase)
+    if not ph or not query_tokens:
+        return 0.0, None
+    target = "".join(ph)
+    best, span = 0.0, None
+    n = len(ph)
+    for size in {max(1, n - 1), n, n + 1}:
+        for i in range(0, len(query_tokens) - size + 1):
+            window = query_tokens[i:i + size]
+            if size == n and window == ph:
+                return 1.0, (i, i + size)
+            if n == 1 and size == 1 and len(ph[0]) <= 4:
+                continue
+            k = allowed_typos(len(target))
+            if k == 0:
+                continue
+            d = levenshtein("".join(window), target, cutoff=k)
+            if d <= k:
+                s = (0.97, 0.85, 0.75)[d]
+                if s > best:
+                    best, span = s, (i, i + size)
+    return best, span

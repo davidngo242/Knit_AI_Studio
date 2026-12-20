@@ -23,7 +23,9 @@ import unicodedata
 from app.ai import rules
 from app.ai.intent import MOTIF_LABEL, PIECE_LABEL, BlockMatch, DesignIntent, Understood
 from app.library import motifs
-from app.rag.text import fold, phrase_score, tokens
+from app.search.text import fold_words as fold
+from app.search.text import folded_tokens as tokens
+from app.search.text import phrase_score
 from engine.motif_blocks import float_limit
 
 AUTO = 0.75        # khớp từ gọi từ mức này: chọn luôn

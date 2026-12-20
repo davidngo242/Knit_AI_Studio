@@ -24,7 +24,7 @@ const IMAGE_OPS: Ops<ImageAi> = {
   save: imageSaveProvider, disconnect: imageDisconnect, test: imageTest,
   disconnectNote: "nếu đang dùng để tạo hình thì Image AI về Không dùng",
 };
-const USE_LABEL: Record<string, string> = { parse: "hiểu mô tả", explain: "giải thích lỗi", search: "tìm họa tiết theo nghĩa", image: "tạo hình từ mô tả" };
+const USE_LABEL: Record<string, string> = { parse: "hiểu mô tả", explain: "giải thích lỗi", image: "tạo hình từ mô tả" };
 
 function ModuleCard<P>({ m, onChange, ops }: { m: AiModule; onChange: (p: P) => void; ops: Ops<P> }) {
   const app = useApp();

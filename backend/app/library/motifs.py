@@ -9,8 +9,8 @@ Nguồn khối:
   image  ảnh tải lên chuyển thành lưới mũi; luôn gắn nhãn "chưa dệt thử"
 
 Lưu trữ (local-first): ``<thư mục thư viện>/.context/motif_blocks/<id>.json``, đồng bộ cùng kho
-mẫu; xóa là chuyển vào ``.trash/``. Chỉ mục tìm kiếm dựng trong bộ nhớ (``app.rag``), dựng lại
-khi thư mục đổi.
+mẫu; xóa là chuyển vào ``.trash/``. Chỉ mục tìm kiếm dựng trong bộ nhớ trên lõi chung ``app.search``
+(BM25 + vector + xếp hạng lại), cộng khớp từ gọi có lỗi gõ; dựng lại khi thư mục đổi.
 
 CLI::
 
@@ -31,13 +31,16 @@ import sys
 import threading
 import time
 import uuid
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 
 from app.db import library_dir
-from app.rag.index import Doc, Hit, HybridIndex
-from app.rag.text import fold
+from app.search import Doc, HybridIndex, SearchConfig
+from app.search.embed import NgramEmbedder, load_embedder
+from app.search.text import fold_words as fold
+from app.search.text import folded_tokens, index_terms, phrase_score
 from engine import motif_blocks as mb
 
 # Nhãn tin cậy (SPEC-BONAO-01 mục 2.3), từ cao xuống thấp; kết quả lấy nhãn thấp nhất đã dùng
@@ -113,7 +116,7 @@ GRID_SEEDS: list[tuple[str, str, list[str], str]] = [  # (id, tên, từ gọi, 
 SEED_COLORS = ["#efe6d2", "#b3362f"]
 
 _lock = threading.Lock()
-_index_cache: tuple[tuple, HybridIndex, dict[str, dict]] | None = None
+_index_cache: tuple[tuple, "MotifIndex", dict[str, dict]] | None = None
 
 
 def kho_dir() -> Path:
@@ -349,25 +352,85 @@ def _signature() -> tuple:
     return tuple(sorted((p.name, p.stat().st_mtime_ns) for p in d.glob("*.json")))
 
 
-def index() -> tuple[HybridIndex, dict[str, dict]]:
+@dataclass
+class MotifHit:
+    """Một khối hợp câu tìm. ``via``: phrase (tên/từ gọi, kể cả gõ sai, điểm tuyệt đối 0..1),
+    bm25 (trùng từ, gợi ý), semantic (model nhúng ONNX gần nghĩa, gợi ý)."""
+
+    id: str
+    score: float
+    via: str
+    matched: str = ""
+    span: tuple[int, int] | None = None
+
+
+SUGGEST_BM25 = 0.6       # điểm gợi ý khi chỉ trùng từ (không khớp nguyên cụm từ gọi)
+SUGGEST_SEMANTIC = 0.55  # điểm gợi ý khi chỉ gần nghĩa (model nhúng thật)
+SEM_TOP = 3              # theo nghĩa: chỉ lấy vài khối đầu sau xếp hạng lại
+
+
+class MotifIndex:
+    """Từ gọi (khớp cụm, chịu lỗi gõ) + chỉ mục kết hợp ``app.search`` để gợi ý và xếp hạng lại."""
+
+    def __init__(self, recs: list[dict]):
+        self.recs = recs
+        self.phrases = [expand_aliases(r["name"], r.get("aliases", [])) for r in recs]
+        docs = [Doc(id=r["id"], title=r["name"], text=", ".join(ph + r.get("tags", [])))
+                for r, ph in zip(recs, self.phrases)]
+        emb = load_embedder()
+        self.semantic = not isinstance(emb, NgramEmbedder)  # có model nhúng ONNX thật
+        self.hybrid = HybridIndex(docs, embedder=emb)
+        self.terms = [{t for t in index_terms(d.title + " " + d.text) if "_" not in t} for d in docs]
+        self.pos = {r["id"]: i for i, r in enumerate(recs)}
+
+    @staticmethod
+    def _strong(t: str) -> bool:
+        # từ ngắn bỏ dấu dễ trùng nghĩa khác ("bi", "la", "thoi"/"thôi"): chỉ tính khi đủ dài hoặc khớp có dấu
+        return t.startswith("~") or len(t) >= 5
+
+    def search(self, query: str, k: int, min_score: float, semantic: bool) -> list[MotifHit]:
+        q = folded_tokens(query)
+        if not q or not self.recs:
+            return []
+        best: dict[str, MotifHit] = {}
+        for r, phrases in zip(self.recs, self.phrases):
+            ps, span, matched = 0.0, None, ""
+            for p in phrases:
+                sc, sp = phrase_score(q, p)
+                if sc > ps:
+                    ps, span, matched = sc, sp, p
+            if ps:
+                best[r["id"]] = MotifHit(r["id"], round(ps, 4), "phrase", matched, span)
+        qterms = {t for t in index_terms(query) if "_" not in t and self._strong(t)}
+        ranked = self.hybrid.search(query, SearchConfig(k=max(k, 8), rerank=True))
+        for pos, h in enumerate(ranked):
+            i = self.pos[h.doc.id]
+            if h.doc.id in best:
+                continue
+            if qterms & self.terms[i]:
+                best[h.doc.id] = MotifHit(h.doc.id, SUGGEST_BM25, "bm25")
+            elif semantic and self.semantic and h.rank_vector is not None and pos < SEM_TOP:
+                best[h.doc.id] = MotifHit(h.doc.id, SUGGEST_SEMANTIC, "semantic")
+        order = {h.doc.id: n for n, h in enumerate(ranked)}  # thứ tự sau xếp hạng lại
+        hits = [h for h in best.values() if h.score >= min_score]
+        hits.sort(key=lambda h: (-h.score, order.get(h.id, 999), h.id))
+        return hits[:k]
+
+
+def index() -> tuple[MotifIndex, dict[str, dict]]:
     global _index_cache
     sig = (str(kho_dir()), _signature())
     if _index_cache and _index_cache[0] == sig:
         return _index_cache[1], _index_cache[2]
     recs = [r for r in list_blocks() if r.get("status") == "named" and r.get("name")]
-    docs = []
-    for r in recs:
-        phrases = expand_aliases(r["name"], r.get("aliases", []))
-        docs.append(Doc(id=r["id"], phrases=phrases, text=", ".join(phrases + r.get("tags", [])),
-                        meta={"motif": r.get("motif")}))
-    idx = HybridIndex(docs)
+    idx = MotifIndex(recs)
     _index_cache = (sig, idx, {r["id"]: r for r in recs})
     return idx, _index_cache[2]
 
 
-def search(query: str, k: int = 5, *, min_score: float = 0.35, semantic: bool = True) -> list[tuple[Hit, dict]]:
+def search(query: str, k: int = 5, *, min_score: float = 0.35, semantic: bool = True) -> list[tuple[MotifHit, dict]]:
     idx, recs = index()
-    return [(h, recs[h.id]) for h in idx.search(query, k, min_score=min_score, semantic=semantic)]
+    return [(h, recs[h.id]) for h in idx.search(query, k, min_score, semantic)]
 
 
 # ---------------- CLI ----------------

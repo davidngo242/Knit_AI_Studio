@@ -1,6 +1,6 @@
 # STATE: điểm vào cho phiên mới
 
-Cập nhật: 20/12/2026 (giờ VN), Tạo mẫu mới 4 bước (UI-014); trước đó 18/12 soát app so với backend cho G1. Luật mới 17/12: `customer/` (pm.zip, G0.x) được commit lên git (David cho phép; đã đẩy lên 17/12 khi repo còn public, David sẽ chuyển private sau); chỉ `customer/_out/` gitignore; Antigravity chỉ đọc; David tự `git add` file khách, Claude không tự thêm. Phiên nào xong việc thì sửa file này (ngắn, chỉ hiện trạng; lịch sử để ở spec P4/B4 và git log).
+Cập nhật: 20/12/2026 (giờ VN), sau kho họa tiết + câu gõ tự do (PR #229) và Tạo mẫu mới 4 bước (UI-014, PR #230). Luật mới 17/12: `customer/` (pm.zip, G0.x) được commit lên git (David cho phép; đã đẩy lên 17/12 khi repo còn public, David sẽ chuyển private sau); chỉ `customer/_out/` gitignore; Antigravity chỉ đọc; David tự `git add` file khách, Claude không tự thêm. Phiên nào xong việc thì sửa file này (ngắn, chỉ hiện trạng; lịch sử để ở spec P4/B4 và git log).
 
 ## Đang làm: tuần 2 (15–18/12), phần mềm trước, 19–20/12 xuống xưởng
 
@@ -18,10 +18,11 @@ Kế hoạch đầy đủ, tiêu chí xong, thứ tự cắt: `docs/g0/ke-hoach-
 | UI-AUDIT | AG-085..090 (giao diện, English) | Xong, PR #222 (17/12): tab Ghi chữ báo mất kết nối, khóa và hỏi trước khi Đặt lại, đếm N/40, nhãn dễ hiểu; hỏi trước khi bỏ mẫu chưa lưu; khóa Hoàn tác/Làm lại khi rỗng; Studio không tràn khi mất kết nối; English: 22 chỗ lỗi qua `errorText`, lỗi và cảnh báo `/api/dat/*` dịch theo mẫu (`frontend/src/lib/i18n/dat.ts`). lint, 76 test, build pass |
 | DASH-AUDIT | AG-075..084 (Dash Knit) | Xong, PR #223 (17/12): sync_dash đúng trạng thái biên, giờ UTC, overlay lấy pm.json làm nền, `/dash-sync` có db_list + `--overlay` + db_write; trang đã đăng bản sửa (đếm, lọc, bàn phím). Bỏ `decisions`/`blockers` khỏi pm.json 18/12 (David duyệt) |
 | UI-008 | Màn “Ghi chữ vào bo cổ” (Antigravity) | Xong, PR #212 (17/12): tab “Ghi chữ vào bo cổ” ở Xuất xưởng, gọi `/api/dat/inspect` và `/api/dat/text`. lint, 74 test, build pass. Chưa có API P5 nên chưa khóa nút tải theo lỗi đỏ (chỉ cảnh báo khi `diff.outside` ≠ 0); chưa thử trên `.DAT` bo cổ cũ |
+| TU-DO | Bước Mô tả hoa văn hiểu câu gõ tự do; kho họa tiết `motif_blocks` + RAG (David giao 20/12) | PR #229 chờ David duyệt merge. `backend/app/rag/` (lõi tìm dùng chung), `backend/app/ai/freeform.py`, `backend/app/library/motifs.py`, API `/api/motifs`, CLI `python -m engine.motif_blocks`, `python -m app.library.motifs`. G1-EVAL 20/20; bộ câu tự do 20/20 + 4/4 (`docs/test-log/tu-do-eval.md`). Đặc tả: SPEC-BONAO-01 mục 2.8. Còn: kho cần `.DAT` có hoa văn hình từ xưởng (pm.zip chỉ ra 5 khối màu); hoa văn nổi mã 1/2 chưa cắt; chưa đo với Ollama/Gemini thật |
 | SOAT-G1 | Soát app so với backend và engine cho bản G1 | Xong 18/12: `docs/ui-ux/soat-app-vs-backend.md`; phiếu Nháp UI-009..013 (chưa giao). Cần cho G1: UI-009 (P5 có API, khóa nút tải), UI-010 (`.DAT` thân áo trong gói xuất, c17), UI-011 (mẫu con và chữ từ backend). Nên: UI-012 (nối engine Python, tuần 3), UI-013 (nhập `.DAT` cũ, chờ David) |
-| UI-014 | Tạo mẫu mới 4 bước, chọn áo trước (David chốt 20/12) | PR mở 20/12, chờ David duyệt: áo & cỡ kim → bộ mảnh & số đo S/M/L/XL (bộ luật, số tạm) → nguồn → nạp hoa văn (`frontend/src/lib/knit/kit.ts`, `WizardView.tsx`); bỏ AC2.4; BMP 24-bit hiện lại nhưng khóa. lint, 81 test, build pass; chưa thử tay trên trình duyệt |
+| UI-014 | Tạo mẫu mới 4 bước, chọn áo trước (David chốt 20/12) | PR mở 20/12, chờ David duyệt: áo & cỡ kim → bộ mảnh & số đo S/M/L/XL (bộ luật, số tạm) → nguồn → nạp hoa văn (`frontend/src/lib/knit/kit.ts`, `WizardView.tsx`); bỏ AC2.4; BMP 24-bit hiện lại nhưng khóa. lint, 83 test, build pass; chưa thử tay trên trình duyệt |
 
-Test gần nhất: `pytest -q` 816 pass, 1 skip, 1 xfail (17/12, sửa AG-075..084).
+Test gần nhất: `pytest -q` 850 pass, 1 skip, 1 xfail (20/12, kho họa tiết + câu tự do).
 
 ## Việc tiếp theo
 
@@ -29,7 +30,8 @@ Test gần nhất: `pytest -q` 816 pass, 1 skip, 1 xfail (17/12, sửa AG-075..0
 2. P6 phần lệnh đã xong (17/12). Chạy `python -m engine.workshop_pack` trên `.DAT` bo cổ cũ khi có; Chat Duet soạn tờ in (T6 18/12).
 3. David: lấy 2–3 `.DAT` bo cổ polo 12G cũ đã dệt đạt ở buổi xưởng 19–20/12 (không có hạn trước đó; David chỉ ở xưởng được cuối tuần, lúc này làm P1–P6 bằng dữ liệu hiện có), chốt lịch thợ 19–20/12, chữ miếng thử đã chốt 17/12 (không dấu, in hoa, vị trí để ngẫu nhiên).
 4. Buổi xưởng 19–20/12 đủ 7 điều kiện “Sẵn sàng dệt” (kế hoạch tuần 2, mục 5), rồi họp duyệt G0.
-5. Tuần 3: David chọn phiếu Nháp UI-009..013 để giao (phần API Claude làm trước, màn Antigravity sau).
+5. David: gom `.DAT` cũ có hoa văn hình (tuần lộc, cây thông, chữ Noel...) rồi chạy `python -m app.library.motifs import-dat THƯ_MỤC --gauge 12G` hoặc nút Cắt họa tiết ở Thư viện, đặt tên từng khối. Bật model nhúng `paraphrase-multilingual` qua Ollama ở Cài đặt nếu muốn tìm theo nghĩa.
+6. Tuần 3: David chọn phiếu Nháp UI-009..013 để giao (phần API Claude làm trước, màn Antigravity sau).
 
 ## Quyết định gần nhất (đủ ở spec A5)
 

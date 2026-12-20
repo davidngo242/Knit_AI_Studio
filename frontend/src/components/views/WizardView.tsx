@@ -4,15 +4,16 @@ import { useEffect, useRef, useState } from "react";
 import Icon from "../Icon";
 import { tvi, useLang, type TFn } from "@/lib/i18n";
 import { freshWz, go, useApp, vn, type Wizard } from "../store";
-import { getProject, imageAi, imageGenerate, listProjects, type DesignIntent, type ImageAi, type ProjectSummary, errorText } from "@/lib/api";
+import { getMotif, getProject, imageAi, imageGenerate, listProjects, type DesignIntent, type ImageAi, type ProjectSummary, errorText } from "@/lib/api";
 import { MOTN, PALN, PRODUCTS, SAMPLES, pieceOf } from "@/lib/knit/constants";
 import { BASE_SIZE, SIZES, activePart, freshKit, gaugeOf, measOf, measValue, productOf, visibleParts, type Kit } from "@/lib/knit/kit";
 import { drawDesign } from "@/lib/knit/design";
 import { gridSize, recolorCanvas, type Source } from "@/lib/knit/engine";
 import { docFromRecord, defaultRatio } from "@/lib/knit/docio";
 import { localParse } from "@/lib/knit/localParse";
-import type { GaugeId, GaugeInfo } from "@/lib/knit/types";
+import type { BlockGrid, GaugeId, GaugeInfo } from "@/lib/knit/types";
 import IntentPanel from "./IntentPanel";
+import MotifUpload from "./MotifUpload";
 import SegmentPanel from "./SegmentPanel";
 import { useIntent } from "./useIntent";
 
@@ -44,13 +45,14 @@ function kitError(w: Wizard, gauges: Record<GaugeId, GaugeInfo>, name: string, t
 /** Có đổi màu khi biến tấu không: chỉ khi câu nói tới bảng màu hoặc màu cụ thể. */
 const recolors = (it: DesignIntent | null) => !!it && (!!it.palette_id || it.understood.some((u) => u.field === "colors" && u.source !== ""));
 
-function defaultName(w: Wizard, libIntent: DesignIntent | null, aiIntent: DesignIntent | null, t: TFn) {
+function defaultName(w: Wizard, libIntent: DesignIntent | null, aiIntent: DesignIntent | null, t: TFn, block?: BlockGrid | null) {
   const prod = PRODUCTS.find((p) => p.id === w.product), part = prod?.parts.find((p) => p.id === w.part);
   const pc = { n: prod && part ? `${prod.n} · ${part.n}` : pieceOf(w.piece).n };
   if (!w.src) return t(pc.n).slice(0, 120);
   let what = "";
   if (w.src === "image") what = w.imgLabel ? t(w.imgLabel.replace(/\.[a-z0-9]+$/i, "")) : t("ảnh");
   else if (w.src === "lib") what = (w.libMotif ? t(MOTN[w.libMotif]) : t("biến tấu")) + (libIntent?.palette_id ? " " + t(PALN[libIntent.palette_id]) : "");
+  else if (block) what = block.name;
   else if (aiIntent) what = t(MOTN[aiIntent.motif]) + (aiIntent.text ? " " + aiIntent.text : "");
   return `${t(pc.n)} · ${what}`.slice(0, 120);
 }
@@ -79,11 +81,24 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
   const G = gauges[pg];
 
   const lib = useIntent(wz.src === "lib" ? wz.libPrompt : "", wz.libMotif, online);
-  const ai = useIntent(wz.src === "ai" ? wz.aiPrompt : "", null, online);
+  const [motifRev, setMotifRev] = useState(0);
+  const ai = useIntent(wz.src === "ai" ? wz.aiPrompt : "", null, online, motifRev);
+  // Khối kho: người dùng tự chọn (blockPick) hoặc khối AI chọn; lưới tải từ máy chủ khi cần
+  const blockId = wz.src === "ai" && !wz.aiImg ? (wz.blockPick !== undefined ? wz.blockPick : ai.intent?.block_id ?? null) : null;
+  const [grids, setGrids] = useState<Record<string, BlockGrid>>({});
+  const blockGrid = blockId ? grids[blockId] ?? null : null;
+  useEffect(() => {
+    if (!blockId || grids[blockId] || online !== true) return;
+    let alive = true;
+    getMotif(blockId).then((b) => {
+      if (alive && b.cells?.length) setGrids((g) => ({ ...g, [b.id]: { id: b.id, name: b.name, w: b.width, h: b.height, cells: b.cells! } }));
+    }).catch(() => { /* khối không còn trong kho: dùng họa tiết bộ luật */ });
+    return () => { alive = false; };
+  }, [blockId, grids, online]);
   const [imgAi, setImgAi] = useState<ImageAi | null>(null);
   const [genBusy, setGenBusy] = useState(false);
 
-  const name = wz.nameTouched ? wz.name : defaultName({ ...wz, part: act?.pt.id ?? wz.part }, lib.intent, ai.intent, t);
+  const name = wz.nameTouched ? wz.name : defaultName({ ...wz, part: act?.pt.id ?? wz.part }, lib.intent, ai.intent, t, blockGrid);
 
   // bước hiện tại lấy từ địa chỉ; chặn nhảy cóc khi bước trước chưa xong
   let step = Math.min(4, Math.max(1, Number(stepParam) || wz.step || 1));
@@ -229,8 +244,10 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
       aiNote = t("Hình do {name} vẽ từ mô tả, đã qua engine lưới (giảm màu, khử nhiễu, kiểm float).", { name: w.aiImgLabel });
     } else {
       const it = ai.intent ?? localParse(w.aiPrompt);
-      src = { kind: "design", label: tvi("AI vẽ: “{s}”", { s: w.aiPrompt.trim() }), spec: { motif: it.motif, pal: it.colors, text: it.text } };
+      src = { kind: "design", label: tvi("AI vẽ: “{s}”", { s: w.aiPrompt.trim() }), spec: { motif: it.motif, pal: it.colors, text: it.text, block: blockGrid } };
       aiNote = t("{prov} hiểu: {items}.", { prov: t(it.provider_label), items: it.understood.map((u) => t(u.label)).join(", ") });
+      const bm = blockGrid && it.blocks?.find((b) => b.id === blockGrid.id);
+      if (blockGrid) aiNote += " " + t("Họa tiết lặp từ kho: “{name}” ({label}).", { name: blockGrid.name, label: t(bm?.label_text || "kho họa tiết") });
     }
     app.setWz(() => ({ ...w, step: 4 }));
     app.setJob({
@@ -356,16 +373,41 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
               <div className="field">
                 <label htmlFor="aiPrompt">{t("Anh/chị muốn hoa văn thế nào?")}</label>
                 <textarea className="input" id="aiPrompt" maxLength={500} placeholder={t("Ví dụ: {s}", { s: "sọc ngang xanh navy viền vàng" })} value={wz.aiPrompt}
-                  onChange={(e) => { const v = e.target.value; setWz((w) => ({ ...w, aiPrompt: v, aiImg: null, aiImgLabel: "", err: {} })); }} />
-                <small>{t("Nói về họa tiết (thoi, bông tuyết, sọc, caro, tim, hoa, chữ “ABC”) và màu (Noel, biển, navy, nền đỏ…). Áo, mảnh, cỡ kim và số đo đã chọn ở bước 1–2. Hiện AI hiểu câu mô tả bằng tiếng Việt.")}</small>
+                  onChange={(e) => { const v = e.target.value; setWz((w) => ({ ...w, aiPrompt: v, aiImg: null, aiImgLabel: "", blockPick: undefined, err: {} })); }} />
+                <small>{t("Gõ tự nhiên, có dấu hay không dấu, sai chính tả hay tiếng Anh đều được: họa tiết (bông tuyết, ngôi sao, cây thông, chữ “ABC”, hoặc mẫu trong kho họa tiết của xưởng), màu (Noel, navy, nền đỏ…). Áo, mảnh, cỡ kim và số đo đã chọn ở bước 1–2.")}</small>
                 <div className="chips">{["bông tuyết đỏ trắng kiểu Noel", "họa tiết thoi xanh navy", "sọc ngang tông biển", "chữ “AN PHAT” trên nền navy", "caro nâu đất"].map((s) => <button key={s} className="sugg" lang="vi" title={t(s)} onClick={() => setWz((w) => ({ ...w, aiPrompt: s, aiImg: null, aiImgLabel: "", err: {} }))}>{s}</button>)}</div>
                 <IntentPanel intent={ai.intent} loading={ai.loading} empty={t("Gõ mô tả hoặc bấm một gợi ý để xem AI hiểu thế nào.")} hide={["piece", "gauge", "size"]} />
+                {!!ai.intent?.blocks?.length && !wz.aiImg && (
+                  <div style={{ marginTop: 8 }}>
+                    <span className="muted" style={{ fontSize: 13 }}>{t("Họa tiết trong kho:")}</span>
+                    <div className="row" style={{ gap: 6, flexWrap: "wrap", marginTop: 4 }}>
+                      {ai.intent.blocks.map((b) => (
+                        <button key={b.id} className="choice mini" style={{ width: 128, padding: 6 }} aria-pressed={blockId === b.id}
+                          title={t("{label}. Khớp {via}.", { label: t(b.label_text), via: t(b.via === "semantic" ? "theo nghĩa" : b.via === "llm" ? "do model chọn" : b.via === "bm25" ? "theo từ" : "theo tên") })}
+                          onClick={() => setWz((w) => ({ ...w, blockPick: blockId === b.id ? null : b.id }))}>
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          {b.thumb && <img src={b.thumb} alt="" style={{ imageRendering: "pixelated", width: "100%" }} />}
+                          <b>{b.name}</b>
+                          <span>{t(b.label_text)}</span>
+                          {b.float_ok === false && <span className="pill warn">{t("Float {a} mũi, vượt {n}", { a: b.max_float ?? 0, n: b.float_limit ?? 0 })}</span>}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {!!ai.intent?.missing?.length && online === true && !wz.aiImg && (
+                  <div className="block warn" style={{ marginTop: 8, display: "block" }}>
+                    <span><Icon n="info" /> {t("Kho họa tiết chưa có: {w}. Chọn họa tiết khác, hoặc thêm vào kho từ ảnh.", { w: ai.intent.missing.join(", ") })}</span>
+                    <MotifUpload key={ai.intent.missing[0]} name0={ai.intent.missing[0]} gauge={pg}
+                      onDone={(b) => { setWz((w) => ({ ...w, blockPick: b.id })); setMotifRev((n) => n + 1); app.toast(t("Đã thêm “{name}” vào kho họa tiết", { name: b.name })); }} />
+                  </div>
+                )}
               </div>
               <div className="field">
                 <label>{t("Xem nhanh")}</label>
                 {ai.intent ? (
-                  <Canvas key={ai.intent.motif + ai.intent.colors.join() + ai.intent.text} style={{ width: "100%", height: "auto", borderRadius: 10, background: "var(--surface-2)" }} label={t("Ảnh phác hoa văn")}
-                    draw={(c) => { c.width = 480; c.height = 260; drawDesign(c, { wcm: 40, motif: ai.intent!.motif, pal: ai.intent!.colors, text: ai.intent!.text }); }} />
+                  <Canvas key={ai.intent.motif + ai.intent.colors.join() + ai.intent.text + (blockGrid?.id ?? "")} style={{ width: "100%", height: "auto", borderRadius: 10, background: "var(--surface-2)" }} label={t("Ảnh phác hoa văn")}
+                    draw={(c) => { c.width = 480; c.height = 260; drawDesign(c, { wcm: 40, motif: ai.intent!.motif, pal: ai.intent!.colors, text: ai.intent!.text, block: blockGrid }); }} />
                 ) : <div style={{ width: "100%", aspectRatio: "480/260", borderRadius: 10, background: "var(--surface-2)" }} />}
                 {wz.aiImg ? (
                   <Canvas key={wz.aiImg.src.length} style={{ width: "100%", height: "auto", borderRadius: 10, marginTop: 8 }} label={t("Hình do {name} vẽ", { name: wz.aiImgLabel })}

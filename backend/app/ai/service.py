@@ -8,13 +8,15 @@ và ghi lý do. AI không sinh lưới và không chấm lỗi: phần đó là 
 from __future__ import annotations
 
 import time
-from typing import Literal
+from typing import Literal, Optional
 
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, Field, ValidationError, create_model
 
-from app.ai import providers, rules
+from app.ai import freeform, providers, rules
+from app.library import motifs
 from app.ai.intent import (
     MOTIF_LABEL,
+    BlockMatch,
     PIECE_LABEL,
     Advice,
     DesignIntent,
@@ -52,18 +54,62 @@ PARSE_SYSTEM = (
     "Trường nào mô tả không nói thì để null. "
     "unsupported: các họa tiết người dùng muốn nhưng không thuộc danh sách motif."
 )
+PARSE_KHO = (
+    "\nNgười dùng gõ tự do: có thể sai chính tả, không dấu, lẫn tiếng Anh, dùng từ đồng nghĩa. "
+    "block_id: nếu câu muốn một họa tiết có trong KHO dưới đây thì chọn đúng mã của nó; không có thì null, "
+    "và ghi họa tiết đó vào unsupported. Tuyệt đối không bịa mã ngoài danh sách. "
+    "colors: tên màu người dùng nói (màu nền trước), chỉ chọn trong danh sách cho phép.\nKHO:\n"
+)
+MAX_CANDIDATES = 12
+COLOR_NAMES = tuple(dict.fromkeys(n for _, n, _ in rules.COLOR_WORDS))
+COLOR_HEX = {n: h for _, n, h in reversed(rules.COLOR_WORDS)}
+
+
+def _candidates(text: str, base: DesignIntent) -> list[dict]:
+    """Khối trong kho đưa cho model chọn (RAG): kho nhỏ thì cả kho, kho lớn thì phần tìm được gần nhất."""
+    idx, recs = motifs.index()
+    grid = [r for r in recs.values() if r.get("cells")]
+    if len(grid) > MAX_CANDIDATES:
+        found = [r for _, r in motifs.search(text, MAX_CANDIDATES, min_score=0.2) if r.get("cells")]
+        keep = {b.id for b in base.blocks}
+        grid = [r for r in grid if r["id"] in keep] + [r for r in found if r["id"] not in keep]
+        grid = grid[:MAX_CANDIDATES]
+    return grid
+
+
+def _llm_schema(cands: list[dict]):
+    ids = tuple(r["id"] for r in cands)
+    fields: dict = {"colors": (list[Literal[COLOR_NAMES]], Field(default_factory=list, max_length=4))}  # type: ignore[valid-type]
+    if ids:
+        fields["block_id"] = (Optional[Literal[ids]], None)  # type: ignore[valid-type]
+    return create_model("LlmIntentKho", __base__=LlmIntent, **fields)
+
+
+def _call_llm(pid: str, text: str, cands: list[dict]):
+    """Gọi model một lần; JSON sai mẫu thì cho model tự sửa một lần (SPEC-BONAO-01 mục 2.4)."""
+    schema = _llm_schema(cands)
+    system = PARSE_SYSTEM + PARSE_KHO + ("\n".join(
+        f"- {r['id']}: {r['name']} ({', '.join(motifs.expand_aliases(r['name'], r.get('aliases', []))[:6])})"
+        for r in cands) or "(trống)") + "\nMàu cho phép: " + ", ".join(COLOR_NAMES)
+    raw = providers.call_json(pid, system, text, schema)
+    try:
+        return schema.model_validate(raw)
+    except ValidationError as e:
+        fix = f"{text}\n\nLần trước JSON sai mẫu: {str(e)[:400]}. Trả lại JSON đúng schema."
+        return schema.model_validate(providers.call_json(pid, system, fix, schema))
 
 
 def parse(text: str, base_motif: str | None = None, provider: str | None = None) -> DesignIntent:
-    base = rules.parse(text, base_motif)
+    base = freeform.enrich(text, rules.parse(text, base_motif), base_motif)
     pid = provider or providers.load_config()["tasks"]["parse"]
     if pid == "rules":
         return base
     if not providers.is_configured(pid):
         base.fallback_reason = f"Module {providers.CATALOG[pid]['label']} chưa kết nối, đã dùng bộ luật."
         return base
+    cands = _candidates(text, base) if base_motif is None else []
     try:
-        llm = LlmIntent.model_validate(providers.call_json(pid, PARSE_SYSTEM, text, LlmIntent))
+        llm = _call_llm(pid, text, cands)
     except providers.ProviderError as e:
         base.fallback_reason = f"{providers.CATALOG[pid]['label']}: {e}. Đã dùng bộ luật."
         return base
@@ -74,6 +120,25 @@ def parse(text: str, base_motif: str | None = None, provider: str | None = None)
     out = base.model_copy(deep=True)
     und = list(base.understood)
     src = f"({providers.CATALOG[pid]['label']})"
+    block_id = getattr(llm, "block_id", None)
+    rec = next((r for r in cands if r["id"] == block_id), None)
+    if rec and not base.motif_found:
+        out.block_id, out.motif_found, out.trust_label = rec["id"], True, rec.get("label")
+        und.append(Understood(field="motif", label=f"Họa tiết kho: {rec['name']}", source=src))
+        names = {freeform.fold(a) for a in motifs.expand_aliases(rec["name"], rec.get("aliases", []))}
+        base_unknown = [u for u in base.unknown if freeform.fold(u) not in names]
+        llm.unsupported = [u for u in llm.unsupported if freeform.fold(u) not in names]
+        base = base.model_copy(update={"unknown": base_unknown})
+        if not any(b.id == rec["id"] for b in out.blocks):
+            m = freeform._match(type("H", (), {"score": 1.0, "via": "llm", "matched": ""})(), rec, out.gauge or "12G")
+            out.blocks.insert(0, BlockMatch(**{**m.model_dump(), "via": "llm"}))
+    colors = [c for c in getattr(llm, "colors", []) if c in COLOR_HEX]
+    if colors and not base.color_names and not base.palette_id:
+        hexes = list(dict.fromkeys(COLOR_HEX[c] for c in colors))[:4]
+        out.colors = hexes + [h for h in rules.PALETTES["navy"][1] if h not in hexes][: max(0, 4 - len(hexes))]
+        out.color_names = list(dict.fromkeys(colors))[:4]
+        und = [u for u in und if not (u.field == "colors" and u.source == "")]
+        und.append(Understood(field="colors", label="Màu: " + ", ".join(out.color_names), source=src))
     if llm.motif and not base.motif_found:
         out.motif, out.motif_found = llm.motif, True
         und.append(Understood(field="motif", label=MOTIF_LABEL[llm.motif], source=src))
@@ -92,6 +157,9 @@ def parse(text: str, base_motif: str | None = None, provider: str | None = None)
     if llm.n_colors and not base.n_colors:
         out.n_colors = llm.n_colors
     out.unknown = sorted(set(base.unknown) | {u for u in llm.unsupported if u})
+    out.missing = sorted(set(out.missing) | {u for u in llm.unsupported if u}) if base_motif is None else out.missing
+    if out.block_id:
+        out.missing = [u for u in out.missing if u in out.unknown]
     out.understood = und
     if out.motif_found and (out.palette_id or out.color_names) and not out.unknown:
         out.confidence = "cao"

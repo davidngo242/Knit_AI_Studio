@@ -7,6 +7,7 @@ import { deleteProject, getProject, listProjects, lockProject, type ProjectSumma
 import { docFromRecord, seedLibrary } from "@/lib/knit/docio";
 import { LIB_SEEDS, PIECES, PRODUCTS, locatePiece, pieceOf } from "@/lib/knit/constants";
 import { useLang } from "@/lib/i18n";
+import MotifKho from "./MotifKho";
 
 const fmtDate = (ts: number, loc = "vi-VN") => new Date(ts * 1000).toLocaleDateString(loc, { day: "2-digit", month: "2-digit", year: "numeric" });
 
@@ -159,6 +160,8 @@ export default function LibraryView() {
           )}
         </>
       )}
+
+      <MotifKho online={online} toast={toast} />
 
       {del && (
         <div className="modal-back" role="presentation" onClick={() => setDel(null)}>

@@ -54,3 +54,11 @@ Test: `backend/tests/test_sync_dash.py` (chạy trong `pytest -q` của `backend
 ## Việc sửa tay trên trang (overlay)
 
 Việc đã sửa hoặc bấm "Gửi lại Claude" trên trang nằm ở `data/pm/tasks/<id>` và **đè lên** `pm.json`, nên PR đã merge không tự đổi trạng thái của chúng. Thêm `--overlay FILE` (FILE là JSON `[{"id","version","data"}]`, kết quả `db_list` của `data/pm/tasks`): script lấy việc cùng `id` trong `pm.json` làm nền (bản ghi trên trang có thể chỉ giữ các trường đã sửa), áp cùng luật tiến-chứ-không-lùi cho các việc này và ghi `.dash/out/overlay_ops.json` (các lệnh `db_write` merge kèm `ifVersion`). Claude đẩy file đó lên trang bằng một lần `db_write`.
+
+## Tab "Bộ não AI" (20/12/2026)
+
+Phòng thử tư duy của Bộ não: gõ một câu, 7 bước (tách ý, tìm kho, xếp hạng lại, Recipe, bộ kiểm, lưới mũi, nhãn tin cậy) sáng lần lượt; vòng học (thợ duyệt → bộ nhớ xưởng → lần sau xếp hạng cao hơn; fine-tune khóa đến sau G2); dải tiến độ các việc Bộ não. **Bản demo mô phỏng**, chạy trong trình duyệt, không gọi backend: kho là 9 mẫu con của `backend/engine/subpatterns.py`, từ khóa lấy từ `backend/app/ai/rules.py`, ngưỡng float là số tạm của `presets/machines.json`; "nghĩa" mô phỏng bằng trigram ký tự. Bộ nhớ của demo chỉ lưu trên máy người xem (localStorage). Khi 2 luồng Bộ não có API thật thì thay hàm `think()` trong `brain.js`.
+
+Nguồn ở `scripts/dash/page/`: `brain_tab.html` (nút thanh bên + section), `brain.js`, `brain.css`, `brain.json` (dải tiến độ, đăng thành `data/brain.json`). `sync_dash.py` không đụng các file này.
+
+Đăng lại tab: tải `index.html` hiện tại của trang (`read_file`), chạy `python scripts/dash/page/add_brain_tab.py INDEX --out .dash/page` (chèn hoặc thay khối giữa dấu `<!-- brain:... -->`, chạy lại không chèn thêm), rồi `publish_files` mode patch với `.dash/page/publish.json`. Chỉ đổi tiến độ: sửa `brain.json`, đăng riêng `data/brain.json`.

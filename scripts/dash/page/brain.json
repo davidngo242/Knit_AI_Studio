@@ -1,0 +1,9 @@
+{
+  "updated": "20/12/2026 20:40",
+  "rows": [
+    {"title": "Hiểu câu tự do + kho họa tiết", "state": "Đang làm", "note": "RAG + LLM → Recipe JSON, motif_blocks từ .DAT cũ"},
+    {"title": "Kho tri thức kỹ thuật + xếp hạng lại", "state": "Đang làm", "note": "docs/ky-thuat, bảng mã KnitPaint, machines.json"},
+    {"title": "Cập nhật KNITAI-BN-01", "state": "Chờ David", "note": "Tài liệu .docx trên Drive"},
+    {"title": "Tab Bộ não AI (demo)", "state": "Hoàn thành", "note": "Bản mô phỏng; nối API thật khi 2 PR xong"}
+  ]
+}

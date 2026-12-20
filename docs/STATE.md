@@ -14,7 +14,8 @@ Luật file khách (17/12): `customer/` (pm.zip, G0.x) được commit (repo pri
 | TU-DO | Bước Mô tả hoa văn hiểu câu gõ tự do; kho họa tiết `motif_blocks` | Đã merge PR #229 (20/12). `app/ai/freeform.py`, `app/library/motifs.py`, API `/api/motifs`, CLI `python -m engine.motif_blocks`, `python -m app.library.motifs`. Kho cần `.DAT` có hoa văn hình từ xưởng (pm.zip chỉ ra 5 khối màu); hoa văn nổi mã 1/2 chưa cắt; chưa đo với Ollama/Gemini thật |
 | RAG-KT | Kho tri thức kỹ thuật, tìm BM25 + vector + RRF + rerank | Đã merge PR #227 (20/12): `app/knowledge/`, `GET /api/knowledge/search`; Hit@5 0,97 (bản dự phòng). Còn: tải model ONNX trên máy xưởng (`scripts/rag/fetch_models.py`) rồi đo lại |
 | GOP-LOI | Kho họa tiết dùng lõi chung `app/search` (bỏ `app/rag`) | PR này: khớp từ gọi có lỗi gõ (`phrase_score`) chuyển vào `app/search/text.py`; gợi ý theo nghĩa chỉ khi có model nhúng ONNX; bỏ việc "Tìm theo nghĩa" qua Ollama/Gemini ở Cài đặt |
-| UI-014 | Tạo mẫu mới 4 bước, chọn áo trước | Đã merge PR #230 (20/12); chưa thử tay trên trình duyệt |
+| DASH-BRAIN | Tab “Bộ não AI” trên Dash Knit: phòng thử Bộ não (David 20/12: mọi thứ Bộ não dựng thử ở đây trước khi code engine) | Đã đăng, PR #228. Port logic `freeform.py`/`motifs.py` và kho tri thức sang JS (`scripts/dash/page/`, dữ liệu xuất bằng `export_brain_data.py`). PR gộp lõi sửa phần tìm khối trong `brain.js` theo `app/search`. Chưa gọi API thật |
+| UI-014 | Tạo mẫu mới 4 bước, chọn áo trước | Đã merge PR #230 (20/12); thử tay trên trình duyệt: giao Antigravity phiếu TEST-003 |
 
 Test gần nhất: `pytest -q` 868 pass, 2 skip, 1 xfail; G1-EVAL 20/20 hai vòng; bộ câu gõ tự do 20/20 + 4/4 (`docs/test-log/tu-do-eval.md`); frontend lint, 83 test, build pass (20/12, PR gộp lõi).
 

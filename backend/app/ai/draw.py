@@ -27,9 +27,10 @@ from pydantic import BaseModel, Field
 
 from app.ai import providers, rules
 from app.library import motifs
-from app.rag.text import fold
 from engine import motif_blocks as mb
 from engine import motif_draw as md
+
+fold = md._fold  # cùng cách bỏ dấu với hình dựng sẵn; không phụ thuộc lõi tìm kiếm
 
 CUES = ("hinh", "con", "cai", "chiec", "hoa tiet", "hoa van", "motif", "in", "theo kieu", "kieu", "mau")
 # Nhân vật, thương hiệu hay gặp: không vẽ (bản quyền). Danh sách ngắn, model còn được dặn tự từ chối.

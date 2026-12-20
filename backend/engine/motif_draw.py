@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import json
 import re
+import unicodedata
 from dataclasses import asdict, dataclass, field
 
 import numpy as np
@@ -88,8 +89,10 @@ class Pictogram:
 
 
 def _fold(s: str) -> str:
-    from app.rag.text import fold  # chuẩn hóa dùng chung với kho (bỏ dấu, đ → d)
-    return fold(s)
+    """Chữ thường, bỏ dấu (đ → d), ký tự không phải chữ/số thành một khoảng trắng."""
+    s = unicodedata.normalize("NFD", unicodedata.normalize("NFC", s or "").lower())
+    s = "".join(c for c in s if unicodedata.category(c) != "Mn").replace("đ", "d")
+    return " ".join(re.sub(r"[^0-9a-z]+", " ", s).split())
 
 
 def _load() -> list[Pictogram]:

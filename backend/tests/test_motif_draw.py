@@ -7,7 +7,6 @@ from fastapi.testclient import TestClient
 from app.ai import draw, providers, rules, service
 from app.library import motifs
 from app.main import app
-from app.rag import embed as embedding
 from engine import motif_blocks as mb
 from engine import motif_draw as md
 
@@ -18,7 +17,8 @@ client = TestClient(app)
 def _rules_only(tmp_path, monkeypatch):
     monkeypatch.setenv("KNITAI_AI_CONFIG_PATH", str(tmp_path / "ai.json"))
     monkeypatch.delenv("KNITAI_AI_PROVIDER", raising=False)
-    monkeypatch.setattr(embedding, "_cache", None)
+    monkeypatch.setenv("KNITAI_EMBED", "ngram")
+    monkeypatch.setenv("KNITAI_RERANK", "lexical")
     motifs._index_cache = None
 
 

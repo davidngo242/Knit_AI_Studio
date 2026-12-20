@@ -4,8 +4,8 @@
    Danh sách hình dựng sẵn sinh từ backend/engine/pictograms.py: python scripts/dash/page/gen_brain_draw.py.
 
    Dùng từ tab:  KnitDraw.draw(chữ gõ, {gauge, colors}) → Promise<kết quả>;  KnitDraw.mount(phần tử, chữ gõ, opts)
-   vẽ cả khung (lưới, bộ kiểm, nhãn, nút thợ duyệt). Tự gắn một thẻ "Tự vẽ khi kho chưa có" vào #brain và tự vẽ
-   khi tab báo "không khớp đủ · dự phòng". Model: Claude qua quyền "sample" của trang (chỉ khi trang được cấp);
+   vẽ cả khung (lưới, bộ kiểm, nhãn, nút thợ duyệt). brain.js tự nạp file này khi Tìm kho báo kho chưa có; file
+   cũng gắn một thẻ "Tự vẽ khi kho chưa có" vào #brain (xem các bước tự sửa, nhờ Claude vẽ lại). Model: Claude qua quyền "sample" của trang (chỉ khi trang được cấp);
    không có thì dùng hình dựng sẵn và ghi rõ. */
 (() => {
   'use strict';
@@ -196,7 +196,7 @@
   }
 
   /* ---------- Vẽ: kho → model → hình dựng sẵn ---------- */
-  async function draw(raw, opts) {
+  async function drawFull(raw, opts) {
     const o = opts || {}; const gauge = PROFILE[o.gauge] ? o.gauge : '12G';
     const rec = recognize(raw); const steps = [];
     const bg = (rec.colors.find((c) => c.bg) || {}).hex; const fg = (rec.colors.find((c) => !c.bg) || {}).hex;
@@ -254,7 +254,7 @@
   async function mount(el, raw, opts) {
     const o = opts || {}; const id = (el.__kdw = (el.__kdw || 0) + 1);
     el.innerHTML = '<div class="kdw-res"><div class="kdw-wait">Đang nhận diện…</div></div>';
-    const res = await draw(raw, {...o, onStage: (t) => { if (el.__kdw === id) { const w = el.querySelector('.kdw-wait'); if (w) w.textContent = t; } }});
+    const res = await drawFull(raw, {...o, onStage: (t) => { if (el.__kdw === id) { const w = el.querySelector('.kdw-wait'); if (w) w.textContent = t; } }});
     if (el.__kdw !== id) return res;
     const steps = '<ol class="kdw-steps">' + res.steps.map((s) => '<li><b>' + esc(s.k) + '</b> ' + esc(s.v) + '</li>').join('') + '</ol>';
     if (!res.cells) {
@@ -278,7 +278,14 @@
     return res;
   }
 
-  window.KnitDraw = Object.freeze({recognize, lookup, draw, approve, repair, mount, paint, pictograms: () => PICTO.map((p) => p.name),
+  /** Giao kèo với tab (brain.js): {cells, colors, name, label} hoặc null khi không vẽ được. */
+  async function draw(query, opts) {
+    const r = await drawFull(query, opts);
+    if (!r.cells) return null;
+    return {cells: r.cells, colors: r.colors, name: r.subject, label: r.label, via: r.via, fixes: r.fixes, checks: r.checks, notes: r.notes, message: r.message};
+  }
+
+  window.KnitDraw = Object.freeze({recognize, lookup, draw, drawFull, approve, repair, mount, paint, pictograms: () => PICTO.map((p) => p.name),
     canModel: async () => Boolean(await sampler())});
 
   /* ---------- Thẻ thử trong tab Bộ não AI ---------- */
@@ -301,7 +308,7 @@
     const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     const c = document.createElement('div'); c.className = 'card kd-draw';
     c.innerHTML = '<h3>Tự vẽ khi kho chưa có <span class="mute">thử nghiệm</span></h3>' +
-      '<p class="kdw-note">Gõ con vật, đồ vật kho chưa có. Bộ não nhận diện chủ thể, tìm kho, nhờ Claude vẽ lưới mũi (không có model thì dùng ' + PICTO.length + ' hình dựng sẵn), tự sửa cho qua bộ kiểm, gắn nhãn chưa dệt thử. Thợ duyệt thì vào kho với từ vừa gõ. Ở tab Lab phía trên, câu nào kho không khớp sẽ tự vẽ ở đây.</p>' +
+      '<p class="kdw-note">Gõ con vật, đồ vật kho chưa có. Bộ não nhận diện chủ thể, tìm kho, nhờ Claude vẽ lưới mũi (không có model thì dùng ' + PICTO.length + ' hình dựng sẵn), tự sửa cho qua bộ kiểm, gắn nhãn chưa dệt thử. Thợ duyệt thì vào kho với từ vừa gõ.</p>' +
       '<div class="kdw-in"><input class="kdw-q" type="text" maxlength="120" placeholder="Ví dụ: con rùa" aria-label="Chủ thể cần vẽ"><select class="kdw-g" aria-label="Cỡ kim"><option>12G</option><option>7G</option></select><button type="button" class="btn pri kdw-run">Vẽ</button></div>' +
       '<div class="kdw-exs">' + ['con rùa', 'con khủng long', 'con cá voi', 'tuần lộc đỏ nền kem', 'quả táo', 'cây xương rồng'].map((t) => '<button type="button" class="kdw-ex">' + t + '</button>').join('') + '</div>' +
       '<div class="kdw-out" aria-live="polite"></div><div class="kdw-mem"></div>';
@@ -313,17 +320,6 @@
     q.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
     c.addEventListener('click', (e) => { const b = e.target.closest('.kdw-ex'); if (b) go(b.textContent); });
     memLine();
-    /* Tab Lab rơi về dự phòng vì kho không khớp → tự vẽ chủ thể của câu đó. */
-    const verdict = brain.querySelector('.bn-verdict');
-    if (verdict) new MutationObserver(() => {
-      if (!verdict.textContent.trim()) return;
-      const note = brain.querySelector('.bn-panel[data-st="r"] .bn-sub');
-      const raw = (brain.querySelector('.bn-q') || {}).value || '';
-      if (note && /không khớp đủ/.test(note.textContent) && recognize(raw).subject) {
-        const gm = /(^|[^0-9])(7|12)\s*g/i.exec(raw); go(raw, gm ? gm[2] + 'G' : '12G');
-        c.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest'});
-      }
-    }).observe(verdict, {childList: true, subtree: true, characterData: true});
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', card); else card();
 })();

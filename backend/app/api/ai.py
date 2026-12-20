@@ -82,6 +82,7 @@ def test_provider(pid: str) -> dict:
 class TaskMap(BaseModel):
     parse: str | None = None
     explain: str | None = None
+    search: str | None = None
 
 
 @router.put("/tasks")
@@ -92,6 +93,8 @@ def set_tasks(body: TaskMap) -> dict:
             raise HTTPException(422, f"Không có module {pid}")
         if not providers.is_configured(pid):
             raise HTTPException(422, f"Module {providers.CATALOG[pid]['label']} chưa kết nối")
+        if t == "search" and pid == "claude":
+            raise HTTPException(422, "Claude không có model nhúng; chọn Ollama, Gemini hoặc bộ luật (chỉ từ khóa)")
     providers.set_tasks(tasks)
     return providers.public_view()
 

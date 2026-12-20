@@ -95,7 +95,9 @@ export function buildProject(o: BuildInput): Project {
     for (let c = 0; c < W; c++) row.push(insideShape(pc.shape, (c + 0.5) / W, (H - 1 - r) / (H - 1)));
     mask.push(row);
   }
-  const q = quantize(data, W, H, F, mask, o.maxColors);
+  // Khối kho: lặp đúng từng mũi lên lưới, không qua giảm màu (lưới khối đã là chỉ số màu sợi)
+  const blk = o.src.kind === "design" ? o.src.spec.block : null;
+  const q = blk ? tileBlock(blk.cells, W, H, mask, o.src.kind === "design" ? o.src.spec.pal : [], o.maxColors) : quantize(data, W, H, F, mask, o.maxColors);
   const ribN = pc.rib === "hem" ? Math.round(4 * G.rpc) : 2;
   const base = { rib: pc.rib, ribN, H, W, mask };
   return {
@@ -104,6 +106,20 @@ export function buildProject(o: BuildInput): Project {
     sbase: stitchBase(base), rib: pc.rib, ribN, inside: mask.flat().filter(Boolean).length,
     origin: o.src.label, motif: o.src.kind === "design" ? o.src.spec.motif : undefined,
   };
+}
+
+/** Lặp khối (0 = nền) kín lưới W×H, khối căn giữa theo chiều ngang. Màu theo bảng `pal`, tối đa K màu. */
+export function tileBlock(cells: number[][], W: number, H: number, mask: boolean[][], pal: string[], K: number) {
+  const bw = cells[0]?.length || 1, bh = cells.length || 1;
+  const n = Math.max(2, Math.min(K, pal.length, 1 + Math.max(0, ...cells.flat())));
+  const off = ((Math.floor((W - bw) / 2) % bw) + bw) % bw;
+  const base: number[][] = [];
+  for (let r = 0; r < H; r++) {
+    const row: number[] = [];
+    for (let c = 0; c < W; c++) row.push(mask[r][c] ? Math.min(n - 1, cells[r % bh][(c - off + bw * 1000) % bw]) : 0);
+    base.push(row);
+  }
+  return { base, pal: pal.slice(0, n).map(hex2) as RGB[] };
 }
 
 export function quantize(data: Uint8ClampedArray, W: number, H: number, F: number, mask: boolean[][], K: number) {

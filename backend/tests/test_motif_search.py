@@ -1,0 +1,300 @@
+"""Kho họa tiết, lõi tìm kiếm dùng chung (app.rag) và hiểu câu gõ tự do (app.ai.freeform)."""
+
+import io
+
+import numpy as np
+import pytest
+from fastapi.testclient import TestClient
+from PIL import Image
+
+from app.ai import providers, service
+from app.library import motifs
+from app.main import app
+from app.rag import embed as embedding
+from app.rag.index import Doc, HybridIndex
+from app.rag.text import fold, levenshtein, phrase_score, tokens
+from engine import dat_io
+from engine import motif_blocks as mb
+
+client = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def _rules_only(tmp_path, monkeypatch):
+    monkeypatch.setenv("KNITAI_AI_CONFIG_PATH", str(tmp_path / "ai.json"))
+    monkeypatch.delenv("KNITAI_AI_PROVIDER", raising=False)
+    monkeypatch.setattr(embedding, "_cache", None)
+    motifs._index_cache = None
+
+
+# ---------------- app.rag.text ----------------
+
+def test_fold_and_tokens():
+    assert fold("Bông Tuyết, ĐỎ!") == "bong tuyet do"
+    assert tokens("ngôi-sao  vàng") == ["ngoi", "sao", "vang"]
+
+
+def test_levenshtein_transposition_and_cutoff():
+    assert levenshtein("nayv", "navy") == 1
+    assert levenshtein("abc", "abcdefgh", cutoff=2) == 3
+
+
+@pytest.mark.parametrize("query, phrase, ok", [
+    ("bong tuyet", "bông tuyết", 1.0),
+    ("bongtuyet", "bông tuyết", 0.97),
+    ("ngoi xao", "ngôi sao", 0.85),
+    ("cay thongg", "cây thông", 0.85),
+    ("tin", "tim", 0.0),        # từ ngắn phải đúng hẳn
+    ("hong", "bông", 0.0),
+])
+def test_phrase_score(query, phrase, ok):
+    assert phrase_score(tokens(query), phrase)[0] == ok
+
+
+def test_hybrid_index_phrase_bm25_and_semantic(monkeypatch):
+    idx = HybridIndex([Doc("a", ["tuần lộc", "reindeer"], "con vật Noel kéo xe trượt tuyết"),
+                       Doc("b", ["cây thông"], "cây Noel")])
+    top = idx.search("ao co hinh tuan loc")[0]
+    assert (top.id, top.via, top.score) == ("a", "phrase", 1.0)
+    assert idx.search("xe truot tuyet")[0].via == "bm25"
+    assert idx.search("xin chao") == []
+
+    # theo nghĩa: model nhúng giả, "con nai" gần "tuần lộc"
+    vec = {"con nai": [1, 0], "con vật Noel kéo xe trượt tuyết": [0.95, 0.1], "cây Noel": [0, 1]}
+    monkeypatch.setattr(embedding, "active", lambda: ("ollama", "fake"))
+    monkeypatch.setattr(embedding, "embed", lambda texts, target=None: [vec.get(t, [0.5, 0.5]) for t in texts])
+    hit = idx.search("con nai")[0]
+    assert (hit.id, hit.via) == ("a", "semantic") and hit.score > 0.8
+
+
+def test_semantic_failure_falls_back_to_keywords(monkeypatch):
+    monkeypatch.setattr(embedding, "active", lambda: ("ollama", "fake"))
+
+    def boom(*a, **k):
+        raise embedding.EmbedError("down")
+
+    monkeypatch.setattr(embedding, "embed", boom)
+    idx = HybridIndex([Doc("a", ["ngôi sao"])])
+    assert idx.search("ngoi sao")[0].id == "a"
+
+
+def test_embed_uses_cache_and_cooldown(monkeypatch):
+    calls = []
+
+    def fake_call(pid, model, texts):
+        calls.append(list(texts))
+        return [[float(len(t)), 1.0] for t in texts]
+
+    monkeypatch.setattr(embedding, "_call", fake_call)
+    target = ("ollama", "m")
+    assert embedding.embed(["ab", "abc"], target) == [[2.0, 1.0], [3.0, 1.0]]
+    embedding.embed(["ab", "abcd"], target)
+    assert calls == [["ab", "abc"], ["abcd"]]
+
+    import httpx
+
+    def down(*a, **k):
+        raise httpx.ConnectError("no")
+
+    monkeypatch.setattr(embedding, "_call", down)
+    monkeypatch.setattr(embedding, "_failed_until", {})
+    with pytest.raises(embedding.EmbedError):
+        embedding.embed(["new"], target)
+    with pytest.raises(embedding.EmbedError, match="tạm dùng"):
+        embedding.embed(["new2"], target)
+
+
+def test_search_semantic_needs_explicit_task():
+    assert embedding.active() is None  # mặc định: chỉ từ khóa, không gọi mạng
+    providers.set_tasks({"search": "ollama"})
+    assert embedding.active() == ("ollama", "paraphrase-multilingual")
+
+
+# ---------------- engine.motif_blocks ----------------
+
+def test_reduce_to_tile_and_phase():
+    tile = np.array([[0, 0, 0, 0], [0, 1, 1, 0], [0, 1, 1, 0]])
+    big = np.tile(tile, (3, 4))[1:, 1:]  # vùng lặp bị cắt lệch pha
+    out, rep = mb.reduce_to_tile(big)
+    assert rep and out.shape == (3, 4)
+    assert out[0].sum() == 0 and out[:, 0].sum() == 0  # viền ô lặp nằm trên nền
+
+
+def test_float_report_counts_repeat_seam():
+    cells = np.array([[1, 0, 0, 0, 0, 0, 0, 0]])  # tự nó float 0, lặp ngang thì màu 1 trôi 7 mũi
+    r = mb.float_report(cells, 6)
+    assert r.max_float == 7 and not r.ok
+
+
+def _dat_with_motifs():
+    cells = np.ones((40, 60), dtype=np.uint8)
+    star = np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]])
+    for y in (5, 25):
+        for x in (5, 30):
+            cells[y:y + 3, x:x + 3][star == 1] = 201
+    two = np.array([[1, 201, 1, 201, 1], [201, 202, 201, 202, 201], [1, 201, 202, 201, 1], [1, 1, 201, 1, 1]])
+    cells[15:19, 45:50] = two  # khối 2 màu
+    return dat_io.new_dat(cells, {1: (240, 230, 210), 201: (180, 50, 47), 202: (31, 58, 95)})
+
+
+def test_extract_from_dat_dedupes_and_reports():
+    blocks = mb.extract_from_dat(_dat_with_motifs(), gauge="12G", source="T.DAT")
+    star = next(b for b in blocks if b.width == 3 and b.height == 3)
+    assert star.count == 4 and star.cells == [[0, 1, 0], [1, 1, 1], [0, 1, 0]]
+    assert star.colors[1] == "#b4322f" and star.float["ok"]
+    assert all(src["file"] == "T.DAT" for b in blocks for src in b.sources)
+
+
+def test_from_image_two_colors():
+    rgb = np.full((40, 40, 3), 240, dtype=np.uint8)
+    rgb[10:30, 10:30] = (180, 20, 20)
+    b = mb.from_image(rgb, needles=10, n_colors=2)
+    a = np.array(b.cells)
+    assert a.shape == (10, 10) and set(np.unique(a)) == {0, 1}
+    assert a[5, 5] == 1 and a[0, 0] == 0 and b.colors[0] != b.colors[1]
+
+
+# ---------------- kho họa tiết ----------------
+
+def test_seeds_are_searchable_and_expand_concepts():
+    ids = [h.id for h, _ in motifs.search("cay thong")]
+    assert ids[0] == "seed-cay-thong"
+    assert "reindeer" in motifs.expand_aliases("tuần lộc", [])
+    assert "con hươu" in motifs.expand_aliases("hươu", [])
+
+
+def test_imported_dat_blocks_hidden_until_named(tmp_path):
+    p = tmp_path / "MAU.DAT"
+    p.write_bytes(dat_io.write_dat(_dat_with_motifs()))
+    r = motifs.import_dat([str(p)], gauge="12G")
+    assert r["blocks"] >= 2
+    unnamed = motifs.list_blocks(include_seeds=False, status="unnamed")
+    assert len(unnamed) == r["blocks"] and all(b["label"] == "pending_workshop" for b in unnamed)
+    assert motifs.search("tuần lộc") == []
+    bid = next(b["id"] for b in unnamed if b["width"] == 3)
+    motifs.update(bid, name="tuần lộc", aliases=["hình Noel"])
+    hit, rec = motifs.search("con tuan loc")[0]
+    assert rec["id"] == bid and hit.via == "phrase"
+    # nhập lại cùng file: không thêm bản trùng
+    motifs.import_dat([str(p)], gauge="12G")
+    assert len(motifs.list_blocks(include_seeds=False)) == r["blocks"]
+    assert motifs.delete(bid) and motifs.get(bid) is None
+
+
+def test_seed_cannot_be_edited():
+    with pytest.raises(PermissionError):
+        motifs.update("seed-ngoi-sao", name="x")
+
+
+# ---------------- hiểu câu gõ tự do ----------------
+
+@pytest.mark.parametrize("text, check", [
+    ("ao len 7g bong tuyêt do trang", lambda r: r.motif == "snow" and r.color_names == ["Đỏ", "Trắng"] and r.gauge == "7G"),
+    ("snowflakes red and white", lambda r: r.motif == "snow" and r.colors[0] == "#b3362f"),
+    ("bo cổ 12G hình ngôi xao vàng nền đỏ", lambda r: r.block_id == "seed-ngoi-sao" and r.colors[0] == "#b3362f"),
+    ("than ao zic zac den trang", lambda r: r.block_id == "seed-zigzag" and r.palette_id == "bw"),
+    ("khăn quàng cây thông noel", lambda r: r.block_id == "seed-cay-thong" and r.palette_id == "noel"),
+    ("ao len hoa tiet cham bi nen trắg xanh navy", lambda r: r.block_id == "seed-cham-bi" and r.colors[0] == "#f6f5ef"),
+    ("bo coo polo kẻ caro", lambda r: r.piece == "polo" and r.motif == "check"),
+    ("áo có con mèo", lambda r: "mèo" in r.missing and not r.motif_found),
+    ("con hươu sừng to", lambda r: r.missing == ["con hươu sừng to"] and not r.motif_found),
+])
+def test_freeform_parse(text, check):
+    r = service.parse(text)
+    assert r.provider == "rules"
+    assert check(r), r.model_dump(include={"motif", "block_id", "colors", "color_names", "piece", "missing"})
+
+
+def test_q07_reindeer_missing_then_found_after_naming(tmp_path):
+    r = service.parse("áo sát nách 7G hình tuần lộc đỏ kem")
+    assert "tuần lộc" in r.unknown and "tuần lộc" in r.missing and not r.motif_found  # G1 Q07 giữ nguyên
+    rgb = np.full((30, 30, 3), 240, dtype=np.uint8)
+    rgb[5:25, 12:18] = (150, 30, 30)
+    rec = motifs.import_image(rgb, name="tuần lộc", needles=12)
+    r = service.parse("ao sat nach 7g hinh con tuan loc do kem")
+    assert r.block_id == rec["id"] and r.motif_found and not r.unknown and not r.missing
+    assert r.trust_label == "external_unverified" and r.blocks[0].label_text.endswith("chưa dệt thử")
+
+
+def test_variation_keeps_base_motif():
+    r = service.parse("đổi sang ngôi sao màu đỏ", base_motif="stripe")
+    assert r.motif == "stripe" and r.block_id is None
+
+
+# ---------------- model ngôn ngữ chọn khối trong kho ----------------
+
+def _gemini(monkeypatch):
+    providers.update_provider("gemini", {"api_key": "k" * 12})
+    providers.set_tasks({"parse": "gemini"})
+
+
+def test_llm_picks_block_only_from_kho(monkeypatch):
+    _gemini(monkeypatch)
+    seen = {}
+
+    def fake(pid, system, user, schema):
+        seen["enum"] = schema.model_json_schema()["properties"]["block_id"]
+        seen["system"] = system
+        return {"block_id": "seed-cay-thong", "colors": ["Xanh lá", "Đỏ"], "unsupported": []}
+
+    monkeypatch.setattr(providers, "call_json", fake)
+    r = service.parse("áo len có cái cây nhọn nhọn mùa đông")
+    assert r.block_id == "seed-cay-thong" and r.provider == "gemini"
+    assert r.colors[:2] == ["#2f6b3a", "#b3362f"]
+    assert "seed-cay-thong" in str(seen["enum"]) and "seed-snow" not in str(seen["enum"])
+    assert "KHO" in seen["system"]
+
+
+def test_llm_invented_id_retried_once_then_rules(monkeypatch):
+    _gemini(monkeypatch)
+    calls = []
+
+    def fake(pid, system, user, schema):
+        calls.append(user)
+        return {"block_id": "tuan-loc-bia"}
+
+    monkeypatch.setattr(providers, "call_json", fake)
+    r = service.parse("áo len hình con lạ")
+    assert len(calls) == 2 and "sai mẫu" in calls[1]
+    assert r.provider == "rules" and r.block_id is None and "sai mẫu" in r.fallback_reason
+
+
+# ---------------- API ----------------
+
+def _png(color=(200, 30, 30)) -> bytes:
+    im = Image.new("RGB", (40, 40), (245, 245, 240))
+    im.paste(color, (10, 10, 30, 30))
+    buf = io.BytesIO()
+    im.save(buf, "PNG")
+    return buf.getvalue()
+
+
+def test_api_from_image_search_patch_delete():
+    r = client.post("/api/motifs/from-image", files={"file": ("a.png", _png(), "image/png")},
+                    data={"name": "người tuyết", "aliases": "snowman, ông tuyết", "needles": "16"})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["label"] == "external_unverified" and body["width"] == 16 and body["cells"]
+    assert body["thumb"].startswith("data:image/png;base64,")
+    bid = body["id"]
+    hits = client.get("/api/motifs/search", params={"q": "ong tuyet"}).json()["items"]
+    assert hits[0]["id"] == bid
+    intent = client.post("/api/ai/parse", json={"text": "áo len hình người tuyết"}).json()
+    assert intent["block_id"] == bid and intent["blocks"][0]["id"] == bid
+    assert client.patch(f"/api/motifs/{bid}", json={"aliases": ["frosty"]}).json()["aliases"] == ["frosty"]
+    assert client.get(f"/api/motifs/{bid}").json()["cells"]
+    assert client.delete(f"/api/motifs/{bid}").json() == {"ok": True}
+    assert client.get(f"/api/motifs/{bid}").status_code == 404
+    assert client.delete("/api/motifs/seed-ngoi-sao").status_code == 403
+    assert client.patch("/api/motifs/../x", json={"name": "a"}).status_code in (404, 405)
+
+
+def test_api_import_dat_and_bad_upload():
+    data = dat_io.write_dat(_dat_with_motifs())
+    r = client.post("/api/motifs/import-dat", files={"file": ("M.DAT", data, "application/octet-stream")})
+    assert r.status_code == 200 and r.json()["blocks"] >= 2
+    assert client.get("/api/motifs", params={"status": "unnamed"}).json()["unnamed"] == r.json()["blocks"]
+    bad = client.post("/api/motifs/import-dat", files={"file": ("x.DAT", b"not a dat", "application/octet-stream")})
+    assert bad.status_code == 400
+    img = client.post("/api/motifs/from-image", files={"file": ("a.png", b"xx", "image/png")}, data={"name": "a"})
+    assert img.status_code == 400

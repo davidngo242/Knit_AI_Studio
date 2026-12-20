@@ -102,11 +102,19 @@ export function toGauge(m: MachinePreset): GaugeInfo {
 
 /* ---------------- AI ---------------- */
 export interface Understood { field: string; label: string; source: string }
+/** Một khối trong kho họa tiết hợp với câu mô tả (backend app/ai/intent.py BlockMatch). */
+export interface BlockMatch {
+  id: string; name: string; score: number; via: "phrase" | "bm25" | "semantic" | "llm"; matched: string;
+  motif: Motif | null; label: string; label_text: string; width: number; height: number; thumb: string | null;
+  float_ok: boolean | null; max_float: number | null; float_limit: number | null;
+}
 export interface DesignIntent {
   motif: Motif; motif_found: boolean; palette_id: string | null; colors: string[]; color_names: string[];
   text: string | null; piece: PieceId | null; gauge: GaugeId | null; width_cm: number | null; height_cm: number | null;
   n_colors: number | null; understood: Understood[]; unknown: string[]; confidence: "cao" | "trung bình" | "thấp";
   provider: string; provider_label: string; fallback_reason: string | null;
+  /** Kho họa tiết: khối được chọn, các khối gợi ý, họa tiết kho chưa có, nhãn tin cậy (có thể thiếu ở bộ luật trình duyệt). */
+  block_id?: string | null; blocks?: BlockMatch[]; missing?: string[]; trust_label?: string | null;
 }
 export interface Advice { title: string; why: string; fix: string[]; machine_note: string | null; provider: string; provider_label: string; fallback_reason: string | null }
 export type IssueKind = "float" | "adjacent_tuck" | "row_colors" | "rib" | "bed_width" | "small_cluster" | "bmp_untested";
@@ -127,6 +135,38 @@ export const aiSaveProvider = (id: string, values: Record<string, string | null>
   req<AiProviders>(`/api/ai/providers/${id}`, { method: "PUT", body: JSON.stringify({ values }) });
 export const aiDisconnect = (id: string) => req<AiProviders>(`/api/ai/providers/${id}`, { method: "DELETE" });
 export const aiTest = (id: string) => req<{ ok: boolean; ms?: number; sample?: string; error?: string }>(`/api/ai/providers/${id}/test`, { method: "POST" });
+
+/* ---------------- Kho họa tiết (motif_blocks) ---------------- */
+export interface MotifFloat { limit: number; max_float: number; runs_over: number; ok: boolean }
+export interface MotifBlock {
+  id: string; name: string; aliases: string[]; motif: Motif | null; width: number; height: number;
+  label: string; label_text: string; status: "named" | "unnamed"; source: { kind: string; [k: string]: unknown };
+  float: Record<string, MotifFloat>; tags: string[]; colors: string[]; count?: number | null; thumb: string | null;
+  cells?: number[][] | null;
+}
+export const listMotifs = (status?: "named" | "unnamed") =>
+  req<{ items: MotifBlock[]; labels: Record<string, string>; unnamed: number }>("/api/motifs" + (status ? `?status=${status}` : ""));
+export const getMotif = (id: string) => req<MotifBlock>(`/api/motifs/${encodeURIComponent(id)}`);
+export const patchMotif = (id: string, body: { name?: string; aliases?: string[] }) =>
+  req<MotifBlock>(`/api/motifs/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(body) });
+export const deleteMotif = (id: string) => req<{ ok: boolean }>(`/api/motifs/${encodeURIComponent(id)}`, { method: "DELETE" });
+export function motifFromImage(file: File, o: { name: string; aliases?: string; needles: number; n_colors: number; gauge: GaugeId }) {
+  const fd = new FormData();
+  fd.append("file", file);
+  fd.append("name", o.name);
+  fd.append("aliases", o.aliases ?? "");
+  fd.append("needles", String(o.needles));
+  fd.append("n_colors", String(o.n_colors));
+  fd.append("gauge", o.gauge);
+  return req<MotifBlock>("/api/motifs/from-image", { method: "POST", body: fd });
+}
+export function motifImportDat(file: File, gauge: GaugeId, verified: boolean) {
+  const fd = new FormData();
+  fd.append("file", file);
+  fd.append("gauge", gauge);
+  fd.append("verified", String(verified));
+  return req<{ blocks: number; ids: string[]; status: string }>("/api/motifs/import-dat", { method: "POST", body: fd });
+}
 
 /* ---------------- Image AI (khe cắm thứ hai) ---------------- */
 export interface ImageModule extends AiModule { paid: boolean; cloud: boolean; active: boolean }

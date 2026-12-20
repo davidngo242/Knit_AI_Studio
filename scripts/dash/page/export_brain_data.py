@@ -27,8 +27,8 @@ from pathlib import Path
 def export_motifs() -> dict:
     from app.ai import freeform, rules
     from app.library import motifs
-    from app.rag import index as rag_index
-    from app.rag.text import STOPWORDS
+    from app.search import text as stext
+    from app.search.bm25 import BM25
     from engine.motif_blocks import float_limit
 
     seeds = []
@@ -53,8 +53,11 @@ def export_motifs() -> dict:
             "auto": freeform.AUTO, "suggest": freeform.SUGGEST, "max_suggest": freeform.MAX_SUGGEST,
             "generic": freeform.GENERIC, "en_colors": freeform.EN_COLORS, "cues": list(freeform.CUES),
         },
-        "index": {"sem_floor": rag_index.SEM_FLOOR, "bm25_weight": rag_index.BM25_WEIGHT, "k1": rag_index.K1,
-                  "b": rag_index.B, "stopwords": sorted(STOPWORDS)},
+        # app.library.motifs.MotifIndex trên lõi chung app.search (tìm theo nghĩa chỉ khi có model ONNX)
+        "index": {"suggest_bm25": motifs.SUGGEST_BM25, "suggest_semantic": motifs.SUGGEST_SEMANTIC,
+                  "sem_top": motifs.SEM_TOP, "strong_min_len": 5, "k1": BM25([]).k1, "b": BM25([]).b,
+                  "stop_accented": sorted(stext.STOP_ACCENTED), "stop_en": sorted(stext.STOP_EN),
+                  "stopwords": sorted(stext.STOP_FOLDED)},
         "float_limit": {g: float_limit(g) for g in ("7G", "12G")},
     }
 

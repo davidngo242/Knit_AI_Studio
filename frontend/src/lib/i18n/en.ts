@@ -1136,10 +1136,6 @@ export const EN: Record<string, string> = {
   "Từ .DAT của xưởng, chưa xác nhận đã dệt đạt": "From a workshop .DAT, not confirmed as knitted OK",
   "Khối KnitAI tự dựng, đã kiểm float, chưa dệt thử": "KnitAI built-in block, float-checked, not knitted yet",
   "Từ ảnh tải lên, chưa dệt thử": "From an uploaded picture, not knitted yet",
-  "Tìm họa tiết theo nghĩa (model nhúng)": "Find motifs by meaning (embedding model)",
-  "tìm họa tiết theo nghĩa": "find motifs by meaning",
-  "Model nhúng (tìm theo nghĩa)": "Embedding model (search by meaning)",
-  "Model nhúng (tìm theo nghĩa, nếu có)": "Embedding model (search by meaning, if any)",
   /* Tạo mẫu mới 4 bước (20/12/2026) */
   "Chọn áo & cỡ kim": "Garment & gauge",
   "Bộ mảnh & số đo": "Pieces & measurements",

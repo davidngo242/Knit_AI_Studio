@@ -2,7 +2,7 @@
    Nguồn trong repo: scripts/dash/page/. Logic port từ code thật của main:
    - backend/app/ai/rules.py (bộ luật) và backend/app/ai/freeform.py (câu gõ tự do: gõ sai, không dấu,
      tiếng Anh, đồng nghĩa, báo thiếu họa tiết);
-   - backend/app/library/motifs.py + backend/app/rag/ (kho họa tiết, nhãn tin cậy, tìm cụm từ gọi / BM25;
+   - backend/app/library/motifs.py + backend/app/search/ (kho họa tiết, nhãn tin cậy, tìm cụm từ gọi / BM25;
      tìm theo nghĩa tắt như mặc định khi chưa có Ollama);
    - backend/app/ai/service.py (model chỉ chọn mã có trong kho, bộ luật chạy trước làm dự phòng);
    - backend/engine/motif_blocks.py (ảnh → lưới mũi, float lặp 3x3, ngưỡng float theo cỡ kim).
@@ -22,7 +22,7 @@
   /* ---------- Chữ: chuẩn hóa như backend ---------- */
   const VN = /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/;
   const strip = (s) => String(s || '').normalize('NFD').replace(/\p{Mn}/gu, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
-  /* app.rag.text.fold: thường, bỏ dấu, mọi ký tự không phải chữ/số thành khoảng trắng */
+  /* app.search.text.fold_words: thường, bỏ dấu, mọi ký tự không phải chữ/số thành khoảng trắng */
   const fold = (s) => strip(String(s || '').normalize('NFC').toLowerCase()).replace(/[^0-9a-z]+/g, ' ').trim();
   const tokens = (s) => { const f = fold(s); return f ? f.split(' ') : []; };
   const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -43,7 +43,7 @@
     return p[b.length];
   }
   const allowed = (n) => (n <= 4 ? 0 : n <= 7 ? 1 : 2);
-  /* app.rag.text.phrase_score */
+  /* app.search.text.phrase_score */
   function phraseScore(q, phrase) {
     const ph = tokens(phrase); if (!ph.length || !q.length) return [0, null];
     const target = ph.join(''); let best = 0, span = null; const n = ph.length;
@@ -86,28 +86,36 @@
     }
     return out;
   }
-  /* app.rag.index.HybridIndex (tìm theo nghĩa tắt, như mặc định "rules") */
+  /* app.library.motifs.MotifIndex trên lõi app.search (máy chưa có model ONNX: không gợi ý theo nghĩa).
+     Từ gọi khớp cụm (chịu lỗi gõ) cho điểm tuyệt đối; trùng từ đủ mạnh (≥ 5 ký tự bỏ dấu, hoặc khớp đúng dấu)
+     thì gợi ý với điểm cố định. Thứ tự bằng nhau xếp theo mã (Python xếp theo bộ xếp hạng lại). */
+  const STOP_ACC = () => new Set(M.index.stop_accented.concat(M.index.stop_en));
+  const contentWords = (s) => String(s || '').normalize('NFC').toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
+  function strongTerms(s) {
+    const sa = STOP_ACC(), out = new Set();
+    for (const w of contentWords(s)) {
+      const f = fold(w), acc = f !== w;
+      if (sa.has(w) || (!acc && STOP.has(w))) continue;
+      if (f.length >= M.index.strong_min_len) out.add(f);
+      if (acc) out.add('~' + w);
+    }
+    return out;
+  }
   function buildKho() {
     const recs = M.seeds.concat(LOCAL.blocks).filter((r) => r.name);
-    const docs = recs.map((r) => { const ph = expandAliases(r.name, r.aliases); return {r, ph, toks: tokens(ph.join(' ') + ' ' + ph.concat(r.tags || []).join(', ')).filter((w) => !STOP.has(w))}; });
-    const n = Math.max(1, docs.length); const df = new Map();
-    docs.forEach((d) => new Set(d.toks).forEach((w) => df.set(w, (df.get(w) || 0) + 1)));
-    const idf = new Map(); df.forEach((c, w) => idf.set(w, Math.log(1 + (n - c + 0.5) / (c + 0.5))));
-    const avg = docs.reduce((s, d) => s + d.toks.length, 0) / n || 1;
-    KHO = {docs, idf, avg, recs};
+    const docs = recs.map((r) => { const ph = expandAliases(r.name, r.aliases); return {r, ph, terms: strongTerms(r.name + ' ' + ph.concat(r.tags || []).join(', '))}; });
+    KHO = {docs, recs};
   }
   function khoSearch(query, k, minScore) {
     const q = tokens(query); if (!q.length || !KHO.docs.length) return [];
-    const qb = [...new Set(q.filter((w) => !STOP.has(w) && w.length > 3))];
-    const K1 = M.index.k1, B = M.index.b;
-    const bm = KHO.docs.map((d) => qb.reduce((s, w) => { const f = d.toks.filter((x) => x === w).length; return f ? s + KHO.idf.get(w) * f * (K1 + 1) / (f + K1 * (1 - B + B * d.toks.length / KHO.avg)) : s; }, 0));
-    const top = Math.max(...bm) || 1; const hits = [];
-    KHO.docs.forEach((d, i) => {
+    const qt = strongTerms(query); const hits = [];
+    KHO.docs.forEach((d) => {
       let ps = 0, span = null, matched = '';
       for (const raw of d.ph) { const [s, sp] = phraseScore(q, raw); if (s > ps) { ps = s; span = sp; matched = raw; } }
-      const b = bm[i] ? M.index.bm25_weight * bm[i] / top : 0;
-      const cand = [[ps, 'phrase'], [b, 'bm25'], [0, 'semantic']].sort((x, y) => y[0] - x[0] || (y[1] > x[1] ? 1 : -1))[0];
-      if (cand[0] >= minScore) hits.push({id: d.r.id, rec: d.r, score: +cand[0].toFixed(4), via: cand[1], phrase: ps, bm25: b, matched, span});
+      let hit = null;
+      if (ps) hit = {score: +ps.toFixed(4), via: 'phrase', matched, span};
+      else if ([...qt].some((t) => d.terms.has(t))) hit = {score: M.index.suggest_bm25, via: 'bm25', matched: '', span: null};
+      if (hit && hit.score >= minScore) hits.push({id: d.r.id, rec: d.r, phrase: ps, bm25: hit.via === 'bm25' ? hit.score : 0, ...hit});
     });
     return hits.sort((a, b2) => b2.score - a.score || (a.id < b2.id ? -1 : 1)).slice(0, k);
   }

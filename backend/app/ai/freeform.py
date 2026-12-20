@@ -1,0 +1,214 @@
+"""Hiểu câu gõ tự do: gõ sai, không dấu, tiếng Anh, từ đồng nghĩa, họa tiết trong kho xưởng.
+
+Chạy sau bộ luật (``rules.parse``) và trước model ngôn ngữ (nếu bật). Không sửa những gì bộ luật đã
+hiểu chắc; chỉ đọc phần câu bộ luật bỏ lại:
+
+1. Bỏ khỏi câu các từ bộ luật đã dùng (màu, bảng màu, hình mảnh, cỡ kim, số đo, chữ trong ngoặc)
+   và từ chung chung ("hoa văn", "họa tiết", "hình").
+2. Tìm phần còn lại trong kho họa tiết (``app.library.motifs``: từ gọi, lỗi gõ, BM25, theo nghĩa).
+   Khớp tên hay từ gọi chắc chắn (``AUTO``) thì chọn luôn: khối dựng sẵn của engine thì đặt
+   ``motif``, khối có lưới thì đặt ``block_id``. Các khối khác hiện thành gợi ý để người dùng bấm.
+3. Họa tiết người dùng muốn mà kho không có thì đưa vào ``missing`` (giữ trong ``unknown``), để
+   giao diện mời tải ảnh lên.
+4. Màu và hình mảnh gõ sai chính tả (bộ luật bỏ sót) thì sửa theo từ gần nhất, có ghi "(sửa lỗi gõ)".
+
+Khi biến tấu từ kho mẫu (có ``base_motif``) thì không đổi họa tiết, chỉ đọc màu.
+"""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+
+from app.ai import rules
+from app.ai.intent import MOTIF_LABEL, PIECE_LABEL, BlockMatch, DesignIntent, Understood
+from app.library import motifs
+from app.rag.text import fold, phrase_score, tokens
+from engine.motif_blocks import float_limit
+
+AUTO = 0.75        # khớp từ gọi từ mức này: chọn luôn
+# Tên màu tiếng Anh (bộ luật chỉ có tiếng Việt): (từ, tên hiển thị, hex) theo bảng của bộ luật
+EN_COLORS = [("navy", "Xanh navy", "#1f3a5f"), ("blue", "Xanh biển", "#1d4e89"), ("green", "Xanh lá", "#2f6b3a"),
+             ("red", "Đỏ", "#b3362f"), ("white", "Trắng", "#f6f5ef"), ("black", "Đen", "#1d1d1f"),
+             ("yellow", "Vàng", "#d9a441"), ("gold", "Vàng", "#d9a441"), ("cream", "Kem", "#efe6d2"),
+             ("pink", "Hồng", "#e9b8c8"), ("grey", "Xám", "#8a8f98"), ("gray", "Xám", "#8a8f98"),
+             ("brown", "Nâu", "#6b4226"), ("orange", "Cam", "#e07b39"), ("purple", "Tím", "#9b7fcf"),
+             ("beige", "Be", "#d8c3a5")]
+SUGGEST = 0.5      # từ mức này: hiện gợi ý
+MAX_SUGGEST = 5
+
+GENERIC = ["hoa văn", "họa tiết", "hoạ tiết", "hình", "mẫu", "kiểu", "cái", "chiếc", "trên", "nền", "màu",
+           "làm", "cho", "với", "và", "có", "giống", "dệt", "áo", "thân", "pattern", "motif", "with", "and"]
+
+
+def _residual(text: str, intent: DesignIntent) -> str:
+    """Câu sau khi bỏ phần bộ luật đã hiểu (dạng đã bỏ dấu, tách từ bằng khoảng trắng)."""
+    s = unicodedata.normalize("NFC", text).lower()
+    s = re.sub(r"[\"“”'‘’«»].*?[\"“”'‘’«»]", " ", s)            # chữ trong ngoặc
+    s = re.sub(r"\d+(?:[.,]\d+)?\s*[x×*]\s*\d+(?:[.,]\d+)?\s*(?:cm)?", " ", s)  # kích thước
+    s = re.sub(r"\b(?:7|12)\s*g\b|\bkim\s*(?:7|12)\b|\b\d+\b", " ", s)
+    words = [w for w, *_ in rules.COLOR_WORDS] + [w for w, _ in rules.PALETTE_WORDS] + \
+            [w for w, _ in rules.PIECE_WORDS] + list(rules.NUMBER_WORDS)
+    if intent.motif_found:
+        words += [w for w, m in rules.MOTIF_WORDS if m == intent.motif]
+    folded = " " + fold(s) + " "
+    for w in sorted(words + GENERIC, key=len, reverse=True):
+        fw = fold(w)
+        if fw:
+            folded = re.sub(rf"(?<= ){re.escape(fw)}(?= )", " ", folded)
+    return " ".join(folded.split())
+
+
+def _match(hit, rec: dict, gauge: str) -> BlockMatch:
+    fl = (rec.get("float") or {}).get(gauge) or {}
+    return BlockMatch(
+        id=rec["id"], name=rec["name"], score=hit.score, via=hit.via, matched=hit.matched,
+        motif=rec.get("motif"), label=rec.get("label", ""), label_text=motifs.LABELS.get(rec.get("label", ""), ""),
+        width=rec.get("width") or 0, height=rec.get("height") or 0, thumb=motifs._thumb(rec),
+        float_ok=fl.get("ok"), max_float=fl.get("max_float"), float_limit=fl.get("limit") or float_limit(gauge),
+    )
+
+
+def _drop_unknown(intent: DesignIntent, rec: dict) -> None:
+    names = {fold(a) for a in motifs.expand_aliases(rec["name"], rec.get("aliases", []))}
+    intent.unknown = [u for u in intent.unknown if fold(u) not in names]
+
+
+def _fix_colors(res_tokens: list[str], intent: DesignIntent) -> None:
+    """Màu bộ luật bỏ sót (gõ sai, câu lẫn có dấu và không dấu, tiếng Anh).
+
+    Câu chưa có màu nào: nhận cả màu gõ đúng mà bộ luật bỏ qua. Câu đã có màu: chỉ thêm màu gõ sai
+    (mức khớp dưới 1) chưa có trong danh sách; màu đứng sau "nền" lên đầu.
+    """
+    if intent.palette_id and not intent.color_names or not res_tokens:
+        return
+    have = set(intent.colors[:len(intent.color_names)])
+    found: list[tuple[int, str, str, str, bool]] = []  # (vị trí, chữ gõ, tên, hex, là nền)
+    typo = ""
+    for word, name, hexv in [*rules.COLOR_WORDS, *EN_COLORS]:
+        s, span = phrase_score(res_tokens, word)
+        if not span or s < AUTO or (intent.color_names and s >= 1.0):
+            continue
+        if hexv in have or any(f[3] == hexv for f in found):
+            continue
+        if any(f[0] < span[1] and span[0] < f[0] + len(f[1].split()) for f in found):
+            continue  # chồng lên màu đã nhận ("xanh navy" và "navy")
+        is_bg = span[0] > 0 and res_tokens[span[0] - 1] in ("nen", "background")
+        typo = typo or (" (sửa lỗi gõ)" if s < 1.0 else "")
+        found.append((span[0], " ".join(res_tokens[span[0]:span[1]]), name, hexv, is_bg))
+    if not found:
+        return
+    found.sort(key=lambda f: (not f[4], f[0]))
+    old = list(zip(intent.color_names, intent.colors))
+    lead = [(f[2], f[3]) for f in found if f[4]]
+    tail = [(f[2], f[3]) for f in found if not f[4]]
+    pairs = (lead + old + tail)[:4]
+    hexes = [h for _, h in pairs]
+    base = rules.PALETTES[intent.palette_id or "navy"][1]
+    intent.colors = hexes + [h for h in base if h not in hexes][: max(0, 4 - len(hexes))]
+    intent.color_names = [n for n, _ in pairs]
+    intent.understood = [u for u in intent.understood if not (u.field == "colors" and (u.source == "" or u.label.startswith("Màu:")))]
+    intent.understood.append(Understood(field="colors", label="Màu: " + ", ".join(intent.color_names) + typo,
+                                        source=", ".join(f[1] for f in found)))
+
+
+def _fix_piece(res_tokens: list[str], intent: DesignIntent) -> None:
+    if intent.piece or not res_tokens:
+        return
+    best = (0.0, "", None)
+    for word, piece in rules.PIECE_WORDS:
+        if " " not in word.strip():
+            continue  # chỉ sửa cụm nhiều từ ("bo cổ", "tay áo"); từ đơn dễ nhầm
+        s, span = phrase_score(res_tokens, word)
+        if span and AUTO <= s < 1.0 and s > best[0]:
+            best = (s, " ".join(res_tokens[span[0]:span[1]]), piece)
+    if best[2]:
+        intent.piece = best[2]  # type: ignore[assignment]
+        intent.understood.append(Understood(field="piece", label=PIECE_LABEL[best[2]] + " (sửa lỗi gõ)", source=best[1]))
+
+
+def enrich(text: str, intent: DesignIntent, base_motif: str | None = None) -> DesignIntent:
+    out = intent.model_copy(deep=True)
+    residual = _residual(text, out)
+    res_tokens = tokens(residual)
+    gauge = out.gauge or "12G"
+    _fix_piece(res_tokens, out)
+    _fix_colors(tokens(re.sub(r"[\"“”'‘’«»].*?[\"“”'‘’«»]", " ", text)), out)
+    if base_motif is not None or not res_tokens:
+        return _confidence(out)
+
+    hits = motifs.search(residual, k=8, min_score=SUGGEST)
+    if out.motif_found:
+        hits = [(h, r) for h, r in hits if r.get("motif") != out.motif]
+    chosen = None
+    from_res = False
+    for u in out.unknown:  # bộ luật báo chưa hỗ trợ ("người tuyết") mà kho có: kho thắng
+        strong = [(h, r) for h, r in motifs.search(u, k=3, min_score=AUTO) if h.via == "phrase" and r.get("cells")]
+        if strong:
+            chosen = strong[0]
+            hits = [chosen] + [x for x in hits if x[1]["id"] != chosen[1]["id"]]
+            break
+    if chosen is None and out.motif_found and not out.text:
+        # cụm dài hơn thắng: "người tuyết" trong kho thắng "tuyết" (bông tuyết) bộ luật đã bắt
+        msrc = tokens(next((u.source for u in out.understood if u.field == "motif"), ""))
+        full = tokens(re.sub(r"[\"“”'‘’«»].*?[\"“”'‘’«»]", " ", text))
+        for h, r in motifs.search(" ".join(full), k=5, min_score=AUTO, semantic=False):
+            if (r.get("cells") and h.via == "phrase" and h.span and msrc
+                    and len(tokens(h.matched)) > len(msrc) and set(msrc) <= set(full[h.span[0]:h.span[1]])):
+                chosen = (h, r)
+                out.understood = [u for u in out.understood if u.field != "motif"]
+                hits = [chosen] + [x for x in hits if x[1]["id"] != r["id"]]
+                break
+    if chosen is None and not out.motif_found:
+        chosen = next(((h, r) for h, r in hits if h.via == "phrase" and h.score >= AUTO), None)
+        from_res = chosen is not None
+    if chosen:
+        h, rec = chosen
+        src = " ".join(res_tokens[h.span[0]:h.span[1]]) if from_res and h.span else h.matched
+        typo = " (sửa lỗi gõ)" if h.score < 1.0 else ""
+        if rec.get("motif"):
+            out.motif, out.motif_found = rec["motif"], True
+            out.understood.append(Understood(field="motif", label=MOTIF_LABEL[rec["motif"]] + typo, source=src))
+        else:
+            out.block_id, out.motif_found = rec["id"], True
+            out.understood = [u for u in out.understood if not (u.field == "motif" and u.source == "Noel")]
+            out.trust_label = rec.get("label")
+            out.understood.append(Understood(field="motif", label=f"Họa tiết kho: {rec['name']}{typo}", source=src))
+        _drop_unknown(out, rec)
+    out.blocks = [_match(h, r, gauge) for h, r in hits if r.get("cells")][:MAX_SUGGEST]
+    if chosen and chosen[1].get("cells") and not any(b.id == chosen[1]["id"] for b in out.blocks):
+        out.blocks.insert(0, _match(chosen[0], chosen[1], gauge))
+    out.missing = [u for u in out.unknown if not motifs.search(u, k=1, min_score=AUTO, semantic=False)]
+    if not out.motif_found and not hits and not out.missing:
+        # "hình/con/họa tiết + X" mà không ai hiểu X: có thể là họa tiết kho chưa có ("con hươu sừng to")
+        left = _after_cue(text, set(res_tokens))
+        if left:
+            out.missing.append(left)
+    return _confidence(out)
+
+
+CUES = ("hinh", "con", "hoa tiet", "hoa van", "in", "motif", "theo kieu")
+
+
+def _after_cue(text: str, keep: set[str]) -> str:
+    """Các từ còn lại (chưa ai hiểu) đứng ngay sau một từ báo họa tiết, giữ dấu như người gõ."""
+    words = re.findall(r"\w+", unicodedata.normalize("NFC", text).lower())
+    folded = [fold(w) for w in words]
+    for i in range(len(words)):
+        for cue in CUES:
+            n = len(cue.split())
+            if " ".join(folded[i:i + n]) == cue:
+                j, picked = i + n, []
+                while j < len(words) and folded[j] in keep:
+                    picked.append(words[j])
+                    j += 1
+                if picked:
+                    lead = words[i] + " " if cue == "con" else ""
+                    return (lead + " ".join(picked))[:40]
+    return ""
+
+
+def _confidence(out: DesignIntent) -> DesignIntent:
+    strong = out.motif_found + bool(out.color_names or out.palette_id)
+    out.confidence = "cao" if strong == 2 and not out.unknown else ("trung bình" if strong else "thấp")
+    return out

@@ -1,6 +1,6 @@
 # STATE: điểm vào cho phiên mới
 
-Cập nhật: 18/12/2026 (giờ VN), sau soát app so với backend cho G1. Luật mới 17/12: `customer/` (pm.zip, G0.x) được commit lên git (David cho phép; đã đẩy lên 17/12 khi repo còn public, David sẽ chuyển private sau); chỉ `customer/_out/` gitignore; Antigravity chỉ đọc; David tự `git add` file khách, Claude không tự thêm. Phiên nào xong việc thì sửa file này (ngắn, chỉ hiện trạng; lịch sử để ở spec P4/B4 và git log).
+Cập nhật: 20/12/2026 (giờ VN), Tạo mẫu mới 4 bước (UI-014); trước đó 18/12 soát app so với backend cho G1. Luật mới 17/12: `customer/` (pm.zip, G0.x) được commit lên git (David cho phép; đã đẩy lên 17/12 khi repo còn public, David sẽ chuyển private sau); chỉ `customer/_out/` gitignore; Antigravity chỉ đọc; David tự `git add` file khách, Claude không tự thêm. Phiên nào xong việc thì sửa file này (ngắn, chỉ hiện trạng; lịch sử để ở spec P4/B4 và git log).
 
 ## Đang làm: tuần 2 (15–18/12), phần mềm trước, 19–20/12 xuống xưởng
 
@@ -19,6 +19,7 @@ Kế hoạch đầy đủ, tiêu chí xong, thứ tự cắt: `docs/g0/ke-hoach-
 | DASH-AUDIT | AG-075..084 (Dash Knit) | Xong, PR #223 (17/12): sync_dash đúng trạng thái biên, giờ UTC, overlay lấy pm.json làm nền, `/dash-sync` có db_list + `--overlay` + db_write; trang đã đăng bản sửa (đếm, lọc, bàn phím). Bỏ `decisions`/`blockers` khỏi pm.json 18/12 (David duyệt) |
 | UI-008 | Màn “Ghi chữ vào bo cổ” (Antigravity) | Xong, PR #212 (17/12): tab “Ghi chữ vào bo cổ” ở Xuất xưởng, gọi `/api/dat/inspect` và `/api/dat/text`. lint, 74 test, build pass. Chưa có API P5 nên chưa khóa nút tải theo lỗi đỏ (chỉ cảnh báo khi `diff.outside` ≠ 0); chưa thử trên `.DAT` bo cổ cũ |
 | SOAT-G1 | Soát app so với backend và engine cho bản G1 | Xong 18/12: `docs/ui-ux/soat-app-vs-backend.md`; phiếu Nháp UI-009..013 (chưa giao). Cần cho G1: UI-009 (P5 có API, khóa nút tải), UI-010 (`.DAT` thân áo trong gói xuất, c17), UI-011 (mẫu con và chữ từ backend). Nên: UI-012 (nối engine Python, tuần 3), UI-013 (nhập `.DAT` cũ, chờ David) |
+| UI-014 | Tạo mẫu mới 4 bước, chọn áo trước (David chốt 20/12) | PR mở 20/12, chờ David duyệt: áo & cỡ kim → bộ mảnh & số đo S/M/L/XL (bộ luật, số tạm) → nguồn → nạp hoa văn (`frontend/src/lib/knit/kit.ts`, `WizardView.tsx`); bỏ AC2.4; BMP 24-bit hiện lại nhưng khóa. lint, 81 test, build pass; chưa thử tay trên trình duyệt |
 
 Test gần nhất: `pytest -q` 816 pass, 1 skip, 1 xfail (17/12, sửa AG-075..084).
 

@@ -153,7 +153,7 @@ function StudioExportPanel({ doc, g }: { doc: ExportDoc; g: ExportGrid }) {
             <div className="dims" style={{ gridTemplateColumns: "1fr 1fr" }}>
               <div className="field"><label htmlFor="xMachine">{t("Máy / phần mềm nạp")}</label>
                 <select className="input" id="xMachine" value={machine} onChange={(e) => setMachine(e.target.value)}>{MACHINES.map((m) => <option key={m.id} value={m.id}>{t(m.label)}</option>)}</select></div>
-              <div className="field"><label htmlFor="xFmt">{t("Định dạng BMP")}</label><select className="input" id="xFmt" defaultValue="8"><option value="8">{t("8-bit (bảng màu)")}</option></select></div>
+              <div className="field"><label htmlFor="xFmt">{t("Định dạng BMP")}</label><select className="input" id="xFmt" defaultValue="8"><option value="8">{t("8-bit (bảng màu)")}</option><option value="24" disabled>{t("24-bit · Đang phát triển")}</option></select></div>
             </div>
             <div className="field" style={{ marginTop: 14 }}><label htmlFor="xCode">{t("Mã bài (không bắt buộc, ghép vào tên file: 12G-A1-TAYTREN)")}</label>
               <input className="input" id="xCode" autoComplete="off" maxLength={30} value={code} onChange={(e) => setCode(e.target.value)} /></div>

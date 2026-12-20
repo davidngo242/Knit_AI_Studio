@@ -9,11 +9,11 @@ export const HELP: Record<Route, { t: string; p: string; c: string[]; ai: string
     o: ["Quyền xem theo khách hàng (để bản sau)."],
   },
   "tao-moi": {
-    t: "Tạo mẫu mới (3 bước)",
-    p: "Mỗi bước một quyết định. Dùng mặc định thì 3 cú bấm là có lưới.",
-    c: ["Bước 1: chọn nguồn (ảnh / kho mẫu / mô tả).", "Bước 2: nạp ảnh, chọn mẫu gốc + câu biến tấu, hoặc gõ mô tả.", "Bước 3: hình mảnh, cỡ kim, kích thước; số kim × hàng tính ngay theo hồ sơ máy."],
-    ai: ["AI đọc câu mô tả tiếng Việt và rút ra họa tiết, màu, chữ, hình mảnh, cỡ kim, kích thước.", "Khung “AI hiểu là” cho thấy từng ý AI hiểu và module nào đã hiểu (bộ luật tích hợp hoặc module đã kết nối).", "Ý AI chưa hỗ trợ được báo lại, không đoán bừa."],
-    o: ["Mật độ hàng 7G/12G còn là số tạm (P1 câu 3)."],
+    t: "Tạo mẫu mới (4 bước)",
+    p: "Chọn áo trước, rồi mới tới hoa văn. Mỗi bước một quyết định; dùng mặc định thì 4 cú bấm là có lưới.",
+    c: ["Bước 1: chọn áo và cỡ kim cho thân; cỡ khác thói quen của áo thì có cảnh báo.", "Bước 2: bộ mảnh gợi ý theo áo (bỏ tick mảnh không làm), số đo S/M/L/XL, chọn mảnh vẽ hoa văn trước; số kim × hàng tính ngay theo hồ sơ máy.", "Bước 3: chọn nguồn (ảnh / kho mẫu / mô tả).", "Bước 4: nạp ảnh, chọn mẫu gốc + câu biến tấu, hoặc gõ mô tả."],
+    ai: ["Bộ mảnh và số đo theo size là gợi ý của bộ luật (số tạm, chờ bảng size của xưởng); sửa tay từng dòng được.", "AI đọc câu mô tả tiếng Việt và rút ra họa tiết, màu, chữ.", "Khung “AI hiểu là” cho thấy từng ý AI hiểu và module nào đã hiểu (bộ luật tích hợp hoặc module đã kết nối).", "Ý AI chưa hỗ trợ được báo lại, không đoán bừa."],
+    o: ["Mật độ hàng 7G/12G còn là số tạm (P1 câu 3).", "Số đo ở bước 2 chưa nối sang màn Tính dáng & nhảy size."],
   },
   "tinh-dang": {
     t: "Tính dáng & nhảy size",
@@ -25,7 +25,7 @@ export const HELP: Record<Route, { t: string; p: string; c: string[]; ai: string
   "dang-tao": {
     t: "AI đang dựng lưới",
     p: "Cho thấy từng bước theo đúng thứ tự engine và ai làm bước nào.",
-    c: ["Các bước có trạng thái chờ / đang chạy / xong.", "Nút hủy quay về bước 3, giữ nguyên đầu vào."],
+    c: ["Các bước có trạng thái chờ / đang chạy / xong.", "Nút hủy quay về bước 4, giữ nguyên đầu vào."],
     ai: ["Bước dựng lưới (resample, quantize, denoise, kiểm float) do engine tất định làm, không phải AI: cùng đầu vào luôn ra cùng lưới."],
     o: [],
   },

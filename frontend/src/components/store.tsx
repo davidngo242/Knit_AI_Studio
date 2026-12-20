@@ -6,6 +6,7 @@ import { aiStatus, fetchMachines, toGauge, unlockProject, type AiStatus, type Se
 import { FALLBACK_GAUGES } from "@/lib/knit/constants";
 import type { BuildInput } from "@/lib/knit/engine";
 import type { Variant } from "@/lib/knit/variants";
+import type { Kit } from "@/lib/knit/kit";
 import type { Doc, GaugeId, GaugeInfo, Motif, PieceId, Project } from "@/lib/knit/types";
 
 export const ROUTES = ["thu-vien", "tao-moi", "dang-tao", "phuong-an", "studio", "tinh-dang", "xuat", "cai-dat"] as const;
@@ -60,12 +61,14 @@ export interface Wizard {
   customer: string;
   nameTouched: boolean;
   aiFilled: string[];
+  /** Bộ mảnh và số đo theo size (bước 2); null = theo gợi ý của sản phẩm đang chọn. */
+  kit: Kit | null;
   err: Record<string, string>;
 }
 export const freshWz = (): Wizard => ({
   step: 1, src: null, img: null, imgLabel: "", imgMeta: "", imgFile: null, seg: null, segPick: null, segImg: null, sample: null, libId: null, libName: "", libMotif: null, libP: null,
   libPrompt: "", aiPrompt: "", aiImg: null, aiImgLabel: "", product: "round", part: "front", piece: "body", gauge: "7G", wcm: 50, hcm: 62, name: "", customer: "", nameTouched: false,
-  aiFilled: [], err: {},
+  aiFilled: [], kit: null, err: {},
 });
 
 export type { Variant };

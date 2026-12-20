@@ -5,7 +5,7 @@ import Icon from "../Icon";
 import { freshWz, go, useApp } from "../store";
 import { deleteProject, getProject, listProjects, lockProject, type ProjectSummary, errorText } from "@/lib/api";
 import { docFromRecord, seedLibrary } from "@/lib/knit/docio";
-import { LIB_SEEDS, PIECES, PRODUCTS, pieceOf } from "@/lib/knit/constants";
+import { LIB_SEEDS, PIECES, PRODUCTS, locatePiece, pieceOf } from "@/lib/knit/constants";
 import { useLang } from "@/lib/i18n";
 
 const fmtDate = (ts: number, loc = "vi-VN") => new Date(ts * 1000).toLocaleDateString(loc, { day: "2-digit", month: "2-digit", year: "numeric" });
@@ -64,10 +64,12 @@ export default function LibraryView() {
       const doc = docFromRecord(await getProject(it.id));
       if (vary) {
         app.setWz(() => ({
-          ...freshWz(), step: 2, src: "lib", libId: it.id, libName: it.name, libMotif: doc.P.motif ?? null, libP: doc.P,
-          piece: doc.P.piece, gauge: doc.P.gauge, wcm: doc.P.wcm, hcm: doc.P.hcm, customer: doc.P.customer,
+          // Luồng 4 bước: chọn sẵn áo theo hình mảnh của mẫu gốc, vẫn đi từ bước 1 (áo, bộ mảnh); nguồn hoa văn đã điền sẵn.
+          ...freshWz(), step: 1, src: "lib", libId: it.id, libName: it.name, libMotif: doc.P.motif ?? null, libP: doc.P,
+          product: locatePiece(doc.P.piece).product.id, part: locatePiece(doc.P.piece).part.id,
+          piece: doc.P.piece, gauge: locatePiece(doc.P.piece).product.g, wcm: doc.P.wcm, hcm: doc.P.hcm, customer: doc.P.customer,
         }));
-        go("tao-moi/2");
+        go("tao-moi/1");
       } else {
         const lock = await lockProject(it.id).catch(() => null);
         if (lock && !lock.ok && lock.holder) {

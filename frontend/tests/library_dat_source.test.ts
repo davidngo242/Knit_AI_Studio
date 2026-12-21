@@ -34,6 +34,7 @@ test("Thư viện: form nạp .DAT có cỡ kim, bỏ ô trống", () => {
   assert.equal(fd.get("name"), null);
   assert.equal(fd.get("customer"), "Khách A");
   assert.equal(fd.get("tags"), "bo cổ, polo");
+  assert.equal(fd.get("verified"), "false");
   assert.ok(fd.get("file") instanceof Blob);
 });
 
@@ -51,5 +52,9 @@ test("Ghi chữ .DAT chuyển từ Xuất xưởng sang Thư viện; Thư viện
   const lib = read("components/views/LibraryView.tsx");
   assert.ok(lib.includes('t("Chọn nguồn mẫu")') && lib.includes('t("Nạp .DAT có sẵn")'));
   assert.ok(read("components/views/MotifKho.tsx").includes("<MotifUpload"));
+  assert.ok(lib.includes('t("Kho họa tiết")') && lib.includes('label: "Đang vẽ"'));
+  const item = read("components/views/DatItemView.tsx");
+  for (const tab of ["Ghi chữ bo cổ", "Chỉnh kích thước", "Nhảy size", "Cắt họa tiết"]) assert.ok(item.includes(`"${tab}"`), tab);
+  assert.ok(item.includes('t("Chỉnh kích thước · Đang phát triển")') && item.includes('t("Nhảy size · Đang phát triển")'), "Chỉnh kích thước, Nhảy size khóa chờ David");
   assert.ok(read("components/KnitApp.tsx").includes("<DatItemView"));
 });

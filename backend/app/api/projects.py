@@ -104,14 +104,15 @@ def _read_dat_upload(file: UploadFile) -> bytes:
 
 @router.post("/import-dat", status_code=201)
 def import_dat(file: UploadFile = File(...), name: str = Form("", max_length=120), gauge: Literal["7G", "12G"] = Form("12G"),
-               customer: str = Form("", max_length=120), tags: str = Form("", max_length=600)) -> dict:
+               customer: str = Form("", max_length=120), tags: str = Form("", max_length=600),
+               verified: bool = Form(False, description="File đã dệt đạt ở xưởng")) -> dict:
     """Nạp .DAT có sẵn vào thư viện thành mẫu kind "dat" (file gốc giữ nguyên trong thư mục mẫu)."""
     data = _read_dat_upload(file)
     stem = (file.filename or "").replace("\\", "/").rsplit("/", 1)[-1].rsplit(".", 1)[0]
     title = name.strip() or stem or "Mẫu .DAT"
     try:
         return dat_items.import_dat(data, file.filename or "", title, gauge, customer,
-                                    [t.strip() for t in tags.split(",") if t.strip()])
+                                    [t.strip() for t in tags.split(",") if t.strip()], verified)
     except DatItemError as e:
         raise HTTPException(422, str(e)) from e
 

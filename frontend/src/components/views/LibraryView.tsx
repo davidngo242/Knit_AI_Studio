@@ -23,12 +23,13 @@ const SYSTEM_TAGS = new Set<string>([
 
 /** Nguồn mẫu trong danh sách: tất cả, mẫu vẽ trong app, .DAT có sẵn tải lên (David 21/12). */
 const SOURCES: { id: ProjectKind | "all"; label: string }[] = [
-  { id: "all", label: "Tất cả nguồn" },
-  { id: "app", label: "Mẫu vẽ trong app" },
-  { id: "dat", label: "Mẫu .DAT tải lên" },
+  { id: "all", label: "Tất cả" },
+  { id: "app", label: "Đang vẽ" },
+  { id: "dat", label: ".DAT tải lên" },
 ];
 
-export default function LibraryView() {
+/** `kho`: mở thẳng tab Kho họa tiết (#thu-vien/kho, vd từ bước 4 Tạo mẫu mới). */
+export default function LibraryView({ kho = false }: { kho?: boolean }) {
   const app = useApp();
   const { t, lang } = useLang();
   const loc = lang === "en" ? "en-GB" : "vi-VN";
@@ -37,6 +38,7 @@ export default function LibraryView() {
   const [sort, setSort] = useState<"new" | "name">("new");
   const [src, setSrc] = useState<ProjectKind | "all">("all");
   const [importing, setImporting] = useState(false);
+  const [view, setView] = useState<"mau" | "kho">(kho ? "kho" : "mau");
   const [items, setItems] = useState<ProjectSummary[] | null>(null);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
@@ -126,6 +128,11 @@ export default function LibraryView() {
           <button className="btn primary" onClick={newDesign}><Icon n="plus" />{t("Tạo mẫu mới")}</button>
         </div>
       </header>
+      <div className="seg" role="tablist" aria-label={t("Phần thư viện")} style={{ marginBottom: 12 }}>
+        <button type="button" role="tab" aria-selected={view === "mau"} onClick={() => setView("mau")}>{t("Mẫu")}</button>
+        <button type="button" role="tab" aria-selected={view === "kho"} onClick={() => setView("kho")}>{t("Kho họa tiết")}</button>
+      </div>
+      {view === "mau" && <>
       <div className="lib-bar">
         <div className="search"><Icon n="search" /><input className="input" type="search" placeholder={t("Tìm theo tên mẫu, khách hàng, thẻ")} aria-label={t("Tìm mẫu")} value={q} onChange={(e) => setQ(e.target.value)} /></div>
         <div className="seg" role="group" aria-label={t("Chọn nguồn mẫu")}>
@@ -178,7 +185,9 @@ export default function LibraryView() {
         </>
       )}
 
-      <MotifKho online={online} toast={toast} />
+      </>}
+
+      {view === "kho" && <MotifKho online={online} toast={toast} />}
 
       {importing && (
         <DatImport

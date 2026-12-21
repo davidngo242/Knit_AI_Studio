@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Icon from "../Icon";
 import { go, useApp, vn } from "../store";
-import { addDatVersion, errorText, getProject, isDatRecord, libDatFile, type DatItemRecord } from "@/lib/api";
+import { addDatVersion, errorText, getProject, isDatRecord, libDatFile, motifImportDat, type DatItemRecord } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import { datText } from "@/lib/i18n/dat";
 import DatTextPanel from "./DatTextPanel";
@@ -11,7 +11,7 @@ import DatTextPanel from "./DatTextPanel";
 const fmtDate = (ts: number, loc = "vi-VN") =>
   new Date(ts * 1000).toLocaleString(loc, { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
-/** Một mẫu .DAT có sẵn trong Thư viện: xem bản vẽ, các bản đã lưu, cỡ từng mảnh, ghi chữ rồi lưu bản mới. */
+/** Sửa .DAT có sẵn (một mẫu .DAT trong Thư viện): ghi chữ bo cổ, chỉnh kích thước, nhảy size, cắt họa tiết. Mỗi kết quả là bản mới, bản gốc giữ nguyên. */
 export default function DatItemView({ id }: { id: string }) {
   const app = useApp();
   const { t, lang } = useLang();
@@ -22,7 +22,8 @@ export default function DatItemView({ id }: { id: string }) {
   const [version, setVersion] = useState(0);
   const [file, setFile] = useState<File | null>(null);
   const [fileErr, setFileErr] = useState("");
-  const [tab, setTab] = useState<"text" | "size">("text");
+  const [tab, setTab] = useState<"text" | "resize" | "grade" | "cut">("text");
+  const [cutting, setCutting] = useState(false);
   const { online, toast } = app;
 
   useEffect(() => {
@@ -79,6 +80,19 @@ export default function DatItemView({ id }: { id: string }) {
     toast(t("Đã lưu bản {n} vào kho", { n: next.data.dat.versions.length }));
   };
 
+  const cutMotifs = async () => {
+    if (!rec || !file || cutting) return;
+    setCutting(true);
+    try {
+      const r = await motifImportDat(file, rec.gauge, !!rec.data.dat.verified);
+      toast(t("Đã cắt {n} khối từ {f}, chờ đặt tên", { n: r.blocks, f: file.name }));
+    } catch (e) {
+      toast(datText(errorText(e, t, t("Không nhập được file .DAT")), lang));
+    } finally {
+      setCutting(false);
+    }
+  };
+
   const G = rec ? app.gauges[rec.gauge] : null;
   const sizes = useMemo(() => (info && G ? info.pieces.map((p) => ({ ...p, wcm: p.width / G.npc, hcm: p.height / G.rpc })) : []), [info, G]);
 
@@ -95,7 +109,7 @@ export default function DatItemView({ id }: { id: string }) {
     <section className="view page">
       <header className="ph">
         <div>
-          <h1 tabIndex={-1}>{rec ? rec.name : t("Mẫu .DAT")}</h1>
+          <h1 tabIndex={-1}>{t("Sửa .DAT có sẵn")}{rec ? ": " + rec.name : ""}</h1>
           <p>{rec && info ? <>{rec.customer || t("Chưa có khách")} · {rec.gauge} · <span className="mono">{info.width}×{info.height}</span> · {t("{n} mảnh", { n: info.pieces.length })} · {info.filename}</> : t("Bản vẽ .DAT có sẵn trong kho.")}</p>
         </div>
         <div className="ph-act"><button className="btn" onClick={() => go("thu-vien")}><Icon n="back" />{t("Về Thư viện")}</button></div>
@@ -141,15 +155,18 @@ export default function DatItemView({ id }: { id: string }) {
           </div>
 
           <div className="seg" role="tablist" aria-label={t("Việc trên mẫu .DAT")} style={{ marginBottom: 12 }}>
-            <button type="button" role="tab" aria-selected={tab === "text"} onClick={() => setTab("text")}>{t("Ghi chữ vào bo cổ")}</button>
-            <button type="button" role="tab" aria-selected={tab === "size"} onClick={() => setTab("size")}>{t("Cỡ & nhảy size")}</button>
+            {([["text", "Ghi chữ bo cổ"], ["resize", "Chỉnh kích thước"], ["grade", "Nhảy size"], ["cut", "Cắt họa tiết"]] as const).map(([k, label]) => (
+              <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{t(label)}</button>
+            ))}
           </div>
 
-          {tab === "text" ? (
+          {tab === "text" && (
             fileErr ? <div className="block err" role="alert"><Icon n="alert" /><span>{fileErr}</span></div>
               : file ? <DatTextPanel file={file} fileLabel={version === 0 ? t("bản gốc") : t("bản {n}", { n: version })} onSave={saveVersion} />
                 : <p className="muted" role="status"><span className="spin" /> {t("Đang lấy file .DAT trong kho…")}</p>
-          ) : (
+          )}
+
+          {tab === "resize" && (
             <div className="panel">
               <h2>{t("Cỡ từng mảnh")}</h2>
               {sizes.length === 0 ? (
@@ -167,12 +184,39 @@ export default function DatItemView({ id }: { id: string }) {
               <small className="muted" style={{ display: "block", marginTop: 6 }}>{t("Cm ước theo mật độ của hồ sơ máy {g} (số tạm, chờ đo miếng thử).", { g: rec.gauge })}</small>
               <div className="block warn" role="note" style={{ marginTop: 12 }}>
                 <Icon n="alert" />
-                <span>{t("Sửa cỡ và nhảy size thẳng trên bản vẽ .DAT đang phát triển: dựng lại dáng thành chương trình máy là việc v1.5 theo spec. Hiện tính kế hoạch kim, hàng, tăng giảm cho từng size ở màn Dáng & nhảy size, rồi thợ sửa trong KnitPaint.")}</span>
+                <span>{t("Chỉnh kích thước thẳng trên .DAT đang phát triển, đang chờ chốt cách làm (ví dụ lặp lại họa tiết khi nới khổ).")}</span>
               </div>
               <div className="row" style={{ marginTop: 12 }}>
-                <button type="button" className="btn" disabled title={t("Đang phát triển")}><Icon n="sel" />{t("Áp cỡ mới vào .DAT · Đang phát triển")}</button>
+                <button type="button" className="btn" disabled title={t("Đang phát triển")}><Icon n="sel" />{t("Chỉnh kích thước · Đang phát triển")}</button>
+              </div>
+            </div>
+          )}
+
+          {tab === "grade" && (
+            <div className="panel">
+              <h2>{t("Nhảy size")}</h2>
+              <div className="block warn" role="note">
+                <Icon n="alert" />
+                <span>{t("Nhảy size thẳng trên bản vẽ .DAT đang phát triển: cần bảng size của xưởng, và dựng lại dáng thành chương trình máy là việc v1.5 theo spec. Hiện tính kế hoạch kim, hàng, tăng giảm cho từng size ở màn Dáng & nhảy size, rồi thợ sửa trong KnitPaint.")}</span>
+              </div>
+              <div className="row" style={{ marginTop: 12 }}>
+                <button type="button" className="btn" disabled title={t("Đang phát triển")}><Icon n="sel" />{t("Nhảy size · Đang phát triển")}</button>
                 <a className="btn primary" href="#tinh-dang"><Icon n="sel" />{t("Mở Dáng & nhảy size")}</a>
               </div>
+            </div>
+          )}
+
+          {tab === "cut" && (
+            <div className="panel">
+              <h2>{t("Cắt họa tiết")}</h2>
+              <p className="muted" style={{ fontSize: 13 }}>{t("Cắt các khối hoa văn trong bản đang làm vào Kho họa tiết. Khối mới phải đặt tên ở Thư viện › Kho họa tiết mới dùng được; bỏ khối là logo hay chữ của khách.")}</p>
+              <div className="row" style={{ gap: 8 }}>
+                <button type="button" className="btn primary" onClick={cutMotifs} disabled={!file || cutting || online !== true}>
+                  {cutting ? <><span className="spin" aria-hidden="true" />{t("Đang cắt…")}</> : <><Icon n="upload" />{t("Cắt họa tiết từ bản đang làm")}</>}
+                </button>
+                <a className="btn" href="#thu-vien/kho"><Icon n="lib" />{t("Mở Kho họa tiết")}</a>
+              </div>
+              <small className="muted" style={{ display: "block", marginTop: 6 }}>{rec.data.dat.verified ? t("Mẫu này đánh dấu đã dệt đạt ở xưởng.") : t("Mẫu này chưa đánh dấu đã dệt đạt.")}</small>
             </div>
           )}
         </>

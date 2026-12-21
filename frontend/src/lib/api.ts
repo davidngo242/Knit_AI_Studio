@@ -404,7 +404,7 @@ export const datWriteText = (file: File | Blob, options: DatTextOptions, fileNam
 export interface DatVersion { file: string; label: string; created: number }
 export interface DatItemInfo {
   source: string; filename: string; width: number; height: number; compressed: boolean;
-  pieces: DatPiece[]; versions: DatVersion[];
+  pieces: DatPiece[]; versions: DatVersion[]; verified?: boolean;
 }
 export interface DatItemRecord extends ProjectSummary { kind: "dat"; data: { dat: DatItemInfo } }
 
@@ -413,7 +413,7 @@ export function isDatRecord(rec: ProjectRecord): rec is DatItemRecord {
   return rec.kind === "dat" && !!d && typeof d === "object" && !!d.dat;
 }
 
-export interface DatImportMeta { name?: string; gauge: GaugeId; customer?: string; tags?: string }
+export interface DatImportMeta { name?: string; gauge: GaugeId; customer?: string; tags?: string; verified?: boolean }
 export function buildDatImportFormData(file: File | Blob, meta: DatImportMeta, fileName = "ban-ve.DAT"): FormData {
   const fd = new FormData();
   fd.set("file", file, file instanceof File ? file.name : fileName);
@@ -421,6 +421,7 @@ export function buildDatImportFormData(file: File | Blob, meta: DatImportMeta, f
   if (meta.name?.trim()) fd.set("name", meta.name.trim());
   if (meta.customer?.trim()) fd.set("customer", meta.customer.trim());
   if (meta.tags?.trim()) fd.set("tags", meta.tags.trim());
+  fd.set("verified", String(Boolean(meta.verified)));
   return fd;
 }
 /** Nạp .DAT có sẵn vào thư viện thành mẫu kind "dat"; file gốc giữ nguyên trong thư mục mẫu. */

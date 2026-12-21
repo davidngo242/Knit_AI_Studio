@@ -74,7 +74,7 @@ def _read(data: bytes):
 
 
 def import_dat(data: bytes, filename: str, name: str, gauge: str, customer: str = "",
-               tags: list[str] | None = None) -> dict:
+               tags: list[str] | None = None, verified: bool = False) -> dict:
     """Tạo mẫu kind "dat" từ file .DAT tải lên. Trả bản ghi mẫu."""
     img = _read(data)
     pieces = _pieces(img)
@@ -91,7 +91,7 @@ def import_dat(data: bytes, filename: str, name: str, gauge: str, customer: str 
         "data": {"dat": {
             "source": SOURCE_FILE, "filename": PurePath((filename or "").replace("\\", "/")).name[:200],
             "width": img.width, "height": img.height, "compressed": img.compressed,
-            "pieces": pieces, "versions": [],
+            "pieces": pieces, "versions": [], "verified": bool(verified),
         }},
     }
     return db.create_project(fields, files={SOURCE_FILE: data})

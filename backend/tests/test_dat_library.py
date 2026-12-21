@@ -18,7 +18,7 @@ APP_PROJECT = {"name": "Mẫu vẽ", "customer": "", "gauge": "12G", "piece": "p
 
 
 def _import(**form):
-    data = {"name": "Bo cổ polo cũ", "gauge": "12G", "customer": "Khách A", "tags": "Bo cổ, polo", **form}
+    data = {"name": "Bo cổ polo cũ", "gauge": "12G", "customer": "Khách A", "tags": "Bo cổ, polo", "verified": "true", **form}
     return client.post("/api/projects/import-dat", data=data,
                        files={"file": ("BO-CO.DAT", COLLAR.read_bytes(), "application/octet-stream")})
 
@@ -30,7 +30,7 @@ def test_import_keeps_source_file_and_lists_by_source():
     assert rec["kind"] == "dat" and rec["piece"] == "free" and rec["tags"][0] == ".DAT"
     assert rec["thumb"].startswith("data:image/png;base64,")
     info = rec["data"]["dat"]
-    assert info["filename"] == "BO-CO.DAT" and info["versions"] == [] and info["pieces"]
+    assert info["filename"] == "BO-CO.DAT" and info["versions"] == [] and info["pieces"] and info["verified"] is True
     folder = db.project_folder(rec["id"])
     assert (folder / "source.DAT").read_bytes() == COLLAR.read_bytes()
     assert "dat" in json.loads((folder / "pattern.json").read_text(encoding="utf-8"))["data"]

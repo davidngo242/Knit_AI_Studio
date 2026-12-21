@@ -110,7 +110,7 @@ function Shell() {
             <button className="btn sm" onClick={app.recheck}>{t("Thử lại")}</button>
           </div>
         )}
-        {route === "thu-vien" && (parts[1] === "dat" && parts[2] ? <DatItemView key={parts[2]} id={decodeURIComponent(parts[2])} /> : <LibraryView />)}
+        {route === "thu-vien" && (parts[1] === "dat" && parts[2] ? <DatItemView key={parts[2]} id={decodeURIComponent(parts[2])} /> : <LibraryView key={parts[1] ?? ""} kho={parts[1] === "kho"} />)}
         {route === "tao-moi" && <WizardView stepParam={parts[1]} />}
         {route === "dang-tao" && <ProcessingView />}
         {route === "phuong-an" && <VariantsView />}

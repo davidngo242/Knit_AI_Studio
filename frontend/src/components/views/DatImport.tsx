@@ -18,6 +18,7 @@ export default function DatImport({ defaultGauge, onClose, onDone }: { defaultGa
   const [gauge, setGauge] = useState<GaugeId>(defaultGauge);
   const [customer, setCustomer] = useState("");
   const [tags, setTags] = useState("");
+  const [verified, setVerified] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
 
@@ -38,7 +39,7 @@ export default function DatImport({ defaultGauge, onClose, onDone }: { defaultGa
     setBusy(true);
     setErr("");
     try {
-      onDone(await importDatToLibrary(file, { name, gauge, customer, tags }));
+      onDone(await importDatToLibrary(file, { name, gauge, customer, tags, verified }));
     } catch (ex) {
       setErr(datText(errorText(ex, t, t("Không nạp được file .DAT")), lang));
     } finally {
@@ -80,6 +81,10 @@ export default function DatImport({ defaultGauge, onClose, onDone }: { defaultGa
           <label htmlFor="datImpTags">{t("Thẻ")}</label>
           <input id="datImpTags" className="input" maxLength={600} value={tags} onChange={(e) => setTags(e.target.value)} placeholder={t("Cách nhau dấu phẩy, ví dụ: bo cổ, polo")} />
         </div>
+        <label className="dat-chk">
+          <input type="checkbox" checked={verified} onChange={(e) => setVerified(e.target.checked)} />
+          <span>{t("File này đã dệt đạt ở xưởng")}</span>
+        </label>
         {err && <div className="block err" role="alert"><Icon n="alert" /><span>{err}</span></div>}
         <div className="row" style={{ justifyContent: "flex-end" }}>
           <button type="button" className="btn" onClick={onClose} disabled={busy}>{t("Hủy")}</button>

@@ -4,7 +4,7 @@
 import codesJson from "./stitch-codes.json";
 import optionJson from "./option-lines.json";
 
-export type CodeGroup = "miss" | "knit" | "tuck" | "transfer" | "move" | "cable" | "feeder";
+export type CodeGroup = "miss" | "knit" | "tuck" | "transfer" | "move" | "cable" | "feeder" | "control";
 export interface CodeDef { code: number; group: CodeGroup; vi: string; en: string; color: string; basic: boolean; note?: string; noteEn?: string }
 export interface GroupDef { id: CodeGroup; vi: string; en: string }
 export type OptionStatus = "both" | "doc" | "ref" | "conflict";

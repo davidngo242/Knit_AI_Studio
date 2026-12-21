@@ -97,7 +97,7 @@
 | AG-093 | Bug | Thấp | Đã sửa PR #236 | UI-014: Chế độ English còn sót placeholder tiếng Việt ở bước 4 (dù `en.ts` đã có khóa) và dấu thập phân phẩy `vn()` ở bước 1, 2, 4 |
 | AG-094 | Bug | Thấp | Đã sửa PR #236 | UI-014: Bấm chip gợi ý ở bước 4 Mô tả AI không xóa `blockPick` đã chọn trước đó |
 | AG-095 | Đề xuất sửa | Thấp | Đã sửa (PR #237) | UI-014: Ở English `1366×768`, hàng checkbox `"Use"` lệch `+18 px` trên 3 thẻ `12G` ở bước 2 và thanh nút chân bước 1 tràn `24 px` dưới nếp gấp `768 px` |
-| AG-096 | Bug | Thấp | Mới | TEST-005 (PR #238/#241): Rail trái hồi quy tương phản dòng phụ mục đang chọn (`#d7e3ff` trên `#2a63d6`, `4.23:1`), huy hiệu `10.5px` và nhóm 2 gập 2 dòng, thẻ `.machine` đẩy 2 nút cuối quá `768 px` ở `1366×768` |
+| AG-096 | Bug | Thấp | Đã sửa một phần | TEST-005 (PR #238/#241): Rail trái hồi quy tương phản dòng phụ mục đang chọn (`#d7e3ff` trên `#2a63d6`, `4.23:1`), huy hiệu `10.5px` và nhóm 2 gập 2 dòng, thẻ `.machine` đẩy 2 nút cuối quá `768 px` ở `1366×768` |
 | AG-097 | Bug | Thấp | Mới | TEST-005 (PR #241): Màn hẹp `390×844` tràn cắt nút `"Giải thích"`/`"Explain"` trên `.appbar` và cắt đáy nhãn 2–3 dòng trong `.bnav` 5 cột (`800×768` đạt) |
 | AG-098 | Đề xuất sửa | Nghi vấn | Mới | TEST-005 (PR #240): `#xuat` và `checks.ts` chưa cảnh báo khi có mã điều khiển `99/231/232/243` (`"Không đi ra máy"` / `"Chưa kiểm trên máy xưởng"`) trên lớp mũi; gói `.zip` chỉ xuất lưới màu `g.m` |
 
@@ -2077,7 +2077,7 @@
   - Mong đợi (phiếu `TEST-003` mục 3): bị đưa về đúng bước còn thiếu (cả URL hash lẫn `wz.step`), sửa xong dữ liệu hoặc chọn nguồn xong vẫn đứng ở bước đó cho tới khi bấm `Tiếp tục`.
 - Bằng chứng: Playwright trên `9b323f9` / đối chiếu code `4ba6cde`: `jump4_on_s2err` giữ `hash="tao-moi/4"` (`step 2`), gõ `"Áo len test"` vào `#pname` nhảy thẳng `step="3\nNguồn hoa văn"`; `jump4_no_src` giữ `hash="tao-moi/4"` (`step 3`), bấm thẻ ảnh nhảy thẳng `step="4\nNạp hoa văn"`. Ảnh: `docs/test-log/img/test-003-ag091-ag092-jump-and-sidebar.png`.
 - Gợi ý giải pháp: Thêm `useEffect` trong `WizardView.tsx` sau dòng 107 để đồng bộ `go("tao-moi/" + step, true)` khi `Number(stepParam) !== step` và cập nhật `wz.step` khi `wz.step !== step`.
-- Trạng thái: Đã sửa PR #236 (20/12), kiểm lại trên trình duyệt thật
+- Trạng thái: Đã sửa PR #236 (20/12), kiểm lại đạt TEST-004 (21/12)
 
 ### AG-092 UI-014: Dòng phụ Tạo mẫu mới trên thanh trái giữ `"4 bước, AI gợi ý"` ở bước 1–3 trước khi chọn nguồn và hiển thị sai số bước khi nhảy URL hoặc bấm Back/Forward trình duyệt
 - Ngày giờ (giờ VN), máy: 20/12/2026 21:05 (UTC+7), devbox (`TEST-003`)
@@ -2096,7 +2096,7 @@
   - Mong đợi (phiếu `TEST-003` mục 4): thanh trái hiển thị đúng `"Đang ở bước n/4"` theo bước đang đứng ở cả bước 1–4, khi quay lại thanh bước, nhảy URL và bấm Back/Forward trình duyệt.
 - Bằng chứng: Playwright đo `a[href="#tao-moi"] small`: `step1_sub_at_1="4 bước, AI gợi ý"`, `step2_sub_before_src="4 bước, AI gợi ý"`, `sub_step3_after_pick_src="Đang ở bước 1/4"`, `ag91_state={"hash":"tao-moi/4","step":"4\nNạp hoa văn","sidebar_sub":"Đang ở bước 1/4"}`, `browser_back_to_s4={"hash":"tao-moi/4","step":"4\nNạp hoa văn","sub":"Đang ở bước 2/4"}`. Ảnh: `docs/test-log/img/test-003-ag091-ag092-jump-and-sidebar.png`, `docs/test-log/img/test-003-step2-1366-vi.png`.
 - Gợi ý giải pháp: Sửa `KnitApp.tsx:53` hiển thị `"Đang ở bước {n}/4"` khi `route === "tao-moi" || app.wz.src || app.wz.step > 1`, và đồng bộ `wz.step` với `step` trong `useEffect` của `WizardView.tsx`.
-- Trạng thái: Đã sửa PR #236 (20/12), kiểm lại trên trình duyệt thật
+- Trạng thái: Đã sửa PR #236 (20/12), kiểm lại đạt TEST-004 (21/12)
 
 ### AG-093 UI-014: Chế độ English còn sót placeholder tiếng Việt ở bước 4 (dù `en.ts` đã có khóa) và dấu thập phân phẩy `vn()` ở bước 1, 2, 4
 - Ngày giờ (giờ VN), máy: 20/12/2026 21:05 (UTC+7), devbox (`TEST-003`)
@@ -2112,7 +2112,7 @@
   - Mong đợi: dùng `t(...)` cho placeholder bước 4 và định dạng dấu thập phân `.` khi `lang === "en"` (như `ExportView.tsx:76`).
 - Bằng chứng: Playwright đo English: `s4_lib_placeholder="Example: đổi màu Noel"`, `s4_ai_placeholder="Example: sọc ngang xanh navy viền vàng"`; ảnh `docs/test-log/img/test-003-step1-1366-en.png`, `docs/test-log/img/test-003-step4-ai-1366-en.png`.
 - Gợi ý giải pháp: Bọc `t("đổi màu Noel")` (`:357`) và `t("sọc ngang xanh navy viền vàng")` (`:376`), thêm `const num = (n: number | string) => (lang === "en" ? String(n) : vn(n));` và thay 8 chỗ gọi `vn(...)` trong `WizardView.tsx`.
-- Trạng thái: Đã sửa PR #236 (20/12), kiểm lại trên trình duyệt thật
+- Trạng thái: Đã sửa PR #236 (20/12), kiểm lại đạt TEST-004 (21/12)
 
 ### AG-094 UI-014: Bấm chip gợi ý ở bước 4 Mô tả AI không xóa `blockPick` đã chọn trước đó
 - Ngày giờ (giờ VN), máy: 20/12/2026 21:05 (UTC+7), devbox (`TEST-003`)
@@ -2125,7 +2125,7 @@
   - Mong đợi: bấm chip gợi ý xóa `blockPick` giống khi người dùng gõ thay đổi ô mô tả.
 - Bằng chứng: Đọc trực tiếp `frontend/src/components/views/WizardView.tsx:377` vs `:379` (trên kho tạm trống của `TEST-003` chưa có khối họa tiết để bấm trực tiếp trên trình duyệt).
 - Gợi ý giải pháp: Thêm `blockPick: undefined` vào object cập nhật `setWz` ở `WizardView.tsx:379`.
-- Trạng thái: Đã sửa PR #236 (20/12), kiểm lại trên trình duyệt thật
+- Trạng thái: Đã sửa PR #236 (20/12), kiểm lại đạt TEST-004 (21/12)
 
 ### AG-095 UI-014: Ở English `1366×768`, hàng checkbox `"Use"` lệch `+18 px` trên 3 thẻ `12G` ở bước 2 và thanh nút chân bước 1 tràn `24 px` dưới nếp gấp `768 px`
 - Ngày giờ (giờ VN), máy: 20/12/2026 21:05 (UTC+7), devbox (`TEST-003`)
@@ -2140,7 +2140,7 @@
   - Mong đợi: các checkbox `Use` thẳng hàng ngang trên 6 thẻ bộ mảnh; cân nhắc thu gọn padding/lưới thẻ bước 1 để nút `Continue` hiện gọn ở `1366×768` English.
 - Bằng chứng: Đo Playwright ở `1366×768`: `chk_ys_en=[385, 385, 385, 403, 403, 403]`, `foot_en_1366={top:731, bottom:792, vh:768}`, `foot_vi_1366={top:692, bottom:753, vh:768}`. Ảnh: `docs/test-log/img/test-003-step2-1366-en.png`, `docs/test-log/img/test-003-step1-1366-en.png`.
 - Gợi ý giải pháp: Đặt `.kitc { display: flex; flex-direction: column }` và `.kitpick { flex: 1 }` (hoặc `margin-top: auto` cho `.kitchk`) trong `globals.css`; giữ ngoài Phần B vì `TEST-003` không cho sửa `globals.css`.
-- Trạng thái: Đã sửa (PR #237)
+- Trạng thái: Đã sửa (PR #237), kiểm lại đạt TEST-004 (21/12)
 
 ### AG-096 TEST-005 (PR #238/#241): Rail trái hồi quy tương phản dòng phụ mục đang chọn (`4.23:1`), huy hiệu `10.5px` và nhóm 2 gập 2 dòng, thẻ `.machine` đẩy 2 nút cuối quá `768 px` ở `1366×768`
 - Ngày giờ (giờ VN), máy: 21/12/2026 12:44 (UTC+7), devbox (`TEST-005`)
@@ -2160,7 +2160,7 @@
   - Mong đợi: dòng phụ mục đang chọn giữ `color:#fff` (`>= 4.5:1`, đúng `UI-007`); chữ huy hiệu `>= 11px`; cân nhắc rút gọn/nới rộng để huy hiệu nhóm 2 không gập dòng xấu và các nút chân rail dễ tiếp cận hơn ở `1366×768`.
 - Bằng chứng: `frontend/src/app/globals.css:19,29,58,516-520`; `frontend/src/components/KnitApp.tsx:86`; báo cáo `docs/test-log/thu-rail-ma-dieu-khien-2026-12-21.md` (mục 2, 3, 4). Ảnh: `docs/test-log/img/test-005-rail-1366-vi.png`, `docs/test-log/img/test-005-rail-bottom-1366-vi.png`, `docs/test-log/img/test-005-rail-1366-en.png`, `docs/test-log/img/test-005-rail-1920-en.png`.
 - Gợi ý giải pháp: Bỏ dòng `.nav a[aria-current="page"] small{color:#d7e3ff}` ở `globals.css:520` để quay về `#fff` (`:58`); tăng `.navgrp em` lên `11px`; rút gọn chữ huy hiệu nhóm 2 (hoặc cho nằm gọn dưới nhãn có chủ đích) và giảm padding/gap trong `.rail` nếu muốn vừa khít `768 px`.
-- Trạng thái: Mới
+- Trạng thái: Đã sửa một phần (tương phản dòng phụ về #fff, huy hiệu 11px). Còn: huy hiệu nhóm 2 gập dòng, rail tràn 768 px ở 1366×768 (cần David chốt kiểu rail)
 
 ### AG-097 TEST-005 (PR #241): Màn hẹp `390×844` tràn cắt nút `"Giải thích"`/`"Explain"` trên `.appbar` và cắt đáy nhãn 2–3 dòng trong `.bnav` 5 cột (`800×768` đạt)
 - Ngày giờ (giờ VN), máy: 21/12/2026 12:44 (UTC+7), devbox (`TEST-005`)

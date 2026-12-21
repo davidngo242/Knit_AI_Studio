@@ -18,7 +18,7 @@
 | AG-014 | Tài liệu lệch code | Trung bình | Đã sửa (PR #66/#67; Studio vẽ riêng mã dịch 6/7/8 và chuyển 80/90 ở PR #158, BUG-004; mã 20/30 theo AG-015) | Mã 6/7 gán nhóm và nhãn transfer thay vì move (và dùng cho hàng chéo vặn thừng) |
 | AG-015 | Tài liệu lệch code | Cao | Chờ G0/xưởng (nhãn 20/30 = knit + transfer và mã 80/90 đã có ở PR #66; còn chờ xưởng chốt hướng chuyển; kiểm 14/12) | Mã 20/30 ghi là transfer thuần (thiếu knit +) và bảng mã thiếu cặp transfer thuần 80/90 |
 | AG-016 | Tài liệu lệch code | Trung bình | Đã sửa PR #66 | Mã 101/102 ghi nhãn split F→B/B→F và ghi chú "không liệt kê" lệch với Help "Front/back split knit" |
-| AG-017 | Tài liệu lệch code | Trung bình | Sửa một phần (PR #66, #125: đã thêm 8, 80, 90, 122–124; còn 99, 231/232/243 chờ chốt nhóm mã; nhóm mở rộng và 61/71 chờ xưởng) | Thiếu nhiều mã KnitPaint trong stitch-codes.json (8, 99, 122–124, nhóm transfer/move, package) và 61/71 không có ở bảng 02 |
+| AG-017 | Tài liệu lệch code | Trung bình | Sửa một phần (PR #66, #125: đã thêm 8, 80, 90, 122–124; 21/12 thêm 99, 231/232/243 vào nhóm `control`; nhóm mở rộng và 61/71 chờ xưởng) | Thiếu nhiều mã KnitPaint trong stitch-codes.json (8, 99, 122–124, nhóm transfer/move, package) và 61/71 không có ở bảng 02 |
 | AG-018 | Tài liệu lệch code | Nghi vấn | Sửa một phần (PR #66 sửa 216/217; còn 9, 17/18, 91–95, 118/119 chờ xưởng) | Nhãn và ghi chú phạm vi dòng máy của mã 9, 17/18, 91–95, 118/119, 216/217 lệch với Help KnitPaint |
 | AG-019 | Tài liệu lệch code | Cao | Sửa một phần (R6, R7, R11 đã sửa ở PR #66; còn R3 chờ G0/xưởng; kiểm 14/12) | Nghĩa và dải giá trị các cột Option Line R3, R6, R7, R11 trong option-lines.json lệch Help SSG/SIG và pm.zip |
 | AG-020 | Tài liệu lệch code | Nghi vấn | Sửa một phần (PR #125: đã thêm R2, R4, R16, L20 và giá trị R5, R8, R9; các cột theo dòng máy chờ xưởng) | Các cột Option Line L1, L3, L4, L12–L14, R1/R2, R8, R10, R13, R15 lệch mô hình/dòng máy và thiếu R4, R16, L20 |
@@ -96,7 +96,7 @@
 | AG-092 | Bug | Trung bình | Đã sửa PR #236 | UI-014: Dòng phụ Tạo mẫu mới trên thanh trái giữ `"4 bước, AI gợi ý"` ở bước 1–3 trước khi chọn nguồn và hiển thị sai số bước khi nhảy URL hoặc bấm Back/Forward trình duyệt |
 | AG-093 | Bug | Thấp | Đã sửa PR #236 | UI-014: Chế độ English còn sót placeholder tiếng Việt ở bước 4 (dù `en.ts` đã có khóa) và dấu thập phân phẩy `vn()` ở bước 1, 2, 4 |
 | AG-094 | Bug | Thấp | Đã sửa PR #236 | UI-014: Bấm chip gợi ý ở bước 4 Mô tả AI không xóa `blockPick` đã chọn trước đó |
-| AG-095 | Đề xuất sửa | Thấp | Mới | UI-014: Ở English `1366×768`, hàng checkbox `"Use"` lệch `+18 px` trên 3 thẻ `12G` ở bước 2 và thanh nút chân bước 1 tràn `24 px` dưới nếp gấp `768 px` |
+| AG-095 | Đề xuất sửa | Thấp | Đã sửa (PR #237) | UI-014: Ở English `1366×768`, hàng checkbox `"Use"` lệch `+18 px` trên 3 thẻ `12G` ở bước 2 và thanh nút chân bước 1 tràn `24 px` dưới nếp gấp `768 px` |
 
 ---
 
@@ -380,7 +380,7 @@
 - Bằng chứng:
   - Đếm trực tiếp danh sách `"code"` trong `stitch-codes.json:41-412` được 41 mã; đối chiếu dòng 23–52 của `02-bang-ma-va-option-line.md`.
 - Gợi ý giải pháp: Sau G0 khi biết đúng loại máy ở Select Machine, bổ sung các mã thiếu thực sự cần thiết (`8, 80, 90, 99`, `122–124`...) và kiểm tra lại nguồn của `61/71`.
-- Trạng thái: Sửa một phần (PR #66, #125: đã thêm 8, 80, 90, 122–124; còn 99, 231/232/243 chờ chốt nhóm mã; nhóm mở rộng và 61/71 chờ xưởng)
+- Trạng thái: Sửa một phần (PR #66, #125: đã thêm 8, 80, 90, 122–124; 21/12 thêm 99, 231/232/243 vào nhóm `control`; nhóm mở rộng và 61/71 chờ xưởng)
 
 ### AG-018 Nhãn và ghi chú phạm vi dòng máy của mã 9, 17/18, 91–95, 118/119, 216/217 lệch với Help KnitPaint
 - Ngày giờ (giờ VN), máy (laptop/PC): 08/12/2026 12:35 (UTC+7), VM Linux (hostname: `devbox`)
@@ -2137,5 +2137,5 @@
   - Mong đợi: các checkbox `Use` thẳng hàng ngang trên 6 thẻ bộ mảnh; cân nhắc thu gọn padding/lưới thẻ bước 1 để nút `Continue` hiện gọn ở `1366×768` English.
 - Bằng chứng: Đo Playwright ở `1366×768`: `chk_ys_en=[385, 385, 385, 403, 403, 403]`, `foot_en_1366={top:731, bottom:792, vh:768}`, `foot_vi_1366={top:692, bottom:753, vh:768}`. Ảnh: `docs/test-log/img/test-003-step2-1366-en.png`, `docs/test-log/img/test-003-step1-1366-en.png`.
 - Gợi ý giải pháp: Đặt `.kitc { display: flex; flex-direction: column }` và `.kitpick { flex: 1 }` (hoặc `margin-top: auto` cho `.kitchk`) trong `globals.css`; giữ ngoài Phần B vì `TEST-003` không cho sửa `globals.css`.
-- Trạng thái: Mới
+- Trạng thái: Đã sửa (PR #237)
 

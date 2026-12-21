@@ -9,7 +9,7 @@
 | [BUG-001](BUG-001.md) | Sửa lỗi AG mức Thấp/Trung bình (frontend), gom 2–3 mục mỗi PR | Đợt 1 xong (PR 59), đợt 2 xong (PR 67) | PR `ag/bug-xxx` |
 | [BUG-002](BUG-002.md) | Sửa lỗi backend/API và frontend: AG-024, AG-040, AG-047 (code), AG-012 | PR 1 xong (PR 112); PR 2 bỏ vì AG-040/047 đã sửa trên main | PR `ag/bug-xxx` |
 | [SYNC-001](SYNC-001.md) | Đối chiếu AG-001…060, tài liệu và code sau G0, ra bảng việc còn lại | Xong (PR 123) | `docs/test-log/doi-chieu-main.md` |
-| [DATA-002](DATA-002.md) | Thêm mã, thanh Option Line còn thiếu vào JSON app theo dữ liệu đã kiểm chứng (sau SYNC-001) | Xong (PR 125); còn 99, 231/232/243 chờ chốt nhóm | PR `ag/data-002` |
+| [DATA-002](DATA-002.md) | Thêm mã, thanh Option Line còn thiếu vào JSON app theo dữ liệu đã kiểm chứng (sau SYNC-001) | Xong (PR 125); 99, 231/232/243 thêm 21/12 (nhóm `control`) | PR `ag/data-002` |
 | [BUG-003](BUG-003.md) | Sửa chuỗi và lỗi hiển thị còn sót sau G0 (ExportView, help, machines.json...), 2 PR | Xong (Claude làm thay vì Antigravity hết hạn mức) | PR #131 và PR này |
 | [DOC-001](DOC-001.md) | Sửa tài liệu lệch code (code là sự thật), 16 mục AG | Xong | PR #129, #130; spec HTML đã sửa ở PR #132; còn lại AG-037 chưa có nguồn (script `.PAK` ngoài git), giữ nguyên |
 | [G1-EVAL](G1-EVAL.md) | Soạn 20 câu hỏi mẫu cho cổng G1 và đo bộ luật mặc định | Xong (Bước 1 PR #144, Bước 2 PR #157 đo 16/20, sửa AG-061..063 ở PR #159, đo lại 20/20) | `docs/test-log/g1-eval.md` |

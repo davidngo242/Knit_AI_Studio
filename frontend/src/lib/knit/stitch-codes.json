@@ -35,6 +35,11 @@
    "id": "feeder",
    "vi": "Feeder (cò dẫn sợi)",
    "en": "Feeder"
+  },
+  {
+   "id": "control",
+   "vi": "Điều khiển (KnitPaint xử lý)",
+   "en": "Control (processed by KnitPaint)"
   }
  ],
  "codes": [
@@ -349,6 +354,16 @@
    "noteEn": "See code 91."
   },
   {
+   "code": 99,
+   "group": "control",
+   "vi": "Mã xử lý links",
+   "en": "Links process code",
+   "color": "#9b6b6b",
+   "basic": false,
+   "note": "KnitPaint tự xử lý links bằng mã này khi bung package (sau chuyển mũi rồi cáp/chuyển ngang). Chưa kiểm trên máy xưởng.",
+   "noteEn": "KnitPaint uses this code for links processing during package development (after transfer then cable/racking). Not yet verified on workshop machines."
+  },
+  {
    "code": 101,
    "group": "transfer",
    "vi": "Dệt chia mũi trước (split knit)",
@@ -467,6 +482,36 @@
    "basic": false,
    "note": "Help KnitPaint có mã này (miss + cò chạy riêng) nhưng chỉ cho LAPIS, SWG021/041; chưa biết máy xưởng có dùng được không.",
    "noteEn": "Present in KnitPaint help (miss + independent carrier) but only for LAPIS, SWG021/041; unknown if workshop machines support it."
+  },
+  {
+   "code": 231,
+   "group": "control",
+   "vi": "Trượt phải trong package (mã điều khiển)",
+   "en": "Package slide right (control code)",
+   "color": "#7d8fb3",
+   "basic": false,
+   "note": "Cần chỉ định Draw code ở thanh L20 của mẫu gốc; sau khi bung mã biến mất, phần mẫu bên trái dịch sang phải. Không đi ra máy.",
+   "noteEn": "Needs Draw code on bar L20 of the base pattern; disappears after development and shifts the left part to the right. Not sent to the machine."
+  },
+  {
+   "code": 232,
+   "group": "control",
+   "vi": "Trượt trái trong package (mã điều khiển)",
+   "en": "Package slide left (control code)",
+   "color": "#a3b3cf",
+   "basic": false,
+   "note": "Cần chỉ định Draw code ở thanh L20 của mẫu gốc; sau khi bung mã biến mất, phần mẫu bên phải dịch sang trái. Không đi ra máy.",
+   "noteEn": "Needs Draw code on bar L20 of the base pattern; disappears after development and shifts the right part to the left. Not sent to the machine."
+  },
+  {
+   "code": 243,
+   "group": "control",
+   "vi": "Chỉ định Partial Knit (mã điều khiển)",
+   "en": "Specification for Partial Knit (control code)",
+   "color": "#b28dba",
+   "basic": false,
+   "note": "Vẽ ở mép trái và phải mẫu gốc để nối hai bên màu đăng ký khi bung (vd pin-tuck, narrowing). Không đi ra máy.",
+   "noteEn": "Drawn at the left and right edges of the base pattern so both sides of the registered colour join after development (e.g. pin-tuck, narrowing). Not sent to the machine."
   }
  ]
 }

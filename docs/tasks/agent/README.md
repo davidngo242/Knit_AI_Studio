@@ -22,6 +22,7 @@
 | [DASH-AUDIT](DASH-AUDIT.md) | Rà Dash Knit một lượt (17/12): `sync_dash.py`, dữ liệu so với `main`, quy tắc trạng thái và hạn, việc tay không theo PR, giao diện trang; chỉ ghi lỗi vào `ISSUES.md`, không sửa | Xong (PR #219; sửa ở PR #222 và PR Dash) | `docs/test-log/ra-soat-dash-knit-2026-12-17.md`, mục AG mới |
 | [UI-008](../ui/UI-008.md) | Màn “Ghi chữ vào bo cổ” ở Xuất xưởng (tuần 2), API ghi chữ (P4) đã có | Xong (PR 212) | PR `ag/ui-008` |
 | [TEST-003](TEST-003.md) | Thử tay Tạo mẫu mới 4 bước (UI-014, PR #230) trên trình duyệt: 3 nguồn hoa văn, báo lỗi, quay lại, English, BMP 24-bit khóa; ghi AG và sửa lỗi frontend | Giao (20/12) | PR `ag/test-003` |
+| [TEST-004](TEST-004.md) | Thử lại AG-091..095 (ưu tiên Back/Forward với `#tao-moi/3`), chạy sau khi PR #236 và PR sửa AG-095 merge; chỉ ghi, không sửa code | Giao (21/12) | PR `ag/test-004` |
 
 Trạng thái: Giao, Đang làm, Review, Xong, Không làm. Chỉ Claude đổi trạng thái.
 

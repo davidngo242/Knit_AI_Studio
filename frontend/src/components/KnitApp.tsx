@@ -50,7 +50,7 @@ function Shell() {
   const aiTask = app.ai?.tasks?.parse;
   const nav: [Route, string, string, string][] = [
     ["thu-vien", "lib", t("Thư viện mẫu"), t("Mẫu của xưởng")],
-    ["tao-moi", "plus", t("Tạo mẫu mới"), app.wz.src ? t("Đang ở bước {n}/4", { n: app.wz.step }) : t("4 bước, AI gợi ý")],
+    ["tao-moi", "plus", t("Tạo mẫu mới"), route === "tao-moi" || app.wz.src || app.wz.step > 1 ? t("Đang ở bước {n}/4", { n: app.wz.step }) : t("4 bước, AI gợi ý")],
     ["studio", "pen", "Studio", app.doc ? app.doc.P.name : t("Chưa mở mẫu")],
     ["tinh-dang", "sel", t("Dáng & nhảy size"), t("Bảng size S–XL, tăng giảm")],
     ["xuat", "down", t("Xuất xưởng"), app.exportedAt ? t("Đã tạo gói lúc {t}", { t: app.exportedAt }) : t("Kiểm tra và tải gói")],

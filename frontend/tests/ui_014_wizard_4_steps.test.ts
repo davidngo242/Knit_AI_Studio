@@ -56,3 +56,21 @@ test("Bộ mảnh: mọi tên số đo có bản tiếng Anh", () => {
 test("Xuất xưởng: BMP 24-bit hiện lại nhưng khóa, ghi Đang phát triển", () => {
   assert.match(read("components/views/ExportView.tsx"), /<option value="24" disabled>\{t\("24-bit · Đang phát triển"\)\}<\/option>/);
 });
+
+test("AG-091/AG-092: WizardView đồng bộ URL hash và wz.step khi ghìm bước; thanh trái hiện bước khi đang ở tao-moi", () => {
+  const wz = read("components/views/WizardView.tsx");
+  assert.match(wz, /if \(Number\(stepParam\) !== step\) go\("tao-moi\/" \+ step, true\);/);
+  assert.match(wz, /if \(wz\.step !== step\) setWz\(\(w\) => \(w\.step === step \? w : \{ \.\.\.w, step \}\)\);/);
+  const app = read("components/KnitApp.tsx");
+  assert.match(app, /route === "tao-moi" \|\| app\.wz\.src \|\| app\.wz\.step > 1/);
+});
+
+test("AG-093/AG-094: placeholder bước 4 được dịch, số thập phân theo ngôn ngữ, chip AI xóa blockPick", () => {
+  const wz = read("components/views/WizardView.tsx");
+  assert.match(wz, /placeholder=\{t\("Ví dụ: \{s\}", \{ s: t\("đổi màu Noel"\) \}\)\}/);
+  assert.match(wz, /placeholder=\{t\("Ví dụ: \{s\}", \{ s: t\("sọc ngang xanh navy viền vàng"\) \}\)\}/);
+  assert.equal(has("đổi màu Noel"), true);
+  assert.equal(has("sọc ngang xanh navy viền vàng"), true);
+  assert.match(wz, /const num = \(n: number \| string\) => \(lang === "en" \? String\(n\) : vn\(n\)\);/);
+  assert.match(wz, /aiPrompt: s, aiImg: null, aiImgLabel: "", blockPick: undefined, err: \{\}/);
+});

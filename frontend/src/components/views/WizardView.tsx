@@ -66,7 +66,8 @@ function Canvas({ draw, className, style, label }: { draw: (c: HTMLCanvasElement
 
 export default function WizardView({ stepParam }: { stepParam?: string }) {
   const app = useApp();
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  const num = (n: number | string) => (lang === "en" ? String(n) : vn(n)); // dấu thập phân theo ngôn ngữ (AG-093)
   const { wz, setWz, gauges, online } = app;
   const fileRef = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
@@ -105,6 +106,13 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
   let step = Math.min(4, Math.max(1, Number(stepParam) || wz.step || 1));
   if (step >= 3 && kitError(wz, gauges, name, t)) step = 2;
   if (step === 4 && !wz.src) step = 3;
+  // AG-091/AG-092: đồng bộ URL hash khi bị ghìm bước và đồng bộ wz.step khi Back/Forward.
+  useEffect(() => {
+    const [r, sp] = window.location.hash.slice(1).split("/");
+    if (r !== "tao-moi" || sp !== stepParam) return;
+    if (Number(stepParam) !== step) go("tao-moi/" + step, true);
+    if (wz.step !== step) setWz((w) => (w.step === step ? w : { ...w, step }));
+  }, [step, stepParam, wz.step, setWz]);
 
   useEffect(() => {
     if (step !== 4 || wz.src !== "ai" || online !== true) return;
@@ -163,7 +171,7 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
   const loadFile = (f?: File) => {
     if (!f) return;
     if (!/^image\/(png|jpe?g|webp|bmp)$/.test(f.type)) { setErr("file", t("“{name}” không phải ảnh PNG, JPG, WEBP hoặc BMP. Chọn ảnh khác.", { name: f.name })); return; }
-    if (f.size > MAX_MB * 1048576) { setErr("file", t("Ảnh nặng {mb} MB, vượt {max} MB. Thu nhỏ ảnh rồi thử lại.", { mb: vn((f.size / 1048576).toFixed(1)), max: MAX_MB })); return; }
+    if (f.size > MAX_MB * 1048576) { setErr("file", t("Ảnh nặng {mb} MB, vượt {max} MB. Thu nhỏ ảnh rồi thử lại.", { mb: num((f.size / 1048576).toFixed(1)), max: MAX_MB })); return; }
     const url = URL.createObjectURL(f), im = new Image();
     im.onload = () => setWz((w) => ({ ...w, img: im, imgLabel: f.name, imgFile: f, seg: null, segPick: null, segImg: null, sample: null, imgMeta: `${im.width}×${im.height} px · ${Math.max(1, Math.round(f.size / 1024))} KB`, err: {} }));
     im.onerror = () => setErr("file", t("Không đọc được ảnh “{name}”. File có thể bị hỏng.", { name: f.name }));
@@ -354,7 +362,7 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
             {wz.libP && (
               <div className="field" style={{ marginTop: 16 }}>
                 <label htmlFor="libPrompt">{t("Muốn đổi gì? (không bắt buộc)")}</label>
-                <input className="input" id="libPrompt" placeholder={t("Ví dụ: {s}", { s: "đổi màu Noel" })} value={wz.libPrompt} maxLength={500} onChange={(e) => { const v = e.target.value; setWz((w) => ({ ...w, libPrompt: v })); }} />
+                <input className="input" id="libPrompt" placeholder={t("Ví dụ: {s}", { s: t("đổi màu Noel") })} value={wz.libPrompt} maxLength={500} onChange={(e) => { const v = e.target.value; setWz((w) => ({ ...w, libPrompt: v })); }} />
                 <div className="chips">{["đổi màu Noel", "tông biển", "đen trắng", "pastel nhạt", "nền đỏ đô, chữ vàng"].map((s) => <button key={s} className="sugg" lang="vi" title={t(s)} onClick={() => setWz((w) => ({ ...w, libPrompt: s }))}>{s}</button>)}</div>
                 <IntentPanel intent={lib.intent} loading={lib.loading} empty={t("Để trống thì giữ nguyên màu gốc.")} hide={["motif", "text", "piece", "gauge", "size"]}
                   extra={<><span className="chip">{t("Giữ hình: {name}", { name: wz.libName })}</span><span className="chip">{recolors(lib.intent) ? t("Đổi màu") : t("Giữ màu gốc")}</span></>} />
@@ -373,10 +381,10 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
             <div className="split2">
               <div className="field">
                 <label htmlFor="aiPrompt">{t("Anh/chị muốn hoa văn thế nào?")}</label>
-                <textarea className="input" id="aiPrompt" maxLength={500} placeholder={t("Ví dụ: {s}", { s: "sọc ngang xanh navy viền vàng" })} value={wz.aiPrompt}
+                <textarea className="input" id="aiPrompt" maxLength={500} placeholder={t("Ví dụ: {s}", { s: t("sọc ngang xanh navy viền vàng") })} value={wz.aiPrompt}
                   onChange={(e) => { const v = e.target.value; setWz((w) => ({ ...w, aiPrompt: v, aiImg: null, aiImgLabel: "", blockPick: undefined, err: {} })); }} />
                 <small>{t("Gõ tự nhiên, có dấu hay không dấu, sai chính tả hay tiếng Anh đều được: họa tiết (bông tuyết, ngôi sao, cây thông, chữ “ABC”, hoặc mẫu trong kho họa tiết của xưởng), màu (Noel, navy, nền đỏ…). Áo, mảnh, cỡ kim và số đo đã chọn ở bước 1–2.")}</small>
-                <div className="chips">{["bông tuyết đỏ trắng kiểu Noel", "họa tiết thoi xanh navy", "sọc ngang tông biển", "chữ “AN PHAT” trên nền navy", "caro nâu đất"].map((s) => <button key={s} className="sugg" lang="vi" title={t(s)} onClick={() => setWz((w) => ({ ...w, aiPrompt: s, aiImg: null, aiImgLabel: "", err: {} }))}>{s}</button>)}</div>
+                <div className="chips">{["bông tuyết đỏ trắng kiểu Noel", "họa tiết thoi xanh navy", "sọc ngang tông biển", "chữ “AN PHAT” trên nền navy", "caro nâu đất"].map((s) => <button key={s} className="sugg" lang="vi" title={t(s)} onClick={() => setWz((w) => ({ ...w, aiPrompt: s, aiImg: null, aiImgLabel: "", blockPick: undefined, err: {} }))}>{s}</button>)}</div>
                 <IntentPanel intent={ai.intent} loading={ai.loading} empty={t("Gõ mô tả hoặc bấm một gợi ý để xem AI hiểu thế nào.")} hide={["piece", "gauge", "size"]} />
                 {!!ai.intent?.blocks?.length && !wz.aiImg && (
                   <div style={{ marginTop: 8 }}>
@@ -452,7 +460,7 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
                 return (
                   <button key={k} className="choice" aria-pressed={k === wz.gauge} onClick={() => setWz((w) => ({ ...w, gauge: k, err: {} }))}>
                     <b>{t(g.label)}{k === prod.g && <> <span className="pill ok">{t("Khuyên dùng")}</span></>}</b>
-                    <span>{t("{n} kim/inch · khe ~{p} mm · float {a}–{b} mũi", { n: g.npi, p: vn(g.pitch), a: g.flRange[0], b: g.flRange[1] })}{g.pending && <em> {t("(số tạm, chờ xưởng)")}</em>}</span>
+                    <span>{t("{n} kim/inch · khe ~{p} mm · float {a}–{b} mũi", { n: g.npi, p: num(g.pitch), a: g.flRange[0], b: g.flRange[1] })}{g.pending && <em> {t("(số tạm, chờ xưởng)")}</em>}</span>
                   </button>
                 );
               })}
@@ -499,13 +507,13 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
                       const key = `${pt.id}.${m.k}`, ed = !!kit.edit[key];
                       return (
                         <tr key={key}>
-                          <td>{t(m.n)}{m.g ? <> <small className="muted">{t("+{g}/size", { g: vn(m.g) })}</small></> : null}</td>
+                          <td>{t(m.n)}{m.g ? <> <small className="muted">{t("+{g}/size", { g: num(m.g) })}</small></> : null}</td>
                           {SIZES.map((sz, i) => {
                             const cell = `${key}.${i}`;
                             return (
                               <td key={sz}>
                                 <input className={"mcell" + (kit.ov[cell] != null ? " man" : "")} inputMode="decimal" readOnly={!ed}
-                                  value={cells[cell] ?? vn(measValue(kit.ov, pt, m, i))}
+                                  value={cells[cell] ?? num(measValue(kit.ov, pt, m, i))}
                                   aria-label={t("{p}, {m}, size {s}", { p: t(pt.n), m: t(m.n), s: sz })}
                                   onChange={(e) => { const v = e.target.value; setCells((c) => ({ ...c, [cell]: v })); }}
                                   onBlur={() => commitCell(cell)} onKeyDown={(e) => { if (e.key === "Enter") commitCell(cell); }} />
@@ -523,8 +531,8 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
             <p className="muted" style={{ fontSize: 12.5, margin: "8px 0 0" }}>{t("Chỉ hiện số đo của mảnh đang dùng. Số ở đây chỉ để dựng khổ lưới; lưới chưa dựng dáng. Bảng size đầy đủ, mật độ và lịch tăng giảm từng hàng nằm ở màn")} <a href="#tinh-dang">{t("Tính dáng & nhảy size")}</a>.</p>
             <div className="sec">{t("Khổ lưới mảnh vẽ trước (size M) và tên mẫu")}</div>
             <div className="dims">
-              <div className="field"><label htmlFor="wcm">{t("Rộng")}</label><div className="unit"><input className="input mono" id="wcm" readOnly value={act ? vn(act.wcm) : ""} aria-invalid={!okW} /><span>cm</span></div></div>
-              <div className="field"><label htmlFor="hcm">{t("Cao")}</label><div className="unit"><input className="input mono" id="hcm" readOnly value={act ? vn(act.hcm) : ""} aria-invalid={!okH} /><span>cm</span></div></div>
+              <div className="field"><label htmlFor="wcm">{t("Rộng")}</label><div className="unit"><input className="input mono" id="wcm" readOnly value={act ? num(act.wcm) : ""} aria-invalid={!okW} /><span>cm</span></div></div>
+              <div className="field"><label htmlFor="hcm">{t("Cao")}</label><div className="unit"><input className="input mono" id="hcm" readOnly value={act ? num(act.hcm) : ""} aria-invalid={!okH} /><span>cm</span></div></div>
               <div className="field"><label htmlFor="pname">{t("Tên mẫu")}</label><input className="input" id="pname" autoComplete="off" maxLength={120} value={name} onChange={(e) => { const v = e.target.value; setWz((w) => ({ ...w, name: v, nameTouched: true, err: {} })); }} /></div>
               <div className="field"><label htmlFor="pcust">{t("Khách hàng (không bắt buộc)")}</label><input className="input" id="pcust" autoComplete="off" maxLength={120} value={wz.customer} onChange={(e) => { const v = e.target.value; setWz((w) => ({ ...w, customer: v })); }} /></div>
             </div>
@@ -532,8 +540,8 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
               {grid ? (
                 <>
                   <span>{t("Lưới dệt")}</span><b className="mono">{t("{w} kim × {h} hàng", { w: grid.W, h: grid.H })}</b>
-                  <span className="muted">{pg} · {vn(G.npc.toFixed(2))} {t("kim/cm")} · {vn(G.rpc.toFixed(2))} {t("hàng/cm")} {G.pending && <i className="tmp">{t("mật độ tạm, chờ xưởng (K1)")}</i>}</span>
-                  <span className="muted">{t("Tỷ lệ ô ngang/dọc")} {vn((defaultRatio(G) / 100).toFixed(2))}</span>
+                  <span className="muted">{pg} · {num(G.npc.toFixed(2))} {t("kim/cm")} · {num(G.rpc.toFixed(2))} {t("hàng/cm")} {G.pending && <i className="tmp">{t("mật độ tạm, chờ xưởng (K1)")}</i>}</span>
+                  <span className="muted">{t("Tỷ lệ ô ngang/dọc")} {num((defaultRatio(G) / 100).toFixed(2))}</span>
                   {grid.W > G.maxN && <span className="pill err">{t("Vượt khổ máy {n} kim", { n: G.maxN })}</span>}
                 </>
               ) : <span className="muted">{t("Số đo mảnh vẽ trước cần rộng 5–90 cm, cao 3–90 cm để tính số kim và số hàng.")}</span>}

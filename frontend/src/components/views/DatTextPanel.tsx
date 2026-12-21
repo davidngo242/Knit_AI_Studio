@@ -22,7 +22,7 @@ const MAX_TEXT = 40;
 export default function DatTextPanel({ file, fileLabel, onSave }: { file: File; fileLabel: string; onSave: (bytes: Uint8Array<ArrayBuffer>, label: string) => Promise<void> }) {
   const app = useApp();
   const { t, lang } = useLang();
-  const [inspecting, setInspecting] = useState(false);
+  const [inspecting, setInspecting] = useState(true);
   const [inspect, setInspect] = useState<DatInspectResult | null>(null);
   const [text, setText] = useState("");
   const [piece, setPiece] = useState("");
@@ -54,21 +54,10 @@ export default function DatTextPanel({ file, fileLabel, onSave }: { file: File; 
     return () => { if (downloadData?.url) URL.revokeObjectURL(downloadData.url); };
   }, [downloadData]);
 
-  /* Đọc cấu trúc bản vẽ mỗi khi đổi bản (gốc hoặc bản đã lưu). */
+  /* Đọc cấu trúc bản vẽ. Đổi bản (gốc hoặc bản đã lưu) thì nơi gọi đổi `key` để panel dựng lại từ đầu. */
   useEffect(() => {
     inspectReqRef.current += 1;
-    writeReqRef.current += 1;
     const reqId = inspectReqRef.current;
-    setInspect(null);
-    setResult(null);
-    setSaved(false);
-    setErr("");
-    setPiece("");
-    setX("");
-    setY("");
-    setInk("");
-    setBusy(false);
-    setInspecting(true);
     datInspect(file)
       .then((info) => {
         if (inspectReqRef.current !== reqId) return;

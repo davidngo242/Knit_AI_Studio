@@ -20,8 +20,7 @@ export default function DatItemView({ id }: { id: string }) {
   const [rec, setRec] = useState<DatItemRecord | null>(null);
   const [err, setErr] = useState("");
   const [version, setVersion] = useState(0);
-  const [file, setFile] = useState<File | null>(null);
-  const [fileErr, setFileErr] = useState("");
+  const [loaded, setLoaded] = useState<{ key: string; file: File | null; err: string } | null>(null);
   const [tab, setTab] = useState<"text" | "resize" | "grade" | "cut">("text");
   const [cutting, setCutting] = useState(false);
   const { online, toast } = app;
@@ -46,16 +45,18 @@ export default function DatItemView({ id }: { id: string }) {
     return v === 0 ? info.filename || "source.DAT" : info.versions[v - 1]?.file.split("/").pop() ?? "";
   }, [info]);
 
+  /* File của bản đang làm; khóa theo mẫu, bản và số bản đã lưu để không dùng nhầm file cũ. */
+  const fileKey = rec && info ? `${rec.id}:${version}:${info.versions.length}` : "";
   useEffect(() => {
-    if (!rec) return;
+    if (!rec || !fileKey) return;
     let alive = true;
-    setFile(null);
-    setFileErr("");
     libDatFile(rec.id, version, versionName(version))
-      .then((f) => { if (alive) setFile(f); })
-      .catch((e) => { if (alive) setFileErr(datText(errorText(e, t, t("Không đọc được file .DAT")), lang)); });
+      .then((f) => { if (alive) setLoaded({ key: fileKey, file: f, err: "" }); })
+      .catch((e) => { if (alive) setLoaded({ key: fileKey, file: null, err: datText(errorText(e, t, t("Không đọc được file .DAT")), lang) }); });
     return () => { alive = false; };
-  }, [rec, version, versionName, t, lang]);
+  }, [rec, fileKey, version, versionName, t, lang]);
+  const file = loaded?.key === fileKey ? loaded.file : null;
+  const fileErr = loaded?.key === fileKey ? loaded.err : "";
 
   const download = async (v: number) => {
     if (!rec) return;
@@ -162,7 +163,7 @@ export default function DatItemView({ id }: { id: string }) {
 
           {tab === "text" && (
             fileErr ? <div className="block err" role="alert"><Icon n="alert" /><span>{fileErr}</span></div>
-              : file ? <DatTextPanel file={file} fileLabel={version === 0 ? t("bản gốc") : t("bản {n}", { n: version })} onSave={saveVersion} />
+              : file ? <DatTextPanel key={fileKey} file={file} fileLabel={version === 0 ? t("bản gốc") : t("bản {n}", { n: version })} onSave={saveVersion} />
                 : <p className="muted" role="status"><span className="spin" /> {t("Đang lấy file .DAT trong kho…")}</p>
           )}
 

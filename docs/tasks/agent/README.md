@@ -23,6 +23,7 @@
 | [UI-008](../ui/UI-008.md) | Màn “Ghi chữ vào bo cổ” ở Xuất xưởng (tuần 2), API ghi chữ (P4) đã có | Xong (PR 212) | PR `ag/ui-008` |
 | [TEST-003](TEST-003.md) | Thử tay Tạo mẫu mới 4 bước (UI-014, PR #230) trên trình duyệt: 3 nguồn hoa văn, báo lỗi, quay lại, English, BMP 24-bit khóa; ghi AG và sửa lỗi frontend | Giao (20/12) | PR `ag/test-003` |
 | [TEST-004](TEST-004.md) | Thử lại AG-091..095 (ưu tiên Back/Forward với `#tao-moi/3`), chạy sau khi PR #236 và PR sửa AG-095 merge; chỉ ghi, không sửa code | Giao (21/12) | PR `ag/test-004` |
+| [TEST-005](TEST-005.md) | Thử rail chia nhóm (PR #238, #241: 4 nhóm, huy hiệu, thẻ máy 48 inch, nút ngôn ngữ gộp, thanh dưới 5 mục, đối chiếu prototype) và nhóm mã "Điều khiển" 99/231/232/243 (PR #240, AG-017); chỉ ghi, không sửa code | Giao (21/12) | PR `ag/test-005` |
 
 Trạng thái: Giao, Đang làm, Review, Xong, Không làm. Chỉ Claude đổi trạng thái.
 

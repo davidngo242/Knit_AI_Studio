@@ -18,7 +18,7 @@ BASIC = {
     12,
     16,
 }  # David 03/12: chỉ mã này giữ sạch nhãn "chưa kiểm chứng"
-GROUPS = {"miss", "knit", "tuck", "transfer", "move", "cable", "feeder"}
+GROUPS = {"miss", "knit", "tuck", "transfer", "move", "cable", "feeder", "control"}
 
 
 def test_codes_unique_in_range_and_grouped():

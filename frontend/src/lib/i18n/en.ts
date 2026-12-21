@@ -815,6 +815,7 @@ export const EN: Record<string, string> = {
   "Ra xưởng": "To the workshop",
   "Cài đặt": "Settings",
   "Khổ 48 inch: 7G = 336 kim, 12G = 576 kim": "48-inch bed: 7G = 336 needles, 12G = 576 needles",
+  "Nạp qua KnitPaint: .DAT → .000": "Via KnitPaint: .DAT → .000",
   "Rộng ngang ngực (nửa vòng)": "Chest width (half circumference)",
   "Dài áo (gồm bo gấu)": "Body length (incl. hem rib)",
   "Cao bo gấu": "Hem rib height",

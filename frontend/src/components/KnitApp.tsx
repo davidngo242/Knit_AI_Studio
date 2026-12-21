@@ -83,8 +83,8 @@ function Shell() {
           <a href="#cai-dat" aria-current={navKey === "cai-dat" ? "page" : undefined}><Icon n="plug" /><span>{t("Kết nối AI")}<small title={aiSub}>{aiSub}</small></span></a>
         </nav>
         <div className="rail-foot">
-          <div className="machine">{t("Máy mặc định")}<b>GD-H122S / WSG122SV · 7G/12G</b>{t("Số liệu máy là tạm, chờ xưởng")}<br />{t("Khổ 48 inch: 7G = 336 kim, 12G = 576 kim")}</div>
-          <div className="lang" role="group" aria-label={t("Ngôn ngữ")} style={{ display: "flex", gap: 6, marginBottom: 8 }}>
+          <div className="machine">{t("Máy mặc định")}<b>Weihuan WSG122SV · Jinhao GD-H122S · 7G/12G</b>{t("Nạp qua KnitPaint: .DAT → .000")}<br />{t("Số liệu máy là tạm, chờ xưởng")}<br />{t("Khổ 48 inch: 7G = 336 kim, 12G = 576 kim")}</div>
+          <div className="lang" role="group" aria-label={t("Ngôn ngữ")}>
             <button className="btn sm" aria-pressed={lang === "vi"} onClick={() => setLang("vi")}>Tiếng Việt</button>
             <button className="btn sm" aria-pressed={lang === "en"} onClick={() => setLang("en")}>English</button>
           </div>

@@ -299,9 +299,9 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
             <h2 style={{ fontSize: 19, marginBottom: 14 }}>{t("Anh/chị muốn bắt đầu từ đâu?")}</h2>
             <div className="cards">
               {([
-                ["image", t("Chụp / Tải ảnh có sẵn"), t("Ảnh áo, mảnh vải, logo, phác thảo tay. Engine tách màu và dựng lưới."), <><rect key="a" x="4" y="9" width="28" height="20" rx="3" /><circle key="b" cx="18" cy="19" r="5" /><path key="c" d="M13 9l2-3h6l2 3" /></>],
+                ["image", t("Chụp / Tải ảnh có sẵn"), t("Ảnh áo, mảnh vải, logo, phác thảo tay. AI tách màu và dựng lưới."), <><rect key="a" x="4" y="9" width="28" height="20" rx="3" /><circle key="b" cx="18" cy="19" r="5" /><path key="c" d="M13 9l2-3h6l2 3" /></>],
                 ["lib", t("Biến tấu từ kho mẫu cũ"), t("Chọn mẫu của xưởng, gõ “đổi màu Noel”."), <><rect key="a" x="5" y="5" width="11" height="11" rx="2" /><rect key="b" x="20" y="5" width="11" height="11" rx="2" /><rect key="c" x="5" y="20" width="11" height="11" rx="2" /><rect key="d" x="20" y="20" width="11" height="11" rx="2" /></>],
-                ["ai", t("Mô tả để AI vẽ mới"), t("Gõ tiếng Việt, AI hiểu ý, engine dựng hoa văn lặp."), <><path key="a" d="M7 29l6-2 14-14-4-4L9 23z" /><path key="b" d="M24 7l2-2 4 4-2 2" /><path key="c" d="M27 27h4M29 25v4" /></>],
+                ["ai", t("Mô tả để AI vẽ mới"), t("Gõ tiếng Việt, AI dựng hoa văn lặp."), <><path key="a" d="M7 29l6-2 14-14-4-4L9 23z" /><path key="b" d="M24 7l2-2 4 4-2 2" /><path key="c" d="M27 27h4M29 25v4" /></>],
               ] as const).map(([id, tt, d, svg]) => (
                 <button key={id} className="choice" aria-pressed={wz.src === id} onClick={() => setWz((w) => ({ ...w, src: id, err: {} }))}>
                   <svg viewBox="0 0 36 36" aria-hidden="true">{svg}</svg><b>{tt}</b><span>{d}</span>

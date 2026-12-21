@@ -1,6 +1,6 @@
 # STATE: điểm vào cho phiên mới
 
-Cập nhật: 20/12/2026 (giờ VN), sau gộp lõi tìm kiếm của kho họa tiết vào `backend/app/search/`. Phiên nào xong việc thì sửa file này (dưới 60 dòng, chỉ hiện trạng; lịch sử ở spec B4/P4 và git log).
+Cập nhật: 21/12/2026 (giờ VN), sau khi khớp rail local với prototype và đưa Bộ não tự vẽ + kho họa tiết vào prototype. Phiên nào xong việc thì sửa file này (dưới 60 dòng, chỉ hiện trạng; lịch sử ở spec B4/P4 và git log).
 
 Luật file khách (17/12): `customer/` (pm.zip, G0.x) được commit (repo private; đổi sang public phải gỡ trước); chỉ `customer/_out/` gitignore; Antigravity chỉ đọc; David tự `git add` file khách, Claude không tự thêm, không gửi lên dịch vụ AI online.
 
@@ -13,12 +13,13 @@ Luật file khách (17/12): `customer/` (pm.zip, G0.x) được commit (repo pri
 | SOAT-G1 | Soát app so với backend cho G1 | Xong 18/12 (`docs/ui-ux/soat-app-vs-backend.md`); phiếu Nháp UI-009..013 chưa giao |
 | TU-DO | Bước Mô tả hoa văn hiểu câu gõ tự do; kho họa tiết `motif_blocks` | Đã merge PR #229 (20/12). `app/ai/freeform.py`, `app/library/motifs.py`, API `/api/motifs`, CLI `python -m engine.motif_blocks`, `python -m app.library.motifs`. Kho cần `.DAT` có hoa văn hình từ xưởng (pm.zip chỉ ra 5 khối màu); hoa văn nổi mã 1/2 chưa cắt; chưa đo với Ollama/Gemini thật |
 | RAG-KT | Kho tri thức kỹ thuật, tìm BM25 + vector + RRF + rerank | Đã merge PR #227 (20/12): `app/knowledge/`, `GET /api/knowledge/search`; Hit@5 0,97 (bản dự phòng). Còn: tải model ONNX trên máy xưởng (`scripts/rag/fetch_models.py`) rồi đo lại |
-| GOP-LOI | Kho họa tiết dùng lõi chung `app/search` (bỏ `app/rag`) | PR này: khớp từ gọi có lỗi gõ (`phrase_score`) chuyển vào `app/search/text.py`; gợi ý theo nghĩa chỉ khi có model nhúng ONNX; bỏ việc "Tìm theo nghĩa" qua Ollama/Gemini ở Cài đặt |
+| GOP-LOI | Kho họa tiết dùng lõi chung `app/search` (bỏ `app/rag`) | Đã merge PR #232: khớp từ gọi có lỗi gõ (`phrase_score`) chuyển vào `app/search/text.py`; gợi ý theo nghĩa chỉ khi có model nhúng ONNX; bỏ việc "Tìm theo nghĩa" qua Ollama/Gemini ở Cài đặt |
 | DASH-BRAIN | Tab “Bộ não AI” trên Dash Knit: phòng thử Bộ não (David 20/12: mọi thứ Bộ não dựng thử ở đây trước khi code engine) | Đã đăng, PR #228. Port logic `freeform.py`/`motifs.py` và kho tri thức sang JS (`scripts/dash/page/`, dữ liệu xuất bằng `export_brain_data.py`). PR gộp lõi sửa phần tìm khối trong `brain.js` theo `app/search`. Chưa gọi API thật |
 | UI-014 | Tạo mẫu mới 4 bước, chọn áo trước | Đã merge PR #230 (20/12); TEST-003 thử tay xong, PR #236 sửa AG-091..094 (21/12); AG-095 chờ PR #237 |
-| TU-VE | Bộ não tự vẽ họa tiết kho chưa có (David giao 20/12) | PR #233 chờ David duyệt. `engine/motif_draw.py` (tự sửa: mũi đỡ sợi, màu mỗi hàng, khổ), `engine/pictograms.py` (24 hình dựng sẵn), `app/ai/draw.py`, API `/api/motifs/draw`, `/api/motifs/draw/save`, khung `MotifDraw.tsx`; thử trên Dash Knit: `scripts/dash/page/brain-draw.js`. Đặc tả SPEC-BONAO-01 mục 2.9. Còn: đo hình model vẽ thật, dệt thử một khối tự vẽ |
+| UI-KHOP | Khớp local với prototype (21/12) | PR này: rail chia 4 nhóm, dòng máy thêm khổ 48 inch, nút “Dáng & nhảy size”, 3 thẻ nguồn ảnh; Studio đã khớp. Prototype thêm Bộ não tự vẽ + kho họa tiết. Sau merge: `scripts\start.ps1 -Rebuild` trên PC |
+| TU-VE | Bộ não tự vẽ họa tiết kho chưa có (David giao 20/12) | Đã merge PR #233; PR #235 khóa xuất `.DAT` với kết quả chưa duyệt (tab Bộ não, Dash Knit). `engine/motif_draw.py` (tự sửa: mũi đỡ sợi, màu mỗi hàng, khổ), `engine/pictograms.py` (24 hình dựng sẵn), `app/ai/draw.py`, API `/api/motifs/draw`, `/api/motifs/draw/save`, khung `MotifDraw.tsx`; thử trên Dash Knit: `scripts/dash/page/brain-draw.js`. Đặc tả SPEC-BONAO-01 mục 2.9. Còn: đo hình model vẽ thật, dệt thử một khối tự vẽ |
 
-Test gần nhất: `pytest -q` 893 pass, 2 skip, 1 xfail (sau tự vẽ, PR #233); G1-EVAL 20/20 hai vòng; bộ câu gõ tự do 20/20 + 4/4 (`docs/test-log/tu-do-eval.md`); frontend lint, 83 test, build pass (20/12, PR gộp lõi).
+Test gần nhất: `pytest -q` 893 pass, 2 skip, 1 xfail (sau tự vẽ, PR #233); G1-EVAL 20/20 hai vòng; bộ câu gõ tự do 20/20 + 4/4 (`docs/test-log/tu-do-eval.md`); frontend lint, 83 test, build pass (21/12).
 
 ## Việc tiếp theo
 

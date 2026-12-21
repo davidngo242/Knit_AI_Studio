@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import Icon from "./Icon";
 
 // Logo chính thức (chữ K + ngôi sao AI); ảnh tĩnh nhỏ nên dùng <img> thường
@@ -52,10 +52,20 @@ function Shell() {
     ["thu-vien", "lib", t("Thư viện mẫu"), t("Mẫu của xưởng")],
     ["tao-moi", "plus", t("Tạo mẫu mới"), app.wz.src ? t("Đang ở bước {n}/4", { n: app.wz.step }) : t("4 bước, AI gợi ý")],
     ["studio", "pen", "Studio", app.doc ? app.doc.P.name : t("Chưa mở mẫu")],
-    ["tinh-dang", "sel", t("Tính dáng & nhảy size"), t("Số kim, số hàng, tăng giảm")],
+    ["tinh-dang", "sel", t("Dáng & nhảy size"), t("Bảng size S–XL, tăng giảm")],
     ["xuat", "down", t("Xuất xưởng"), app.exportedAt ? t("Đã tạo gói lúc {t}", { t: app.exportedAt }) : t("Kiểm tra và tải gói")],
   ];
   const aiSub = aiTask ? t(aiTask.label.split(" (")[0]) : t("Bộ luật tích hợp");
+  // Nhóm rail theo prototype: nhãn nhóm hiện trước mục đầu của nhóm.
+  const groups: Partial<Record<Route, [string, string?]>> = {
+    "thu-vien": ["Thiết kế hoa văn", "MVP"],
+    "tinh-dang": ["Dáng & size", "chặng riêng · từ tuần 3"],
+    xuat: ["Ra xưởng"],
+  };
+  const grp = (r: Route, first: boolean) => {
+    const g = groups[r];
+    return g ? <div className={"navgrp" + (first ? "" : " sep")}>{t(g[0])}{g[1] && <em>{t(g[1])}</em>}</div> : null;
+  };
   const help = HELP[route];
 
   return (
@@ -63,13 +73,17 @@ function Shell() {
       <aside className="rail" aria-label={t("Điều hướng chính")}>
         <div className="brand"><BrandMark /><span><b>KnitAI Studio</b><small>{t("Bản dùng thử nội bộ")}</small></span></div>
         <nav className="nav" aria-label={t("Màn hình")}>
-          {nav.map(([r, ic, label, sub]) => (
-            <a key={r} href={"#" + r} aria-current={navKey === r ? "page" : undefined}><Icon n={ic} /><span>{label}<small title={sub}>{sub}</small></span></a>
+          {nav.map(([r, ic, label, sub], i) => (
+            <Fragment key={r}>
+              {grp(r, i === 0)}
+              <a href={"#" + r} aria-current={navKey === r ? "page" : undefined}><Icon n={ic} /><span>{label}<small title={sub}>{sub}</small></span></a>
+            </Fragment>
           ))}
+          <div className="navgrp sep">{t("Cài đặt")}</div>
           <a href="#cai-dat" aria-current={navKey === "cai-dat" ? "page" : undefined}><Icon n="plug" /><span>{t("Kết nối AI")}<small title={aiSub}>{aiSub}</small></span></a>
         </nav>
         <div className="rail-foot">
-          <div className="machine">{t("Máy mặc định")}<b>GD-H122S / WSG122SV · 7G/12G</b>{t("Số liệu máy là tạm, chờ xưởng")}</div>
+          <div className="machine">{t("Máy mặc định")}<b>GD-H122S / WSG122SV · 7G/12G</b>{t("Số liệu máy là tạm, chờ xưởng")}<br />{t("Khổ 48 inch: 7G = 336 kim, 12G = 576 kim")}</div>
           <div className="lang" role="group" aria-label={t("Ngôn ngữ")} style={{ display: "flex", gap: 6, marginBottom: 8 }}>
             <button className="btn sm" aria-pressed={lang === "vi"} onClick={() => setLang("vi")}>Tiếng Việt</button>
             <button className="btn sm" aria-pressed={lang === "en"} onClick={() => setLang("en")}>English</button>

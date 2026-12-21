@@ -215,18 +215,21 @@ export const segmentImage = (file: Blob, name: string) => {
 export const aiSetTasks = (tasks: Record<string, string>) => req<AiProviders>("/api/ai/tasks", { method: "PUT", body: JSON.stringify(tasks) });
 
 /* ---------------- Thư viện ---------------- */
+/** Nguồn mẫu trong thư viện: "app" = vẽ trong app, "dat" = .DAT có sẵn tải lên. */
+export type ProjectKind = "app" | "dat";
 export interface ProjectSummary {
   id: string; name: string; customer: string; gauge: GaugeId; piece: PieceId; wcm: number; hcm: number;
   needles: number; rows: number; status: "Nháp" | "Đã xuất"; tags: string[]; origin: string; thumb: string;
-  created: number; updated: number;
+  created: number; updated: number; kind?: ProjectKind;
 }
 export interface ProjectRecord extends ProjectSummary { data: unknown }
-export type ProjectIn = Omit<ProjectSummary, "id" | "created" | "updated"> & { data: unknown };
+export type ProjectIn = Omit<ProjectSummary, "id" | "created" | "updated" | "kind"> & { data: unknown };
 
-export const listProjects = (q = "", gauge?: string, sort: "new" | "name" = "new") => {
+export const listProjects = (q = "", gauge?: string, sort: "new" | "name" = "new", kind: ProjectKind | "all" = "app") => {
   const p = new URLSearchParams({ sort });
   if (q) p.set("q", q);
   if (gauge && gauge !== "all") p.set("gauge", gauge);
+  if (kind !== "app") p.set("kind", kind);
   return req<ProjectSummary[]>(`/api/projects?${p}`);
 };
 export const getProject = (id: string) => req<ProjectRecord>(`/api/projects/${encodeURIComponent(id)}`);
@@ -396,6 +399,57 @@ export const datInspect = (file: File | Blob, fileName = "collar.dat") => {
 
 export const datWriteText = (file: File | Blob, options: DatTextOptions, fileName?: string) =>
   req<DatTextResult>("/api/dat/text", { method: "POST", body: buildDatTextFormData(file, options, fileName) });
+
+/* ---------------- Mẫu .DAT có sẵn trong thư viện ---------------- */
+export interface DatVersion { file: string; label: string; created: number }
+export interface DatItemInfo {
+  source: string; filename: string; width: number; height: number; compressed: boolean;
+  pieces: DatPiece[]; versions: DatVersion[];
+}
+export interface DatItemRecord extends ProjectSummary { kind: "dat"; data: { dat: DatItemInfo } }
+
+export function isDatRecord(rec: ProjectRecord): rec is DatItemRecord {
+  const d = rec.data as { dat?: unknown } | null;
+  return rec.kind === "dat" && !!d && typeof d === "object" && !!d.dat;
+}
+
+export interface DatImportMeta { name?: string; gauge: GaugeId; customer?: string; tags?: string }
+export function buildDatImportFormData(file: File | Blob, meta: DatImportMeta, fileName = "ban-ve.DAT"): FormData {
+  const fd = new FormData();
+  fd.set("file", file, file instanceof File ? file.name : fileName);
+  fd.set("gauge", meta.gauge);
+  if (meta.name?.trim()) fd.set("name", meta.name.trim());
+  if (meta.customer?.trim()) fd.set("customer", meta.customer.trim());
+  if (meta.tags?.trim()) fd.set("tags", meta.tags.trim());
+  return fd;
+}
+/** Nạp .DAT có sẵn vào thư viện thành mẫu kind "dat"; file gốc giữ nguyên trong thư mục mẫu. */
+export const importDatToLibrary = (file: File | Blob, meta: DatImportMeta) =>
+  req<DatItemRecord>("/api/projects/import-dat", { method: "POST", body: buildDatImportFormData(file, meta) });
+
+/** Lấy file .DAT của mẫu trong kho: version 0 = file gốc, 1, 2… = bản đã lưu. */
+export async function libDatFile(id: string, version: number, fileName: string): Promise<File> {
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}/api/projects/${encodeURIComponent(id)}/dat?version=${version}`);
+  } catch {
+    throw new ApiError("Chưa kết nối được máy chủ KnitAI. Kiểm tra cửa sổ chạy backend.", 0);
+  }
+  if (!res.ok) {
+    let msg: string | null = null;
+    try { const body = await res.json(); if (typeof body.detail === "string") msg = body.detail; } catch { /* giữ mặc định */ }
+    throw msg !== null ? new ApiError(msg, res.status) : new ApiError("Máy chủ báo lỗi {status}", res.status, { status: res.status });
+  }
+  return new File([await res.blob()], fileName, { type: "application/octet-stream" });
+}
+
+/** Lưu bản .DAT đã sửa thành bản mới của mẫu (không ghi đè file gốc hay bản trước). */
+export const addDatVersion = (id: string, bytes: Uint8Array<ArrayBuffer>, label: string) => {
+  const fd = new FormData();
+  fd.set("file", new Blob([bytes], { type: "application/octet-stream" }), "ban-sua.DAT");
+  fd.set("label", label.slice(0, 200));
+  return req<DatItemRecord>(`/api/projects/${encodeURIComponent(id)}/dat/versions`, { method: "POST", body: fd });
+};
 
 export function decodeBase64ToBytes(b64: string): Uint8Array<ArrayBuffer> {
   const bin = atob(b64);

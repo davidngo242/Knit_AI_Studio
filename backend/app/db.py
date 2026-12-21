@@ -317,7 +317,7 @@ def project_folder(pid: str) -> Path | None:
 # ---------- CRUD (giữ nguyên giao diện cũ cho /api/projects) ----------
 
 def _summary(r: sqlite3.Row) -> dict:
-    d = {k: r[k] for k in INDEX_COLS if k != "kind"}
+    d = {k: r[k] for k in INDEX_COLS}
     d["tags"] = json.loads(d["tags"])
     d["thumb"] = _thumb_from_folder(library_dir() / r["folder"])
     return d
@@ -331,10 +331,11 @@ def index_rows(kind: str) -> list[dict]:
         return [{**dict(r), "tags": json.loads(r["tags"])} for r in rows]
 
 
-def list_projects(q: str = "", gauge: str | None = None, sort: str = "new", kind: str = "app") -> list[dict]:
+def list_projects(q: str = "", gauge: str | None = None, sort: str = "new", kind: str | tuple[str, ...] = "app") -> list[dict]:
     sync_index()
-    sql = "SELECT * FROM projects WHERE kind = ?"
-    args: list = [kind]
+    kinds = (kind,) if isinstance(kind, str) else tuple(kind)
+    sql = f"SELECT * FROM projects WHERE kind IN ({', '.join('?' * len(kinds))})"
+    args: list = list(kinds)
     if gauge:
         sql += " AND gauge = ?"
         args.append(gauge)
@@ -360,13 +361,17 @@ def get_project(pid: str) -> dict | None:
     return rec
 
 
-def create_project(fields: dict) -> dict:
+def create_project(fields: dict, files: dict[str, bytes] | None = None) -> dict:
+    """Tạo thư mục mẫu. `files`: file kèm theo (tên → bytes), ghi trước pattern.json, vd source.DAT của mẫu .DAT."""
     now = time.time()
     pid = uuid.uuid4().hex[:12]
     rec = {**fields, "id": pid, "created": now, "updated": now}
     rec.setdefault("tags", [])
     folder = library_dir() / f"{_slug(rec.get('name', ''))}-{pid}"
     with _write_lock:
+        for fname, content in (files or {}).items():
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / Path(fname).name).write_bytes(content)
         _write_folder(folder, rec)
         with connect() as con:
             _index_row(con, rec, folder)

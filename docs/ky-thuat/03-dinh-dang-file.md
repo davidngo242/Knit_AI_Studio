@@ -75,6 +75,20 @@ Code: `backend/engine/piece_kinds.py`, lệnh `python -m engine.piece_kinds FILE
 
 Ngưỡng chỉnh trên chính 12 file này, chưa thử trên file khác.
 
+### 2.3b Xưởng tạo dáng mảnh 12G thế nào (22/12/2026)
+Đo hình ngoài các khung thân và tay trong 12 `.DAT` 12G của `pm.zip`; David xác nhận 22/12 cả 12 mẫu đã dệt đạt. [Đã kiểm chứng] số đo trên file; ý nghĩa may ráp là [Suy luận], chưa hỏi thợ.
+
+| Chỗ | Số đo trên file | Cách `engine/shaping.py` dùng (`style="block"`) |
+|---|---|---|
+| Nách | 2 nấc, mỗi nấc 10–12 kim một bên, cách nhau khoảng 24–28 hàng, rồi đi thẳng tới vai | 2 nấc chia đều số kim cần bỏ, cách 26 hàng |
+| Vai | ngang, rộng khoảng 0,83–0,855 khổ ngực | ngang, theo số đo rộng vai |
+| Cổ | không tạo dáng, chỉ có dấu mở cổ; cổ cắt khi may | dệt liền tới vai, đường cổ chỉ vẽ làm mốc |
+| Tay | khổ bắp tay bằng 0,68–0,79 khổ thân; tăng 1 kim mỗi bên sau 8–10 hàng | khổ mảnh = 2 × số đo bắp tay phẳng; lịch tăng tính từ số đo |
+| Mũ tay | 4–5 nấc, mỗi nấc 8 kim một bên, cách nhau khoảng 22–24 hàng; đỉnh rộng 0,62–0,79 khổ tay | nấc 8 kim, khoảng cách theo cao mũ tay; đỉnh mặc định 0,64 |
+
+- Tay `.DAT` rộng gần gấp đôi số đo bắp tay phẳng vì mảnh tay khép ống. Bản tính trước 22/12 lấy nửa vòng nên ra tay hẹp một nửa; đã sửa.
+- Chưa có dữ liệu thật 7G: 7G vẫn dùng kiểu giảm dần từng kim, số tạm.
+
 ### 2.4 Giải mã 6 file `.DAT` do KnitPaint xưởng lưu (G0, 09/12/2026) [Đã kiểm chứng]
 Nguồn: BMP 8-bit của `samples/bmp/` → SDS-ONE Paint A-51 → Send to KnitPaint → Save, máy SES122S. File thật giữ ở thư mục chia sẻ `thong-so-may/g0/thu-nap-bmp-2026-12-09/my-samples/`; ghi chú quan sát và ảnh: `g0/ket-qua-thu-nap-bmp-2026-12-09.md`.
 

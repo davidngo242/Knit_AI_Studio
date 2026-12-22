@@ -32,7 +32,7 @@ export function measOf(pt: PartDef): Meas[] {
   if (p === "body" || p === "front" || p === "vneck" || p === "uneck" || p === "vest")
     return [M("w", "Rộng ngực (½)", w, 2), M("h", "Dài thân", h, 2), M("sh", "Rộng vai", Math.round(w * 0.8), 1), M("ah", "Hạ nách", 22, 1), M("nw", "Rộng cổ", 18, 0.5), M("nd", "Sâu cổ trước", p === "vneck" ? 20 : p === "uneck" ? 12 : 8, 0.5)];
   if (p === "back") return [M("w", "Rộng ngực (½)", w, 2), M("h", "Dài thân", h, 2), M("sh", "Rộng vai", Math.round(w * 0.8), 1), M("nd", "Sâu cổ sau", 2, 0)];
-  if (p === "sleeve") return [M("h", "Dài tay", h, 1.5), M("w", "Rộng bắp tay (½)", w, 1), M("cw", "Rộng cửa tay (½)", 11, 0.5), M("cap", "Cao đầu tay", 13, 0.5)];
+  if (p === "sleeve") return [M("h", "Dài tay", h, 1.5), M("w", "Rộng bắp tay (½)", w, 1), M("cw", "Rộng cửa tay (½)", 11, 0.5), M("cap", "Cao đầu tay", 10, 0.5)];
   if (p === "cuff") return [M("w", "Rộng bo tay", w, 1), M("h", "Cao bo", h, 0)];
   if (p === "polo") return [M("w", "Dài bo cổ (theo vòng cổ)", w, 1), M("h", "Cao bo", h, 0)];
   if (p === "hemband") return [M("w", "Rộng bo gấu", w, 2), M("h", "Cao bo", h, 0)];

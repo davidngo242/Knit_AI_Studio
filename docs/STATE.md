@@ -1,6 +1,6 @@
 # STATE: điểm vào cho phiên mới
 
-Cập nhật: 22/12/2026 (giờ VN), sau khi thêm bộ tách mỗi mảnh một file `.DAT`. Phiên nào xong việc thì sửa file này (dưới 60 dòng, chỉ hiện trạng; lịch sử ở spec B4/P4 và git log).
+Cập nhật: 22/12/2026 (giờ VN), sau khi thêm bộ tách mỗi mảnh một file `.DAT`, mảnh dệt tự tính và hoa văn chỉnh được bằng chuột. Phiên nào xong việc thì sửa file này (dưới 60 dòng, chỉ hiện trạng; lịch sử ở spec B4/P4 và git log).
 
 Luật file khách (17/12): `customer/` (pm.zip, G0.x) được commit (repo private; đổi sang public phải gỡ trước); chỉ `customer/_out/` gitignore; Antigravity chỉ đọc; David tự `git add` file khách, Claude không tự thêm, không gửi lên dịch vụ AI online.
 
@@ -10,11 +10,9 @@ Luật file khách (17/12): `customer/` (pm.zip, G0.x) được commit (repo pri
 |---|---|---|
 | P1–P6 | Tuần 2: ghi và đọc `.DAT`, font 12G, ghi chữ bo cổ, kiểm trước khi lên máy, bộ file buổi xưởng | Đã merge (PR #169, #172, #173, #195, #199, `engine/workshop_pack.py`). Còn: chạy trên `.DAT` bo cổ cũ đã dệt đạt, mở trong KnitPaint, dệt |
 | SOI-DAT | Soi lỗi lõi `.DAT`, ghi chữ, kiểm, bộ file buổi xưởng | 22/12: lõi đọc/ghi không ra lỗi; sửa các chỗ kiểm bỏ sót và bộ file buổi xưởng (`docs/ky-thuat/03-dinh-dang-file.md` mục 2.5). Còn chờ KnitPaint: nghĩa R2 = 102, mã 80/90 giữa quãng sợi |
-| UI-008, UI-AUDIT, DASH-AUDIT | Màn Ghi chữ vào bo cổ; sửa AG-075..090 | Đã merge PR #212, #222, #223 |
 | SOAT-G1 | Soát app so với backend cho G1 | Xong 18/12 (`docs/ui-ux/soat-app-vs-backend.md`); phiếu Nháp UI-009..013 chưa giao |
 | TU-DO | Bước Mô tả hoa văn hiểu câu gõ tự do; kho họa tiết `motif_blocks` | Đã merge PR #229 (20/12). `app/ai/freeform.py`, `app/library/motifs.py`, API `/api/motifs`, CLI `python -m engine.motif_blocks`, `python -m app.library.motifs`. Kho cần `.DAT` có hoa văn hình từ xưởng (pm.zip chỉ ra 5 khối màu); hoa văn nổi mã 1/2 chưa cắt; chưa đo với Ollama/Gemini thật |
 | RAG-KT | Kho tri thức kỹ thuật, tìm BM25 + vector + RRF + rerank | Đã merge PR #227 (20/12): `app/knowledge/`, `GET /api/knowledge/search`; Hit@5 0,97 (bản dự phòng). Còn: tải model ONNX trên máy xưởng (`scripts/rag/fetch_models.py`) rồi đo lại |
-| GOP-LOI | Kho họa tiết dùng lõi chung `app/search` (bỏ `app/rag`) | Đã merge PR #232: khớp từ gọi có lỗi gõ (`phrase_score`) chuyển vào `app/search/text.py`; gợi ý theo nghĩa chỉ khi có model nhúng ONNX; bỏ việc "Tìm theo nghĩa" qua Ollama/Gemini ở Cài đặt |
 | DASH-BRAIN | Tab “Bộ não AI” trên Dash Knit: phòng thử Bộ não (David 20/12: mọi thứ Bộ não dựng thử ở đây trước khi code engine) | Đã đăng, PR #228. Port logic `freeform.py`/`motifs.py` và kho tri thức sang JS (`scripts/dash/page/`, dữ liệu xuất bằng `export_brain_data.py`). PR gộp lõi sửa phần tìm khối trong `brain.js` theo `app/search`. Chưa gọi API thật |
 | UI-014 | Tạo mẫu mới 4 bước, chọn áo trước | Đã merge PR #230 (20/12); TEST-003 thử tay xong, PR #236 sửa AG-091..094 (21/12); AG-095 sửa ở PR #237 |
 | AG-095, AG-017 | Rà issue 21/12: sửa bố cục English `1366×768` (PR #237); thêm nhóm mã `control` với 99, 231, 232, 243 (PR #240) | AG-095 đã sửa; TEST-004 (Antigravity) thử lại AG-091..095; TEST-005 thử rail chia nhóm (#238, #241) và nhóm mã Điều khiển (#240). Còn mở AG-015, 017–021, 023: đều chờ G0/xưởng |
@@ -22,8 +20,9 @@ Luật file khách (17/12): `customer/` (pm.zip, G0.x) được commit (repo pri
 | TU-VE | Bộ não tự vẽ họa tiết kho chưa có (David giao 20/12) | Đã merge PR #233; PR #235 khóa xuất `.DAT` với kết quả chưa duyệt (tab Bộ não, Dash Knit). `engine/motif_draw.py` (tự sửa: mũi đỡ sợi, màu mỗi hàng, khổ), `engine/pictograms.py` (33 hình dựng sẵn), `app/ai/draw.py`, API `/api/motifs/draw`, `/api/motifs/draw/save`, khung `MotifDraw.tsx`; thử trên Dash Knit: `scripts/dash/page/brain-draw.js`. Đặc tả SPEC-BONAO-01 mục 2.9. 22/12: David duyệt cách vẽ mới, đã vào engine: `engine/motif_shapes.py` (hình bằng khối, đúng tỉ lệ vải, rải đều mũi đỡ), 33 hình; `brain-draw.js` ra cùng lưới. Còn: David chọn có nạp kho biểu tượng mở (0 token) không; đo hình model vẽ thật; dệt thử một khối tự vẽ |
 | MANH-DAT | Nhận diện thân, tay, cổ, nẹp trong `.DAT`, ảnh tổng đánh số | `engine/piece_kinds.py` (22/12), chạy trên 12 `.DAT` của pm.zip; chi tiết `docs/ky-thuat/03-dinh-dang-file.md` mục 2.3a. Còn: David chấm nhãn, rồi mới nối vào màn Ghi chữ và `/api/dat/inspect` |
 | TACH-MANH | Mỗi mảnh một file `.DAT` | `engine/dat_split.py`, API `/api/dat/split`, nút ở Xuất xưởng (22/12); ghi chữ và `workshop_pack` cũng chỉ ra một mảnh; gói BMP từ chối lưới có nhiều mảnh rời. 12 `.DAT` cũ ra 108 file, không mất ô. Còn: mở và Auto Process trong KnitPaint. Chi tiết `docs/ky-thuat/03-dinh-dang-file.md` mục 2.5 |
+| MANH-HV | Mảnh tự tính, hoa văn dễ chỉnh (David 22/12) | Số đo → hình thân, tay, cổ, bo thẳng vào Studio (`POST /api/shaping/pieces`, `pieceShape.ts`); 12G gập từng nấc theo 12 `.DAT` đã dệt đạt (`docs/ky-thuat/03` mục 2.3b); sửa lỗi tay hẹp một nửa. Hoa văn là vật thể (`motif.ts`): kéo dời, phóng thu, lặp, đổi màu, đổi size giữ chỗ. Còn: dệt thật cuối tuần xác minh; chưa có số thật 7G; mật độ và bảng size vẫn tạm |
 
-Test gần nhất: `pytest -q` 958 pass, 2 skip, 1 xfail (22/12, tách mảnh); G1-EVAL 20/20 hai vòng; bộ câu gõ tự do 20/20 + 4/4 (`docs/test-log/tu-do-eval.md`); frontend lint, 85 test, build pass (21/12).
+Test gần nhất: `pytest -q` 965 pass, 2 skip, 1 xfail (22/12); G1-EVAL 20/20 hai vòng; bộ câu gõ tự do 20/20 + 4/4 (`docs/test-log/tu-do-eval.md`); frontend lint, 96 test, build pass (22/12).
 
 ## Việc tiếp theo
 

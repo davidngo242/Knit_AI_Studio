@@ -2,6 +2,8 @@
 
 Bản 1.0, 10/12/2026. Rút từ `10` (Shaping), `13` (tạo mẫu WG theo số đo), `14` (shaping, Curve, co rút), `15` (bảng mã từng bước WG) và đối chiếu với code hiện có `backend/engine/shaping.py` (SH1, mô tả ở `04` mục 7, kiến thức nền ở `01` mục 6). **Đây là đề xuất thiết kế, chưa phải quyết định**: mọi mục cần David và xưởng chốt; câu hỏi gom ở mục 9 để đưa vào Phiếu chốt. Không đổi code trong lúc `main` đóng băng tới G0.
 
+**Cập nhật 22/12/2026:** SH1 đã thêm cổ U, cổ V, thân mở giữa, bo/nẹp, kiểu gập từng nấc cho 12G và kiểm đường ráp tay với nách (`04` mục 7, `03` mục 2.3b). Phần còn lại vẫn là đề xuất.
+
 Nhãn: **[Có trong SH1]** = đã có trong code (đã đọc `shaping.py`); **[Từ KnitPaint]** = có trong help KnitPaint (file nguồn ghi kèm); **[Đề xuất]** = em đề xuất, chưa có nguồn xưởng.
 
 > **Ý chính**

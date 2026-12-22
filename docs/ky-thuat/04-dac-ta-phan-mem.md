@@ -119,8 +119,11 @@ Thử nghiệm, chưa dệt kiểm chứng. Chữ hoa tiếng Việt có dấu c
 
 - Vào: số đo khổ phẳng (cm) và mật độ (`Density`: kim và hàng / 10 cm, cờ `provisional`; `density_from_swatch` quy từ miếng thử).
 - Ra: thân trước, thân sau, tay: số kim bắt đầu, số hàng, bảng từng đoạn (bo, thân, nách, cổ, vai, mũ tay) với lịch "s kim mỗi k hàng × n lần", profile từng hàng (mặt nạ lên lưới), cảnh báo (vượt kim giường, số đo vô lý, không đủ hàng để giảm).
+- Hai kiểu tạo dáng (`Rules.style`): `gradual` giảm dần từng kim (mặc định 7G); `block` gập từng nấc, vai ngang, cổ cắt khi may (mặc định 12G, theo file 03 mục 2.3b). Cổ thân trước: tròn, U, V. Thân mở giữa: `half_body`. Bo, nẹp, khăn: `plan_band`.
+- Mảnh tay khép ống: khổ mảnh = 2 × số đo bắp tay, cửa tay đo phẳng. `seam_messages` so đường mũ tay với nách, lệch quá 2,5 cm thì gợi ý cao mũ tay.
 - Quy tắc giảm (`Rules`) và gia số size là tham số cấu hình, mặc định ghi "tạm". Công thức: file 01 mục 6.
-- API `/api/shaping`: `GET /defaults`, `POST /density`, `POST /plan`, `POST /grade`.
+- API `/api/shaping`: `GET /defaults`, `POST /density`, `POST /plan`, `POST /grade`, `POST /pieces` (cả bộ mảnh, nhiều size một lần, mảnh sai số đo báo lỗi riêng).
+- Trên màn hình: bước 2 Tạo mẫu mới và màn Tính dáng gọi các API này; hình mảnh thành mặt nạ lưới của Studio (`frontend/src/lib/knit/pieceShape.ts`). Hoa văn đặt trên mảnh là vật thể riêng (`frontend/src/lib/knit/motif.ts`): dời, phóng thu, lật, lặp, đổi màu; đổi size hoặc số đo thì hoa văn giữ chỗ so với tâm và mép trên, nền lặp đều được nối tiếp, bo gấu bám mép dưới.
 
 ## 8. Xuất gói (`engine/export_pack.py`)
 

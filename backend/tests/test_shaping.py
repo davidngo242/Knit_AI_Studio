@@ -4,13 +4,18 @@ from engine.shaping import (
     Density,
     Measurements,
     Rules,
+    armhole_cm,
+    cap_cm,
     density_from_swatch,
+    fit_schedule,
     grade,
+    half_body,
     plan_body,
     plan_garment,
     plan_grading,
     plan_sleeve,
     schedule,
+    seam_messages,
 )
 from fastapi.testclient import TestClient
 
@@ -71,11 +76,74 @@ def test_back_neck_shallower_than_front():
 
 def test_sleeve_increases_to_upper_arm():
     p = plan_sleeve(Measurements(), D7, Rules())
-    assert p.cast_on == 26 and p.widest == 50
-    assert p.profile[0] == [[12, 38]]
+    # số đo phẳng là nửa vòng, mảnh tay khép ống nên khổ gấp đôi: 2 × 9 cm và 2 × 18 cm
+    assert p.cast_on == 50 and p.widest == 102
+    assert p.profile[0] == [[26, 76]]
     row_underarm = 44 * 4 - 1
-    assert p.profile[row_underarm][0][1] - p.profile[row_underarm][0][0] == 50
+    assert p.profile[row_underarm][0][1] - p.profile[row_underarm][0][0] == 102
     assert p.final_needles == 26  # đỉnh = cap_top_width 9 cm
+
+
+def test_block_style_matches_workshop_drawing():
+    """Khổ và nấc gập đọc từ một mẫu 12G đã dệt đạt (MAU 1): thân 280 → 232 kim, tay 220 → 140 kim."""
+    d = Density(50, 100)
+    m = Measurements(chest_width=56, shoulder_width=46.4, armhole_depth=15, body_length=51, hem_height=3,
+                     cuff_width=20.4, upper_arm_width=22, cuff_height=3, sleeve_length=14.7, cap_height=12, cap_top_width=28)
+    body = plan_body(m, d, Rules(style="block"), front=False)
+    outline = [segs[-1][1] - segs[0][0] for segs in body.profile]
+    assert outline[0] == 280 and outline[-1] == 232
+    assert [w for i, w in enumerate(outline) if i == 0 or w != outline[i - 1]] == [280, 256, 232]
+    assert all(len(segs) == 1 for segs in body.profile) and body.neck_line  # cổ cắt may, chỉ có đường dẫn
+    s = plan_sleeve(m, d, Rules(style="block"))
+    cap = [segs[0][1] - segs[0][0] for segs in s.profile[147:]]
+    assert s.cast_on == 204 and [w for i, w in enumerate(cap) if i == 0 or w != cap[i - 1]] == [204, 188, 172, 156, 140]
+    assert 20 <= cap.count(188) <= 28  # xưởng: 24 hàng mỗi nấc
+
+
+@pytest.mark.parametrize("neck", ["round", "u", "v"])
+def test_neck_types_reach_neck_width(neck):
+    m = Measurements(neck_depth_front=20 if neck == "v" else 12)
+    p = plan_body(m, D7, Rules(), True, neck)
+    line = p.neck_line
+    assert line[-1][2] - line[-1][1] == 50 and line[-1][1] + line[-1][2] == p.widest
+    assert (line[0][2] - line[0][1] <= 4) == (neck == "v")
+    assert not [x for x in p.messages if x.level != "info"]
+    half = half_body(p)
+    assert half.widest == 70 and 2 * half.stitches_total == p.stitches_total
+
+
+def test_auto_step_when_rows_are_short():
+    assert schedule(35, 60, 1)["overflow"]
+    s = fit_schedule(35, 60, 1)
+    assert not s["overflow"] and sum(a for _, a in s["offsets"]) == 35
+
+
+def test_seam_check_suggests_cap_height():
+    d = D7
+    for cap, level in ((10, "info"), (16, "warn")):
+        m = Measurements(cap_height=cap)
+        out = seam_messages(plan_body(m, d, Rules()), plan_sleeve(m, d, Rules()), m, Rules())
+        assert [x.level for x in out] == [level], cap
+    h = out[0].params["h"]
+    fixed = Measurements(cap_height=h)
+    assert abs(armhole_cm(plan_body(fixed, d, Rules()), fixed) - cap_cm(plan_sleeve(fixed, d, Rules()), fixed)) <= 2.5
+
+
+def test_api_pieces_each_piece_on_its_own():
+    items = [
+        {"id": "front", "kind": "front", "neck": "v", "measurements": {"neck_depth_front": 20}},
+        {"id": "back", "kind": "back"}, {"id": "sleeve", "kind": "sleeve"},
+        {"id": "neck", "kind": "band", "preset_id": "12G", "width_cm": 40, "height_cm": 8, "with_profile": False},
+        {"id": "bad", "kind": "sleeve", "measurements": {"cuff_height": 90}},
+        {"id": "huge", "kind": "band", "width_cm": 200, "height_cm": 200, "density": {"wales": 200, "courses": 300}},
+    ]
+    j = client.post("/api/shaping/pieces", json={"items": items}).json()
+    p = j["pieces"]
+    assert p["front"]["widest"] == 140 and len(p["front"]["profile"]) == p["front"]["total_rows"] == 248
+    assert p["neck"]["widest"] == 188 and "profile" not in p["neck"]
+    assert "error" in p["bad"] and "error" in p["huge"]
+    assert [c["level"] for c in j["checks"]] == ["info"] and j["neck_opening_cm"] > 40
+    assert client.post("/api/shaping/pieces", json={"items": []}).status_code == 422
 
 
 def test_invalid_measurements():

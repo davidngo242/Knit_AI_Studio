@@ -55,17 +55,19 @@ Test: `backend/tests/test_sync_dash.py` (chạy trong `pytest -q` của `backend
 
 Việc đã sửa hoặc bấm "Gửi lại Claude" trên trang nằm ở `data/pm/tasks/<id>` và **đè lên** `pm.json`, nên PR đã merge không tự đổi trạng thái của chúng. Thêm `--overlay FILE` (FILE là JSON `[{"id","version","data"}]`, kết quả `db_list` của `data/pm/tasks`): script lấy việc cùng `id` trong `pm.json` làm nền (bản ghi trên trang có thể chỉ giữ các trường đã sửa), áp cùng luật tiến-chứ-không-lùi cho các việc này và ghi `.dash/out/overlay_ops.json` (các lệnh `db_write` merge kèm `ifVersion`). Claude đẩy file đó lên trang bằng một lần `db_write`.
 
-## Tab "Bộ não AI" (20/12/2026)
+## Tab "Bộ não AI" (làm gọn 22/12/2026)
 
-Phòng thử Bộ não (David 20/12: mọi thứ Bộ não phát triển dựng thử trên tab này trước, rồi mới định hình engine hay fine-tune). Chạy trong trình duyệt, không gọi backend, nhưng **port đúng logic backend**:
+Phòng thử Bộ não (David 20/12: mọi thứ Bộ não phát triển dựng thử trên tab này trước, rồi mới định hình engine hay fine-tune). Chạy trong trình duyệt, không gọi backend, nhưng **port đúng logic backend**. Ba phần, không thêm thẻ mới khi chưa bỏ thẻ cũ:
 
-- Gõ câu → 8 bước sáng lần lượt: bộ luật (`app/ai/rules.py`), sửa gõ và đồng nghĩa (`app/ai/freeform.py`), tìm kho họa tiết với ngưỡng gợi ý 0.5 / chọn 0.75 (`app/library/motifs.py`, lõi chung `app/search/`), model chỉ chọn mã kho (`app/ai/service.py`, đang tắt), Recipe, bộ kiểm (float lặp 3×3, ngưỡng số tạm), lưới mũi, nhãn tin cậy 5 bậc. Kho chưa có họa tiết: báo "Chưa có trong kho", khóa xuất, cho tải ảnh → lưới mũi (nhãn chưa dệt thử), và gọi module tự vẽ `brain-draw.js` nếu trang có (`window.KnitDraw.draw`). Phần ghi "luật thử" là ý mới chưa có trong backend.
-- Hỏi kỹ thuật: BM25 + vector n-gram + RRF + rerank từ khóa trên 749 đoạn của kho tri thức (`app/search/`, `app/knowledge/`), hiện nguồn, nhãn tin cậy và thứ hạng từng nhánh.
-- Vòng học: kho họa tiết, nút "Thợ xác nhận đã dệt đạt" (nhãn lên `verified_workshop`), fine-tune khóa đến sau G2. Kho thêm và xác nhận chỉ lưu trên máy người xem (localStorage).
-- Đối chiếu ngày 20/12: 26/26 câu (bộ câu tự do + "con rùa", "con mèo", "hoa sen"...) cho cùng họa tiết/khối/mảnh/cỡ kim/màu/thiếu như `service.parse`; 40/40 câu của `eval_set.json` cho cùng top 5 như `KnowledgeBase.search` (n-gram + lexical).
+- **Ô thử**, một ô gõ cho hai việc. *Tạo hoa văn*: một hình vải và câu kết luận; chỗ Bộ não đọc câu, tìm kho, kiểm, Recipe nằm trong "Bộ não đã nghĩ thế nào" (`app/ai/rules.py`, `app/ai/freeform.py`, `app/library/motifs.py`). Kho chưa có hình thì `brain-draw.js` tự vẽ (`window.KnitDraw.drawFull`), luôn ghi khóa xuất `.DAT`. *Hỏi kỹ thuật*: dòng bảng hoặc câu khớp nhất kèm nguồn (`app/search/`, `app/knowledge/`); nút "Nhờ Claude trả lời gọn" tóm tắt từ 5 đoạn tìm được. Gõ câu hỏi ở ô hoa văn thì tự chuyển.
+- **Cần anh** và **Bộ não làm được tới đâu**: đọc `brain.json` (`need`, `able`), số phải lấy từ lượt đo thật.
+- Claude (quyền `sample`) chỉ gọi khi người xem bấm; ví dụ mở sẵn không gọi.
+- Đã gỡ vì trùng app: duyệt và thêm vào kho, tải ảnh, xác nhận dệt đạt. Hình đã lưu trước đó trên máy người xem (localStorage `dashknit.brain.v2`, `dashknit.brain.drawn`) vẫn được đọc.
+- Luật thử, backend chưa có: từ lạ ngay sau họa tiết ("hoa sen") thì hỏi lại; nói đúng một màu ngay sau tên hình ("con rùa đỏ") thì là màu hình, không phải màu nền.
+- Đối chiếu 22/12: 26/26 câu cho cùng mảnh, cỡ kim, họa tiết, khối, màu, thiếu như `service.parse`.
 
-Nguồn ở `scripts/dash/page/`: `brain_tab.html` (nút thanh bên + section), `brain.js`, `brain_kb.js`, `brain.css`, `brain.json` (dải tiến độ), `brain_motifs.json` và `brain_kb.json` (dữ liệu thật). `sync_dash.py` không đụng các file này.
+Nguồn ở `scripts/dash/page/`: `brain_tab.html` (nút thanh bên + section), `brain.js`, `brain_kb.js`, `brain-draw.js`, `brain.css`, `brain.json` (việc cần David, bảng khả năng), `brain_motifs.json` và `brain_kb.json` (dữ liệu thật). `sync_dash.py` không đụng các file này.
 
 Xuất lại dữ liệu khi đổi luật, kho hoặc tài liệu kỹ thuật: trong `backend/`, `python ../scripts/dash/page/export_brain_data.py motifs kb --out ../scripts/dash/page` (`test_brain_tab.py` báo khi `brain_motifs.json` lệch code).
 
-Đăng lại tab: tải `index.html` hiện tại của trang (`read_file`), chạy `python scripts/dash/page/add_brain_tab.py INDEX --out .dash/page` (chèn hoặc thay khối giữa dấu `<!-- brain:... -->`, chạy lại không chèn thêm), rồi `publish_files` mode patch với `.dash/page/publish.json`. Chỉ đổi tiến độ: sửa `brain.json`, đăng riêng `data/brain.json`.
+Đăng lại tab: tải `index.html` hiện tại của trang (`read_file`), chạy `python scripts/dash/page/add_brain_tab.py INDEX --out .dash/page` (chèn hoặc thay khối giữa dấu `<!-- brain:... -->`, chạy lại không chèn thêm), rồi `publish_files` mode patch với `.dash/page/publish.json`. Chỉ đổi việc cần David hoặc bảng khả năng: sửa `brain.json`, đăng riêng `data/brain.json`.

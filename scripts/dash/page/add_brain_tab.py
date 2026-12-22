@@ -1,8 +1,8 @@
 """Thêm (hoặc thay) tab "Bộ não AI" vào index.html của Dash Knit.
 
 Trang Dash Knit chỉ sống trong artifact (index.html, kd2.js... không có trong repo). Nguồn tab nằm ở
-scripts/dash/page/: brain_tab.html (nút trên thanh bên + khối section), brain.js, brain_kb.js, brain.css,
-brain.json (dải tiến độ), brain_motifs.json và brain_kb.json (xuất bằng export_brain_data.py).
+scripts/dash/page/: brain_tab.html (nút trên thanh bên + khối section), brain.js, brain_kb.js,
+brain-draw.js, brain.css, brain.json (phần "Cần anh" và bảng khả năng), brain_motifs.json và brain_kb.json (xuất bằng export_brain_data.py).
 
     python scripts/dash/page/add_brain_tab.py INDEX_HTML_ĐANG_CÓ [--out .dash/page]
 
@@ -25,6 +25,7 @@ SEC_A, SEC_B = "<!-- brain:section -->", "<!-- /brain:section -->"
 CSS_TAG = '<link rel="stylesheet" href="brain.css">'
 JS_TAG = '<script src="brain.js"></script>'
 KB_TAG = '<script src="brain_kb.js"></script>'
+DRAW_TAG = '<script src="brain-draw.js"></script>'
 
 
 def _parts() -> tuple[str, str]:
@@ -49,10 +50,9 @@ def patch(html: str) -> str:
     html = _put(html, SEC_A, SEC_B, sec, "</main>")
     if CSS_TAG not in html:
         html = html.replace("</head>", CSS_TAG + "\n</head>", 1)
-    if KB_TAG not in html:
-        html = html.replace(JS_TAG, KB_TAG + "\n" + JS_TAG, 1) if JS_TAG in html else html.replace("</body>", KB_TAG + "\n</body>", 1)
-    if JS_TAG not in html:
-        html = html.replace("</body>", JS_TAG + "\n</body>", 1)
+    for tag in (KB_TAG, DRAW_TAG, JS_TAG):  # brain.js nạp cuối vì gọi hai file kia
+        html = html.replace(tag + "\n", "")
+    html = html.replace("</body>", f"{KB_TAG}\n{DRAW_TAG}\n{JS_TAG}\n</body>", 1)
     return html
 
 
@@ -64,12 +64,12 @@ def main() -> None:
     out = a.out.resolve()
     (out / "data").mkdir(parents=True, exist_ok=True)
     (out / "index.html").write_text(patch(a.index.read_text(encoding="utf-8")), encoding="utf-8")
-    for n in ("brain.js", "brain_kb.js", "brain.css"):
+    for n in ("brain.js", "brain_kb.js", "brain-draw.js", "brain.css"):
         shutil.copyfile(HERE / n, out / n)
     for n in ("brain.json", "brain_motifs.json", "brain_kb.json"):
         json.loads((HERE / n).read_text(encoding="utf-8"))  # kiểm JSON hợp lệ trước khi đăng
         shutil.copyfile(HERE / n, out / "data" / n)
-    names = ("index.html", "brain.js", "brain_kb.js", "brain.css", "data/brain.json", "data/brain_motifs.json", "data/brain_kb.json")
+    names = ("index.html", "brain.js", "brain_kb.js", "brain-draw.js", "brain.css", "data/brain.json", "data/brain_motifs.json", "data/brain_kb.json")
     files = [{"as": n, "path": str(out / n)} for n in names]
     (out / "publish.json").write_text(json.dumps(files, ensure_ascii=False, indent=1), encoding="utf-8")
     print("\n".join(f"{f['as']}: {Path(f['path']).stat().st_size} B" for f in files))

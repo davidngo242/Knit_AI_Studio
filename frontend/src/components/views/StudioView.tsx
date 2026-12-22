@@ -22,6 +22,8 @@ import { type Area, type Lock, type Step, NO_LOCK, MAX_CODE, applyCommands, bake
 import { originText, tvi, useLang } from "@/lib/i18n";
 import { checkGrid, rowNo, type Issue, type Level } from "@/lib/knit/checks";
 import { GuideHint, openGuide } from "@/components/Guide";
+import Coach, { replayCoach } from "@/components/Coach";
+import { useTheme } from "@/lib/theme";
 import { BACK_STYLES, type BackStyle, type Doc, type Edit, type GridResult, type PlacedMotif, type Project } from "@/lib/knit/types";
 
 const CELL = 8;
@@ -46,7 +48,7 @@ const SSTEPS: { n: SStep; t: string; sub: string; tabs: Tab[]; tools: Tool[]; xt
 const toolsOf = (n: SStep, md: Mode): Tool[] => { const st = SSTEPS[n - 1]; return md === "expert" && st.xtools ? [...st.tools, ...st.xtools] : st.tools; };
 const TN: Record<Tool, string> = { move: "Chọn hoa văn", pen: "Bút chấm", bucket: "Tô vùng", pick: "Hút màu/mũi", hand: "Kéo khung nhìn", stamp: "Mẫu con", sel: "Chọn vùng" };
 const LAB: Record<Level, string> = { ok: "Đạt", warn: "Cảnh báo", err: "Lỗi", info: "Cần xác minh" };
-const VIEWS: [View, string][] = [["grid", "Lưới màu"], ["wool", "Vân sợi"], ["stitch", "Lớp mũi"], ["float", "Float"], ["split", "Song song"]];
+const VIEWS: [View, string][] = [["grid", "Lưới màu"], ["wool", "Vân sợi"], ["stitch", "Lớp mũi"], ["float", "Sợi dài"], ["split", "Song song"]];
 type Snap = Pick<Doc, "P" | "set" | "edits" | "sedits">;
 /* k: e = màu, s = mũi, b = cả hai (n màu + ns mũi), snap = lệnh đổi kích thước (lưu trạng thái trước/sau) */
 interface Hist { k: "e" | "s" | "b" | "snap"; n: number; ns?: number; prev?: Snap; next?: Snap }
@@ -98,6 +100,7 @@ function knob(m: PlacedMotif, sx: number, sy: number, z: number, rowH: number): 
 function Studio() {
   const app = useApp();
   const { t, lang } = useLang();
+  const { shown: themeShown } = useTheme();
   const doc = app.doc!;
   const P = doc.P, W = P.W, H = P.H, G = app.gauges[P.gauge];
   const [cbg, setCbgS] = useState<"grey" | "dark">(() => { try { return localStorage.getItem("knitai.canvasBg") === "dark" ? "dark" : "grey"; } catch { return "grey"; } });
@@ -510,7 +513,7 @@ function Studio() {
       }
     }
     if (view === "split" && simRef.current && simPane.current) simTo(simRef.current, P, g, Math.max(200, simPane.current.clientWidth - 32), set.ratio);
-  }, [g, view, mode, z, rowH, ch, W, H, P, set.ratio]);
+  }, [g, view, mode, z, rowH, ch, W, H, P, set.ratio, themeShown]);
 
   useEffect(() => {
     const o = ov.current; if (!o) return;
@@ -757,6 +760,28 @@ function Studio() {
     try { setAdvice({ key, a: await aiExplain({ kind: it.kind, gauge: P.gauge, ...it.params }) }); }
     catch (e) { setAdvice({ key, a: null, err: errorText(e, t, t("Không hỏi được AI")) }); }
   };
+  /* Nút sửa ngay trên dòng lỗi (prototype 21/12): việc engine làm được thì làm, còn lại nhảy tới chỗ lỗi trên lưới.
+     Trả về mã việc; runFix làm khi bấm. */
+  type Fix = "tuck" | "colors" | "specks" | "view";
+  const spotOf = (it: Issue): [number, number] | null =>
+    it.act === "adj" && g.adj.length ? [g.adj[0][0], g.adj[0][1]] : it.params?.row && it.params.needle ? [H - it.params.row, it.params.needle - 1] : null;
+  const fewColors = Math.max(2, G.colorsDefault);
+  const fixesOf = (it: Issue): [Fix, string][] => {
+    if (it.l === "ok") return [];
+    const out: [Fix, string][] = [];
+    if (it.act === "apply") out.push(["tuck", t(AUTO_TUCK_LABEL)]);
+    if (it.kind === "row_colors" && set.colors > fewColors) out.push(["colors", t("Gộp về {n} màu", { n: fewColors })]);
+    if (it.kind === "small_cluster" && set.clean < G.minCluster && G.minCluster <= 8) out.push(["specks", t("Xóa chấm lẻ")]);
+    if (spotOf(it)) out.push(["view", t("Xem trên lưới")]);
+    return out;
+  };
+  const runFix = (fix: Fix, it: Issue) => {
+    const at = spotOf(it);
+    if (fix === "tuck") applyTuck();
+    else if (fix === "colors") { setSet("colors", fewColors); app.toast(t("Đã gộp màu. Muốn trả lại thì chỉnh Số màu sợi ở bước Họa tiết.")); }
+    else if (fix === "specks") { setSet("clean", G.minCluster); app.toast(t("Đã xóa chấm lẻ. Muốn trả lại thì chỉnh Xóa chấm lẻ ở bước Họa tiết.")); }
+    else if (at) jump(at[0], at[1]);
+  };
   const locRows: [Level, number, number, string][] = [
     ...g.adj.map((a) => ["err", a[0], a[1], t("Hai mũi bắt sợi liền nhau")] as [Level, number, number, string]),
     ...g.list.map((f) => ["warn", f[0], f[1], t("Sợi ngầm {n} mũi (kim {a}–{b})", { n: f[2] - f[1] + 1, a: f[1] + 1, b: f[2] + 1 })] as [Level, number, number, string]),
@@ -811,7 +836,7 @@ function Studio() {
           </ol>
           <div className="row" style={{ gap: 6 }}>
             {sstep > 1 && <button type="button" className="btn sm" onClick={() => goStep((sstep - 1) as SStep)}>← {t(SSTEPS[sstep - 2].t)}</button>}
-            <button type="button" className="btn sm primary" onClick={() => goStep((sstep + 1) as SStep, true)}>{t("Tiếp: {s}", { s: t(SSTEPS[sstep].t) })} →</button>
+            <button type="button" className="btn sm primary ssteps-next" onClick={() => goStep((sstep + 1) as SStep, true)}>{t("Tiếp: {s}", { s: t(SSTEPS[sstep].t) })} →</button>
           </div>
         </div>
         <div className={"cad-body" + (mode === "basic" ? " basic" : "") + (rclosed ? " rclosed" : "")}>
@@ -838,6 +863,7 @@ function Studio() {
                 <dt>Ctrl + / − / {t("lăn chuột")}</dt><dd>{t("Thu phóng lưới")}</dd>
                 <dt>?</dt><dd>{t("Mở/đóng bảng này")}</dd>
               </dl>
+              <button type="button" className="btn sm" onClick={() => { setKeysOpen(false); replayCoach(); }}>{t("Xem lại hướng dẫn lần đầu")}</button>
             </div>
           )}
           <div className="cad-main">
@@ -1005,10 +1031,11 @@ function Studio() {
                     <button key={f[0]} className="fchip" aria-pressed={aiFilter === f[0]} onClick={() => { setAiFilter(f[0]); setAiSel(0); }}>{t(f[1])} <b>{f[2]}</b></button>
                   ))}
                 </div>
-                <ul className="ailist" role="listbox" aria-label={t("Kết quả kiểm")}>
+                <ul className="ailist" aria-label={t("Kết quả kiểm")}>
                   {vis.map((it, ix) => (
-                    <li key={it.t + ix} role="option" aria-selected={it === sel} tabIndex={0} onClick={() => setAiSel(ix)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setAiSel(ix); } }}>
+                    <li key={it.t + ix} aria-current={it === sel ? "true" : undefined} tabIndex={0} onClick={() => setAiSel(ix)} onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); setAiSel(ix); } }}>
                       <span className={"pill " + it.l}>{t(LAB[it.l])}</span><span>{it.t}</span>
+                      <span className="row" style={{ gap: 6, justifyContent: "flex-end" }}>{fixesOf(it).map(([fix, label]) => <button key={fix} type="button" className="btn sm" onClick={(e) => { e.stopPropagation(); setAiSel(ix); runFix(fix, it); }}>{fix === "tuck" ? <>{t(AUTO_TUCK_LABEL)}</> : label}</button>)}</span>
                     </li>
                   ))}
                 </ul>
@@ -1017,8 +1044,6 @@ function Studio() {
                     <>
                       <h4>{t(LAB[sel.l])} · {sel.t}</h4><p>{sel.d}</p>
                       <div className="row">
-                        {sel.act === "apply" && <button className="btn primary" onClick={applyTuck}>{t(AUTO_TUCK_LABEL)}</button>}
-                        {sel.act === "adj" && <button className="btn" onClick={() => jump(g.adj[0][0], g.adj[0][1])}>{t("Xem trên lưới")}</button>}
                         {(sel.kind === "float" || sel.kind === "bed_width") && <button className="btn" onClick={() => openGuide(sel.kind === "float" ? "float" : "may")}><Icon n="info" />{t("Đọc hướng dẫn")}</button>}
                         {sel.kind && sel.l !== "ok" && <button className="btn" onClick={() => explain(sel)}><Icon n="spark" />{t("AI giải thích")}</button>}
                       </div>
@@ -1059,6 +1084,7 @@ function Studio() {
             )}
           </aside>
         </div>
+        <Coach />
         <div className="cad-status" role="status">
           <span>{hover ? t("Kim {c} · Hàng {r}", { c: hover[1] + 1, r: H - hover[0] }) : t("Kim – · Hàng –")}</span>
           <span>{t("Phóng {n}%", { n: zpct(z) })}</span>

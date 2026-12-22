@@ -19,7 +19,8 @@ test("DS-v3 #1: Export yarn table 'Mã' column counts from BMP_INDEX_OFFSET, sam
 test("DS-v3 #2: inputs use --line-strong (3:1) defined for light and dark", () => {
   const css = read("app/globals.css");
   assert.match(css, /:root\{[^}]*--line-strong:#7a8ca8;/);
-  assert.match(css, /prefers-color-scheme:dark\)\{:root\{[^}]*--line-strong:#6a7fa0;/);
+  assert.match(css, /prefers-color-scheme:dark\)\{:root:not\(\[data-ui="light"\]\)\{[^}]*--line-strong:#6a7fa0;/);
+  assert.match(css, /:root\[data-ui="dark"\]\{[^}]*--line-strong:#6a7fa0;/);
   assert.match(css, /\.input,textarea\.input,select\.input\{[^}]*border:1px solid var\(--line-strong\)/);
 });
 

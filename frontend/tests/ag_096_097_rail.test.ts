@@ -24,9 +24,10 @@ test("AG-096: short group-2 badge and short EN nav label", () => {
   assert.equal(EN["Dáng & nhảy size"], "Shape & grading");
 });
 
-test("AG-096: machine card collapses and short desktop screens get a compact rail", () => {
-  const app = read("components/KnitApp.tsx");
-  assert.match(app, /<details className="machine">\s*<summary>/);
+test("AG-096: machine card is out of the rail and short desktop screens get a compact rail", () => {
+  // Thẻ máy chuyển sang Cài đặt › Thư mục và máy (prototype 21/12), chân rail không còn chiếm chỗ.
+  assert.doesNotMatch(read("components/KnitApp.tsx"), /className="machine"/);
+  assert.match(read("components/views/PlacesView.tsx"), /Weihuan WSG122SV · Jinhao GD-H122S/);
   const css = read("app/globals.css");
   assert.match(css, /@media \(min-width:901px\) and \(max-height:900px\)\{[^@]*\.nav a\{min-height:44px;/);
 });

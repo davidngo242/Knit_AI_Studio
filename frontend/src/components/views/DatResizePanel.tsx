@@ -4,9 +4,10 @@
    "Tính dáng khi nhảy size". Mỗi kết quả là bản mới trong kho, bản gốc giữ nguyên. Thử nghiệm, chưa dệt kiểm chứng. */
 import { useEffect, useState } from "react";
 import Icon from "../Icon";
-import { datGrade, datPieces, datRepeat, datResize, errorText, type DatItemRecord, type RepeatOut, type SizeId } from "@/lib/api";
+import { datGrade, datPieces, datRepeat, datResize, errorText, type DatItemRecord, type RepeatOut, type SizeId, type SizeRow } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import { datText } from "@/lib/i18n/dat";
+import { SIZE_ROWS } from "./SizeTableView";
 
 const SIZES: SizeId[] = ["S", "M", "L", "XL"];
 const MOVED = "Chỗ thêm bớt đã dời để không chạm chữ hoặc họa tiết riêng: xem lại vị trí chữ";
@@ -21,6 +22,7 @@ export default function DatResizePanel({ rec, version, mode, onSaved }: Props) {
   // Bản khác có thể không còn mảnh đã chọn: về mảnh nhỏ nhất (thường là bo)
   const piece = pieces.some((q) => q.index === chosen) ? chosen! : pieces.length ? [...pieces].sort((a, b) => a.width * a.height - b.width * b.height)[0].index : 1;
   const [base, setBase] = useState<SizeId>("M");
+  const [table, setTable] = useState<SizeRow | "">("");
   const [rep, setRep] = useState<{ key: string; out: RepeatOut | null; err: string } | null>(null);
   const [width, setWidth] = useState<number | null>(null);
   const [anchor, setAnchor] = useState<Anchor>("center");
@@ -28,14 +30,14 @@ export default function DatResizePanel({ rec, version, mode, onSaved }: Props) {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<string[] | null>(null);
 
-  const key = `${rec.id}:${version}:${piece}:${base}:${rec.data.dat.versions.length}`;
+  const key = `${rec.id}:${version}:${piece}:${base}:${table}:${rec.data.dat.versions.length}`;
   useEffect(() => {
     let alive = true;
-    datRepeat(rec.id, version, piece, base)
+    datRepeat(rec.id, version, piece, base, mode === "grade" ? table : "")
       .then((out) => { if (alive) { setRep({ key, out, err: "" }); setWidth(null); } })
       .catch((e) => { if (alive) setRep({ key, out: null, err: datText(errorText(e, t, t("Không đọc được mảnh này")), lang) }); });
     return () => { alive = false; };
-  }, [rec.id, version, piece, base, key, t, lang]);
+  }, [rec.id, version, piece, base, table, mode, key, t, lang]);
 
   const cur = rep?.key === key ? rep : null, out = cur?.out ?? null, info = out?.info;
   const p = info?.period ?? 0, w0 = info?.knit_width ?? 0, w = width ?? w0, maxN = out?.max_needles ?? null;
@@ -63,7 +65,7 @@ export default function DatResizePanel({ rec, version, mode, onSaved }: Props) {
     if (!sizes.length) return;
     setBusy(true); setDone(null);
     try {
-      const r = await datGrade(rec.id, { version, piece, base, sizes });
+      const r = await datGrade(rec.id, { version, piece, base, sizes, ...(table ? { table } : {}) });
       setDone([...r.made.map((m) => (m.file.split("/").pop() ?? "") + (m.moved ? " · " + t(MOVED) : "")), ...r.skipped.map((s) => `${s.size}: ${datText(s.reason, lang)}`)]);
       onSaved(r.project, t("Đã ra {n} bản theo size", { n: r.made.length }));
     } catch (e) { setRep(cur && { ...cur, err: datText(errorText(e, t, t("Không nhảy size được")), lang) }); } finally { setBusy(false); }
@@ -86,6 +88,11 @@ export default function DatResizePanel({ rec, version, mode, onSaved }: Props) {
         ? t("Đổi khổ mẫu cũ mà không vẽ lại: thêm hoặc bớt nguyên chu kỳ họa tiết. Phần bo, cột chức năng và Option Line giữ nguyên.")
         : t("Ra các size từ một .DAT đã dệt đạt: hoa văn lặp hoặc cắt theo nguyên chu kỳ cho vừa khổ mới.")}</p>
       {pick}
+      {mode === "grade" && <div className="field" style={{ marginTop: 10 }}><label htmlFor="rzTable">{t("Tỉ lệ size")}</label>
+        <select id="rzTable" className="input" value={table} onChange={(e) => { setTable(e.target.value as SizeRow | ""); setDone(null); }}>
+          <option value="">{t("Tỉ lệ chuẩn ±6% mỗi size (số tạm)")}</option>
+          {SIZE_ROWS.map(([k, n]) => <option key={k} value={k}>{t("Bảng size xưởng: {name}", { name: t(n) })}</option>)}
+        </select></div>}
       {cur?.err && <div className="block err" role="alert" style={{ marginTop: 10 }}><Icon n="alert" /><span>{cur.err}</span></div>}
       {!cur && <p className="muted" role="status"><span className="spin" /> {t("Đang tìm chu kỳ hoa văn…")}</p>}
       {info?.reason && <div className="block warn" role="note" style={{ marginTop: 10 }}><Icon n="alert" /><span>{datText(info.reason, lang)}</span></div>}
@@ -121,7 +128,7 @@ export default function DatResizePanel({ rec, version, mode, onSaved }: Props) {
             </tr>))}</tbody>
         </table></div>
         {out.sizes.some((r) => r.same_as_base) && <p className="muted" style={{ fontSize: 12.5, margin: "6px 0 0" }}>{t("Size trùng khổ gốc: chênh dưới 1 chu kỳ, app không tự thêm nền.")}</p>}
-        <p className="muted" style={{ fontSize: 12.5, margin: "6px 0 0" }}>{t("Tỉ lệ đang dùng: tỉ lệ chuẩn ±6% mỗi size (số tạm). Bảng size xưởng và học từ .DAT cùng mẫu khác size sẽ dùng trước khi có. Kim làm tròn theo nguyên chu kỳ {p} kim; số hàng giữ nguyên.", { p })}</p>
+        <p className="muted" style={{ fontSize: 12.5, margin: "6px 0 0" }}>{t("Kim làm tròn theo nguyên chu kỳ {p} kim; số hàng giữ nguyên.", { p })} <a href="#bang-size">{t("Nhập ở Bảng size xưởng")}</a></p>
         <div className="shopt"><label className="shsw"><input type="checkbox" disabled /> <span><b>{t("Tính dáng khi nhảy size")}</b> <span className="pill info">{t("Đang phát triển")}</span></span></label></div>
         <div className="row" style={{ marginTop: 12 }}><button className="btn primary" disabled={busy || !SIZES.some((s) => s !== base && on[s])} onClick={doGrade}>{busy ? <span className="spin" /> : <Icon n="save" />}{t("Ra .DAT các size đã chọn")}</button></div>
       </>}

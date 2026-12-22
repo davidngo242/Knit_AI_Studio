@@ -142,6 +142,7 @@ class DatGradeIn(BaseModel):
     piece: int = Field(1, ge=1)
     base: Literal["S", "M", "L", "XL"] = "M"
     sizes: list[Literal["S", "M", "L", "XL"]] = Field(min_length=1, max_length=4)
+    table: Literal["body", "polo", "cuff"] | None = Field(None, description="Dòng bảng size xưởng; bỏ trống = tỉ lệ chuẩn")
 
 
 def _dat_call(fn, *a):
@@ -155,9 +156,10 @@ def _dat_call(fn, *a):
 
 @router.get("/{pid}/dat/repeat")
 def dat_repeat(pid: str, version: int = Query(0, ge=0), piece: int = Query(1, ge=1),
-               base: Literal["S", "M", "L", "XL"] = Query("M")) -> dict:
+               base: Literal["S", "M", "L", "XL"] = Query("M"),
+               table: Literal["body", "polo", "cuff"] | None = Query(None)) -> dict:
     """Chu kỳ hoa văn của mảnh, có đổi khổ được không, và bảng size gợi ý (thử nghiệm, chưa dệt kiểm chứng)."""
-    return _dat_call(dat_items.repeat_info, pid, version, piece, base)
+    return _dat_call(dat_items.repeat_info, pid, version, piece, base, table)
 
 
 @router.post("/{pid}/dat/resize", status_code=201)
@@ -169,7 +171,7 @@ def dat_resize(pid: str, body: DatResizeIn) -> dict:
 @router.post("/{pid}/dat/grade", status_code=201)
 def dat_grade(pid: str, body: DatGradeIn) -> dict:
     """Ra bản .DAT cho từng size đã chọn (tỉ lệ chuẩn, làm tròn nguyên chu kỳ)."""
-    return _dat_call(dat_items.grade_versions, pid, body.version, body.piece, body.base, list(body.sizes))
+    return _dat_call(dat_items.grade_versions, pid, body.version, body.piece, body.base, list(body.sizes), body.table)
 
 
 @router.post("/{pid}/dat/versions", status_code=201)

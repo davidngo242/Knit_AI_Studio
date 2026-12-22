@@ -167,7 +167,7 @@ def _sheet_html(sheet: dict, created: str, confirmed: bool = False) -> str:
         ("Lưới", f"{sheet['needles']} kim × {sheet['rows']} hàng · {sheet['stitches_inside']} mũi trong mảnh"),
         ("Màu tối đa mỗi hàng", str(sheet["max_colors_per_row"])),
         *((k, e(v)) for k, v in dat_sheet_rows(sheet)),
-        ("Float còn lại", f"{sheet['float_count']} đoạn &gt; {sheet['float_limit']} mũi" if sheet["float_limit"] else "–"),
+        ("Sợi dài mặt sau còn lại", f"{sheet['float_count']} đoạn &gt; {sheet['float_limit']} mũi" if sheet["float_limit"] else "–"),
         ("Nguồn", e(sheet["origin"] or "–")),
     ]
     info = "".join(f"<tr><th>{k}</th><td>{v}</td></tr>" for k, v in rows)
@@ -216,7 +216,7 @@ def export_package(req: PackageRequest) -> Response:
     created = time.strftime("%H:%M %d/%m/%Y")
     warnings = list(req.warnings) + _file_warnings(req, piece)
     if preset.pending_workshop:
-        warnings.append("Mật độ, ngưỡng float và số cò là số tạm, chờ xưởng xác nhận (P1).")
+        warnings.append("Mật độ, ngưỡng sợi dài mặt sau và số cò là số tạm, chờ xưởng xác nhận (P1).")
     sheet = build_package_sheet(
         name=req.name, customer=req.customer, yarn_type=req.yarn_type, piece=req.piece, machine=MACHINES[req.machine],
         gauge=req.gauge, grid=layers.colors, palette_hex=req.palette, color_names=req.color_names,

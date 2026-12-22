@@ -50,6 +50,20 @@ export const HELP: Record<Route, { t: string; p: string; c: string[]; ai: string
     ai: ["Không có AI quyết định ở màn này; mọi kiểm tra là luật tất định."],
     o: ["Chỉ APEX3 / KnitPaint đã nạp thử BMP 8-bit, mã từ 1 (G0 09/12); HQ-PDS và Raynen chưa.", "Vùng ngoài hình mảnh ghi mã gì (đang tạm là số màu + 1, chờ xưởng chốt)."],
   },
+  "bang-size": {
+    t: "Cài đặt › Bảng size xưởng",
+    p: "Rộng khổ phẳng S, M, L, XL của xưởng cho từng loại mảnh.",
+    c: ["Một dòng đủ 4 size thì chọn được ở Studio › Nhảy size của mẫu .DAT.", "Lưu trong thư mục thư viện nên các máy dùng chung."],
+    ai: ["Không có AI ở màn này."],
+    o: ["Chưa có bảng thật của xưởng.", "Tính dáng & nhảy size (số đo) chưa dùng bảng này."],
+  },
+  "thu-muc": {
+    t: "Cài đặt › Thư mục và máy",
+    p: "Nơi lưu thư viện mẫu và máy dệt mặc định.",
+    c: ["Đường dẫn thư mục thư viện: ổ máy, ổ mạng hoặc Google Drive.", "Quét lại thư viện khi chỉ mục lệch.", "Thẻ máy mặc định (số liệu tạm)."],
+    ai: ["Không có AI ở màn này."],
+    o: ["Chọn máy khác chưa có."],
+  },
   "cai-dat": {
     t: "Kết nối AI",
     p: "Chọn module AI cho từng việc. Không kết nối gì thì app vẫn chạy bằng bộ luật tích hợp, miễn phí.",

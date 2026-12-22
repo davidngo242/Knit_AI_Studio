@@ -259,6 +259,11 @@ export const getStorage = () => req<StorageInfo>("/api/settings/storage");
 export const setStorage = (library_dir: string) => req<StorageInfo>("/api/settings/storage", { method: "PUT", body: JSON.stringify({ library_dir }) });
 export const reindexStorage = () => req<StorageInfo>("/api/settings/storage/reindex", { method: "POST" });
 
+export type SizeRow = "body" | "polo" | "cuff";
+export type SizeTable = Record<SizeRow, Record<SizeId, number | null>>;
+export const getSizeTable = () => req<SizeTable>("/api/settings/sizes");
+export const setSizeTable = (table: SizeTable) => req<SizeTable>("/api/settings/sizes", { method: "PUT", body: JSON.stringify(table) });
+
 /* ---------------- Xuất ---------------- */
 export interface PackageIn {
   project_id: string | null; name: string; customer: string; yarn_type?: string; code?: string; piece: string; gauge: GaugeId; machine: string;
@@ -509,11 +514,11 @@ export interface RepeatOut { info: RepeatInfo; max_needles: number | null; statu
 export interface ResizeOut { project: DatItemRecord; result: { old_width: number; new_width: number; delta: number; notes: string[]; moved: boolean; status: string } }
 export interface GradeOut { project: DatItemRecord; made: { size: SizeId; width: number; moved: boolean; file: string }[]; skipped: { size: SizeId; reason: string }[]; status: string }
 
-export const datRepeat = (id: string, version: number, piece: number, base: SizeId = "M") =>
-  req<RepeatOut>(`/api/projects/${encodeURIComponent(id)}/dat/repeat?version=${version}&piece=${piece}&base=${base}`);
+export const datRepeat = (id: string, version: number, piece: number, base: SizeId = "M", table: SizeRow | "" = "") =>
+  req<RepeatOut>(`/api/projects/${encodeURIComponent(id)}/dat/repeat?version=${version}&piece=${piece}&base=${base}${table ? "&table=" + table : ""}`);
 export const datResize = (id: string, body: { version: number; piece: number; width: number; anchor: "center" | "left" | "right" }) =>
   req<ResizeOut>(`/api/projects/${encodeURIComponent(id)}/dat/resize`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-export const datGrade = (id: string, body: { version: number; piece: number; base: SizeId; sizes: SizeId[] }) =>
+export const datGrade = (id: string, body: { version: number; piece: number; base: SizeId; sizes: SizeId[]; table?: SizeRow }) =>
   req<GradeOut>(`/api/projects/${encodeURIComponent(id)}/dat/grade`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
 export function decodeBase64ToBytes(b64: string): Uint8Array<ArrayBuffer> {

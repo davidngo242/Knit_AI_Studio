@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Icon from "./Icon";
+import InfoTip from "./InfoTip";
 import { useLang } from "@/lib/i18n";
 
 /** Một thông số chỉnh được: nhãn, ô nhập số kèm đơn vị, thanh trượt, nút về mặc định và lời giải thích.
@@ -33,6 +34,7 @@ export default function ParamField({ id, label, value, min, max, step = 1, scale
     <div className="pfield">
       <div className="pfield-head">
         <label htmlFor={id}>{label}</label>
+        {help && <InfoTip id={id + "-h"} text={help} />}
         {extra}
         <span className="pgap" />
         {changed && (
@@ -54,7 +56,6 @@ export default function ParamField({ id, label, value, min, max, step = 1, scale
       <input type="range" min={min} max={max} step={step} value={value} aria-label={label} tabIndex={-1}
         style={{ "--p": pct + "%" } as React.CSSProperties} onChange={(e) => onChange(+e.target.value)} />
       <div className="pscale" aria-hidden="true"><span>{show(min)}</span>{def !== undefined && <span className="pdef" style={{ left: ((def - min) / (max - min)) * 100 + "%" }}>{t("mặc định")}</span>}<span>{show(max)}</span></div>
-      {help && <p className="phelp" id={id + "-h"}>{help}</p>}
     </div>
   );
 }

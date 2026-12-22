@@ -60,7 +60,8 @@ function Shell() {
   // Nhóm rail theo prototype: nhãn nhóm hiện trước mục đầu của nhóm.
   const groups: Partial<Record<Route, [string, string?]>> = {
     "thu-vien": ["Thiết kế hoa văn", "MVP"],
-    "tinh-dang": ["Dáng & size", "chặng riêng · từ tuần 3"],
+    // AG-096: huy hiệu ngắn để nhóm 2 không gập dòng ở rail 236 px
+    "tinh-dang": ["Dáng & size", "từ tuần 3"],
     xuat: ["Ra xưởng"],
   };
   const grp = (r: Route, first: boolean) => {
@@ -68,6 +69,10 @@ function Shell() {
     return g ? <div className={"navgrp" + (first ? "" : " sep")}>{t(g[0])}{g[1] && <em>{t(g[1])}</em>}</div> : null;
   };
   const help = HELP[route];
+  // AG-097: nhãn ngắn cho thanh dưới 5 cột ở màn hẹp (nhãn dài gập 2–3 dòng, bị cắt đáy)
+  const bnavLabel: Record<string, string> = {
+    "thu-vien": t("Thư viện"), "tao-moi": t("Tạo mới"), studio: "Studio", "tinh-dang": t("Nhảy size"), xuat: t("Xuất"),
+  };
 
   return (
     <div className="app">
@@ -84,7 +89,11 @@ function Shell() {
           <a href="#cai-dat" aria-current={navKey === "cai-dat" ? "page" : undefined}><Icon n="plug" /><span>{t("Kết nối AI")}<small title={aiSub}>{aiSub}</small></span></a>
         </nav>
         <div className="rail-foot">
-          <div className="machine">{t("Máy mặc định")}<b>Weihuan WSG122SV · Jinhao GD-H122S · 7G/12G</b>{t("Nạp qua KnitPaint: .DAT → .000")}<br />{t("Số liệu máy là tạm, chờ xưởng")}<br />{t("Khổ 48 inch: 7G = 336 kim, 12G = 576 kim")}</div>
+          {/* AG-096: thẻ máy gập lại để 2 nút chân rail nằm trong 768 px; bấm để xem ghi chú */}
+          <details className="machine">
+            <summary>{t("Máy mặc định")}<b>Weihuan WSG122SV · Jinhao GD-H122S · 7G/12G</b></summary>
+            <p>{t("Nạp qua KnitPaint: .DAT → .000")}<br />{t("Số liệu máy là tạm, chờ xưởng")}<br />{t("Khổ 48 inch: 7G = 336 kim, 12G = 576 kim")}</p>
+          </details>
           <div className="lang" role="group" aria-label={t("Ngôn ngữ")}>
             <button className="btn sm" aria-pressed={lang === "vi"} onClick={() => setLang("vi")}>Tiếng Việt</button>
             <button className="btn sm" aria-pressed={lang === "en"} onClick={() => setLang("en")}>English</button>
@@ -94,7 +103,7 @@ function Shell() {
         </div>
       </aside>
       <header className="appbar">
-        <div className="brand"><BrandMark /><b>KnitAI Studio</b></div>
+        <div className="brand"><BrandMark /><b className="appbar-name">KnitAI Studio</b></div>
         <span className="sp" />
         <button onClick={() => setLang(lang === "vi" ? "en" : "vi")} aria-label={t("Ngôn ngữ")}>{lang === "vi" ? "EN" : "VI"}</button>
         <a href="#cai-dat" style={{ color: "inherit" }} aria-label={t("Kết nối AI")}><Icon n="plug" /></a>
@@ -124,7 +133,7 @@ function Shell() {
 
       <nav className="bnav" aria-label={t("Màn hình")}>
         {nav.map(([r, ic, label]) => (
-          <a key={r} href={"#" + r} aria-current={navKey === r ? "page" : undefined}><Icon n={ic} />{label.replace(" mẫu", "").replace(" sample", "")}</a>
+          <a key={r} href={"#" + r} aria-current={navKey === r ? "page" : undefined} title={label}><Icon n={ic} /><span>{bnavLabel[r] ?? label}</span></a>
         ))}
       </nav>
 

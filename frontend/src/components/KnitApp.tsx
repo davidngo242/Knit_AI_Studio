@@ -110,14 +110,16 @@ function Shell() {
             <button className="btn sm" onClick={app.recheck}>{t("Thử lại")}</button>
           </div>
         )}
-        {route === "thu-vien" && (parts[1] === "dat" && parts[2] ? <DatItemView key={parts[2]} id={decodeURIComponent(parts[2])} /> : <LibraryView key={parts[1] ?? ""} kho={parts[1] === "kho"} />)}
-        {route === "tao-moi" && <WizardView stepParam={parts[1]} />}
-        {route === "dang-tao" && <ProcessingView />}
-        {route === "phuong-an" && <VariantsView />}
-        {route === "studio" && <StudioView />}
-        {route === "tinh-dang" && <ShapingView />}
-        {route === "xuat" && <ExportView />}
-        {route === "cai-dat" && <SettingsView />}
+        {app.ready && <>
+          {route === "thu-vien" && (parts[1] === "dat" && parts[2] ? <DatItemView key={parts[2]} id={decodeURIComponent(parts[2])} /> : <LibraryView key={parts[1] ?? ""} kho={parts[1] === "kho"} />)}
+          {route === "tao-moi" && <WizardView stepParam={parts[1]} />}
+          {route === "dang-tao" && <ProcessingView />}
+          {route === "phuong-an" && <VariantsView />}
+          {route === "studio" && <StudioView />}
+          {route === "tinh-dang" && <ShapingView />}
+          {route === "xuat" && <ExportView />}
+          {route === "cai-dat" && <SettingsView />}
+        </>}
       </main>
 
       <nav className="bnav" aria-label={t("Màn hình")}>

@@ -1,5 +1,5 @@
 {
-  "updated": "20/12/2026 20:50",
+  "updated": "22/12/2026 09:45",
   "rows": [
     {
       "title": "Hiểu câu tự do + kho họa tiết",
@@ -14,7 +14,7 @@
     {
       "title": "Tự vẽ họa tiết khi kho chưa có",
       "state": "Đang làm",
-      "note": "Gắn vào tab qua brain-draw.js"
+      "note": "Cách vẽ mới 33 hình đã vào engine; chưa đo hình model vẽ, chưa dệt thử"
     },
     {
       "title": "Cập nhật KNITAI-BN-01",

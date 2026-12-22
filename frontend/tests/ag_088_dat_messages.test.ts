@@ -13,6 +13,10 @@ test("dat messages translate to English with numbers kept", () => {
     "Only 35% of the letter cells differ from the background (rib or stripes), so the text is hard to read. Turn on the flat background around the text or increase the stroke size",
   );
   assert.equal(datText("Các hàng của chữ dùng nhiều độ chặt (R6): [3, 4]", "en"), "The text rows use several tension values (R6): [3, 4]");
+  assert.equal(datText("Các hàng của chữ dùng nhiều số lặp (R2): [0, 102]", "en"), "The text rows use several repeat values (R2): [0, 102]");
+  assert.match(datText("5 hàng của chữ có R5 = 1 (hủy dệt): nét chữ ở các hàng đó không được dệt", "en"), /^5 text rows have R5 = 1/);
+  assert.match(datText("Mã chữ 1 trùng mã nền ở mọi ô của nét chữ, chữ sẽ không hiện", "en"), /^Text code 1 is the same/);
+  assert.match(datText("Chữ cách mép mảnh hoặc ô không phải mũi trơn dưới 2 ô, nét ngoài cùng dễ méo hoặc tuột mũi", "en"), /^The text is less than 2 cells/);
 });
 
 test("dat messages stay as the API sent them in Vietnamese or when unknown", () => {

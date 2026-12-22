@@ -5,6 +5,7 @@ KnitAI test files built from samples/bmp (G0 lan 2-3, 12/12/2026). No customer d
 The write-into-existing tests use the G0 polo collar 12G sample until David sends an old
 collar .DAT that was knitted OK.
 """
+import struct
 from pathlib import Path
 
 import numpy as np
@@ -234,3 +235,31 @@ def test_write_into_replaces_existing_text_block():
     assert np.array_equal(out.cells[y:y + h, x:], patch)
     assert np.array_equal(out.cells[:y], src.cells[:y]) and np.array_equal(out.cells[y + h:], src.cells[y + h:])
     assert np.array_equal(out.cells[:, :x], src.cells[:, :x])
+
+
+def test_read_bmp8_refuses_compressed_or_cut_files(tmp_path):
+    w, h = 8, 4
+    pixels = (bytes(k for c in (1, 2) * 4 for k in (1, c)) + b"\0\0") * h  # RLE8, longer than the raw image
+
+    def bmp(compression, data):
+        head = b"BM" + struct.pack("<IHHI", 1078 + len(data), 0, 0, 1078)
+        info = struct.pack("<IiiHHIIiiII", 40, w, h, 1, 8, compression, len(data), 0, 0, 256, 0)
+        path = tmp_path / "a.bmp"
+        path.write_bytes(head + info + bytes(1024) + data)
+        return path
+
+    assert dat_io.read_bmp8(bmp(0, bytes(w * h)))[0].shape == (h, w)
+    for path in (bmp(1, pixels), bmp(0, bytes(10))):
+        with pytest.raises(dat_io.DatFormatError):
+            dat_io.read_bmp8(path)
+
+
+def test_rle_long_runs_and_row_ends():
+    cells = np.zeros((2, 600), dtype=np.uint8)
+    cells[0, :510] = 7
+    assert dat_io.rle_encode(cells) == bytes([0, 255, 0, 255, 0, 90, 7, 255, 7, 255, 0, 90])
+    rng = np.random.default_rng(1)
+    for _ in range(50):
+        h, w = rng.integers(1, 9), rng.integers(1, 900)
+        a = np.repeat(rng.integers(0, 3, (h, w)), 200, axis=1)[:, :w].astype(np.uint8)
+        assert np.array_equal(dat_io.rle_decode(dat_io.rle_encode(a), w, h), a)

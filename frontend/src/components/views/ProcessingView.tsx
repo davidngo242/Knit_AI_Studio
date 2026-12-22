@@ -25,7 +25,7 @@ export default function ProcessingView() {
   const [i, setI] = useState(0);
 
   useEffect(() => {
-    if (!job) { go("tao-moi/1", true); return; }
+    if (!job) { go("tao-moi/" + app.wz.step, true); return; }
     if (job.done) { go("phuong-an", true); return; }
     const timers: ReturnType<typeof setTimeout>[] = [];
     let n = 0;
@@ -54,7 +54,7 @@ export default function ProcessingView() {
   }, [job]);
 
   if (!job) return null;
-  const { W, H } = gridSize(job.o.gauge, job.o.wcm, job.o.hcm);
+  const { W, H } = job.o.frame ?? gridSize(job.o.gauge, job.o.wcm, job.o.hcm);
   const pct = Math.round((i / STEPS.length) * 100);
   return (
     <section className="view page">

@@ -12,7 +12,7 @@
 - Phiếu phải chuẩn, có nguồn (file:dòng hoặc mục tài liệu), cấm thêu dệt. Việc đụng lõi `backend/engine/` không giao Antigravity, Claude tự làm.
 - Phiếu không ghi model đề xuất: Antigravity tự điều phối model (David 16/12).
 - Review PR `ag/*`: kiểm hết mọi mục của phiếu, pass toàn bộ mới merge.
-- Danh mục phiếu: `docs/tasks/agent/README.md`, `docs/tasks/ui/README.md`. Issue: `docs/test-log/ISSUES.md`.
+- Danh mục phiếu: `docs/tasks/agent/README.md`, `docs/tasks/ui/README.md`. Issue còn mở: `docs/test-log/ISSUES.md`; đã đóng: `docs/test-log/ISSUES-da-dong.md` (đóng mục nào thì chuyển cả dòng bảng và khối chi tiết sang đó trong cùng PR).
 
 ## Dash Knit sau merge và nút "Gửi lại Claude" (David 17/12)
 - Sau mỗi merge vào `main`, nhờ luồng Dash Knit cập nhật (`sync_dash.py` + Haiku, xem `scripts/dash/README.md`). Nút Đồng bộ trên trang do chat Duet lo tới 9/1/2027.

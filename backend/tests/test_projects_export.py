@@ -228,3 +228,9 @@ def test_frontend_bmp_index_offset_matches_profiles():
     m = re.search(r"export const BMP_INDEX_OFFSET = (\d+);", src)
     assert m, "BMP_INDEX_OFFSET missing in constants.ts"
     assert {p.index_offset for p in EXPORT_PROFILES.values()} == {int(m.group(1))}
+
+
+def test_package_refuses_a_grid_with_separate_pieces():
+    grid = [[0, 0, 0, -1, -1, 0, 0, 0]] * 6
+    r = client.post("/api/export/package", json=pkg(grid=grid, palette=["#112233"], color_names=[], yarn_codes=[]))
+    assert r.status_code == 422 and "2 mảnh rời" in r.json()["detail"]

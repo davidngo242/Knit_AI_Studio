@@ -2,9 +2,9 @@
 
 Thứ tự thử:
   1. kho     từ gọi đã có trong kho họa tiết (thợ đã duyệt lần trước): dùng luôn, không vẽ lại
-  2. dựng sẵn hình pixel KnitAI tự vẽ trong ``engine.pictograms`` khớp trọn tên (24 hình, không cần mạng)
+  2. dựng sẵn hình KnitAI tự vẽ trong ``engine.pictograms`` khớp trọn tên (33 hình, không cần mạng)
   3. model   module AI đang chọn cho việc "Hiểu mô tả" (Ollama, Gemini, dịch vụ tương thích OpenAI,
-             Claude nếu xưởng bật) vẽ lưới pixel dạng JSON. ``prefer_model`` thì hỏi model trước bước 2
+             Claude nếu xưởng bật) tả hình bằng khối dạng JSON (``engine.motif_shapes``). ``prefer_model`` thì hỏi model trước bước 2
   4. dựng sẵn khớp một phần ("cá voi" → hình cá), ghi rõ là hình tạm
 Không đường nào ra hình thì trả ``via=None`` kèm lời nhắn (mời tải ảnh lên hoặc bật model).
 
@@ -19,16 +19,19 @@ và model được dặn từ chối.
 
 from __future__ import annotations
 
+import json
 import re
 import unicodedata
+from typing import Any
 
 import numpy as np
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 
 from app.ai import providers, rules
 from app.library import motifs
 from engine import motif_blocks as mb
 from engine import motif_draw as md
+from engine import motif_shapes as ms
 
 fold = md._fold  # cùng cách bỏ dấu với hình dựng sẵn; không phụ thuộc lõi tìm kiếm
 
@@ -48,16 +51,28 @@ class DrawnArt(BaseModel):
     reason: str = Field("", description="lý do từ chối, tiếng Việt, ngắn")
     name_vi: str = Field("", description="tên chủ thể tiếng Việt có dấu, ví dụ 'con rùa'")
     name_en: str = Field("", description="tên tiếng Anh, ví dụ 'turtle'")
-    rows: list[str] = Field(default_factory=list, description="các hàng lưới từ trên xuống, chỉ gồm . # +")
+    sym: bool = Field(False, description="true: chỉ tả nửa trái, máy soi gương qua x=50")
+    shapes: list[list[Any]] = Field(default_factory=list, description='các khối, ví dụ ["e",50,50,30,20]')
 
 
-SYSTEM = """Bạn vẽ họa tiết pixel cho áo len dệt kim phẳng (jacquard 2 màu).
-Trả về JSON đúng schema. rows là các hàng lưới từ trên xuống, mỗi ký tự một mũi:
-'.' nền, '#' sợi chính, '+' sợi phụ (rất ít: mắt, đốm).
-Yêu cầu hình: rộng {wmin}–{wmax} ký tự, cao {wmin}–{wmax} hàng, các hàng dài bằng nhau.
-Hình là bóng (silhouette) khối liền, nhìn nghiêng hoặc chính diện, đặc trưng của chủ thể dễ nhận ra
-ở cỡ nhỏ (tai thỏ dài, mai rùa, vòi voi...), không nét mảnh rời rạc, không chữ.
-Không vẽ nhân vật hoạt hình, logo hay thương hiệu có bản quyền: khi đó refuse=true và rows rỗng."""
+SYSTEM = """Bạn thiết kế họa tiết cho áo len dệt kim phẳng 2 màu. Trả về JSON đúng schema.
+Tả hình bằng các khối trên khung vuông 100 x 100 (x sang phải, y đi XUỐNG), hình chiếm gần hết khung.
+Mỗi khối trong shapes là một mảng: ["e",cx,cy,rx,ry,góc] bầu dục; ["p",[x,y,...]] đa giác; ["c",[x,y,...]] khối cong
+kín qua các điểm; ["l",dày,[x,y,...]] nét gấp khúc; ["s",dày,[x,y,...]] nét cong. Thêm "-" trước tên khối ("-e", "-l",
+"-s"...) để khoét thành nền. Khối sau đè khối trước.
+Lưới dệt chỉ rộng %(wmax)d mũi, một mũi rộng khoảng %(unit)d đơn vị: nét và khe dày ít nhất %(thick)d, mắt bán kính ít nhất %(eye)d.
+Chọn dáng dễ nhận nhất: con vật bốn chân nhìn nghiêng; mặt, côn trùng, đồ vật cân đối nhìn thẳng và đặt sym=true, khi đó
+chỉ tả nửa trái, máy tự soi gương qua x=50. Phóng to nét đặc trưng (tai thỏ, vòi voi, mai rùa). Các phần dính liền nhau
+thành một bóng khối. Thân lớn thì khoét 1 đến 4 vân hoặc khe theo đúng cấu tạo thật. 5 đến 16 khối. Không chữ.
+Ví dụ con cá: {"refuse":false,"reason":"","name_vi":"con cá","name_en":"fish","sym":false,"shapes":%(fish)s}
+Không vẽ nhân vật hoạt hình, logo hay thương hiệu có bản quyền: khi đó refuse=true và shapes rỗng."""
+
+
+def _system(gauge: str) -> str:
+    wmax = md.size_of(gauge)["max"]
+    fish = next(p for p in md.PICTOGRAMS if p.id == "ca")
+    return SYSTEM % {"wmax": wmax, "unit": round(100 / wmax), "thick": round(110 / wmax), "eye": round(105 / wmax),
+                     "fish": json.dumps(fish.shapes, separators=(",", ":"))}
 
 
 def subject_of(phrase: str) -> tuple[str, str]:
@@ -70,6 +85,8 @@ def subject_of(phrase: str) -> tuple[str, str]:
     while i < len(words):  # bỏ từ báo họa tiết ở đầu ("hình", "họa tiết"), giữ "con" để hiển thị
         for cue in CUES:
             n = len(cue.split())
+            if cue == "cai" and i + 2 == len(words) and len(folded[i + 1]) == 1:
+                continue  # "cái ô": bỏ "cái" thì còn một chữ, không rõ là gì
             if " ".join(folded[i:i + n]) == cue and cue != "con":
                 i += n
                 break
@@ -108,17 +125,16 @@ def _model_provider() -> str | None:
 
 
 def _from_model(pid: str, subject: str, gauge: str) -> tuple[np.ndarray | None, dict]:
-    sz = md.size_of(gauge)
-    system = SYSTEM.format(wmin=sz["min"], wmax=sz["max"])
-    out = providers.call_json(pid, system, f"Vẽ: {subject}", DrawnArt)
-    art = DrawnArt.model_validate(out)
+    out = providers.call_json(pid, _system(gauge), f"Vẽ: {subject}", DrawnArt)
+    try:
+        art = DrawnArt.model_validate(out)
+    except ValidationError:
+        return None, {"error": "Model trả về không đúng khuôn"}
     meta = {"name_vi": art.name_vi, "name_en": art.name_en}
     if art.refuse:
         return None, {**meta, "refused": art.reason or "Model từ chối vẽ chủ thể này"}
-    if not md.rows_ok(art.rows):
-        return None, {**meta, "error": "Lưới model trả về không đúng định dạng"}
     try:
-        cells = md.parse_rows(art.rows)
+        cells = ms.rasterize(art.shapes, art.sym, gauge, md.size_of(gauge)["max"])
     except ValueError as e:
         return None, {**meta, "error": str(e)}
     fill = np.count_nonzero(cells) / cells.size
@@ -135,7 +151,7 @@ def _result(subject: str, core: str, gauge: str, via: str | None, **kw) -> dict:
 def _drawn_block(drawn: md.Drawn, colors: list[str], gauge: str) -> dict:
     blk = md.to_block(drawn, colors)
     rec = {"cells": blk.cells, "colors": blk.colors, "width": blk.width, "height": blk.height}
-    return {**rec, "thumb": motifs._thumb(rec), "float": mb.float_report(np.asarray(blk.cells), mb.float_limit(gauge)).to_dict(),
+    return {**rec, "thumb": motifs._thumb(rec, fabric=True), "float": mb.float_report(np.asarray(blk.cells), mb.float_limit(gauge)).to_dict(),
             "fixes": drawn.fixes, "checks": drawn.checks}
 
 
@@ -165,7 +181,7 @@ def draw(text: str, *, gauge: str = "12G", colors: list[str] | None = None, n_co
     hit = md.match_pictogram(subject) or md.match_pictogram(core)
     full = hit is not None and hit[1] in (fold(subject), fold(core))
     if full and not prefer_model:  # hình dựng sẵn khớp trọn: chắc, chạy không cần mạng, không tốn lượt model
-        cells, via, meta = hit[0].cells, "dung_san", {"name_vi": hit[0].name}
+        cells, via, meta = hit[0].grid(gauge), "dung_san", {"name_vi": hit[0].name}
     pid = _model_provider() if use_model else None
     if cells is None and pid:
         try:
@@ -181,7 +197,7 @@ def draw(text: str, *, gauge: str = "12G", colors: list[str] | None = None, n_co
             notes.append(f"Model ({pid}): {meta['error']}; dùng hình dựng sẵn")
             meta = {}
     if cells is None and hit is not None:
-        cells, via = hit[0].cells, "dung_san"
+        cells, via = hit[0].grid(gauge), "dung_san"
         if full:
             meta = {"name_vi": hit[0].name}
         else:  # "cá voi" chỉ khớp "cá": vẽ tạm, không lấy tên hình làm từ gọi
@@ -207,9 +223,13 @@ def save(name: str, cells: list[list[int]], *, aliases: list[str] | None = None,
     if is_protected(name) or any(is_protected(a) for a in aliases or []):
         raise ValueError("Không đưa nhân vật, logo hay thương hiệu có bản quyền vào kho")
     a = np.asarray(cells, dtype=np.int16)
-    if a.ndim != 2 or a.size == 0 or a.min() < 0 or a.max() > 2 or max(a.shape) > 60:
+    if a.ndim != 2 or a.size == 0 or not a.any() or a.min() < 0 or a.max() > 2 or max(a.shape) > 60:
         raise ValueError("Lưới không hợp lệ (0 nền, 1 sợi chính, 2 sợi phụ; tối đa 60 ô mỗi cạnh)")
-    drawn = md.repair(a, gauge, n_colors)  # bộ kiểm chạy lại ở máy chủ, không tin lưới gửi lên
+    chk = md.checks(a, gauge)  # bộ kiểm chạy lại ở máy chủ, không tin lưới gửi lên
+    if chk["ok"]:  # đạt thì lưu đúng lưới thợ vừa xem
+        drawn = md.Drawn(cells=a.tolist(), width=int(a.shape[1]), height=int(a.shape[0]), fixes=[], checks=chk)
+    else:
+        drawn = md.repair(a, gauge, n_colors)
     if not drawn.checks["ok"]:
         raise ValueError("Bản vẽ chưa qua bộ kiểm: " + "; ".join(i["text"] for i in drawn.checks["items"] if not i["ok"]))
     cols = (list(colors or []) + DEFAULT_COLORS[len(colors or []):])[:3]

@@ -2,11 +2,15 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Icon from "../Icon";
-import { useApp } from "../store";
+import { go, useApp } from "../store";
 import { useT } from "@/lib/i18n";
+import { pieceOf } from "@/lib/knit/constants";
+import { defaultRatio } from "@/lib/knit/docio";
+import { blankProject } from "@/lib/knit/pieceShape";
+import type { GaugeId, KitPart, PieceId } from "@/lib/knit/types";
 import {
-  errorText, shapeDefaults, shapeDensity, shapeGrade, shapePlan,
-  type ShapeBody, type ShapeDefaults, type ShapeGrade, type ShapeMsg, type ShapePiece, type ShapePlan,
+  errorText, shapeDefaults, shapeDensity, shapeGrade, shapePieces, shapePlan,
+  type ShapeBody, type ShapeDefaults, type ShapeGrade, type ShapeMsg, type ShapePiece, type ShapePlan, type ShapeReq,
 } from "@/lib/api";
 
 const FIELDS: [string, string][] = [
@@ -21,6 +25,11 @@ const RULES: [string, string][] = [
   ["neck_dec_step", "Kim giảm mỗi lần ở cổ"], ["shoulder_steps", "Số bậc gập vai"],
   ["sleeve_inc_step", "Kim tăng mỗi lần ở tay"], ["cap_dec_step", "Kim giảm mỗi lần ở mũ tay"],
 ];
+/** Mảnh của bộ tính thành mảnh vẽ được trong Studio. */
+const DRAW: { id: string; kind: ShapeReq["kind"]; n: string; piece: PieceId }[] = [
+  { id: "body_front", kind: "front", n: "Thân trước", piece: "body" }, { id: "body_back", kind: "back", n: "Thân sau", piece: "body" }, { id: "sleeve", kind: "sleeve", n: "Tay", piece: "sleeve" },
+];
+const START_PAL = ["#F4F1EA", "#1F2F4A"]; // nền sáng, hoa văn đậm; đổi được trong Studio
 const num = (v: string) => (v.trim() === "" ? NaN : Number(v.replace(",", ".")));
 
 function Shape({ p }: { p: ShapePiece }) {
@@ -56,11 +65,14 @@ function Msgs({ list }: { list: ShapeMsg[] }) {
   );
 }
 
-function Piece({ p }: { p: ShapePiece }) {
+function Piece({ p, draw, busy }: { p: ShapePiece; draw: () => void; busy: boolean }) {
   const t = useT();
   return (
     <div className="panel" style={{ display: "grid", gap: 10 }}>
-      <h2 style={{ margin: 0 }}>{t(p.label)}</h2>
+      <div className="row" style={{ justifyContent: "space-between" }}>
+        <h2 style={{ margin: 0 }}>{t(p.label)}</h2>
+        <button className="btn primary" disabled={busy} onClick={draw}><Icon n="pen" />{t("Vẽ hoa văn lên mảnh này")}</button>
+      </div>
       <div className="row" style={{ alignItems: "flex-start", gap: 20 }}>
         <Shape p={p} />
         <div style={{ flex: 1, minWidth: 260 }}>
@@ -94,6 +106,7 @@ export default function ShapingView() {
   const [def, setDef] = useState<ShapeDefaults | null>(null);
   const [meas, setMeas] = useState<Record<string, string>>({});
   const [rules, setRules] = useState<Record<string, string>>({});
+  const [style, setStyle] = useState("gradual");
   const [dens, setDens] = useState<{ wales: string; courses: string; measured: boolean }>({ wales: "", courses: "", measured: false });
   const [sw, setSw] = useState({ stitches: "", rows: "", width_cm: "", height_cm: "" });
   const [mode, setMode] = useState<"one" | "grade">("one");
@@ -111,6 +124,7 @@ export default function ShapingView() {
       setDef(d);
       setMeas(Object.fromEntries(Object.entries(d.measurements).map(([k, v]) => [k, String(v)])));
       setRules(Object.fromEntries(RULES.map(([k]) => [k, String(d.rules[k])])));
+      setStyle(String(d.rules.style ?? "gradual"));
       setStep(Object.fromEntries(Object.entries(d.grade_step).map(([k, v]) => [k, String(v)])));
       setDens({ wales: String(d.density.wales), courses: String(d.density.courses), measured: false });
       setPlan(null); setGrade(null); setErr("");
@@ -124,7 +138,7 @@ export default function ShapingView() {
     if ([...Object.values(m), ...Object.values(r)].some((x) => Number.isNaN(x))) throw new Error(t("Có ô số đo hoặc quy tắc còn trống hoặc không phải số."));
     const w = num(dens.wales), c = num(dens.courses);
     if (!(w > 0 && c > 0)) throw new Error(t("Mật độ phải là số lớn hơn 0."));
-    return { preset_id: preset, measurements: m, rules: r, density: dens.measured ? { wales: w, courses: c } : undefined };
+    return { preset_id: preset, measurements: m, rules: { ...r, style }, density: dens.measured ? { wales: w, courses: c } : undefined };
   };
   const run = async () => {
     setBusy(true); setErr("");
@@ -147,6 +161,31 @@ export default function ShapingView() {
       setDens({ wales: String(r.wales), courses: String(r.courses), measured: true });
       app.toast(t("Đã lấy mật độ từ miếng thử"));
     } catch (e) { setErr(errorText(e, t, t("Không tính được mật độ"))); }
+  };
+  /** Mở mảnh trong Studio; giữ cả bộ và mọi size để đổi qua lại ở đó. */
+  const draw = async (pieceId: string) => {
+    if (app.dirty && !window.confirm(t("Mẫu đang mở có thay đổi chưa lưu. Bỏ thay đổi và mở mẫu khác?"))) return;
+    setBusy(true); setErr("");
+    try {
+      const b = body(), g = preset as GaugeId, sizes = grade ? grade.sizes : ["M"], size = grade ? Math.max(0, sizes.indexOf(view)) : 0;
+      const parts: KitPart[] = DRAW.map((d) => ({
+        id: d.id, n: d.n, piece: d.piece, gauge: g,
+        reqs: sizes.map((s, i) => ({ id: `${d.id}.${i}`, kind: d.kind, preset_id: g, density: b.density, rules: b.rules, measurements: grade ? grade.measurements[s] : b.measurements })),
+      }));
+      const part = parts.find((p) => p.id === pieceId)!, out = (await shapePieces([part.reqs[size]])).pieces[part.reqs[size].id];
+      if ("error" in out) throw new Error(out.error);
+      const bad = out.messages.find((m) => m.level === "error");
+      if (bad) throw new Error(t(bad.msg, bad.params));
+      const G = app.gauges[g];
+      const P = blankProject({
+        name: `${t("Mẫu áo")} ${g} · ${t(part.n)}${grade ? " · " + sizes[size] : ""}`, customer: "", gauge: G, piece: part.piece, rib: pieceOf(part.piece).rib, pal: START_PAL, out,
+        shape: { part: part.id, size, sizes, parts }, origin: "Tính dáng",
+      });
+      app.setDoc({ P, set: { colors: G.maxColors, clean: 1, fl: G.fl, ratio: defaultRatio(G) }, edits: [], sedits: [], yarn: [], serverId: null, status: "Nháp", tags: [pieceOf(part.piece).n, "Mới"] });
+      app.setDirty(true); app.setSavedAt(null);
+      go("studio");
+    } catch (e) { setErr(errorText(e, t, t("Không tính được"))); }
+    finally { setBusy(false); }
   };
   const shown: ShapePlan | null = plan ?? (grade ? grade.plans[view] ?? null : null);
   const copy = async () => {
@@ -222,6 +261,13 @@ export default function ShapingView() {
 
         <details>
           <summary>{t("Quy tắc giảm kim (tạm, chờ xưởng)")}</summary>
+          <div className="row" style={{ marginTop: 8 }}>
+            <div className="seg" role="group" aria-label={t("Kiểu tạo dáng")}>
+              <button aria-pressed={style === "gradual"} onClick={() => setStyle("gradual")}>{t("Giảm dần từng kim")}</button>
+              <button aria-pressed={style === "block"} onClick={() => setStyle("block")}>{t("Gập từng nấc")}</button>
+            </div>
+            <span style={{ fontSize: 13, color: "var(--muted)" }}>{style === "block" ? t("Như 12 file 12G xưởng đã dệt: vai ngang, cổ cắt khi may.") : t("Nách, cổ và mũ tay giảm đều từng kim.")}</span>
+          </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(190px,1fr))", gap: 12, alignItems: "end", marginTop: 8 }}>
             {RULES.map(([k, l]) => field("r-" + k, l, rules[k] ?? "", (v) => setRules({ ...rules, [k]: v })))}
           </div>
@@ -261,7 +307,7 @@ export default function ShapingView() {
       {shown && (
         <div style={{ display: "grid", gap: 16, marginTop: 16 }}>
           <Msgs list={shown.messages} />
-          {shown.pieces.map((p) => <Piece key={p.piece} p={p} />)}
+          {shown.pieces.map((p) => <Piece key={p.piece} p={p} busy={busy} draw={() => draw(p.piece)} />)}
           <div className="row"><button className="btn" onClick={copy}><Icon n="save" />{t("Chép bảng thông số")}</button></div>
         </div>
       )}

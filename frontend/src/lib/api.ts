@@ -262,9 +262,12 @@ export interface PackageIn {
   float_limit: number; float_count: number; warnings: string[]; origin: string; mockup_png: string | null;
 }
 export async function exportPackage(body: PackageIn): Promise<{ blob: Blob; name: string }> {
+  return fetchPackage("/api/export/package", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+}
+async function fetchPackage(path: string, init: RequestInit): Promise<{ blob: Blob; name: string }> {
   let res: Response;
   try {
-    res = await fetch(`${API_URL}/api/export/package`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    res = await fetch(`${API_URL}${path}`, init);
   } catch {
     throw new ApiError("Chưa kết nối được máy chủ KnitAI để tạo gói.", 0);
   }
@@ -286,7 +289,7 @@ export interface ShapePiece {
 }
 export interface ShapePlan { pieces: ShapePiece[]; messages: ShapeMsg[]; text: string }
 export interface ShapeDefaults {
-  measurements: Record<string, number>; rules: Record<string, number | boolean>; grade_step: Record<string, number>;
+  measurements: Record<string, number>; rules: Record<string, number | boolean | string>; grade_step: Record<string, number>;
   sizes: string[]; base_size: string; density: { wales: number; courses: number; provisional: boolean }; max_needles: number | null;
 }
 export interface ShapeGrade {
@@ -294,8 +297,17 @@ export interface ShapeGrade {
   compare: { size: string; piece: string; label: string; cast_on: number; total_rows: number; d_cast_on: number; d_rows: number }[];
 }
 export interface ShapeBody {
-  preset_id: string; density?: { wales: number; courses: number }; measurements: Record<string, number>; rules: Record<string, number | boolean>;
+  preset_id: string; density?: { wales: number; courses: number }; measurements: Record<string, number>; rules: Record<string, number | boolean | string>;
 }
+/** Một mảnh cần tính hình (backend app/api/shaping.py PieceIn). */
+export interface ShapeReq {
+  id: string; kind: "front" | "back" | "sleeve" | "band"; preset_id: GaugeId; neck?: "round" | "u" | "v"; half?: boolean;
+  density?: { wales: number; courses: number }; measurements?: Record<string, number>; rules?: Record<string, number | boolean | string>;
+  width_cm?: number; height_cm?: number; with_profile?: boolean;
+}
+export type ShapePieceOut = ShapePiece & { hem_rows: number; neck_line: number[][]; text: string };
+export interface ShapeSet { pieces: Record<string, ShapePieceOut | { error: string }>; checks: ShapeMsg[]; neck_opening_cm: number | null }
+export const shapePieces = (items: ShapeReq[]) => req<ShapeSet>("/api/shaping/pieces", { method: "POST", body: JSON.stringify({ items }) });
 export const shapeDefaults = (preset_id: string) => req<ShapeDefaults>(`/api/shaping/defaults?preset_id=${encodeURIComponent(preset_id)}`);
 export const shapePlan = (b: ShapeBody) => req<ShapePlan>("/api/shaping/plan", { method: "POST", body: JSON.stringify(b) });
 export const shapeGrade = (b: ShapeBody & { base_size: string; sizes: string[]; step: Record<string, number> }) =>
@@ -368,7 +380,8 @@ export interface DatTextReport {
 }
 export interface DatTextResult {
   filename: string;
-  dat_base64: string;
+  dat_base64: string; // chỉ chứa mảnh vừa ghi chữ
+  pieces_left_out?: number;
   before_png: string;
   after_png: string;
   report: DatTextReport;
@@ -397,11 +410,18 @@ export const datInspect = (file: File | Blob, fileName = "collar.dat") => {
   return req<DatInspectResult>("/api/dat/inspect", { method: "POST", body: fd });
 };
 
+/** Gói .zip, mỗi mảnh của bản vẽ một file .DAT (máy không đọc file chứa nhiều mảnh). */
+export const datSplit = (file: File | Blob, fileName = "ban-ve.dat") => {
+  const fd = new FormData();
+  fd.set("file", file, file instanceof File ? file.name : fileName);
+  return fetchPackage("/api/dat/split", { method: "POST", body: fd });
+};
+
 export const datWriteText = (file: File | Blob, options: DatTextOptions, fileName?: string) =>
   req<DatTextResult>("/api/dat/text", { method: "POST", body: buildDatTextFormData(file, options, fileName) });
 
 /* ---------------- Mẫu .DAT có sẵn trong thư viện ---------------- */
-export interface DatVersion { file: string; label: string; created: number }
+export interface DatVersion { file: string; label: string; created: number; width?: number; height?: number; pieces?: number }
 export interface DatItemInfo {
   source: string; filename: string; width: number; height: number; compressed: boolean;
   pieces: DatPiece[]; versions: DatVersion[]; verified?: boolean;

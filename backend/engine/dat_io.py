@@ -240,18 +240,18 @@ def lzss_decode(src: bytes, outlen: int) -> bytes:
 
 def rle_encode(cells: np.ndarray) -> bytes:
     """RLE image part as KnitPaint writes it: bottom row first, run <= 255, no wrap across rows."""
-    out = bytearray()
-    for row in cells[::-1]:
-        row = row.tolist()
-        i, w = 0, len(row)
-        while i < w:
-            c = row[i]
-            j = i + 1
-            while j < w and row[j] == c and j - i < 255:
-                j += 1
-            out += bytes((c, j - i))
-            i = j
-    return bytes(out)
+    flat = cells[::-1].reshape(-1)
+    new_run = np.ones(flat.size, dtype=bool)
+    new_run[1:] = flat[1:] != flat[:-1]
+    new_run[::cells.shape[1]] = True
+    starts = np.flatnonzero(new_run)
+    lengths = np.diff(np.append(starts, flat.size))
+    parts = -(-lengths // 255)  # a run longer than 255 takes several pairs; only the last is short
+    pairs = np.empty((int(parts.sum()), 2), dtype=np.uint8)
+    pairs[:, 0] = np.repeat(flat[starts], parts)
+    pairs[:, 1] = 255
+    pairs[np.cumsum(parts) - 1, 1] = lengths - 255 * (parts - 1)
+    return pairs.tobytes()
 
 
 def rle_decode(data: bytes, width: int, height: int) -> np.ndarray:
@@ -510,8 +510,12 @@ def write_into_bytes(src_bytes: bytes, x: int, y: int, patch, allowed_codes=None
 def read_bmp8(path) -> tuple[np.ndarray, list[tuple[int, int, int]]]:
     """8-bit BMP as (codes, 256 RGB colours); codes are the palette indices, unchanged."""
     d = Path(path).read_bytes()
+    if len(d) < 54:
+        raise DatFormatError("not a BMP or cut short")
     if d[:2] != b"BM" or struct.unpack_from("<H", d, 28)[0] != 8:
         raise DatFormatError("not an 8-bit BMP")
+    if struct.unpack_from("<I", d, 30)[0] != 0:
+        raise DatFormatError("compressed (RLE) BMP is not supported, save it uncompressed")
     off = struct.unpack_from("<I", d, 10)[0]
     hdr = struct.unpack_from("<I", d, 14)[0]
     w, h = struct.unpack_from("<ii", d, 18)
@@ -520,6 +524,8 @@ def read_bmp8(path) -> tuple[np.ndarray, list[tuple[int, int, int]]]:
     stride = (w + 3) // 4 * 4
     top_down = h < 0
     h = abs(h)
+    if len(d) < off + stride * h:
+        raise DatFormatError("BMP pixel data is cut short")
     rows = np.frombuffer(d, dtype=np.uint8, count=stride * h, offset=off).reshape(h, stride)[:, :w]
     cells = rows.copy() if top_down else rows[::-1].copy()
     base = 14 + hdr

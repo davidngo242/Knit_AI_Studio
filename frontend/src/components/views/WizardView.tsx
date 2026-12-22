@@ -4,14 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import Icon from "../Icon";
 import { tvi, useLang, type TFn } from "@/lib/i18n";
 import { freshWz, go, useApp, vn, type Wizard } from "../store";
-import { getMotif, getProject, imageAi, imageGenerate, listProjects, type DesignIntent, type ImageAi, type ProjectSummary, errorText } from "@/lib/api";
+import { getMotif, getProject, imageAi, imageGenerate, listProjects, shapePieces, type DesignIntent, type ImageAi, type ProjectSummary, type ShapePieceOut, type ShapeSet, errorText } from "@/lib/api";
 import { MOTN, PALN, PRODUCTS, SAMPLES, pieceOf } from "@/lib/knit/constants";
 import { BASE_SIZE, SIZES, activePart, freshKit, gaugeOf, measOf, measValue, productOf, visibleParts, type Kit } from "@/lib/knit/kit";
 import { drawDesign } from "@/lib/knit/design";
 import { gridSize, recolorCanvas, type Source } from "@/lib/knit/engine";
 import { docFromRecord, defaultRatio } from "@/lib/knit/docio";
+import { frameOf, kitParts, kitShape } from "@/lib/knit/pieceShape";
 import { localParse } from "@/lib/knit/localParse";
-import type { BlockGrid, GaugeId, GaugeInfo } from "@/lib/knit/types";
+import type { BlockGrid, GaugeId, GaugeInfo, KitPart } from "@/lib/knit/types";
 import IntentPanel from "./IntentPanel";
 import MotifDraw from "./MotifDraw";
 import MotifUpload from "./MotifUpload";
@@ -58,6 +59,21 @@ function defaultName(w: Wizard, libIntent: DesignIntent | null, aiIntent: Design
   return `${t(pc.n)} · ${what}`.slice(0, 120);
 }
 
+/** Hình mảnh đã tính, vẽ đúng tỷ lệ vải. */
+function ShapeIcon({ out, G }: { out: ShapePieceOut; G: GaugeInfo }) {
+  const W = out.widest / G.npc, H = out.total_rows / G.rpc, kx = 1 / G.npc, ky = 1 / G.rpc;
+  // gộp các hàng giống nhau thành một khối để hình nhẹ
+  const d: string[] = [];
+  for (let r = 0; r < out.total_rows;) {
+    const key = JSON.stringify(out.profile![r]);
+    let e = r + 1;
+    while (e < out.total_rows && JSON.stringify(out.profile![e]) === key) e++;
+    for (const [a, b] of out.profile![r]) d.push(`M${(a * kx).toFixed(2)} ${(H - e * ky).toFixed(2)}h${((b - a) * kx).toFixed(2)}v${((e - r) * ky).toFixed(2)}h${((a - b) * kx).toFixed(2)}z`);
+    r = e;
+  }
+  return <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true" style={{ stroke: "none", fill: "var(--accent)" }}><path d={d.join("")} shapeRendering="crispEdges" /></svg>;
+}
+
 function Canvas({ draw, className, style, label }: { draw: (c: HTMLCanvasElement) => void; className?: string; style?: React.CSSProperties; label?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => { if (ref.current) draw(ref.current); }, [draw]);
@@ -81,6 +97,26 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
   const act = activePart(kit, prod, wz.part);
   const pg: GaugeId = act ? gaugeOf(act.pt, wz.gauge) : wz.gauge;
   const G = gauges[pg];
+
+  /* Tính hình mọi mảnh ở mọi size; chờ ngừng gõ rồi mới gọi. Chỉ size gốc cần hình từng hàng. */
+  const parts = kitParts(kit, prod, wz.gauge);
+  const partsKey = JSON.stringify(parts);
+  const [shapes, setShapes] = useState<{ key: string; set: ShapeSet } | null>(null);
+  useEffect(() => {
+    if (online !== true) return;
+    let alive = true;
+    const all = JSON.parse(partsKey) as KitPart[];
+    const base = all.map((p) => p.reqs[BASE_SIZE]), rest = all.flatMap((p) => p.reqs.filter((_, i) => i !== BASE_SIZE).map((r) => ({ ...r, with_profile: false })));
+    const timer = setTimeout(() => {
+      shapePieces([...base, ...rest]).then((set) => { if (alive) setShapes({ key: partsKey, set }); }).catch(() => { /* giữ hình gần đúng, dải báo mất kết nối đã hiện */ });
+    }, 250);
+    return () => { alive = false; clearTimeout(timer); };
+  }, [partsKey, online]);
+  const shapeNow = shapes?.key === partsKey ? shapes.set : null;
+  const shapeOf = (partId: string, i: number = BASE_SIZE) => shapeNow?.pieces[`${partId}.${i}`] ?? null;
+  const actOut = act ? shapeOf(act.pt.id) : null;
+  const actShape: ShapePieceOut | null = actOut && !("error" in actOut) ? actOut : null;
+  const actErr = actOut && "error" in actOut ? actOut.error : actShape?.messages.filter((m) => m.level === "error").map((m) => t(m.msg, m.params))[0] ?? "";
 
   const lib = useIntent(wz.src === "lib" ? wz.libPrompt : "", wz.libMotif, online);
   const [motifRev, setMotifRev] = useState(0);
@@ -201,7 +237,7 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
   const next = () => {
     if (step === 1) return goStep(2);
     if (step === 2) {
-      const e = kitError(wz, gauges, name, t);
+      const e = kitError(wz, gauges, name, t) || actErr;
       if (e) return setErr("e2", e);
       setWz((w) => ({ ...w, kit, part: act!.pt.id, piece: act!.pt.piece, wcm: act!.wcm, hcm: act!.hcm }));
       return goStep(3);
@@ -259,8 +295,11 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
       if (blockGrid) aiNote += " " + t("Họa tiết lặp từ kho: “{name}” ({label}).", { name: blockGrid.name, label: t(bm?.label_text || "kho họa tiết") });
     }
     app.setWz(() => ({ ...w, step: 4 }));
+    // Hình mảnh đã tính theo số đo; mất kết nối thì engine dùng hình gần đúng theo loại mảnh
+    const fr = actShape ? frameOf(actShape, G, pieceOf(w.piece).rib) : null;
+    const shape = fr ? { ...kitShape(parts, w.part), neck: fr.neck } : undefined;
     app.setJob({
-      o: { name: w.name.trim(), customer: w.customer.trim(), gauge: G, piece: w.piece, wcm: w.wcm, hcm: w.hcm, src, maxColors: G.maxColors, productName: PRODUCTS.find((p) => p.id === w.product)?.n },
+      o: { name: w.name.trim(), customer: w.customer.trim(), gauge: G, piece: w.piece, wcm: fr?.wcm ?? w.wcm, hcm: fr?.hcm ?? w.hcm, frame: fr ?? undefined, shape, src, maxColors: G.maxColors, productName: PRODUCTS.find((p) => p.id === w.product)?.n },
       P: null, variants: [], regen: 0, aiNote, done: false,
     });
     go("dang-tao");
@@ -275,7 +314,7 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
 
   /* ---------- bước 2: tính lưới của mảnh vẽ trước (size gốc) ---------- */
   const okW = !!act && act.wcm >= 5 && act.wcm <= 90, okH = !!act && act.hcm >= 3 && act.hcm <= 90;
-  const grid = act && okW && okH ? gridSize(G, act.wcm, act.hcm) : null;
+  const grid = actShape ? { W: actShape.widest, H: actShape.total_rows } : act && okW && okH ? gridSize(G, act.wcm, act.hcm) : null;
 
   const errLine = (k: string) => (err(k) ? <p className="field-err" role="alert"><Icon n="alert" />{err(k)}</p> : null);
 
@@ -484,11 +523,11 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
             </p>
             <div className="kitcards">
               {prod.parts.map((pt) => {
-                const pc = pieceOf(pt.piece), hid = !!kit.hidden[pt.id], g = gaugeOf(pt, wz.gauge), on = pt.id === act?.pt.id;
+                const pc = pieceOf(pt.piece), hid = !!kit.hidden[pt.id], g = gaugeOf(pt, wz.gauge), on = pt.id === act?.pt.id, out = shapeOf(pt.id);
                 return (
                   <div key={pt.id} className={"kitc" + (hid ? " off" : "") + (on ? " on" : "")}>
                     <button className="kitpick" aria-pressed={on} disabled={hid} title={t("Chọn mảnh vẽ hoa văn trước")} onClick={() => pickPart(pt.id)}>
-                      <svg viewBox="0 0 60 60" aria-hidden="true" dangerouslySetInnerHTML={{ __html: pc.svg }} /><b>{t(pt.n)}</b>
+                      {out && !("error" in out) && out.profile ? <ShapeIcon out={out} G={gauges[g]} /> : <svg viewBox="0 0 60 60" aria-hidden="true" dangerouslySetInnerHTML={{ __html: pc.svg }} />}<b>{t(pt.n)}</b>
                       <span>{g}{g !== wz.gauge ? " " + t("(khác thân)") : ""}{on ? " · " + t("vẽ trước") : ""}</span>
                     </button>
                     <label className="kitchk"><input type="checkbox" checked={!hid} onChange={(e) => toggleUse(pt.id, e.target.checked)} /> {t("Dùng")}</label>
@@ -529,7 +568,28 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
                 </tbody>
               </table>
             </div>
-            <p className="muted" style={{ fontSize: 12.5, margin: "8px 0 0" }}>{t("Chỉ hiện số đo của mảnh đang dùng. Số ở đây chỉ để dựng khổ lưới; lưới chưa dựng dáng. Bảng size đầy đủ, mật độ và lịch tăng giảm từng hàng nằm ở màn")} <a href="#tinh-dang">{t("Tính dáng & nhảy size")}</a>.</p>
+            {shapeNow && (
+              <>
+                <div className="sec">{t("Máy tính ra từng mảnh")} <small className="muted" style={{ fontWeight: 400 }}>{t("(kim × hàng, chỗ rộng nhất)")}</small></div>
+                <div className="tw"><table className="meas">
+                  <thead><tr><th>{t("Mảnh")}</th>{SIZES.map((sz, i) => <th key={sz} className={i === BASE_SIZE ? "base" : undefined}>{sz}</th>)}</tr></thead>
+                  <tbody>{visibleParts(kit, prod).map((pt) => (
+                    <tr key={pt.id}><td>{t(pt.n)}</td>{SIZES.map((sz, i) => {
+                      const o = shapeOf(pt.id, i);
+                      if (!o) return <td key={sz}>–</td>;
+                      const bad = "error" in o ? o.error : o.messages.filter((m) => m.level === "error").map((m) => t(m.msg, m.params))[0];
+                      return <td key={sz} className="mono" title={bad} style={bad ? { color: "var(--err)" } : undefined}>{"error" in o ? t("Sai số đo") : `${o.widest} × ${o.total_rows}`}{bad && !("error" in o) ? " ⚠" : ""}</td>;
+                    })}</tr>
+                  ))}</tbody>
+                </table></div>
+                <ul className="wz-checks">
+                  {shapeNow.checks.map((c, i) => <li key={i} className={c.level}><Icon n={c.level === "info" ? "check" : "alert"} />{t(c.msg, c.params)}</li>)}
+                  {shapeNow.neck_opening_cm != null && <li className="info"><Icon n="info" />{t("Vòng cổ trên hai thân dài khoảng {n} cm, dùng để chọn độ dài bo cổ.", { n: num(shapeNow.neck_opening_cm) })}</li>}
+                </ul>
+                {actErr && <p className="field-err" role="alert"><Icon n="alert" />{actErr}</p>}
+              </>
+            )}
+            <p className="muted" style={{ fontSize: 12.5, margin: "8px 0 0" }}>{t("Lịch tăng giảm từng hàng và mật độ đo từ miếng thử nằm ở màn")} <a href="#tinh-dang">{t("Tính dáng & nhảy size")}</a>.</p>
             <div className="sec">{t("Khổ lưới mảnh vẽ trước (size M) và tên mẫu")}</div>
             <div className="dims">
               <div className="field"><label htmlFor="wcm">{t("Rộng")}</label><div className="unit"><input className="input mono" id="wcm" readOnly value={act ? num(act.wcm) : ""} aria-invalid={!okW} /><span>cm</span></div></div>

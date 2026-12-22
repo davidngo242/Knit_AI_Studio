@@ -56,6 +56,39 @@ Vai trò theo help (`KnitPaintE.chm/Supplement/extension.htm`, `Standard/Save.ht
 - Chiều dọc (knitout_to_dat): đệm 5 hàng đáy, 3 hàng khởi động, các lượt dệt, 3 hàng kết, 1 hàng trống, hàng khai báo bề rộng (mã 1), đệm 6 hàng đỉnh. Trong `pm.zip` hàng bề rộng chỉ có ở 81/142 mảnh. [Đã kiểm chứng] số mảnh
 - Giá trị Option Line mặc định của xưởng: file 02 mục 4.
 
+### 2.3a Mảnh nào là thân, tay, cổ (22/12/2026)
+Code: `backend/engine/piece_kinds.py`, lệnh `python -m engine.piece_kinds FILE_HOẶC_THƯ_MỤC [-o OUT]`, ra ảnh tổng đánh số và báo cáo JSON. Số mảnh trùng số của `dat_text --list`. `.DAT` không ghi tên mảnh, nên nhãn là suy từ dáng và mã mũi, kèm mức chắc / khá / đoán. Thợ chưa chấm nhãn nào.
+
+Đọc 12 `.DAT` 12G của `pm.zip` (107 khung) [Đã kiểm chứng] bằng mắt trên ảnh, trừ chỗ ghi khác:
+- **Một khung có thể chứa hai chi tiết:** thân trước và thân sau thường dệt nối nhau trong một khung, ngăn nhau bằng bo gân mới. Đa số thân sau ở dưới (dệt trước); `MAU 9` ngược lại. Thân trước nhận ra nhờ dấu mở cổ ở giữa [Suy luận].
+- **Một chi tiết thường được vẽ nhiều lần:** bản còn mã package (2xx) và bản đã khai triển, cùng số kim, số ô mũi gần bằng nhau.
+
+| Nhãn | Dấu hiệu | Căn cứ |
+|---|---|---|
+| Thân | cao từ 300 hàng, thu vào ở nách rồi loe lại ở hàng cuối | dáng; giống `M1-TH.000` |
+| Tay | có bo, đỉnh thu nhỏ dần từng nấc | dáng; giống `M1-TAY.000` |
+| Cổ, dệt ống | mã 51/52 từ 15%, rộng hơn 200 kim | giống `M1-CO.000` |
+| Cổ, chữ V | đáy liền, trên tách hai cánh | `MAU 1` mảnh 4, 6, 9 giống `T1-CO.000` |
+| Cổ, bo gân | dải 1/2 ngang từ 200 kim | giống các file `-N` (`26AT01`, `AT04`); có thể nhầm với bo nách (`AT05-T`) |
+| Nẹp/trụ | dệt ống dưới 200 kim, hoặc dải mã 3 thấp | `M1-TRU.000` rộng 160 kim như `MAU 3` mảnh 8; `T1-NEP.000` rộng 302 kim như `MAU 1` mảnh 12–15 |
+| Phụ | còn lại | chưa biết |
+
+Ngưỡng chỉnh trên chính 12 file này, chưa thử trên file khác.
+
+### 2.3b Xưởng tạo dáng mảnh 12G thế nào (22/12/2026)
+Đo hình ngoài các khung thân và tay trong 12 `.DAT` 12G của `pm.zip`; David xác nhận 22/12 cả 12 mẫu đã dệt đạt. [Đã kiểm chứng] số đo trên file; ý nghĩa may ráp là [Suy luận], chưa hỏi thợ.
+
+| Chỗ | Số đo trên file | Cách `engine/shaping.py` dùng (`style="block"`) |
+|---|---|---|
+| Nách | 2 nấc, mỗi nấc 10–12 kim một bên, cách nhau khoảng 24–28 hàng, rồi đi thẳng tới vai | 2 nấc chia đều số kim cần bỏ, cách 26 hàng |
+| Vai | ngang, rộng khoảng 0,83–0,855 khổ ngực | ngang, theo số đo rộng vai |
+| Cổ | không tạo dáng, chỉ có dấu mở cổ; cổ cắt khi may | dệt liền tới vai, đường cổ chỉ vẽ làm mốc |
+| Tay | khổ bắp tay bằng 0,68–0,79 khổ thân; tăng 1 kim mỗi bên sau 8–10 hàng | khổ mảnh = 2 × số đo bắp tay phẳng; lịch tăng tính từ số đo |
+| Mũ tay | 4–5 nấc, mỗi nấc 8 kim một bên, cách nhau khoảng 22–24 hàng; đỉnh rộng 0,62–0,79 khổ tay | nấc 8 kim, khoảng cách theo cao mũ tay; đỉnh mặc định 0,64 |
+
+- Tay `.DAT` rộng gần gấp đôi số đo bắp tay phẳng vì mảnh tay khép ống. Bản tính trước 22/12 lấy nửa vòng nên ra tay hẹp một nửa; đã sửa.
+- Chưa có dữ liệu thật 7G: 7G vẫn dùng kiểu giảm dần từng kim, số tạm.
+
 ### 2.4 Giải mã 6 file `.DAT` do KnitPaint xưởng lưu (G0, 09/12/2026) [Đã kiểm chứng]
 Nguồn: BMP 8-bit của `samples/bmp/` → SDS-ONE Paint A-51 → Send to KnitPaint → Save, máy SES122S. File thật giữ ở thư mục chia sẻ `thong-so-may/g0/thu-nap-bmp-2026-12-09/my-samples/`; ghi chú quan sát và ảnh: `g0/ket-qua-thu-nap-bmp-2026-12-09.md`.
 
@@ -99,6 +132,8 @@ Máy: KnitPaint A-51 (About: Sep 29 2006), M/C SES122S. File gốc và file Knit
 - Đọc và xem `.DAT`: `backend/engine/dat2png.py` (P2 tuần 2, 15/12, PR #172), lệnh `python -m engine.dat2png FILE_HOẶC_THƯ_MỤC -o OUT [--scale N] [--no-png]`. PNG 8-bit, giá trị điểm ảnh = mã mũi (không mất mã, `png_codes` đọc lại được), bảng màu = bảng màu trong `.DAT` (mã `c` ở ô `c XOR 1`), hàng trên cùng ở trên như màn KnitPaint. Báo cáo `dat2png_report.csv`/`.json`: khổ, nén, mã mũi (< 100), mã ≥ 100, màu và số ô từng mã; file hỏng ghi lỗi, không dừng. Đọc đạt 22/22 `.DAT` G0; ảnh file hiệu chuẩn khớp ảnh chụp màn KnitPaint G0 lần 2. Còn chạy trên kho `.DAT` cũ đã dệt đạt (để trong `customer/`, không commit).
 - Ghi chữ vào `.DAT` có sẵn: `backend/engine/dat_text.py` (P4 tuần 2, 16/12, PR #195), lệnh `python -m engine.dat_text FILE --list` và `python -m engine.dat_text FILE "CHỮ" -o OUT [--piece N] [--x X --y Y] [--ink MÃ] [--stroke-x N] [--stroke-y N] [--spacing N] [--rotate180] [--panel] [--allow-structure-change]`. Tách mảnh bằng nhãn L20..L2 và R2..R20 (ô nhãn L1, R1 của file xưởng mang 6/7), khối nhỏ hơn 30 × 15 là mẫu gốc package nên bỏ qua. Mặc định chỉ ghi cặp mã 1/2; 3, 51, 52 phải bật cho phép; 0, chuyển mũi, 13 và mã ≥ 100 không ghi đè. Thử trên 12 `.DAT` 12G của `pm.zip` (107 mảnh): 56 mảnh ghi được bằng cặp mã 1/2 (đa số trên nền gân), 15 mảnh nền mã 3 phải bật cho phép, 36 mảnh bị từ chối (không đủ chỗ trơn hoặc nền ống 51/52); 127 lần ghi, bộ giải mã độc lập xác nhận 0 ô đổi ngoài vùng chữ. Chưa mở file kết quả trong KnitPaint.
 - Kiểm `.DAT` trước khi lên máy: `backend/engine/dat_check.py` (P5 tuần 2, 16/12), lệnh `python -m engine.dat_check FILE_HOẶC_THƯ_MỤC [--source FILE_GỐC] [--gauge 12G] [--json BÁO_CÁO]`, thoát mã 1 khi có lỗi đỏ. **Đỏ:** mảnh rộng hơn số kim giường; mã 100–199 trong vùng kim; khổ, header, bảng màu, khung mảnh, Option Line hay ô ngoài vùng kim khác file gốc. **Vàng:** số tổ hợp cò R3 khác nhau trong một mảnh vượt MaxCarrier 8; quãng kim không dệt giữa hai mũi dệt trên một hàng dài hơn Lmax (float) hoặc từ 30 kim (K11). **Tin:** mã ≥ 200 (màu đăng ký package); giá trị R3 lớn hơn 8, vì R3 là chỉ mục tổ hợp cò chứ không phải số cò. Không có file gốc thì phần so Option Line ghi rõ là chưa kiểm. K11 chỉ là ước lượng: bản vẽ không cho biết cò nào dệt vùng nào. Đo 16/12 trên 12 `.DAT` 12G của `pm.zip` (107 mảnh): 0 lỗi đỏ, 13 cảnh báo vàng (11 quãng sợi bỏ qua 7–13 kim ở giữa mảnh, 2 K11 ở MAU 11, dài nhất 47 kim). 15 `.DAT` G0 tìm lại được: 13 file 0 lỗi đỏ; 2 file gửi kiểu Jacquard (mã 101–104, chưa qua Dev.) báo đỏ đúng luật. Thiếu 2 gói G0.2.zip, G0.3.zip nên chưa chạy đủ 22 file. [Đã kiểm chứng] số đo; ngưỡng kim giường, Lmax là số tạm.
+- Soi lỗi trước dệt thử (22/12/2026): 12 `.DAT` của `pm.zip` và `MAU 3-KNITAI.DAT` đọc rồi ghi lại giống từng byte; khoảng 5.000 lượt nén ngẫu nhiên đối chiếu với bộ giải mã viết riêng, 0 lỗi. Bộ kiểm thêm: **đỏ** khi hàng có khối Option Line hỏng hoặc thiếu một bên (trước đó hàng này bị bỏ qua mà vẫn báo đạt); **vàng** khi khối hẹp dưới 30 kim không được kiểm; quãng sợi bỏ qua tính cả mũi dệt kèm chuyển/move/tuck (20, 30, 41, 42, 88, 91–95). Ghi chữ từ chối khi không ô nào đổi, cảnh báo khi hàng chữ có nhiều số lặp R1/R2, có R5 = 1 hoặc chữ sát mép mảnh. Trên 12 file: 0 lỗi đỏ mới, 1 cảnh báo vàng mới (MAU 6, khối 17 kim × 510 hàng). [Đã kiểm chứng] số đo. Chưa rõ: mã 80, 90 (chuyển mũi) nằm giữa quãng sợi vẫn ngắt phép đo float; R2 = 102 phủ gần hết nhiều mảnh, nếu là economizer thì chữ lặp theo số lần đặt ở Auto Process Parameter [Chưa biết].
+- Mỗi mảnh một file `.DAT` (David 22/12/2026, máy không đọc được file chứa nhiều mảnh): `backend/engine/dat_split.py`, lệnh `python -m engine.dat_split FILE -o THƯ_MỤC_MỚI [--piece N]`, API `POST /api/dat/split`, nút ở Xuất xưởng › Ghi chữ vào bo cổ. Mỗi file giữ khung 4096 × 8192, vị trí, bảng màu, header, vùng kim, 40 cột Option Line, hàng bề rộng và dấu cạnh mảnh đúng như file gốc; ô khác bằng 0. Mảnh còn mã ≥ 200 vào thư mục `chua-Dev/` và mang theo các khối mẫu gốc (cần để Dev.). Khung có hai thân dệt nối nhau giữ một file. Hàng Option Line hỏng thì từ chối tách. Ghi chữ và bộ file buổi xưởng cũng chỉ ra file một mảnh. Đo trên 12 `.DAT` của `pm.zip`: 108 file (107 mảnh, 1 dải 17 kim), 75 đã khai triển, không ô nào của file gốc bị mất, 0 lỗi đỏ. [Đã kiểm chứng] số đo. Chưa mở file tách nào trong KnitPaint, chưa chạy Auto Process.
 - Kế thừa mã knitout_to_dat_python (MIT, pre-alpha v0.0.4) phải giữ LICENSE và ghi nguồn.
 
 ### 2.6 Soát lại `pm.zip` bằng bộ giải mã mới (10/12/2026)

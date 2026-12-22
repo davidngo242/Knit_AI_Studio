@@ -104,7 +104,7 @@ def _label_runs(cells: np.ndarray, labels) -> np.ndarray:
     return hits
 
 
-def find_pieces(img: DatImage) -> list[Piece]:
+def find_pieces(img: DatImage, min_piece: tuple[int, int] = MIN_PIECE) -> list[Piece]:
     """Pieces framed by Option Line blocks; the whole drawing when it has none.
 
     The left block is matched on labels L20..L2 and the right one on R2..R20: the label cells of
@@ -123,7 +123,7 @@ def find_pieces(img: DatImage) -> list[Piece]:
     boxes = []
     for (left, right), ys in open_runs.items():
         for run in np.split(np.array(ys), np.flatnonzero(np.diff(ys) != 1) + 1):
-            if right - left >= MIN_PIECE[0] and run.size >= MIN_PIECE[1]:
+            if right - left >= min_piece[0] and run.size >= min_piece[1]:
                 boxes.append((int(run[0]), left, right - left, int(run.size)))
     if not boxes:
         if rights or open_runs:
@@ -257,11 +257,23 @@ def _option_line_warnings(img: DatImage, piece: Piece, y: int, h: int) -> list[s
         return ["Bản vẽ không có Option Line: cò, độ chặt do KnitPaint Auto Process đặt, chưa kiểm được ở đây"]
     right = piece.x + piece.width
     out = []
-    for col, name in ((3, "tổ hợp cò (R3)"), (6, "độ chặt (R6)")):
+    for col, name in ((1, "số lặp (R1)"), (2, "số lặp (R2)"), (3, "tổ hợp cò (R3)"), (6, "độ chặt (R6)")):
         values = np.unique(img.cells[y:y + h, right + 2 * (col - 1) + 1]).tolist()
         if len(values) > 1:
             out.append(f"Các hàng của chữ dùng nhiều {name}: {values}")
+    cancelled = int((img.cells[y:y + h, right + 9] == 1).sum())  # R5 = 1: knit cancel
+    if cancelled:
+        out.append(f"{cancelled} hàng của chữ có R5 = 1 (hủy dệt): nét chữ ở các hàng đó không được dệt")
     return out
+
+
+def _edge_warnings(target: Piece, cells: np.ndarray, x: int, y: int, w: int, h: int) -> list[str]:
+    """Automatic placement keeps :data:`MARGIN` plain cells around the text; a chosen x, y may not."""
+    around = cells[max(y - MARGIN, target.y):min(y + h + MARGIN, target.y + target.height),
+                   max(x - MARGIN, target.x):min(x + w + MARGIN, target.x + target.width)]
+    if around.shape == (h + 2 * MARGIN, w + 2 * MARGIN) and np.isin(around, list(PLAIN)).all():
+        return []
+    return [f"Chữ cách mép mảnh hoặc ô không phải mũi trơn dưới {MARGIN} ô, nét ngoài cùng dễ méo hoặc tuột mũi"]
 
 
 # --------------------------------------------------------------------------- pictures
@@ -320,7 +332,7 @@ def render_preview(img: DatImage, window: dat_io.Region, box: dat_io.Region | No
 
 @dataclass
 class TextResult:
-    data: bytes        # the new .DAT file
+    data: bytes        # the whole drawing with the text; the file for the machine is ``dat_split.single_piece``
     report: dict       # JSON-ready
     before_png: bytes
     after_png: bytes
@@ -372,6 +384,8 @@ def write_text(src_bytes: bytes, text: str, *, piece: int | None = None, x: int 
     patch = np.where(mask, ink, KEEP)
     writable = mask
     contrast = float((box[mask] != ink).mean())
+    if not panel and contrast == 0:
+        raise DatTextError(f"Mã chữ {ink} trùng mã nền ở mọi ô của nét chữ, chữ sẽ không hiện")
     if panel:
         region = (x - MARGIN, y - MARGIN, w + 2 * MARGIN, h + 2 * MARGIN)
         area = src.cells[max(region[1], 0):y + h + MARGIN, max(region[0], 0):x + w + MARGIN]
@@ -393,6 +407,7 @@ def write_text(src_bytes: bytes, text: str, *, piece: int | None = None, x: int 
     elif contrast < MIN_CONTRAST:
         warnings.append(f"Chỉ {contrast:.0%} số ô của nét chữ khác nền (nền gân hoặc kẻ), chữ khó đọc. "
                         "Có thể bật làm nền phẳng quanh chữ hoặc tăng cỡ nét")
+    warnings += _edge_warnings(target, src.cells, x, y, w, h)
     warnings += _option_line_warnings(src, target, region[1], region[3])
 
     data = write_checked(write_into(src, region[0], region[1], patch))
@@ -460,13 +475,17 @@ def main(argv=None) -> int:
         res = write_text(data, a.text, piece=a.piece, x=a.x, y=a.y, ink=a.ink, stroke_x=a.stroke_x,
                          stroke_y=a.stroke_y, spacing=a.spacing, rotate180=a.rotate180, panel=a.panel,
                          allow_structure_change=a.allow_structure_change)
+        # imported here: dat_split builds on this module
+        from engine.dat_split import single_piece
+
+        one = single_piece(data, res.data, res.report["piece"]["index"], src.stem)
     except (DatTextError, DatFormatError, OSError) as e:
         print(e, file=sys.stderr)
         return 2
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    stem = f"{src.stem}-KNITAI"
-    (out / f"{stem}.DAT").write_bytes(res.data)
+    stem = f"{one.stem}-KNITAI"
+    (out / f"{stem}.DAT").write_bytes(one.edited)
     (out / f"{stem}-truoc.png").write_bytes(res.before_png)
     (out / f"{stem}-sau.png").write_bytes(res.after_png)
     (out / f"{stem}-bao-cao.json").write_text(json.dumps(res.report, ensure_ascii=False, indent=1), encoding="utf-8")

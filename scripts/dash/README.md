@@ -8,7 +8,7 @@ Từ 16/12/2026 thay cho cách cũ (Claude Code đọc main, PR, phiếu rồi t
 
 | File | Nguồn | Cách lấy |
 |---|---|---|
-| `issues.json` | `docs/test-log/ISSUES.md` | bảng AG và khối chi tiết `### AG-…` |
+| `issues.json` | `docs/test-log/ISSUES.md` (còn mở), `docs/test-log/ISSUES-da-dong.md` (đã đóng) | bảng AG và khối chi tiết `### AG-…` |
 | `work.json` | spec mục B2, B3 | |
 | `milestones.json` | spec mục B4 | |
 | `spec_status.json` | spec mục B1 | |

@@ -74,11 +74,16 @@ def test_download_and_versions_never_overwrite():
     assert client.get(f"/api/projects/{pid}/dat?version=3").status_code == 422
 
 
-def test_version_must_be_same_drawing_size_and_item_must_be_dat():
+def test_version_records_its_own_size_and_item_must_be_dat():
+    # Ghi chữ trả file chỉ một mảnh (khác khổ bản gốc): bản vẫn lưu được, tự ghi khổ của nó.
     pid = _import().json()["id"]
     other = (COLLAR.parent / "g03_2_calibration_8bit_idx1_kp.DAT").read_bytes()
     r = client.post(f"/api/projects/{pid}/dat/versions", files={"file": ("x.DAT", other, "application/octet-stream")})
-    assert r.status_code == 422 and "khác kích thước" in r.json()["detail"]
+    assert r.status_code == 201, r.text
+    v = r.json()["data"]["dat"]["versions"][0]
+    assert v["width"] > 0 and v["height"] > 0 and "pieces" in v
+    bad = client.post(f"/api/projects/{pid}/dat/versions", files={"file": ("x.DAT", b"hong", "application/octet-stream")})
+    assert bad.status_code == 422
     app_id = client.post("/api/projects", json=APP_PROJECT).json()["id"]
     assert client.get(f"/api/projects/{app_id}/dat").status_code == 422
     assert client.get("/api/projects/khongco/dat").status_code == 404

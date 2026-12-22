@@ -1,20 +1,21 @@
-"""Tự vẽ họa tiết khi kho chưa có (SPEC-BONAO-01 mục 2.9): lưới từ model hoặc hình dựng sẵn,
-rồi tự sửa cho qua bộ kiểm.
+"""Tự vẽ họa tiết khi kho chưa có (SPEC-BONAO-01 mục 2.9): khối từ model hoặc hình dựng sẵn đổ ra lưới
+(``engine.motif_shapes``), rồi tự sửa cho qua bộ kiểm.
 
 Lưới ``cells[r][c]``: 0 nền, 1 sợi chính, 2 sợi phụ. Hàng 0 là hàng trên cùng của hình.
 
 Các bước tự sửa (đều ghi lại để thợ thấy máy đã đổi gì):
 
-1. ``fit``: thu về khổ hợp cỡ kim (``SIZE``), giữ tỉ lệ, lấy mẫu gần nhất.
+1. ``fit``: thu về khổ hợp cỡ kim (``SIZE`` tính theo kim; số hàng nhân tỉ lệ mũi), giữ tỉ lệ. Hình đổ từ
+   khối đã đúng khổ nên không đổi.
 2. ``clean_specks``: bỏ mũi sợi đứng một mình giữa nền (8 ô quanh đều là nền). Ô lẻ nằm trong
    thân hình (mắt, đốm sợi phụ, lỗ nền) được giữ vì đó là chi tiết vẽ.
    Khối 2 màu (mặc định): sợi phụ thành lỗ nền.
 3. ``limit_row_colors``: hàng nào quá số màu cho phép (``max_colors_per_row`` của hồ sơ máy) thì
    đổi màu ít dùng nhất của hàng sang sợi chính.
 4. ``add_margin``: thêm nền quanh hình để các ô lặp không dính nhau.
-5. ``tie_down``: sợi nào trôi dài quá ngưỡng float (``float_max_stitches``, số tạm chờ xưởng) thì
-   chèn mũi đỡ sợi cùng màu vào giữa đoạn trôi, lệch nhau giữa hai hàng liền kề. Tính cả mối nối
-   khi khối lặp ngang (hàng coi như vòng tròn), giống ``engine.motif_blocks.float_report``.
+5. Mũi đỡ sợi cho mọi đoạn trôi dài quá ngưỡng float (``float_max_stitches``, số tạm chờ xưởng), tính cả
+   mối nối khi khối lặp ngang như ``engine.motif_blocks.float_report``. Khối 2 màu: ``motif_shapes.tie_even``
+   rải đều, tránh mép hình. ``tie_down`` là lưới an toàn sau đó và là cách chính cho khối 3 màu.
 
 Trạng thái: thử nghiệm, chưa dệt kiểm chứng. Ngưỡng lấy từ ``presets/machines.json`` (số tạm).
 """
@@ -29,10 +30,10 @@ from dataclasses import asdict, dataclass, field
 import numpy as np
 
 from engine import motif_blocks as mb
+from engine import motif_shapes as ms
 from engine.pictograms import ART
 
-CHARS = {".": 0, "#": 1, "+": 2}
-# Khổ hình (kim x hàng) hợp từng cỡ kim: nhỏ hơn thì hình vỡ, lớn hơn thì không còn là họa tiết lặp
+# Khổ hình (số kim) hợp từng cỡ kim, số hàng tối đa = max x tỉ lệ mũi (``max_rows``): nhỏ hơn thì hình vỡ, lớn hơn thì không còn là họa tiết lặp
 SIZE = {"7G": {"min": 8, "max": 14}, "12G": {"min": 12, "max": 24}}
 MARGIN = (1, 2)  # (hàng, kim) nền thêm quanh hình
 DEFAULT_ROW_COLORS = {"7G": 3, "12G": 3}
@@ -40,6 +41,10 @@ DEFAULT_ROW_COLORS = {"7G": 3, "12G": 3}
 
 def size_of(gauge: str | None) -> dict:
     return SIZE.get(gauge or "12G", SIZE["12G"])
+
+
+def max_rows(gauge: str | None) -> int:
+    return ms._round(size_of(gauge)["max"] * ms.aspect(gauge))
 
 
 def max_colors_per_row(gauge: str | None) -> int:
@@ -52,21 +57,6 @@ def max_colors_per_row(gauge: str | None) -> int:
     except (OSError, ValueError, KeyError, TypeError):
         pass
     return DEFAULT_ROW_COLORS[g]
-
-
-# ---------------- đọc lưới ----------------
-
-def parse_rows(rows: list[str]) -> np.ndarray:
-    """Hàng chữ (``.`` ``#`` ``+``; chữ số 0–2 cũng nhận) thành lưới; hàng ngắn thì bù nền."""
-    clean = [str(r).rstrip() for r in rows if str(r).strip()]
-    if not clean:
-        raise ValueError("Lưới rỗng")
-    width = max(len(r) for r in clean)
-    out = np.zeros((len(clean), width), dtype=np.int16)
-    for y, r in enumerate(clean):
-        for x, ch in enumerate(r):
-            out[y, x] = CHARS.get(ch, int(ch) if ch in "012" else (1 if ch not in " ._-0" else 0))
-    return trim(out)
 
 
 def trim(cells: np.ndarray) -> np.ndarray:
@@ -85,7 +75,12 @@ class Pictogram:
     id: str
     name: str
     aliases: tuple[str, ...]
-    cells: np.ndarray = field(compare=False, repr=False)
+    shapes: list = field(compare=False, repr=False)
+    sym: bool = False
+
+    def grid(self, gauge: str | None) -> np.ndarray:
+        """Lưới thô của hình ở cỡ kim ``gauge`` (chưa có nền quanh và mũi đỡ sợi)."""
+        return ms.rasterize(self.shapes, self.sym, gauge, size_of(gauge)["max"])
 
 
 def _fold(s: str) -> str:
@@ -99,9 +94,10 @@ def _load() -> list[Pictogram]:
     out = []
     for chunk in ART.split("@")[1:]:
         lines = [ln.strip() for ln in chunk.strip().splitlines() if ln.strip()]
-        pid, name, aliases = (lines[0].split("|") + ["", ""])[:3]
+        pid, name, aliases, sym = (lines[0].split("|") + ["", "", ""])[:4]
         names = tuple(a.strip() for a in [name, *aliases.split(",")] if a.strip())
-        out.append(Pictogram(id=pid, name=name, aliases=names, cells=parse_rows(lines[1:])))
+        out.append(Pictogram(id=pid, name=name, aliases=names,
+                             shapes=[json.loads(ln) for ln in lines[1:]], sym=sym == "sym"))
     return out
 
 
@@ -131,13 +127,12 @@ def match_pictogram(subject: str) -> tuple[Pictogram, str] | None:
 # ---------------- tự sửa ----------------
 
 def fit(cells: np.ndarray, gauge: str | None) -> tuple[np.ndarray, str | None]:
-    """Thu hình vào khổ ``SIZE`` của cỡ kim (cạnh dài nhất ≤ max). Hình nhỏ hơn min thì giữ nguyên."""
+    """Thu lưới vào khổ của cỡ kim (kim ≤ ``SIZE`` max, hàng ≤ ``max_rows``). Hình nhỏ hơn thì giữ nguyên."""
     a = np.asarray(cells)
-    lim = size_of(gauge)["max"]
     h, w = a.shape
-    if max(h, w) <= lim:
+    k = min(size_of(gauge)["max"] / w, max_rows(gauge) / h)
+    if k >= 1:
         return a, None
-    k = lim / max(h, w)
     nh, nw = max(3, round(h * k)), max(3, round(w * k))
     ys = np.minimum((np.arange(nh) + 0.5) * h / nh, h - 1).astype(int)
     xs = np.minimum((np.arange(nw) + 0.5) * w / nw, w - 1).astype(int)
@@ -285,9 +280,12 @@ def repair(cells, gauge: str | None = "12G", n_colors: int = 2) -> Drawn:
     if n:
         fixes.append(f"Đổi {n} mũi cho đủ ≤ {max_colors_per_row(gauge)} màu mỗi hàng")
     a = add_margin(trim(a))
-    a, n = tie_down(a, mb.float_limit(gauge))
-    if n:
-        fixes.append(f"Thêm {n} mũi đỡ sợi cho float ≤ {mb.float_limit(gauge)} mũi")
+    n = 0
+    if a.max() <= 1:
+        a, n = ms.tie_even(a, mb.float_limit(gauge))
+    a, extra = tie_down(a, mb.float_limit(gauge))
+    if n + extra:
+        fixes.append(f"Rải {n + extra} mũi đỡ sợi cho float ≤ {mb.float_limit(gauge)} mũi")
     return Drawn(cells=a.tolist(), width=int(a.shape[1]), height=int(a.shape[0]), fixes=fixes, checks=checks(a, gauge))
 
 
@@ -296,10 +294,3 @@ def to_block(drawn: Drawn, colors: list[str]) -> mb.Block:
     n = int(a.max()) + 1
     return mb.Block(cells=drawn.cells, colors=list(colors)[:max(2, n)], width=drawn.width, height=drawn.height,
                     n_colors=n, float=drawn.checks["float"], hash=mb.block_hash(a), repeat=False)
-
-
-_ROW = re.compile(r"^[.#+012 ]+$")
-
-
-def rows_ok(rows: list[str]) -> bool:
-    return bool(rows) and all(_ROW.match(str(r) or " ") for r in rows)

@@ -21,5 +21,8 @@ backend/data/
 # Dash Knit sync output (scripts/dash/sync_dash.py)
 .dash/
 
+# Readable page of docs/ky-thuat (scripts/build_ky_thuat_html.py), published as a Claude artifact
+docs/ky-thuat/tai-lieu-ky-thuat.html
+
 # Graphify knowledge graph: built locally (graphify update .), never committed
 graphify-out/

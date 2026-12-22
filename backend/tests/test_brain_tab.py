@@ -46,3 +46,50 @@ def test_brain_motifs_match_code():
     spec.loader.exec_module(ex)
     saved = json.loads((ROOT / "scripts" / "dash" / "page" / "brain_motifs.json").read_text(encoding="utf-8"))
     assert json.loads(json.dumps(ex.export_motifs(), ensure_ascii=False)) == saved
+
+
+NODE_DRAW = r"""
+global.window = {}; global.document = {readyState: 'complete', getElementById: () => null};
+global.localStorage = {getItem: () => null, setItem() {}};
+require(process.argv[1]);
+(async () => {
+  const D = window.KnitDraw, out = [];
+  for (const gauge of ['7G', '12G']) for (const name of [...D.pictograms(), 'con voi', 'cái ô']) {
+    const r = await D.drawFull(name, {gauge, useModel: false});
+    out.push({gauge, name, partial: r.partial || null, cells: r.cells || null, ok: Boolean(r.checks && r.checks.ok), label: r.label});
+  }
+  console.log(JSON.stringify(out));
+})();
+"""
+
+
+def test_brain_draw_matches_engine_cell_by_cell():
+    """Bản JS trên tab và engine vẽ ra cùng một lưới, và lưới đó qua bộ kiểm của engine."""
+    import json
+    import shutil
+    import subprocess
+    from pathlib import Path
+
+    import numpy as np
+    import pytest
+
+    from engine import motif_blocks as mb
+    from engine import motif_draw as md
+
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("không có node")
+    js = Path(__file__).resolve().parents[2] / "scripts" / "dash" / "page" / "brain-draw.js"
+    r = subprocess.run([node, "-e", NODE_DRAW, str(js)], capture_output=True, text=True, encoding="utf-8", timeout=60)
+    assert r.returncode == 0, r.stderr
+    rows = json.loads(r.stdout)
+    assert len(rows) >= 60
+    for d in rows:
+        who = (d["gauge"], d["name"])
+        assert d["cells"] and d["ok"] and not d["partial"], who
+        a = np.asarray(d["cells"])
+        assert mb.float_report(a, mb.float_limit(d["gauge"])).ok, who
+        assert a.max() == 1 and a.shape[1] <= md.size_of(d["gauge"])["max"] + 2 * md.MARGIN[1], who
+        assert d["label"] == "external_unverified", who
+        pic = md.find_pictogram(d["name"])
+        assert md.repair(pic.grid(d["gauge"]), d["gauge"]).cells == d["cells"], who

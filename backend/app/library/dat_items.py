@@ -129,12 +129,13 @@ def dat_file(pid: str, version: int = 0) -> tuple[bytes, str]:
 
 
 def add_version(pid: str, data: bytes, label: str = "") -> dict:
-    """Lưu một bản đã sửa thành file mới trong versions/; không ghi đè file nào."""
+    """Lưu một bản đã sửa thành file mới trong versions/; không ghi đè file nào.
+
+    Bản có thể khác khổ bản gốc: ghi chữ trả file chỉ chứa mảnh vừa ghi (PR #252), nên mỗi bản tự ghi khổ và mảnh.
+    """
     rec, folder = _item(pid)
     img = _read(data)
     info = rec["data"]["dat"]
-    if (img.width, img.height) != (info["width"], info["height"]):
-        raise DatItemError("Bản mới khác kích thước bản vẽ gốc; mẫu .DAT trong kho chỉ nhận bản sửa cùng khổ")
     vs = list(info.get("versions") or [])
     if len(vs) >= MAX_VERSIONS:
         raise DatItemError(f"Mẫu đã có {MAX_VERSIONS} bản; nạp thành mẫu mới nếu cần thêm")
@@ -148,6 +149,7 @@ def add_version(pid: str, data: bytes, label: str = "") -> dict:
         path = folder / rel
     path.parent.mkdir(exist_ok=True)
     path.write_bytes(data)
-    vs.append({"file": rel, "label": label.strip()[:200], "created": time.time()})
+    vs.append({"file": rel, "label": label.strip()[:200], "created": time.time(),
+               "width": img.width, "height": img.height, "pieces": len(_pieces(img))})
     data_field = {"dat": {**info, "versions": vs}}
     return db.update_project(pid, {"data": data_field, "thumb": _thumb(img)})  # type: ignore[return-value]

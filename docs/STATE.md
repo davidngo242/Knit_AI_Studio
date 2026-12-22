@@ -44,6 +44,7 @@ Test gần nhất: `pytest -q` 1090 pass, 2 skip, 1 xfail (22/12); G1-EVAL 20/20
 
 ## Quyết định gần nhất (đủ ở spec A5)
 
+- 22/12 (David): chỉnh chỉ dẫn theo Opus 5.6: test phần vừa sửa một lần, cả bộ một lần lúc cuối; lõi engine, ghi `.DAT`, bộ kiểm lỗi vẫn kiểm kỹ (`CLAUDE.md`).
 - 22/12 17:02 (David): Dash Knit là trang mở hằng ngày duy nhất. Tiến độ trên đó lấy từ spec B1–B4, P3: xong việc thì sửa các mục này cùng PR; `phases`, `tasks` trong `pm.json` và link trong `doclinks.json` sửa tay trên trang.
 - 22/12 (David): G1 = 2 mẫu cũ + 1 áo cổ tròn 12G may thành phẩm; người dùng chính là nhân viên làm mẫu; xưởng chỉ cuối tuần, phần mềm không chờ; prototype cập nhật gộp mỗi cuối tuần tới G1.
 - 20/12: Bộ não làm sớm kho họa tiết + RAG + câu gõ tự do; model ngôn ngữ chỉ chọn mã khối trong kho; fine-tune vẫn sau G2 (SPEC-BONAO-01 mục 2.8).

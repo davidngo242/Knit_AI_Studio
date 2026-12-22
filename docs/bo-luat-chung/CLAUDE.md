@@ -22,6 +22,7 @@ Luật riêng của từng dự án nằm ở `CLAUDE.md` của dự án và th�
 ## Kiểm tra và báo cáo
 - Trước khi báo xong: `git status` và `git diff`, không sót file rác hay sửa ngoài phạm vi.
 - Báo 3 mục: Đã làm / Kiểm tra thế nào / Còn dang dở. Chưa kiểm được thì ghi rõ, không báo "xong".
+- Chạy test của phần vừa sửa một lần, cả bộ một lần lúc cuối. Không đo tốc độ, so bản cũ với bản mới hay chạy lại test đã pass khi chưa được bảo. Ngoại lệ, kiểm tới khi chắc: lỗi khó tái hiện, thay đổi rủi ro (migration, ghi dữ liệu).
 - Không sửa, xóa, nới test cho qua khi code sai.
 - Không đưa file khách, khóa, dữ liệu nhạy cảm vào commit.
 

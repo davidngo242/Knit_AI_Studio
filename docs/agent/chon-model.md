@@ -10,10 +10,10 @@
 
 ## Mức suy luận
 - Việc khó hoặc mơ hồ: suy luận sâu. Việc nhỏ, rõ: suy luận nhanh.
+- Opus 5.6: bắt đầu ở medium (mặc định), việc dễ kiểm thử low, medium chưa đạt thì lên high. Mức quen dùng với 5.5 không quy đổi thẳng sang 5.6.
 
 ## Giao Antigravity
 - Phiếu không ghi model đề xuất: Antigravity tự điều phối model (David 16/12). Chỉ luồng Claude mới chọn model theo bảng trên.
-- Việc đụng lõi engine vẫn không giao Antigravity (xem `docs/agent/pr-va-antigravity.md`).
 
 ## Khi giao
 - Ghi model đề xuất và lý do vào brief của luồng Claude. Không rõ mức khó thì hỏi 1 lượt kèm đề xuất.

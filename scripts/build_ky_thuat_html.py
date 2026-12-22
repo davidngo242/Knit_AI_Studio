@@ -1,6 +1,8 @@
 """Build docs/ky-thuat/tai-lieu-ky-thuat.html (one readable page) from the Markdown files in docs/ky-thuat/.
 
 Usage (from the repo root): python scripts/build_ky_thuat_html.py
+The output is git-ignored. The published copy to read is https://claude.ai/artifact/LtFeQDGpUvvMacxuMxH53u :
+after editing the Markdown, rebuild and republish that same artifact (keep the link).
 Only the small Markdown subset used in those files is supported: headings, tables, lists,
 paragraphs, blockquotes, images, **bold**, `code`, [links](x).
 
@@ -393,6 +395,7 @@ def build() -> str:
     return f"""<!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tài liệu kỹ thuật KnitAI</title>
+<meta name="claude:search" content="Bộ tài liệu kỹ thuật dệt kim phẳng của KnitAI: kỹ thuật dệt, bảng mã mũi và Option Line, định dạng file, phần mềm, Package, shaping và WHOLEGARMENT của KnitPaint. Trang tra cứu dài có mục lục bên trái, ô lọc mục lục, bảng và hình minh họa. Còn gọi là sổ tay kỹ thuật, cẩm nang KnitPaint.">
 <style>{CSS}</style>
 <script>new MutationObserver(()=>{{for(const c of document.querySelectorAll('.stack td:not([data-l])')){{let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}}}).observe(document,{{childList:true,subtree:true}})</script>
 </head><body>

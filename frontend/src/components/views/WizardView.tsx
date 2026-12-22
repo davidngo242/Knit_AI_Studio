@@ -628,7 +628,6 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
                 {actErr && <p className="field-err" role="alert"><Icon n="alert" />{actErr}</p>}
               </>
             )}
-            <p className="muted" style={{ fontSize: 12.5, margin: "8px 0 0" }}>{t("Lịch tăng giảm từng hàng và mật độ đo từ miếng thử nằm ở màn")} <a href="#tinh-dang">{t("Tính dáng & nhảy size")}</a>.</p>
             <div className="sec">{t("Khổ lưới mảnh vẽ trước (size M) và tên mẫu")}</div>
             <div className="dims">
               <div className="field"><label htmlFor="wcm">{t("Rộng")}</label><div className="unit"><input className="input mono" id="wcm" readOnly value={act ? num(act.wcm) : ""} aria-invalid={!okW} /><span>cm</span></div></div>

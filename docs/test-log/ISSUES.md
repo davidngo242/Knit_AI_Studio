@@ -13,6 +13,8 @@ File này chỉ giữ mục còn mở; mục đã đóng nằm ở `ISSUES-da-do
 | AG-023 | Tài liệu lệch code | Nghi vấn | Chờ G0/xưởng | autoTuck và AI giải thích dùng mã 11 (Front tuck) cho float mặt sau trong khi tài liệu tham khảo nêu mã 12 (Back tuck) |
 | AG-103 | Đề xuất sửa | Thấp | Mới | PR #264: nhảy size `.DAT` có thể ra hai size cùng khổ (chu kỳ rộng), không báo |
 | AG-104 | Đề xuất sửa | Thấp | Mới | TEST-006: Xuất xưởng báo “còn mục vàng” khi chỉ có mục “Cần xác minh” (xám); bản English ghi “1 cells” |
+| AG-105 | Đề xuất sửa | Trung bình | Mới | Bỏ màn Dáng & nhảy size: thiếu bảng lịch tăng giảm từng hàng của mảnh |
+| AG-106 | Đề xuất sửa | Trung bình | Mới | Bỏ màn Dáng & nhảy size: thiếu nhảy size cho mẫu vẽ trong app theo số đo, so kim/hàng từng size |
 
 ---
 
@@ -160,4 +162,22 @@ File này chỉ giữ mục còn mở; mục đã đóng nằm ở `ISSUES-da-do
 - Vị trí: `frontend/src/components/views/ExportView.tsx` (`warns` gộp cả `info`); thông báo “Mã điều khiển” trong `frontend/src/lib/knit/checks.ts` và bản dịch `frontend/src/lib/i18n`
 - Cách tái hiện: mẫu không còn cảnh báo vàng, mở `#xuat`; chấm một ô mã 243 rồi xem English.
 - Thực tế / Mong đợi: banner vàng “Tải được, nhưng còn mục vàng…” trong khi danh sách chỉ có một mục xám “Cần xác minh”; English “has 1 cells”. Mong đợi: chữ banner khớp mức mục còn lại; “1 cell”.
+- Trạng thái: Mới
+
+### AG-105 Bỏ màn Dáng & nhảy size: thiếu bảng lịch tăng giảm từng hàng của mảnh
+- Ngày giờ (giờ VN): 22/12/2026, Claude, `main` 9f5c8b1
+- Loại: Đề xuất sửa
+- Mức độ: Trung bình
+- Vị trí: màn `#tinh-dang` đã gỡ (`ShapingView.tsx` còn trong repo, chưa xóa); API `POST /api/shaping/plan` còn, chưa có màn gọi
+- Cách tái hiện: Tạo mẫu mới bước 2 chỉ báo số kim × hàng và cảnh báo; Studio chỉ vẽ hình mảnh. Không nơi nào cho xem bảng từng đoạn (hàng, kim, tăng giảm) hay chép bảng thông số.
+- Thực tế / Mong đợi: David bỏ màn (22/12) nhưng phần này chưa có chỗ thay. Mong đợi: David chốt có cần không; nếu cần, đặt ở Studio mẫu vẽ (mục Mảnh) hoặc phiếu thông số ở Xuất xưởng.
+- Trạng thái: Mới
+
+### AG-106 Bỏ màn Dáng & nhảy size: thiếu nhảy size cho mẫu vẽ trong app theo số đo
+- Ngày giờ (giờ VN): 22/12/2026, Claude, `main` 9f5c8b1
+- Loại: Đề xuất sửa
+- Mức độ: Trung bình
+- Vị trí: màn `#tinh-dang` đã gỡ; API `POST /api/shaping/grade` còn (`lib/garment/pieces.ts` dùng cho Áo 3D)
+- Cách tái hiện: nhảy size chỉ còn cho `.DAT` (Studio `.DAT` bước Bố trí, đổi khổ theo nguyên chu kỳ). Mẫu vẽ trong app đổi size ở Tạo mẫu mới bước 2 (bảng số đo S/M/L/XL) nhưng không có bảng so kim/hàng giữa các size sau khi vẽ.
+- Thực tế / Mong đợi: mong đợi David chốt có dựng lại không, hay dùng đường sửa từ `.DAT` đã dệt đạt là đủ.
 - Trạng thái: Mới

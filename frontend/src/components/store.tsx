@@ -11,7 +11,7 @@ import type { Doc, GaugeId, GaugeInfo, Motif, PieceId, Project } from "@/lib/kni
 import type { Garment } from "@/lib/garment/types";
 import { useDrafts } from "./useDrafts";
 
-export const ROUTES = ["thu-vien", "tao-moi", "dang-tao", "phuong-an", "studio", "ao-3d", "tinh-dang", "xuat", "cai-dat", "bang-size", "thu-muc"] as const;
+export const ROUTES = ["thu-vien", "tao-moi", "dang-tao", "phuong-an", "studio", "ao-3d", "xuat", "cai-dat", "bang-size", "thu-muc"] as const;
 export type Route = (typeof ROUTES)[number];
 
 function readHash(): string {

@@ -6,7 +6,8 @@ import Icon from "../Icon";
 import InfoTip from "../InfoTip";
 import SetTabs from "../SetTabs";
 import { useApp } from "../store";
-import { errorText, getStorage, reindexStorage, setStorage, type StorageInfo } from "@/lib/api";
+import { errorText, getStorage, reindexStorage, setStorage, shapeDensity, type StorageInfo } from "@/lib/api";
+import type { GaugeId } from "@/lib/knit/types";
 import { useT } from "@/lib/i18n";
 
 function StoragePanel() {
@@ -54,6 +55,52 @@ function StoragePanel() {
   );
 }
 
+
+/** Mật độ đo từ miếng thử đã giặt (thay cho ô "miếng thử" của màn Dáng & nhảy size cũ). Chỉ tính và so với số đang dùng; chưa tự ghi vào preset. */
+function SwatchPanel() {
+  const app = useApp();
+  const t = useT();
+  const [g, setG] = useState<GaugeId>("12G");
+  const [v, setV] = useState({ stitches: "", rows: "", width_cm: "", height_cm: "" });
+  const [res, setRes] = useState<{ wales: number; courses: number } | null>(null);
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+  const cur = app.gauges[g];
+  const n = (x: string) => Number(x.replace(",", "."));
+  const calc = async () => {
+    setBusy(true); setErr(""); setRes(null);
+    try { setRes(await shapeDensity({ stitches: n(v.stitches), rows: n(v.rows), width_cm: n(v.width_cm), height_cm: n(v.height_cm) })); }
+    catch (e) { setErr(errorText(e, t, t("Không tính được mật độ"))); } finally { setBusy(false); }
+  };
+  const f = (k: keyof typeof v, label: string) => (
+    <div className="field" key={k}>
+      <label htmlFor={"sw-" + k}>{t(label)}</label>
+      <input id={"sw-" + k} className="input mono" inputMode="decimal" value={v[k]} onChange={(e) => { setV({ ...v, [k]: e.target.value }); setRes(null); }} />
+    </div>
+  );
+  const pct = (a: number, b: number) => { const d = Math.round(((a - b) / b) * 100); return (d > 0 ? "+" : "") + d + "%"; };
+  return (
+    <div className="panel" style={{ marginTop: 20 }}>
+      <h2>{t("Mật độ từ miếng thử đã giặt")} <InfoTip text={t("Nhập số kim, số hàng đếm được và số cm đo được trên miếng thử sau khi giặt, ủi. App tính kim và hàng trên 10 cm để thay số tạm của máy. Kết quả chưa tự ghi vào preset: dán số vào presets/machines.json sau buổi xưởng (docs/g0/mieng-do-mat-do-12g.md).")} /></h2>
+      <div className="field" style={{ maxWidth: 220 }}>
+        <label htmlFor="sw-g">{t("Cỡ kim")}</label>
+        <select id="sw-g" className="input" value={g} onChange={(e) => { setG(e.target.value as GaugeId); setRes(null); }}><option>12G</option><option>7G</option></select>
+      </div>
+      <div className="dims" style={{ marginTop: 10 }}>
+        {f("stitches", "Số kim đếm được")}{f("rows", "Số hàng đếm được")}{f("width_cm", "Rộng đo được (cm)")}{f("height_cm", "Cao đo được (cm)")}
+      </div>
+      <div className="row" style={{ marginTop: 10 }}><button className="btn primary" onClick={calc} disabled={busy || !v.stitches || !v.rows || !v.width_cm || !v.height_cm}>{t("Tính mật độ")}</button></div>
+      {err && <p className="field-err" role="alert"><Icon n="alert" />{err}</p>}
+      {res && (
+        <ul className="cfg" style={{ marginTop: 12 }} aria-live="polite">
+          <li><span className="k">{t("Kim / 10 cm")}</span><span className="v mono">{res.wales} · {t("đang dùng")} {Math.round(cur.npc * 10)} ({pct(res.wales, cur.npc * 10)})</span></li>
+          <li><span className="k">{t("Hàng / 10 cm")}</span><span className="v mono">{res.courses} · {t("đang dùng")} {Math.round(cur.rpc * 10)} ({pct(res.courses, cur.rpc * 10)})</span></li>
+        </ul>
+      )}
+    </div>
+  );
+}
+
 export default function PlacesView() {
   const app = useApp();
   const t = useT();
@@ -72,6 +119,7 @@ export default function PlacesView() {
           <li><span className="k">{t("Khổ máy")}</span><span className="v">{t("Khổ 48 inch: 7G = 336 kim, 12G = 576 kim")}</span></li>
         </ul>
       </div>
+      <SwatchPanel />
     </section>
   );
 }

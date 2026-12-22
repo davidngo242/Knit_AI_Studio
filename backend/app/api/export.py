@@ -191,8 +191,8 @@ table{{border-collapse:collapse;margin:8px 0}}th,td{{border:1px solid #c9d3e3;pa
 </html>"""
 
 
-@router.post("/package")
-def export_package(req: PackageRequest) -> Response:
+def _package_files(req: PackageRequest) -> tuple[str, dict[str, bytes]]:
+    """Mọi file trong gói của một mảnh: tên gốc và {tên file: nội dung}."""
     g, ctx = _validate(req)
     preset = ctx["preset"]
     k = len(req.palette)
@@ -227,32 +227,84 @@ def export_package(req: PackageRequest) -> Response:
         dat={"file": f"{base}.DAT", "lines": layers.lines, "tucks": int(np.isin(layers.stitches, (11, 12)).sum()),
              "stitch_codes": {str(int(codes[i])): int(counts[i]) for i in order}},
     )
+    files = {f"{base}.DAT": piece.data, f"{base}.bmp": bmp}
+    try:  # David chọn phiếu dạng PDF (c9); thiếu reportlab thì lùi về bản HTML in được
+        files[f"{base}-phieu-thong-so.pdf"] = render_package_pdf(sheet, created)
+    except ImportError:
+        files[f"{base}-phieu-thong-so.html"] = _sheet_html(sheet, created, prof.confirmed).encode()
+    files[f"{base}-luoi.json"] = json.dumps(
+        {"sheet": sheet, "outside_index": k, "outside_code": k + prof.index_offset,
+         "code_offset": prof.index_offset, "grid": g.tolist(), "stitches": req.stitches, "machine_profile": prof.key},
+        ensure_ascii=False, separators=(",", ":")).encode()
+    if req.mockup_png:
+        files[f"{base}-mockup.png"] = _png(req.mockup_png)
+    return base, files
+
+
+def _png(data_url: str) -> bytes:
+    if not data_url.startswith("data:image/png;base64,"):
+        raise HTTPException(422, "Ảnh mô phỏng phải là PNG")
+    try:
+        return base64.b64decode(data_url.split(",", 1)[1], validate=True)
+    except (binascii.Error, ValueError) as exc:
+        raise HTTPException(422, "Ảnh mô phỏng hỏng") from exc
+
+
+def _zip_response(base: str, files: dict[str, bytes], project_id: str | None) -> Response:
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
-        z.writestr(f"{base}.DAT", piece.data)
-        z.writestr(f"{base}.bmp", bmp)
-        try:  # David chọn phiếu dạng PDF (c9); thiếu reportlab thì lùi về bản HTML in được
-            z.writestr(f"{base}-phieu-thong-so.pdf", render_package_pdf(sheet, created))
-        except ImportError:
-            z.writestr(f"{base}-phieu-thong-so.html", _sheet_html(sheet, created, prof.confirmed))
-        z.writestr(f"{base}-luoi.json", json.dumps(
-            {"sheet": sheet, "outside_index": k, "outside_code": k + prof.index_offset,
-             "code_offset": prof.index_offset, "grid": g.tolist(), "stitches": req.stitches, "machine_profile": prof.key},
-            ensure_ascii=False, separators=(",", ":")))
-        if req.mockup_png:
-            if not req.mockup_png.startswith("data:image/png;base64,"):
-                raise HTTPException(422, "Ảnh mô phỏng phải là PNG")
-            try:
-                z.writestr(f"{base}-mockup.png", base64.b64decode(req.mockup_png.split(",", 1)[1], validate=True))
-            except (binascii.Error, ValueError) as exc:
-                raise HTTPException(422, "Ảnh mô phỏng hỏng") from exc
-
-    if req.project_id and db.update_project(req.project_id, {"status": "Đã xuất"}):
-        db.save_export(req.project_id, f"{base}.zip", buf.getvalue())  # lưu bản gói vào thư mục mẫu
+        for name, content in files.items():
+            z.writestr(name, content)
+    if project_id and db.update_project(project_id, {"status": "Đã xuất"}):
+        db.save_export(project_id, f"{base}.zip", buf.getvalue())  # lưu bản gói vào thư mục mẫu
     return Response(
         buf.getvalue(), media_type="application/zip",
         headers={"Content-Disposition": f'attachment; filename="{base}.zip"', "X-Package-Name": f"{base}.zip"},
     )
+
+
+@router.post("/package")
+def export_package(req: PackageRequest) -> Response:
+    base, files = _package_files(req)
+    return _zip_response(base, files, req.project_id)
+
+
+class GarmentPiece(PackageRequest):
+    count: int = Field(1, ge=1, le=4, description="Số chiếc phải dệt (tay: 2)")
+
+
+class GarmentPackageRequest(BaseModel):
+    """Cả áo trong một gói: mỗi mảnh một thư mục, một file .DAT riêng (David 22/12)."""
+
+    project_id: str | None = None
+    name: str = Field(min_length=1, max_length=120)
+    code: str = Field("", max_length=30)
+    size: str = Field("", max_length=20)
+    gauge: Literal["7G", "12G"]
+    pieces: list[GarmentPiece] = Field(min_length=1, max_length=8)
+    mockup_png: str | None = Field(None, max_length=12_000_000)
+
+
+@router.post("/garment")
+def export_garment(req: GarmentPackageRequest) -> Response:
+    base = export_basename(req.gauge, req.code, f"{req.name} {req.size}")
+    files: dict[str, bytes] = {}
+    rows = [f"{req.name} · size {req.size or '–'} · {req.gauge}", ""]
+    for p in req.pieces:
+        if p.gauge != req.gauge:
+            raise HTTPException(422, f"{p.piece}: khác cỡ kim với áo")
+        try:
+            name, part = _package_files(p)
+        except HTTPException as exc:
+            raise HTTPException(exc.status_code, f"{p.piece}: {exc.detail}") from exc
+        if f"{name}/{name}.DAT" in files:
+            raise HTTPException(422, f"Hai mảnh trùng tên file {name}")
+        files.update({f"{name}/{k}": v for k, v in part.items()})
+        rows.append(f"{p.piece}: dệt {p.count} chiếc, {len(p.grid[0])} kim x {len(p.grid)} hàng, file {name}/{name}.DAT")
+    files["danh-sach-manh.txt"] = ("\ufeff" + "\r\n".join(rows) + "\r\n").encode()
+    if req.mockup_png:
+        files["ao-3d.png"] = _png(req.mockup_png)
+    return _zip_response(base, files, req.project_id)
 
 
 # --- Phiếu thông số HTML/PDF và gói nhiều profile CAD ---

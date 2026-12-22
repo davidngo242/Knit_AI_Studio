@@ -52,7 +52,7 @@ test("Ghi chữ .DAT chuyển từ Xuất xưởng sang Thư viện; Thư viện
   const lib = read("components/views/LibraryView.tsx");
   assert.ok(lib.includes('t("Chọn nguồn mẫu")') && lib.includes('t("Nạp .DAT có sẵn")'));
   assert.ok(read("components/views/MotifKho.tsx").includes("<MotifUpload"));
-  assert.ok(lib.includes('t("Kho họa tiết")') && lib.includes('label: "Đang vẽ"'));
+  assert.ok(lib.includes('t("Kho họa tiết")') && lib.includes('label: "Vẽ kỹ thuật"') && lib.includes('label: "Vẽ 3D"'));
   const item = read("components/views/DatItemView.tsx");
   for (const tab of ["Ghi chữ bo cổ", "Chỉnh kích thước", "Nhảy size", "Cắt họa tiết"]) assert.ok(item.includes(`"${tab}"`), tab);
   // David chốt 21/12: đổi khổ, nhảy size = lặp/cắt nguyên chu kỳ (DatResizePanel); Tính dáng vẫn khóa

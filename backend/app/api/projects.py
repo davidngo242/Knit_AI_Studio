@@ -35,6 +35,7 @@ def _check_data(v: dict | None) -> dict | None:
 
 
 class ProjectIn(BaseModel):
+    kind: Literal["app", "garment"] = Field("app", description="app: vẽ kỹ thuật ở Studio; garment: vẽ 3D ở màn Áo 3D")
     name: str = Field(min_length=1, max_length=120)
     customer: str = Field("", max_length=120)
     gauge: Literal["7G", "12G"]
@@ -63,6 +64,7 @@ class ProjectIn(BaseModel):
 class ProjectPatch(BaseModel):
     name: str | None = Field(None, min_length=1, max_length=120)
     customer: str | None = Field(None, max_length=120)
+    gauge: Literal["7G", "12G"] | None = None
     wcm: float | None = Field(None, gt=0, le=200)
     hcm: float | None = Field(None, gt=0, le=200)
     needles: int | None = Field(None, ge=1, le=2000)
@@ -83,15 +85,15 @@ class ProjectPatch(BaseModel):
         return _check_data(v)
 
 
-KINDS = {"app": ("app",), "dat": ("dat",), "all": ("app", "dat"), "ok": ("dat",)}
+KINDS = {"app": ("app",), "garment": ("garment",), "dat": ("dat",), "all": ("app", "garment", "dat"), "ok": ("dat",)}
 MAX_DAT_BYTES = 8 * 1024 * 1024
 
 
 @router.get("")
 def list_projects(q: str = Query("", max_length=100), gauge: Literal["7G", "12G"] | None = None,
                   sort: Literal["new", "name"] = "new",
-                  kind: Literal["app", "dat", "all", "ok"] = Query(
-                      "app", description="app: mẫu vẽ trong app; dat: mẫu .DAT tải lên; all: cả hai; ok: mẫu đã dệt đạt ở xưởng")) -> list[dict]:
+                  kind: Literal["app", "garment", "dat", "all", "ok"] = Query(
+                      "app", description="app: vẽ kỹ thuật ở Studio; garment: vẽ 3D ở màn Áo 3D; dat: .DAT tải lên; all: tất cả; ok: đã dệt đạt ở xưởng")) -> list[dict]:
     return db.list_projects(q.strip(), gauge, sort, KINDS[kind], verified=kind == "ok")
 
 

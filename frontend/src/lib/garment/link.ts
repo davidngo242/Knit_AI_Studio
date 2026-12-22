@@ -1,6 +1,7 @@
 /* Việc chung của màn Áo 3D và Studio khi chuyển mẫu qua lại. */
 import type { Doc, GaugeInfo } from "@/lib/knit/types";
-import { fromStudio, keyOf, toStudio, type Import } from "./bridge";
+import { fromStudio, keyOf, type Import } from "./bridge";
+import { pieceDoc } from "./fabric";
 import { defaultSpec, loadSet, regauge, specOfShape } from "./pieces";
 import type { Garment, GarmentSpec, PieceKey } from "./types";
 
@@ -12,7 +13,7 @@ export const isSynced = (d: Doc) => synced.has(d);
 export const specOf = async (g: Pick<Garment, "spec" | "gauge">): Promise<GarmentSpec> => (g.spec ? regauge(g.spec, g.gauge) : defaultSpec(g.gauge));
 
 export async function openPiece(g: Garment, key: PieceKey, G: GaugeInfo, prev: Doc | null, t: T): Promise<Doc> {
-  const spec = await specOf(g), set = await loadSet(spec, Math.max(0, spec.sizes.indexOf(g.size)), G), d = toStudio(g, key, spec, set, G, prev, t);
+  const spec = await specOf(g), set = await loadSet(spec, Math.max(0, spec.sizes.indexOf(g.size)), G), d = pieceDoc(g, key, spec, set, G, prev, t);
   synced.add(d);
   return d;
 }

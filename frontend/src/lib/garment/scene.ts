@@ -34,6 +34,8 @@ export class GarmentScene {
   private ground = "#888888";
   private raf = 0;
   private ray = new T.Raycaster();
+  private pin: T.Mesh;
+  private spot: Point3 | null = null;
 
   constructor(private canvas: HTMLCanvasElement, private onReady: (ready: boolean) => void) {
     this.ren = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
@@ -48,7 +50,9 @@ export class GarmentScene {
     back.position.set(80, 40, -120);
     this.floor = new T.Mesh(new T.CircleGeometry(60, 64), new T.ShadowMaterial({ opacity: .16 }));
     this.floor.rotation.x = -Math.PI / 2; this.floor.receiveShadow = true;
-    this.scene.add(key, back, this.floor);
+    this.pin = new T.Mesh(new T.RingGeometry(1.7, 2.4, 40), new T.MeshBasicMaterial({ color: "#2159c9", side: T.DoubleSide, depthTest: false, transparent: true }));
+    this.pin.renderOrder = 9; this.pin.visible = false;
+    this.scene.add(key, back, this.floor, this.pin);
     for (const id of ["front", "back", "sleeve", "collar"] as TexId[]) {
       const cv = (this.cvs[id] = document.createElement("canvas")), t = (this.tex[id] = new T.CanvasTexture(cv));
       t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
@@ -139,6 +143,38 @@ export class GarmentScene {
   zoom(k: number) { this.orbit.d = Math.max(80, Math.min(300, this.orbit.d * k)); this.need = true; }
   redraw() { this.need = true; }
 
+  /** Xoay áo tới một chỗ trên vải và khoanh lại; null = bỏ khoanh. */
+  focus(p: Point3 | null) {
+    this.spot = p;
+    const n = this.place();
+    if (n) { this.turn((Math.atan2(n[0], n[2]) * 180) / Math.PI); this.orbit.e = 4; }
+    this.need = true;
+  }
+  private place(): number[] | null {
+    const p = this.spot, w = p && this.wear.find((q) => q.id === p.piece);
+    this.pin.visible = !!w;
+    if (!p || !w || !this.set) return null;
+    const o = this.set.out[p.piece], u = (p.x * this.set.npc) / o.widest, v = 1 - (p.y * this.set.rpc) / o.total_rows, { uv, position, normal } = w.mesh.geometry.attributes;
+    let k = 0, best = 1e9;
+    for (let i = 0; i < uv.count; i++) { const d = (uv.getX(i) - u) ** 2 + (uv.getY(i) - v) ** 2; if (d < best) { best = d; k = i; } }
+    const N = [normal.getX(k), normal.getY(k), normal.getZ(k)], X = [position.getX(k), position.getY(k), position.getZ(k)];
+    this.pin.position.set(X[0] + N[0] * .5, X[1] + N[1] * .5, X[2] + N[2] * .5);
+    this.pin.lookAt(X[0] + N[0] * 9, X[1] + N[1] * 9, X[2] + N[2] * 9);
+    return N;
+  }
+
+  /** Ảnh PNG của áo nhìn từ trước, để làm ảnh mẫu trong thư viện và gói xuất. */
+  shot(w: number, h: number, back = "#f3f0ea"): string {
+    const cv = document.createElement("canvas"), x = cv.getContext("2d")!, o = { ...this.orbit }, pin = this.pin.visible;
+    cv.width = w; cv.height = h;
+    this.pin.visible = false;
+    Object.assign(this.orbit, { a: -14, e: 4, d: 190, to: -14 });
+    this.render(w, h, 1);
+    x.fillStyle = back; x.fillRect(0, 0, w, h); x.drawImage(this.canvas, 0, 0, w, h);
+    Object.assign(this.orbit, o); this.pin.visible = pin; this.need = true;
+    return cv.toDataURL("image/png");
+  }
+
   /** Điểm trên vải dưới con trỏ. */
   pick(clientX: number, clientY: number): Point3 | null {
     if (!this.set) return null;
@@ -213,6 +249,7 @@ export class GarmentScene {
       geo.computeBoundingSphere(); // để bắt điểm khi kéo
     }
     if (this.zip) { const z = this.zip; z.v.forEach((n, i) => copy(z.mesh.geometry, i, n)); done(z.mesh.geometry); z.mesh.material.color.set(this.ground).multiplyScalar(.7); }
+    this.place();
     this.need = true;
   }
 
@@ -227,13 +264,17 @@ export class GarmentScene {
     if (Math.abs(da) > .05) { o.a += da * .18; this.need = true; }
     if (!this.need) return;
     this.need = false;
-    const w = this.canvas.clientWidth, h = this.canvas.clientHeight, a = (o.a * Math.PI) / 180, e = (o.e * Math.PI) / 180;
-    if (!w || !h) return;
-    this.ren.setPixelRatio(Math.min(2, devicePixelRatio)); this.ren.setSize(w, h, false);
+    const w = this.canvas.clientWidth, h = this.canvas.clientHeight;
+    if (w && h) this.render(w, h, Math.min(2, devicePixelRatio));
+  };
+
+  private render(w: number, h: number, ratio: number) {
+    const o = this.orbit, a = (o.a * Math.PI) / 180, e = (o.e * Math.PI) / 180;
+    this.ren.setPixelRatio(ratio); this.ren.setSize(w, h, false);
     this.cam.aspect = w / h; this.cam.updateProjectionMatrix();
     const d = o.d * Math.max(1, .92 / this.cam.aspect), L = this.look;
     this.cam.position.set(L.x + Math.sin(a) * Math.cos(e) * d, L.y + Math.sin(e) * d, L.z + Math.cos(a) * Math.cos(e) * d);
     this.cam.lookAt(L);
     this.ren.render(this.scene, this.cam);
-  };
+  }
 }

@@ -9,7 +9,7 @@ export type Sex = "nu" | "nam";
 export interface VecLayer { color: string; loops: Pt[][] }
 /** Tâm ở giữa, cm, trục y hướng xuống. */
 export interface VecMotif {
-  id: string; name: string; w: number; h: number; layers: VecLayer[]; kind?: "photo" | "studio" | "patch";
+  id: string; name: string; w: number; h: number; layers: VecLayer[]; kind?: "photo" | "studio" | "patch" | "kho";
   /** Hoa văn vẽ từng mũi ở Studio: mỗi ký tự một mũi (0 = trong suốt, k = lớp k, hệ 36). Có thì không dùng loops. */
   rows?: string[];
 }
@@ -53,4 +53,8 @@ export interface Garment {
   spec?: GarmentSpec;
   /** Mũi riêng (bắt sợi...) đã đặt ở Studio, chỉ dùng lại khi lưới màu của mảnh còn y nguyên. */
   stitch?: Partial<Record<PieceKey, { key: string; sedits: Edit[] }>>;
+  /** false = không tự chèn mũi đỡ sợi. */
+  tuck?: boolean;
+  /** Mã mẫu trong Thư viện, và dấu của bản đã lưu gần nhất (xem kho.ts). */
+  sid?: string; saved?: string;
 }

@@ -39,7 +39,7 @@ export const HELP: Record<Route, { t: string; p: string; c: string[]; ai: string
   "ao-3d": {
     t: "Áo 3D",
     p: "Cái áo là bản gốc: đặt hoa văn ngay trên áo đang mặc, máy tính ra lưới mũi của từng mảnh theo size và cỡ kim. Mảnh, màu, hoa văn dùng chung với Studio.",
-    c: ["Áo mặc trên ma nơ canh nam hoặc nữ size S–XL; kéo hoa văn để dời, kéo chỗ trống để xoay, xem độ căng.", "Mảnh phẳng và ô soi mũi: đúng lưới sẽ mở ở Studio.", "Từ ảnh: kéo 4 góc trên ảnh vải, nhập cỡ thật, ra hoa văn vector.", "Nút Sửa từng mũi ở Studio; ở Studio có nút Xem trên áo 3D để đưa phần đã sửa về áo. Xuất .DAT đi từ Studio như thường."],
+    c: ["Áo mặc trên ma nơ canh nam hoặc nữ size S–XL; kéo hoa văn để dời, kéo chỗ trống để xoay, xem độ căng.", "Mảnh phẳng và ô soi mũi: đúng lưới sẽ mở ở Studio.", "Từ ảnh: kéo 4 góc trên ảnh vải, nhập cỡ thật, ra hoa văn vector.", "Nút Sửa từng mũi ở Studio; ở Studio có nút Xem trên áo 3D để đưa phần đã sửa về áo.", "Kho: lưu áo thành mẫu (nhãn Vẽ 3D), mở lại, lấy hoa văn từ mẫu vẽ kỹ thuật hoặc kho họa tiết đặt lên áo.", "Kiểm cả áo: tự chèn mũi bắt sợi và chạy bộ kiểm của Studio cho ba mảnh và bo cổ; bấm một mục thì áo xoay tới đúng chỗ.", "Xuất cả áo: một gói .zip, mỗi mảnh một .DAT riêng, có cả bo cổ."],
     ai: ["Đọc ảnh và may áo là thuật toán tất định, chạy trên máy này; ảnh không gửi đi đâu."],
     o: ["Mới có áo cổ tròn tay dài.", "Độ rũ và độ căng là số giả định, chờ đo vải thật.", "Bắp tay, cổ, dài tay của ma nơ canh còn là ước lượng.", "Bo cổ chưa vẽ hoa văn được trên áo 3D."],
   },

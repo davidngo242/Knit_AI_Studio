@@ -1,10 +1,13 @@
 """API xuất (EX4, EX5): gói cho thợ máy (/package), phiếu thông số (/techsheet) và gói nhiều profile (/pack): kiểm lại giới hạn cứng rồi đóng gói .zip.
 
 Gói gồm:
-  <tên>.bmp                BMP không nén, 1 pixel = 1 mũi, ghi bằng engine.bmp_export
+  <tên>.DAT                bản vẽ KnitPaint của một mảnh, đủ lớp màu và lớp mũi (engine.dat_layers)
+  <tên>.bmp                chỉ lớp màu: BMP không nén, 1 pixel = 1 mũi, ghi bằng engine.bmp_export
   <tên>-phieu-thong-so.pdf  Tech Sheet (PDF; lùi về .html nếu thiếu reportlab)
   <tên>-mockup.png         ảnh mô phỏng gửi khách (nếu frontend gửi kèm)
   <tên>-luoi.json          lưới + bảng màu dạng máy đọc được (để nhập lại / đối chiếu)
+
+Số trên phiếu (hàng, mũi, màu mỗi hàng, sợi dài) đọc lại từ chính file .DAT trong gói (AG-098).
 
 Ô ngoài hình mảnh (cổ, nách) có giá trị -1 ở đầu vào; trong BMP ghi bằng một mã màu riêng
 ở cuối bảng màu, màu trắng. Mã này chờ xưởng chốt (P1).
@@ -26,9 +29,12 @@ from urllib.parse import quote
 import cv2
 import numpy as np
 from engine.bmp_export import EXPORT_PROFILES, BmpExportError, encode_bmp
+from engine.dat_check import load_limits
+from engine.dat_layers import DatLayersError, PieceFile, write_piece
 from engine.export_pack import (
     build_export_pack,
     build_package_sheet,
+    dat_sheet_rows,
     export_basename,
     render_package_pdf,
     safe_name,
@@ -59,11 +65,14 @@ class PackageRequest(BaseModel):
     wcm: float | None = Field(None, gt=0)
     hcm: float | None = Field(None, gt=0)
     grid: list[list[int]] = Field(min_length=1, description="grid[hàng][kim], hàng 0 ở trên; -1 = ngoài mảnh")
+    stitches: list[list[int]] | None = Field(None, description="Lớp mũi cùng khổ với grid (mã KnitPaint); thiếu = mã 1 mọi ô")
+    base_stitches: list[list[int]] | None = Field(None, description="Lớp mũi trước khi thêm mũi bắt sợi")
+    back: Literal["float", "birdseye", "ladder", "bag"] = "float"
     palette: list[str] = Field(min_length=1, max_length=256)
     color_names: list[str] = Field(default_factory=list, max_length=256)
     yarn_codes: list[str] = Field(default_factory=list, max_length=256)
     float_limit: int | None = Field(None, ge=1)
-    float_count: int = Field(0, ge=0)
+    float_count: int = Field(0, ge=0, description="Không dùng: phiếu đếm sợi dài từ file .DAT")
     warnings: list[str] = Field(default_factory=list, max_length=20)
     origin: str = Field("", max_length=300)
     mockup_png: str | None = Field(None, max_length=12_000_000, description="data:image/png;base64,…")
@@ -101,6 +110,46 @@ def _validate(req: PackageRequest) -> tuple[np.ndarray, dict]:
     return g, {"preset": preset, "max_colors": worst}
 
 
+BACK_LABEL = {"birdseye": "mắt chim", "ladder": "thang", "bag": "bag đặc"}
+
+
+def _layer(name: str, rows: list[list[int]] | None, like: np.ndarray) -> np.ndarray | None:
+    if rows is None:
+        return None
+    if len(rows) != like.shape[0] or any(len(r) != like.shape[1] for r in rows):
+        raise HTTPException(422, f"{name} không cùng khổ với lưới màu")
+    a = np.array(rows, dtype=np.int64)
+    if a.min() < 0 or a.max() > 255:
+        raise HTTPException(422, f"{name} có mã ngoài 0–255")
+    return a
+
+
+def _piece_file(req: PackageRequest, g: np.ndarray, base: str) -> PieceFile:
+    stitches = _layer("Lớp mũi", req.stitches, g)
+    if stitches is None:
+        stitches = np.where(g < 0, 0, 1)
+    try:
+        return write_piece(g, stitches, load_limits(req.gauge), base=_layer("Lớp mũi nền", req.base_stitches, g),
+                           float_limit=req.float_limit, name=f"{base}.DAT")
+    except DatLayersError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+def _file_warnings(req: PackageRequest, piece: PieceFile) -> list[str]:
+    """Điều thợ phải biết về file .DAT; sợi dài đã có dòng riêng trên phiếu."""
+    out = ["Thợ map R3 vào cò thật và đặt các cột Option Line khác trong KnitPaint."]
+    if req.back != "float":
+        out.append(f"Mặt sau {BACK_LABEL[req.back]} chưa vẽ trong file .DAT, phải dựng trong KnitPaint.")
+    wrong = piece.layers.catch_on_other_bed()
+    if wrong:
+        out.append(f"{wrong} mũi bắt sợi nằm khác giường kim với mũi dệt cùng kim, dễ kẹt sợi. Kiểm lại ở hàng bo.")
+    if (piece.layers.stitches == 99).any():
+        out.append("Có mã 99 (xử lý links), chưa kiểm trên máy xưởng.")
+    if np.unique(piece.layers.stitches[piece.layers.stitches > 0]).tolist() != [1]:
+        out.append("BMP chỉ có lớp màu; lớp mũi chỉ nằm trong file .DAT.")
+    return out + [f.message for f in piece.report.findings if f.level == "warning" and f.check != "float"]
+
+
 def _sheet_html(sheet: dict, created: str, confirmed: bool = False) -> str:
     e = html.escape
     tested = ("Định dạng đã nạp thử thành công trên KnitPaint xưởng (G0 09/12)." if confirmed
@@ -117,6 +166,7 @@ def _sheet_html(sheet: dict, created: str, confirmed: bool = False) -> str:
         ("Mật độ / 10 cm", f"{d['wales']:g} kim × {d['courses']:g} hàng{tmp}"),
         ("Lưới", f"{sheet['needles']} kim × {sheet['rows']} hàng · {sheet['stitches_inside']} mũi trong mảnh"),
         ("Màu tối đa mỗi hàng", str(sheet["max_colors_per_row"])),
+        *((k, e(v)) for k, v in dat_sheet_rows(sheet)),
         ("Float còn lại", f"{sheet['float_count']} đoạn &gt; {sheet['float_limit']} mũi" if sheet["float_limit"] else "–"),
         ("Nguồn", e(sheet["origin"] or "–")),
     ]
@@ -156,21 +206,30 @@ def export_package(req: PackageRequest) -> Response:
     except BmpExportError as exc:
         raise HTTPException(422, f"Không ghi được BMP: {exc}") from exc
 
+    base = export_basename(req.gauge, req.code, req.name)
+    piece = _piece_file(req, g, base)
+    layers = piece.layers
+    limit = req.float_limit or preset.float_max_stitches.value
+    codes, counts = np.unique(layers.stitches[layers.stitches > 0], return_counts=True)
+    order = np.argsort(-counts, kind="stable")
+
     created = time.strftime("%H:%M %d/%m/%Y")
-    warnings = list(req.warnings)
+    warnings = list(req.warnings) + _file_warnings(req, piece)
     if preset.pending_workshop:
         warnings.append("Mật độ, ngưỡng float và số cò là số tạm, chờ xưởng xác nhận (P1).")
     sheet = build_package_sheet(
         name=req.name, customer=req.customer, yarn_type=req.yarn_type, piece=req.piece, machine=MACHINES[req.machine],
-        gauge=req.gauge, grid=g, palette_hex=req.palette, color_names=req.color_names,
+        gauge=req.gauge, grid=layers.colors, palette_hex=req.palette, color_names=req.color_names,
         yarn_codes=req.yarn_codes, wales_per_10cm=preset.density_per_10cm.wales,
         courses_per_10cm=preset.density_per_10cm.courses, pending=preset.pending_workshop,
-        size_cm=(req.wcm, req.hcm) if req.wcm and req.hcm else None, float_limit=req.float_limit,
-        float_count=req.float_count, warnings=warnings, origin=req.origin, code_offset=prof.index_offset,
+        size_cm=(req.wcm, req.hcm) if req.wcm and req.hcm else None, float_limit=limit,
+        float_count=len(layers.floats(limit)), warnings=warnings, origin=req.origin, code_offset=prof.index_offset,
+        dat={"file": f"{base}.DAT", "lines": layers.lines, "tucks": int(np.isin(layers.stitches, (11, 12)).sum()),
+             "stitch_codes": {str(int(codes[i])): int(counts[i]) for i in order}},
     )
-    base = export_basename(req.gauge, req.code, req.name)
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr(f"{base}.DAT", piece.data)
         z.writestr(f"{base}.bmp", bmp)
         try:  # David chọn phiếu dạng PDF (c9); thiếu reportlab thì lùi về bản HTML in được
             z.writestr(f"{base}-phieu-thong-so.pdf", render_package_pdf(sheet, created))
@@ -178,7 +237,7 @@ def export_package(req: PackageRequest) -> Response:
             z.writestr(f"{base}-phieu-thong-so.html", _sheet_html(sheet, created, prof.confirmed))
         z.writestr(f"{base}-luoi.json", json.dumps(
             {"sheet": sheet, "outside_index": k, "outside_code": k + prof.index_offset,
-             "code_offset": prof.index_offset, "grid": g.tolist(), "machine_profile": prof.key},
+             "code_offset": prof.index_offset, "grid": g.tolist(), "stitches": req.stitches, "machine_profile": prof.key},
             ensure_ascii=False, separators=(",", ":")))
         if req.mockup_png:
             if not req.mockup_png.startswith("data:image/png;base64,"):

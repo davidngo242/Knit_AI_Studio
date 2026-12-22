@@ -14,7 +14,7 @@ Phần đã có màn chạy đúng API: dự án và khóa mẫu, cài đặt kh
 
 Chỗ lệch ảnh hưởng G1, xếp theo thứ tự nên làm:
 
-1. **Gói xuất chưa có `.DAT` thân áo** dù c17 (12/12) chốt MVP xuất `.dat`: engine đã có `new_dat`, chưa có API, màn ghi “chưa xuất”. Cần (UI-010).
+1. **Gói xuất chưa có `.DAT` thân áo** dù c17 (12/12) chốt MVP xuất `.dat`: engine đã có `new_dat`, chưa có API, màn ghi “chưa xuất”. Cần (UI-010). **Đã xong 22/12/2026.**
 2. **Chữ trong mẫu vẽ bằng font Arial của trình duyệt** rồi giảm màu, không dùng font pixel 12G (P3) hay mẫu con chữ của backend. UAT-01 đòi nét chữ không đứt. Cần (UI-011).
 3. **Kiểm trước khi lên máy (P5) chưa có API**, nên tab Ghi chữ chưa khóa nút tải khi có lỗi đỏ, và file `.DAT` xuất mới cũng chưa được kiểm. Cần (UI-009).
 4. **App tự dựng lưới và kiểm lỗi bằng TypeScript**, không gọi engine Python có sẵn (`/api/grid/from-image`, `/api/grid/check`). Hai bộ luật phải giữ khớp tay (AG-011). Nên, đúng việc “nối Web UI sang engine Python” của tuần 3 (UI-012).
@@ -37,7 +37,7 @@ Chỗ lệch ảnh hưởng G1, xếp theo thứ tự nên làm:
 
 | # | Engine | Nơi | Hiện chạy bằng | Ảnh hưởng G1 | Ưu tiên | Người làm | Phiếu |
 |---|---|---|---|---|---|---|---|
-| 2.1 | Ghi `.DAT` mới từ lưới (`new_dat`, `write_checked`) | `backend/engine/dat_io.py:328`, `:386` | Chỉ có CLI và test; gói xuất ghi rõ “gói này chưa xuất .DAT thân áo” (`frontend/src/components/views/ExportView.tsx:167`) | c17 chốt MVP xuất `.dat`; UAT-01..03 phải nạp KnitPaint | Cần | Claude Code (API) + Antigravity (bật dòng `.dat`) | UI-010 |
+| 2.1 | Ghi `.DAT` mới từ lưới (`new_dat`, `write_checked`) | `backend/engine/dat_io.py:328`, `:386` | Xong 22/12: gói xuất có `.DAT` đủ lớp màu và lớp mũi (`backend/engine/dat_layers.py`) | c17 chốt MVP xuất `.dat`; UAT-01..03 phải nạp KnitPaint | Cần | Claude Code (API) + Antigravity (bật dòng `.dat`) | UI-010 |
 | 2.2 | Kiểm trước khi lên máy P5 (`check_dat`, `check_bytes`) | `backend/engine/dat_check.py:234`, `:266` | CLI `python -m engine.dat_check` | Tab Ghi chữ tải được file dù có lỗi đỏ (`ExportView.tsx:561`); `.DAT` xuất mới cũng cần kiểm | Cần | Claude Code (API) + Antigravity (khóa nút) | UI-009 |
 | 2.3 | `.DAT` → ảnh và báo cáo (`dat_to_png`, `describe`) | `backend/engine/dat2png.py:88`, `:153` | CLI `python -m engine.dat2png` | UAT-03 cần mẫu cũ của xưởng; nếu mẫu cũ là `.DAT` thì phải nhập được vào Thư viện | Nên (chờ David chốt) | Claude Code (API) + Antigravity (nút nhập) | UI-013 |
 | 2.4 | Bộ file buổi xưởng P6 (`build`) | `backend/engine/workshop_pack.py:143` | CLI `python -m engine.workshop_pack` | Không: G1 dệt mẫu thiết kế mới; CLI đủ cho người chuẩn bị file | Để sau | | |
@@ -49,7 +49,7 @@ Chỗ lệch ảnh hưởng G1, xếp theo thứ tự nên làm:
 | 3.1 | Tạo mới (mô tả bằng lời) và Studio | Mẫu `text` vẽ chữ bằng `700 … Arial` trên canvas rồi mới giảm màu: chữ nhỏ dễ đứt nét, khác font pixel 12G (P3, `backend/engine/pixel_font.py`) và mẫu con `text_bold_7` | `frontend/src/lib/knit/design.ts:21` | Cần | Antigravity (+ Claude Code nếu cần API vẽ chữ) | UI-011 |
 | 3.2 | Xuất xưởng, tab Ghi chữ | Chưa khóa nút tải theo lỗi đỏ; chỉ cảnh báo khi `diff.outside` ≠ 0 (đúng phiếu UI-008 vì P5 chưa có API) | `ExportView.tsx:554`–`:565` | Cần | Antigravity sau UI-009 phần A | UI-009 |
 | 3.3 | Xuất xưởng, tab Ghi chữ | Nhãn “Thử nghiệm, chưa dệt kiểm chứng” vẫn hiện; UI-008 ghi Claude gỡ sau buổi xưởng | `ExportView.tsx:367` | Nên (chỉ gỡ khi buổi xưởng 19–20/12 dệt đạt) | Claude Code | Không cần phiếu |
-| 3.4 | Xuất xưởng, gói `.bmp` | Dòng `.dat` để mờ, chờ 2.1 | `ExportView.tsx:167` | Cần | Antigravity sau UI-010 phần A | UI-010 |
+| 3.4 | Xuất xưởng, gói `.bmp` | Xong 22/12: dòng `.DAT` đã bật | `ExportView.tsx:167` | Cần | Antigravity sau UI-010 phần A | UI-010 |
 
 ## Chưa kiểm được
 

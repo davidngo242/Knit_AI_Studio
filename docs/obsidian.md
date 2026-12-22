@@ -2,7 +2,11 @@
 
 Nguyên tắc: **Graphify để tìm, Obsidian để đọc.** Claude tra bản đồ bằng `graphify def/callers/outline` (`docs/graphify.md`); người đọc mở Obsidian để lần theo link giữa code và tài liệu. Không có bản sao nào: mọi link trỏ thẳng vào file gốc trong repo.
 
-## Dựng vault (mỗi máy làm một lần)
+## Dựng vault (mỗi máy một lệnh)
+
+**Cách chính:** `bash scripts/setup_obsidian.sh`. Chạy lại bao nhiêu lần cũng an toàn, không dùng AI, không xóa file. Script làm: thêm `.obsidian/` vào `.git/info/exclude`; trộn `userIgnoreFilters` vào `.obsidian/app.json` (giữ khóa khác); chạy `obsidian_refresh.sh`; thêm một dòng "Graphify để tìm, Obsidian để đọc" vào `~/.claude/CLAUDE.md` nếu chưa có; cài Obsidian bằng winget nếu máy có, không thì in link. Xong, trong Obsidian chọn Open folder as vault → thư mục repo.
+
+Các bước tay bên dưới là giải thích cho từng việc script làm.
 
 1. Cài Obsidian (https://obsidian.md).
 2. Open folder as vault → chọn **chính thư mục repo**. Không tạo vault thứ hai, không chép tài liệu đi nơi khác. `.obsidian/` đã nằm trong `.git/info/exclude` của máy (không commit): chạy `echo ".obsidian/" >> .git/info/exclude` nếu máy khác chưa có.

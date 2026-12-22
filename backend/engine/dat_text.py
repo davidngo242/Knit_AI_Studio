@@ -332,7 +332,7 @@ def render_preview(img: DatImage, window: dat_io.Region, box: dat_io.Region | No
 
 @dataclass
 class TextResult:
-    data: bytes        # the new .DAT file
+    data: bytes        # the whole drawing with the text; the file for the machine is ``dat_split.single_piece``
     report: dict       # JSON-ready
     before_png: bytes
     after_png: bytes
@@ -475,13 +475,17 @@ def main(argv=None) -> int:
         res = write_text(data, a.text, piece=a.piece, x=a.x, y=a.y, ink=a.ink, stroke_x=a.stroke_x,
                          stroke_y=a.stroke_y, spacing=a.spacing, rotate180=a.rotate180, panel=a.panel,
                          allow_structure_change=a.allow_structure_change)
+        # imported here: dat_split builds on this module
+        from engine.dat_split import single_piece
+
+        one = single_piece(data, res.data, res.report["piece"]["index"], src.stem)
     except (DatTextError, DatFormatError, OSError) as e:
         print(e, file=sys.stderr)
         return 2
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    stem = f"{src.stem}-KNITAI"
-    (out / f"{stem}.DAT").write_bytes(res.data)
+    stem = f"{one.stem}-KNITAI"
+    (out / f"{stem}.DAT").write_bytes(one.edited)
     (out / f"{stem}-truoc.png").write_bytes(res.before_png)
     (out / f"{stem}-sau.png").write_bytes(res.after_png)
     (out / f"{stem}-bao-cao.json").write_text(json.dumps(res.report, ensure_ascii=False, indent=1), encoding="utf-8")

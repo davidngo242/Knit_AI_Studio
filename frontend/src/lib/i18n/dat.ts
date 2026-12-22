@@ -43,6 +43,8 @@ const RULES: [RegExp, string][] = ([
   [`${N} hàng của chữ có R5 = 1 \\(hủy dệt\\): nét chữ ở các hàng đó không được dệt`, "$1 text rows have R5 = 1 (knit cancel): the letters are not knitted on those rows"],
   [`Mã chữ ${N} trùng mã nền ở mọi ô của nét chữ, chữ sẽ không hiện`, "Text code $1 is the same as the background in every letter cell, so the text will not show"],
   [`Chữ cách mép mảnh hoặc ô không phải mũi trơn dưới ${N} ô, nét ngoài cùng dễ méo hoặc tuột mũi`, "The text is less than $1 cells from the piece edge or from cells that are not plain stitches, so the outer strokes may distort or drop stitches"],
+  ["Bản vẽ có Option Line nhưng không tách được mảnh nào", "The drawing has an Option Line but no piece could be separated"],
+  [`Không tách được từng mảnh: ${N} hàng có khối Option Line hỏng hoặc thiếu một bên, hàng đầu tiên y=${N}: các hàng này không thuộc mảnh nào nên chưa được kiểm`, "The pieces cannot be separated: $1 rows have a damaged or one-sided Option Line block, first at row y=$2; these rows belong to no piece, so they were not checked"],
 ] as [string, string][]).map(([re, en]) => [new RegExp(`^${re}$`, "s"), en]);
 
 /** Câu lỗi hoặc cảnh báo của /api/dat/* theo ngôn ngữ; câu chưa có mẫu thì giữ nguyên. */

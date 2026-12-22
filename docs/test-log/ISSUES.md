@@ -99,7 +99,7 @@
 | AG-095 | Đề xuất sửa | Thấp | Đã sửa (PR #237) | UI-014: Ở English `1366×768`, hàng checkbox `"Use"` lệch `+18 px` trên 3 thẻ `12G` ở bước 2 và thanh nút chân bước 1 tràn `24 px` dưới nếp gấp `768 px` |
 | AG-096 | Bug | Thấp | Đã sửa một phần | TEST-005 (PR #238/#241): Rail trái hồi quy tương phản dòng phụ mục đang chọn (`#d7e3ff` trên `#2a63d6`, `4.23:1`), huy hiệu `10.5px` và nhóm 2 gập 2 dòng, thẻ `.machine` đẩy 2 nút cuối quá `768 px` ở `1366×768` |
 | AG-097 | Bug | Thấp | Mới | TEST-005 (PR #241): Màn hẹp `390×844` tràn cắt nút `"Giải thích"`/`"Explain"` trên `.appbar` và cắt đáy nhãn 2–3 dòng trong `.bnav` 5 cột (`800×768` đạt) |
-| AG-098 | Đề xuất sửa | Nghi vấn | Mới | TEST-005 (PR #240): `#xuat` và `checks.ts` chưa cảnh báo khi có mã điều khiển `99/231/232/243` (`"Không đi ra máy"` / `"Chưa kiểm trên máy xưởng"`) trên lớp mũi; gói `.zip` chỉ xuất lưới màu `g.m` |
+| AG-098 | Bug | Cao | Mới | Gói xuất bỏ cả lớp mũi, phiếu ghi sai số sợi dài (xác nhận 22/12); TEST-005 (PR #240): `#xuat` và `checks.ts` chưa cảnh báo khi có mã điều khiển `99/231/232/243` (`"Không đi ra máy"` / `"Chưa kiểm trên máy xưởng"`) trên lớp mũi; gói `.zip` chỉ xuất lưới màu `g.m` |
 
 ---
 
@@ -2181,8 +2181,9 @@
 
 ### AG-098 TEST-005 (PR #240): `#xuat` và `checks.ts` chưa cảnh báo khi có mã điều khiển `99/231/232/243` trên lớp mũi; gói `.zip` chỉ xuất lưới màu `g.m`
 - Ngày giờ (giờ VN), máy: 21/12/2026 12:44 (UTC+7), devbox (`TEST-005`)
-- Loại: Đề xuất sửa
-- Mức độ: Nghi vấn
+- Loại: Bug
+- Mức độ: Cao (nâng từ Nghi vấn 22/12/2026)
+- Xác nhận 22/12/2026 (Claude): gói xuất mất toàn bộ lớp mũi, không riêng mã điều khiển. Lưới thử 60 × 40, 2 màu, sọc 10 kim, ngưỡng 5: có 160 sợi dài, chèn 160 mũi bắt sợi, phiếu ghi 0; lưới màu `g.m` trong file không đổi nên đọc lại vẫn đủ 160 sợi dài. Sửa cần chốt cách đưa lớp mũi ra máy (BMP mỗi ô chỉ chứa một mã).
 - Vị trí: `frontend/src/components/views/ExportView.tsx:112-117`; `frontend/src/lib/knit/checks.ts`; màn `#xuat`
 - Cách tái hiện:
   1. Tạo mẫu từ ảnh mẫu sẵn (`Ảnh mảnh len bông tuyết`), vào `#studio` → `Chuyên sâu` / `Expert`.

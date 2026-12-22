@@ -259,9 +259,12 @@ export interface PackageIn {
   float_limit: number; float_count: number; warnings: string[]; origin: string; mockup_png: string | null;
 }
 export async function exportPackage(body: PackageIn): Promise<{ blob: Blob; name: string }> {
+  return fetchPackage("/api/export/package", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+}
+async function fetchPackage(path: string, init: RequestInit): Promise<{ blob: Blob; name: string }> {
   let res: Response;
   try {
-    res = await fetch(`${API_URL}/api/export/package`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    res = await fetch(`${API_URL}${path}`, init);
   } catch {
     throw new ApiError("Chưa kết nối được máy chủ KnitAI để tạo gói.", 0);
   }
@@ -365,7 +368,8 @@ export interface DatTextReport {
 }
 export interface DatTextResult {
   filename: string;
-  dat_base64: string;
+  dat_base64: string; // chỉ chứa mảnh vừa ghi chữ
+  pieces_left_out?: number;
   before_png: string;
   after_png: string;
   report: DatTextReport;
@@ -392,6 +396,13 @@ export const datInspect = (file: File | Blob, fileName = "collar.dat") => {
   const fd = new FormData();
   fd.set("file", file, file instanceof File ? file.name : fileName);
   return req<DatInspectResult>("/api/dat/inspect", { method: "POST", body: fd });
+};
+
+/** Gói .zip, mỗi mảnh của bản vẽ một file .DAT (máy không đọc file chứa nhiều mảnh). */
+export const datSplit = (file: File | Blob, fileName = "ban-ve.dat") => {
+  const fd = new FormData();
+  fd.set("file", file, file instanceof File ? file.name : fileName);
+  return fetchPackage("/api/dat/split", { method: "POST", body: fd });
 };
 
 export const datWriteText = (file: File | Blob, options: DatTextOptions, fileName?: string) =>

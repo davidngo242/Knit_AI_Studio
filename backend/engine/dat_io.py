@@ -240,18 +240,18 @@ def lzss_decode(src: bytes, outlen: int) -> bytes:
 
 def rle_encode(cells: np.ndarray) -> bytes:
     """RLE image part as KnitPaint writes it: bottom row first, run <= 255, no wrap across rows."""
-    out = bytearray()
-    for row in cells[::-1]:
-        row = row.tolist()
-        i, w = 0, len(row)
-        while i < w:
-            c = row[i]
-            j = i + 1
-            while j < w and row[j] == c and j - i < 255:
-                j += 1
-            out += bytes((c, j - i))
-            i = j
-    return bytes(out)
+    flat = cells[::-1].reshape(-1)
+    new_run = np.ones(flat.size, dtype=bool)
+    new_run[1:] = flat[1:] != flat[:-1]
+    new_run[::cells.shape[1]] = True
+    starts = np.flatnonzero(new_run)
+    lengths = np.diff(np.append(starts, flat.size))
+    parts = -(-lengths // 255)  # a run longer than 255 takes several pairs; only the last is short
+    pairs = np.empty((int(parts.sum()), 2), dtype=np.uint8)
+    pairs[:, 0] = np.repeat(flat[starts], parts)
+    pairs[:, 1] = 255
+    pairs[np.cumsum(parts) - 1, 1] = lengths - 255 * (parts - 1)
+    return pairs.tobytes()
 
 
 def rle_decode(data: bytes, width: int, height: int) -> np.ndarray:

@@ -15,6 +15,14 @@ Nguyên tắc: **Graphify để tìm, Obsidian để đọc.** Claude tra bản 
 
 Sau khi `git pull` code mới: chạy lại `bash scripts/graphify/obsidian_refresh.sh`. Chạy lại **ghi đè** các ghi chú do Graphify sinh (mọi sửa tay trong đó mất), **không xóa** file lạ; ghi chú của hàm đã xóa khỏi code vẫn nằm lại. Ghi chú tay của bạn đừng để trong `graphify-out/obsidian/`.
 
+## 5 quy tắc dùng chung Graphify và Obsidian
+
+1. **Tra bằng Graphify trước, đọc bằng Obsidian sau.** Claude: `graphify def/callers/outline` rồi mới grep. Người: mở trang này, bấm link tới file gốc. Không bảo Claude đọc `graphify-out/obsidian/` (4.500 ghi chú sinh tự động, chỉ tốn token).
+2. **Mỗi thứ một nguồn sự thật.** Code và tài liệu nằm trong repo. `graphify-out/` dựng lại được, không commit, không sửa tay; ghi chú tay để ngoài thư mục đó.
+3. **Cập nhật sau khi lấy code mới.** `git pull` xong chạy `bash scripts/graphify/obsidian_refresh.sh`. Chỉ đọc trang này mà không dùng Graph View thì bỏ qua được.
+4. **Đổi phần lõi thì sửa mục lục cùng PR.** Kiểm link gãy: `python scripts/docs/check_obsidian_links.py` (thoát mã 1 nếu có link gãy).
+5. **Hai máy làm giống nhau.** Vault là chính repo, `.obsidian/` nằm trong `.git/info/exclude`, `userIgnoreFilters` ẩn `graphify-out/` (mục "Dựng vault" ở trên).
+
 ## Mục lục: phần lõi của code ↔ tài liệu
 
 Tên hàm lấy từ bản đồ Graphify (22/12/2026); số dòng đổi theo thời gian, tra lại bằng `graphify def TÊN`.

@@ -67,6 +67,9 @@ const KEYS = new WeakMap<Project, number>();
 let keySeq = 0;
 function keyOf(P: Project) { let k = KEYS.get(P); if (k === undefined) { k = ++keySeq; KEYS.set(P, k); } return k; }
 
+/* Bước đang đứng và bước xa nhất của từng mẫu: sang Xuất xưởng rồi quay lại thì không khóa lại từ đầu. */
+const STEP_MEM = new Map<number, [SStep, SStep]>();
+
 function Empty() {
   const app = useApp();
   const { t } = useLang();
@@ -101,15 +104,17 @@ function Studio() {
   const [keysOpen, setKeysOpen] = useState(false);
   const [mode, setModeS] = useState<Mode>("basic");
   const [view, setView] = useState<View>("grid");
-  const [tool, setTool] = useState<Tool>("pen");
+  const [tool, setTool] = useState<Tool>(() => SSTEPS[(STEP_MEM.get(keyOf(P))?.[0] ?? 1) - 1].tools[0]);
   const [stamp, setStamp] = useState<string | null>(null);
   const [z, setZ] = useState(5);
   const [paint, setPaint] = useState(Math.min(1, P.pal.length - 1));
   const [pen, setPen] = useState(1);
   const [codeGroup, setCodeGroup] = useState<string>("all");
-  const [tab, setTab] = useState<Tab>("quick");
-  const [sstep, setSstepS] = useState<SStep>(1);
-  const [smax, setSmax] = useState<SStep>(1);
+  const stepKey = keyOf(P);
+  const [sstep, setSstepS] = useState<SStep>(() => STEP_MEM.get(stepKey)?.[0] ?? 1);
+  const [smax, setSmax] = useState<SStep>(() => STEP_MEM.get(stepKey)?.[1] ?? 1);
+  useEffect(() => { STEP_MEM.set(stepKey, [sstep, smax]); }, [stepKey, sstep, smax]);
+  const [tab, setTab] = useState<Tab>(SSTEPS[sstep - 1].tabs[0]);
   /* Đặt hoặc chọn một họa tiết thì sang bước Bố trí, nơi có công cụ kéo họa tiết. */
   const toMove = () => {
     if (!toolsOf(sstep, mode).includes("move")) { setSmax((m) => (m < 2 ? 2 : m)); setSstepS(2); setTab("motif"); }
@@ -624,6 +629,7 @@ function Studio() {
     const s = STAMPS[id]; if (!s) return;
     push(s[1], s[2](P, p[0], p[1], g.k, paint).filter((e) => inb([e[0], e[1]])));
     setStatus(t("Đã đặt mẫu con: {name}. Engine đã kiểm lại.", { name: t(s[0]) }));
+    if (sstep === 1) goStep(2, true);  // đặt mẫu con là đã sang việc bố trí
   };
   const act = (e: React.PointerEvent, first: boolean) => {
     const p = cellAt(e);
@@ -802,7 +808,7 @@ function Studio() {
                 <canvas className="lfc" ref={lf} width={34} />
                 <div className="stage2" style={{ position: "relative", ...(tool === "move" ? { cursor: ghost ? "grabbing" : "default", touchAction: "none" } : {}) }}
                   onDragOver={(e) => e.preventDefault()}
-                  onDrop={(e) => { e.preventDefault(); const id = e.dataTransfer.getData("text/plain"); const p = cellAt(e); if (inb(p)) stampAt(id, p); }}
+                  onDrop={(e) => { e.preventDefault(); const id = e.dataTransfer.getData("text/plain"); const p = cellAt(e); if (inb(p) && stepTools(sstep).includes("stamp")) stampAt(id, p); }}
                   onPointerDown={(e) => {
                     if (e.button === 1 || tool === "hand") { const s = sc.current!; pan.current = { x: e.clientX, y: e.clientY, l: s.scrollLeft, t: s.scrollTop }; e.currentTarget.setPointerCapture(e.pointerId); e.preventDefault(); return; }
                     if (tool === "sel") {
@@ -841,7 +847,7 @@ function Studio() {
                   <button key={i} className="sw2" aria-pressed={i === paint} title={`${t("Cò {n}", { n: i + 1 })} · ${t(P.names[i])}`} onClick={() => { setPaint(i); if (view === "stitch") setView("grid"); }}><i style={{ background: c }} />{i} {t(P.names[i])}</button>
                 ))}
               </div>
-              {mode === "basic" ? (
+              {mode === "basic" ? stepTools(sstep).includes("stamp") && (
                 <div className="pal-group" role="group" aria-label={t("Mẫu con")}><span className="pal-label">{t("Mẫu con (kéo thả)")}</span>
                   {Object.entries(STAMPS).map(([id, s]) => (
                     <button key={id} className="stamp" draggable aria-pressed={tool === "stamp" && stamp === id} title={t("Kéo thả lên lưới, hoặc bấm rồi bấm vào lưới")}

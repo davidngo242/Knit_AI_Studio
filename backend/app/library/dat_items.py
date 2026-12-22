@@ -19,7 +19,7 @@ import time
 from pathlib import Path, PurePath
 
 from app.library import sizes
-from engine import dat2png, dat_check, dat_resize, dat_text
+from engine import dat2png, dat_check, dat_resize, dat_stitch, dat_text
 from engine.dat_io import DatFormatError, read_dat
 from engine.dat_text import DatTextError
 from engine.export_pack import safe_name
@@ -229,3 +229,34 @@ def grade_versions(pid: str, version: int, piece: int, base: str, wanted: list[s
         made.append({"size": s, "width": res.new_width, "moved": res.moved,
                      "file": project["data"]["dat"]["versions"][-1]["file"]})
     return {"project": project, "made": made, "skipped": skipped, "status": dat_resize.STATUS_LABEL}
+
+
+# --------------------------------------------------------------------------- cách dệt, sửa từng mũi (engine.dat_stitch)
+
+def stitch_info(pid: str, version: int, piece: int) -> dict:
+    """Lưới mũi của một mảnh, các vùng theo cách dệt và hàng không được sửa. `cells` là base64, mỗi ô 1 byte, hàng trên trước."""
+    _item(pid)
+    data, _ = dat_file(pid, version)
+    try:
+        out = dat_stitch.read_piece(data, piece)
+    except DatTextError as e:
+        raise DatItemError(str(e)) from e
+    return {**out, "cells": base64.b64encode(out["cells"].tobytes()).decode("ascii")}
+
+
+def stitch_edit(pid: str, version: int, piece: int, runs: list[tuple[int, int, int, int]],
+                allow_structure_change: bool = False, save: bool = False) -> dict:
+    """Kiểm bản sửa mũi; `save` thì ghi thành bản mới chỉ chứa mảnh đó. Còn lỗi đỏ thì từ chối, không ghi gì."""
+    rec, _ = _item(pid)
+    data, name = dat_file(pid, version)
+    try:
+        res = dat_stitch.edit_piece(data, piece, runs, dat_check.load_limits(rec.get("gauge") or "12G"),
+                                    safe_name(PurePath(name).stem or "ban-ve"), allow_structure_change=allow_structure_change,
+                                    write=save)
+    except DatTextError as e:
+        raise DatItemError(str(e)) from e
+    out = {"status": dat_stitch.STATUS_LABEL, "changed": res.changed, "code_changes": res.code_changes,
+           "pieces_left_out": res.dropped, "warnings": res.warnings, "check": res.check.to_dict(), "project": None}
+    if save:
+        out["project"] = add_version(pid, res.data, f"Sửa {res.changed} mũi ở mảnh {piece}")
+    return out

@@ -4,7 +4,7 @@ export const HELP: Record<Route, { t: string; p: string; c: string[]; ai: string
   "thu-vien": {
     t: "Thư viện mẫu",
     p: "Tìm lại mẫu cũ trong vài giây, mở để sửa tiếp, hoặc biến tấu thành mẫu mới. Mỗi mẫu là một thư mục trong thư mục thư viện (chọn ở Cài đặt); SQLite chỉ là chỉ mục để tìm nhanh.",
-    c: ["Tìm theo tên, khách, thẻ; chọn nguồn (mẫu vẽ trong app hoặc .DAT tải lên); lọc 7G/12G; sắp xếp.", "Thẻ mẫu: ảnh lưới thật, kim × hàng, trạng thái Nháp/Đã xuất.", "Mở, Biến tấu, Xóa (có hỏi lại).", "Nạp .DAT có sẵn: file gốc giữ nguyên trong kho; mở mẫu để ghi chữ bo cổ, xem cỡ từng mảnh, lưu bản mới.", "Kho họa tiết: cắt từ .DAT cũ hoặc thêm từ ảnh."],
+    c: ["Tìm theo tên, khách, thẻ; chọn nguồn (mẫu vẽ trong app hoặc .DAT tải lên); lọc 7G/12G; sắp xếp.", "Thẻ mẫu: ảnh lưới thật, kim × hàng, trạng thái Nháp/Đã xuất.", "Mở, Biến tấu, Xóa (có hỏi lại).", "Nạp .DAT có sẵn: file gốc giữ nguyên trong kho; mở mẫu để ghi chữ bo cổ, sửa từng mũi, xem cỡ từng mảnh, lưu bản mới.", "Kho họa tiết: cắt từ .DAT cũ hoặc thêm từ ảnh."],
     ai: ["Không có AI ở màn này."],
     o: ["Quyền xem theo khách hàng (để bản sau).", "Sửa cỡ và nhảy size thẳng trên .DAT là việc v1.5."],
   },

@@ -7,8 +7,10 @@ import { go, useApp, vn } from "../store";
 import { addDatVersion, datPieces, datSplit, errorText, getProject, isDatRecord, libDatFile, motifImportDat, type DatItemRecord } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import { datText } from "@/lib/i18n/dat";
+import { hasDraft } from "@/lib/knit/datStitch";
 import DatTextPanel from "./DatTextPanel";
 import DatResizePanel from "./DatResizePanel";
+import DatStitchPanel from "./DatStitchPanel";
 
 const fmtDate = (ts: number, loc = "vi-VN") =>
   new Date(ts * 1000).toLocaleString(loc, { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -19,7 +21,7 @@ const fmtDate = (ts: number, loc = "vi-VN") =>
 const STEPS: { n: 1 | 2 | 3 | 4 | 5; t: string; sub: string }[] = [
   { n: 1, t: "Họa tiết", sub: "Sửa .DAT: đổi chữ, cắt họa tiết" },
   { n: 2, t: "Bố trí", sub: "Khổ và nhảy size" },
-  { n: 3, t: "Cách dệt", sub: "Sửa từng mũi" },
+  { n: 3, t: "Cách dệt", sub: "Cách dệt từng vùng, sửa từng mũi" },
   { n: 4, t: "Kiểm tra", sub: "Cỡ từng mảnh, soát trước khi lên máy" },
   { n: 5, t: "Xuất", sub: "File .DAT cho xưởng" },
 ];
@@ -181,8 +183,8 @@ export default function DatItemView({ id }: { id: string }) {
             ))}
           </ol>
 
-          <div className="dat-grid" style={{ marginBottom: 16 }}>
-            <div className="panel">
+          <div className={"dat-grid" + (step === 3 ? " dat-wide" : "")} style={{ marginBottom: 16 }}>
+            <div className="panel dat-ver">
               <h2>{t("Bản vẽ")}</h2>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {rec.thumb && <img src={rec.thumb} alt={t("Ảnh bản vẽ {name}", { name: rec.name })} style={{ maxWidth: "100%", imageRendering: "pixelated", border: "1px solid var(--line)" }} />}
@@ -237,10 +239,12 @@ export default function DatItemView({ id }: { id: string }) {
                 {sizeTab === "grade" && <DatResizePanel rec={rec} version={version} mode="grade" onSaved={afterGrade} />}
               </>}
 
-              {step === 3 && (
-                <div className="block warn" role="note">
-                  <Icon n="alert" />
-                  <span>{t("Sửa từng mũi trên .DAT đang phát triển. Bản sửa mũi sẽ ra file .DAT mới, kiểm cột chức năng và Option Line trước khi ghi, và phải dệt thử ở xưởng trước khi chạy hàng.")}</span>
+              {step === 3 && <DatStitchPanel rec={rec} version={version} onSaved={afterResize} />}
+
+              {step > 3 && hasDraft(rec.id, version) && (
+                <div className="block warn" role="note" style={{ marginBottom: 12 }}>
+                  <Icon n="alert" /><span>{t("Bước Cách dệt còn mũi sửa chưa lưu: chưa có trong bản đang làm.")}</span>
+                  <button type="button" className="btn sm" onClick={() => setStep(3)}>{t("Mở Cách dệt")}</button>
                 </div>
               )}
 

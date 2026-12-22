@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any, Literal
 from urllib.parse import quote
 
+from engine import dat_stitch
 from fastapi import APIRouter, File, Form, HTTPException, Query, Response, UploadFile
 from pydantic import BaseModel, Field, field_validator
 
@@ -145,6 +146,16 @@ class DatGradeIn(BaseModel):
     table: Literal["body", "polo", "cuff"] | None = Field(None, description="Dòng bảng size xưởng; bỏ trống = tỉ lệ chuẩn")
 
 
+class DatStitchesIn(BaseModel):
+    version: int = Field(0, ge=0, description="0 = file gốc; 1, 2… = bản đã lưu")
+    piece: int = Field(1, ge=1)
+    runs: list[tuple[int, int, int, int]] = Field(
+        min_length=1, max_length=dat_stitch.MAX_RUNS,
+        description="Mũi sửa: [kim, hàng, số mũi liền nhau, mã]; kim và hàng đếm từ 0 ở góc trên trái của mảnh")
+    allow_structure_change: bool = Field(False, description="Cho phép mã 3, 51, 52 (thợ phải kiểm)")
+    save: bool = Field(False, description="false: chỉ kiểm; true: ghi thành bản mới")
+
+
 def _dat_call(fn, *a):
     try:
         return fn(*a)
@@ -172,6 +183,18 @@ def dat_resize(pid: str, body: DatResizeIn) -> dict:
 def dat_grade(pid: str, body: DatGradeIn) -> dict:
     """Ra bản .DAT cho từng size đã chọn (tỉ lệ chuẩn, làm tròn nguyên chu kỳ)."""
     return _dat_call(dat_items.grade_versions, pid, body.version, body.piece, body.base, list(body.sizes), body.table)
+
+
+@router.get("/{pid}/dat/stitches")
+def dat_stitches(pid: str, version: int = Query(0, ge=0), piece: int = Query(1, ge=1)) -> dict:
+    """Lưới mũi và cách dệt từng vùng của một mảnh (thử nghiệm, chưa dệt kiểm chứng)."""
+    return _dat_call(dat_items.stitch_info, pid, version, piece)
+
+
+@router.post("/{pid}/dat/stitches")
+def edit_dat_stitches(pid: str, body: DatStitchesIn) -> dict:
+    """Kiểm hoặc lưu bản sửa từng mũi. Chỉ ô được gửi lên mới đổi; còn lỗi đỏ thì trả 422 và không lưu."""
+    return _dat_call(dat_items.stitch_edit, pid, body.version, body.piece, body.runs, body.allow_structure_change, body.save)
 
 
 @router.post("/{pid}/dat/versions", status_code=201)

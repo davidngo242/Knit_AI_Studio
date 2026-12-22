@@ -9,6 +9,7 @@ import PiecePanel from "../PiecePanel";
 import { freshWz, go, hhmm, useApp, vn } from "../store";
 import { aiExplain, type Advice, errorText, shapePieces, type ShapePieceOut, type ShapeReq } from "@/lib/api";
 import { AUTO_TUCK_LABEL, CODES, pieceOf, readableTextColor, stitchNameT } from "@/lib/knit/constants";
+import { floodFill, lineCells } from "@/lib/knit/paint";
 import { CODE_GROUPS, CODE_MAP, OPTION_LINES, isUnverified } from "@/lib/knit/stitchCodes";
 import { stitchSymbol } from "@/lib/knit/stitchSymbol";
 import { autoTuck, colorName, computeGrid, hex2, isRibRow, retuck } from "@/lib/knit/engine";
@@ -124,6 +125,9 @@ function Studio() {
   const selDrag = useRef<[number, number] | null>(null);
   const down = useRef(false), pan = useRef<{ x: number; y: number; l: number; t: number } | null>(null), lastCell = useRef<[number, number] | null>(null);
   const flash = useRef<ReturnType<typeof setInterval> | null>(null);
+  /* Nét bút đang vẽ: cả nét là một bước hoàn tác (Đánh giá tổng thể 22/12). base = danh sách lúc bắt đầu nét. */
+  const stroke = useRef<{ k: "e" | "s"; base: Edit[]; add: Edit[]; h: Hist } | null>(null);
+  const endStrokeRef = useRef<() => void>(() => {});
 
   const set = doc.set;
   // Đang kéo thì bỏ hoa văn đó khỏi lưới nền một lần; bản kéo vẽ ở lớp phủ nên kéo vẫn nhẹ với lưới lớn.
@@ -153,7 +157,7 @@ function Studio() {
     app.updateDoc({ ...doc, ...next });
   };
   const restore = (sn: Snap) => { setSelA(null); setGhost(null); setHover(null); app.updateDoc({ ...doc, ...sn }); };
-  const undo = () => { undoStep(); syncHist(); };
+  const undo = () => { endStrokeRef.current(); undoStep(); syncHist(); };
   const undoStep = () => {
     const h = hist.current.pop(); if (!h) return;
     if (h.k === "snap") { redoS.current.push({ k: "snap", items: [], prev: h.prev, next: h.next }); restore(h.prev!); return; }
@@ -166,7 +170,7 @@ function Studio() {
     redoS.current.push({ k: h.k, items });
     commit(h.k === "s" ? { sedits: arr } : { edits: arr });
   };
-  const redo = () => { redoStep(); syncHist(); };
+  const redo = () => { endStrokeRef.current(); redoStep(); syncHist(); };
   const redoStep = () => {
     const h = redoS.current.pop(); if (!h) return;
     if (h.k === "snap") { hist.current.push({ k: "snap", n: 0, prev: h.prev, next: h.next }); restore(h.next!); return; }
@@ -556,18 +560,31 @@ function Studio() {
   };
   const inb = (p: [number, number]) => p[0] >= 0 && p[1] >= 0 && p[0] < H && p[1] < W && P.mask[p[0]][p[1]];
   const fill = (p: [number, number]): Edit[] => {
-    const out: Edit[] = [], seen = new Set<number>(), stack: [number, number][] = [p];
-    const target = layerS ? g.S[p[0]][p[1]] : g.m[p[0]][p[1]];
-    if (layerS ? mode !== "expert" || target === pen : target === paint) return out;
-    while (stack.length && out.length < 6000) {
-      const q = stack.pop()!, key = q[0] * W + q[1];
-      if (seen.has(key)) continue; seen.add(key);
-      if (!inb(q)) continue;
-      if ((layerS ? g.S[q[0]][q[1]] : g.m[q[0]][q[1]]) !== target) continue;
-      out.push([q[0], q[1], layerS ? pen : paint]);
-      stack.push([q[0] + 1, q[1]], [q[0] - 1, q[1]], [q[0], q[1] + 1], [q[0], q[1] - 1]);
+    if (layerS && mode !== "expert") { setStatus(t("Lớp mũi chỉ xem ở chế độ Cơ bản. Chuyển sang Chuyên sâu để sửa mũi.")); return []; }
+    const arr = layerS ? g.S : g.m;
+    const r = floodFill(p, H, W, (y, x) => arr[y][x], (y, x) => !!P.mask[y]?.[x], layerS ? pen : paint);
+    // Không dừng im lặng: chạm giới hạn thì báo số ô đã tô
+    if (r.capped) setStatus(t("Tô vùng dừng ở {n} ô (giới hạn mỗi lần tô). Bấm tô tiếp vào phần còn lại.", { n: r.edits.length }));
+    else if (r.edits.length) setStatus(t("Đã tô {n} ô.", { n: r.edits.length }));
+    return r.edits;
+  };
+  /* Bút: nối các ô giữa hai lần rê (rê nhanh không hở nét), cả nét vào một bước hoàn tác. */
+  const strokeTo = (k: "e" | "s", cells: [number, number][]) => {
+    const v = k === "s" ? pen : paint, add = cells.filter(inb).map((q): Edit => [q[0], q[1], v]);
+    if (!add.length) return;
+    let st = stroke.current;
+    if (!st || st.k !== k) {
+      const h: Hist = { k, n: 0 };
+      hist.current.push(h); redoS.current = [];
+      st = stroke.current = { k, base: k === "e" ? doc.edits : doc.sedits, add: [], h };
     }
-    return out;
+    st.add.push(...add); st.h.n = st.add.length; syncHist();
+    const all = [...st.base, ...st.add];
+    commit(k === "e" ? { edits: all } : { sedits: all });
+  };
+  const endStroke = () => {
+    const st = stroke.current; stroke.current = null;
+    if (st && !st.h.n) { const i = hist.current.lastIndexOf(st.h); if (i >= 0) hist.current.splice(i, 1); syncHist(); }
   };
   const stampAt = (id: string, p: [number, number]) => {
     const s = STAMPS[id]; if (!s) return;
@@ -575,15 +592,17 @@ function Studio() {
     setStatus(t("Đã đặt mẫu con: {name}. Engine đã kiểm lại.", { name: t(s[0]) }));
   };
   const act = (e: React.PointerEvent, first: boolean) => {
-    const p = cellAt(e); if (!inb(p)) return;
+    const p = cellAt(e);
     if (tool === "pen") {
-      if (!first && lastCell.current && lastCell.current[0] === p[0] && lastCell.current[1] === p[1]) return;
+      const last = lastCell.current;
+      if (!first && last && last[0] === p[0] && last[1] === p[1]) return;
       lastCell.current = p;
-      if (layerS) {
-        if (mode !== "expert") { setStatus(t("Lớp mũi chỉ xem ở chế độ Cơ bản. Chuyển sang Chuyên sâu để sửa mũi.")); return; }
-        push("s", [[p[0], p[1], pen]]);
-      } else push("e", [[p[0], p[1], paint]]);
-    } else if (tool === "bucket" && first) push(layerS ? "s" : "e", fill(p));
+      if (layerS && mode !== "expert") { if (inb(p)) setStatus(t("Lớp mũi chỉ xem ở chế độ Cơ bản. Chuyển sang Chuyên sâu để sửa mũi.")); return; }
+      strokeTo(layerS ? "s" : "e", !first && last ? lineCells(last, p) : [p]);
+      return;
+    }
+    if (!inb(p)) return;
+    if (tool === "bucket" && first) push(layerS ? "s" : "e", fill(p));
     else if (tool === "stamp" && first && stamp) stampAt(stamp, p);
     else if (tool === "pick" && first) {
       if (layerS) { setPen(g.S[p[0]][p[1]]); setStatus(t("Đã hút: {name}", { name: stitchNameT(g.S[p[0]][p[1]], t) })); }
@@ -599,6 +618,8 @@ function Studio() {
     flash.current = setInterval(() => { n++; setHover(n % 2 ? null : [r, c]); if (n > 5) { clearInterval(flash.current!); setHover([r, c]); } }, 180);
   };
   useEffect(() => () => { if (flash.current) clearInterval(flash.current); }, []);
+
+  useEffect(() => { endStrokeRef.current = endStroke; });
 
   /* phím tắt */
   const keyRef = useRef<(e: KeyboardEvent) => void>(() => {});
@@ -629,7 +650,7 @@ function Studio() {
   useEffect(() => {
     const h = (e: KeyboardEvent) => keyRef.current(e);
     window.addEventListener("keydown", h);
-    const up = () => { down.current = false; pan.current = null; selDrag.current = null; };
+    const up = () => { down.current = false; pan.current = null; selDrag.current = null; endStrokeRef.current(); };
     window.addEventListener("pointerup", up);
     return () => { window.removeEventListener("keydown", h); window.removeEventListener("pointerup", up); };
   }, []);
@@ -683,7 +704,7 @@ function Studio() {
             <button className="zfit" title={t("Vừa khung nhìn")} onClick={fit}>{t("Vừa màn")}</button>
           </div>
           <div className="cad-act">
-            <span className={"pill " + (g.list.length ? "warn" : "ok")}>{t("{n} đoạn float", { n: g.list.length })}</span>
+            <span className={"pill " + (g.list.length ? "warn" : "ok")}>{t("{n} chỗ sợi dài mặt sau", { n: g.list.length })}</span>
             <button className="btn sm" onClick={save} disabled={saving}><Icon n="save" />{saving ? t("Đang lưu…") : t("Lưu")}</button>
             <a className="btn sm primary" href="#xuat">{t("Xuất xưởng")}<Icon n="next" /></a>
           </div>
@@ -752,7 +773,7 @@ function Studio() {
                     }
                     if (down.current && tool === "pen") act(e, false);
                   }}
-                  onPointerUp={moUp} onPointerCancel={() => { moDrag.current = null; setGhost(null); setBand(null); }}
+                  onPointerUp={moUp} onPointerCancel={() => { moDrag.current = null; setGhost(null); setBand(null); down.current = false; endStroke(); }}
                   onPointerLeave={() => setHover(null)}>
                   <canvas ref={cv} className="cvx" aria-label={t("Lưới mũi dệt")} />
                   <canvas ref={ov} className="cvx" style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none" }} />
@@ -820,7 +841,7 @@ function Studio() {
                   <h3 id="pg-color">{t("Màu và độ sạch")}</h3>
                   <ParamField id="sColors" label={t("Số màu sợi")} value={set.colors} min={2} max={Math.max(2, Math.min(P.pal.length, G.maxColors))} unit={t("màu")}
                     help={t("Gộp màu về màu gần nhất. Tối đa {n} màu (giới hạn số màu mỗi hàng).", { n: G.maxColors })} onChange={(v) => setSet("colors", v)} />
-                  <ParamField id="sClean" label={t("Độ sạch nhiễu")} value={set.clean} min={0} max={8} unit={t("mũi")}
+                  <ParamField id="sClean" label={t("Xóa chấm lẻ")} value={set.clean} min={0} max={8} unit={t("mũi")}
                     help={t("Xóa cụm lẻ nhỏ hơn N mũi.")} onChange={(v) => setSet("clean", v)} />
                 </section>
                 <section className="pgroup" aria-labelledby="pg-back">
@@ -828,9 +849,9 @@ function Studio() {
                   <div className="pfield">
                     <div className="pfield-head"><label htmlFor="sBack">{t("Kiểu mặt sau")}</label><GuideHint id="mat-sau" /></div>
                     <select id="sBack" className="pselect" value={set.back ?? "float"} onChange={(e) => setSet("back", e.target.value as BackStyle)}>{BACK_STYLES.map(([k, l]) => <option key={k} value={k}>{t(l)}</option>)}</select>
-                    <p className="phelp">{set.back === "bag" ? t("Mặt sau đặc, không kiểm float.") : t("Mắt chim và thang tạm dùng cùng ngưỡng float, chờ thợ xác nhận.")}</p>
+                    <p className="phelp">{set.back === "bag" ? t("Mặt sau đặc, không kiểm sợi dài mặt sau.") : t("Mắt chim và thang tạm dùng cùng ngưỡng sợi dài mặt sau, chờ thợ xác nhận.")}</p>
                   </div>
-                  <ParamField id="sFloat" label={t("Ngưỡng float")} value={set.fl} min={3} max={9} def={G.fl} unit={t("mũi")} extra={<GuideHint id="float" />}
+                  <ParamField id="sFloat" label={t("Sợi dài mặt sau tối đa")} value={set.fl} min={3} max={9} def={G.fl} unit={t("mũi")} extra={<GuideHint id="float" />}
                     help={t("Sợi trôi mặt sau dài hơn N mũi thì báo. Mặc định {gauge}: {fl} (khoảng {a}–{b}, số tạm).", { gauge: P.gauge, fl: G.fl, a: G.flRange[0], b: G.flRange[1] })} onChange={(v) => setSet("fl", v)} />
                 </section>
                 <section className="pgroup" aria-labelledby="pg-cell">

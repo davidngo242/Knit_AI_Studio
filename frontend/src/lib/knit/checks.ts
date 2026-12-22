@@ -32,13 +32,13 @@ export function checkGrid(P: Project, g: GridResult, set: Settings, G: GaugeInfo
     ? { l: "warn", t: t("Bo 1×1"), d: t("Bo lệch {n} mũi so với thứ tự mặt phải/trái xen kẽ. Kiểm lại hàng bo.", { n: g.ribBad }), kind: "rib", params: { count: g.ribBad } }
     : { l: "ok", t: t("Bo 1×1"), d: t("Mặt phải/trái xen kẽ đúng.") });
   // AG-008: bag back never checks floats, even if the caller passes a non-empty g.list.
-  if (set.back === "bag") L.push({ l: "ok", t: t("Float dài"), d: t("Mặt sau bag đặc, không kiểm float.") });
+  if (set.back === "bag") L.push({ l: "ok", t: t("Sợi dài mặt sau"), d: t("Mặt sau bag đặc, không kiểm sợi dài mặt sau.") });
   else if (g.list.length) {
     const f = g.list[0];
     const hard = G.floatLimits?.[set.back as keyof NonNullable<GaugeInfo["floatLimits"]>]?.range[1] ?? G.flRange[1];
     const longest = Math.max(...g.list.map((x) => x[2] - x[1] + 1));
-    L.push({ l: longest > hard ? "err" : "warn", t: t("Float dài"), d: t("{n} đoạn sợi ngầm dài hơn {fl} mũi, đầu tiên ở hàng {row}, kim {needle}.", { n: g.list.length, fl: set.fl, row: rowNo(P, f[0]), needle: f[1] + 1 }), act: "apply", kind: "float", params: { count: g.list.length, limit: set.fl, value: f[2] - f[1] + 1, row: rowNo(P, f[0]), needle: f[1] + 1 } });
-  } else L.push({ l: "ok", t: t("Float dài"), d: t("Không còn sợi ngầm vượt {fl} mũi.", { fl: set.fl }) });
+    L.push({ l: longest > hard ? "err" : "warn", t: t("Sợi dài mặt sau"), d: t("{n} đoạn sợi ngầm dài hơn {fl} mũi, đầu tiên ở hàng {row}, kim {needle}.", { n: g.list.length, fl: set.fl, row: rowNo(P, f[0]), needle: f[1] + 1 }), act: "apply", kind: "float", params: { count: g.list.length, limit: set.fl, value: f[2] - f[1] + 1, row: rowNo(P, f[0]), needle: f[1] + 1 } });
+  } else L.push({ l: "ok", t: t("Sợi dài mặt sau"), d: t("Không còn sợi ngầm vượt {fl} mũi.", { fl: set.fl }) });
   if (g.adj.length) {
     const a = g.adj[0];
     L.push({ l: "err", t: t("Mũi bắt sợi liền nhau"), d: t("{n} chỗ hai mũi bắt sợi liền nhau, đầu tiên ở hàng {row}, kim {needle}. Dễ thủng vải.", { n: g.adj.length, row: rowNo(P, a[0]), needle: a[1] + 1 }), act: "adj", kind: "adjacent_tuck", params: { count: g.adj.length, row: rowNo(P, a[0]), needle: a[1] + 1 } });

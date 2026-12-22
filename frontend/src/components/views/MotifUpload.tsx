@@ -43,7 +43,7 @@ export default function MotifUpload({ name0, gauge, onDone }: { name0: string; g
         <label className="muted" style={{ fontSize: 12.5 }}>{t("Số màu")} <select className="input" style={{ width: 60 }} value={nColors} onChange={(e) => setNColors(Number(e.target.value))}>{[2, 3, 4].map((n) => <option key={n}>{n}</option>)}</select></label>
         <button className="btn sm primary" onClick={save} disabled={busy}>{busy ? <><span className="spin" />{t("Đang chuyển…")}</> : t("Thêm vào kho")}</button>
       </div>
-      <small>{t("Ảnh chuyển thành lưới mũi trên máy chủ KnitAI của xưởng và được kiểm float. Họa tiết mang nhãn “chưa dệt thử” cho tới khi xưởng dệt đạt.")}</small>
+      <small>{t("Ảnh chuyển thành lưới mũi trên máy chủ KnitAI của xưởng và được kiểm sợi dài mặt sau. Họa tiết mang nhãn “chưa dệt thử” cho tới khi xưởng dệt đạt.")}</small>
       {err && <p className="field-err" role="alert"><Icon n="alert" />{err}</p>}
     </div>
   );

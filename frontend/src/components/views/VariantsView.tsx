@@ -87,10 +87,10 @@ export default function VariantsView() {
               <div className="body">
                 <h3>{v.id}. {t(v.n)}{v.rec && <span className="pill info" title={t("Chọn theo luật: ít lỗi nhất, hòa thì giữ nhiều màu nhất")}>{t("AI khuyên dùng")}</span>}</h3>
                 <p>{t(v.d)}</p>
-                {v.rec && <p style={{ fontSize: 13, color: "var(--accent)" }}><b>{t("Vì sao:")}</b> {t("Ít lỗi nhất ({f} float, {a} lỗi mũi) mà vẫn giữ {k} màu.", { f: g.list.length, a: g.adj.length, k: g.k })}</p>}
+                {v.rec && <p style={{ fontSize: 13, color: "var(--accent)" }}><b>{t("Vì sao:")}</b> {t("Ít lỗi nhất ({f} chỗ sợi dài mặt sau, {a} lỗi mũi) mà vẫn giữ {k} màu.", { f: g.list.length, a: g.adj.length, k: g.k })}</p>}
                 <dl className="metrics">
                   <dt>{t("Số màu sợi")}</dt><dd>{g.k} · {P.names.slice(0, g.k).map((n) => t(n)).join(", ")}</dd>
-                  <dt>{t("Float > {n} mũi", { n: v.set.fl })}</dt><dd className={fcls}>{g.list.length}{v.tuck && v.rawFloats ? " " + t("(đã chèn {n} mũi bắt sợi)", { n: v.sedits.length }) : ""}</dd>
+                  <dt>{t("Sợi dài mặt sau > {n} mũi", { n: v.set.fl })}</dt><dd className={fcls}>{g.list.length}{v.tuck && v.rawFloats ? " " + t("(đã chèn {n} mũi bắt sợi)", { n: v.sedits.length }) : ""}</dd>
                   <dt>{t("Màu tối đa mỗi hàng")}</dt><dd className={g.maxc > G.maxColors ? "bad" : "good"}>{g.maxc}</dd>
                   <dt>{t("Lỗi mũi")}</dt><dd className={g.adj.length ? "bad" : "good"}>{g.adj.length ? t("{n} chỗ", { n: g.adj.length }) : t("Không có")}</dd>
                 </dl>
@@ -100,7 +100,7 @@ export default function VariantsView() {
           );
         })}
       </div>
-      <p className="muted" style={{ fontSize: 13, marginTop: 14 }}>{t("Số liệu đếm thật trên lưới vừa dựng. Ngưỡng float và mật độ hàng là số tạm, chờ khảo sát xưởng.")}</p>
+      <p className="muted" style={{ fontSize: 13, marginTop: 14 }}>{t("Số liệu đếm thật trên lưới vừa dựng. Ngưỡng sợi dài mặt sau và mật độ hàng là số tạm, chờ khảo sát xưởng.")}</p>
     </section>
   );
 }

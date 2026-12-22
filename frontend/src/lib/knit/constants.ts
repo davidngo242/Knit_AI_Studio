@@ -36,6 +36,7 @@ const HEM: PartDef = { id: "hem", n: "Bo gấu", piece: "hemband", w: 50, h: 8 }
 const BACK: PartDef = { id: "back", n: "Thân sau", piece: "back", w: 50, h: 62 };
 /* Kích thước tạm, chưa có số xưởng (câu hỏi trong Phiếu chốt). Bộ mới xếp theo sản phẩm, mỗi sản phẩm nhiều chi tiết. */
 export const PRODUCTS: ProductDef[] = [
+  { id: "collar", n: "Bo cổ polo", g: "12G", parts: [{ ...NECK }] },
   { id: "round", n: "Áo len cổ tròn", g: "7G", parts: [{ id: "front", n: "Thân trước", piece: "body", w: 50, h: 62 }, BACK, SLV, CUFF, NECK, HEM] },
   { id: "polo", n: "Áo polo", g: "12G", parts: [{ id: "front", n: "Thân trước", piece: "front", w: 48, h: 62, g: "12G" }, { ...BACK, g: "12G" }, { ...SLV, g: "12G" }, { ...CUFF }, { ...NECK }, { id: "placket", n: "Nẹp", piece: "placket", w: 5, h: 55 }] },
   { id: "vneck", n: "Áo cổ V", g: "7G", parts: [{ id: "front", n: "Thân trước", piece: "vneck", w: 50, h: 62 }, BACK, SLV, CUFF, NECK, HEM] },
@@ -107,9 +108,11 @@ export const FALLBACK_GAUGES: Record<"7G" | "12G", GaugeInfo> = {
 /** Nhãn ngắn dùng chung cho nút tự chèn mũi bắt sợi ở Studio và Xuất xưởng (AG-012). */
 export const AUTO_TUCK_LABEL = "Tự chèn mũi bắt sợi";
 
+/** Máy xuất file. Mặc định (phần tử đầu) là máy đang dệt thật ở xưởng: Weihuan, Jinhao, nạp `.000` qua KnitPaint
+ *  (id `apex3` = hồ sơ BMP KnitPaint ở backend). HQ-PDS, Raynen chưa nạp thử, không còn ở vị trí mặc định (David 22/12). */
 export const MACHINES = [
+  { id: "apex3", label: "KnitPaint → .000 (Weihuan WSG122SV, Jinhao GD-H122S)" },
   { id: "hq_pds", label: "Hengqiang HQ-PDS" },
-  { id: "apex3", label: "Shima Seiki APEX3 / KnitPaint" },
   { id: "raynen", label: "Raynen KnitCAD" },
 ] as const;
 

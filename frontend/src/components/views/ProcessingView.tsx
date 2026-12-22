@@ -15,7 +15,7 @@ const STEPS: [string, string][] = [ // dịch khi hiển thị
   ["Lấy mẫu lại theo mật độ kim × hàng (resample)", "Engine"],
   ["Giảm màu theo giới hạn số màu (quantize)", "Engine"],
   ["Làm sạch nhiễu (denoise)", "Engine"],
-  ["Kiểm float, chèn mũi bắt sợi, dựng 3 phương án", "Engine + luật"],
+  ["Kiểm sợi dài mặt sau, chèn mũi bắt sợi, dựng 3 phương án", "Engine + luật"],
 ];
 
 export default function ProcessingView() {

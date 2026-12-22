@@ -72,7 +72,7 @@ export default function MotifKho({ online, toast }: { online: boolean | null; to
             </div>
           ) : <b>{b.name}</b>}
           <span className="meta">{b.width}×{b.height} {t("mũi")} · {t(b.label_text)}{b.count && b.count > 1 ? " · " + t("gặp {n} lần", { n: b.count }) : ""}</span>
-          {fl && <span className={"pill " + (fl.ok ? "ok" : "warn")}>{fl.ok ? t("Float ≤ {n} mũi", { n: fl.limit }) : t("Float dài nhất {a} mũi, vượt {n}", { a: fl.max_float, n: fl.limit })}</span>}
+          {fl && <span className={"pill " + (fl.ok ? "ok" : "warn")}>{fl.ok ? t("Sợi dài mặt sau ≤ {n} mũi", { n: fl.limit }) : t("Sợi dài mặt sau tới {a} mũi, vượt {n}", { a: fl.max_float, n: fl.limit })}</span>}
           {!b.id.startsWith("seed-") && (
             <div className="acts">
               {b.status === "unnamed" && <button className="btn sm primary" onClick={() => save(b)}>{t("Lưu tên")}</button>}

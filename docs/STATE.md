@@ -31,12 +31,13 @@ Test gần nhất: `pytest -q` 966 pass, 2 skip, 1 xfail (22/12); G1-EVAL 20/20 
    Sửa AG-098 (gói xuất Studio bỏ lớp mũi) trước khi dùng gói đó để dệt.
 2. David: gom `.DAT` cũ có hoa văn hình (tuần lộc, cây thông, chữ Noel...), nạp ở Thư viện › Cắt họa tiết từ .DAT cũ (hoặc `python -m app.library.motifs import-dat THƯ_MỤC --gauge 12G`), đặt tên từng khối.
 3. Máy xưởng: tải model ONNX (`scripts/rag/fetch_models.py`) để bật tìm theo nghĩa cho cả kho tri thức và kho họa tiết.
-4. Tuần 3: David chọn phiếu Nháp UI-009..013 để giao (API Claude làm trước, màn Antigravity sau).
+4. Kế hoạch tới G1 (David duyệt 22/12): trước 25/12 làm Studio xuất `.DAT` đủ màu và mũi (AG-098, UI-010), UI-009, tự lưu nháp, miếng vuông 12G đo mật độ; tuần 28/12 làm một dự án đủ 5 mảnh áo, UI-013, chỉnh ngưỡng; tuần 04/01 làm màn cho nhân viên mẫu, UI-011. UI-012 sau G1. Danh sách và tiêu chí: https://claude.ai/artifact/6a8GCwgxmTFHnxuYDnMrwS
 5. Chờ David duyệt: bản nháp bộ luật chung tầng tài khoản `docs/bo-luat-chung/` (16/12).
 6. Mọi tính năng Bộ não làm thử trước trên tab Bộ não AI của Dash Knit (David 20/12).
 
 ## Quyết định gần nhất (đủ ở spec A5)
 
+- 22/12 (David): G1 = 2 mẫu cũ + 1 áo cổ tròn 12G may thành phẩm; người dùng chính là nhân viên làm mẫu; xưởng chỉ cuối tuần, phần mềm không chờ; prototype cập nhật gộp mỗi cuối tuần tới G1.
 - 20/12: Bộ não làm sớm kho họa tiết + RAG + câu gõ tự do; model ngôn ngữ chỉ chọn mã khối trong kho; fine-tune vẫn sau G2 (SPEC-BONAO-01 mục 2.8).
 - 17/12 (David): miếng dệt thử dùng chữ KHÔNG dấu, in hoa, vị trí ngẫu nhiên.
 - 16/12: chữ trên `.DAT` có sẵn mặc định chỉ dùng cặp mã 1/2; mã 3, 51, 52 phải bật cho phép. Mã 100–199 trong vùng kim luôn là lỗi đỏ (P5). Mã 2xx là màu đăng ký package.

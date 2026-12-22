@@ -2,6 +2,8 @@
 
 Cập nhật 22/12/2026 (giờ VN). Mỗi loại tri thức có **một nơi chính**; nơi khác chỉ trỏ tới, không chép lại.
 
+**Mở hằng ngày:** chỉ một trang, [Dash Knit](https://claude.ai/artifact/QSFsHwgX7TZVf8LoC4qSns) (David 22/12): đang ở đâu, việc tiếp theo, việc chờ anh. Các tài liệu dưới đây mở từ đó khi cần.
+
 **Thuật ngữ MVP, G0, G1, G2, v1.5:** chỉ định nghĩa ở spec, mục "Lộ trình & các cổng kiểm chứng", bảng "Thuật ngữ" (`spec-knit-ai-design.html#thuat-ngu`). Tài liệu khác chỉ trỏ về đó.
 
 ## 1. Cho David, người dùng và BA (giữ như hiện tại)

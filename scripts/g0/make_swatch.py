@@ -22,9 +22,9 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "backend"))
 
-from engine import dat_check, dat_split  # noqa: E402
-from engine.dat_io import DatImage, read_dat, read_dat_file, write_checked  # noqa: E402
-from engine.dat_text import find_pieces  # noqa: E402
+from engine import dat_check, dat_split
+from engine.dat_io import DatImage, read_dat, read_dat_file, write_checked
+from engine.dat_text import find_pieces
 
 PIECE, SIZE = 3, (185, 441)      # find_pieces number and needles x rows of the source sleeve
 FIRST, NEEDLES = 25, 134         # needles in work at both ends of the sleeve

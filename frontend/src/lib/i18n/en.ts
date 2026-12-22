@@ -1358,7 +1358,7 @@ export const EN: Record<string, string> = {
   "Bước 4: nạp ảnh, chọn mẫu gốc + câu biến tấu, hoặc gõ mô tả.": "Step 4: upload a photo, pick a base pattern + remix sentence, or type a description.",
   "Bộ mảnh và số đo theo size là gợi ý của bộ luật (số tạm, chờ bảng size của xưởng); sửa tay từng dòng được.": "Pieces and size measurements are rule-set suggestions (provisional until the workshop size chart); each row can be edited by hand.",
   "AI đọc câu mô tả tiếng Việt và rút ra họa tiết, màu, chữ.": "AI reads the Vietnamese description and extracts motif, colours and text.",
-  "Số đo ở bước 2 chưa nối sang màn Tính dáng & nhảy size.": "Step 2 measurements are not yet linked to the Shaping & grading screen.",
+  "Lịch tăng giảm từng hàng và mật độ đo từ miếng thử chưa có màn riêng.": "Row-by-row increase/decrease schedule and swatch density have no screen of their own yet.",
   "Nút hủy quay về bước 4, giữ nguyên đầu vào.": "The cancel button returns to step 4 and keeps the inputs.",
   ...CODE_EN,
   ...GROUP_EN,

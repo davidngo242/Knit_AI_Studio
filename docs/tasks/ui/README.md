@@ -13,7 +13,7 @@
 | [UI-007](UI-007.md) | Studio, menu | Xong (PR 114) | Chữ nhỏ dưới 11px và tương phản thấp (quét Impeccable, 10 mục) |
 | [UI-008](UI-008.md) | Xuất xưởng | Xong (PR 212) | Màn “Ghi chữ vào bo cổ” (tuần 2, cắt được nếu trễ) |
 | [UI-AUDIT](UI-AUDIT.md) | Toàn app | Xong (PR #220; sửa ở PR #222) | Rà giao diện trước buổi xưởng 19/12, chỉ ghi lỗi vào `ISSUES.md`, không sửa code |
-| [UI-009](UI-009.md) | Xuất xưởng, Ghi chữ | Đang làm | Kiểm trước khi lên máy (P5): API rồi khóa nút tải khi có lỗi đỏ (Cần cho G1) |
+| [UI-009](UI-009.md) | Thư viện, Ghi chữ .DAT | Review | Kiểm trước khi lên máy (P5): API rồi khóa nút tải khi có lỗi đỏ (Cần cho G1) |
 | [UI-010](UI-010.md) | Xuất xưởng | Xong (22/12) | Gói xuất có `.DAT` đủ lớp màu và lớp mũi, phiếu đọc số từ file (Cần cho G1) |
 | [UI-011](UI-011.md) | Studio, Tạo mới | Nháp | Mẫu con và chữ lấy từ backend, chữ đúng kim cho UAT-01 (Cần cho G1) |
 | [UI-012](UI-012.md) | Tạo mới, Studio, Xuất xưởng | Nháp | Nối dựng lưới và kiểm lỗi sang engine Python (tuần 3; Nên) |

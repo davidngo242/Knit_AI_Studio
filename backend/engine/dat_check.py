@@ -164,7 +164,7 @@ def _check_codes(bed: np.ndarray, piece: Piece) -> list[Finding]:
     return out
 
 
-def _check_frames(img: DatImage, pieces: list[Piece]) -> list[Finding]:
+def check_frames(img: DatImage, pieces: list[Piece]) -> list[Finding]:
     """Rows that :func:`find_pieces` leaves out, so no other check looks at them.
 
     Complete frames alternate left block, right block along a row; anything else is a damaged label.
@@ -291,7 +291,7 @@ def check_dat(img: DatImage, limits: Limits, source: DatImage | None = None, *, 
         rep.not_run["max_carrier"] = "bản vẽ không có Option Line"
         rep.findings.append(Finding(WARNING, "option_line", "Bản vẽ không có Option Line: cò, độ chặt do KnitPaint Auto "
                                     "Process đặt, chưa kiểm được ở đây"))
-    rep.findings += _check_frames(img, rep.pieces)
+    rep.findings += check_frames(img, rep.pieces)
     for p in rep.pieces:
         bed = p.bed(img.cells)
         if p.option_line:

@@ -2,7 +2,8 @@
 
 For each source ``.DAT`` (a file or a folder): write the text with :mod:`engine.dat_text`, check the
 result with :mod:`engine.dat_check` against the source, and save, per file, in one folder:
-the source copy, the new ``.DAT``, before/after pictures, the cell-diff report and the check report.
+the source and the new ``.DAT`` (both hold only the piece with the text, :mod:`engine.dat_split`),
+before/after pictures, the cell-diff report and the check report.
 ``TONG-KET.md`` sums up every file and the two automatic "ready to weave" conditions
 (only the text changed; 0 red findings). Nothing here writes ``.000``; the result stays
 "thử nghiệm, chưa dệt kiểm chứng" until the workshop run.
@@ -22,6 +23,7 @@ from engine import dat_check, pixel_font
 from engine.dat2png import find_dat
 from engine.dat_check import CheckReport
 from engine.dat_io import STATUS_LABEL, DatFormatError
+from engine.dat_split import single_piece
 from engine.dat_text import DatTextError, TextResult, write_text
 
 
@@ -33,6 +35,7 @@ class FileResult:
     text: TextResult | None = None
     check: CheckReport | None = None
     files: list[str] = field(default_factory=list)
+    dropped: int = 0                # other pieces of the source drawing, left out of both .DAT files
 
     @property
     def only_text_changed(self) -> bool:
@@ -81,6 +84,8 @@ def diff_report_md(r: FileResult) -> str:
         f"{box['width']} kim × {box['height']} hàng, cách đáy {box['y_from_bottom']} hàng",
         f"- Mã nền: {rep['background_codes']}; mã chữ: {rep['ink_code']}; nền phẳng: {'có' if rep['panel'] else 'không'}",
         f"- Vùng được phép đổi: x={rep['region']['x']} y={rep['region']['y']} {rep['region']['width']} × {rep['region']['height']}",
+        *([f"- Hai file `.DAT` chỉ chứa mảnh {piece['index']}; {r.dropped} mảnh khác của bản vẽ gốc không đưa vào"]
+          if r.dropped else []),
         "", "| Mục | Giá trị |", "|---|---|",
         f"| Số ô đổi (tổng) | {d['changed']} |",
         f"| **Ô đổi ngoài vùng chữ** | **{d['outside']}** |",
@@ -101,19 +106,22 @@ def process_file(path: Path, name: str, text: str, out: Path, folder: str, limit
     try:
         src = path.read_bytes()
         res.text = write_text(src, text, **opts)
+        one = single_piece(src, res.text.data, res.text.report["piece"]["index"], Path(name).stem)
     except (DatTextError, DatFormatError, OSError) as e:
+        res.text = None
         res.error = str(e)
         aside = set_aside(out / folder)
         if aside:
             res.error += f" (file lần chạy trước đã đổi tên thành {', '.join(aside)}, không dùng)"
         return res
-    res.check = dat_check.check_bytes(res.text.data, limits, src, name=f"{name} (KNITAI)", source_name=name)
+    res.check = dat_check.check_bytes(one.edited, limits, one.source, name=f"{name} (KNITAI)", source_name=name)
     d = out / folder
     d.mkdir(parents=True, exist_ok=True)
-    stem = Path(name).stem
+    stem = one.stem
+    res.dropped = one.dropped
     items = {
-        f"{stem}-GOC.DAT": src,
-        f"{stem}-KNITAI.DAT": res.text.data,
+        f"{stem}-GOC.DAT": one.source,
+        f"{stem}-KNITAI.DAT": one.edited,
         f"{stem}-truoc.png": res.text.before_png,
         f"{stem}-sau.png": res.text.after_png,
         f"{stem}-bao-cao-so-o.md": diff_report_md(res).encode("utf-8"),

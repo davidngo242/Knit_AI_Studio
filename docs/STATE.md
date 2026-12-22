@@ -1,6 +1,6 @@
 # STATE: điểm vào cho phiên mới
 
-Cập nhật: 22/12/2026 (giờ VN), sau khi thêm nhận diện mảnh trong `.DAT` và đưa cách vẽ mới của Bộ não vào engine. Phiên nào xong việc thì sửa file này (dưới 60 dòng, chỉ hiện trạng; lịch sử ở spec B4/P4 và git log).
+Cập nhật: 22/12/2026 (giờ VN), sau khi thêm bộ tách mỗi mảnh một file `.DAT`. Phiên nào xong việc thì sửa file này (dưới 60 dòng, chỉ hiện trạng; lịch sử ở spec B4/P4 và git log).
 
 Luật file khách (17/12): `customer/` (pm.zip, G0.x) được commit (repo private; đổi sang public phải gỡ trước); chỉ `customer/_out/` gitignore; Antigravity chỉ đọc; David tự `git add` file khách, Claude không tự thêm, không gửi lên dịch vụ AI online.
 
@@ -21,12 +21,14 @@ Luật file khách (17/12): `customer/` (pm.zip, G0.x) được commit (repo pri
 | UI-KHOP | Khớp local với prototype (21/12) | Đã merge PR #238: rail chia 4 nhóm, dòng máy thêm khổ 48 inch, nút “Dáng & nhảy size”, 3 thẻ nguồn ảnh; Studio đã khớp. Prototype thêm Bộ não tự vẽ + kho họa tiết. Rail: thẻ máy ghi đủ Weihuan WSG122SV · Jinhao GD-H122S + nạp qua KnitPaint, nút ngôn ngữ liền khối, thanh dưới màn hẹp 5 cột (PR 21/12 sau #238). App local còn rail phẳng là bản build cũ: chạy `scripts\start.ps1 -Rebuild` trên PC |
 | TU-VE | Bộ não tự vẽ họa tiết kho chưa có (David giao 20/12) | Đã merge PR #233; PR #235 khóa xuất `.DAT` với kết quả chưa duyệt (tab Bộ não, Dash Knit). `engine/motif_draw.py` (tự sửa: mũi đỡ sợi, màu mỗi hàng, khổ), `engine/pictograms.py` (33 hình dựng sẵn), `app/ai/draw.py`, API `/api/motifs/draw`, `/api/motifs/draw/save`, khung `MotifDraw.tsx`; thử trên Dash Knit: `scripts/dash/page/brain-draw.js`. Đặc tả SPEC-BONAO-01 mục 2.9. 22/12: David duyệt cách vẽ mới, đã vào engine: `engine/motif_shapes.py` (hình bằng khối, đúng tỉ lệ vải, rải đều mũi đỡ), 33 hình; `brain-draw.js` ra cùng lưới. Còn: David chọn có nạp kho biểu tượng mở (0 token) không; đo hình model vẽ thật; dệt thử một khối tự vẽ |
 | MANH-DAT | Nhận diện thân, tay, cổ, nẹp trong `.DAT`, ảnh tổng đánh số | `engine/piece_kinds.py` (22/12), chạy trên 12 `.DAT` của pm.zip; chi tiết `docs/ky-thuat/03-dinh-dang-file.md` mục 2.3a. Còn: David chấm nhãn, rồi mới nối vào màn Ghi chữ và `/api/dat/inspect` |
+| TACH-MANH | Mỗi mảnh một file `.DAT` | `engine/dat_split.py`, API `/api/dat/split`, nút ở Xuất xưởng (22/12); ghi chữ và `workshop_pack` cũng chỉ ra một mảnh; gói BMP từ chối lưới có nhiều mảnh rời. 12 `.DAT` cũ ra 108 file, không mất ô. Còn: mở và Auto Process trong KnitPaint. Chi tiết `docs/ky-thuat/03-dinh-dang-file.md` mục 2.5 |
 
-Test gần nhất: `pytest -q` 933 pass, 2 skip, 1 xfail (22/12, soi lỗi `.DAT`); G1-EVAL 20/20 hai vòng; bộ câu gõ tự do 20/20 + 4/4 (`docs/test-log/tu-do-eval.md`); frontend lint, 85 test, build pass (21/12).
+Test gần nhất: `pytest -q` 958 pass, 2 skip, 1 xfail (22/12, tách mảnh); G1-EVAL 20/20 hai vòng; bộ câu gõ tự do 20/20 + 4/4 (`docs/test-log/tu-do-eval.md`); frontend lint, 85 test, build pass (21/12).
 
 ## Việc tiếp theo
 
-1. David: lấy 2–3 `.DAT` bo cổ polo 12G cũ đã dệt đạt; chạy `python -m engine.workshop_pack` trên đó; đủ 7 điều kiện "Sẵn sàng dệt" (kế hoạch tuần 2, mục 5) rồi họp duyệt G0.
+1. Buổi xưởng 26–27/12: 12 `.DAT` cũ đều đã dệt đạt (David 22/12). Bộ file bo cổ dựng từ `MAU 3` mảnh 15, chữ `KIM 12G`; mở trong KnitPaint, Auto Process, đủ 7 điều kiện "Sẵn sàng dệt" rồi dệt và họp duyệt G0.
+   Sửa AG-098 (gói xuất Studio bỏ lớp mũi) trước khi dùng gói đó để dệt.
 2. David: gom `.DAT` cũ có hoa văn hình (tuần lộc, cây thông, chữ Noel...), nạp ở Thư viện › Cắt họa tiết từ .DAT cũ (hoặc `python -m app.library.motifs import-dat THƯ_MỤC --gauge 12G`), đặt tên từng khối.
 3. Máy xưởng: tải model ONNX (`scripts/rag/fetch_models.py`) để bật tìm theo nghĩa cho cả kho tri thức và kho họa tiết.
 4. Tuần 3: David chọn phiếu Nháp UI-009..013 để giao (API Claude làm trước, màn Antigravity sau).

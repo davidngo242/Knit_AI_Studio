@@ -246,9 +246,12 @@ def test_api_inspect_and_text():
     assert r.status_code == 200
     body = r.json()
     direct = write_text(src, "KIM", piece=2, panel=True)
-    assert base64.b64decode(body["dat_base64"]) == direct.data
+    # the file for the machine holds only the piece with the text (David 22/12: one piece per file)
+    out, whole = dat_io.read_dat(base64.b64decode(body["dat_base64"])), dat_io.read_dat(direct.data)
+    (only,), piece = find_pieces(out), find_pieces(whole)[1]
+    assert np.array_equal(only.bed(out.cells), piece.bed(whole.cells)) and body["pieces_left_out"] == 1
     assert body["report"] == direct.report
-    assert body["filename"] == "Co_ao-KNITAI.DAT"
+    assert body["filename"] == "Co_ao-M02-PHU-KNITAI.DAT"
     assert body["before_png"].startswith("data:image/png;base64,")
 
 

@@ -45,6 +45,33 @@ const RULES: [RegExp, string][] = ([
   [`Chữ cách mép mảnh hoặc ô không phải mũi trơn dưới ${N} ô, nét ngoài cùng dễ méo hoặc tuột mũi`, "The text is less than $1 cells from the piece edge or from cells that are not plain stitches, so the outer strokes may distort or drop stitches"],
   ["Bản vẽ có Option Line nhưng không tách được mảnh nào", "The drawing has an Option Line but no piece could be separated"],
   [`Không tách được từng mảnh: ${N} hàng có khối Option Line hỏng hoặc thiếu một bên, hàng đầu tiên y=${N}: các hàng này không thuộc mảnh nào nên chưa được kiểm`, "The pieces cannot be separated: $1 rows have a damaged or one-sided Option Line block, first at row y=$2; these rows belong to no piece, so they were not checked"],
+  // Kiểm trước khi lên máy (backend/engine/dat_check.py), trả trong report.check của /api/dat/text (UI-009)
+  [`Dùng ${N} tổ hợp cò khác nhau \\(R3: ${ANY}\\), nhiều hơn MaxCarrier ${N} của hồ sơ KnitPaint SES122S\\. Hỏi thợ số cò thật`, "Uses $1 different yarn carrier sets (R3: $2), more than MaxCarrier $3 of the KnitPaint SES122S profile. Ask the technician for the real carrier count"],
+  [`R3 có giá trị ${ANY} lớn hơn ${N}: R3 là chỉ mục tổ hợp cò, không phải số cò`, "R3 has values $1 above $2: R3 is a yarn carrier set index, not a carrier number"],
+  ["Vùng kim của mảnh trống, không có mũi nào", "The needle area of the piece is empty, it has no stitches"],
+  [`Mảnh rộng ${N} kim, giường kim ${ANY} có ${N} kim \\(số tạm, chờ đếm ở xưởng\\)`, "The piece is $1 needles wide; the $2 needle bed has $3 needles (provisional, to be counted at the workshop)"],
+  [`Mã điều khiển nằm trong vùng kim \\(mã: số ô\\) ${ANY}, ô đầu tiên x=${N}, y=${N}\\. Mã 100 đến 199 chỉ được ở cột chức năng; màu 101 trở lên của Jacquard, Intarsia phải qua Dev\\. trong KnitPaint trước`, "Control codes inside the needle area (code: cells) $1, first cell x=$2, y=$3. Codes 100 to 199 belong only in the function columns; Jacquard and Intarsia colours 101 and up must go through Dev. in KnitPaint first"],
+  [`Màu đăng ký package \\(mã: số ô\\) ${ANY}: nghĩa do KnitPaint của xưởng định nghĩa, bộ kiểm không dịch`, "Registered package colours (code: cells) $1: their meaning is set by the workshop's KnitPaint; the checker does not interpret them"],
+  [`${N} hàng có khối Option Line hỏng hoặc thiếu một bên, hàng đầu tiên y=${N}: các hàng này không thuộc mảnh nào nên chưa được kiểm`, "$1 rows have a damaged or one-sided Option Line block, first at row y=$2: these rows belong to no piece, so they were not checked"],
+  [`Khối hẹp ${N} kim, ${N} hàng ở x=${N}, y=${N} chưa được kiểm \\(dưới ${N} kim không tính là mảnh\\)`, "A narrow block of $1 needles, $2 rows at x=$3, y=$4 was not checked (under $5 needles does not count as a piece)"],
+  [`Khổ bản vẽ ${N} × ${N} khác file gốc ${N} × ${N}`, "Drawing size $1 × $2 differs from the original file $3 × $4"],
+  ["Header khác file gốc", "The header differs from the original file"],
+  ["Bảng màu khác file gốc", "The palette differs from the original file"],
+  [`Khung mảnh \\(Option Line\\) khác file gốc: ${N} mảnh, file gốc ${N} mảnh`, "Piece frames (Option Line) differ from the original file: $1 pieces, the original has $2"],
+  [`Option Line khác file gốc ở cột ${ANY} \\(${N} ô\\)`, "The Option Line differs from the original file in columns $1 ($2 cells)"],
+  [`${N} ô ngoài vùng kim và Option Line khác file gốc, ô đầu tiên x=${N}, y=${N}`, "$1 cells outside the needle area and Option Line differ from the original file, first cell x=$2, y=$3"],
+  [`${N} ô trong vùng kim khác file gốc`, "$1 cells in the needle area differ from the original file"],
+  [`Sợi bỏ qua quá ${N} kim giữa hai mũi dệt \\(ngưỡng ${ANY} tạm\\): ${N} hàng, dài nhất ${N} kim ở x=${N}, y=${N}`, "Yarn floats over more than $1 needles between two knit stitches (provisional $2 limit): $3 rows, longest $4 needles at x=$5, y=$6"],
+  [`Cò có thể phải kéo sợi từ ${N} kim trở lên giữa hai vùng dệt \\(K11, ngưỡng sổ tay Hengqiang, có chỗ trên ${N} kim, chưa tách được cò nào dệt vùng nào\\): ${N} hàng, dài nhất ${N} kim ở x=${N}, y=${N}`, "A carrier may have to pull yarn $1 needles or more between two knitted areas (K11, Hengqiang manual limit, some over $2 needles; which carrier knits which area is not separated yet): $3 rows, longest $4 needles at x=$5, y=$6"],
+  [`Cò có thể phải kéo sợi từ ${N} kim trở lên giữa hai vùng dệt \\(K11, ngưỡng sổ tay Hengqiang, chưa tách được cò nào dệt vùng nào\\): ${N} hàng, dài nhất ${N} kim ở x=${N}, y=${N}`, "A carrier may have to pull yarn $1 needles or more between two knitted areas (K11, Hengqiang manual limit; which carrier knits which area is not separated yet): $2 rows, longest $3 needles at x=$4, y=$5"],
+  [`Không so được với file gốc: ${ANY}`, "Could not compare with the original file: $1"],
+  [`Không đọc được file \\.DAT: ${ANY}`, "Cannot read the .DAT file: $1"],
+  // Lý do “chưa kiểm” (not_run)
+  ["không có file gốc để so", "no original file to compare with"],
+  ["không tách được mảnh", "the pieces could not be separated"],
+  ["bản vẽ không có Option Line", "the drawing has no Option Line"],
+  ["không đọc được file", "the file could not be read"],
+  [`file gốc: ${ANY}`, "original file: $1"],
 ] as [string, string][]).map(([re, en]) => [new RegExp(`^${re}$`, "s"), en]);
 
 /** Câu lỗi hoặc cảnh báo của /api/dat/* theo ngôn ngữ; câu chưa có mẫu thì giữ nguyên. */

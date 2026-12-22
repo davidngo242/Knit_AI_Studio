@@ -347,6 +347,8 @@ export interface DatTextOptions {
   rotate180?: boolean;
   panel?: boolean;
   allow_structure_change?: boolean;
+  /** Cỡ kim để kiểm file vừa ghi (P5); bỏ trống thì máy chủ dùng 12G. */
+  gauge?: GaugeId;
 }
 export interface DatBox {
   x: number;
@@ -379,6 +381,16 @@ export interface DatTextReport {
     only_inside_regions: boolean;
   };
   warnings: string[];
+  /** Kiểm trước khi lên máy (P5) của đúng file trả về, so với mảnh gốc (UI-009). Máy chủ cũ không trả. */
+  check?: DatCheckReport;
+}
+/** `CheckReport.to_dict()` của backend/engine/dat_check.py. `ok` = false khi có lỗi đỏ. */
+export interface DatCheckFinding { level: "error" | "warning" | "info"; check: string; message: string; piece: number | null }
+export interface DatCheckReport {
+  status: string; file: string; source: string | null; ok: boolean; errors: number; warnings: number;
+  /** Mục chưa kiểm và lý do: chưa kiểm không phải đã đạt. */
+  not_run: Record<string, string>;
+  width: number; height: number; findings: DatCheckFinding[];
 }
 export interface DatTextResult {
   filename: string;
@@ -403,6 +415,7 @@ export function buildDatTextFormData(file: File | Blob, options: DatTextOptions,
   fd.set("rotate180", String(Boolean(options.rotate180)));
   fd.set("panel", String(Boolean(options.panel)));
   fd.set("allow_structure_change", String(Boolean(options.allow_structure_change)));
+  if (options.gauge) fd.set("gauge", options.gauge);
   return fd;
 }
 

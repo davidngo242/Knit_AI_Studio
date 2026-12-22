@@ -149,8 +149,9 @@ def add_version(pid: str, data: bytes, label: str = "") -> dict:
         path = folder / rel
     path.parent.mkdir(exist_ok=True)
     path.write_bytes(data)
+    pieces = _pieces(img)
     vs.append({"file": rel, "label": label.strip()[:200], "created": time.time(),
-               "width": img.width, "height": img.height, "pieces": len(_pieces(img))})
+               "width": img.width, "height": img.height, "pieces": len(pieces), "piece_list": pieces})
     data_field = {"dat": {**info, "versions": vs}}
     return db.update_project(pid, {"data": data_field, "thumb": _thumb(img)})  # type: ignore[return-value]
 
@@ -214,5 +215,6 @@ def grade_versions(pid: str, version: int, piece: int, base: str, sizes: list[st
             skipped.append({"size": s, "reason": str(e)})
             continue
         project = add_version(pid, out, f"Size {s} · {res.new_width} kim (gốc {base} {res.old_width})")
-        made.append({"size": s, "width": res.new_width, "file": project["data"]["dat"]["versions"][-1]["file"]})
+        made.append({"size": s, "width": res.new_width, "moved": res.moved,
+                     "file": project["data"]["dat"]["versions"][-1]["file"]})
     return {"project": project, "made": made, "skipped": skipped, "status": dat_resize.STATUS_LABEL}

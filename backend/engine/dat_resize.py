@@ -9,6 +9,10 @@ copies of one repeat at a repeat boundary; removing cuts ``n * p`` columns there
 moves with it: the edge marks, the right Option Line block, the width row. Each row keeps its Option Line
 values, so the function columns stay as they were; rows are never added or removed.
 
+The repeat search tolerates a few odd cells (:data:`MAX_MISMATCH`), and a short text or a small single motif fits
+in that tolerance. Columns holding such cells are never copied or cut: the change moves to the nearest repeat
+boundary clear of them (``ResizeResult.moved``), and is refused when there is none.
+
 Only pieces with straight sides qualify (collar, cuff, hem band, placket, straight panels): a shaped piece
 (neck, armhole, sleeve cap) needs the shaping engine ("Tính dáng khi nhảy size", not built yet) and is refused.
 
@@ -38,6 +42,7 @@ from engine.dat_text import OL_WIDTH, DatTextError, Piece, find_pieces
 MARGIN = 4            # needles at each side of the knitted area left out of the repeat search (selvage, marks)
 MAX_MISMATCH = 0.005  # share of cells allowed to differ between a column and the one a repeat away
 EDGE_SLACK = 1        # a row may start or end one needle in (alternate needles left empty)
+GUARD = 12            # clear needles kept between the change and an odd cell, so a word is never pulled apart
 HOLE = 3              # a gap of 3 or more empty needles inside a row is a cut-out (neck), not alternate needles
 ANCHORS = ("center", "left", "right")
 SIZES = ("S", "M", "L", "XL")
@@ -78,10 +83,11 @@ class ResizeResult:
     delta: int
     at: int             # bed column where repeats were added or cut
     notes: list[str] = field(default_factory=list)
+    moved: bool = False  # changed away from the asked place, to keep a text or single motif whole
 
     def to_dict(self) -> dict:
         return {"info": self.info.to_dict(), "old_width": self.old_width, "new_width": self.new_width,
-                "delta": self.delta, "at": self.at, "notes": self.notes, "status": STATUS_LABEL}
+                "delta": self.delta, "at": self.at, "notes": self.notes, "moved": self.moved, "status": STATUS_LABEL}
 
 
 # --------------------------------------------------------------------------- analyse
@@ -143,19 +149,41 @@ def _analyse_bed(bed: np.ndarray, index: int) -> RepeatInfo:
 
 # --------------------------------------------------------------------------- resize
 
-def _cut_at(info: RepeatInfo, anchor: str, n_cut: int) -> int:
-    """Bed column, on a repeat boundary inside the margins, where repeats are added or cut."""
+def _odd_columns(bed: np.ndarray, lo: int, hi: int, p: int) -> np.ndarray:
+    """Per bed column: True when ``lo..hi`` (included) holds a cell there that breaks the repeat (text, single motif)."""
+    block = bed[:, lo:hi + 1]
+    span = block.shape[1]
+    k = span // p
+    full = block[:, :k * p].reshape(block.shape[0], k, p)
+    best, mode = np.zeros((full.shape[0], p), dtype=np.int64), full[:, 0].copy()
+    for i in range(k):  # most common code of each row and phase
+        same = (full == full[:, i:i + 1]).sum(axis=1)
+        better = same > best
+        best[better], mode[better] = same[better], full[:, i][better]
+    phase = np.arange(span) % p
+    odd = (block != mode[:, phase]) | (2 * best <= k)[:, phase]  # không có mã chiếm đa số: không biết bên nào là nền
+    out = np.zeros(bed.shape[1], dtype=bool)
+    out[lo:hi + 1] = odd.any(axis=0)
+    return out
+
+
+def _cut_at(info: RepeatInfo, anchor: str, n_cut: int, odd: np.ndarray) -> tuple[int, bool]:
+    """Bed column, on a repeat boundary inside the margins, where repeats are added or cut, and whether it had to
+    move away from the asked place to stay clear of ``odd`` columns."""
     p = info.period or 1
+    n = max(n_cut, p)  # số cột bị chép hoặc bị cắt
     lo, hi = info.knit_left + MARGIN, info.knit_right - MARGIN + 1  # repeats may start at lo..hi-p
-    last = lo + ((hi - lo - max(n_cut, p)) // p) * p
+    last = lo + ((hi - lo - n) // p) * p
     if last < lo:
         raise DatResizeError("Khổ quá hẹp để cắt bớt số chu kỳ này")
-    if anchor == "left":
-        return lo
-    if anchor == "right":
-        return last
-    mid = (info.knit_left + info.knit_right + 1) // 2 - max(n_cut, p) // 2
-    return min(last, max(lo, lo + round((mid - lo) / p) * p))
+    mid = (info.knit_left + info.knit_right + 1) // 2 - n // 2
+    want = {"left": lo, "right": last, "center": min(last, max(lo, lo + round((mid - lo) / p) * p))}[anchor]
+    clear = [x for x in range(lo, last + 1, p) if not odd[max(0, x - GUARD):x + n + GUARD].any()]
+    if not clear:
+        raise DatResizeError("Không còn chỗ trống để thêm bớt mà không chạm chữ hoặc họa tiết riêng trên mảnh: "
+                             "đổi khổ trên bản chưa ghi chữ, rồi ghi chữ lại")
+    at = min(clear, key=lambda x: abs(x - want))
+    return at, at != want
 
 
 def resize_width(img: DatImage, index: int, new_width: int, anchor: str = "center", max_needles: int | None = None) -> ResizeResult:
@@ -180,7 +208,9 @@ def resize_width(img: DatImage, index: int, new_width: int, anchor: str = "cente
     if new_width < 2 * p or new_width < 2 * MARGIN + p:
         raise DatResizeError(f"Khổ quá nhỏ: cần ít nhất {max(2 * p, 2 * MARGIN + p)} kim")
 
-    at = _cut_at(info, anchor, max(0, -delta))
+    bed = piece.bed(cells)
+    odd = _odd_columns(bed, info.knit_left + MARGIN, info.knit_right - MARGIN, p)
+    at, moved = _cut_at(info, anchor, max(0, -delta), odd)
     x = piece.x + at
     height, width = cells.shape
     if delta > 0:
@@ -198,7 +228,9 @@ def resize_width(img: DatImage, index: int, new_width: int, anchor: str = "cente
     notes = [f"Thêm {delta // p} chu kỳ ({delta} kim)" if delta > 0 else f"Cắt bớt {-delta // p} chu kỳ ({-delta} kim)",
              "Mũi, mật độ, số hàng, cột chức năng và Option Line giữ nguyên",
              f"Trạng thái: {STATUS_LABEL}. Mở trong KnitPaint, Auto Process và dệt thử ở xưởng trước khi chạy hàng"]
-    return ResizeResult(result, info, old, new_width, delta, at, notes)
+    if moved:
+        notes.append("Chỗ thêm bớt đã dời để không chạm chữ hoặc họa tiết riêng: xem lại vị trí chữ")
+    return ResizeResult(result, info, old, new_width, delta, at, notes, moved)
 
 
 def _verify(src: DatImage, piece: Piece, out: DatImage, x: int, delta: int) -> None:

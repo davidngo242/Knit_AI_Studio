@@ -4,19 +4,22 @@
    "Tính dáng khi nhảy size". Mỗi kết quả là bản mới trong kho, bản gốc giữ nguyên. Thử nghiệm, chưa dệt kiểm chứng. */
 import { useEffect, useState } from "react";
 import Icon from "../Icon";
-import { datGrade, datRepeat, datResize, errorText, type DatItemRecord, type RepeatOut, type SizeId } from "@/lib/api";
+import { datGrade, datPieces, datRepeat, datResize, errorText, type DatItemRecord, type RepeatOut, type SizeId } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import { datText } from "@/lib/i18n/dat";
 
 const SIZES: SizeId[] = ["S", "M", "L", "XL"];
+const MOVED = "Chỗ thêm bớt đã dời để không chạm chữ hoặc họa tiết riêng: xem lại vị trí chữ";
 type Anchor = "center" | "left" | "right";
 
 interface Props { rec: DatItemRecord; version: number; mode: "resize" | "grade"; onSaved: (next: DatItemRecord, msg: string) => void }
 
 export default function DatResizePanel({ rec, version, mode, onSaved }: Props) {
   const { t, lang } = useLang();
-  const pieces = rec.data.dat.pieces;
-  const [piece, setPiece] = useState(() => (pieces.length ? [...pieces].sort((a, b) => a.width * a.height - b.width * b.height)[0].index : 1));
+  const pieces = datPieces(rec.data.dat, version);
+  const [chosen, setPiece] = useState<number | null>(null);
+  // Bản khác có thể không còn mảnh đã chọn: về mảnh nhỏ nhất (thường là bo)
+  const piece = pieces.some((q) => q.index === chosen) ? chosen! : pieces.length ? [...pieces].sort((a, b) => a.width * a.height - b.width * b.height)[0].index : 1;
   const [base, setBase] = useState<SizeId>("M");
   const [rep, setRep] = useState<{ key: string; out: RepeatOut | null; err: string } | null>(null);
   const [width, setWidth] = useState<number | null>(null);
@@ -51,7 +54,7 @@ export default function DatResizePanel({ rec, version, mode, onSaved }: Props) {
     setBusy(true); setDone(null);
     try {
       const r = await datResize(rec.id, { version, piece, width: w, anchor });
-      setDone([r.project.data.dat.versions.at(-1)?.file.split("/").pop() ?? ""]);
+      setDone([r.project.data.dat.versions.at(-1)?.file.split("/").pop() ?? "", ...(r.result.moved ? [t(MOVED)] : [])]);
       onSaved(r.project, t("Đã lưu khổ {w} kim thành bản mới", { w: r.result.new_width }));
     } catch (e) { setDone(null); setRep(cur && { ...cur, err: datText(errorText(e, t, t("Không đổi khổ được")), lang) }); } finally { setBusy(false); }
   };
@@ -61,7 +64,7 @@ export default function DatResizePanel({ rec, version, mode, onSaved }: Props) {
     setBusy(true); setDone(null);
     try {
       const r = await datGrade(rec.id, { version, piece, base, sizes });
-      setDone([...r.made.map((m) => m.file.split("/").pop() ?? ""), ...r.skipped.map((s) => `${s.size}: ${t(s.reason)}`)]);
+      setDone([...r.made.map((m) => (m.file.split("/").pop() ?? "") + (m.moved ? " · " + t(MOVED) : "")), ...r.skipped.map((s) => `${s.size}: ${datText(s.reason, lang)}`)]);
       onSaved(r.project, t("Đã ra {n} bản theo size", { n: r.made.length }));
     } catch (e) { setRep(cur && { ...cur, err: datText(errorText(e, t, t("Không nhảy size được")), lang) }); } finally { setBusy(false); }
   };
@@ -85,7 +88,7 @@ export default function DatResizePanel({ rec, version, mode, onSaved }: Props) {
       {pick}
       {cur?.err && <div className="block err" role="alert" style={{ marginTop: 10 }}><Icon n="alert" /><span>{cur.err}</span></div>}
       {!cur && <p className="muted" role="status"><span className="spin" /> {t("Đang tìm chu kỳ hoa văn…")}</p>}
-      {info?.reason && <div className="block warn" role="note" style={{ marginTop: 10 }}><Icon n="alert" /><span>{t(info.reason)}</span></div>}
+      {info?.reason && <div className="block warn" role="note" style={{ marginTop: 10 }}><Icon n="alert" /><span>{datText(info.reason, lang)}</span></div>}
 
       {info && !info.reason && mode === "resize" && <>
         <p className="muted mono" style={{ fontSize: 12.5, margin: "10px 0" }}>{t("Khổ dệt gốc {w} kim · chu kỳ {p} kim", { w: w0, p })}</p>

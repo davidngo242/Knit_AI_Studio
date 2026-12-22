@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Icon from "../Icon";
 import { go, useApp, vn } from "../store";
-import { addDatVersion, datSplit, errorText, getProject, isDatRecord, libDatFile, motifImportDat, type DatItemRecord } from "@/lib/api";
+import { addDatVersion, datPieces, datSplit, errorText, getProject, isDatRecord, libDatFile, motifImportDat, type DatItemRecord } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import { datText } from "@/lib/i18n/dat";
 import DatTextPanel from "./DatTextPanel";
@@ -119,7 +119,7 @@ export default function DatItemView({ id }: { id: string }) {
   };
 
   const G = rec ? app.gauges[rec.gauge] : null;
-  const sizes = useMemo(() => (info && G ? info.pieces.map((p) => ({ ...p, wcm: p.width / G.npc, hcm: p.height / G.rpc })) : []), [info, G]);
+  const sizes = useMemo(() => (info && G ? datPieces(info, version).map((p) => ({ ...p, wcm: p.width / G.npc, hcm: p.height / G.rpc })) : []), [info, version, G]);
 
   /* Mỗi mảnh một file .DAT: máy không đọc file chứa nhiều mảnh. Gói xuất đầy đủ (phiếu, ảnh, kiểm khóa) nối ở Xuất xưởng. */
   const splitPieces = async () => {
@@ -191,7 +191,7 @@ export default function DatItemView({ id }: { id: string }) {
                 <select id="datVer" className="input" value={version} onChange={(e) => setVersion(Number(e.target.value))}>
                   <option value={0}>{t("Bản gốc: {name}", { name: info.filename || "source.DAT" })}</option>
                   {info.versions.map((v, i) => (
-                    <option key={v.file} value={i + 1}>{t("Bản {n}: {label}", { n: i + 1, label: v.label || v.file.split("/").pop() || "" })}</option>
+                    <option key={v.file} value={i + 1}>{t("Bản {n}: {label}", { n: i + 1, label: datText(v.label, lang) || v.file.split("/").pop() || "" })}</option>
                   ))}
                 </select>
                 <small>{t("Mọi việc dựa trên bản đang làm; kết quả lưu thành bản mới, không ghi đè bản nào.")}</small>
@@ -272,7 +272,7 @@ export default function DatItemView({ id }: { id: string }) {
                   </li>
                   {info.versions.map((v, i) => (
                     <li className="row" key={v.file} style={{ justifyContent: "space-between", gap: 6 }}>
-                      <span>{t("Bản {n}", { n: i + 1 })}{v.label ? ` · ${v.label}` : ""} · {fmtDate(v.created, loc)}</span>
+                      <span>{t("Bản {n}", { n: i + 1 })}{v.label ? ` · ${datText(v.label, lang)}` : ""} · {fmtDate(v.created, loc)}</span>
                       <button className="btn sm" onClick={() => download(i + 1)}><Icon n="down" />{t("Tải")}</button>
                     </li>
                   ))}

@@ -16,9 +16,18 @@ if (-not (Test-Path $py)) {
   python -m venv (Join-Path $be ".venv")
   & $py -m pip install -r (Join-Path $be "requirements.txt")
 }
-if (-not (Test-Path (Join-Path $fe "node_modules"))) {
-  Write-Host "Lần đầu: cài thư viện giao diện..."
-  Push-Location $fe; npm install; Pop-Location
+# Cài lại khi package-lock.json đổi (vd sau git pull). App đang chạy thì để lần khởi động sau.
+$mods = Join-Path $fe "node_modules"
+$stamp = Join-Path $mods ".knitai-lock"
+$lock = (Get-FileHash (Join-Path $fe "package-lock.json")).Hash
+$first = -not (Test-Path $mods)
+$changed = -not (Test-Path $stamp) -or (Get-Content $stamp -TotalCount 1) -ne $lock
+if ($first -or ($changed -and ($Rebuild -or -not (Test-Port 3000)))) {
+  Write-Host "Cài thư viện giao diện..."
+  Push-Location $fe; npm install --no-save; $ok = $LASTEXITCODE -eq 0; Pop-Location
+  if ($ok) { Set-Content $stamp $lock; $Rebuild = $true }
+  elseif ($first) { throw "Không cài được thư viện giao diện. Kiểm tra mạng rồi chạy lại." }
+  else { Write-Warning "Chưa cài được thư viện mới, tạm dùng bản đã build. Kiểm tra mạng rồi chạy lại." }
 }
 if ($Rebuild -or -not (Test-Path (Join-Path $fe ".next\BUILD_ID"))) {
   Write-Host "Build giao diện..."

@@ -8,7 +8,7 @@ Luật file khách (17/12): `customer/` (pm.zip, G0.x) được commit (repo pri
 
 | Mã | Việc | Hiện trạng |
 |---|---|---|
-| AO-3D | Màn Áo 3D: mặc thử áo cổ tròn trên ma nơ canh, dùng chung dữ liệu với Studio (David 22/12) | `lib/garment/`, `GarmentView.tsx`; ma nơ canh nam, nữ S–XL; đọc hoa văn từ ảnh; xuất qua Studio. Chi tiết, nguồn số đo: `docs/ky-thuat/17-ao-3d.md`. Còn: ảnh áo thật, mật độ và độ co giãn đo từ vải, mở `.DAT` trong KnitPaint, prototype |
+| AO-3D | Màn Áo 3D: mặc thử áo cổ tròn trên ma nơ canh, dùng chung dữ liệu với Studio (David 22/12) | `lib/garment/`, `GarmentView.tsx`; ma nơ canh nam, nữ S–XL; đọc hoa văn từ ảnh; xuất qua Studio. Chi tiết, nguồn số đo: `docs/ky-thuat/17-ao-3d.md`. Còn: ảnh áo thật, mật độ và độ co giãn đo từ vải, mở `.DAT` trong KnitPaint |
 | XUAT-DAT | Studio xuất `.DAT` đủ lớp màu và lớp mũi (22/12) | `engine/dat_layers.py`: mỗi màu một hàng vẽ, R3 = cò; phiếu đếm từ file đọc lại (`docs/ky-thuat/03-dinh-dang-file.md` mục 2.7). Còn: mở và Auto Process trong KnitPaint; mặt sau và Option Line khác R3 do thợ đặt; `autoTuck` luôn dùng mã 11 kể cả kim nền mã 2 (AG-023) |
 | NHAP | Tự lưu nháp Tạo mẫu mới và Studio (22/12) | IndexedDB trên trình duyệt: `lib/knit/drafts.ts`, `components/useDrafts.ts`. Không thay nút Lưu; không giữ lịch sử hoàn tác; hai tab cùng mở thì tab ghi sau thắng |
 | P1–P6 | Tuần 2: ghi và đọc `.DAT`, font 12G, ghi chữ bo cổ, kiểm trước khi lên máy, bộ file buổi xưởng | Đã merge (PR #169, #172, #173, #195, #199, `engine/workshop_pack.py`). Còn: chạy trên `.DAT` bo cổ cũ đã dệt đạt, mở trong KnitPaint, dệt |

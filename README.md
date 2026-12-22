@@ -22,7 +22,7 @@ tests/shared/          Bộ ca kiểm lưới dùng chung Python và TypeScript
 ## Chạy trên Windows (cách dùng ở xưởng)
 
 - Bấm đúp `KnitAI-Studio.exe` ở thư mục gốc (hoặc chạy `scripts\start.ps1`). Lần đầu tự tạo môi trường Python, cài thư viện và build giao diện; các lần sau chỉ khởi động backend (cổng 8000) và frontend (cổng 3000) rồi mở trình duyệt.
-- Sau khi `git pull`: chạy `scripts\start.ps1 -Rebuild` để build lại giao diện.
+- Sau khi `git pull`: chạy `scripts\start.ps1 -Rebuild` để build lại giao diện; có thư viện giao diện mới thì script tự cài.
 - Tắt app: `scripts\stop.ps1` hoặc biểu tượng "Tắt KnitAI Studio" (`KnitAI-Studio.exe --shortcuts` tạo lại biểu tượng Desktop).
 
 ## Chạy local

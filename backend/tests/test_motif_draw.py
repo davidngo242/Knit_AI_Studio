@@ -9,6 +9,7 @@ from app.library import motifs
 from app.main import app
 from engine import motif_blocks as mb
 from engine import motif_draw as md
+from engine import motif_shapes as ms
 
 client = TestClient(app)
 
@@ -29,22 +30,24 @@ def _rules_only(tmp_path, monkeypatch):
 def test_every_pictogram_repairs_to_pass_checks(gauge, n_colors):
     lim = mb.float_limit(gauge)
     for p in md.PICTOGRAMS:
-        d = md.repair(p.cells, gauge, n_colors)
+        d = md.repair(p.grid(gauge), gauge, n_colors)
         a = np.asarray(d.cells)
         assert d.checks["ok"], (p.id, d.checks)
         assert mb.float_report(a, lim).ok, p.id
-        assert max(a.shape) <= md.size_of(gauge)["max"] + 2 * max(md.MARGIN), p.id
+        assert a.shape[1] <= md.size_of(gauge)["max"] + 2 * md.MARGIN[1], p.id
+        assert a.shape[0] <= md.max_rows(gauge) + 2 * md.MARGIN[0], p.id
+        assert np.array_equal(np.asarray(md.ms.tie_even(a, lim)[0]), a), p.id  # đạt rồi thì không thêm chấm
         assert max(len(np.unique(r)) for r in a) <= md.max_colors_per_row(gauge)
         if n_colors == 2:
             assert a.max() <= 1
 
 
 def test_pictograms_cover_common_subjects():
-    assert len(md.PICTOGRAMS) >= 20
-    for word in ["con rùa", "con rua", "turtle", "tuần lộc", "quả táo", "con mèo đen", "butterfly"]:
+    assert len(md.PICTOGRAMS) >= 33
+    for word in ["con rùa", "con rua", "turtle", "tuần lộc", "quả táo", "con mèo đen", "butterfly", "khủng long", "cá voi"]:
         assert md.find_pictogram(word) is not None, word
     assert md.find_pictogram("con rùa").id == "rua"
-    assert md.find_pictogram("khủng long") is None
+    assert md.find_pictogram("lạc đà") is None
     assert md.find_pictogram("ô vuông") is None  # "ô" một chữ không khớp cái ô (dễ nhầm caro)
 
 
@@ -65,14 +68,43 @@ def test_clean_specks_drops_lone_yarn_but_keeps_holes():
     assert n == 1 and out[6, 6] == 0 and out[2, 2] == 0 and out[1, 1] == 1
 
 
-def test_parse_rows_and_fit():
-    cells = md.parse_rows(["..#..", ".###.", "#####", "  "])
-    assert cells.shape == (3, 5)
-    big = np.ones((40, 30), dtype=np.int16)
+def test_fit_keeps_fabric_ratio():
+    big = np.ones((60, 30), dtype=np.int16)
     small, note = md.fit(big, "12G")
-    assert max(small.shape) == 24 and note
+    assert small.shape[0] <= md.max_rows("12G") and small.shape[1] <= 24 and note
+    ok = np.ones((34, 24), dtype=np.int16)
+    assert md.fit(ok, "12G")[1] is None
+
+
+# ---------------- engine.motif_shapes ----------------
+
+def test_rasterize_circle_is_round_on_fabric():
+    g = ms.rasterize([["e", 50, 50, 40, 40]], False, "12G", 24)
+    assert g.shape[1] == 24
+    assert g.shape[0] / g.shape[1] == pytest.approx(ms.aspect("12G"), abs=0.05)
+
+
+def test_cut_and_symmetry():
+    g = ms.rasterize([["e", 50, 50, 40, 40], ["-e", 30, 40, 1, 1]], True, "12G", 24)
+    assert (g == g[:, ::-1]).all()
+    assert (g[5:20, 4:10] == 0).any()  # mắt nhỏ hơn một mũi vẫn còn một mũi
+
+
+@pytest.mark.parametrize("bad", [[], "abc", [["x", 1]], [["e", 1, 2]], [["e", "a", 1, 1, 1]], [["p", [1, 2, 3]]],
+                                 [["e", 1e9, 1, 1, 1]], [["e", float("nan"), 1, 1, 1]], [["-e", 50, 50, 9, 9]],
+                                 [["e", 1, 1, 1, 1]] * 61, [["e", 50, 50, 0.1, 0.1]]])
+def test_rasterize_rejects_bad_shapes(bad):
     with pytest.raises(ValueError):
-        md.parse_rows([".....", "....."])
+        ms.rasterize(bad, False, "12G", 24)
+
+
+def test_tie_even_limits_every_float_and_avoids_outline():
+    g = md.add_margin(ms.rasterize([["e", 50, 50, 40, 40]], False, "12G", 24))
+    out, n = ms.tie_even(g, 6)
+    assert n and mb.float_report(out, 6).ok
+    dots = [(y, x) for y, x in zip(*np.nonzero(out != g)) if g[y, x] == 0]
+    near = [d for d in dots if g[max(0, d[0] - 1):d[0] + 2, max(0, d[1] - 1):d[1] + 2].any()]
+    assert len(near) <= len(dots) * 0.15
 
 
 # ---------------- app.ai.draw ----------------
@@ -93,9 +125,14 @@ def test_draw_offline_uses_pictogram_with_unverified_label():
 
 
 def test_draw_unknown_offline_asks_for_model_or_image():
-    r = draw.draw("con khủng long")
+    r = draw.draw("con lạc đà")
     assert r["via"] is None and r["block"] is None
     assert "Ollama" in r["message"]
+
+
+def test_common_words_are_not_dropped_as_filler():
+    assert draw.draw("con voi")["via"] == "dung_san"
+    assert draw.draw("cái ô")["via"] == "dung_san"
 
 
 def test_draw_refuses_protected_characters():
@@ -116,27 +153,27 @@ def _fake_model(monkeypatch, answer):
     return calls
 
 
-DINO = ["......####....", ".....######...", ".....##.####..", ".....#######..", "#....####.....",
-        "##..######....", ".##########...", "..#########...", "...#######....", "...##...##....", "...##...##...."]
+CAMEL = [["c", [20, 45, 40, 30, 60, 45, 80, 40, 85, 65, 20, 65]], ["l", 8, [30, 60, 30, 95]], ["l", 8, [75, 60, 75, 95]],
+         ["s", 9, [22, 55, 10, 45, 12, 20]], ["e", 9, 16, 8, 5]]
 
 
 def test_draw_with_model_repairs_its_grid(monkeypatch):
-    calls = _fake_model(monkeypatch, {"refuse": False, "name_vi": "khủng long", "name_en": "dinosaur", "rows": DINO})
-    r = draw.draw("con khủng long", gauge="12G")
-    assert calls == ["Vẽ: con khủng long"]
+    calls = _fake_model(monkeypatch, {"refuse": False, "name_vi": "lạc đà", "name_en": "camel", "shapes": CAMEL})
+    r = draw.draw("con lạc đà", gauge="12G")
+    assert calls == ["Vẽ: con lạc đà"]
     assert r["via"] == "model" and r["provider"] == "ollama" and r["ok"]
-    assert "dinosaur" in r["aliases"]
+    assert "camel" in r["aliases"]
     assert any("mũi đỡ sợi" in f for f in r["block"]["fixes"])
 
 
 def test_pictogram_first_unless_model_preferred(monkeypatch):
-    calls = _fake_model(monkeypatch, {"refuse": False, "name_vi": "rùa", "rows": DINO})
+    calls = _fake_model(monkeypatch, {"refuse": False, "name_vi": "rùa", "shapes": CAMEL})
     assert draw.draw("con rùa")["via"] == "dung_san" and calls == []
     assert draw.draw("con rùa", prefer_model=True)["via"] == "model" and calls
 
 
 def test_draw_model_bad_output_falls_back_to_pictogram(monkeypatch):
-    _fake_model(monkeypatch, {"refuse": False, "rows": ["xyz", "abc"]})
+    _fake_model(monkeypatch, {"refuse": False, "shapes": [["xyz", 1]]})
     r = draw.draw("con rùa", prefer_model=True)
     assert r["via"] == "dung_san" and r["notes"]
     _fake_model(monkeypatch, providers.ProviderError("Hết thời gian chờ phản hồi"))
@@ -145,8 +182,8 @@ def test_draw_model_bad_output_falls_back_to_pictogram(monkeypatch):
 
 
 def test_draw_model_refusal_is_reported(monkeypatch):
-    _fake_model(monkeypatch, {"refuse": True, "reason": "nhân vật có bản quyền", "rows": []})
-    r = draw.draw("con khủng long")
+    _fake_model(monkeypatch, {"refuse": True, "reason": "nhân vật có bản quyền", "shapes": []})
+    r = draw.draw("con lạc đà")
     assert r["via"] is None and r["refused"]
 
 
@@ -154,6 +191,7 @@ def test_approve_puts_drawing_in_library_and_next_search_finds_it():
     r = draw.draw("con rùa")
     rec = draw.save(r["subject"], r["block"]["cells"], aliases=r["aliases"], colors=r["block"]["colors"],
                     via=r["via"])
+    assert motifs.get(rec["id"])["cells"] == r["block"]["cells"]  # lưu đúng lưới thợ vừa xem
     assert rec["label"] == "synthetic_draft" and rec["status"] == "named" and rec["source"]["kind"] == "draw"
     motifs._index_cache = None
     again = draw.draw("hình con rùa")
@@ -168,6 +206,8 @@ def test_save_rejects_protected_and_bad_grids():
         draw.save("pikachu", [[0, 1], [1, 0]])
     with pytest.raises(ValueError):
         draw.save("rùa", [[0, 5], [1, 0]])
+    with pytest.raises(ValueError):
+        draw.save("rùa", [[0, 0], [0, 0]])
 
 
 # ---------------- API ----------------
@@ -193,7 +233,7 @@ def test_rules_color_words_still_cover_draw_stripping():
 
 
 def test_partial_pictogram_match_is_flagged_and_not_aliased():
-    r = draw.draw("con cá voi")
+    r = draw.draw("con cá mập")
     assert r["via"] == "dung_san" and any("dùng tạm" in n for n in r["notes"])
     assert "cá" not in r["aliases"] and "fish" not in r["aliases"]
 

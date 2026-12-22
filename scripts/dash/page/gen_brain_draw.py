@@ -24,14 +24,16 @@ def data() -> list[dict]:
     out = []
     for chunk in ART.split("@")[1:]:
         lines = [ln.strip() for ln in chunk.strip().splitlines() if ln.strip()]
-        pid, name, aliases = (lines[0].split("|") + ["", ""])[:3]
+        pid, name, aliases, sym = (lines[0].split("|") + ["", "", ""])[:4]
         names = [a.strip() for a in [name, *aliases.split(",")] if a.strip()]
-        out.append({"id": pid, "name": name, "aliases": list(dict.fromkeys(names)), "rows": lines[1:]})
+        out.append({"id": pid, "name": name, "aliases": list(dict.fromkeys(names)), "sym": sym == "sym",
+                    "shapes": [json.loads(ln) for ln in lines[1:]]})
     return out
 
 
 def block() -> str:
-    return A + "const PICTO = " + json.dumps(data(), ensure_ascii=False, separators=(",", ":")) + ";" + B
+    rows = ",\n".join("    " + json.dumps(d, ensure_ascii=False, separators=(",", ":")) for d in data())
+    return A + "const SHAPES = [\n" + rows + ",\n  ];" + B
 
 
 def main() -> int:

@@ -63,8 +63,8 @@ require(process.argv[1]);
 """
 
 
-def test_brain_draw_shapes_pass_engine_float_check():
-    """Hình vẽ bằng khối trên tab (bản thử) phải qua bộ kiểm của engine, không chỉ bộ kiểm trong trang."""
+def test_brain_draw_matches_engine_cell_by_cell():
+    """Bản JS trên tab và engine vẽ ra cùng một lưới, và lưới đó qua bộ kiểm của engine."""
     import json
     import shutil
     import subprocess
@@ -91,3 +91,5 @@ def test_brain_draw_shapes_pass_engine_float_check():
         assert mb.float_report(a, mb.float_limit(d["gauge"])).ok, who
         assert a.max() == 1 and a.shape[1] <= md.size_of(d["gauge"])["max"] + 2 * md.MARGIN[1], who
         assert d["label"] == "external_unverified", who
+        pic = md.find_pictogram(d["name"])
+        assert md.repair(pic.grid(d["gauge"]), d["gauge"]).cells == d["cells"], who

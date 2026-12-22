@@ -25,6 +25,7 @@ test("AG-102: lý do bỏ qua size và nhãn bản tự sinh", () => {
   assert.equal(datText("Khổ 302 kim (gốc 286, +4 chu kỳ)", "en"), "302 needles wide (original 286, +4 repeats)");
   assert.equal(datText("Khổ 270 kim (gốc 286, -4 chu kỳ)", "en"), "270 needles wide (original 286, -4 repeats)");
   assert.equal(datText("Size XL · 322 kim (gốc M 286)", "en"), "Size XL · 322 needles (original M 286)");
+  assert.equal(datText("Ghi chữ “KIM”", "en"), "Text “KIM”");
   assert.equal(datText("Size S · 270 kim (gốc M 286)", "vi"), "Size S · 270 kim (gốc M 286)");
 });
 

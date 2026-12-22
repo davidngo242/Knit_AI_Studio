@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Icon from "../Icon";
+import DatCheckList from "../DatCheckList";
 import { go, useApp, vn } from "../store";
 import { addDatVersion, datPieces, datSplit, errorText, getProject, isDatRecord, libDatFile, motifImportDat, type DatItemRecord } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
@@ -121,7 +122,7 @@ export default function DatItemView({ id }: { id: string }) {
   const G = rec ? app.gauges[rec.gauge] : null;
   const sizes = useMemo(() => (info && G ? datPieces(info, version).map((p) => ({ ...p, wcm: p.width / G.npc, hcm: p.height / G.rpc })) : []), [info, version, G]);
 
-  /* Mỗi mảnh một file .DAT: máy không đọc file chứa nhiều mảnh. Gói xuất đầy đủ (phiếu, ảnh, kiểm khóa) nối ở Xuất xưởng. */
+  /* Mỗi mảnh một file .DAT: máy không đọc file chứa nhiều mảnh. */
   const splitPieces = async () => {
     if (!file || splitting) return;
     setSplitting(true);
@@ -258,10 +259,7 @@ export default function DatItemView({ id }: { id: string }) {
                   </table></div>
                 )}
                 <small className="muted" style={{ display: "block", marginTop: 6 }}>{t("Cm ước theo mật độ của hồ sơ máy {g} (số tạm, chờ đo miếng thử).", { g: rec.gauge })}</small>
-                <div className="block info" role="note" style={{ marginTop: 12 }}>
-                  <Icon n="info" />
-                  <span>{t("Soát lỗi trước khi lên máy (khổ, cột chức năng, Option Line) hiện ở Xuất xưởng.")}</span>
-                </div>
+                {file ? <DatCheckList file={file} gauge={rec.gauge} /> : fileWait}
               </>}
 
               {step === 5 && <>
@@ -282,7 +280,7 @@ export default function DatItemView({ id }: { id: string }) {
                     {splitting ? <><span className="spin" aria-hidden="true" />{t("Đang tách từng mảnh…")}</> : <><Icon n="down" />{t("Tải bản đang làm, mỗi mảnh một file (.zip)")}</>}
                   </button>
                 </div>
-                <small className="muted" style={{ display: "block", marginTop: 6 }}>{t("Máy không đọc file chứa nhiều mảnh. Gói đầy đủ (phiếu thông số, ảnh, BMP tùy chọn) ở Xuất xưởng.")}</small>
+                <small className="muted" style={{ display: "block", marginTop: 6 }}>{t("Máy không đọc file chứa nhiều mảnh. File .zip kèm ảnh tổng và bảng kê từng mảnh.")}</small>
                 <div className="block warn" role="note" style={{ marginTop: 12 }}>
                   <Icon n="alert" />
                   <span>{t("Bản mới chưa dệt kiểm chứng: dệt thử một mảnh trước khi chạy hàng.")}</span>

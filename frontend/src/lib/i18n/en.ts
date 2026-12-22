@@ -1573,8 +1573,9 @@ export const EN: Record<string, string> = {
   "Sửa .DAT": "Edit .DAT",
   "Đổi màu theo cò chưa làm: file .DAT chỉ ghi mã mũi và số cò, không ghi màu sợi, nên cần chốt màu sợi lưu ở đâu (phiếu thông số hay bảng màu của file).": "Recolouring per carrier is not done yet: a .DAT file stores stitch codes and carrier numbers, not yarn colours, so where yarn colours are kept (spec sheet or the file's palette) still has to be decided.",
   "Sửa từng mũi trên .DAT đang phát triển. Bản sửa mũi sẽ ra file .DAT mới, kiểm cột chức năng và Option Line trước khi ghi, và phải dệt thử ở xưởng trước khi chạy hàng.": "Editing single stitches on a .DAT is in development. A stitch edit will produce a new .DAT file, check the function columns and Option Line before writing, and must be test-knit at the workshop before production.",
-  "Soát lỗi trước khi lên máy (khổ, cột chức năng, Option Line) hiện ở Xuất xưởng.": "Pre-machine checks (width, function columns, Option Line) are in Export to workshop.",
+  "Đang kiểm bản đang làm…": "Checking the working version…",
+  "Không kiểm được file .DAT": "Could not check the .DAT file",
   "Tải bản đang làm, mỗi mảnh một file (.zip)": "Download the working version, one file per piece (.zip)",
-  "Máy không đọc file chứa nhiều mảnh. Gói đầy đủ (phiếu thông số, ảnh, BMP tùy chọn) ở Xuất xưởng.": "The machine cannot read a file with several pieces. The full package (spec sheet, image, optional BMP) is in Export to workshop.",
+  "Máy không đọc file chứa nhiều mảnh. File .zip kèm ảnh tổng và bảng kê từng mảnh.": "The machine cannot read a file with several pieces. The .zip includes an overview image and a list of the pieces.",
   "Bản mới chưa dệt kiểm chứng: dệt thử một mảnh trước khi chạy hàng.": "New versions are not knit-tested: knit one piece before production.",
 };

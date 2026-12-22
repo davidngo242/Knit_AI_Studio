@@ -423,6 +423,14 @@ export function buildDatTextFormData(file: File | Blob, options: DatTextOptions,
   return fd;
 }
 
+/** Kiểm trước khi lên máy một file .DAT (P5), không so với file gốc. */
+export const datCheck = (file: File, gauge: GaugeId) => {
+  const fd = new FormData();
+  fd.set("file", file, file.name);
+  fd.set("gauge", gauge);
+  return req<DatCheckReport>("/api/dat/check", { method: "POST", body: fd });
+};
+
 export const datInspect = (file: File | Blob, fileName = "collar.dat") => {
   const fd = new FormData();
   fd.set("file", file, file instanceof File ? file.name : fileName);

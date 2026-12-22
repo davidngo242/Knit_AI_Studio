@@ -190,3 +190,19 @@ def test_ai_config_lives_in_app_dir_not_library(monkeypatch):
     p = providers.config_path()
     assert p.parent == db.app_dir() and db.library_dir() not in p.parents
 
+
+
+def test_size_table_is_stored_with_the_library():
+    from app.library import sizes
+
+    empty = client.get("/api/settings/sizes").json()
+    assert set(empty) == {"body", "polo", "cuff"} and empty["polo"]["M"] is None
+    assert sizes.ratios("polo") is None
+
+    r = client.put("/api/settings/sizes", json={"polo": {"S": 36, "M": 40, "L": 44, "XL": 48}, "cuff": {"M": 10}})
+    assert r.status_code == 200 and r.json()["polo"]["XL"] == 48
+    assert (db.library_dir() / "size-table.json").exists()
+    assert sizes.ratios("polo") == {"S": 36 / 40 - 1, "M": 0.0, "L": 44 / 40 - 1, "XL": 48 / 40 - 1}
+    assert sizes.ratios("cuff") is None  # not all four sizes
+    assert client.put("/api/settings/sizes", json={"polo": {"M": -1}}).status_code == 422
+    assert client.post("/api/settings/storage/reindex").json()["count"] == 0

@@ -277,12 +277,12 @@ def explain(req: ExplainRequest) -> Advice:
         lim = req.limit or (4 if g == "7G" else 6)
         return Advice(
             title=f"{req.count} đoạn sợi ngầm dài hơn {lim} mũi{where}",
-            why=("Ở dệt Jacquard, màu không dệt trong đoạn đó chạy ngầm phía sau thành sợi nổi (float). "
-                 f"Float dài hơn {lim} mũi dễ móc vào tay, ngón khi mặc và làm vải co rúm, lệch hình."),
+            why=("Ở dệt Jacquard, màu không dệt trong đoạn đó chạy ngầm phía sau thành sợi dài mặt sau. "
+                 f"Sợi dài mặt sau quá {lim} mũi dễ móc vào tay, ngón khi mặc và làm vải co rúm, lệch hình."),
             fix=["Bấm “Tự chèn mũi bắt sợi”: engine chia đều mũi bắt sợi (mã 11) vào giữa đoạn dài, "
                  "không đặt hai mũi liền nhau.",
                  "Hoặc giảm số màu, tăng độ sạch nhiễu để mảng màu liền hơn.",
-                 "Mặt sau Birdseye/Ladder (tab Cấu hình) cũng hết float nhưng vải dày hơn."],
+                 "Mặt sau Birdseye/Ladder (tab Cấu hình) cũng hết sợi dài mặt sau nhưng vải dày hơn."],
             machine_note=f"Ngưỡng {lim} mũi cho {g} là số tạm, chờ thợ máy xác nhận (P1 câu 5).",
         )
     if req.kind == "adjacent_tuck":
@@ -315,7 +315,7 @@ def explain(req: ExplainRequest) -> Advice:
     if req.kind == "small_cluster":
         return Advice(
             title=f"{req.count} cụm màu lẻ nhỏ",
-            why="Cụm vài mũi lẻ khó dệt đẹp và tạo float quanh nó.",
+            why="Cụm vài mũi lẻ khó dệt đẹp và tạo sợi dài mặt sau quanh nó.",
             fix=["Tăng thanh “Độ sạch nhiễu”.", "Hoặc dùng bút tô lại bằng màu xung quanh."],
         )
     return Advice(

@@ -46,8 +46,8 @@ export function checkGrid(P: Project, g: GridResult, set: Settings, G: GaugeInfo
   // AG-098: codes from 100 up are package and control codes, POST /api/export/package refuses them; 99 is untested.
   const ctl: [number, number, number][] = [], links: [number, number, number][] = [];
   g.S.forEach((row, r) => row.forEach((v, c) => { if (P.mask[r][c] && v >= 99) (v > 99 ? ctl : links).push([r, c, v]); }));
-  if (ctl.length) L.push({ l: "err", t: t("Mã điều khiển"), d: t("Lớp mũi có {n} ô mang mã điều khiển {codes} (từ 100 trở lên), đầu tiên ở hàng {row}, kim {needle}. Mã này không ra máy, phải xóa mới xuất được.", { n: ctl.length, codes: [...new Set(ctl.map((x) => x[2]))].sort((a, b) => a - b).join(", "), row: rowNo(P, ctl[0][0]), needle: ctl[0][1] + 1 }) });
-  else if (links.length) L.push({ l: "warn", t: t("Mã điều khiển"), d: t("Lớp mũi có {n} ô mã 99 (xử lý links), đầu tiên ở hàng {row}, kim {needle}. Chưa kiểm trên máy xưởng.", { n: links.length, row: rowNo(P, links[0][0]), needle: links[0][1] + 1 }) });
+  if (ctl.length) L.push({ l: "err", t: t("Mã điều khiển"), d: t("Lớp mũi có {n} ô mang mã điều khiển {codes} (từ 100 trở lên), đầu tiên ở hàng {row}, kim {needle}. Mã này không ra máy, phải xóa mới xuất được.", { n: ctl.length, codes: [...new Set(ctl.map((x) => x[2]))].sort((a, b) => a - b).join(", "), row: rowNo(P, ctl[0][0]), needle: ctl[0][1] + 1 }), params: { row: rowNo(P, ctl[0][0]), needle: ctl[0][1] + 1 } });
+  else if (links.length) L.push({ l: "warn", t: t("Mã điều khiển"), d: t("Lớp mũi có {n} ô mã 99 (xử lý links), đầu tiên ở hàng {row}, kim {needle}. Chưa kiểm trên máy xưởng.", { n: links.length, row: rowNo(P, links[0][0]), needle: links[0][1] + 1 }), params: { row: rowNo(P, links[0][0]), needle: links[0][1] + 1 } });
   // AG-011: same rule as backend/engine/locate.py SMALL_CLUSTER: verify ("info") while thresholds are pending, else warning; never blocking.
   const small = G.minCluster > 1 ? findSmallClusters(g.m, P.W, P.H, G.minCluster) : [];
   if (small.length) {

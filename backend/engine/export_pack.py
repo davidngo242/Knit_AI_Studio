@@ -175,7 +175,7 @@ def render_package_pdf(sheet: dict, created: str = "") -> bytes:
     fl = sheet["float_limit"]
     for label, text in dat_sheet_rows(sheet):
         line(f"{label}: {text}")
-    line("Float còn lại: " + (f'{sheet["float_count"]} đoạn > {fl} mũi' if fl else "–"), dy=7 * mm)
+    line("Sợi dài mặt sau còn lại: " + (f'{sheet["float_count"]} đoạn > {fl} mũi' if fl else "–"), dy=7 * mm)
     line("Bảng màu sợi", 12, 6 * mm)
     for col in sheet["colours"]:
         if y < 20 * mm:

@@ -162,3 +162,17 @@ def test_each_version_keeps_its_own_piece_sizes():
     out = client.post(f"/api/projects/{rec['id']}/dat/resize", json={"piece": 2, "width": w + 12}).json()["project"]["data"]["dat"]
     assert [p["width"] for p in out["pieces"]] == [120, 124]
     assert [p["width"] for p in out["versions"][0]["piece_list"]] == [136]
+
+
+def test_grade_uses_the_workshop_size_table():
+    src = dat_io.write_dat(sheet(jacquard()))
+    pid = client.post("/api/projects/import-dat", data={"gauge": "12G"},
+                      files={"file": ("BO-CO.DAT", src, "application/octet-stream")}).json()["id"]
+    assert client.get(f"/api/projects/{pid}/dat/repeat?table=polo").status_code == 422  # row is empty
+    client.put("/api/settings/sizes", json={"polo": {"S": 30, "M": 40, "L": 50, "XL": 60}})
+    rep = client.get(f"/api/projects/{pid}/dat/repeat?table=polo").json()
+    widths = {s["size"]: s["width"] for s in rep["sizes"]}
+    standard = {s["size"]: s["width"] for s in client.get(f"/api/projects/{pid}/dat/repeat").json()["sizes"]}
+    assert widths["M"] == standard["M"] and widths["XL"] > standard["XL"]
+    r = client.post(f"/api/projects/{pid}/dat/grade", json={"base": "M", "sizes": ["XL"], "table": "polo"})
+    assert r.status_code == 201 and r.json()["made"][0]["width"] == widths["XL"]

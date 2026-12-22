@@ -8,7 +8,8 @@ Quy trình: `.claude/skills/sdlc/SKILL.md`. Mục tiêu: bản dùng thử nội
 | `03-test-plan-e2e.md` | Test | Kế hoạch test, ca E2E, dữ liệu mẫu |
 | `04-qa-review-checklist.md` | QA, Reviewer | Checklist nghiệm thu chất lượng và review code |
 | `05-enduser-scenarios.md` | End-user | Kịch bản cho thợ không biết vẽ |
-| `01-ba-yeu-cau.md` … `07-end-user.md` | Cả 7 vai | Hồ sơ mốc: kết quả từng vai của bản dùng thử v0.4 |
+| `01-ba-yeu-cau.md` | BA | Yêu cầu của mốc dùng thử v0.4 (03/12) |
+| `ho-so-moc.md` | 6 vai còn lại | Hồ sơ mốc: kết quả từng vai của bản dùng thử v0.4 (gộp 6 file nhỏ ngày 22/12) |
 
 ## Mâu thuẫn và rủi ro trong spec (cần David chốt)
 

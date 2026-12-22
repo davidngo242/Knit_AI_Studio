@@ -56,8 +56,9 @@ Việc nhỏ (fix lặt vặt) thì một mình làm nhưng vẫn tự đi qua c
 - Gate: ít nhất 1 thợ không biết vẽ hoàn thành kịch bản E1–E3 mà không cần hướng dẫn miệng. Việc nạp thử thật (`.DAT` → KnitPaint Auto Process → `.000` → máy) là của David/xưởng.
 
 ## Hồ sơ mốc (bản ghi kết quả từng vai)
-Ngoài tài liệu đầu vào ở trên, mỗi mốc lớn để lại một bản ghi ngắn theo vai trong `docs/sdlc/`, thêm mục mới có ngày, không ghi đè mốc trước:
-`01-ba-yeu-cau.md`, `02-design.md`, `03-dev.md`, `04-test.md` (lệnh, số pass/fail), `05-qa.md` (từng AC: Đạt / Không đạt / Chưa kiểm được), `06-review.md`, `07-end-user.md`.
+Ngoài tài liệu đầu vào ở trên, mỗi mốc lớn để lại một bản ghi ngắn, thêm mục mới có ngày, không ghi đè mốc trước:
+- BA: `docs/sdlc/01-ba-yeu-cau.md`.
+- Các vai còn lại: `docs/sdlc/ho-so-moc.md`, mỗi mốc một mục, bên trong chia Design, Dev, Test (lệnh, số pass/fail), QA (từng AC: Đạt / Không đạt / Chưa kiểm được), Reviewer, End-user.
 
 ## Khi nào quay lại vai trước
 - Test/QA hỏng do AC sai hoặc thiếu → về BA. Hỏng do UI khó hiểu → về Design. Hỏng do code → về Dev.

@@ -54,7 +54,7 @@ Test gần nhất: `pytest -q` 933 pass, 2 skip, 1 xfail (22/12, soi lỗi `.DAT
 | Thiết kế, quyết định, tiến độ | `docs/spec-knit-ai-design.html` (A5, B1–B4, P4); đọc một mục: `python scripts/spec_section.py a5` |
 | Bộ não AI | `docs/bo-nao/dac-ta-engine-boi-canh-va-fine-tune.html`, `docs/bo-nao/kho-tri-thuc-ky-thuat.md` |
 | Tìm code | `graphify def/callers/outline` (`.claude/CLAUDE.md`) |
-| Issue, phiếu Antigravity | `docs/test-log/ISSUES.md`, `docs/tasks/agent/README.md` |
+| Issue, phiếu Antigravity | `docs/test-log/ISSUES.md` (còn mở), `docs/test-log/ISSUES-da-dong.md` (đã đóng, tách 22/12), `docs/tasks/agent/README.md` |
 | Tri thức kỹ thuật (bản đọc) | Trang Claude https://claude.ai/artifact/LtFeQDGpUvvMacxuMxH53u, dựng từ `docs/ky-thuat/*.md` (nguồn, Bộ não đọc); HTML không còn commit (David 22/12) |
 | Kỹ thuật `.DAT`, máy xưởng | `docs/ky-thuat/`, `docs/g0/`, `docs/thong-so-may/`, `presets/machines.json` |
 | Đồng bộ Dash Knit | `scripts/dash/README.md` |

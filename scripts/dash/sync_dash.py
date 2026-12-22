@@ -34,6 +34,7 @@ SCRIPT = "scripts/dash/sync_dash.py"
 SNAPSHOT_FILES = ("issues", "work", "milestones", "spec_status", "uat", "spec_history",
                   "agtasks", "prs", "branches")
 ISSUES_PATH = "docs/test-log/ISSUES.md"
+CLOSED_ISSUES_PATH = "docs/test-log/ISSUES-da-dong.md"  # closed AG-xxx, split out on 22/12
 SPEC_PATH = "docs/spec-knit-ai-design.html"
 CARD_INDEXES = ("docs/tasks/agent/README.md", "docs/tasks/ui/README.md")
 
@@ -203,6 +204,19 @@ def parse_issues(text: str) -> list[dict]:
         r.update({k: detail.get(r["id"], {}).get(k, "")
                   for k in ("when", "where", "repro", "actual", "evidence", "fix")})
     return issues
+
+
+def load_issues(repo) -> list[dict]:
+    """Open and closed issues in AG order. Each file is parsed alone; an id in both keeps the open row."""
+    rows: dict[str, dict] = {}
+    for path in (ISSUES_PATH, CLOSED_ISSUES_PATH):
+        changed_at = repo.changed_at(path)
+        if path == CLOSED_ISSUES_PATH and not changed_at:
+            continue  # refs from before the split have no closed file
+        for r in parse_issues(repo.show(path)):
+            r["updated"] = issue_time(r.get("when", "")) or changed_at  # internal, stripped before write
+            rows.setdefault(r["id"], r)
+    return sorted(rows.values(), key=lambda r: int(re.sub(r"\D", "", r["id"]) or 0))
 
 
 def _between(spec: str, start_id: str, end_id: str) -> str:
@@ -421,11 +435,8 @@ def build(repo: Repo, prev: Path | None, offline: bool, now: str, log) -> dict[s
                                        {"label": "Script", "value": SCRIPT}]}
 
     files: dict[str, dict] = {}
-    issues = parse_issues(repo.show(ISSUES_PATH))
-    issues_at = repo.changed_at(ISSUES_PATH)
-    for r in issues:
-        r["updated"] = issue_time(r.get("when", "")) or issues_at  # internal, stripped before write
-    files["issues"] = wrap(issues, ISSUES_PATH)
+    issues = load_issues(repo)
+    files["issues"] = wrap(issues, f"{ISSUES_PATH}, {CLOSED_ISSUES_PATH}")
 
     spec = parse_spec(repo.show(SPEC_PATH))
     files["work"] = wrap(spec["work"], f"{SPEC_PATH} {spec['version']}".strip())

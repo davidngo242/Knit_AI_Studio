@@ -52,7 +52,7 @@
 1. **Thanh công cụ Studio bị cắt mất nút `Lưu` và `Xuất xưởng` ở độ phân giải desktop 1280px**
    - **Vị trí:** [`frontend/src/app/globals.css#L205-L207`](../../../frontend/src/app/globals.css#L205-L207) và [`frontend/src/components/KnitApp.tsx#L83`](../../../frontend/src/components/KnitApp.tsx#L83).
    - **Cách tái hiện:** Mở Studio (`#studio`) trên màn hình `1280×712` với sidebar trái đang mở. Vì `@media (min-width:1200px)` ép `.cad-top{flex-wrap:nowrap}` và `.cad-top>*{flex-shrink:0}`, còn `<main>` của Studio đặt `overflow:hidden`, toàn bộ phần bên phải thanh đầu bị cắt: nút `Lưu` bị xén nửa chữ tại `x=1256..1333px` và nút `Xuất xưởng` bị đẩy ra ngoài màn hình (`x=1343..1467px`). Thanh mẫu con bên dưới cũng tràn ngang.
-   - **Minh họa:** Xem ảnh [`2026-12-07-01-create-studio.png`](./2026-12-07-01-create-studio.png) và [`2026-12-07-02-check-errors.png`](./2026-12-07-02-check-errors.png).
+   - **Minh họa:** Xem ảnh [`ag-001-studio-12g-1280.png`](../../test-log/img/ag-001-studio-12g-1280.png) và [`e2e-12g-float-check.png`](../../test-log/img/e2e-12g-float-check.png).
 
 2. **Thứ tự danh sách float trong TypeScript phụ thuộc mã màu thay vì vị trí kim (`computeGrid` / `checks.ts`)**
    - **Vị trí:** [`frontend/src/lib/knit/engine.ts#L227-L236`](../../../frontend/src/lib/knit/engine.ts#L227-L236) và [`frontend/src/lib/knit/checks.ts#L29-L30`](../../../frontend/src/lib/knit/checks.ts#L29-L30).
@@ -82,9 +82,9 @@
 ### Ảnh chụp màn hình E2E (`docs/tasks/ag-reports/`)
 
 1. Tạo mẫu → Studio (hiển thị lưới `188×54` 12G, lỗi cắt nút `Lưu` / `Xuất xưởng` ở mép phải `1280×712`):  
-   ![Tạo mẫu và Studio](./2026-12-07-01-create-studio.png)
+   ![Tạo mẫu và Studio](../../test-log/img/ag-001-studio-12g-1280.png)
 2. Kiểm lỗi trong Studio (chế độ xem `Float` phủ đỏ + tab `AI kiểm` báo `536 đoạn float` ở ngưỡng 3):  
-   ![Kiểm lỗi Float và AI kiểm](./2026-12-07-02-check-errors.png)
+   ![Kiểm lỗi Float và AI kiểm](../../test-log/img/e2e-12g-float-check.png)
 3. Màn hình `Xuất xưởng` sau khi engine chèn `441` mũi bắt sợi (đạt `0 đoạn float`, tùy chọn `24-bit (chờ P1)` đang khóa, bấm `Tạo gói .zip` nhận lỗi `403` từ proxy sandbox):  
    ![Xuất xưởng và lỗi 403 trên trình duyệt sandbox](./2026-12-07-03-export-bmp.png)
 

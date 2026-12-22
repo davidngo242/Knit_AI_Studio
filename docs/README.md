@@ -1,6 +1,6 @@
 # Bản đồ tài liệu KnitAI Studio
 
-Cập nhật 07/12/2026 19:00 (giờ VN). Mỗi loại tri thức có **một nơi chính**; nơi khác chỉ trỏ tới, không chép lại.
+Cập nhật 22/12/2026 (giờ VN). Mỗi loại tri thức có **một nơi chính**; nơi khác chỉ trỏ tới, không chép lại.
 
 **Thuật ngữ MVP, G0, G1, G2, v1.5:** chỉ định nghĩa ở spec, mục "Lộ trình & các cổng kiểm chứng", bảng "Thuật ngữ" (`spec-knit-ai-design.html#thuat-ngu`). Tài liệu khác chỉ trỏ về đó.
 
@@ -67,4 +67,16 @@ Ranh giới với spec: spec ghi **cần gì và đã chốt gì** (yêu cầu, 
 | Thư mục | Nội dung |
 |---|---|
 | `tasks/` | Giao việc cho agent: `tasks/START.md` (điểm vào), `tasks/README.md`, phiếu UI (`tasks/ui/`), phiếu agent (`tasks/agent/`), prompt Antigravity, báo cáo test (`tasks/ag-reports/`) |
-| `test-log/` | `test-log/ISSUES.md`: log lỗi và lệch tài liệu (mã AG-xxx) |
+| `test-log/` | `test-log/ISSUES.md`: lỗi và lệch tài liệu còn mở (mã AG-xxx); `test-log/ISSUES-da-dong.md`: mục đã đóng, chỉ tra cứu |
+
+## 5. Tri thức nằm ở đâu, ai đọc
+
+| Tri thức | Nguồn chính | Ai đọc |
+|---|---|---|
+| Kỹ thuật dệt, KnitPaint | `ky-thuat/*.md`, `ky-thuat/du-lieu/*.json` | Bộ não (`backend/app/knowledge/`), người đọc qua trang Claude |
+| Trích help KnitPaint | `tham-khao/knitpaint/*.md` | Bộ não |
+| Mã mũi, Option Line, máy | `frontend/src/lib/knit/*.json`, `presets/machines.json` | App, engine, Bộ não |
+| Quyết định, tiến độ | `spec-knit-ai-design.html` | Người, Dash Knit |
+| Hiện trạng | `STATE.md` | Claude, Antigravity |
+| Bằng chứng máy xưởng | `thong-so-may/` | Người |
+| Đặc tả Bộ não | `bo-nao/` | Người, Claude |

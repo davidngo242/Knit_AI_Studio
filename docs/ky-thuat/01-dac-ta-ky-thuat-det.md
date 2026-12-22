@@ -127,7 +127,8 @@ Float quá dài; quá nhiều màu một hàng so với số cò sợi; cụm 1�
 
 Thuần toán, không đụng `.DAT`/`.000`. Code: `backend/engine/shaping.py` (file 04 mục 7).
 - Kim = số đo (cm, khổ phẳng nửa vòng) × mật độ kim / 10; hàng = số đo × mật độ hàng / 10; làm tròn số chẵn để hai bên đối xứng. [Đã kiểm chứng phép tính]
-- Mỗi bên giảm (kim ngoài − kim vai) / 2: gập đầu nách một lần rồi rải đều phần còn lại trên chiều cao nách, nhịp hàng chẵn. Cổ gập giữa một lần rồi giảm hai bên; vai giảm bậc, bậc cuối gập hết. [Nội bộ/giả định] chờ thói quen xưởng (P1 câu 16–18)
+- Mỗi bên giảm (kim ngoài − kim vai) / 2: gập đầu nách một lần rồi rải đều phần còn lại trên chiều cao nách, nhịp hàng chẵn. Cổ gập giữa một lần rồi giảm hai bên; vai giảm bậc, bậc cuối gập hết. [Nội bộ/giả định] chờ thói quen xưởng (P1 câu 16–18). Riêng 12G dùng kiểu gập từng nấc đo từ 12 `.DAT` đã dệt đạt (file 03 mục 2.3b).
+- Tay khép ống nên khổ mảnh tay = 2 × số đo bắp tay phẳng.
 - Lịch ghi dạng "giảm/tăng s kim mỗi k hàng × n lần".
 ![Hình 1.8. Hình dáng thân trước, thân sau, tay do engine SH1 tính với số đo mặc định (size M tạm) và mật độ preset 7G tạm 28 × 40 / 10 cm. Chỉ minh họa cách tính, chưa phải dáng áo của xưởng.](hinh/tinh-dang-size-m.svg)
 

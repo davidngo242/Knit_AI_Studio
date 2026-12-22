@@ -1,6 +1,6 @@
 # STATE: điểm vào cho phiên mới
 
-Cập nhật: 22/12/2026 (giờ VN), sau khi thêm nhận diện mảnh trong `.DAT` và đưa cách vẽ mới của Bộ não vào engine. Phiên nào xong việc thì sửa file này (dưới 60 dòng, chỉ hiện trạng; lịch sử ở spec B4/P4 và git log).
+Cập nhật: 22/12/2026 (giờ VN), sau khi mảnh dệt tự tính và hoa văn chỉnh được bằng chuột. Phiên nào xong việc thì sửa file này (dưới 60 dòng, chỉ hiện trạng; lịch sử ở spec B4/P4 và git log).
 
 Luật file khách (17/12): `customer/` (pm.zip, G0.x) được commit (repo private; đổi sang public phải gỡ trước); chỉ `customer/_out/` gitignore; Antigravity chỉ đọc; David tự `git add` file khách, Claude không tự thêm, không gửi lên dịch vụ AI online.
 
@@ -21,8 +21,9 @@ Luật file khách (17/12): `customer/` (pm.zip, G0.x) được commit (repo pri
 | UI-KHOP | Khớp local với prototype (21/12) | Đã merge PR #238: rail chia 4 nhóm, dòng máy thêm khổ 48 inch, nút “Dáng & nhảy size”, 3 thẻ nguồn ảnh; Studio đã khớp. Prototype thêm Bộ não tự vẽ + kho họa tiết. Rail: thẻ máy ghi đủ Weihuan WSG122SV · Jinhao GD-H122S + nạp qua KnitPaint, nút ngôn ngữ liền khối, thanh dưới màn hẹp 5 cột (PR 21/12 sau #238). App local còn rail phẳng là bản build cũ: chạy `scripts\start.ps1 -Rebuild` trên PC |
 | TU-VE | Bộ não tự vẽ họa tiết kho chưa có (David giao 20/12) | Đã merge PR #233; PR #235 khóa xuất `.DAT` với kết quả chưa duyệt (tab Bộ não, Dash Knit). `engine/motif_draw.py` (tự sửa: mũi đỡ sợi, màu mỗi hàng, khổ), `engine/pictograms.py` (33 hình dựng sẵn), `app/ai/draw.py`, API `/api/motifs/draw`, `/api/motifs/draw/save`, khung `MotifDraw.tsx`; thử trên Dash Knit: `scripts/dash/page/brain-draw.js`. Đặc tả SPEC-BONAO-01 mục 2.9. 22/12: David duyệt cách vẽ mới, đã vào engine: `engine/motif_shapes.py` (hình bằng khối, đúng tỉ lệ vải, rải đều mũi đỡ), 33 hình; `brain-draw.js` ra cùng lưới. Còn: David chọn có nạp kho biểu tượng mở (0 token) không; đo hình model vẽ thật; dệt thử một khối tự vẽ |
 | MANH-DAT | Nhận diện thân, tay, cổ, nẹp trong `.DAT`, ảnh tổng đánh số | `engine/piece_kinds.py` (22/12), chạy trên 12 `.DAT` của pm.zip; chi tiết `docs/ky-thuat/03-dinh-dang-file.md` mục 2.3a. Còn: David chấm nhãn, rồi mới nối vào màn Ghi chữ và `/api/dat/inspect` |
+| MANH-HV | Mảnh tự tính, hoa văn dễ chỉnh (David 22/12) | Số đo → hình thân, tay, cổ, bo thẳng vào Studio (`POST /api/shaping/pieces`, `pieceShape.ts`); 12G gập từng nấc theo 12 `.DAT` đã dệt đạt (`docs/ky-thuat/03` mục 2.3b); sửa lỗi tay hẹp một nửa. Hoa văn là vật thể (`motif.ts`): kéo dời, phóng thu, lặp, đổi màu, đổi size giữ chỗ. Còn: dệt thật cuối tuần xác minh; chưa có số thật 7G; mật độ và bảng size vẫn tạm |
 
-Test gần nhất: `pytest -q` 933 pass, 2 skip, 1 xfail (22/12, soi lỗi `.DAT`); G1-EVAL 20/20 hai vòng; bộ câu gõ tự do 20/20 + 4/4 (`docs/test-log/tu-do-eval.md`); frontend lint, 85 test, build pass (21/12).
+Test gần nhất: `pytest -q` 955 pass, 2 skip, 1 xfail (22/12); G1-EVAL 20/20 hai vòng; bộ câu gõ tự do 20/20 + 4/4 (`docs/test-log/tu-do-eval.md`); frontend lint, 96 test, build pass (22/12).
 
 ## Việc tiếp theo
 

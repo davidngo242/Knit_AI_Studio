@@ -283,7 +283,7 @@ export interface ShapePiece {
 }
 export interface ShapePlan { pieces: ShapePiece[]; messages: ShapeMsg[]; text: string }
 export interface ShapeDefaults {
-  measurements: Record<string, number>; rules: Record<string, number | boolean>; grade_step: Record<string, number>;
+  measurements: Record<string, number>; rules: Record<string, number | boolean | string>; grade_step: Record<string, number>;
   sizes: string[]; base_size: string; density: { wales: number; courses: number; provisional: boolean }; max_needles: number | null;
 }
 export interface ShapeGrade {
@@ -291,8 +291,17 @@ export interface ShapeGrade {
   compare: { size: string; piece: string; label: string; cast_on: number; total_rows: number; d_cast_on: number; d_rows: number }[];
 }
 export interface ShapeBody {
-  preset_id: string; density?: { wales: number; courses: number }; measurements: Record<string, number>; rules: Record<string, number | boolean>;
+  preset_id: string; density?: { wales: number; courses: number }; measurements: Record<string, number>; rules: Record<string, number | boolean | string>;
 }
+/** Một mảnh cần tính hình (backend app/api/shaping.py PieceIn). */
+export interface ShapeReq {
+  id: string; kind: "front" | "back" | "sleeve" | "band"; preset_id: GaugeId; neck?: "round" | "u" | "v"; half?: boolean;
+  density?: { wales: number; courses: number }; measurements?: Record<string, number>; rules?: Record<string, number | boolean | string>;
+  width_cm?: number; height_cm?: number; with_profile?: boolean;
+}
+export type ShapePieceOut = ShapePiece & { hem_rows: number; neck_line: number[][]; text: string };
+export interface ShapeSet { pieces: Record<string, ShapePieceOut | { error: string }>; checks: ShapeMsg[]; neck_opening_cm: number | null }
+export const shapePieces = (items: ShapeReq[]) => req<ShapeSet>("/api/shaping/pieces", { method: "POST", body: JSON.stringify({ items }) });
 export const shapeDefaults = (preset_id: string) => req<ShapeDefaults>(`/api/shaping/defaults?preset_id=${encodeURIComponent(preset_id)}`);
 export const shapePlan = (b: ShapeBody) => req<ShapePlan>("/api/shaping/plan", { method: "POST", body: JSON.stringify(b) });
 export const shapeGrade = (b: ShapeBody & { base_size: string; sizes: string[]; step: Record<string, number> }) =>

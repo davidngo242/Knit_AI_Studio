@@ -29,7 +29,7 @@ export const pieceOf = (id: string) => PIECES.find((p) => p.id === id) ?? PIECES
 /** Một chi tiết của sản phẩm: dùng hình/khoét của `piece`, kích thước mặc định riêng (cm, gợi ý, sửa được). */
 export interface PartDef { id: string; n: string; piece: PieceId; w: number; h: number; g?: "7G" | "12G" }
 export interface ProductDef { id: string; n: string; g: "7G" | "12G"; parts: PartDef[] }
-const SLV: PartDef = { id: "sleeve", n: "Tay", piece: "sleeve", w: 20, h: 50 };
+const SLV: PartDef = { id: "sleeve", n: "Tay", piece: "sleeve", w: 18, h: 50 };
 const CUFF: PartDef = { id: "cuff", n: "Bo tay", piece: "cuff", w: 22, h: 6 };
 const NECK: PartDef = { id: "neck", n: "Bo cổ", piece: "polo", w: 40, h: 8 };
 const HEM: PartDef = { id: "hem", n: "Bo gấu", piece: "hemband", w: 50, h: 8 };

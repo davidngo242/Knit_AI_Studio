@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict
+from typing import Literal
 
 from engine import shaping as sh
 from fastapi import APIRouter, HTTPException
@@ -13,6 +14,8 @@ from app.config import load_machines
 router = APIRouter(prefix="/api/shaping", tags=["shaping"])
 
 MAX_SIZES = 12
+MAX_PIECES = 60  # một bộ 7 mảnh × 4 size, còn dư
+MAX_CELLS = 2000  # số kim hoặc số hàng tối đa của một mảnh
 
 
 class DensityIn(BaseModel):
@@ -24,7 +27,7 @@ class PlanIn(BaseModel):
     preset_id: str = "7G"
     density: DensityIn | None = Field(default=None, description="Mật độ đo trên miếng thử; bỏ trống = số tạm của preset")
     measurements: dict[str, float] = {}
-    rules: dict[str, float | int | bool] = {}
+    rules: dict[str, float | int | bool | str] = {}
 
 
 class GradeIn(PlanIn):
@@ -34,11 +37,32 @@ class GradeIn(PlanIn):
     overrides: dict[str, dict[str, float]] = {}
 
 
+class PieceIn(PlanIn):
+    """Một mảnh cần tính. `front`/`back`/`sleeve` dùng `measurements`; `band` (bo, nẹp, khăn) dùng `width_cm`, `height_cm`."""
+
+    id: str = Field(min_length=1, max_length=40)
+    kind: Literal["front", "back", "sleeve", "band"]
+    neck: Literal["round", "u", "v"] = "round"
+    half: bool = Field(default=False, description="Thân trước mở giữa: chỉ lấy một bên")
+    width_cm: float = Field(default=0, ge=0, le=200)
+    height_cm: float = Field(default=0, ge=0, le=200)
+    with_profile: bool = True
+
+
+class PiecesIn(BaseModel):
+    items: list[PieceIn] = Field(min_length=1, max_length=MAX_PIECES)
+
+
 class SwatchIn(BaseModel):
     stitches: float
     rows: float
     width_cm: float
     height_cm: float
+
+
+def default_rules(preset_id: str) -> sh.Rules:
+    """12G gập từng nấc như 12 mẫu .DAT đã dệt đạt của xưởng; cỡ khác giảm dần (số tạm)."""
+    return sh.Rules(style="block" if preset_id == "12G" else "gradual")
 
 
 def _setup(body: PlanIn):
@@ -52,7 +76,7 @@ def _setup(body: PlanIn):
         d = sh.Density(p.wales, p.courses, provisional=p.pending_workshop)
     try:
         m = sh.Measurements(**{**asdict(sh.Measurements()), **body.measurements})
-        r = sh.Rules(**{**asdict(sh.Rules()), **body.rules})
+        r = sh.Rules(**{**asdict(default_rules(body.preset_id)), **body.rules})
     except (TypeError, ValueError) as e:
         raise HTTPException(422, str(e)) from e
     return preset, d, m, r
@@ -70,7 +94,7 @@ def defaults(preset_id: str = "7G") -> dict:
         raise HTTPException(404, f"Không có preset '{preset_id}'")
     d = preset.density_per_10cm
     return {
-        "measurements": asdict(sh.Measurements()), "rules": asdict(sh.Rules()), "grade_step": sh.DEFAULT_GRADE_STEP,
+        "measurements": asdict(sh.Measurements()), "rules": asdict(default_rules(preset_id)), "grade_step": sh.DEFAULT_GRADE_STEP,
         "sizes": sh.DEFAULT_SIZES, "base_size": "M",
         "density": {"wales": d.wales, "courses": d.courses, "provisional": d.pending_workshop},
         "max_needles": preset.max_pattern_needles, "provisional": True,
@@ -93,6 +117,55 @@ def plan(body: PlanIn) -> dict:
         return _garment_out(sh.plan_garment(m, d, r, preset.max_pattern_needles))
     except ValueError as e:
         raise HTTPException(422, str(e)) from e
+
+
+def _one_piece(it: PieceIn) -> tuple[sh.Plan, sh.Measurements, sh.Rules, int | None]:
+    preset, d, m, r = _setup(it)
+    size = (it.width_cm, it.height_cm) if it.kind == "band" else (
+        max(m.chest_width, 2 * m.upper_arm_width, 2 * m.cuff_width), max(m.body_length, m.sleeve_length + m.cap_height))
+    if max(d.needles(size[0]), d.rows(size[1])) > MAX_CELLS:
+        raise ValueError(f"Mảnh vượt {MAX_CELLS} kim hoặc hàng: kiểm lại số đo")
+    if it.kind == "band":
+        p = sh.plan_band(it.width_cm, it.height_cm, d)
+    elif it.kind == "sleeve":
+        p = sh.plan_sleeve(m, d, r)
+    else:
+        p = sh.plan_body(m, d, r, it.kind == "front", it.neck if it.kind == "front" else "round")
+        if it.half:
+            p = sh.half_body(p)
+    return p, m, r, preset.max_pattern_needles
+
+
+@router.post("/pieces")
+def pieces(body: PiecesIn) -> dict:
+    """Tính từng mảnh của một bộ. Mảnh nào sai số đo thì trả `error` riêng, không làm hỏng các mảnh khác.
+
+    Đủ thân trước (nguyên) và tay cùng cỡ kim thì so đường ráp; đủ hai thân thì trả thêm dài vòng cổ."""
+    out: dict[str, dict] = {}
+    done: dict[str, tuple] = {}
+    for it in body.items:
+        try:
+            p, m, r, max_needles = _one_piece(it)
+        except HTTPException as e:
+            if e.status_code == 404:
+                raise
+            out[it.id] = {"error": e.detail}
+            continue
+        except ValueError as e:
+            out[it.id] = {"error": str(e)}
+            continue
+        p.messages += sh.machine_checks(p, max_needles)
+        done.setdefault(it.kind, (p, m, r, it))
+        out[it.id] = p.as_dict(it.with_profile) | {"text": sh.render_text(p)}
+    checks: list[sh.Msg] = []
+    neck = None
+    if "front" in done and "sleeve" in done and done["front"][3].preset_id == done["sleeve"][3].preset_id:
+        front, m = done["front"][:2]
+        sleeve, ms, r, _ = done["sleeve"]
+        checks += sh.seam_messages(front, sleeve, ms, r, m)
+    if "front" in done and "back" in done and not done["front"][3].half:
+        neck = sh.neck_opening_cm(done["front"][0], done["back"][0])
+    return {"pieces": out, "checks": [c.as_dict() for c in checks], "neck_opening_cm": neck}
 
 
 @router.post("/grade")

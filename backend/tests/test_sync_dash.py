@@ -144,6 +144,31 @@ def _git(repo, *args):
     subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True)
 
 
+class _FakeRepo:
+    def __init__(self, files):
+        self.files = files
+
+    def show(self, rel):
+        return self.files[rel]
+
+    def changed_at(self, rel):
+        return "2026-12-22T00:00:00Z" if rel in self.files else ""
+
+
+def test_load_issues_reads_open_and_closed_files():
+    closed = ISSUES.replace("AG-00", "AG-01").replace("Còn mở", "Đã sửa PR #1") + "- Trạng thái: Đã sửa\n"
+    both = _FakeRepo({sync.ISSUES_PATH: ISSUES.replace(
+        "\n\n### ", "\n| AG-012 | Lỗi | Cao | Còn mở | Mở lại |\n\n### "),
+                      sync.CLOSED_ISSUES_PATH: closed})
+    rows = sync.load_issues(both)
+    assert [r["id"] for r in rows] == ["AG-001", "AG-002", "AG-003", "AG-011", "AG-012", "AG-013"]
+    assert rows[4]["title"] == "Mở lại"  # an id in both files keeps the open row
+    assert rows[0]["fix"].endswith("thêm dòng hai")  # closed file does not leak into the last open block
+    # refs from before the split have only one file
+    assert [r["id"] for r in sync.load_issues(_FakeRepo({sync.ISSUES_PATH: ISSUES}))] == [
+        "AG-001", "AG-002", "AG-003"]
+
+
 def test_main_offline_end_to_end(tmp_path, capsys):
     repo = tmp_path / "repo"
     for rel, text in {"docs/test-log/ISSUES.md": ISSUES, "docs/spec-knit-ai-design.html": SPEC,

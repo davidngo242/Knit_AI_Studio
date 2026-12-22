@@ -3,6 +3,8 @@
    backend/app/ai/draw.py (thứ tự kho → model → hình dựng sẵn), API POST /api/motifs/draw và /api/motifs/draw/save.
    Danh sách hình dựng sẵn sinh từ backend/engine/pictograms.py: python scripts/dash/page/gen_brain_draw.py.
 
+   Kho biểu tượng: data/brain_icons.json (gen_brain_icons.py, hình Noto Emoji, OFL-1.1), nạp khi cần, không gọi model. Backend chưa có.
+
    Dùng từ tab (brain.js): KnitDraw.drawFull(chữ gõ, {gauge, colors, useModel, preferModel, onStage}) → Promise<kết quả>.
    Model: Claude qua quyền "sample" của trang, chỉ gọi khi hình dựng sẵn không khớp trọn tên hoặc khi preferModel.
    Tab không duyệt, không lưu kho: việc đó làm trong app (POST /api/motifs/draw/save). */
@@ -100,6 +102,46 @@
     for (const p of SHAPES) for (const a of p.aliases) { const fa = fold(a); if (fa.replace(/ /g, '').length >= 2 && s.includes(' ' + fa + ' ') && (!best || fa.length > best[0])) best = [fa.length, p, fa]; }
     return best ? {p: best[1], alias: best[2]} : null;
   }
+
+  /* ---------- 1b. Kho biểu tượng mở (luật thử, backend chưa có) ---------- */
+  const ACCENT = /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/;
+  const CUES = new Set(['con', 'hinh', 'tiet', 'van', 've', 'cai', 'chiec', 'mot']); // tên một chữ ("hổ", "pin") chỉ nhận khi đứng ngay sau các chữ này
+  /* Chữ được phép đứng ngay sau tên hình. Chữ lạ ("con bò cạp", "con chuột túi") là tên khác, không nhận. */
+  const AFTER = new Set(COLORS.map((c) => c[0]).concat(NOISE).map((w) => fold(w).split(' ')[0]).concat(['to', 'nho', 'lon', 'dang', 'lap', 'xep', 'o', 'cua', 'dep', 'theo', 'phoi', 'tone', 'don', 'gian']));
+  let iconLoad = null;
+  function icons() {
+    if (!iconLoad) iconLoad = fetch('data/brain_icons.json').then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((j) => {
+      const at = new Map(); const put = (k, it) => { if (k && !at.has(k)) at.set(k, it); };
+      const all = [false, true]; // tên đủ trước, tên bỏ "con", "cái" sau
+      for (const bare of all) for (const it of j.icons) for (const a of it.aliases) {
+        const n = bare ? a.replace(/^(con|cái|chiếc) /, '') : a; if (bare && (n === a || findExact(n))) continue;
+        put(n, it); put('~' + fold(n), it);
+      }
+      return {list: j.icons, at};
+    }).catch(() => { iconLoad = null; return {list: [], at: new Map()}; });
+    return iconLoad;
+  }
+  const findExact = (n) => SHAPES.some((p) => p.aliases.includes(n));
+  const iconKey = (s) => (ACCENT.test(s) ? s : '~' + fold(s)); // câu có dấu thì so có dấu
+  async function iconFor(names) {
+    const {at} = await icons();
+    for (const n of names) { const s = String(n || '').normalize('NFC').toLowerCase().trim(); const it = s && at.get(iconKey(s)); if (it) return it; }
+    return null;
+  }
+  /* Tìm tên hình dài nhất trong cả câu, trước khi tách màu ("hồng hạc", "quả cam" không phải màu). */
+  async function findIcon(raw) {
+    const {at} = await icons(); const s = String(raw || '').normalize('NFC').toLowerCase().replace(/["“”'‘’«»].*?["“”'‘’«»]/g, (m) => ' '.repeat(m.length));
+    const acc = ACCENT.test(s); const ws = [...s.matchAll(/[\p{L}\p{N}]+/gu)];
+    for (let n = Math.min(5, ws.length); n > 0; n--) for (let i = 0; i + n <= ws.length; i++) {
+      const part = ws.slice(i, i + n).map((m) => m[0]).join(' '); const it = at.get(acc ? part : '~' + fold(part)); if (!it) continue;
+      if (n === 1 && ws.length > 1 && !(i > 0 && CUES.has(fold(ws[i - 1][0])))) continue;
+      const nx = ws[i + n] && fold(ws[i + n][0]); if (nx && !/^\d/.test(nx) && !AFTER.has(nx)) continue;
+      const a = ws[i].index, b = ws[i + n - 1].index + ws[i + n - 1][0].length;
+      return {name: it.name, text: part, words: n, rest: (s.slice(0, a) + ' ' + s.slice(b)).replace(/\s+/g, ' ').trim()};
+    }
+    return null;
+  }
+  function unpack(t) { const [w, rows] = t.split(':'); return rows.split(',').map((r) => parseInt(r, 36).toString(2).padStart(+w, '0').split('').map(Number)); }
 
   /* ---------- 2. Hình đã duyệt trước đây trên máy này (chỉ đọc) ---------- */
   const loadMem = () => { try { return JSON.parse(localStorage.getItem(MEMKEY) || '[]'); } catch (e) { return []; } };
@@ -266,7 +308,7 @@
       for (let k = 1; k <= last; k++) {
         const own = half && 2 * k !== n + 1 ? 2 * cost(R, k) : cost(R, k);
         for (let p = Math.max(0, k - lim - 1); p < k; p++) { const c = D[p] + own + (p && k - p < 4 ? 12 : 0); if (c < D[k]) { D[k] = c; from[k] = p; } }
-        const gap = half ? n + 1 - 2 * k : n + 1 - k; if (gap <= lim + 1 && D[k] + (half && gap > 0 && gap < 4 ? 12 : 0) < end[0]) end = [D[k], k];
+        const gap = half ? n + 1 - 2 * k : n + 1 - k; const all = D[k] + (half && gap > 0 && gap < 4 ? 12 : 0); if (gap <= lim + 1 && all < end[0]) end = [all, k];
       }
       const out = []; for (let k = end[1]; k > 0; k = from[k]) { out.push(k); if (half && 2 * k !== n + 1) out.push(n + 1 - k); }
       return out;
@@ -313,7 +355,8 @@
   /* ---------- Vẽ: kho → model → hình dựng sẵn ---------- */
   async function drawFull(raw, opts) {
     const o = opts || {}; const gauge = PROFILE[o.gauge] ? o.gauge : '12G';
-    const rec = recognize(raw); const steps = [];
+    const rec = recognize(raw); const steps = []; const icon = await iconFor([raw, rec.subject, rec.core]);
+    if (icon && !(await iconFor([rec.subject, rec.core]))) rec.subject = rec.core = String(raw).normalize('NFC').toLowerCase().trim(); // chữ màu nằm trong tên ("hồng hạc")
     const bg = (rec.colors.find((c) => c.bg) || {}).hex; const fg = (rec.colors.find((c) => !c.bg) || {}).hex;
     const colors = (o.colors && o.colors.length ? o.colors.slice() : [bg || '#efe6d2', fg || '#1f3a5f']).concat(['#efe6d2', '#1f3a5f', '#b3362f']).slice(0, 3);
     const make = (p) => rasterize(p.shapes, p.sym, gauge);
@@ -327,26 +370,30 @@
     let cells = null; let meta = {};
     const hit = findPicto(rec.subject) || findPicto(rec.core);
     const full = hit && [fold(rec.subject), fold(rec.core)].includes(hit.alias);
-    if (full && !o.preferModel) { cells = make(hit.p); meta = {name_vi: hit.p.name}; out.via = 'dung_san'; }
+    const useIcon = () => { cells = unpack(icon[gauge]); meta = {name_vi: icon.name}; out.via = 'bieu_tuong'; };
+    if (icon && !icon[gauge]) out.notes.push('Hình "' + icon.name + '" trong kho biểu tượng chỉ rõ ở 12G');
+    if (icon && icon[gauge] && !o.preferModel) useIcon();
+    else if (full && !o.preferModel) { cells = make(hit.p); meta = {name_vi: hit.p.name}; out.via = 'dung_san'; }
     if (!cells && o.useModel !== false) {
       if (o.onStage) o.onStage('Đang nhờ Claude vẽ…');
       const m = await fromModel(rec.subject, gauge, o.signal);
       if (m.refused) { out.refused = true; out.message = 'Model không vẽ: ' + m.refused; steps.push({k: 'Vẽ', v: 'model từ chối'}); return out; }
       if (m.cells) { cells = m.cells; meta = m; out.via = 'claude'; } else if (m.skip) out.notes.push(m.skip);
     }
+    if (!cells && icon && icon[gauge]) useIcon();
     if (!cells && hit) {
       cells = make(hit.p); meta = {name_vi: hit.p.name}; out.via = 'dung_san';
       if (!full) { out.partial = hit.p.name; out.notes.push('Chưa có hình "' + rec.core + '", dùng tạm hình "' + hit.p.name + '"'); }
     }
-    steps.push({k: 'Vẽ', v: out.via === 'claude' ? 'Claude vẽ lưới ' + cells[0].length + '×' + cells.length : out.via === 'dung_san' ? 'hình dựng sẵn (offline)' : 'không vẽ được'});
-    if (!cells) { out.message = 'Chưa vẽ được "' + rec.subject + '": hình dựng sẵn chưa có' + (out.notes.length ? ' và ' + out.notes[0].toLowerCase() : '') + '. Muốn dùng ảnh thì tải lên trong app.'; return out; }
+    steps.push({k: 'Vẽ', v: out.via === 'claude' ? 'Claude vẽ lưới ' + cells[0].length + '×' + cells.length : out.via === 'bieu_tuong' ? 'kho biểu tượng mở (0 token)' : out.via === 'dung_san' ? 'hình dựng sẵn (offline)' : 'không vẽ được'});
+    if (!cells) { out.message = 'Chưa vẽ được "' + rec.subject + '": hình dựng sẵn chưa có' + (out.notes.length ? ' và ' + out.notes[0][0].toLowerCase() + out.notes[0].slice(1) : '') + '. Muốn dùng ảnh thì tải lên trong app.'; return out; }
     const r = finish(cells, gauge);
     Object.assign(out, {cells: r.cells, fixes: r.fixes, checks: r.checks, label: 'external_unverified',
       aliases: [...new Set(out.partial ? [rec.subject, rec.core] : [rec.subject, rec.core, meta.name_vi, meta.name_en].filter(Boolean))],
-      message: (out.via === 'claude' ? 'Bộ não tự vẽ' : 'Hình dựng sẵn') + ' "' + rec.subject + '": chưa dệt thử, thợ duyệt thì vào kho.'});
+      message: (out.via === 'claude' ? 'Bộ não tự vẽ' : out.via === 'bieu_tuong' ? 'Hình từ kho biểu tượng' : 'Hình dựng sẵn') + ' "' + rec.subject + '": chưa dệt thử, thợ duyệt thì vào kho.'});
     steps.push({k: 'Tự sửa', v: r.fixes.length ? r.fixes.length + ' bước' : 'không cần'});
     steps.push({k: 'Bộ kiểm', v: r.checks.ok ? 'đạt' : 'chưa đạt'});
     return out;
   }
-  window.KnitDraw = Object.freeze({recognize, lookup, drawFull, rasterize, finish, pictograms: () => SHAPES.map((p) => p.name)});
+  window.KnitDraw = Object.freeze({recognize, lookup, drawFull, rasterize, finish, findIcon, icons: async () => (await icons()).list.map((i) => i.name), pictograms: () => SHAPES.map((p) => p.name)});
 })();

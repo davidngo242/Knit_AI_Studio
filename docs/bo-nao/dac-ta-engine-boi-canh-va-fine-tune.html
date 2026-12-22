@@ -105,7 +105,7 @@ td{padding:6px 8px;border:1px dotted #9ca3af;vertical-align:top}code{font-family
 <li>Giao diện: ở bước Mô tả hoa văn, họa tiết kho chưa có hiện khung "Bộ não tự vẽ" (xem trước, bộ kiểm, các bước đã sửa, nút "Duyệt, thêm vào kho"), cạnh khung thêm từ ảnh (<code>frontend/src/components/views/MotifDraw.tsx</code>).</li>
 <li>Trang Dash Knit gọi Claude qua quyền "sample" của trang (dùng tài khoản Claude của người mở, không phải API trả phí) để vẽ từ lạ; không được gọi thì dùng hình dựng sẵn. Danh sách hình trên trang sinh từ <code>pictograms.py</code>: <code>python scripts/dash/page/gen_brain_draw.py</code>.</li>
 <li>Cách vẽ bằng khối: David duyệt ảnh trước/sau ngày 22/12/2026, đã vào engine. Trang Dash Knit và engine vẽ ra cùng một lưới (có test so từng ô). Ở 7G, 14 kim vẫn quá ít cho hình nhiều chi tiết. Khối thợ duyệt được lưu đúng lưới vừa xem.</li>
-<li>Đề xuất, chờ David: nạp kho biểu tượng mở (Noto Emoji, giấy phép OFL, tên tiếng Việt của Unicode CLDR) để vẽ từ lạ không tốn token. Thử 24 từ: 21 từ ra hình, đều qua kiểm float, khoảng một nửa đẹp ngay.</li>
+<li>Kho biểu tượng mở (David duyệt 22/12, đang thử trên tab Bộ não AI, engine chưa có): 289 hình đổi từ Noto Emoji (giấy phép OFL 1.1), 113 hình dùng được cả ở 7G, không gọi model. Tra sau kho và trước model; tên hình được nhận trước khi tách màu (“hồng hạc”, “quả cam”); chữ lạ đứng sau tên (“con bò cạp”) thì không nhận. Lưới qua cùng bộ tự sửa và bộ kiểm, nhãn <code>external_unverified</code>, khóa xuất .DAT. Đưa vào engine sau khi David chấm hình.</li>
 <li>Chưa làm: chưa đo chất lượng hình model thật vẽ (Ollama, Gemini chưa gọi thật); chưa dệt thử khối tự vẽ nào; mũi đỡ sợi là cách chung, xưởng có thể muốn dùng mặt sau mắt chim thay vì chấm đỡ (chờ P1 câu 11).</li>
 </ul>
 

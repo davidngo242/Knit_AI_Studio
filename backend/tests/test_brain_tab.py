@@ -94,3 +94,75 @@ def test_brain_draw_matches_engine_cell_by_cell():
         assert d["label"] == "external_unverified", who
         pic = md.find_pictogram(d["name"])
         assert md.repair(pic.grid(d["gauge"]), d["gauge"]).cells == d["cells"], who
+
+
+NODE_ICON = r"""
+global.window = {}; global.document = {readyState: 'complete', getElementById: () => null};
+global.localStorage = {getItem: () => null, setItem() {}};
+const icons = JSON.parse(require('fs').readFileSync(process.argv[2], 'utf8'));
+global.fetch = async () => ({ok: true, json: async () => icons});
+require(process.argv[1]);
+(async () => {
+  const D = window.KnitDraw, draw = [], find = {};
+  for (const i of icons.icons) for (const gauge of ['12G', '7G']) for (const name of (gauge === '12G' ? i.aliases : [i.name])) {
+    const r = await D.drawFull(name, {gauge, useModel: false});
+    draw.push({gauge, name, icon: i.name, has: Boolean(i[gauge]), via: r.via, raw: i[gauge] || null, cells: r.cells || null, label: r.label || null});
+  }
+  for (const s of JSON.parse(process.argv[3])) find[s] = await D.findIcon(s);
+  console.log(JSON.stringify({draw, find}));
+})();
+"""
+
+
+def test_brain_icons():
+    """Kho biểu tượng: mọi tên gọi ra đúng hình không cần model, lưới trùng engine và qua bộ kiểm; tên lạ không bị nhận nhầm."""
+    import shutil
+    import subprocess
+
+    import numpy as np
+    import pytest
+
+    from engine import motif_blocks as mb
+    from engine import motif_draw as md
+
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("không có node")
+    page = ROOT / "scripts" / "dash" / "page"
+    want = {
+        "khăn 12G con hồng hạc trắng nền xanh navy": ("hồng hạc", "khăn 12g con trắng nền xanh navy"),
+        "áo len hình quả cam": ("quả cam", "áo len hình"),
+        "ao len 12G hinh hoa huong duong": ("hoa hướng dương", "ao len 12g hinh"),
+        "hình hổ vàng": ("con hổ", "hình vàng"),
+        "con bò cạp": None, "con chuột túi": None, "cây thông": None, "chữ \"con ếch\"": None, "áo pin nền đỏ": None,
+    }
+    r = subprocess.run([node, "-e", NODE_ICON, str(page / "brain-draw.js"), str(page / "brain_icons.json"), json.dumps(list(want))],
+                       capture_output=True, text=True, encoding="utf-8", timeout=60)
+    assert r.returncode == 0, r.stderr
+    got = json.loads(r.stdout)
+    for s, w in want.items():
+        f = got["find"][s]
+        assert (f and (f["name"], f["rest"])) == w, s
+    assert len(got["draw"]) > 800
+    for d in got["draw"]:
+        who = (d["gauge"], d["name"])
+        if not d["has"]:
+            assert d["via"] != "bieu_tuong", who
+            continue
+        assert d["via"] == "bieu_tuong" and d["label"] == "external_unverified", who
+        if d["name"] != d["icon"]:
+            continue
+        w, rows = d["raw"].split(":")
+        g = [[int(c) for c in f"{int(x, 36):0{int(w)}b}"] for x in rows.split(",")]
+        assert md.repair(g, d["gauge"]).cells == d["cells"], who
+        assert mb.float_report(np.asarray(d["cells"]), mb.float_limit(d["gauge"])).ok, who
+        assert len(d["cells"][0]) <= md.size_of(d["gauge"])["max"] + 2 * md.MARGIN[1], who
+
+
+def test_brain_icons_match_list():
+    """Tên trong brain_icons.json đúng danh sách brain_icons.txt; sửa danh sách thì chạy lại gen_brain_icons.py."""
+    page = ROOT / "scripts" / "dash" / "page"
+    data = json.loads((page / "brain_icons.json").read_text(encoding="utf-8"))
+    rows = [ln.split("|") for ln in (page / "brain_icons.txt").read_text(encoding="utf-8").splitlines() if ln and ln[0] != "#"]
+    assert data["license"] == "OFL-1.1" and "Noto Emoji" in data["credit"]
+    assert [(r[1].split(",")[0].strip(" !"), r[2] == "7") for r in rows] == [(i["name"], "7G" in i) for i in data["icons"]]

@@ -43,6 +43,13 @@ export const HELP: Record<Route, { t: string; p: string; c: string[]; ai: string
     ai: ["Kiểm lỗi (sợi dài mặt sau, mũi bắt sợi liền nhau, số màu/hàng, bo) do engine làm sau mỗi lần sửa.", "Nút “AI giải thích” hỏi module AI vì sao lỗi và cách sửa; AI chỉ giải thích, không tự sửa lưới.", "“Tự chèn mũi bắt sợi” là luật chia đều của engine, không phải AI."],
     o: ["Bảng mã KnitPaint thật của xưởng.", "Ai được vào chế độ Chuyên sâu."],
   },
+  "ao-3d": {
+    t: "Áo 3D",
+    p: "Cái áo là bản gốc: đặt hoa văn ngay trên áo đang mặc, máy tính ra lưới mũi của từng mảnh theo size và cỡ kim. Mảnh, màu, hoa văn dùng chung với Studio.",
+    c: ["Áo mặc trên ma nơ canh nam hoặc nữ size S–XL; kéo hoa văn để dời, kéo chỗ trống để xoay, xem độ căng.", "Mảnh phẳng và ô soi mũi: đúng lưới sẽ mở ở Studio.", "Từ ảnh: kéo 4 góc trên ảnh vải, nhập cỡ thật, ra hoa văn vector.", "Nút Sửa từng mũi ở Studio; ở Studio có nút Xem trên áo 3D để đưa phần đã sửa về áo. Xuất .DAT đi từ Studio như thường."],
+    ai: ["Đọc ảnh và may áo là thuật toán tất định, chạy trên máy này; ảnh không gửi đi đâu."],
+    o: ["Mới có áo cổ tròn tay dài.", "Độ rũ và độ căng là số giả định, chờ đo vải thật.", "Bắp tay, cổ, dài tay của ma nơ canh còn là ước lượng.", "Bo cổ chưa vẽ hoa văn được trên áo 3D."],
+  },
   xuat: {
     t: "Xuất xưởng",
     p: "Cửa cuối trước khi gửi thợ máy. Checklist tính lại từ lưới; lỗi đỏ khóa nút tạo gói. Máy chủ kiểm lại giới hạn cứng trước khi ghi BMP.",

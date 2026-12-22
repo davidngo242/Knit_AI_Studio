@@ -1,4 +1,5 @@
 import type { ShapeReq } from "../api";
+import type { Garment } from "../garment/types";
 
 export type GaugeId = "7G" | "12G";
 export type PieceId = "polo" | "cuff" | "body" | "vest" | "uneck" | "vneck" | "front" | "back" | "sleeve" | "placket" | "hemband" | "scarf" | "free";
@@ -94,6 +95,8 @@ export interface Project {
   /** Có sau lần Nhận diện họa tiết đầu tiên. */
   layers?: Layers;
   shape?: PieceShape;
+  /** Cái áo 3D mà mảnh này được mở ra từ đó (bản lúc gửi), để đưa phần đã sửa về đúng áo. */
+  garment?: Garment;
 }
 
 /** Kiểu mặt sau (spec K8): bag là mặt sau đặc nên không kiểm float. Thiếu = sợi nổi. */

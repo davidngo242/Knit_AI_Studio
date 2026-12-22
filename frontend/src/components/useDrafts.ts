@@ -4,7 +4,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getProject, lockProject } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
-import { packWizard, readDraft, removeDraft, unpackWizard, wizardStarted, writeDraft, type DraftKey, type StudioDraft, type WizardDraft } from "@/lib/knit/drafts";
+import { packWizard, readDraft, removeDraft, unpackWizard, wizardStarted, writeDraft, type DraftKey, type GarmentDraft, type StudioDraft, type WizardDraft } from "@/lib/knit/drafts";
+import type { Garment } from "@/lib/garment/types";
 import type { Doc } from "@/lib/knit/types";
 import type { Wizard } from "./store";
 
@@ -24,7 +25,7 @@ async function blocked(id: string, at: number): Promise<"gone" | "newer" | "lock
 }
 
 /** Ghi trễ một nhịp; rời trang thì ghi ngay. `value` = null: xóa nháp do tab này đang giữ. */
-function useAutosave(key: DraftKey, ready: boolean, owned: boolean, value: (() => StudioDraft | WizardDraft) | null, onFail: () => void) {
+function useAutosave(key: DraftKey, ready: boolean, owned: boolean, value: (() => StudioDraft | WizardDraft | GarmentDraft) | null, onFail: () => void) {
   const held = useRef(owned);
   const pending = useRef<(() => void) | null>(null);
   useEffect(() => { if (owned) held.current = true; }, [owned]);
@@ -56,15 +57,17 @@ function useAutosave(key: DraftKey, ready: boolean, owned: boolean, value: (() =
 interface Args {
   doc: Doc | null;
   dirty: boolean;
+  garment: Garment | null;
   wz: Wizard;
   fresh: () => Wizard;
   restoreDoc: (d: Doc, dirty: boolean) => void;
   restoreWizard: (w: Wizard) => void;
+  restoreGarment: (g: Garment) => void;
   toast: (m: string) => void;
 }
 
 /** Trả về true khi đã đọc xong nháp; trước đó chưa dựng màn hình để không chuyển trang nhầm. */
-export function useDrafts({ doc, dirty, wz, fresh, restoreDoc, restoreWizard, toast }: Args): boolean {
+export function useDrafts({ doc, dirty, garment, wz, fresh, restoreDoc, restoreWizard, restoreGarment, toast }: Args): boolean {
   const { t } = useLang();
   const [ready, setReady] = useState(false);
   const [had, setHad] = useState({ wizard: false, studio: false });
@@ -76,7 +79,8 @@ export function useDrafts({ doc, dirty, wz, fresh, restoreDoc, restoreWizard, to
     if (once.current) return;
     once.current = true;
     void (async () => {
-      const [w, s] = await within(Promise.all([readDraft<WizardDraft>("wizard"), readDraft<StudioDraft>("studio")]), LOAD_WAIT, [null, null]);
+      const [w, s, a] = await within(Promise.all([readDraft<WizardDraft>("wizard"), readDraft<StudioDraft>("studio"), readDraft<GarmentDraft>("garment")]), LOAD_WAIT, [null, null, null]);
+      if (a) restoreGarment(a.garment);
       let msg = "";
       if (w) restoreWizard(await within(unpackWizard(w, fresh()), LOAD_WAIT, fresh()));
       if (s) {
@@ -93,7 +97,7 @@ export function useDrafts({ doc, dirty, wz, fresh, restoreDoc, restoreWizard, to
       setReady(true);
       if (msg) toast(msg);
     })();
-  }, [fresh, restoreDoc, restoreWizard, toast, t]);
+  }, [fresh, restoreDoc, restoreWizard, restoreGarment, toast, t]);
 
   const [failed, setFailed] = useState(false);
   const onFail = useCallback(() => setFailed(true), []);
@@ -106,6 +110,9 @@ export function useDrafts({ doc, dirty, wz, fresh, restoreDoc, restoreWizard, to
   })), [keepDoc, dirty]);
   const wizardValue = useMemo(() => (wizardStarted(wz, fresh()) ? () => packWizard(wz) : null), [wz, fresh]);
 
+  const garmentValue = useMemo(() => (garment ? (): GarmentDraft => ({ v: 1, garment }) : null), [garment]);
+
+  useAutosave("garment", ready, false, garmentValue, onFail);
   useAutosave("studio", ready, had.studio, studioValue, onFail);
   useAutosave("wizard", ready, had.wizard, wizardValue, onFail);
   return ready;

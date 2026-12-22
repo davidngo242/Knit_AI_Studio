@@ -491,6 +491,21 @@ export const addDatVersion = (id: string, bytes: Uint8Array<ArrayBuffer>, label:
   return req<DatItemRecord>(`/api/projects/${encodeURIComponent(id)}/dat/versions`, { method: "POST", body: fd });
 };
 
+/* ---------------- Đổi khổ theo chu kỳ, nhảy size (engine/dat_resize.py, thử nghiệm) ---------------- */
+export type SizeId = "S" | "M" | "L" | "XL";
+export interface RepeatInfo { piece: number; bed_width: number; knit_left: number; knit_right: number; knit_width: number; period: number | null; straight: boolean; reason: string }
+export interface GradeRow { size: SizeId; base: boolean; width: number; delta: number; repeats: number; source: string; same_as_base: boolean; too_wide: boolean }
+export interface RepeatOut { info: RepeatInfo; max_needles: number | null; status: string; sizes: GradeRow[] }
+export interface ResizeOut { project: DatItemRecord; result: { old_width: number; new_width: number; delta: number; notes: string[]; status: string } }
+export interface GradeOut { project: DatItemRecord; made: { size: SizeId; width: number; file: string }[]; skipped: { size: SizeId; reason: string }[]; status: string }
+
+export const datRepeat = (id: string, version: number, piece: number, base: SizeId = "M") =>
+  req<RepeatOut>(`/api/projects/${encodeURIComponent(id)}/dat/repeat?version=${version}&piece=${piece}&base=${base}`);
+export const datResize = (id: string, body: { version: number; piece: number; width: number; anchor: "center" | "left" | "right" }) =>
+  req<ResizeOut>(`/api/projects/${encodeURIComponent(id)}/dat/resize`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+export const datGrade = (id: string, body: { version: number; piece: number; base: SizeId; sizes: SizeId[] }) =>
+  req<GradeOut>(`/api/projects/${encodeURIComponent(id)}/dat/grade`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+
 export function decodeBase64ToBytes(b64: string): Uint8Array<ArrayBuffer> {
   const bin = atob(b64);
   const bytes = new Uint8Array(bin.length);

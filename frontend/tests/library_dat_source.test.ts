@@ -55,6 +55,8 @@ test("Ghi chữ .DAT chuyển từ Xuất xưởng sang Thư viện; Thư viện
   assert.ok(lib.includes('t("Kho họa tiết")') && lib.includes('label: "Đang vẽ"'));
   const item = read("components/views/DatItemView.tsx");
   for (const tab of ["Ghi chữ bo cổ", "Chỉnh kích thước", "Nhảy size", "Cắt họa tiết"]) assert.ok(item.includes(`"${tab}"`), tab);
-  assert.ok(item.includes('t("Chỉnh kích thước · Đang phát triển")') && item.includes('t("Nhảy size · Đang phát triển")'), "Chỉnh kích thước, Nhảy size khóa chờ David");
+  // David chốt 21/12: đổi khổ, nhảy size = lặp/cắt nguyên chu kỳ (DatResizePanel); Tính dáng vẫn khóa
+  assert.ok(item.includes('mode="resize"') && item.includes('mode="grade"'), "Chỉnh kích thước, Nhảy size dùng DatResizePanel");
+  assert.ok(read("components/views/DatResizePanel.tsx").includes('t("Tính dáng khi nhảy size")'), "Tính dáng khóa Đang phát triển");
   assert.ok(read("components/KnitApp.tsx").includes("<DatItemView"));
 });

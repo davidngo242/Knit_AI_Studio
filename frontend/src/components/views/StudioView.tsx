@@ -15,6 +15,8 @@ import { stitchSymbol } from "@/lib/knit/stitchSymbol";
 import { autoTuck, colorName, computeGrid, hex2, isRibRow, retuck } from "@/lib/knit/engine";
 import { MOTIF_MIN, absorbEdits, eachCell, figureIn, fromBlock, groundOf, hitPlace, lift, moveInst, newMotifId, pickFigure, placements, resize, rowsOf, withAnchor } from "@/lib/knit/motif";
 import { detectMotifs, plainHem } from "@/lib/knit/layout";
+import { keyOf as wearKey } from "@/lib/garment/bridge";
+import { openPiece, sendPiece } from "@/lib/garment/link";
 import { blankProject, editReq, lostCells, refit } from "@/lib/knit/pieceShape";
 import { simTo } from "@/lib/knit/render";
 import { defaultRatio, saveDoc } from "@/lib/knit/docio";
@@ -406,8 +408,25 @@ function Studio() {
     const next = refit(P, set, doc.edits, doc.sedits, await shapeOne(part.reqs[i]), G, { ...sh, size: i });
     return { ...next, P: { ...next.P, name: `${baseName} · ${sh.sizes[i]}`.slice(0, 120) }, set };
   });
+  /** Đưa mảnh đang vẽ lên áo 3D rồi mở màn đó. */
+  const on3D = async () => {
+    const same = P.garment && app.garment?.id === P.garment.id;
+    if (!same && app.garment?.items.length && !window.confirm(t("Áo 3D đang mở là áo khác. Thay bằng áo có mảnh này?"))) return;
+    try {
+      const res = await sendPiece(doc, app.garment, app.gauges[P.gauge], t);
+      app.setGarment(res.garment); app.updateDoc(res.doc, app.dirty);
+      if (res.lost) app.toast(t("Hoa văn ở bo gấu ({n} mũi) không hiện trên áo 3D, vẫn còn ở Studio.", { n: res.lost }));
+      go("ao-3d");
+    } catch (e) { app.toast(errorText(e, t, t("Không đưa được mảnh lên áo"))); }
+  };
   const toPart = (id: string) => openCopy(async () => {
-    const sh = P.shape!, part = sh.parts.find((p) => p.id === id)!, G2 = app.gauges[part.gauge];
+    const sh = P.shape!, part = sh.parts.find((p) => p.id === id)!, G2 = app.gauges[part.gauge], kind = part.reqs[sh.size].kind;
+    // Mảnh của áo 3D: đưa phần đang sửa về áo rồi mở mảnh kia kèm hoa văn của áo
+    if (P.garment && wearKey(P) && kind !== "band" && !part.reqs[sh.size].half) {
+      const { garment } = await sendPiece(doc, app.garment, app.gauges[P.gauge], t);
+      app.setGarment(garment);
+      return openPiece(garment, kind, G2, null, t);
+    }
     const nP = blankProject({
       name: `${baseName.split(" · ")[0]} · ${t(part.n)}${sh.sizes.length < 2 ? "" : " · " + sh.sizes[sh.size]}`.slice(0, 120), customer: P.customer, gauge: G2, piece: part.piece, rib: pieceOf(part.piece).rib,
       pal: P.pal.slice(0, g.k), out: await shapeOne(part.reqs[sh.size]), shape: { ...sh, part: id }, origin: P.origin,
@@ -820,6 +839,7 @@ function Studio() {
           <div className="cad-act">
             <span className={"pill " + (g.list.length ? "warn" : "ok")}>{t("{n} chỗ sợi dài mặt sau", { n: g.list.length })}</span>
             <button className="btn sm" onClick={save} disabled={saving}><Icon n="save" />{saving ? t("Đang lưu…") : t("Lưu")}</button>
+            {wearKey(P) && <button className="btn sm" onClick={on3D} disabled={saving}><Icon n="shirt" />{t("Xem trên áo 3D")}</button>}
             <a className="btn sm primary" href="#xuat">{t("Xuất xưởng")}<Icon n="next" /></a>
           </div>
         </div>

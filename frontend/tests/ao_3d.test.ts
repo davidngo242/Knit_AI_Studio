@@ -1,0 +1,127 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import test from "node:test";
+import { FALLBACK_GAUGES } from "@/lib/knit/constants";
+import { autoTuck, computeGrid } from "@/lib/knit/engine";
+import { newMotifId, withAnchor } from "@/lib/knit/motif";
+import type { Doc, GaugeId } from "@/lib/knit/types";
+import { BODIES, BODY_SIZES, makeBody } from "@/lib/garment/body";
+import { fromStudio, keyOf, toStudio } from "@/lib/garment/bridge";
+import { buildCloth, report, stepCloth } from "@/lib/garment/cloth";
+import { BUILTIN, compose, floats, freshGarment, newItem, rasterize } from "@/lib/garment/garment";
+import { readPhoto } from "@/lib/garment/photo";
+import { KEYS, clothSet, type PieceSet } from "@/lib/garment/pieces";
+import type { Garment, GarmentSpec, PieceKey, Sex } from "@/lib/garment/types";
+
+/* Hình mảnh thật do máy chủ trả về (cổ tròn, số đo mặc định, size M và XL). */
+const FX = JSON.parse(fs.readFileSync(new URL("./fixtures/ao_3d.json", import.meta.url), "utf8")) as { specs: Record<GaugeId, GarmentSpec>; sets: Record<string, PieceSet> };
+const t = (s: string) => s;
+const design = (gauge: GaugeId = "12G", size = "M"): Garment => ({ ...freshGarment(), gauge, size, items: [
+  newItem("tim", { y: 24, x: 3 }), newItem("sao", { mode: "band", y: 9 }), newItem("thong", { piece: "back", y: 20 }), newItem("tram", { mode: "band", y: 15, scale: .6, gap: .4 }),
+] });
+const open = (g: Garment, k: PieceKey, prev: Doc | null = null) => toStudio(g, k, FX.specs[g.gauge], FX.sets[g.gauge + g.size], FALLBACK_GAUGES[g.gauge], prev, t);
+const back = (d: Doc, into: Garment | null) => fromStudio(d, FX.sets[d.P.gauge + d.P.shape!.sizes[d.P.shape!.size]], into, t);
+const hexGrid = (g: Garment, k: PieceKey) => { const c = compose(g, k, FX.sets[g.gauge + g.size]); return Array.from(c.g, (v) => (v === 255 ? "" : c.pal[v])).join(); };
+const docGrid = (d: Doc) => computeGrid(d.P, d.set, d.edits, d.sedits).m.flat().map((v) => (v < 0 ? "" : d.P.pal[v])).join();
+
+test("Áo 3D và Studio thấy cùng một lưới mũi, mọi mảnh, hai cỡ kim", () => {
+  for (const [ga, s] of [["12G", "M"], ["7G", "M"], ["12G", "XL"], ["7G", "XL"]] as [GaugeId, string][]) for (const k of KEYS) {
+    const g = design(ga, s), d = open(g, k);
+    assert.equal(keyOf(d.P), k);
+    assert.equal(docGrid(d), hexGrid(g, k), ga + s + k);
+  }
+});
+
+test("Đi sang Studio rồi về, không sửa gì: áo giữ nguyên từng hoa văn vector", () => {
+  const g = design();
+  for (const k of KEYS) assert.deepEqual(back(open(g, k), g).garment.items, g.items, k);
+});
+
+test("Sửa tay, dời và vẽ thêm ở Studio: áo 3D ra đúng lưới đã sửa; mở lại Studio vẫn đúng", () => {
+  const g = design(), d = open(g, "front"), r = 60;
+  d.edits = [[r, 40, 1], [r, 41, 1], [r + 1, 40, 0], [100, 118, 0]];
+  d.P.motifs = d.P.motifs!.map((m, i) => (i === 0 ? withAnchor(m, m.r + 12, m.c - 9) : m));
+  d.P.motifs.push({ id: newMotifId(), name: "Chữ", cells: [[1, 0, 1], [1, 1, 1]], colors: [0, 1], w: 3, h: 2, r: 130, c: 60, rep: "row", gx: 4, gy: 0 });
+  const seen = docGrid(d), res = back(d, g);
+  assert.equal(hexGrid(res.garment, "front"), seen);
+  assert.equal(res.garment.items[0].src, "tim"); // dời chỗ thì vẫn là vector
+  assert.equal(hexGrid(res.garment, "back"), hexGrid(g, "back")); // mảnh khác không đổi
+  const again = open(res.garment, "front", d);
+  assert.equal(docGrid(again), seen);
+  const twice = back(again, res.garment).garment;
+  assert.equal(hexGrid(twice, "front"), seen);
+  assert.equal(twice.items.length, res.garment.items.length); // lớp sửa tay không chồng thêm
+});
+
+test("Sửa vòng lặp trên một mảnh chỉ tách mảnh đó; đổi màu sợi thì đổi cả vòng", () => {
+  const g = design(), d = open(g, "sleeve"), band = g.items[1].id;
+  d.P.motifs = d.P.motifs!.filter((m) => m.id !== band);
+  const res = back(d, g).garment;
+  assert.deepEqual(res.items.find((i) => i.id === band)!.off, ["sleeve"]);
+  assert.equal(hexGrid(res, "front"), hexGrid(g, "front"));
+  const e = open(g, "front");
+  e.P.pal = e.P.pal.map((c) => (c === "#efe6d2" ? "#27406b" : c));
+  assert.deepEqual(back(e, g).garment.items.find((i) => i.id === band)!.colors, ["#27406b"]);
+});
+
+test("Nhập vào áo đang mở: phần vừa sửa trên 3D ở mảnh khác không mất", () => {
+  const g = design(), d = open(g, "front"), later: Garment = { ...g, items: [...g.items, newItem("tim", { piece: "back", y: 40 })] };
+  d.edits = [[70, 70, 1]];
+  const res = back(d, later).garment;
+  assert.equal(hexGrid(res, "back"), hexGrid(later, "back"));
+  assert.equal(hexGrid(res, "front"), docGrid(d));
+});
+
+test("Mũi bắt sợi đặt ở Studio còn nguyên khi mở lại, và bỏ đi khi hoa văn mảnh đó đổi", () => {
+  const g = design(), d = open(g, "front");
+  d.sedits = autoTuck(d.P, d.set, d.edits, []);
+  assert.ok(d.sedits.length > 0);
+  const res = back(d, g).garment;
+  assert.deepEqual(open(res, "front").sedits, d.sedits);
+  assert.deepEqual(open({ ...res, items: res.items.slice(1) }, "front").sedits, []);
+});
+
+test("Số sợi dài và số mũi bắt sợi khớp cách tính của Studio", () => {
+  for (const ga of ["7G", "12G"] as const) {
+    const g = design(ga), d = open(g, "front"), f = floats(compose(g, "front", FX.sets[ga + "M"]), FALLBACK_GAUGES[ga].fl);
+    assert.equal(f.long, computeGrid(d.P, d.set, [], []).list.length);
+    assert.equal(f.colors, computeGrid(d.P, d.set, [], []).maxc);
+  }
+});
+
+test("Ma nơ canh nam và nữ đúng vòng ngực, eo, mông của bảng size", () => {
+  for (const sex of ["nu", "nam"] as Sex[]) for (const s of BODY_SIZES) {
+    const b = makeBody(sex, s), q = BODIES[sex][s], ys = Array.from({ length: 200 }, (_, i) => b.chestY - i * .25), g = ys.map(b.girth), low = Math.min(...g);
+    assert.ok(Math.abs(b.girth(b.chestY) - q.chest) < .5, `${sex} ${s} ngực`);
+    assert.ok(Math.abs(low - q.waist) < 1, `${sex} ${s} eo ${low}`);
+    assert.ok(Math.abs(Math.max(...g.slice(g.indexOf(low))) - q.hip) < 1.5, `${sex} ${s} mông`);
+  }
+});
+
+test("Mặc áo: vải nằm ngoài người, đường may khép, không nổ", () => {
+  for (const [sex, s, key] of [["nu", "M", "12GM"], ["nam", "M", "7GM"], ["nam", "XL", "12GM"], ["nu", "S", "7GXL"]] as [Sex, string, string][]) {
+    const S = buildCloth(clothSet(FX.sets[key]), makeBody(sex, s));
+    for (let i = 0; i < 230; i++) stepCloth(S);
+    const q = report(S), tag = `${sex} ${s} ${key} ${JSON.stringify(q)}`;
+    assert.ok(S.X.every(Number.isFinite), tag);
+    assert.ok(q.gap < 1.2 && q.pen > -1.2 && q.p95 < .5, tag);
+  }
+});
+
+test("Đọc ảnh chụp nghiêng, ánh sáng lệch: hình ra khớp bản gốc trên 90%", () => {
+  const W = 640, H = 520, tim = BUILTIN[3], data = new Uint8ClampedArray(W * H * 4), pxcm = 40, cols = [[142, 36, 48], [239, 230, 210]];
+  const true_ = rasterize(tim, 200, 200, 1, 40, 40).cells; // 40 điểm ảnh / cm
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const u = x - W / 2 - (y - H / 2) * .12, v = y - H / 2, on = true_[Math.round(v + 100)]?.[Math.round(u + 100)] ? 1 : 0, l = .75 + .35 * (x / W) + (((x * 7 + y * 13) % 11) / 11 - .5) * .12;
+    for (let q = 0; q < 3; q++) data[(y * W + x) * 4 + q] = cols[on][q] * l;
+  }
+  const cm = (a: number, b: number): [number, number] => [W / 2 + a * pxcm + b * pxcm * .12, H / 2 + b * pxcm];
+  const m = readPhoto({ width: W, height: H, data }, [cm(-4, -3.5), cm(4, -3.5), cm(4, 3.5), cm(-4, 3.5)], 8, 7, 1)!;
+  assert.equal(m.layers.length, 1);
+  assert.ok(Math.abs(m.w - 4.16) < .15, String(m.w));
+  const a = rasterize({ ...m, id: "", name: "" }, 100, 100, 1, 20, 20).cells.flat(), b = rasterize(tim, 100, 100, 1, 20, 20).cells.flat();
+  // tâm khung của ảnh là giữa hình, của mẫu là gốc tọa độ: so theo diện tích và độ phủ sau khi căn
+  const fit = (dy: number) => { let i = 0, u = 0; for (let y = 0; y < 100; y++) for (let x = 0; x < 100; x++) { const p = a[(y + dy) * 100 + x] ? 1 : 0, q = b[y * 100 + x] ? 1 : 0; i += p & q; u += p | q; } return i / u; };
+  const best = Math.max(...Array.from({ length: 21 }, (_, i) => fit(i - 10)));
+  assert.ok(best > .9, String(best));
+});

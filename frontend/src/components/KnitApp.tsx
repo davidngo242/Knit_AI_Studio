@@ -15,6 +15,7 @@ import WizardView from "./views/WizardView";
 import ProcessingView from "./views/ProcessingView";
 import VariantsView from "./views/VariantsView";
 import StudioView from "./views/StudioView";
+import GarmentView from "./views/GarmentView";
 import ShapingView from "./views/ShapingView";
 import ExportView from "./views/ExportView";
 import SettingsView from "./views/SettingsView";
@@ -29,7 +30,7 @@ import { setTheme, useTheme, type Theme } from "@/lib/theme";
 
 const TITLES: Record<Route, string> = {
   "thu-vien": "Thư viện", "tao-moi": "Tạo mẫu mới", "dang-tao": "AI đang dựng", "phuong-an": "Chọn phương án",
-  studio: "Studio", "tinh-dang": "Tính dáng & nhảy size", xuat: "Xuất xưởng", "cai-dat": "Kết nối AI", "bang-size": "Bảng size xưởng", "thu-muc": "Thư mục và máy",
+  studio: "Studio", "ao-3d": "Áo 3D", "tinh-dang": "Tính dáng & nhảy size", xuat: "Xuất xưởng", "cai-dat": "Kết nối AI", "bang-size": "Bảng size xưởng", "thu-muc": "Thư mục và máy",
 };
 const THEMES: [Theme, string][] = [["auto", "Theo máy"], ["light", "Sáng"], ["dark", "Tối"]];
 const NAVMAP: Partial<Record<Route, Route>> = { "dang-tao": "tao-moi", "phuong-an": "tao-moi" };
@@ -60,6 +61,7 @@ function Shell() {
     ["thu-vien", "lib", t("Thư viện mẫu"), t("Mẫu của xưởng")],
     ["tao-moi", "plus", t("Tạo mẫu mới"), route === "tao-moi" || app.wz.src || app.wz.step > 1 ? t("Đang ở bước {n}/4", { n: app.wz.step }) : t("4 bước, AI gợi ý")],
     ["studio", "pen", "Studio", app.doc ? app.doc.P.name : t("Chưa mở mẫu")],
+    ["ao-3d", "shirt", t("Áo 3D"), t("Đọc ảnh, thử áo, kéo hoa văn")],
     ["tinh-dang", "sel", t("Dáng & nhảy size"), t("Bảng size S–XL, tăng giảm")],
     ["xuat", "down", t("Xuất xưởng"), app.exportedAt ? t("Đã tạo gói lúc {t}", { t: app.exportedAt }) : t("Kiểm tra và tải gói")],
   ];
@@ -76,9 +78,9 @@ function Shell() {
     return g ? <div className={"navgrp" + (first ? "" : " sep")}>{t(g[0])}{g[1] && <em>{t(g[1])}</em>}</div> : null;
   };
   const help = HELP[route];
-  // AG-097: nhãn ngắn cho thanh dưới 5 cột ở màn hẹp (nhãn dài gập 2–3 dòng, bị cắt đáy)
+  // AG-097: nhãn ngắn cho thanh dưới 6 cột ở màn hẹp (nhãn dài gập 2–3 dòng, bị cắt đáy)
   const bnavLabel: Record<string, string> = {
-    "thu-vien": t("Thư viện"), "tao-moi": t("Tạo mới"), studio: "Studio", "tinh-dang": t("Nhảy size"), xuat: t("Xuất"),
+    "thu-vien": t("Thư viện"), "tao-moi": t("Tạo mới"), studio: "Studio", "ao-3d": t("Áo 3D"), "tinh-dang": t("Nhảy size"), xuat: t("Xuất"),
   };
 
   return (
@@ -133,6 +135,7 @@ function Shell() {
           {route === "dang-tao" && <ProcessingView />}
           {route === "phuong-an" && <VariantsView />}
           {route === "studio" && (parts[1] === "dat" && parts[2] ? <DatItemView key={parts[2]} id={decodeURIComponent(parts[2])} /> : <StudioView />)}
+          {route === "ao-3d" && <GarmentView />}
           {route === "tinh-dang" && <ShapingView />}
           {route === "xuat" && <ExportView />}
           {route === "cai-dat" && <SettingsView />}

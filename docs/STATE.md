@@ -1,6 +1,6 @@
 # STATE: điểm vào cho phiên mới
 
-Cập nhật: 22/12/2026 (giờ VN), sau khi khớp code với prototype 22/12 (Thư viện, máy mặc định, chữ, Tạo mẫu mới; PR #260) và Studio xuất `.DAT` đủ lớp màu và lớp mũi (AG-098, UI-010). Phiên nào xong việc thì sửa file này (dưới 60 dòng, chỉ hiện trạng; lịch sử ở spec B4/P4 và git log).
+Cập nhật: 22/12/2026 (giờ VN), sau khi khớp code với prototype 22/12 (Thư viện, máy mặc định, chữ, Tạo mẫu mới; PR #260) và Studio xuất `.DAT` đủ lớp màu và lớp mũi (AG-098, UI-010), thêm màn Áo 3D. Phiên nào xong việc thì sửa file này (dưới 60 dòng, chỉ hiện trạng; lịch sử ở spec B4/P4 và git log).
 
 Luật file khách (17/12): `customer/` (pm.zip, G0.x) được commit (repo private; đổi sang public phải gỡ trước); chỉ `customer/_out/` gitignore; Antigravity chỉ đọc; David tự `git add` file khách, Claude không tự thêm, không gửi lên dịch vụ AI online.
 
@@ -8,6 +8,7 @@ Luật file khách (17/12): `customer/` (pm.zip, G0.x) được commit (repo pri
 
 | Mã | Việc | Hiện trạng |
 |---|---|---|
+| AO-3D | Màn Áo 3D: mặc thử áo cổ tròn trên ma nơ canh, dùng chung dữ liệu với Studio (David 22/12) | `lib/garment/`, `GarmentView.tsx`; ma nơ canh nam, nữ S–XL; đọc hoa văn từ ảnh; xuất qua Studio. Chi tiết, nguồn số đo: `docs/ky-thuat/17-ao-3d.md`. Còn: ảnh áo thật, mật độ và độ co giãn đo từ vải, mở `.DAT` trong KnitPaint, prototype |
 | XUAT-DAT | Studio xuất `.DAT` đủ lớp màu và lớp mũi (22/12) | `engine/dat_layers.py`: mỗi màu một hàng vẽ, R3 = cò; phiếu đếm từ file đọc lại (`docs/ky-thuat/03-dinh-dang-file.md` mục 2.7). Còn: mở và Auto Process trong KnitPaint; mặt sau và Option Line khác R3 do thợ đặt; `autoTuck` luôn dùng mã 11 kể cả kim nền mã 2 (AG-023) |
 | NHAP | Tự lưu nháp Tạo mẫu mới và Studio (22/12) | IndexedDB trên trình duyệt: `lib/knit/drafts.ts`, `components/useDrafts.ts`. Không thay nút Lưu; không giữ lịch sử hoàn tác; hai tab cùng mở thì tab ghi sau thắng |
 | P1–P6 | Tuần 2: ghi và đọc `.DAT`, font 12G, ghi chữ bo cổ, kiểm trước khi lên máy, bộ file buổi xưởng | Đã merge (PR #169, #172, #173, #195, #199, `engine/workshop_pack.py`). Còn: chạy trên `.DAT` bo cổ cũ đã dệt đạt, mở trong KnitPaint, dệt |
@@ -27,7 +28,7 @@ Luật file khách (17/12): `customer/` (pm.zip, G0.x) được commit (repo pri
 | TACH-MANH | Mỗi mảnh một file `.DAT` | `engine/dat_split.py`, API `/api/dat/split`, nút ở Thư viện › Sửa .DAT có sẵn (22/12); ghi chữ và `workshop_pack` cũng chỉ ra một mảnh; gói BMP từ chối lưới có nhiều mảnh rời. 12 `.DAT` cũ ra 108 file, không mất ô. Còn: mở và Auto Process trong KnitPaint. Chi tiết `docs/ky-thuat/03-dinh-dang-file.md` mục 2.5 |
 | MANH-HV | Mảnh tự tính, hoa văn dễ chỉnh (David 22/12) | Số đo → hình thân, tay, cổ, bo thẳng vào Studio (`POST /api/shaping/pieces`, `pieceShape.ts`); 12G gập từng nấc theo 12 `.DAT` đã dệt đạt (`docs/ky-thuat/03` mục 2.3b); sửa lỗi tay hẹp một nửa. Hoa văn là vật thể (`motif.ts`): kéo dời, phóng thu, lặp, đổi màu, đổi size giữ chỗ. Còn: dệt thật cuối tuần xác minh; chưa có số thật 7G; mật độ và bảng size vẫn tạm |
 
-Test gần nhất: `pytest -q` 1088 pass, 2 skip, 1 xfail (22/12); G1-EVAL 20/20 hai vòng; bộ câu gõ tự do 20/20 + 4/4 (`docs/test-log/tu-do-eval.md`); frontend lint, 147 test, build pass (22/12).
+Test gần nhất: `pytest -q` 1090 pass, 2 skip, 1 xfail (22/12); G1-EVAL 20/20 hai vòng; bộ câu gõ tự do 20/20 + 4/4 (`docs/test-log/tu-do-eval.md`); frontend lint, 157 test, build pass (22/12).
 
 ## Việc tiếp theo
 

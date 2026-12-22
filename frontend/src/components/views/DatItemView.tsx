@@ -15,13 +15,13 @@ const fmtDate = (ts: number, loc = "vi-VN") =>
 /* Studio 5 bước cho mẫu .DAT đã dệt (bản vẽ 22/12, David chốt: đường chính là sửa .DAT đã dệt đạt).
    Trang "Sửa .DAT có sẵn" cũ gộp vào đây: bước 1 Sửa .DAT (chữ, cắt họa tiết), bước 2 Khổ và nhảy size.
    Mỗi kết quả lưu thành bản mới của mẫu, bản gốc giữ nguyên. */
-const STEPS = [
+const STEPS: { n: 1 | 2 | 3 | 4 | 5; t: string; sub: string }[] = [
   { n: 1, t: "Họa tiết", sub: "Sửa .DAT: đổi chữ, cắt họa tiết" },
   { n: 2, t: "Bố trí", sub: "Khổ và nhảy size" },
   { n: 3, t: "Cách dệt", sub: "Sửa từng mũi" },
   { n: 4, t: "Kiểm tra", sub: "Cỡ từng mảnh, soát trước khi lên máy" },
   { n: 5, t: "Xuất", sub: "File .DAT cho xưởng" },
-] as const;
+];
 
 /** Studio của một mẫu .DAT trong Thư viện: 5 bước như Studio mẫu vẽ, mỗi kết quả là bản mới, bản gốc giữ nguyên. */
 export default function DatItemView({ id }: { id: string }) {

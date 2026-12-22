@@ -11,7 +11,7 @@ export interface WizardDraft { v: 1; wz: Omit<Wizard, ImageKey>; pics: Partial<R
 
 /** Đáng giữ: đã chọn hay nhập gì đó ở luồng Tạo mẫu mới. */
 export function wizardStarted(w: Wizard, fresh: Wizard): boolean {
-  return w.src !== null || w.step > 1 || w.product !== fresh.product || w.gauge !== fresh.gauge || !!(w.name.trim() || w.customer.trim() || w.aiPrompt.trim() || w.libPrompt.trim());
+  return w.src !== null || w.step > 1 || (w.task ?? null) !== (fresh.task ?? null) || w.product !== fresh.product || w.gauge !== fresh.gauge || !!(w.name.trim() || w.customer.trim() || w.aiPrompt.trim() || w.libPrompt.trim());
 }
 
 const urls = new WeakMap<Pic, string>(); // mã hóa canvas/ảnh một lần

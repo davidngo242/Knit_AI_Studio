@@ -120,7 +120,7 @@ function ImagePanel() {
   return (
     <div className="panel" style={{ marginTop: 20 }}>
       <h2>{t("Image AI: tạo hình từ mô tả")}</h2>
-      <p className="muted">{t("Khe cắm riêng, không ảnh hưởng phần hiểu mô tả ở trên. Ảnh AI vẽ luôn đi qua engine lưới (giảm màu về số cò sợi, khử nhiễu, kiểm float) rồi mới thành phương án. Không dùng thì 3 phương án là biến thể tự động của bộ luật.")}</p>
+      <p className="muted">{t("Khe cắm riêng, không ảnh hưởng phần hiểu mô tả ở trên. Ảnh AI vẽ luôn đi qua engine lưới (giảm màu về số cò sợi, khử nhiễu, kiểm sợi dài mặt sau) rồi mới thành phương án. Không dùng thì 3 phương án là biến thể tự động của bộ luật.")}</p>
       {err && <div className="block err"><Icon n="alert" /><span>{err}</span></div>}
       {data && (
         <>

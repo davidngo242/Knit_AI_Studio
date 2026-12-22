@@ -82,15 +82,16 @@ class ProjectPatch(BaseModel):
         return _check_data(v)
 
 
-KINDS = {"app": ("app",), "dat": ("dat",), "all": ("app", "dat")}
+KINDS = {"app": ("app",), "dat": ("dat",), "all": ("app", "dat"), "ok": ("dat",)}
 MAX_DAT_BYTES = 8 * 1024 * 1024
 
 
 @router.get("")
 def list_projects(q: str = Query("", max_length=100), gauge: Literal["7G", "12G"] | None = None,
                   sort: Literal["new", "name"] = "new",
-                  kind: Literal["app", "dat", "all"] = Query("app", description="app: mẫu vẽ trong app; dat: mẫu .DAT tải lên; all: cả hai")) -> list[dict]:
-    return db.list_projects(q.strip(), gauge, sort, KINDS[kind])
+                  kind: Literal["app", "dat", "all", "ok"] = Query(
+                      "app", description="app: mẫu vẽ trong app; dat: mẫu .DAT tải lên; all: cả hai; ok: mẫu đã dệt đạt ở xưởng")) -> list[dict]:
+    return db.list_projects(q.strip(), gauge, sort, KINDS[kind], verified=kind == "ok")
 
 
 def _read_dat_upload(file: UploadFile) -> bytes:

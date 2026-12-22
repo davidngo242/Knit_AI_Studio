@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Icon from "../Icon";
 import { tvi, useLang, type TFn } from "@/lib/i18n";
-import { freshWz, go, useApp, vn, type Wizard } from "../store";
+import { freshWz, go, useApp, vn, type Wizard, type WzTask } from "../store";
 import { getMotif, getProject, imageAi, imageGenerate, listProjects, shapePieces, type DesignIntent, type ImageAi, type ProjectSummary, type ShapePieceOut, type ShapeSet, errorText } from "@/lib/api";
 import { MOTN, PALN, PRODUCTS, SAMPLES, pieceOf } from "@/lib/knit/constants";
 import { BASE_SIZE, SIZES, activePart, freshKit, gaugeOf, measOf, measValue, productOf, visibleParts, type Kit } from "@/lib/knit/kit";
@@ -25,6 +25,14 @@ const MAX_MB = 15;
 
 /** Bộ mảnh đang dùng: bộ đã chỉnh nếu đúng sản phẩm đang chọn, nếu không thì bộ gợi ý mới. */
 const kitOf = (w: Wizard): Kit => (w.kit && w.kit.prod === w.product ? w.kit : freshKit(w.product));
+
+/** Bước 1 "Hôm nay làm gì?" (prototype 22/12): đường chính là sửa từ mẫu đã dệt đạt. */
+const TASKS: { id: WzTask; n: string; d: string }[] = [
+  { id: "fix", n: "Sửa mẫu đã dệt đạt", d: "Mở mẫu cũ của xưởng, đổi chữ, màu hoặc khổ. Nhanh và an toàn nhất." },
+  { id: "collar", n: "Bo cổ polo 12G mới", d: "Một mảnh bo, ghi chữ được." },
+  { id: "round", n: "Áo cổ tròn 12G", d: "Đủ bộ: thân trước, thân sau, tay, bo tay, bo cổ, bo gấu." },
+  { id: "other", n: "Sản phẩm khác", d: "Chọn loại áo ở dưới." },
+];
 
 function srcError(w: Wizard, t: TFn) {
   if (w.src === "image" && !w.img) return t("Nạp một ảnh hoặc chọn ảnh mẫu.");
@@ -90,6 +98,8 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
   const [libList, setLibList] = useState<ProjectSummary[] | null>(null);
   const [libBusy, setLibBusy] = useState<string | null>(null);
   const [cells, setCells] = useState<Record<string, string>>({}); // ô số đo đang gõ dở, ghi khi rời ô
+  const [measFull, setMeasFull] = useState(false); // bảng số đo: mặc định chỉ mảnh vẽ trước, size gốc (prototype 22/12)
+  const prodHead = useRef<HTMLDivElement>(null);
 
   /* Bộ mảnh, mảnh vẽ trước và cỡ kim của mảnh đó (bo cổ, bo tay thường 12G kể cả khi thân 7G). */
   const prod = productOf(wz.product);
@@ -136,6 +146,10 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
   const [imgAi, setImgAi] = useState<ImageAi | null>(null);
   const [genBusy, setGenBusy] = useState(false);
 
+  /* Bảng số đo thu gọn: chỉ mảnh vẽ trước ở size gốc; mở đủ khi cần sửa. */
+  const measParts = measFull || !act ? visibleParts(kit, prod) : [act.pt];
+  const measCells = visibleParts(kit, prod).reduce((a, pt) => a + measOf(pt).length, 0) * SIZES.length;
+
   const name = wz.nameTouched ? wz.name : defaultName({ ...wz, part: act?.pt.id ?? wz.part }, lib.intent, ai.intent, t, blockGrid);
 
   // bước hiện tại lấy từ địa chỉ; chặn nhảy cóc khi bước trước chưa xong
@@ -172,7 +186,16 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
   const setProduct = (productId: string) => {
     const pr = productOf(productId), pt = pr.parts[0];
     setCells({});
-    setWz((w) => ({ ...w, product: pr.id, part: pt.id, piece: pt.piece, gauge: pr.g, kit: freshKit(pr.id), err: {} }));
+    setWz((w) => ({ ...w, task: pr.id === "collar" ? "collar" : "other", product: pr.id, part: pt.id, piece: pt.piece, gauge: pr.g, kit: freshKit(pr.id), err: {} }));
+  };
+  /* Bước 1 "Hôm nay làm gì?": sửa mẫu cũ thì sang Thư viện (nguồn Đã dệt đạt); bo cổ polo, áo cổ tròn chọn sẵn áo 12G. */
+  const pickTask = (task: WzTask) => {
+    if (task === "fix") { setWz((w) => ({ ...w, task, err: {} })); go("thu-vien"); app.toast(t("Chọn một mẫu đã dệt đạt rồi bấm Mở")); return; }
+    if (task === "other") { setWz((w) => ({ ...w, task, err: {} })); prodHead.current?.scrollIntoView({ block: "start", behavior: "smooth" }); return; }
+    const pr = productOf(task), pt = pr.parts[0];
+    setCells({});
+    setWz((w) => ({ ...w, task, product: pr.id, part: pt.id, piece: pt.piece, gauge: "12G", kit: freshKit(pr.id), err: {} }));
+    app.toast(t("{p} 12G: bấm Tiếp tục để xem bộ mảnh", { p: t(pr.n) }));
   };
   /* Bước 2: chỉnh bộ mảnh và số đo; mọi thay đổi ghi vào bản sao của bộ đang dùng. */
   const editKit = (fn: (k: Kit) => Kit) => setWz((w) => ({ ...w, kit: fn(kitOf(w)), err: {} }));
@@ -197,6 +220,7 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
   };
   const gaugeWarn = () => {
     if (wz.gauge === prod.g) return "";
+    if (wz.task === "round" && prod.id === "round" && wz.gauge === "12G") return ""; // áo cổ tròn 12G là mẫu G1 (David 22/12), không cảnh báo
     const thin = wz.gauge === "12G";
     return thin
       ? t("{p} thường dệt {g}. Chọn {sel} thì vải mỏng hơn, số kim gần gấp đôi (thân rộng 50 cm cần khoảng {n} kim) và phải dùng sợi mảnh. Vẫn làm được nếu khách yêu cầu.", { p: t(prod.n), g: prod.g, sel: wz.gauge, n: Math.round(50 * gauges["12G"].npc) })
@@ -286,7 +310,7 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
     } else if (w.aiImg) {
       // Ảnh Image AI là nguồn ảnh: engine dựng lưới, giảm màu về số cò, khử nhiễu, kiểm float như ảnh tải lên
       src = { kind: "image", img: w.aiImg, label: `Image AI (${w.aiImgLabel}): “${w.aiPrompt.trim()}”` };
-      aiNote = t("Hình do {name} vẽ từ mô tả, đã qua engine lưới (giảm màu, khử nhiễu, kiểm float).", { name: w.aiImgLabel });
+      aiNote = t("Hình do {name} vẽ từ mô tả, đã qua engine lưới (giảm màu, khử nhiễu, kiểm sợi dài mặt sau).", { name: w.aiImgLabel });
     } else {
       const it = ai.intent ?? localParse(w.aiPrompt);
       src = { kind: "design", label: tvi("AI vẽ: “{s}”", { s: w.aiPrompt.trim() }), spec: { motif: it.motif, pal: it.colors, text: it.text, block: blockGrid } };
@@ -437,7 +461,7 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
                           {b.thumb && <img src={b.thumb} alt="" style={{ imageRendering: "pixelated", width: "100%" }} />}
                           <b>{b.name}</b>
                           <span>{t(b.label_text)}</span>
-                          {b.float_ok === false && <span className="pill warn">{t("Float {a} mũi, vượt {n}", { a: b.max_float ?? 0, n: b.float_limit ?? 0 })}</span>}
+                          {b.float_ok === false && <span className="pill warn">{t("Sợi dài mặt sau {a} mũi, vượt {n}", { a: b.max_float ?? 0, n: b.float_limit ?? 0 })}</span>}
                         </button>
                       ))}
                     </div>
@@ -464,7 +488,7 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
                   <Canvas key={wz.aiImg.src.length} style={{ width: "100%", height: "auto", borderRadius: 10, marginTop: 8 }} label={t("Hình do {name} vẽ", { name: wz.aiImgLabel })}
                     draw={(c) => { const im = wz.aiImg!; c.width = 480; c.height = Math.max(1, Math.round((480 * im.height) / im.width)); c.getContext("2d")!.drawImage(im, 0, 0, c.width, c.height); }} />
                 ) : null}
-                <small>{wz.aiImg ? t("Hình do {name} vẽ. Lưới mũi thật do engine dựng ở bước sau (giảm màu về số cò, khử nhiễu, kiểm float).", { name: wz.aiImgLabel }) : t("Ảnh phác để kiểm tra ý. Lưới mũi thật do engine dựng ở bước sau.")}</small>
+                <small>{wz.aiImg ? t("Hình do {name} vẽ. Lưới mũi thật do engine dựng ở bước sau (giảm màu về số cò, khử nhiễu, kiểm sợi dài mặt sau).", { name: wz.aiImgLabel }) : t("Ảnh phác để kiểm tra ý. Lưới mũi thật do engine dựng ở bước sau.")}</small>
                 {online === true && imgAi && (imgAi.active === "none" ? (
                   <div className="block warn" style={{ marginTop: 10 }}><Icon n="info" /><span>{t("Cần kết nối Image AI để vẽ hình mới từ mô tả. Hiện tại 3 phương án là biến thể tự động của bộ luật.")} <a href="#cai-dat">{t("Mở Cài đặt")}</a></span></div>
                 ) : (
@@ -485,7 +509,15 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
 
         {step === 1 && (
           <div>
-            <h2 style={{ fontSize: 19, marginBottom: 14 }}>{t("Làm sản phẩm gì?")}</h2>
+            <h2 style={{ fontSize: 19, marginBottom: 14 }}>{t("Hôm nay làm gì?")}</h2>
+            <div className="cards" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(200px,1fr))", marginBottom: 6 }}>
+              {TASKS.map((tk) => (
+                <button key={tk.id} className="choice" aria-pressed={wz.task === tk.id} onClick={() => pickTask(tk.id)}>
+                  <b>{t(tk.n)}</b><span>{t(tk.d)}</span>
+                </button>
+              ))}
+            </div>
+            <div className="sec" ref={prodHead}>{t("Loại sản phẩm")}</div>
             <div className="cards" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(170px,1fr))" }}>
               {PRODUCTS.map((pr) => (
                 <button key={pr.id} className="choice" aria-pressed={pr.id === wz.product} onClick={() => setProduct(pr.id)}>
@@ -500,7 +532,7 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
                 return (
                   <button key={k} className="choice" aria-pressed={k === wz.gauge} onClick={() => setWz((w) => ({ ...w, gauge: k, err: {} }))}>
                     <b>{t(g.label)}{k === prod.g && <> <span className="pill ok">{t("Khuyên dùng")}</span></>}</b>
-                    <span>{t("{n} kim/inch · khe ~{p} mm · float {a}–{b} mũi", { n: g.npi, p: num(g.pitch), a: g.flRange[0], b: g.flRange[1] })}{g.pending && <em> {t("(số tạm, chờ xưởng)")}</em>}</span>
+                    <span>{t("{n} kim/inch · khe ~{p} mm · sợi dài mặt sau {a}–{b} mũi", { n: g.npi, p: num(g.pitch), a: g.flRange[0], b: g.flRange[1] })}{g.pending && <em> {t("(số tạm, chờ xưởng)")}</em>}</span>
                   </button>
                 );
               })}
@@ -539,16 +571,17 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
             <p className="muted" style={{ fontSize: 12.5, margin: "0 0 8px" }}>{t("Ô nét đứt là số gợi ý theo loại áo và bảng nhảy size (bộ luật, số tạm chờ xưởng), đang khóa. Bấm Sửa để chỉnh tay cả dòng, ô sửa tay in đậm, Về gợi ý để bỏ. Sửa size gốc M thì các size khác tự nhảy theo gia số.")}</p>
             <div className="tw">
               <table className="meas">
-                <thead><tr><th>{t("Số đo (cm)")}</th>{SIZES.map((sz, i) => <th key={sz} className={i === BASE_SIZE ? "base" : undefined}>{sz}{i === BASE_SIZE ? " " + t("(gốc)") : ""}</th>)}<th /></tr></thead>
+                <thead><tr><th>{t("Số đo (cm)")}</th>{SIZES.map((sz, i) => (measFull || i === BASE_SIZE) && <th key={sz} className={i === BASE_SIZE ? "base" : undefined}>{sz}{i === BASE_SIZE ? " " + t("(gốc)") : ""}</th>)}<th /></tr></thead>
                 <tbody>
-                  {visibleParts(kit, prod).map((pt) => [
-                    <tr key={pt.id} className="grp"><th colSpan={SIZES.length + 2}>{t(pt.n)} <span className="muted" style={{ fontWeight: 400 }}>· {gaugeOf(pt, wz.gauge)}{pt.id === act?.pt.id ? " · " + t("vẽ hoa văn trước") : ""}</span></th></tr>,
+                  {measParts.map((pt) => [
+                    <tr key={pt.id} className="grp"><th colSpan={(measFull ? SIZES.length : 1) + 2}>{t(pt.n)} <span className="muted" style={{ fontWeight: 400 }}>· {gaugeOf(pt, wz.gauge)}{pt.id === act?.pt.id ? " · " + t("vẽ hoa văn trước") : ""}</span></th></tr>,
                     ...measOf(pt).map((m) => {
                       const key = `${pt.id}.${m.k}`, ed = !!kit.edit[key];
                       return (
                         <tr key={key}>
                           <td>{t(m.n)}{m.g ? <> <small className="muted">{t("+{g}/size", { g: num(m.g) })}</small></> : null}</td>
                           {SIZES.map((sz, i) => {
+                            if (!measFull && i !== BASE_SIZE) return null;
                             const cell = `${key}.${i}`;
                             return (
                               <td key={sz}>
@@ -568,6 +601,12 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
                 </tbody>
               </table>
             </div>
+            <p className="row" style={{ gap: 8, margin: "8px 0 0", alignItems: "center" }}>
+              <button type="button" className="btn sm" aria-expanded={measFull} onClick={() => setMeasFull((v) => !v)}>
+                {measFull ? t("Thu gọn: chỉ mảnh vẽ trước, size gốc") : t("Xem đủ {n} mảnh, size S–XL ({c} ô)", { n: visibleParts(kit, prod).length, c: measCells })}
+              </button>
+              {!measFull && <span className="muted" style={{ fontSize: 12.5 }}>{t("AI đã điền sẵn; chỉ mở khi cần sửa.")}</span>}
+            </p>
             {shapeNow && (
               <>
                 <div className="sec">{t("Máy tính ra từng mảnh")} <small className="muted" style={{ fontWeight: 400 }}>{t("(kim × hàng, chỗ rộng nhất)")}</small></div>

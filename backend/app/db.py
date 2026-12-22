@@ -65,6 +65,7 @@ CREATE TABLE IF NOT EXISTS projects (
     status    TEXT NOT NULL DEFAULT 'Nháp',
     tags      TEXT NOT NULL DEFAULT '[]',
     origin    TEXT NOT NULL DEFAULT '',
+    verified  INTEGER NOT NULL DEFAULT 0,
     created   REAL NOT NULL,
     updated   REAL NOT NULL
 );
@@ -218,7 +219,7 @@ def connect() -> Iterator[sqlite3.Connection]:
     try:
         try:
             con.executescript(SCHEMA)
-            con.execute("SELECT folder, mtime, kind FROM projects LIMIT 0")
+            con.execute("SELECT folder, mtime, kind, verified FROM projects LIMIT 0")
         except sqlite3.DatabaseError:
             # Chỉ mục kiểu cũ hoặc hỏng: bỏ đi, dựng lại từ thư mục
             con.close()
@@ -232,6 +233,13 @@ def connect() -> Iterator[sqlite3.Connection]:
         con.close()
 
 
+def _is_verified(rec: dict) -> bool:
+    """Mẫu .DAT đã dệt đạt ở xưởng (người nạp tick khi nạp, lưu ở data.dat.verified)."""
+    data = rec.get("data")
+    dat = data.get("dat") if isinstance(data, dict) else None
+    return isinstance(dat, dict) and dat.get("verified") is True
+
+
 def _index_row(con: sqlite3.Connection, rec: dict, folder: Path) -> None:
     vals = {k: rec.get(k) for k in INDEX_COLS}
     vals["tags"] = json.dumps(rec.get("tags") or [], ensure_ascii=False)
@@ -239,6 +247,7 @@ def _index_row(con: sqlite3.Connection, rec: dict, folder: Path) -> None:
     vals["origin"] = vals["origin"] or ""
     vals["status"] = vals["status"] or "Nháp"
     vals["kind"] = vals["kind"] or "app"
+    vals["verified"] = int(_is_verified(rec))
     vals["folder"] = folder.name
     vals["mtime"] = (folder / PATTERN_FILE).stat().st_mtime
     cols = ", ".join(vals)
@@ -319,6 +328,7 @@ def project_folder(pid: str) -> Path | None:
 def _summary(r: sqlite3.Row) -> dict:
     d = {k: r[k] for k in INDEX_COLS}
     d["tags"] = json.loads(d["tags"])
+    d["verified"] = bool(r["verified"])
     d["thumb"] = _thumb_from_folder(library_dir() / r["folder"])
     return d
 
@@ -331,11 +341,15 @@ def index_rows(kind: str) -> list[dict]:
         return [{**dict(r), "tags": json.loads(r["tags"])} for r in rows]
 
 
-def list_projects(q: str = "", gauge: str | None = None, sort: str = "new", kind: str | tuple[str, ...] = "app") -> list[dict]:
+def list_projects(q: str = "", gauge: str | None = None, sort: str = "new", kind: str | tuple[str, ...] = "app",
+                  verified: bool = False) -> list[dict]:
+    """`verified`: chỉ mẫu đã dệt đạt ở xưởng (nguồn mặc định của Thư viện, David 22/12)."""
     sync_index()
     kinds = (kind,) if isinstance(kind, str) else tuple(kind)
     sql = f"SELECT * FROM projects WHERE kind IN ({', '.join('?' * len(kinds))})"
     args: list = list(kinds)
+    if verified:
+        sql += " AND verified = 1"
     if gauge:
         sql += " AND gauge = ?"
         args.append(gauge)

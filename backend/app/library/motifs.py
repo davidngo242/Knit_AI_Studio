@@ -48,7 +48,7 @@ LABELS: dict[str, str] = {
     "verified_workshop": "Đã dệt đạt ở xưởng",
     "knitpaint_package": "Mẫu KnitPaint đã đối chiếu",
     "pending_workshop": "Từ .DAT của xưởng, chưa xác nhận đã dệt đạt",
-    "synthetic_draft": "Khối KnitAI tự dựng, đã kiểm float, chưa dệt thử",
+    "synthetic_draft": "Khối KnitAI tự dựng, đã kiểm sợi dài mặt sau, chưa dệt thử",
     "external_unverified": "Từ ảnh tải lên, chưa dệt thử",
 }
 LABEL_RANK = {k: i for i, k in enumerate(LABELS)}

@@ -44,7 +44,7 @@ router = APIRouter(prefix="/api/export", tags=["export"])
 
 HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 OUTSIDE_RGB = (255, 255, 255)
-MACHINES = {"hq_pds": "Hengqiang HQ-PDS", "apex3": "Shima Seiki APEX3 / KnitPaint", "raynen": "Raynen KnitCAD"}
+MACHINES = {"hq_pds": "Hengqiang HQ-PDS", "apex3": "KnitPaint → .000 (Weihuan WSG122SV, Jinhao GD-H122S)", "raynen": "Raynen KnitCAD"}
 
 
 class PackageRequest(BaseModel):
@@ -55,7 +55,7 @@ class PackageRequest(BaseModel):
     yarn_type: str = Field("", max_length=80, description="Loại sợi, không bắt buộc (phiếu khảo sát c15)")
     piece: str = Field("", max_length=60)
     gauge: Literal["7G", "12G"]
-    machine: Literal["hq_pds", "apex3", "raynen"] = "hq_pds"
+    machine: Literal["hq_pds", "apex3", "raynen"] = "apex3"  # máy xưởng nạp qua KnitPaint (David 22/12)
     wcm: float | None = Field(None, gt=0)
     hcm: float | None = Field(None, gt=0)
     grid: list[list[int]] = Field(min_length=1, description="grid[hàng][kim], hàng 0 ở trên; -1 = ngoài mảnh")

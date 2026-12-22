@@ -11,8 +11,8 @@ const score = (v: Variant, G: GaugeInfo) =>
 export function makeVariants(P: Project, G: GaugeInfo, regen: number, ratio: number): Variant[] {
   const n = P.pal.length, alt = regen % 2, fl = G.fl;
   const V: Variant[] = [
-    { id: "A", n: "Giữ chi tiết", d: "Đủ màu, giữ nét nhỏ, giống nguồn nhất. Thợ cần xem lại float.", why: "", set: { colors: n, clean: alt ? 2 : 1, fl, ratio }, sedits: [], g: null!, rawFloats: 0 },
-    { id: "B", n: "Cân bằng, dễ dệt", d: "Gộp tối đa 3 màu, làm sạch nhiễu, engine tự chèn mũi bắt sợi cho float dài.", why: "", set: { colors: Math.min(3, n), clean: alt ? 5 : 4, fl, ratio }, tuck: true, sedits: [], g: null!, rawFloats: 0 },
+    { id: "A", n: "Giữ chi tiết", d: "Đủ màu, giữ nét nhỏ, giống nguồn nhất. Thợ cần xem lại sợi dài mặt sau.", why: "", set: { colors: n, clean: alt ? 2 : 1, fl, ratio }, sedits: [], g: null!, rawFloats: 0 },
+    { id: "B", n: "Cân bằng, dễ dệt", d: "Gộp tối đa 3 màu, xóa chấm lẻ, engine tự chèn mũi bắt sợi cho sợi dài mặt sau.", why: "", set: { colors: Math.min(3, n), clean: alt ? 5 : 4, fl, ratio }, tuck: true, sedits: [], g: null!, rawFloats: 0 },
     { id: "C", n: "Tối giản 2 màu", d: "Hai màu tương phản, dệt nhanh, ít lỗi nhất. Mất bớt chi tiết.", why: "", set: { colors: Math.min(2, n), clean: alt ? 8 : 6, fl, ratio }, sedits: [], g: null!, rawFloats: 0 },
   ];
   for (const v of V) {
@@ -24,6 +24,6 @@ export function makeVariants(P: Project, G: GaugeInfo, regen: number, ratio: num
   // "AI khuyên dùng": ít lỗi nhất, hòa thì giữ nhiều màu nhất (luật, không phải mô hình)
   const best = V.slice().sort((a, b) => score(a, G) - score(b, G))[0];
   best.rec = true;
-  best.why = `Ít lỗi nhất (${best.g.list.length} float, ${best.g.adj.length} lỗi mũi) mà vẫn giữ ${best.g.k} màu.`;
+  best.why = `Ít lỗi nhất (${best.g.list.length} chỗ sợi dài mặt sau, ${best.g.adj.length} lỗi mũi) mà vẫn giữ ${best.g.k} màu.`;
   return V;
 }

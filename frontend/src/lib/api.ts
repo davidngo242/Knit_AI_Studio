@@ -217,15 +217,19 @@ export const aiSetTasks = (tasks: Record<string, string>) => req<AiProviders>("/
 /* ---------------- Thư viện ---------------- */
 /** Nguồn mẫu trong thư viện: "app" = vẽ trong app, "dat" = .DAT có sẵn tải lên. */
 export type ProjectKind = "app" | "dat";
+/** Nguồn lọc ở Thư viện: thêm "ok" = mẫu .DAT đã dệt đạt ở xưởng (nguồn mặc định, David 22/12). */
+export type LibSource = ProjectKind | "all" | "ok";
 export interface ProjectSummary {
   id: string; name: string; customer: string; gauge: GaugeId; piece: PieceId; wcm: number; hcm: number;
   needles: number; rows: number; status: "Nháp" | "Đã xuất"; tags: string[]; origin: string; thumb: string;
   created: number; updated: number; kind?: ProjectKind;
+  /** Mẫu .DAT đánh dấu đã dệt đạt ở xưởng. */
+  verified?: boolean;
 }
 export interface ProjectRecord extends ProjectSummary { data: unknown }
-export type ProjectIn = Omit<ProjectSummary, "id" | "created" | "updated" | "kind"> & { data: unknown };
+export type ProjectIn = Omit<ProjectSummary, "id" | "created" | "updated" | "kind" | "verified"> & { data: unknown };
 
-export const listProjects = (q = "", gauge?: string, sort: "new" | "name" = "new", kind: ProjectKind | "all" = "app") => {
+export const listProjects = (q = "", gauge?: string, sort: "new" | "name" = "new", kind: LibSource = "app") => {
   const p = new URLSearchParams({ sort });
   if (q) p.set("q", q);
   if (gauge && gauge !== "all") p.set("gauge", gauge);

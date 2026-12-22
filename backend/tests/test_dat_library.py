@@ -95,3 +95,27 @@ def test_delete_moves_dat_folder_to_trash():
     trash = db.library_dir() / ".trash"
     [f] = list(trash.iterdir())
     assert (f / "source.DAT").exists()
+
+
+def test_ok_source_lists_only_dat_marked_knitted_ok():
+    """Nguồn "Đã dệt đạt" (mặc định của Thư viện, David 22/12): chỉ mẫu .DAT đã tick đã dệt đạt khi nạp."""
+    ok_id = _import().json()["id"]
+    not_ok = _import(name="Bo cổ chưa dệt", verified="false").json()
+    client.post("/api/projects", json=APP_PROJECT)
+    rows = client.get("/api/projects?kind=ok").json()
+    assert [p["id"] for p in rows] == [ok_id]
+    assert rows[0]["verified"] is True
+    by_id = {p["id"]: p for p in client.get("/api/projects?kind=all").json()}
+    assert by_id[not_ok["id"]]["verified"] is False
+
+
+def test_old_index_without_verified_column_is_rebuilt():
+    """Chỉ mục cũ chưa có cột verified: bỏ đi, dựng lại từ thư mục, không mất mẫu."""
+    import sqlite3
+    ok_id = _import().json()["id"]
+    p = db.db_path()
+    con = sqlite3.connect(p)
+    con.executescript("DROP TABLE projects; CREATE TABLE projects (id TEXT PRIMARY KEY, kind TEXT, folder TEXT, mtime REAL);")
+    con.commit()
+    con.close()
+    assert [r["id"] for r in client.get("/api/projects?kind=ok").json()] == [ok_id]

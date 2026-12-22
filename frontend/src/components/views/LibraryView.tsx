@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Icon from "../Icon";
 import { freshWz, go, useApp } from "../store";
-import { deleteProject, getProject, listProjects, lockProject, type ProjectKind, type ProjectSummary, errorText } from "@/lib/api";
+import { deleteProject, getProject, listProjects, lockProject, type LibSource, type ProjectSummary, errorText } from "@/lib/api";
 import { docFromRecord, seedLibrary } from "@/lib/knit/docio";
 import { LIB_SEEDS, PIECES, PRODUCTS, locatePiece, pieceOf } from "@/lib/knit/constants";
 import { useLang } from "@/lib/i18n";
@@ -21,8 +21,10 @@ const SYSTEM_TAGS = new Set<string>([
   ...LIB_SEEDS.flatMap((s) => s.t),
 ]);
 
-/** Nguồn mẫu trong danh sách: tất cả, mẫu vẽ trong app, .DAT có sẵn tải lên (David 21/12). */
-const SOURCES: { id: ProjectKind | "all"; label: string }[] = [
+/** Nguồn mẫu trong danh sách: đã dệt đạt (mặc định, David 22/12: đường chính là sửa từ mẫu đã dệt đạt),
+ *  tất cả, mẫu vẽ trong app, .DAT có sẵn tải lên (David 21/12). */
+const SOURCES: { id: LibSource; label: string }[] = [
+  { id: "ok", label: "Đã dệt đạt" },
   { id: "all", label: "Tất cả" },
   { id: "app", label: "Đang vẽ" },
   { id: "dat", label: ".DAT tải lên" },
@@ -36,7 +38,7 @@ export default function LibraryView({ kho = false }: { kho?: boolean }) {
   const [q, setQ] = useState("");
   const [gf, setGf] = useState<"all" | "7G" | "12G">("all");
   const [sort, setSort] = useState<"new" | "name">("new");
-  const [src, setSrc] = useState<ProjectKind | "all">("all");
+  const [src, setSrc] = useState<LibSource>("ok");
   const [importing, setImporting] = useState(false);
   const [view, setView] = useState<"mau" | "kho">(kho ? "kho" : "mau");
   const [items, setItems] = useState<ProjectSummary[] | null>(null);
@@ -53,7 +55,7 @@ export default function LibraryView({ kho = false }: { kho?: boolean }) {
     const tm = setTimeout(async () => {
       try {
         let rows = await listProjects(q.trim(), gf, sort, src);
-        if (!rows.length && !q.trim() && gf === "all" && src !== "dat" && !seeded.current) {
+        if (!rows.length && !q.trim() && gf === "all" && src !== "dat" && src !== "ok" && !seeded.current) {
           seeded.current = true;
           const all = await listProjects();
           if (!all.length) {
@@ -117,15 +119,22 @@ export default function LibraryView({ kho = false }: { kho?: boolean }) {
   };
 
   const newDesign = () => { app.setWz(() => freshWz()); go("tao-moi/1"); };
+  /* Nút chính: lọc về mẫu đã dệt đạt, đưa con trỏ tới nút Mở đầu tiên (prototype 22/12). */
+  const editKnitted = () => {
+    setView("mau"); setSrc("ok"); setGf("all"); setQ("");
+    setTimeout(() => (document.querySelector(".lib .acts .btn.primary") as HTMLButtonElement | null)?.focus(), 400);
+    toast(t("Chọn một mẫu đã dệt đạt rồi bấm Mở"));
+  };
   const filtered = !!q.trim() || gf !== "all" || src !== "all";
 
   return (
     <section className="view page">
       <header className="ph">
-        <div><h1 tabIndex={-1}>{t("Thư viện mẫu")}</h1><p>{t("Mẫu vẽ trong app và bản vẽ .DAT có sẵn của xưởng. Mở để sửa tiếp, ghi chữ, xem cỡ, hoặc biến tấu thành mẫu mới.")}</p></div>
+        <div><h1 tabIndex={-1}>{t("Thư viện mẫu")}</h1><p>{t("Bắt đầu nhanh: mở một mẫu đã dệt đạt, đổi chữ, màu hoặc khổ, rồi gửi xưởng.")}</p></div>
         <div className="ph-act">
+          <button className="btn primary" onClick={editKnitted} disabled={online !== true}><Icon n="check" />{t("Sửa từ mẫu đã dệt đạt")}</button>
           <button className="btn" onClick={() => setImporting(true)} disabled={online !== true}><Icon n="upload" />{t("Nạp .DAT có sẵn")}</button>
-          <button className="btn primary" onClick={newDesign}><Icon n="plus" />{t("Tạo mẫu mới")}</button>
+          <button className="btn" onClick={newDesign}><Icon n="plus" />{t("Tạo mẫu mới")}</button>
         </div>
       </header>
       <div className="seg" role="tablist" aria-label={t("Phần thư viện")} style={{ marginBottom: 12 }}>
@@ -165,7 +174,7 @@ export default function LibraryView({ kho = false }: { kho?: boolean }) {
                   <img className="thumb" src={it.thumb} alt="" />
                 </button>
                 <div className="body">
-                  <div className="row" style={{ justifyContent: "space-between", gap: 6 }}><b>{it.name}</b>{it.kind === "dat" ? <span className="pill warn">{t(".DAT tải lên")}</span> : <span className={"pill " + (it.status === "Đã xuất" ? "ok" : "info")}>{it.status === "Đã xuất" ? t("Đã xuất") : t("Nháp")}</span>}</div>
+                  <div className="row" style={{ justifyContent: "space-between", gap: 6 }}><b>{it.name}</b>{it.kind === "dat" ? (it.verified ? <span className="pill ok">{t("Đã dệt đạt")}</span> : <span className="pill warn">{t("Chưa dệt thử")}</span>) : <span className={"pill " + (it.status === "Đã xuất" ? "ok" : "info")}>{it.status === "Đã xuất" ? t("Đã xuất") : t("Nháp")}</span>}</div>
                   <span className="meta">{it.customer || t("Chưa có khách")} · {it.gauge} · {it.kind === "dat" ? t("mảnh lớn nhất") : t(pieceOf(it.piece).n)} · <span className="mono">{it.needles}×{it.rows}</span> · {fmtDate(it.updated, loc)}</span>
                   <span className="tags">{it.tags.map((tg) => <span className="chip" key={tg}>{SYSTEM_TAGS.has(tg) ? t(tg) : tg}</span>)}</span>
                   <div className="acts">
@@ -179,8 +188,8 @@ export default function LibraryView({ kho = false }: { kho?: boolean }) {
           </div>
           {!items.length && (
             <div className="empty"><span className="ring"><Icon n="search" /></span><h2>{t("Không có mẫu khớp")}</h2>
-              <p>{q.trim() ? t("Không có mẫu nào chứa “{q}”. Thử từ khác, bỏ lọc, hoặc tạo mẫu mới.", { q: q.trim() }) : src === "dat" && gf === "all" ? t("Chưa có .DAT nào trong kho. Bấm “Nạp .DAT có sẵn” để đưa bản vẽ cũ vào.") : filtered ? t("Chưa có mẫu ở cỡ kim này. Bỏ lọc hoặc tạo mẫu mới.") : t("Thư viện trống. Tạo mẫu đầu tiên.")}</p>
-              <div className="row" style={{ justifyContent: "center" }}>{filtered && <button className="btn" onClick={() => { setQ(""); setGf("all"); setSrc("all"); }}>{t("Bỏ lọc")}</button>}<button className="btn primary" onClick={newDesign}>{t("Tạo mẫu mới")}</button></div></div>
+              <p>{q.trim() ? t("Không có mẫu nào chứa “{q}”. Thử từ khác, bỏ lọc, hoặc tạo mẫu mới.", { q: q.trim() }) : src === "ok" ? t("Chưa có mẫu đã dệt đạt ở cỡ kim này. Nạp .DAT của xưởng và tick “File này đã dệt đạt ở xưởng”, hoặc xem tất cả mẫu.") : src === "dat" && gf === "all" ? t("Chưa có .DAT nào trong kho. Bấm “Nạp .DAT có sẵn” để đưa bản vẽ cũ vào.") : filtered ? t("Chưa có mẫu ở cỡ kim này. Bỏ lọc hoặc tạo mẫu mới.") : t("Thư viện trống. Tạo mẫu đầu tiên.")}</p>
+              <div className="row" style={{ justifyContent: "center" }}>{filtered && <button className="btn" onClick={() => { setQ(""); setGf("all"); setSrc("all"); }}>{src === "ok" && !q.trim() && gf === "all" ? t("Xem tất cả mẫu") : t("Bỏ lọc")}</button>}{src === "ok" ? <button className="btn primary" onClick={() => setImporting(true)} disabled={online !== true}><Icon n="upload" />{t("Nạp .DAT có sẵn")}</button> : <button className="btn primary" onClick={newDesign}>{t("Tạo mẫu mới")}</button>}</div></div>
           )}
         </>
       )}

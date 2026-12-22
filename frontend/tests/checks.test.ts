@@ -104,7 +104,7 @@ test("empty grids (0x0, 0x2, 2x0) do not throw and are blocked as err (AG-008)",
     assert.equal(bed?.d, `Lưới rỗng (${W} kim × ${H} hàng), không có mũi nào để dệt.`);
     assert.equal(byTitle(issues, "Số màu mỗi hàng")?.l, "ok");
     assert.equal(byTitle(issues, "Bo 1×1")?.l, "ok");
-    assert.equal(byTitle(issues, "Float dài")?.l, "ok");
+    assert.equal(byTitle(issues, "Sợi dài mặt sau")?.l, "ok");
     assert.equal(byTitle(issues, "Định dạng BMP với phần mềm máy")?.l, "info");
     const en = checkGrid(P, g, set, G, false, 0, (vi, vars) => translate("en", vi, vars));
     assert.equal(en[0].d, `Empty grid (${W} needles × ${H} rows), there are no stitches to knit.`);
@@ -126,7 +126,7 @@ for (const gauge of ["7G", "12G"] as GaugeId[]) {
     assert.equal(byTitle(cleanIssues, "Khổ lưới với máy")?.l, "ok");
     assert.equal(byTitle(cleanIssues, "Số màu mỗi hàng")?.l, "ok");
     assert.equal(byTitle(cleanIssues, "Bo 1×1")?.l, "ok");
-    assert.equal(byTitle(cleanIssues, "Float dài")?.l, "ok");
+    assert.equal(byTitle(cleanIssues, "Sợi dài mặt sau")?.l, "ok");
 
     // On row 0, col 0 (even col), rib expects stitch code 1; stitch code 2 causes ribBad=1
     const badRibGrid = computeGrid(P, set, [], [[0, 0, 2]]);
@@ -146,12 +146,12 @@ test("7G float boundaries: exact threshold 4 (ok), 5 (warn), 6 (err > hard range
   const exact4 = makeProject([[0, 1, 1, 1, 1, 0]], { gauge: "7G" });
   const g4 = computeGrid(exact4, set, [], []);
   assert.deepEqual(g4.list, []);
-  assert.equal(byTitle(checkGrid(exact4, g4, set, G, false, 0), "Float dài")?.l, "ok");
+  assert.equal(byTitle(checkGrid(exact4, g4, set, G, false, 0), "Sợi dài mặt sau")?.l, "ok");
 
   const over5 = makeProject([[0, 1, 1, 1, 1, 1, 0]], { gauge: "7G" });
   const g5 = computeGrid(over5, set, [], []);
   assert.deepEqual(g5.list, [[0, 1, 5]]);
-  const iss5 = byTitle(checkGrid(over5, g5, set, G, false, 0), "Float dài");
+  const iss5 = byTitle(checkGrid(over5, g5, set, G, false, 0), "Sợi dài mặt sau");
   assert.equal(iss5?.l, "warn");
   assert.equal(iss5?.act, "apply");
   assert.equal(iss5?.kind, "float");
@@ -161,7 +161,7 @@ test("7G float boundaries: exact threshold 4 (ok), 5 (warn), 6 (err > hard range
   const over6 = makeProject([[0, 1, 1, 1, 1, 1, 1, 0]], { gauge: "7G" });
   const g6 = computeGrid(over6, set, [], []);
   assert.deepEqual(g6.list, [[0, 1, 6]]);
-  const iss6 = byTitle(checkGrid(over6, g6, set, G, false, 0), "Float dài");
+  const iss6 = byTitle(checkGrid(over6, g6, set, G, false, 0), "Sợi dài mặt sau");
   assert.equal(iss6?.l, "err");
   assert.equal(iss6?.params?.value, 6);
 });
@@ -173,19 +173,19 @@ test("12G float boundaries: exact threshold 6 (ok), 7 (warn), 8 (err > hard rang
   const exact6 = makeProject([[0, 1, 1, 1, 1, 1, 1, 0]], { gauge: "12G" });
   const g6 = computeGrid(exact6, set, [], []);
   assert.deepEqual(g6.list, []);
-  assert.equal(byTitle(checkGrid(exact6, g6, set, G, false, 0), "Float dài")?.l, "ok");
+  assert.equal(byTitle(checkGrid(exact6, g6, set, G, false, 0), "Sợi dài mặt sau")?.l, "ok");
 
   const over7 = makeProject([[0, 1, 1, 1, 1, 1, 1, 1, 0]], { gauge: "12G" });
   const g7 = computeGrid(over7, set, [], []);
   assert.deepEqual(g7.list, [[0, 1, 7]]);
-  const iss7 = byTitle(checkGrid(over7, g7, set, G, false, 0), "Float dài");
+  const iss7 = byTitle(checkGrid(over7, g7, set, G, false, 0), "Sợi dài mặt sau");
   assert.equal(iss7?.l, "warn");
   assert.deepEqual(iss7?.params, { count: 1, limit: 6, value: 7, row: 1, needle: 2 });
 
   const over8 = makeProject([[0, 1, 1, 1, 1, 1, 1, 1, 1, 0]], { gauge: "12G" });
   const g8 = computeGrid(over8, set, [], []);
   assert.deepEqual(g8.list, [[0, 1, 8]]);
-  assert.equal(byTitle(checkGrid(over8, g8, set, G, false, 0), "Float dài")?.l, "err");
+  assert.equal(byTitle(checkGrid(over8, g8, set, G, false, 0), "Sợi dài mặt sau")?.l, "err");
 });
 
 test("back styles: bag suppresses floats in computeGrid, birdseye/ladder still check floats", () => {
@@ -196,21 +196,21 @@ test("back styles: bag suppresses floats in computeGrid, birdseye/ladder still c
     const set = makeSettings("7G", { back });
     const g = computeGrid(P, set, [], []);
     assert.equal(g.list.length, 1);
-    assert.equal(byTitle(checkGrid(P, g, set, G, false, 0), "Float dài")?.l, "err"); // length 6 > hard 5
+    assert.equal(byTitle(checkGrid(P, g, set, G, false, 0), "Sợi dài mặt sau")?.l, "err"); // length 6 > hard 5
   }
 
   const bagSet = makeSettings("7G", { back: "bag" });
   const gBag = computeGrid(P, bagSet, [], []);
   assert.deepEqual(gBag.list, []);
-  const bagIssue = byTitle(checkGrid(P, gBag, bagSet, G, false, 0), "Float dài");
+  const bagIssue = byTitle(checkGrid(P, gBag, bagSet, G, false, 0), "Sợi dài mặt sau");
   assert.equal(bagIssue?.l, "ok");
-  assert.equal(bagIssue?.d, "Mặt sau bag đặc, không kiểm float.");
+  assert.equal(bagIssue?.d, "Mặt sau bag đặc, không kiểm sợi dài mặt sau.");
 
   // AG-008: a non-empty g.list passed with back="bag" is still not float-checked
   const prePopulated: GridResult = { ...gBag, list: [[0, 1, 6]] };
-  const bagConflict = byTitle(checkGrid(P, prePopulated, bagSet, G, false, 0), "Float dài");
+  const bagConflict = byTitle(checkGrid(P, prePopulated, bagSet, G, false, 0), "Sợi dài mặt sau");
   assert.equal(bagConflict?.l, "ok");
-  assert.equal(bagConflict?.d, "Mặt sau bag đặc, không kiểm float.");
+  assert.equal(bagConflict?.d, "Mặt sau bag đặc, không kiểm sợi dài mặt sau.");
 });
 
 test("tuck stitches split floats; adjacent tucks (11/12) emit blocking error", () => {
@@ -222,7 +222,7 @@ test("tuck stitches split floats; adjacent tucks (11/12) emit blocking error", (
   const split = computeGrid(P, set, [], [[0, 4, 11]]);
   assert.deepEqual(split.list, []);
   assert.deepEqual(split.adj, []);
-  assert.equal(byTitle(checkGrid(P, split, set, G, false, 0), "Float dài")?.l, "ok");
+  assert.equal(byTitle(checkGrid(P, split, set, G, false, 0), "Sợi dài mặt sau")?.l, "ok");
 
   // autoTuck inserts non-adjacent tuck stitches to clear floats
   const autoEdits = autoTuck(P, set, [], []);
@@ -323,12 +323,12 @@ test(
   () => {
     const g7 = FALLBACK_GAUGES["7G"];
     const p7 = makeProject([[0, 1, 1, 1, 1, 1, 1, 0]], { gauge: "7G" });
-    const iss7 = byTitle(checkGrid(p7, computeGrid(p7, makeSettings("7G"), [], []), makeSettings("7G"), g7, false, 0), "Float dài");
+    const iss7 = byTitle(checkGrid(p7, computeGrid(p7, makeSettings("7G"), [], []), makeSettings("7G"), g7, false, 0), "Sợi dài mặt sau");
     assert.equal(iss7?.l, "err");
 
     const g12 = FALLBACK_GAUGES["12G"];
     const p12 = makeProject([[0, 1, 1, 1, 1, 1, 1, 1, 1, 0]], { gauge: "12G" });
-    const iss12 = byTitle(checkGrid(p12, computeGrid(p12, makeSettings("12G"), [], []), makeSettings("12G"), g12, false, 0), "Float dài");
+    const iss12 = byTitle(checkGrid(p12, computeGrid(p12, makeSettings("12G"), [], []), makeSettings("12G"), g12, false, 0), "Sợi dài mặt sau");
     assert.equal(iss12?.l, "err");
   },
 );
@@ -351,7 +351,7 @@ test("computeGrid should sort g.list by (row, start) so checks.ts reports the ea
     [0, 1, 5],
     [0, 8, 12],
   ]);
-  assert.equal(byTitle(checkGrid(P, g, set, G, false, 0), "Float dài")?.params?.needle, 2);
+  assert.equal(byTitle(checkGrid(P, g, set, G, false, 0), "Sợi dài mặt sau")?.params?.needle, 2);
 });
 
 test(
@@ -367,7 +367,7 @@ test(
     const pBag = makeProject([[0, 1, 1, 1, 1, 1, 0]], { gauge: "7G" });
     const bagSet = makeSettings("7G", { back: "bag" });
     const prePopulated: GridResult = { ...computeGrid(pBag, bagSet, [], []), list: [[0, 1, 5]] };
-    assert.equal(byTitle(checkGrid(pBag, prePopulated, bagSet, G, false, 0), "Float dài")?.l, "ok");
+    assert.equal(byTitle(checkGrid(pBag, prePopulated, bagSet, G, false, 0), "Sợi dài mặt sau")?.l, "ok");
   },
 );
 

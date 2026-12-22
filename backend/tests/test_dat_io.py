@@ -252,3 +252,14 @@ def test_read_bmp8_refuses_compressed_or_cut_files(tmp_path):
     for path in (bmp(1, pixels), bmp(0, bytes(10))):
         with pytest.raises(dat_io.DatFormatError):
             dat_io.read_bmp8(path)
+
+
+def test_rle_long_runs_and_row_ends():
+    cells = np.zeros((2, 600), dtype=np.uint8)
+    cells[0, :510] = 7
+    assert dat_io.rle_encode(cells) == bytes([0, 255, 0, 255, 0, 90, 7, 255, 7, 255, 0, 90])
+    rng = np.random.default_rng(1)
+    for _ in range(50):
+        h, w = rng.integers(1, 9), rng.integers(1, 900)
+        a = np.repeat(rng.integers(0, 3, (h, w)), 200, axis=1)[:, :w].astype(np.uint8)
+        assert np.array_equal(dat_io.rle_decode(dat_io.rle_encode(a), w, h), a)

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type DragEvent, type FormEvent } from "react";
 import Icon from "../Icon";
 import { freshWz, go, hhmm, useApp, vn } from "../store";
-import { datInspect, datWriteText, decodeBase64ToBytes, errorText, exportPackage, type DatInspectResult, type DatTextResult } from "@/lib/api";
+import { datInspect, datSplit, datWriteText, decodeBase64ToBytes, errorText, exportPackage, type DatInspectResult, type DatTextResult } from "@/lib/api";
 import { AUTO_TUCK_LABEL, BMP_INDEX_OFFSET, MACHINES, pieceOf } from "@/lib/knit/constants";
 import { autoTuck, computeGrid, hex2 } from "@/lib/knit/engine";
 import { simTo } from "@/lib/knit/render";
@@ -238,6 +238,7 @@ function CollarTextPanel() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [result, setResult] = useState<DatTextResult | null>(null);
+  const [splitting, setSplitting] = useState(false);
   const inspectReqRef = useRef(0);
   const writeReqRef = useRef(0);
 
@@ -317,6 +318,25 @@ function CollarTextPanel() {
     if (busy) return;
     if (result && !window.confirm(t("Bỏ file .DAT vừa ghi và nhập lại từ đầu?"))) return;
     resetAll();
+  };
+
+  const onSplit = async () => {
+    if (!file || splitting) return;
+    const reqId = inspectReqRef.current;
+    setErr("");
+    setSplitting(true);
+    try {
+      const { blob, name } = await datSplit(file);
+      if (inspectReqRef.current !== reqId) return;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      app.toast(t("Đã tách xong, mỗi mảnh một file .DAT"));
+    } catch (ex) {
+      if (inspectReqRef.current === reqId) setErr(datText(errorText(ex, t, t("Không tách được file .DAT")), lang));
+    } finally {
+      setSplitting(false);
+    }
   };
 
   const onSubmit = async (e: FormEvent) => {
@@ -422,6 +442,14 @@ function CollarTextPanel() {
                     </li>
                   ))}
                 </ul>
+              )}
+              {inspect.pieces.length > 1 && (
+                <div style={{ marginTop: 10 }}>
+                  <button type="button" className="btn" onClick={onSplit} disabled={splitting}>
+                    {splitting ? <><span className="spin" />{t("Đang tách từng mảnh…")}</> : <><Icon n="down" />{t("Tải mỗi mảnh một file (.zip)")}</>}
+                  </button>
+                  <p className="muted" style={{ margin: "6px 0 0", fontSize: 13 }}>{t("Máy không đọc được file chứa nhiều mảnh. File lớn mất khoảng nửa phút đến một phút.")}</p>
+                </div>
               )}
             </div>
           )}
@@ -563,6 +591,9 @@ function CollarTextPanel() {
                   {t("Tải {name}", { name: result.filename })}
                 </a>
                 <span className="chip mono">{Math.max(1, Math.round(downloadData.size / 1024))} KB</span>
+                {(result.pieces_left_out ?? 0) > 0 && (
+                  <span className="chip">{t("Chỉ chứa mảnh {index}, bỏ {n} mảnh khác", { index: rep.piece.index, n: result.pieces_left_out ?? 0 })}</span>
+                )}
                 {rep.diff.outside !== 0 && (
                   <div className="block warn dat-outside-warn" role="alert">
                     <Icon n="alert" />

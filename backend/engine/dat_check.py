@@ -13,7 +13,9 @@ max_carrier   warning  carrier combinations (Option Line R3) per piece <= MaxCar
 bed_width     error    needles used by a piece <= needles of the bed (preset, provisional)
 codes         error    codes 100-199 only in the function columns, never on the needle bed;
               info     codes >= 200 are registered package colours, reported only
-option_line   error    same size, header, palette, pieces and Option Line as the source drawing
+option_line   error    same size, header, palette, pieces and Option Line as the source drawing;
+              error    every Option Line row belongs to a piece (a broken label hides its rows)
+              warning  framed blocks too narrow to be a piece are not checked
 float         warning  gap between two knitted needles of a row > L_max (provisional)
 k11           warning  the same gap >= 30 needles: the carrier drags the yarn that far (K11)
 ============  =======  =====================================================================
@@ -44,7 +46,7 @@ import numpy as np
 from engine import dat_io
 from engine.dat2png import PACKAGE_FROM, SPECIAL_FROM, find_dat
 from engine.dat_io import DatFormatError, DatImage, read_dat
-from engine.dat_text import OL_WIDTH, DatTextError, Piece, find_pieces
+from engine.dat_text import MIN_PIECE, OL_WIDTH, DatTextError, Piece, _label_runs, find_pieces
 
 ERROR, WARNING, INFO = "error", "warning", "info"
 CHECKS = ("max_carrier", "bed_width", "codes", "option_line", "float", "k11")
@@ -52,7 +54,8 @@ PRESETS = Path(__file__).resolve().parents[2] / "presets" / "machines.json"
 
 KNITPAINT_MAX_CARRIER = 8  # MaxCarrier of SES122S, the KnitPaint profile of the workshop (docs/ky-thuat/03 s2.4)
 K11_FROM, K11_LONG = 30, 80  # Hengqiang manual: < 30 ignored, 30-80 edge tuck, > 80 error (docs/ky-thuat/01)
-KNIT = (1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 14, 15, 51, 52)  # codes that lay yarn in the needle
+# codes that lay yarn in the needle (docs/ky-thuat/02 s2), knit + transfer/move and tuck included
+KNIT = (1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 14, 15, 20, 30, 41, 42, 51, 52, 88, 91, 92, 93, 94, 95)
 GAP = (0, 16, 116, 117)                                     # miss: the yarn passes the needle
 
 
@@ -161,6 +164,47 @@ def _check_codes(bed: np.ndarray, piece: Piece) -> list[Finding]:
     return out
 
 
+def _check_frames(img: DatImage, pieces: list[Piece]) -> list[Finding]:
+    """Rows that :func:`find_pieces` leaves out, so no other check looks at them.
+
+    Complete frames alternate left block, right block along a row; anything else is a damaged label.
+    A short gap between two pieces on the same needles with stitches in it is one piece whose labels
+    are damaged on both sides. None of the 107 workshop pieces of ``pm.zip`` has either.
+    """
+    cells = img.cells
+    blocks: dict[int, list[tuple[int, int]]] = {}  # row -> (first or last + 1 needle column, 0 left / 1 right)
+    for y, x in _label_runs(cells, range(20, 1, -1)).tolist():
+        blocks.setdefault(y, []).append((x + OL_WIDTH, 0))
+    for y, x in _label_runs(cells, range(2, 21)).tolist():
+        blocks.setdefault(y, []).append((x - 2, 1))
+    broken: set[int] = set()
+    small: dict[tuple[int, int], list[int]] = {}
+    checked = {(p.x, p.x + p.width, y) for p in pieces for y in range(p.y, p.y + p.height)}
+    for y, found in blocks.items():
+        found.sort()
+        if [side for _, side in found] != [0, 1] * (len(found) // 2):
+            broken.add(y)
+            continue
+        for (left, _), (right, _) in zip(found[::2], found[1::2]):
+            if (left, right, y) not in checked:
+                small.setdefault((left, right), []).append(y)
+    for a in pieces:
+        for b in pieces:
+            end = a.y + a.height
+            if (a.x, a.width) == (b.x, b.width) and 0 < b.y - end < MIN_PIECE[1]:
+                broken.update(y for y in range(end, b.y) if cells[y, a.x:a.x + a.width].any())
+    out = []
+    if broken:
+        out.append(Finding(ERROR, "option_line", f"{len(broken)} hàng có khối Option Line hỏng hoặc thiếu một bên, hàng đầu "
+                           f"tiên y={min(broken)}: các hàng này không thuộc mảnh nào nên chưa được kiểm"))
+    for (left, right), ys in sorted(small.items()):
+        # shorter blocks are package base patterns (docs/ky-thuat/06), not knitted pieces
+        if right - left < MIN_PIECE[0] and len(ys) >= MIN_PIECE[1]:
+            out.append(Finding(WARNING, "option_line", f"Khối hẹp {right - left} kim, {len(ys)} hàng ở x={left}, "
+                               f"y={min(ys)} chưa được kiểm (dưới {MIN_PIECE[0]} kim không tính là mảnh)"))
+    return out
+
+
 def _check_source(img: DatImage, src: DatImage, pieces: list[Piece]) -> list[Finding]:
     def red(message, piece=None):
         return Finding(ERROR, "option_line", message, piece)
@@ -247,6 +291,7 @@ def check_dat(img: DatImage, limits: Limits, source: DatImage | None = None, *, 
         rep.not_run["max_carrier"] = "bản vẽ không có Option Line"
         rep.findings.append(Finding(WARNING, "option_line", "Bản vẽ không có Option Line: cò, độ chặt do KnitPaint Auto "
                                     "Process đặt, chưa kiểm được ở đây"))
+    rep.findings += _check_frames(img, rep.pieces)
     for p in rep.pieces:
         bed = p.bed(img.cells)
         if p.option_line:

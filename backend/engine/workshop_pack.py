@@ -59,6 +59,19 @@ def _unique(slug: str, used: set[str]) -> str:
     return out
 
 
+def is_product(path: Path) -> bool:
+    """A ``-GOC.DAT`` or ``-KNITAI.DAT`` this tool wrote earlier (its report sits next to it)."""
+    m = re.fullmatch(r"(.+)-(GOC|KNITAI)\.DAT", path.name)
+    return m is not None and (path.parent / f"{m[1]}-bao-cao-so-o.json").is_file()
+
+
+def set_aside(folder: Path) -> list[str]:
+    """Rename the ``-KNITAI.DAT`` of an earlier run to ``.DAT.cu``: when this run writes no new file,
+    the old one must not be taken to the machine. Nothing is deleted."""
+    old = [p for p in folder.glob("*-KNITAI.DAT") if is_product(p)] if folder.is_dir() else []
+    return [p.replace(p.with_name(p.name + ".cu")).name for p in old]
+
+
 def diff_report_md(r: FileResult) -> str:
     rep, d = r.text.report, r.text.report["diff"]
     box, piece = rep["text_box"], rep["piece"]
@@ -90,6 +103,9 @@ def process_file(path: Path, name: str, text: str, out: Path, folder: str, limit
         res.text = write_text(src, text, **opts)
     except (DatTextError, DatFormatError, OSError) as e:
         res.error = str(e)
+        aside = set_aside(out / folder)
+        if aside:
+            res.error += f" (file lần chạy trước đã đổi tên thành {', '.join(aside)}, không dùng)"
         return res
     res.check = dat_check.check_bytes(res.text.data, limits, src, name=f"{name} (KNITAI)", source_name=name)
     d = out / folder
@@ -111,7 +127,7 @@ def process_file(path: Path, name: str, text: str, out: Path, folder: str, limit
     return res
 
 
-def summary_md(results: list[FileResult], text: str, gauge: str) -> str:
+def summary_md(results: list[FileResult], text: str, gauge: str, skipped: list[str] = ()) -> str:
     ok = [r for r in results if r.text]
     lines = [
         "# Bộ file buổi xưởng (KnitAI)", f"Trạng thái: {STATUS_LABEL}. Chưa dệt, chưa có `.000`.", "",
@@ -127,10 +143,16 @@ def summary_md(results: list[FileResult], text: str, gauge: str) -> str:
         lines += ["", "## File không ghi được (không có file KnitAI, không dệt)", ""]
         lines += [f"- {r.name}: {r.error}" for r in bad]
     yellow = [(r, f) for r in ok for f in r.check.findings if f.level == dat_check.WARNING]
+    writing = [(r, w) for r in ok for w in r.text.report["warnings"]]
+    if writing:
+        lines += ["", "## Cảnh báo khi ghi chữ (đọc cùng thợ trước khi dệt)", ""]
+        lines += [f"- {r.name}: {w}" for r, w in writing]
     if yellow:
         lines += ["", "## Cảnh báo vàng (đọc cùng thợ trước khi dệt)", ""]
         lines += [f"- {r.name}, {f.check}" + (f" mảnh {f.piece}" if f.piece is not None else "") + f": {f.message}"
                   for r, f in yellow]
+    if skipped:
+        lines += ["", "## Bỏ qua (kết quả của lần chạy trước)", ""] + [f"- {n}" for n in skipped]
     lines += [
         "", "## Còn lại phải làm ở xưởng (công cụ này không kiểm được)", "",
         "3. KnitPaint mở đúng hướng, đúng màu; Auto Process chạy không báo lỗi; thợ KnitPaint xem lại.",
@@ -141,18 +163,24 @@ def summary_md(results: list[FileResult], text: str, gauge: str) -> str:
 
 
 def build(inputs, text: str, out: Path, *, gauge: str = "12G", **opts) -> list[FileResult]:
+    if Path(text.strip()).suffix.lower() == ".dat":  # "BO.DAT" is valid text for the font
+        raise ValueError(f"Chữ cần ghi là {text!r}, giống tên file .DAT: thiếu TEXT ở đối số cuối?")
     limits = dat_check.load_limits(gauge)
-    files = find_dat(inputs)
+    named = {Path(p) for p in inputs}
+    found = find_dat(inputs)
+    files = [(p, n) for p, n in found if p in named or not is_product(p)]
+    skipped = [n for p, n in found if p not in named and is_product(p)]
     used: set[str] = set()
     results = [process_file(p, n, text, out, _unique(_slug(n), used), limits, **opts) for p, n in files]
     out.mkdir(parents=True, exist_ok=True)
-    (out / "TONG-KET.md").write_text(summary_md(results, text, gauge), encoding="utf-8")
+    (out / "TONG-KET.md").write_text(summary_md(results, text, gauge, skipped), encoding="utf-8")
     (out / "tong-ket.json").write_text(json.dumps({
         "status": STATUS_LABEL, "text": text, "gauge": gauge,
         "files": [{"name": r.name, "folder": r.folder, "error": r.error, "ready": r.ready,
                    "only_text_changed": r.only_text_changed,
                    "errors": r.check.count(dat_check.ERROR) if r.check else None,
                    "warnings": r.check.count(dat_check.WARNING) if r.check else None,
+                   "text_warnings": r.text.report["warnings"] if r.text else None,
                    "files": r.files} for r in results]}, ensure_ascii=False, indent=1), encoding="utf-8")
     return results
 
@@ -197,6 +225,8 @@ def main(argv=None) -> int:
             d = r.text.report["diff"]
             print(f"{'ĐẠT ' if r.ready else 'LỖI '} {r.name}: ô đổi {d['changed']}, ngoài vùng {d['outside']}, "
                   f"đỏ {r.check.count(dat_check.ERROR)}, vàng {r.check.count(dat_check.WARNING)}")
+            for w in r.text.report["warnings"]:
+                print(f"     cảnh báo khi ghi chữ: {w}")
     written = [r for r in results if r.text]
     print(f"{len(written)}/{len(results)} file ghi được, {sum(not r.ready for r in written)} chưa đạt; "
           f"tổng kết: {Path(a.out) / 'TONG-KET.md'} ({STATUS_LABEL})")

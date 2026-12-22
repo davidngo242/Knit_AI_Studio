@@ -347,3 +347,25 @@ def test_unreadable_dat_message_is_vietnamese_only():  # AG-070
             assert r.status_code == 422 and r.json()["detail"] == dat_text.UNREADABLE_MESSAGE
     with pytest.raises(DatTextError, match="hỏng hoặc không phải"):
         write_text(b"junk", "A")
+
+
+def test_letters_that_change_no_cell_are_refused():
+    b = bed()
+    mask = pixel_font.render_text("AB").astype(bool)
+    b[10:10 + mask.shape[0], 20:20 + mask.shape[1]] = np.where(mask, 1, 2)
+    with pytest.raises(DatTextError, match="mọi ô của nét chữ"):
+        write_text(drawing(b), "AB", x=80, y=20, ink=1)
+
+
+@pytest.mark.parametrize("column, message", [(1, "số lặp"), (3, "số lặp"), (9, "hủy dệt")])
+def test_warns_when_text_rows_repeat_or_are_not_knitted(column, message):
+    img = dat_io.read_dat(drawing(bed()))
+    img.cells[30:35, 180 + column] = 1  # value of R1, R2, R5 on 5 of the text rows
+    res = write_text(dat_io.write_dat(img), "A", x=100, y=25)
+    assert any(message in w for w in res.report["warnings"])
+
+
+def test_warns_when_a_chosen_place_touches_the_piece_edge():
+    src = drawing(bed())
+    assert any("mép mảnh" in w for w in write_text(src, "A", x=63, y=10).report["warnings"])
+    assert not write_text(src, "A", x=100, y=25).report["warnings"]

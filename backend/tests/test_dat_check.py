@@ -159,3 +159,31 @@ def test_cli(tmp_path, capsys):
     assert dat_check.main([str(tmp_path), "--gauge", "14G"]) == 2
     with pytest.raises(SystemExit):
         dat_check.main([str(tmp_path), "--source", goc])
+
+
+@pytest.mark.parametrize("damage", [
+    [(slice(30, 34), 20)],                       # label L20 of 4 rows
+    [(slice(30, 34), 20), (slice(30, 34), 182)],  # and R2: both sides of the same rows
+])
+def test_rows_with_a_damaged_option_line_are_red_not_silent(damage):
+    data = edit(drawing(bed()), (31, 100), 150)  # a control code on the needle bed of a damaged row
+    for where in damage:
+        data = edit(data, where, 0)
+    rep = check_bytes(data, LIMITS)
+    assert len(rep.pieces) == 2 and "4 hàng" in found(rep, ERROR, "option_line")[0].message
+
+
+def test_piece_without_its_right_block_is_red_not_silent():
+    rep = check_bytes(edit(drawing(bed(), bed()), (slice(90, 150), 182), 0), LIMITS)
+    assert len(rep.pieces) == 1 and "60 hàng" in found(rep, ERROR, "option_line")[0].message
+
+
+def test_block_too_narrow_to_be_a_piece_is_reported():
+    rep = check_bytes(drawing(bed(), bed(60, 20)), LIMITS)
+    assert rep.ok and "20 kim, 60 hàng" in found(rep, WARNING, "option_line")[0].message
+    assert not check_bytes(drawing(bed(), bed(10, 20)), LIMITS).findings  # package base pattern
+
+
+@pytest.mark.parametrize("code", [20, 30, 41, 42, 88, 91, 95])
+def test_knit_and_transfer_or_tuck_codes_also_hold_a_float(code):
+    assert yarn_gaps(np.array([[code] + [0] * 8 + [1]]), 6) == [(0, 1, 8)]

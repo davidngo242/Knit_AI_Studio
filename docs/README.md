@@ -16,7 +16,7 @@ Cập nhật 22/12/2026 (giờ VN). Mỗi loại tri thức có **một nơi ch�
 
 ## 2. Tài liệu kỹ thuật (mới, nguồn chính cho tri thức kỹ thuật)
 
-`ky-thuat/`: xem `ky-thuat/README.md`. Bản đọc dễ: trang Claude [Tài liệu kỹ thuật KnitAI](https://claude.ai/artifact/LtFeQDGpUvvMacxuMxH53u). Nguồn là các file `.md` (Bộ não, Graphify và test đọc trực tiếp); sửa `.md`, chạy `python scripts/build_ky_thuat_html.py` rồi đăng đè lên đúng trang đó. File HTML sinh ra không commit.
+`ky-thuat/`: xem `ky-thuat/README.md`. Bản đọc dễ: trang Claude [Tài liệu kỹ thuật KnitAI](https://claude.ai/artifact/LtFeQDGpUvvMacxuMxH53u). Nguồn là các file `.md` (Bộ não, Graphify và test đọc trực tiếp); sửa `.md`, chạy `python scripts/docs/build_ky_thuat_html.py` rồi đăng đè lên đúng trang đó. File HTML sinh ra không commit.
 
 | File | Nội dung |
 |---|---|

@@ -18,7 +18,7 @@
   - Bộ nạp ESM nhẹ tại [`frontend/tests/register.mjs`](../../../frontend/tests/register.mjs) và [`frontend/tests/ts-hooks.mjs`](../../../frontend/tests/ts-hooks.mjs), thêm script `"test"` vào [`frontend/package.json`](../../../frontend/package.json#L10).
   - [`frontend/tests/checks.test.ts`](../../../frontend/tests/checks.test.ts): test [`checks.ts`](../../../frontend/src/lib/knit/checks.ts) (`checkGrid`, `rowNo`) và `computeGrid`/`autoTuck` với các ca biên: lưới rỗng (`0×0`, `0×2`, `2×0`), 1 mũi (`1×1`) ở 7G/12G, float đúng ngưỡng & vượt ngưỡng cho 7G (`4/5/6`) và 12G (`6/7/8`), kiểu mặt sau (`float`, `birdseye`, `ladder`, `bag`), mũi bắt sợi (`11`/`12`) và bắt sợi liền nhau, khổ giường kim (`336`/`576`), số màu mỗi hàng, mảnh khoét, chế độ `expert`, và bản dịch tiếng Anh.
   - [`frontend/tests/shared_checks.test.ts`](../../../frontend/tests/shared_checks.test.ts): chạy toàn bộ 22 ca từ `tests/shared/knit_check_cases.json` trên engine TypeScript.
-- Tạo script đối chiếu hai chiều Python ↔ TS tại [`scripts/compare_py_ts_checks.py`](../../../scripts/compare_py_ts_checks.py).
+- Tạo script đối chiếu hai chiều Python ↔ TS tại [`scripts/eval/compare_py_ts_checks.py`](../../../scripts/eval/compare_py_ts_checks.py).
 - Kiểm thử giao diện tại `http://localhost:3000` (luồng: tạo mẫu từ ảnh mẫu tích hợp `Ảnh logo trên bo cổ` → `QA Baseline Bo Co 12G` → Studio → bật chế độ `Float` & `AI kiểm` → chèn mũi bắt sợi tự động → `Xuất xưởng` → bấm `Tạo gói .zip`), lưu 3 ảnh chụp màn hình vào `docs/tasks/ag-reports/` (không dùng bất kỳ dữ liệu hay ảnh khách hàng nào).
 
 ---
@@ -42,7 +42,7 @@
 | Frontend (`node:test`) | `cd frontend && npm test` | **32 passed, 0 failed** (`4.85s`) | 10 ca trong `checks.test.ts` + 22 ca trong `shared_checks.test.ts` |
 | Frontend (`lint`) | `cd frontend && npm run lint` | **Pass** (0 lỗi) | Đã quét cả thư mục `frontend/tests/` |
 | Frontend (`build`) | `cd frontend && npm run build` | **Pass** | Build sạch mặc định (không biến môi trường ghi đè) |
-| Đối chiếu Python ↔ TS | `backend/.venv/bin/python scripts/compare_py_ts_checks.py` | **12 khớp, 10 lệch / 22 ca** | Liệt kê chi tiết ở Mục 4 |
+| Đối chiếu Python ↔ TS | `backend/.venv/bin/python scripts/eval/compare_py_ts_checks.py` | **12 khớp, 10 lệch / 22 ca** | Liệt kê chi tiết ở Mục 4 |
 | API xuất BMP (`TestClient`) | `POST /api/export/package` (`188×54`, `12G`) | **HTTP 200** | Trả về `12G-QABASELINEBOCO12G.zip` (`25.329 bytes`) gồm `.bmp` (`188×54`, 8-bit `BI_RGB`, `11.230 bytes`, `472 ppm`), `.pdf`, `-luoi.json` |
 
 ---
@@ -92,7 +92,7 @@
 
 ## 4. Chỗ Python và TS lệch nhau
 
-Đối chiếu từ mã nguồn và chạy [`scripts/compare_py_ts_checks.py`](../../../scripts/compare_py_ts_checks.py) trên 22 ca dùng chung ghi nhận **10 điểm lệch**:
+Đối chiếu từ mã nguồn và chạy [`scripts/eval/compare_py_ts_checks.py`](../../../scripts/eval/compare_py_ts_checks.py) trên 22 ca dùng chung ghi nhận **10 điểm lệch**:
 
 | # | Khía cạnh | Python (`backend/`) | TypeScript (`frontend/`) | Ca test tiêu biểu |
 |---|---|---|---|---|

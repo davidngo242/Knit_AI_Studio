@@ -9,6 +9,7 @@ Luật file khách (17/12): `customer/` (pm.zip, G0.x) được commit (repo pri
 | Mã | Việc | Hiện trạng |
 |---|---|---|
 | P1–P6 | Tuần 2: ghi và đọc `.DAT`, font 12G, ghi chữ bo cổ, kiểm trước khi lên máy, bộ file buổi xưởng | Đã merge (PR #169, #172, #173, #195, #199, `engine/workshop_pack.py`). Còn: chạy trên `.DAT` bo cổ cũ đã dệt đạt, mở trong KnitPaint, dệt |
+| SOI-DAT | Soi lỗi lõi `.DAT`, ghi chữ, kiểm, bộ file buổi xưởng | 22/12: lõi đọc/ghi không ra lỗi; sửa các chỗ kiểm bỏ sót và bộ file buổi xưởng (`docs/ky-thuat/03-dinh-dang-file.md` mục 2.5). Còn chờ KnitPaint: nghĩa R2 = 102, mã 80/90 giữa quãng sợi |
 | UI-008, UI-AUDIT, DASH-AUDIT | Màn Ghi chữ vào bo cổ; sửa AG-075..090 | Đã merge PR #212, #222, #223 |
 | SOAT-G1 | Soát app so với backend cho G1 | Xong 18/12 (`docs/ui-ux/soat-app-vs-backend.md`); phiếu Nháp UI-009..013 chưa giao |
 | TU-DO | Bước Mô tả hoa văn hiểu câu gõ tự do; kho họa tiết `motif_blocks` | Đã merge PR #229 (20/12). `app/ai/freeform.py`, `app/library/motifs.py`, API `/api/motifs`, CLI `python -m engine.motif_blocks`, `python -m app.library.motifs`. Kho cần `.DAT` có hoa văn hình từ xưởng (pm.zip chỉ ra 5 khối màu); hoa văn nổi mã 1/2 chưa cắt; chưa đo với Ollama/Gemini thật |
@@ -21,7 +22,7 @@ Luật file khách (17/12): `customer/` (pm.zip, G0.x) được commit (repo pri
 | TU-VE | Bộ não tự vẽ họa tiết kho chưa có (David giao 20/12) | Đã merge PR #233; PR #235 khóa xuất `.DAT` với kết quả chưa duyệt (tab Bộ não, Dash Knit). `engine/motif_draw.py` (tự sửa: mũi đỡ sợi, màu mỗi hàng, khổ), `engine/pictograms.py` (24 hình dựng sẵn), `app/ai/draw.py`, API `/api/motifs/draw`, `/api/motifs/draw/save`, khung `MotifDraw.tsx`; thử trên Dash Knit: `scripts/dash/page/brain-draw.js`. Đặc tả SPEC-BONAO-01 mục 2.9. 22/12: cách vẽ mới bằng khối, đúng tỉ lệ vải, 33 hình, đang thử trên tab Bộ não AI, chưa vào engine. Còn: David chấm ảnh trước/sau rồi chuyển sang `motif_draw.py`; đo hình model vẽ thật; dệt thử một khối tự vẽ |
 | MANH-DAT | Nhận diện thân, tay, cổ, nẹp trong `.DAT`, ảnh tổng đánh số | `engine/piece_kinds.py` (22/12), chạy trên 12 `.DAT` của pm.zip; chi tiết `docs/ky-thuat/03-dinh-dang-file.md` mục 2.3a. Còn: David chấm nhãn, rồi mới nối vào màn Ghi chữ và `/api/dat/inspect` |
 
-Test gần nhất: `pytest -q` 911 pass, 2 skip, 1 xfail (22/12, nhận diện mảnh); G1-EVAL 20/20 hai vòng; bộ câu gõ tự do 20/20 + 4/4 (`docs/test-log/tu-do-eval.md`); frontend lint, 85 test, build pass (21/12).
+Test gần nhất: `pytest -q` 933 pass, 2 skip, 1 xfail (22/12, soi lỗi `.DAT`); G1-EVAL 20/20 hai vòng; bộ câu gõ tự do 20/20 + 4/4 (`docs/test-log/tu-do-eval.md`); frontend lint, 85 test, build pass (21/12).
 
 ## Việc tiếp theo
 

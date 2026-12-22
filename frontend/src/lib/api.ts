@@ -440,11 +440,13 @@ export const datWriteText = (file: File | Blob, options: DatTextOptions, fileNam
   req<DatTextResult>("/api/dat/text", { method: "POST", body: buildDatTextFormData(file, options, fileName) });
 
 /* ---------------- Mẫu .DAT có sẵn trong thư viện ---------------- */
-export interface DatVersion { file: string; label: string; created: number; width?: number; height?: number; pieces?: number }
+export interface DatVersion { file: string; label: string; created: number; width?: number; height?: number; pieces?: number; piece_list?: DatPiece[] }
 export interface DatItemInfo {
   source: string; filename: string; width: number; height: number; compressed: boolean;
   pieces: DatPiece[]; versions: DatVersion[]; verified?: boolean;
 }
+/** Các mảnh của bản đang làm (0 = bản gốc). Bản đổi khổ hay ghi chữ chỉ còn một mảnh, khổ có thể khác gốc. */
+export const datPieces = (d: DatItemInfo, version: number): DatPiece[] => (version > 0 && d.versions[version - 1]?.piece_list) || d.pieces;
 export interface DatItemRecord extends ProjectSummary { kind: "dat"; data: { dat: DatItemInfo } }
 
 export function isDatRecord(rec: ProjectRecord): rec is DatItemRecord {
@@ -496,8 +498,8 @@ export type SizeId = "S" | "M" | "L" | "XL";
 export interface RepeatInfo { piece: number; bed_width: number; knit_left: number; knit_right: number; knit_width: number; period: number | null; straight: boolean; reason: string }
 export interface GradeRow { size: SizeId; base: boolean; width: number; delta: number; repeats: number; source: string; same_as_base: boolean; too_wide: boolean }
 export interface RepeatOut { info: RepeatInfo; max_needles: number | null; status: string; sizes: GradeRow[] }
-export interface ResizeOut { project: DatItemRecord; result: { old_width: number; new_width: number; delta: number; notes: string[]; status: string } }
-export interface GradeOut { project: DatItemRecord; made: { size: SizeId; width: number; file: string }[]; skipped: { size: SizeId; reason: string }[]; status: string }
+export interface ResizeOut { project: DatItemRecord; result: { old_width: number; new_width: number; delta: number; notes: string[]; moved: boolean; status: string } }
+export interface GradeOut { project: DatItemRecord; made: { size: SizeId; width: number; moved: boolean; file: string }[]; skipped: { size: SizeId; reason: string }[]; status: string }
 
 export const datRepeat = (id: string, version: number, piece: number, base: SizeId = "M") =>
   req<RepeatOut>(`/api/projects/${encodeURIComponent(id)}/dat/repeat?version=${version}&piece=${piece}&base=${base}`);

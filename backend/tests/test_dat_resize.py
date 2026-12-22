@@ -5,7 +5,7 @@ import pytest
 from app.main import app
 from engine import dat_check, dat_io
 from engine.dat_resize import DatResizeError, analyse, grade_plan, resize_bytes, resize_width
-from engine.dat_text import find_pieces
+from engine.dat_text import find_pieces, write_text
 from fastapi.testclient import TestClient
 
 from tests.test_dat_text import RGB, bed, frame, rib
@@ -127,3 +127,38 @@ def test_api_repeat_resize_and_grade_write_new_versions():
     body = r.json()
     assert [m["size"] for m in body["made"]] == ["S", "L", "XL"]
     assert len(body["project"]["data"]["dat"]["versions"]) == 4
+
+
+@pytest.mark.parametrize("anchor", ["center", "left", "right"])
+@pytest.mark.parametrize("delta", [-32, 32])
+@pytest.mark.parametrize("x", [None, 90, 480])
+def test_text_inside_the_tolerance_is_never_copied_or_cut(anchor, delta, x):
+    plain = dat_io.write_dat(sheet(rib(200, 495), width=900))
+    img = dat_io.read_dat(write_text(plain, "KIM", x=x, y=60 if x else None).data)
+    info = analyse(img, 1)
+    assert not info.reason  # chữ ngắn trên mảnh lớn nằm dưới ngưỡng lệch nên vẫn ra chu kỳ
+    res = resize_width(img, 1, info.knit_width + delta, anchor)
+    before = np.argwhere(img.cells != dat_io.read_dat(plain).cells)
+    after = np.argwhere(res.image.cells != resize_width(dat_io.read_dat(plain), 1, info.knit_width + delta, anchor).image.cells)
+    assert len(before) and np.array_equal(before - before.min(axis=0), after - after.min(axis=0))
+
+
+def test_text_in_the_way_moves_the_change_or_is_refused():
+    plain = dat_io.write_dat(sheet(rib(200, 293), width=900))
+    img = dat_io.read_dat(write_text(plain, "KIM", x=190, y=60).data)
+    w = analyse(img, 1).knit_width
+    res = resize_width(img, 1, w + 16)
+    assert res.moved and any("đã dời" in n for n in res.notes)
+    assert not resize_width(dat_io.read_dat(plain), 1, w + 16).moved
+    with pytest.raises(DatResizeError, match="chữ hoặc họa tiết riêng"):
+        resize_width(img, 1, w - 200)
+
+
+def test_each_version_keeps_its_own_piece_sizes():
+    src = dat_io.write_dat(sheet(rib(), jacquard()))
+    rec = client.post("/api/projects/import-dat", data={"gauge": "12G"},
+                      files={"file": ("BO-CO.DAT", src, "application/octet-stream")}).json()
+    w = client.get(f"/api/projects/{rec['id']}/dat/repeat?piece=2").json()["info"]["knit_width"]
+    out = client.post(f"/api/projects/{rec['id']}/dat/resize", json={"piece": 2, "width": w + 12}).json()["project"]["data"]["dat"]
+    assert [p["width"] for p in out["pieces"]] == [120, 124]
+    assert [p["width"] for p in out["versions"][0]["piece_list"]] == [136]

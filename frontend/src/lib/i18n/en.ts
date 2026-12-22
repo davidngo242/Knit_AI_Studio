@@ -1467,10 +1467,7 @@ export const EN: Record<string, string> = {
   "Tỉ lệ đang dùng: tỉ lệ chuẩn ±6% mỗi size (số tạm). Bảng size xưởng và học từ .DAT cùng mẫu khác size sẽ dùng trước khi có. Kim làm tròn theo nguyên chu kỳ {p} kim; số hàng giữ nguyên.": "Ratio in use: standard ±6% per size (temporary). The shop size table and ratios learned from other-size .DAT of the same style will take priority once available. Needles round to whole {p}-needle repeats; rows stay the same.",
   "Tính dáng khi nhảy size": "Shape when grading",
   "Ra .DAT các size đã chọn": "Make .DAT for selected sizes",
-  "Mảnh có dáng (khoét cổ, nách, đầu tay): đổi khổ cần Tính dáng khi nhảy size, đang phát triển": "This piece is shaped (neck, armhole, sleeve cap): changing its width needs shaping when grading, still in development",
-  "Không tìm thấy chu kỳ hoa văn lặp theo khổ ngang": "No pattern repeat found across the width",
-  "Mảnh không có mũi dệt": "The piece has no stitches",
-  "Trùng khổ gốc (chênh dưới 1 chu kỳ)": "Same as original (less than one repeat apart)",
+  "Chỗ thêm bớt đã dời để không chạm chữ hoặc họa tiết riêng: xem lại vị trí chữ": "The change was moved to stay clear of the text or single motif: check the text position",
   "Gần mép phải": "Near right edge",
   "Gần mép trái": "Near left edge",
 };

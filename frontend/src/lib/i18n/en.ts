@@ -1511,4 +1511,14 @@ export const EN: Record<string, string> = {
   "Làm trơn bo": "Clear the rib",
   "Đã chỉnh {n} mũi ở mép cho các bản giống nhau": "Adjusted {n} edge stitch(es) so the copies match",
   "Đã làm trơn bo gấu. Ctrl+Z để hoàn tác.": "Hem rib cleared. Ctrl+Z to undo.",
+  /* Studio 5 bước (21/12) */
+  "Bố trí": "Layout",
+  "Cách dệt": "Knit structure",
+  "Kiểm tra": "Check",
+  "Tiếp: {s}": "Next: {s}",
+  "Xem họa tiết AI tách được, sửa màu, vẽ thêm": "See the motifs AI found, fix colours, draw more",
+  "Chọn cách đặt, lặp, cỡ và kéo họa tiết tới chỗ muốn": "Choose placement, repeat, size, and drag motifs into place",
+  "Kiểu mặt sau, sợi nổi và mã mũi theo luật máy": "Back style, floats and stitch codes by machine rules",
+  "Soát lỗi theo luật máy trước khi xuất": "Check against machine rules before export",
+  "Kiểm lần cuối và tải gói cho xưởng": "Final check and download the workshop package",
 };

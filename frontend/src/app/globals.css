@@ -514,6 +514,26 @@ table.loc tbody tr{cursor:pointer}table.loc tbody tr:hover{background:var(--acce
 .dat-banner{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:12px 16px;font-size:13.5px}
 .dat-grid{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:20px;align-items:start}
 @media (max-width:1100px){.dat-grid{grid-template-columns:minmax(0,1fr)}}
+.dat-wide{grid-template-columns:minmax(0,1fr)}
+.dat-wide .dat-ver>:not(.field){display:none}
+.dst{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+@media (max-width:1100px){.dst{grid-template-columns:minmax(0,1fr)}}
+.dst-main{min-width:0}
+.dst-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.dst-codes{display:flex;flex-wrap:wrap;gap:6px;margin:0 8px}
+.dst-codes button{display:inline-flex;gap:6px;align-items:center;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:13px}
+.dst-codes button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.dst-codes i{width:14px;height:14px;border-radius:3px;border:1px solid var(--line-strong)}
+.dst-sel{flex-wrap:wrap;margin-bottom:8px;font-size:13px}
+.dst-box{height:min(62vh,640px);overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--canvas-bg)}
+.dst-cv{position:sticky;top:0;left:0;display:block;touch-action:none}
+.dst-cv.hand{cursor:grab}.dst-cv.pen,.dst-cv.sel{cursor:crosshair}
+.dst-status{margin:8px 0 0;font-size:12.5px;min-height:3em}
+.dst-side h3{margin:0 0 4px;font-size:14px}
+.dst-regs{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px;max-height:46vh;overflow:auto}
+.dst-regs li{padding:8px 10px;border:1px solid var(--line);border-radius:8px;display:grid;gap:4px;font-size:12.5px}
+.dst-regs li.on{border-color:var(--accent);background:var(--accent-soft)}
+.dst-regs b{font-size:13.5px}
 .dat-drop{position:relative;padding:18px 14px;overflow:hidden}
 .dat-drop input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 .dat-drop:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:2px}

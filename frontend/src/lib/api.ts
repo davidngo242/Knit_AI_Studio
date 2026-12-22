@@ -1,3 +1,4 @@
+import type { StitchInfo } from "./knit/datStitch";
 import { FALLBACK_GAUGES } from "./knit/constants";
 import type { BackStyle, GaugeId, GaugeInfo, Motif, PieceId } from "./knit/types";
 
@@ -515,6 +516,17 @@ export const datResize = (id: string, body: { version: number; piece: number; wi
   req<ResizeOut>(`/api/projects/${encodeURIComponent(id)}/dat/resize`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 export const datGrade = (id: string, body: { version: number; piece: number; base: SizeId; sizes: SizeId[] }) =>
   req<GradeOut>(`/api/projects/${encodeURIComponent(id)}/dat/grade`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+
+/* ---------------- Cách dệt, sửa từng mũi (engine/dat_stitch.py, thử nghiệm) ---------------- */
+export interface StitchEditOut {
+  status: string; changed: number; code_changes: Record<string, number>; pieces_left_out: number; warnings: string[];
+  check: DatCheckReport; project: DatItemRecord | null;
+}
+export const datStitches = (id: string, version: number, piece: number) =>
+  req<StitchInfo>(`/api/projects/${encodeURIComponent(id)}/dat/stitches?version=${version}&piece=${piece}`);
+/** `save` false: chỉ kiểm. Còn lỗi đỏ thì máy chủ trả lỗi và không lưu. */
+export const datEditStitches = (id: string, body: { version: number; piece: number; runs: [number, number, number, number][]; allow_structure_change: boolean; save: boolean }) =>
+  req<StitchEditOut>(`/api/projects/${encodeURIComponent(id)}/dat/stitches`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
 export function decodeBase64ToBytes(b64: string): Uint8Array<ArrayBuffer> {
   const bin = atob(b64);

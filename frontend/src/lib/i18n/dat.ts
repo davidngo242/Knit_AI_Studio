@@ -91,6 +91,21 @@ const RULES: [RegExp, string][] = ([
   [`Ghi chữ “${ANY}”`, "Text “$1”"],
   [`Mẫu đã có ${N} bản; nạp thành mẫu mới nếu cần thêm`, "The pattern already has $1 versions; import it as a new pattern to add more"],
   [`Không có bản ${N}`, "There is no version $1"],
+  // Sửa từng mũi (backend/engine/dat_stitch.py, app/library/dat_items.py)
+  ["Sửa quá nhiều chỗ trong một lần, lưu làm nhiều bản", "Too many edits at once; save them as several versions"],
+  ["Có mũi sửa nằm ngoài vùng kim của mảnh", "Some edits are outside the needle area of the piece"],
+  ["Chưa có mũi nào khác bản đang làm", "No stitch differs from the working version"],
+  [`${N} mũi sửa nằm ở hàng khởi đầu, kết thúc hoặc chỗ nối hai mảnh \\(đầu tiên kim ${N}, hàng ${N}\\), các hàng này phải sửa trong KnitPaint`, "$1 edits are on cast-on, bind-off or join rows (first: needle $2, row $3); edit those rows in KnitPaint"],
+  [`Mã ${ANY} không ghi được ở đây \\(chỉ ${ANY}\\)`, "Codes $1 cannot be written here (only $2)"],
+  [`Có mũi sửa đè lên mã ${ANY} \\(ô trống, chuyển mũi, điểm cò hoặc mã điều khiển\\), đầu tiên kim ${N}, hàng ${N}`, "Some edits overwrite codes $1 (empty cell, transfer, feeder point or control code), first: needle $2, row $3"],
+  [`Mã ${ANY} đổi cấu trúc mũi, phải bật cho phép đổi cấu trúc`, "Codes $1 change the stitch structure; allow structure changes first"],
+  [`Mã ${ANY} chưa có trong bản vẽ gốc, không thêm mã mới`, "Codes $1 are not in the original drawing; no new code is added"],
+  [`${N} mũi đổi cấu trúc \\(mã 3, 51, 52\\): một giường kim dừng hoặc thêm mũi, dễ kéo giãn hoặc tuột mũi\\. Thợ phải kiểm và thêm hàng chuyển mũi trong KnitPaint trước khi dệt`, "$1 stitches change structure (codes 3, 51, 52): one needle bed stops or adds stitches, which may stretch or drop. A technician must check it and add transfer rows in KnitPaint before knitting"],
+  [`${N} mũi sửa nằm sát hàng chuyển mũi \\(đầu tiên kim ${N}, hàng ${N}\\): kiểm lại trong KnitPaint`, "$1 edits are next to a transfer row (first: needle $2, row $3): check them in KnitPaint"],
+  [`${N} mũi sửa cách mép mảnh dưới ${N} kim: mũi mép dễ méo hoặc tuột`, "$1 edits are less than $2 needles from the piece edge: edge stitches may distort or drop"],
+  [`${N} hàng sửa có số lặp \\(R1, R2\\): chỗ sửa sẽ lặp lại theo số lần đặt trong KnitPaint`, "$1 edited rows have a repeat count (R1, R2): the edit repeats as many times as set in KnitPaint"],
+  [`${N} hàng sửa có R5 = 1 \\(hủy dệt\\): mũi sửa ở các hàng đó không được dệt`, "$1 edited rows have R5 = 1 (knit cancel): edits on those rows are not knitted"],
+  [`Sửa ${N} mũi ở mảnh ${N}`, "$1 stitches edited in piece $2"],
   // Lý do “chưa kiểm” (not_run)
   ["không có file gốc để so", "no original file to compare with"],
   ["không tách được mảnh", "the pieces could not be separated"],
@@ -102,6 +117,8 @@ const RULES: [RegExp, string][] = ([
 /** Câu lỗi hoặc cảnh báo của /api/dat/* theo ngôn ngữ; câu chưa có mẫu thì giữ nguyên. */
 export function datText(msg: string, lang: Lang): string {
   if (lang !== "en") return msg;
+  const red = /^Bản sửa còn (\d+) lỗi đỏ, không lưu: ([\s\S]+)$/.exec(msg);
+  if (red) return `The edit still has ${red[1]} red errors and was not saved: ${datText(red[2], lang)}`;
   for (const [re, en] of RULES) if (re.test(msg)) return msg.replace(re, en);
   return msg;
 }

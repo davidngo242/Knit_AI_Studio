@@ -13,7 +13,8 @@ import { floodFill, lineCells } from "@/lib/knit/paint";
 import { CODE_GROUPS, CODE_MAP, OPTION_LINES, isUnverified } from "@/lib/knit/stitchCodes";
 import { stitchSymbol } from "@/lib/knit/stitchSymbol";
 import { autoTuck, colorName, computeGrid, hex2, isRibRow, retuck } from "@/lib/knit/engine";
-import { MOTIF_MIN, absorbEdits, eachCell, figureIn, fromBlock, groundOf, hitMotif, lift, newMotifId, pickFigure, placements, resize, rowsOf } from "@/lib/knit/motif";
+import { MOTIF_MIN, absorbEdits, eachCell, figureIn, fromBlock, groundOf, hitPlace, lift, moveInst, newMotifId, pickFigure, placements, resize, rowsOf, withAnchor } from "@/lib/knit/motif";
+import { detectMotifs, plainHem } from "@/lib/knit/layout";
 import { blankProject, editReq, lostCells, refit } from "@/lib/knit/pieceShape";
 import { simTo } from "@/lib/knit/render";
 import { defaultRatio, saveDoc } from "@/lib/knit/docio";
@@ -33,6 +34,16 @@ type Mode = "basic" | "expert";
 type View = "grid" | "wool" | "stitch" | "float" | "split";
 type Tool = "move" | "pen" | "bucket" | "pick" | "hand" | "stamp" | "sel";
 type Tab = "motif" | "piece" | "quick" | "cfg" | "ai" | "prop" | "cmd";
+/* Studio theo 5 bước (bản vẽ 21/12, David: "không biết phải làm gì trước gì sau"): mỗi bước chỉ hiện bảng và công cụ cần cho bước đó. */
+type SStep = 1 | 2 | 3 | 4 | 5;
+const SSTEPS: { n: SStep; t: string; sub: string; tabs: Tab[]; tools: Tool[]; xtools?: Tool[] }[] = [
+  { n: 1, t: "Họa tiết", sub: "Xem họa tiết AI tách được, sửa màu, vẽ thêm", tabs: ["quick", "motif"], tools: ["pen", "bucket", "pick", "hand", "stamp"] },
+  { n: 2, t: "Bố trí", sub: "Chọn cách đặt, lặp, cỡ và kéo họa tiết tới chỗ muốn", tabs: ["motif", "piece"], tools: ["move", "hand", "stamp"] },
+  { n: 3, t: "Cách dệt", sub: "Kiểu mặt sau, sợi nổi và mã mũi theo luật máy", tabs: ["cfg", "prop", "cmd"], tools: ["hand", "pick"], xtools: ["pen", "bucket", "sel"] },
+  { n: 4, t: "Kiểm tra", sub: "Soát lỗi theo luật máy trước khi xuất", tabs: ["ai", "prop"], tools: ["hand", "pick"] },
+  { n: 5, t: "Xuất xưởng", sub: "Kiểm lần cuối và tải gói cho xưởng", tabs: [], tools: [] },
+];
+const toolsOf = (n: SStep, md: Mode): Tool[] => { const st = SSTEPS[n - 1]; return md === "expert" && st.xtools ? [...st.tools, ...st.xtools] : st.tools; };
 const TN: Record<Tool, string> = { move: "Chọn hoa văn", pen: "Bút chấm", bucket: "Tô vùng", pick: "Hút màu/mũi", hand: "Kéo khung nhìn", stamp: "Mẫu con", sel: "Chọn vùng" };
 const LAB: Record<Level, string> = { ok: "Đạt", warn: "Cảnh báo", err: "Lỗi", info: "Cần xác minh" };
 const VIEWS: [View, string][] = [["grid", "Lưới màu"], ["wool", "Vân sợi"], ["stitch", "Lớp mũi"], ["float", "Float"], ["split", "Song song"]];
@@ -56,6 +67,9 @@ const STAMPS: Record<string, [string, "s" | "e", (P: Project, r: number, c: numb
 const KEYS = new WeakMap<Project, number>();
 let keySeq = 0;
 function keyOf(P: Project) { let k = KEYS.get(P); if (k === undefined) { k = ++keySeq; KEYS.set(P, k); } return k; }
+
+/* Bước đang đứng và bước xa nhất của từng mẫu: sang Xuất xưởng rồi quay lại thì không khóa lại từ đầu. */
+const STEP_MEM = new Map<number, [SStep, SStep]>();
 
 function Empty() {
   const app = useApp();
@@ -83,7 +97,7 @@ function knob(m: PlacedMotif, sx: number, sy: number, z: number, rowH: number): 
 
 function Studio() {
   const app = useApp();
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const doc = app.doc!;
   const P = doc.P, W = P.W, H = P.H, G = app.gauges[P.gauge];
   const [cbg, setCbgS] = useState<"grey" | "dark">(() => { try { return localStorage.getItem("knitai.canvasBg") === "dark" ? "dark" : "grey"; } catch { return "grey"; } });
@@ -91,18 +105,30 @@ function Studio() {
   const [keysOpen, setKeysOpen] = useState(false);
   const [mode, setModeS] = useState<Mode>("basic");
   const [view, setView] = useState<View>("grid");
-  const [tool, setTool] = useState<Tool>("move");
+  const [tool, setTool] = useState<Tool>(() => SSTEPS[(STEP_MEM.get(keyOf(P))?.[0] ?? 1) - 1].tools[0]);
   const [stamp, setStamp] = useState<string | null>(null);
   const [z, setZ] = useState(5);
   const [paint, setPaint] = useState(Math.min(1, P.pal.length - 1));
   const [pen, setPen] = useState(1);
   const [codeGroup, setCodeGroup] = useState<string>("all");
-  const [tab, setTab] = useState<Tab>("motif");
+  const stepKey = keyOf(P);
+  const [sstep, setSstepS] = useState<SStep>(() => STEP_MEM.get(stepKey)?.[0] ?? 1);
+  const [smax, setSmax] = useState<SStep>(() => STEP_MEM.get(stepKey)?.[1] ?? 1);
+  useEffect(() => { STEP_MEM.set(stepKey, [sstep, smax]); }, [stepKey, sstep, smax]);
+  const [tab, setTab] = useState<Tab>(SSTEPS[sstep - 1].tabs[0]);
+  /* Đặt hoặc chọn một họa tiết thì sang bước Bố trí, nơi có công cụ kéo họa tiết. */
+  const toMove = () => {
+    if (!toolsOf(sstep, mode).includes("move")) { setSmax((m) => (m < 2 ? 2 : m)); setSstepS(2); setTab("motif"); }
+    setTool("move");
+  };
   const [rclosed, setRclosed] = useState(false);
   const [aiFilter, setAiFilter] = useState<Level | "all">("all");
   const [aiSel, setAiSel] = useState(0);
   const [hover, setHover] = useState<[number, number] | null>(null);
-  const [status, setStatus] = useState("");
+  // Thông báo lưu kèm ngôn ngữ lúc báo: đổi Việt/Anh thì câu cũ tự ẩn thay vì hiện sai ngôn ngữ (AG-101)
+  const [said, setSaid] = useState({ lang, text: "" });
+  const setStatus = (text: string) => setSaid({ lang, text });
+  const status = said.lang === lang ? said.text : "";
   const [advice, setAdvice] = useState<{ key: string; a: Advice | null; err?: string } | null>(null);
   const [saving, setSaving] = useState(false);
   const [lock, setLock] = useState<Lock>(NO_LOCK);
@@ -113,7 +139,7 @@ function Studio() {
   const [moSel, setMoSel] = useState<string | null>(null);
   const [ghost, setGhost] = useState<PlacedMotif | null>(null);
   const [band, setBand] = useState<Area | null>(null);
-  const moDrag = useRef<{ k: "move" | "size" | "band"; at: [number, number]; from: PlacedMotif | null; sx: number; sy: number } | null>(null);
+  const moDrag = useRef<{ k: "move" | "size" | "band"; at: [number, number]; from: PlacedMotif | null; sx: number; sy: number; inst?: number } | null>(null);
 
   const cv = useRef<HTMLCanvasElement>(null), ov = useRef<HTMLCanvasElement>(null), sc = useRef<HTMLDivElement>(null);
   const rc = useRef<HTMLCanvasElement>(null), rr = useRef<HTMLCanvasElement>(null), lf = useRef<HTMLCanvasElement>(null), fc = useRef<HTMLCanvasElement>(null);
@@ -237,6 +263,36 @@ function Studio() {
     const n = computeGrid(nP, set, edits, []).list.filter((f) => at.some(([r, c]) => f[0] >= r && f[0] < r + mo!.h && f[2] >= c && f[1] < c + mo!.w)).length;
     setStatus(n ? t("Hoa văn có {n} đoạn sợi dài, xem ở AI kiểm", { n }) : t("Hoa văn không có sợi dài"));
   };
+  /** Thay cả danh sách vật thể (gộp, tách, ẩn, đổi cách đặt) thành một bước hoàn tác; chèn lại mũi bắt sợi ở hàng bị đụng. */
+  const setMotifs = (list: PlacedMotif[], msg: string, selId: string | null = moSel) => {
+    const nP: Project = { ...P, motifs: list }, rows = new Set<number>(), old = new Map((P.motifs ?? []).map((m) => [m.id, m]));
+    for (const m of list) {
+      const o = old.get(m.id);
+      if (o !== m) { rowsOf(m, P).forEach((r) => rows.add(r)); if (o) rowsOf(o, P).forEach((r) => rows.add(r)); }
+      old.delete(m.id);
+    }
+    for (const o of old.values()) rowsOf(o, P).forEach((r) => rows.add(r));
+    pushSnap({ P: nP, set, edits: doc.edits, sedits: retuck(nP, set, doc.edits, doc.sedits, rows) });
+    setMoSel(selId && list.some((m) => m.id === selId) ? selId : null);
+    setStatus(msg); app.toast(msg);
+  };
+  /** Nhận diện (lại) mọi họa tiết trên lưới đang thấy. Lưới nhìn thấy giữ nguyên, trừ vài mũi ở mép các bản của nhóm ×N (`evened`). */
+  const detectAll = () => {
+    const r = detectMotifs(P, g, computeGrid({ ...P, motifs: [] }, set, [], []));
+    const ev = r.P.layers?.evened ?? 0, rows = new Set<number>();
+    if (ev) for (const m of r.P.motifs ?? []) if ((m.inst?.length ?? 0) > 1) rowsOf(m, r.P).forEach((y) => rows.add(y));
+    pushSnap({ P: r.P, set, edits: r.edits, sedits: retuck(r.P, set, r.edits, doc.sedits, rows) });
+    setMoSel(r.P.motifs?.[0]?.id ?? null); toMove(); setTab("motif");
+    const msg = t("AI đã nhận diện {n} họa tiết", { n: r.P.motifs?.length ?? 0 }) + (ev ? ". " + t("Đã chỉnh {n} mũi ở mép cho các bản giống nhau", { n: ev }) : "");
+    setStatus(msg); app.toast(msg);
+  };
+  /** Bỏ phần hình của ảnh nằm trong bo gấu, một bước hoàn tác. */
+  const cleanHem = () => {
+    const r = plainHem(P, g.m, doc.edits), rows = new Set(Array.from({ length: P.ribN }, (_, i) => H - 1 - i));
+    pushSnap({ P: r.P, set, edits: r.edits, sedits: retuck(r.P, set, r.edits, doc.sedits, rows) });
+    const msg = t("Đã làm trơn bo gấu. Ctrl+Z để hoàn tác.");
+    setStatus(msg); app.toast(msg);
+  };
   const liftCells = (cells: [number, number][], ground: number): PlacedMotif | null => {
     if (!cells.length) return null;
     const L = lift(P, g, doc.edits, cells, ground, tvi("Hoa văn {n}", { n: (P.motifs?.length ?? 0) + 1 }));
@@ -250,9 +306,9 @@ function Studio() {
     // khối nhỏ phóng nguyên lần cho dễ thấy (khoảng 6 cm), không méo nét
     const n = Math.max(1, Math.round((6 * G.npc) / m0.w)), mo = resize(m0, m0.w * n, m0.h * n);
     putMotif({ ...mo, c: Math.floor((W - mo.w) / 2), r: Math.max(0, Math.min(H - mo.h, r0)) });
-    setTool("move");
+    toMove();
   };
-  const dupMotif = () => { if (moCur) putMotif({ ...moCur, id: newMotifId(), r: Math.min(H - 3, moCur.r + 4), c: Math.min(W - 3, moCur.c + moCur.w + 2) }); };
+  const dupMotif = () => { if (moCur) putMotif({ ...withAnchor(moCur, Math.min(H - 3, moCur.r + 4), Math.min(W - 3, moCur.c + moCur.w + 2)), id: newMotifId(), name: moCur.name, hidden: false }); };
   const addColor = (hex: string) => {
     const k = g.k;  // chèn ngay sau các màu đang dùng để màu mới hiện được
     const at = <T,>(a: T[], v: T) => [...a.slice(0, k), v];
@@ -273,15 +329,17 @@ function Studio() {
   const moDown = (e: React.PointerEvent) => {
     const p = cellAt(e), corner = cornerAt(e);
     if (corner) { moDrag.current = { k: "size", at: p, from: moCur, sx: corner[0], sy: corner[1] }; return; }
-    let i = hitMotif(P, p[0], p[1]), mo = i >= 0 ? P.motifs![i] : null;
+    const hp = hitPlace(P, p[0], p[1]);
+    let mo = hp ? P.motifs![hp.i] : null, inst = hp?.k ?? 0;
     // trong khung hoa văn đang chọn cũng kéo được, kể cả bấm vào chỗ trống của nó
-    if (moCur && !mo && placements(moCur, W, H).some(([r, c]) => p[0] >= r && p[0] < r + moCur.h && p[1] >= c && p[1] < c + moCur.w)) { mo = moCur; i = 0; }
+    const inBox = moCur ? placements(moCur, W, H).findIndex(([r, c]) => p[0] >= r && p[0] < r + moCur.h && p[1] >= c && p[1] < c + moCur.w) : -1;
+    if (moCur && !mo && inBox >= 0) { mo = moCur; inst = inBox; }
     if (!mo && inb(p)) {
       const ground = groundOf(g), cells = pickFigure(g, p[0], p[1], ground);
       if (cells.length > 0.35 * P.inside || cells.length > 40000) setStatus(t("Hình này dính liền cả mảnh. Kéo khung quanh phần cần lấy."));
       else if (cells.length > 2) mo = liftCells(cells, ground);
     }
-    if (mo) { setMoSel(mo.id); setTab("motif"); moDrag.current = { k: "move", at: p, from: mo, sx: 0, sy: 0 }; }
+    if (mo) { setMoSel(mo.id); setTab("motif"); moDrag.current = { k: "move", at: p, from: mo, sx: 0, sy: 0, inst }; }
     else { setMoSel(null); moDrag.current = { k: "band", at: p, from: null, sx: 0, sy: 0 }; }
   };
   const moMove = (e: React.PointerEvent) => {
@@ -296,10 +354,12 @@ function Studio() {
     if (!dr && !dc && !ghost) return;
     if (d.k === "move") {
       // rải kín thì dời quá một vòng là lặp lại chính nó; đặt một lần thì luôn chừa vài mũi trong mảnh
-      setGhost({ ...m, r: Math.max(MOTIF_MIN - m.h, Math.min(H - MOTIF_MIN, m.r + dr)), c: Math.max(MOTIF_MIN - m.w, Math.min(W - MOTIF_MIN, m.c + dc)) });
+      // Giữ chỗ cũ nhiều bản: chỉ dời bản đang kéo
+      if (m.rep === "orig" && (m.inst?.length ?? 0) > 1) setGhost(moveInst(m, d.inst ?? 0, dr, dc));
+      else setGhost(withAnchor(m, Math.max(MOTIF_MIN - m.h, Math.min(H - MOTIF_MIN, m.r + dr)), Math.max(MOTIF_MIN - m.w, Math.min(W - MOTIF_MIN, m.c + dc))));
     } else {
       const n = resize(m, m.w + d.sx * dc, m.h + d.sy * dr, { keep: !e.shiftKey });
-      setGhost({ ...n, c: d.sx < 0 ? m.c + m.w - n.w : m.c, r: d.sy < 0 ? m.r + m.h - n.h : m.r });
+      setGhost(withAnchor(n, d.sy < 0 ? m.r + m.h - n.h : m.r, d.sx < 0 ? m.c + m.w - n.w : m.c));
     }
   };
   const moUp = () => {
@@ -478,6 +538,17 @@ function Studio() {
         x.setLineDash(dash.map((d) => d * px)); x.strokeStyle = "#0b57d0"; x.lineWidth = 2 * px; x.strokeRect(c * CELL, r * ch, w * CELL, h * ch); x.setLineDash([]);
       };
       const px = CELL / z;  // giữ nét và nút góc cùng cỡ trên màn hình ở mọi mức phóng
+      // khung mảnh của mọi họa tiết khác (nét đứt mảnh) để thấy chỗ bấm kéo; bản khác của họa tiết đang chọn nét đứt đậm
+      let nBox = 0;
+      for (const m of P.motifs ?? []) {
+        if (m.hidden || m.id === moCur?.id) continue;
+        for (const [r0, c0] of placements(m, W, H)) {
+          if (++nBox > 400) break;
+          x.setLineDash([3 * px, 3 * px]); x.strokeStyle = "rgba(11,87,208,.55)"; x.lineWidth = px; x.strokeRect(c0 * CELL, r0 * ch, m.w * CELL, m.h * ch);
+        }
+      }
+      x.setLineDash([]);
+      if (moCur?.rep === "orig") moCur.inst?.slice(1).forEach(([r0, c0]) => box(r0, c0, moCur.h, moCur.w, [5, 3]));
       if (moCur) {
         box(moCur.r, moCur.c, moCur.h, moCur.w, []);
         const hy = (ch / rowH) * 5, hx = px * 5;
@@ -550,7 +621,24 @@ function Studio() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode]);
 
-  const setMode = (m: Mode) => { setModeS(m); if (m === "expert") setView("stitch"); else { if (view === "stitch") setView("grid"); if (tool === "sel") setTool("pen"); if (tab === "cmd") setTab("quick"); } };
+  const stepTools = (n: SStep, md: Mode = mode): Tool[] => toolsOf(n, md);
+  const goStep = (n: SStep, unlock = false) => {
+    if (n === 5) { setSmax(5); go("xuat"); return; }
+    if (n > smax && !unlock) return;
+    if (unlock && n > smax) setSmax(n);
+    setSstepS(n);
+    const st = SSTEPS[n - 1], tabs = st.tabs.filter((x) => (x !== "piece" || P.shape) && (x !== "cmd" || mode === "expert"));
+    if (!tabs.includes(tab)) setTab(tabs[0]);
+    const tl = stepTools(n);
+    if (!tl.includes(tool)) setTool(tl[0]);
+  };
+  const setMode = (m: Mode) => {
+    setModeS(m);
+    if (m === "expert") setView("stitch");
+    else { if (view === "stitch") setView("grid"); if (tab === "cmd") setTab(SSTEPS[sstep - 1].tabs[0]); }
+    const tl = stepTools(sstep, m);
+    if (!tl.includes(tool)) setTool(tl[0]);
+  };
   const chooseTool = (t: Tool) => { setTool(t); setStamp(null); setStatus(""); };
 
   /* ---------- thao tác trên lưới ---------- */
@@ -590,6 +678,7 @@ function Studio() {
     const s = STAMPS[id]; if (!s) return;
     push(s[1], s[2](P, p[0], p[1], g.k, paint).filter((e) => inb([e[0], e[1]])));
     setStatus(t("Đã đặt mẫu con: {name}. Engine đã kiểm lại.", { name: t(s[0]) }));
+    if (sstep === 1) goStep(2, true);  // đặt mẫu con là đã sang việc bố trí
   };
   const act = (e: React.PointerEvent, first: boolean) => {
     const p = cellAt(e);
@@ -636,7 +725,7 @@ function Studio() {
       if (e.key === "Escape") { setKeysOpen(false); setMoSel(null); setGhost(null); setBand(null); moDrag.current = null; }
       if (tool === "move" && moCur && !ghost) {
         const st = e.shiftKey ? 10 : 1, d = ({ ArrowUp: [-st, 0], ArrowDown: [st, 0], ArrowLeft: [0, -st], ArrowRight: [0, st] } as Record<string, [number, number]>)[e.key];
-        if (d && !mod) { e.preventDefault(); putMotif({ ...moCur, r: moCur.r + d[0], c: moCur.c + d[1] }); return; }
+        if (d && !mod) { e.preventDefault(); putMotif(withAnchor(moCur, moCur.r + d[0], moCur.c + d[1])); return; }
         if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); putMotif(null, moCur.id); return; }
         if (mod && k === "d") { e.preventDefault(); dupMotif(); return; }
       }
@@ -644,7 +733,7 @@ function Studio() {
       if (mod && k === "y") { e.preventDefault(); redo(); return; }
       if (mod && k === "s") { e.preventDefault(); save(); return; }
       const m = ({ v: "move", p: "pen", b: "bucket", i: "pick", h: "hand", m: "sel" } as Record<string, Tool>)[k];
-      if (m && !mod && (m !== "sel" || mode === "expert")) chooseTool(m);
+      if (m && !mod && (m !== "sel" || mode === "expert") && stepTools(sstep).includes(m)) chooseTool(m);
     };
   });
   useEffect(() => {
@@ -709,9 +798,25 @@ function Studio() {
             <a className="btn sm primary" href="#xuat">{t("Xuất xưởng")}<Icon n="next" /></a>
           </div>
         </div>
+        <div className="ssteps-row">
+          <ol className="stepper ssteps" aria-label={t("Các bước")}>
+            {SSTEPS.map((st) => {
+              const lockd = st.n > smax;
+              return (
+                <li key={st.n} className={st.n < sstep ? "done" : lockd ? "lock" : undefined} aria-current={st.n === sstep ? "step" : undefined}>
+                  <button type="button" disabled={lockd} aria-disabled={lockd} title={t(st.sub)} onClick={() => goStep(st.n)}><span className="n">{st.n < sstep ? "✓" : st.n}</span>{t(st.t)}</button>
+                </li>
+              );
+            })}
+          </ol>
+          <div className="row" style={{ gap: 6 }}>
+            {sstep > 1 && <button type="button" className="btn sm" onClick={() => goStep((sstep - 1) as SStep)}>← {t(SSTEPS[sstep - 2].t)}</button>}
+            <button type="button" className="btn sm primary" onClick={() => goStep((sstep + 1) as SStep, true)}>{t("Tiếp: {s}", { s: t(SSTEPS[sstep].t) })} →</button>
+          </div>
+        </div>
         <div className={"cad-body" + (mode === "basic" ? " basic" : "") + (rclosed ? " rclosed" : "")}>
           <div className="cad-tools" role="toolbar" aria-label={t("Công cụ")} aria-orientation="vertical">
-            {([["move", "Chọn, kéo, phóng hoa văn (V)", "move"], ["pen", "Bút chấm (P)", "pen"], ["bucket", "Tô vùng cùng màu/mũi (B)", "bucket"], ["pick", "Hút màu / mũi (I)", "pick"], ["hand", "Kéo khung nhìn (H)", "hand"], ...(mode === "expert" ? [["sel", "Chọn vùng cho lệnh (M)", "sel"] as const] : [])] as const).map(([tl, ti, ic]) => (
+            {([["move", "Chọn, kéo, phóng hoa văn (V)", "move"], ["pen", "Bút chấm (P)", "pen"], ["bucket", "Tô vùng cùng màu/mũi (B)", "bucket"], ["pick", "Hút màu / mũi (I)", "pick"], ["hand", "Kéo khung nhìn (H)", "hand"], ...(mode === "expert" ? [["sel", "Chọn vùng cho lệnh (M)", "sel"] as const] : [])] as const).filter(([tl]) => stepTools(sstep).includes(tl)).map(([tl, ti, ic]) => (
               <button key={tl} className="tool" aria-pressed={tool === tl} title={t(ti)} aria-label={t(ti)} onClick={() => chooseTool(tl)}><Icon n={ic} /></button>
             ))}
             <span style={{ flex: 1 }} />
@@ -752,7 +857,7 @@ function Studio() {
                 <canvas className="lfc" ref={lf} width={34} />
                 <div className="stage2" style={{ position: "relative", ...(tool === "move" ? { cursor: ghost ? "grabbing" : "default", touchAction: "none" } : {}) }}
                   onDragOver={(e) => e.preventDefault()}
-                  onDrop={(e) => { e.preventDefault(); const id = e.dataTransfer.getData("text/plain"); const p = cellAt(e); if (inb(p)) stampAt(id, p); }}
+                  onDrop={(e) => { e.preventDefault(); const id = e.dataTransfer.getData("text/plain"); const p = cellAt(e); if (inb(p) && stepTools(sstep).includes("stamp")) stampAt(id, p); }}
                   onPointerDown={(e) => {
                     if (e.button === 1 || tool === "hand") { const s = sc.current!; pan.current = { x: e.clientX, y: e.clientY, l: s.scrollLeft, t: s.scrollTop }; e.currentTarget.setPointerCapture(e.pointerId); e.preventDefault(); return; }
                     if (tool === "sel") {
@@ -791,7 +896,7 @@ function Studio() {
                   <button key={i} className="sw2" aria-pressed={i === paint} title={`${t("Cò {n}", { n: i + 1 })} · ${t(P.names[i])}`} onClick={() => { setPaint(i); if (view === "stitch") setView("grid"); }}><i style={{ background: c }} />{i} {t(P.names[i])}</button>
                 ))}
               </div>
-              {mode === "basic" ? (
+              {mode === "basic" ? stepTools(sstep).includes("stamp") && (
                 <div className="pal-group" role="group" aria-label={t("Mẫu con")}><span className="pal-label">{t("Mẫu con (kéo thả)")}</span>
                   {Object.entries(STAMPS).map(([id, s]) => (
                     <button key={id} className="stamp" draggable aria-pressed={tool === "stamp" && stamp === id} title={t("Kéo thả lên lưới, hoặc bấm rồi bấm vào lưới")}
@@ -826,13 +931,14 @@ function Studio() {
           </div>
           <aside className="cad-right" aria-label={t("Bảng thuộc tính")}>
             <div className="rtabs" role="tablist">
-              {([["motif", "Hoa văn"], ...(P.shape ? [["piece", "Mảnh"]] : []), ["quick", "Chỉnh nhanh"], ["cfg", "Cấu hình"], ["ai", "AI kiểm"], ["prop", "Mũi"], ...(mode === "expert" ? [["cmd", "Lệnh"]] : [])] as [Tab, string][]).map(([tb, l]) => (
+              {([["motif", "Hoa văn"], ...(P.shape ? [["piece", "Mảnh"]] : []), ["quick", "Chỉnh nhanh"], ["cfg", "Cấu hình"], ["ai", "AI kiểm"], ["prop", "Mũi"], ...(mode === "expert" ? [["cmd", "Lệnh"]] : [])] as [Tab, string][]).filter(([tb]) => SSTEPS[sstep - 1].tabs.includes(tb)).map(([tb, l]) => (
                 <button key={tb} role="tab" aria-selected={tab === tb} onClick={() => setTab(tb)}>{t(l)}{tb === "ai" && cnt.err + cnt.warn > 0 && <span className={"tabn " + (cnt.err ? "err" : "warn")} aria-label={t("{n} mục cần xem", { n: cnt.err + cnt.warn })}>{cnt.err + cnt.warn}</span>}</button>
               ))}
             </div>
             {tab === "motif" && (
-              <MotifPanel P={P} G={G} k={g.k} online={app.online} sel={ghost ?? moCur} onSelect={(id) => { setMoSel(id); if (id) setTool("move"); }} change={putMotif} remove={() => moCur && putMotif(null, moCur.id)}
-                duplicate={dupMotif} center={() => moCur && putMotif({ ...moCur, c: Math.floor((W - moCur.w) / 2) })} add={addMotif} addColor={addColor} />
+              <MotifPanel P={P} G={G} k={g.k} online={app.online} sel={ghost ?? moCur} onSelect={(id) => { setMoSel(id); if (id) toMove(); }} change={putMotif} remove={() => moCur && putMotif(null, moCur.id)}
+                duplicate={dupMotif} center={() => moCur && putMotif(withAnchor(moCur, moCur.r, Math.floor((W - moCur.w) / 2)))} add={addMotif} addColor={addColor}
+                detect={detectAll} cleanHem={cleanHem} setList={setMotifs} />
             )}
             {tab === "piece" && P.shape && <PiecePanel key={P.shape.part + P.shape.size} P={P} shape={P.shape} refit={refitPiece} toSize={toSize} toPart={toPart} />}
             {tab === "quick" && (
@@ -859,7 +965,7 @@ function Studio() {
                   <ParamField id="sRatio" label={t("Tỷ lệ ô ngang/dọc")} value={set.ratio} min={50} max={130} scale={100} def={defaultRatio(G)}
                     help={t("Theo mật độ kim/hàng; chỉnh khi ảnh bị dẹt/phình sau khi dệt thử.")} onChange={(v) => setSet("ratio", v)} />
                 </section>
-                <button className="btn primary" style={{ width: "100%" }} onClick={() => { setAiFilter("all"); setAiSel(0); setTab("ai"); app.toast(t("Engine đã kiểm lại {n} hàng", { n: H })); }}>{t("Kiểm mũi lại")}</button>
+                <button className="btn primary" style={{ width: "100%" }} onClick={() => { setAiFilter("all"); setAiSel(0); goStep(4, true); app.toast(t("Engine đã kiểm lại {n} hàng", { n: H })); }}>{t("Kiểm mũi lại")}</button>
               </div>
             )}
             {tab === "cfg" && (

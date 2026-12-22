@@ -37,9 +37,23 @@ export interface BlockGrid { id: string; name: string; w: number; h: number; cel
 export interface PlacedMotif {
   id: string; name: string; cells: number[][]; colors: number[];
   w: number; h: number; r: number; c: number; flipX?: boolean; flipY?: boolean;
-  /** Đặt một lần, lặp một hàng ngang, hoặc rải kín; gx, gy = khoảng cách (mũi); stagger = hàng so le. */
-  rep: "one" | "row" | "fill"; gx: number; gy: number; stagger?: boolean;
+  /** Giữ chỗ cũ (orig: từng bản ở `inst`), đặt một lần, lặp một hàng ngang, lặp một cột dọc, hoặc rải kín;
+   *  gx, gy = khoảng cách (mũi); stagger = hàng so le. */
+  rep: MotifRep; gx: number; gy: number; stagger?: boolean;
+  /** Giữ chỗ cũ: góc trên trái của từng bản giống nhau (cùng cỡ w×h). Bản đầu trùng (r, c). */
+  inst?: [number, number][];
+  /** Ẩn tạm khỏi lưới, vẫn nằm trong danh sách. */
+  hidden?: boolean;
+  /** Loại engine nhận diện được (đặt tên, gợi ý cách đặt); edge = bản đầu chạm mép mảnh; strokes = số nét đã gộp. */
+  kind?: MotifKind; edge?: boolean; strokes?: number;
 }
+
+export type MotifRep = "orig" | "one" | "row" | "col" | "fill";
+export type MotifKind = "text" | "block" | "dot" | "diamond" | "motif" | "merged";
+
+/** Lớp nền engine tách được khi nhận diện họa tiết: màu nền, các dải sọc (hàng trên màn hình, từ trên xuống),
+ *  số đốm lẻ giữ nguyên trên nền, số họa tiết vượt giới hạn danh sách (giữ trên nền). */
+export interface Layers { bg: number; bands: { r0: number; r1: number; col: number }[]; kept: number; left: number; /** Số mũi ở mép đã đổi để các bản của nhóm ×N giống hệt nhau. */ evened?: number }
 
 /** Một mảnh trong bộ: việc tính hình cho từng size. */
 export interface KitPart { id: string; n: string; piece: PieceId; gauge: GaugeId; reqs: ShapeReq[] }
@@ -77,6 +91,8 @@ export interface Project {
   origin: string;
   motif?: Motif;
   motifs?: PlacedMotif[];
+  /** Có sau lần Nhận diện họa tiết đầu tiên. */
+  layers?: Layers;
   shape?: PieceShape;
 }
 

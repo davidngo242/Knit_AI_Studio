@@ -95,6 +95,10 @@ Tách từ `ISSUES.md` ngày 22/12/2026, giữ nguyên nội dung. Chỉ tra c�
 | AG-096 | Bug | Thấp | Đã sửa PR #259 (huy hiệu ngắn, thẻ máy gập, rail gọn ở màn ≤ 900 px cao); chờ đo lại TEST-006 | TEST-005 (PR #238/#241): Rail trái hồi quy tương phản dòng phụ mục đang chọn (`#d7e3ff` trên `#2a63d6`, `4.23:1`), huy hiệu `10.5px` và nhóm 2 gập 2 dòng, thẻ `.machine` đẩy 2 nút cuối quá `768 px` ở `1366×768` |
 | AG-097 | Bug | Thấp | Đã sửa PR #259 (thanh trên gọn ở ≤ 480 px, thanh dưới nhãn ngắn); chờ đo lại TEST-006 | TEST-005 (PR #241): Màn hẹp `390×844` tràn cắt nút `"Giải thích"`/`"Explain"` trên `.appbar` và cắt đáy nhãn 2–3 dòng trong `.bnav` 5 cột (`800×768` đạt) |
 | AG-098 | Bug | Cao | Đã sửa (22/12, UI-010) | Gói xuất bỏ cả lớp mũi, phiếu ghi sai số sợi dài (xác nhận 22/12); TEST-005 (PR #240): `#xuat` và `checks.ts` chưa cảnh báo khi có mã điều khiển `99/231/232/243` (`"Không đi ra máy"` / `"Chưa kiểm trên máy xưởng"`) trên lớp mũi; gói `.zip` chỉ xuất lưới màu `g.m` |
+| AG-099 | Bug | Trung bình | Đã sửa PR #263 (22/12): nhận đủ hình cả phần trong bo, cảnh báo khi chạm bo, nút “Làm trơn bo” | PR #263 (TEST-007): `detectMotifs` và `eachCell` cắt cụt họa tiết nằm đè vùng bo gấu (`rib="hem"`) khi tạo mẫu từ ảnh hoặc kéo vào hàng `1..ribN` |
+| AG-100 | Bug | Trung bình | Đã sửa PR #266 (22/12): đặt mẫu con ở bước 1 thì sang Bố trí; dải Mẫu con chỉ hiện ở bước 1–2 | PR #266 (TEST-007): Kéo/bấm `"Mẫu con"` ở bước 1 (`Họa tiết`) không chuyển sang bước `2 Bố trí` (bước 2–5 vẫn khóa), dải `"Mẫu con"` vẫn hiện ở bước 3–4 Cơ bản |
+| AG-101 | Bug | Thấp | Đã sửa PR #263 (22/12): thêm khóa dịch; thông báo cũ tự ẩn khi đổi ngôn ngữ | PR #263/#266 (TEST-007): Chế độ English trong Studio sót nhãn công cụ `(V)` (`"Chọn, kéo, phóng hoa văn (V)"`), `"Chọn hoa văn"` và chuỗi `status` cũ đã lưu trong state |
+| AG-102 | Bug | Thấp | Đã sửa PR #264, #265 (22/12): mẫu dịch trong `dat.ts`, nhãn bản qua `datText` | PR #264/#265 (TEST-007): Chế độ English của `.DAT` thiếu regex `DatResizeError` trong `dat.ts`, lệch chuỗi `Vượt khổ máy (576 kim)` và chưa dịch `v.label` trong `#datVer`/bước 5 |
 
 ---
 
@@ -2065,3 +2069,73 @@ Tách từ `ISSUES.md` ngày 22/12/2026, giữ nguyên nội dung. Chỉ tra c�
 - Bằng chứng: `frontend/src/components/views/ExportView.tsx:112-117`; kiểm HTTP `POST /api/export/package` (`200 OK`, 4 file `.bmp`, `-phieu-thong-so.pdf`, `-luoi.json`, `-mockup.png`, không chứa `sedits`/mã mũi); `POST /api/projects` (`201`) → `GET /api/projects/{id}` (`200`) xác nhận `data.sedits == [[0,0,99],[0,1,231],[0,2,232],[0,3,243]]` vẫn lưu đúng. Ảnh: `docs/test-log/img/test-005-control-vi.png`, `docs/test-log/img/test-005-control-en.png`, `docs/test-log/img/test-005-export-vi.png`, `docs/test-log/img/test-005-export-en.png`.
 - Gợi ý giải pháp: Ghi rõ ở `#xuat` (hoặc `checks.ts` dạng thông tin/cảnh báo) nếu bản vẽ có `sedits` chứa mã nhóm `control` (`99/231/232/243`), nhắc người dùng rằng gói BMP hiện chỉ xuất màu sợi và các mã `231/232/243` mang nhãn `"Không đi ra máy"`.
 - Trạng thái: Đã sửa 22/12/2026: gói có `.DAT` đủ lớp màu và lớp mũi (`docs/ky-thuat/03-dinh-dang-file.md` mục 2.7); phiếu đếm từ file; lưới 60 × 40 ở trên ra 0 sợi dài và 160 mũi bắt sợi, đúng như file; `checks.ts` và API chặn mã từ 100 trở lên, mã 99 cảnh báo. Chưa mở trong KnitPaint
+
+### AG-099 PR #263 (TEST-007): `detectMotifs` và `eachCell` cắt cụt họa tiết nằm đè vùng bo gấu (`rib="hem"`) khi tạo mẫu từ ảnh hoặc kéo xuống dưới
+- Ngày giờ (giờ VN), máy: 22/12/2026 15:27 (UTC+7), devbox (`TEST-007`, PR `#263` commit `383c82f`)
+- Loại: Bug
+- Mức độ: Trung bình
+- Vị trí: `frontend/src/lib/knit/layout.ts:94`, `frontend/src/lib/knit/motif.ts:65`, `frontend/src/lib/knit/engine.ts:45-46,81-104`
+- Cách tái hiện:
+  1. Ở `#tao-moi` → `Từ ảnh`, tải ảnh `synth-motif-263.png` (`80×80`, nền kem, chữ xanh navy `LOVE`, 2 hình thoi đỏ), chọn `Áo len cổ tròn · Thân trước`, `12G`, `80×80`, `3` màu (`B. Cân bằng, dễ dệt`).
+  2. Vào `#studio` → tab `Hoa văn`, bấm `"Nhận diện họa tiết"`.
+  3. Chọn `Hình thoi ×2` rồi đổi sang `Lặp kín` hoặc kéo 1 bản xuống hàng `1..27`.
+- Thực tế / Mong đợi:
+  - Thực tế: `buildProject` (`engine.ts:81-104`) đổ ảnh lên cả `80×80` ô (gồm hàng `1..27`, là vùng `rib="hem"` có `ribN=27`). Nhưng `detectMotifs` (`layout.ts:94`) loại trừ `!isRibRow(P, r)` nên cắt đôi 2 hình thoi ở hàng 28: chỉ nhận phần đỉnh `9×7` (`Hình thoi ×2`), để lại 17 hàng đáy chết cứng trong `Lớp nền (không kéo)`. Ở `Lặp kín`, họa tiết chỉ rải từ hàng 28 trở lên; khi kéo 1 bản xuống hàng `1..27`, `eachCell` (`motif.ts:65`, `bottom = P.H - P.ribN`) cắt sạch pixel nên chỉ còn khung chọn màu xanh rỗng.
+  - Mong đợi: không để ảnh tải lên bị cắt nửa ở biên bo gấu khi nhận diện hoặc kéo thả — hoặc tách/cấm vẽ vùng bo gấu ngay lúc dựng từ ảnh, hoặc cho họa tiết nằm đúng trong vùng thân áo phía trên bo.
+- Bằng chứng: `frontend/src/lib/knit/layout.ts:94`, `frontend/src/lib/knit/motif.ts:65`, `frontend/src/lib/knit/engine.ts:45-46,81-104`; báo cáo `docs/test-log/thu-studio-dat-2026-12-22.md` (mục 3, 4). Ảnh: `docs/test-log/img/test-007-pr263-after-detect-vi.png`, `docs/test-log/img/test-007-pr263-rep-fill-vi.png`, `docs/test-log/img/test-007-pr263-drag-vi.png`, `docs/test-log/img/test-007-pr263-overlap-vi.png`.
+- Gợi ý giải pháp: Khi `buildProject` tạo lưới từ ảnh cho mảnh có `rib === "hem"`, giữ dải bo trơn (chỉ ánh xạ ảnh vào vùng thân `0..H-ribN`) hoặc báo rõ cho người dùng biết phần nằm trong vùng bo không nhận diện làm họa tiết di động được.
+- Trạng thái: Đã sửa PR #263 (22/12): nhận đủ hình cả phần trong bo, cảnh báo khi chạm bo, nút “Làm trơn bo”
+
+### AG-100 PR #266 (TEST-007): Kéo/bấm `"Mẫu con"` ở bước 1 (`Họa tiết`) không chuyển sang bước `2 Bố trí` và dải `"Mẫu con"` vẫn hiện ở bước 3–4 Cơ bản
+- Ngày giờ (giờ VN), máy: 22/12/2026 15:27 (UTC+7), devbox (`TEST-007`, PR `#266` commit `0119fe7`)
+- Loại: Bug
+- Mức độ: Trung bình
+- Vị trí: `frontend/src/components/views/StudioView.tsx:623-627,805,845-850` (đối chiếu `toMove()`)
+- Cách tái hiện:
+  1. Mở mẫu `Áo len cổ tròn · Thân trước · Ảnh mảnh len bông tuyết` (`7G`, `140×248`) ở `#studio` (đang ở bước `1 Họa tiết`, bước 2–5 khóa).
+  2. Kéo nút `"Vặn thừng 6×8"` từ dải `"Mẫu con (kéo thả)"` thả lên lưới mũi dệt (hoặc bấm `"Jacquard thoi"` rồi bấm lên lưới).
+  3. Quan sát thanh 5 bước `.ssteps`; sau đó bấm `Tiếp` sang bước `3 Cách dệt` và `4 Kiểm tra` ở chế độ `Cơ bản`.
+- Thực tế / Mong đợi:
+  - Thực tế: mẫu con được chèn trực tiếp (`"Đã đặt mẫu con: Vặn thừng 6×8. Engine đã kiểm lại."` / `"Đã đặt mẫu con: Jacquard thoi. Engine đã kiểm lại."`), **nhưng thanh bước vẫn ở `1 Họa tiết` và bước 2–5 vẫn bị khóa** (`stampAt` ở `StudioView.tsx:623-627` không gọi `toMove()`). Ngoài ra ở bước `3 Cách dệt` và `4 Kiểm tra` (chế độ `Cơ bản`), dải `"Mẫu con (kéo thả)"` vẫn hiện và bấm/kéo chèn màu được dù công cụ chính đã giới hạn còn `I, H`.
+  - Mong đợi (`TEST-007.md` mục 9): `"Kéo một mẫu con lên lưới ở bước 1: phải sang bước Bố trí"`; dải `"Mẫu con"` nên khớp với `SSTEPS[sstep - 1].tools.includes("stamp")`.
+- Bằng chứng: Đo trình duyệt trên `127.0.0.1:3000/?pr=266#studio`; báo cáo `docs/test-log/thu-studio-dat-2026-12-22.md` (mục 9). Ảnh: `docs/test-log/img/test-007-pr266-step1-vi.png`.
+- Gợi ý giải pháp: Gọi `toMove()` (hoặc mở khóa bước 2 rồi chuyển sang bước 2 khi đặt `stamp` ở bước 1 nếu đó là hành vi mong đợi); chỉ hiện dải `"Mẫu con (kéo thả)"` khi `stepTools(sstep).includes("stamp")`.
+- Trạng thái: Đã sửa PR #266 (22/12): đặt mẫu con ở bước 1 thì sang Bố trí; dải Mẫu con chỉ hiện ở bước 1–2
+
+### AG-101 PR #263/#266 (TEST-007): Chế độ English trong Studio sót nhãn công cụ `(V)`, `"Chọn hoa văn"` và chuỗi `status` cũ đã lưu trong state
+- Ngày giờ (giờ VN), máy: 22/12/2026 15:27 (UTC+7), devbox (`TEST-007`, PR `#263` `383c82f` và PR `#266` `0119fe7`)
+- Loại: Bug
+- Mức độ: Thấp
+- Vị trí: `frontend/src/components/views/StudioView.tsx:46,255,764`; `frontend/src/lib/i18n/en.ts:1297,1300`
+- Cách tái hiện:
+  1. Mở `#studio`, ở bước có công cụ `V` (trên PR `#263`, hoặc bước `2 Bố trí` trên PR `#266`), chuyển sang `English` ở chân rail.
+  2. Rê chuột / đọc `title`/`aria-label` nút công cụ `(V)` và chữ cuối thanh trạng thái khi chọn công cụ `(V)`.
+  3. Trên PR `#263`: nhận diện họa tiết (sinh thông báo số đoạn sợi dài ở thanh trạng thái khi đang ở tiếng Việt), rồi chuyển sang `English`.
+- Thực tế / Mong đợi:
+  - Thực tế:
+    1. Nút `(V)` vẫn ghi **`"Chọn, kéo, phóng hoa văn (V)"`** (`StudioView.tsx:764`, thiếu key trong `en.ts`).
+    2. Thanh trạng thái khi chọn `(V)` vẫn ghi **`"Chọn hoa văn"`** (`TN.move` tại `StudioView.tsx:46`, thiếu key trong `en.ts`; `en.ts:1297` chỉ có bản dịch câu dài trong popover `?`).
+    3. Thông báo **`"Hoa văn có 10 đoạn sợi dài, xem ở AI kiểm"`** vẫn giữ nguyên tiếng Việt sau khi đổi VI→EN (dù `en.ts:1300` đã có khóa dịch, vì `setStatus` tại `:255` lưu chuỗi đã dịch vào state thay vì key + vars).
+  - Mong đợi: mọi nhãn công cụ và chữ thanh trạng thái trong Studio đều hiển thị tiếng Anh khi ở chế độ `English`.
+- Bằng chứng: `grep` trên `wt-pr266` xác nhận `en.ts` thiếu 2 key trên và có `:1300`; báo cáo `docs/test-log/thu-studio-dat-2026-12-22.md` (mục 4, 9). Ảnh: `docs/test-log/img/test-007-pr263-after-detect-en.png`, `docs/test-log/img/test-007-pr263-overlap-en.png`.
+- Gợi ý giải pháp: Thêm 2 key `"Chọn, kéo, phóng hoa văn (V)"` và `"Chọn hoa văn"` vào `en.ts`; lưu `status` dạng `{ key, vars }` hoặc dịch lại qua `t()` khi render.
+- Trạng thái: Đã sửa PR #263 (22/12): thêm khóa dịch; thông báo cũ tự ẩn khi đổi ngôn ngữ
+
+### AG-102 PR #264/#265 (TEST-007): Chế độ English của `.DAT` thiếu regex `DatResizeError` trong `dat.ts`, lệch chuỗi `Vượt khổ máy (576 kim)` và chưa dịch `v.label`
+- Ngày giờ (giờ VN), máy: 22/12/2026 15:27 (UTC+7), devbox (`TEST-007`, PR `#264` `2b8dbad` và PR `#265` `c394489`)
+- Loại: Bug
+- Mức độ: Thấp
+- Vị trí: `frontend/src/lib/i18n/dat.ts:8-75`; `frontend/src/components/views/DatResizePanel.tsx:64`; `frontend/src/components/views/DatItemView.tsx:194,275`; `backend/app/library/dat_items.py:189,209,216`
+- Cách tái hiện:
+  1. Kiểm `frontend/src/lib/i18n/dat.ts` đối chiếu với các thông báo lỗi `DatResizeError` trả về `422` từ `GET /api/projects/{pid}/dat/repeat`, `POST /dat/resize`, `POST /dat/grade`.
+  2. Gọi `POST /api/projects/{pid}/dat/grade` trên mẫu tự sinh vượt `576` kim (`w=566, period=20` → `L=602, XL=622`) và kiểm cách `DatResizePanel.tsx:64` gọi `t(s.reason)`.
+  3. Gọi `POST /dat/resize` (`w=302`) và `POST /dat/grade` (`S/L/XL`) rồi kiểm `DatItemView.tsx:194,275` hiển thị `v.label`.
+- Thực tế / Mong đợi:
+  - Thực tế:
+    1. `dat.ts:8-75` không có regex dịch nào cho các lỗi `DatResizeError` (`"Mảnh còn màu package (mã từ 200), cần Dev. trong KnitPaint trước khi đổi khổ"`, `"Khổ mới lệch 2 kim so với nguyên chu kỳ 4 kim: chọn 298 hoặc 302 kim"`, `"Khổ ... kim vượt khổ máy..."`, `"Khổ quá hẹp..."`, `"Khung bản vẽ không đủ chỗ..."`), nên mọi lỗi `422` hiện nguyên tiếng Việt ở chế độ `English`.
+    2. `dat_items.py:209` trả `reason = f"Vượt khổ máy ({maxn} kim)"` (có số `576` đã nội suy); `DatResizePanel.tsx:64` gọi `t(s.reason)` không thể khớp `en.ts:1463` (`"Vượt khổ {m} kim"`).
+    3. `dat_items.py:189,216` lưu `v.label` tiếng Việt (`"Khổ 302 kim (gốc 286, +4 chu kỳ)"`, `"Size S · 270 kim (gốc M 286)"`), và `DatItemView.tsx:194` (`#datVer`) / `:275` (bước 5) render thẳng không qua hàm dịch.
+  - Mong đợi: lỗi, lý do bỏ qua size và nhãn bản tự sinh hiện tiếng Anh đầy đủ khi ở chế độ `English`.
+- Bằng chứng: `grep` trên `dat.ts` và kết quả `TestClient` (mục 5, 6, 8 trong `docs/test-log/thu-studio-dat-2026-12-22.md`): `MAU4_PIECE2: 422 {"detail":"Mảnh còn màu package (mã từ 200), cần Dev. trong KnitPaint trước khi đổi khổ"}`, `w=300: 422 {"detail":"Khổ mới lệch 2 kim so với nguyên chu kỳ 4 kim: chọn 298 hoặc 302 kim"}`, `skipped: [{'size': 'L', 'reason': 'Vượt khổ máy (576 kim)'}, ...]`, `label='Khổ 302 kim (gốc 286, +4 chu kỳ)'`, `label='Size S · 270 kim (gốc M 286)'`.
+- Gợi ý giải pháp: Bổ sung các mẫu regex `DatResizeError`, lý do `Vượt khổ máy ({n} kim)` và nhãn `Khổ ... kim (...)` / `Size ... · ... kim (...)` vào `frontend/src/lib/i18n/dat.ts`, rồi bọc `datText(..., lang)` tại `DatResizePanel.tsx:64` và `DatItemView.tsx:194,275`.
+- Trạng thái: Đã sửa PR #264, #265 (22/12): mẫu dịch trong `dat.ts`, nhãn bản qua `datText`

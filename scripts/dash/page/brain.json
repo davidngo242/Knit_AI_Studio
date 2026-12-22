@@ -7,9 +7,9 @@
       "how": "Mở app: Thư viện › Kho họa tiết › Cắt họa tiết từ .DAT cũ, đặt tên từng khối."
     },
     {
-      "title": "Chốt nạp thêm kho biểu tượng mở",
-      "why": "1.410 hình miễn phí, không tốn token. Thử 24 từ ra 21 hình, khoảng một nửa đẹp ngay.",
-      "how": "Trả lời “nạp” hoặc “không nạp” ở chat dự án."
+      "title": "Chấm 289 hình của kho biểu tượng",
+      "why": "Hình đẹp thì đưa vào app, hình xấu thì bỏ. Không tốn token.",
+      "how": "Mở “Xem các hình có sẵn” ở ô thử, nhắn tên hình cần bỏ ở chat dự án."
     },
     {
       "title": "Tải model tìm kiếm về máy xưởng",
@@ -39,8 +39,8 @@
     {
       "title": "Tự vẽ hình kho chưa có",
       "state": "Đang thử",
-      "now": "33 hình vẽ sẵn; hình khác nhờ Claude vẽ.",
-      "next": "Đo chất lượng hình Claude vẽ, dệt thử một hình"
+      "now": "322 hình không tốn token (113 hình biểu tượng rõ cả ở 7G); hình khác nhờ Claude vẽ.",
+      "next": "Anh chấm hình, đưa vào app, dệt thử một hình"
     },
     {
       "title": "Kho họa tiết của xưởng",

@@ -1,0 +1,292 @@
+# Hình lấy từ kho biểu tượng mở, đã xem mắt từng hình ở 12G. Sinh lại lưới: python scripts/dash/page/gen_brain_icons.py --help
+# Mỗi dòng: ký tự | tên, tên khác (tiếng Việt rồi tiếng Anh) | 7 nếu ở 7G vẫn nhận ra hình
+# "!" trước tên: thắng hình dựng sẵn cùng tên trong backend/engine/pictograms.py. Tên trùng mà không có "!" thì gen báo lỗi.
+🤡|mặt hề, chú hề, clown|
+👽|người ngoài hành tinh, alien|7
+🤖|rô bốt, robot, người máy|
+💌|thư tình, love letter|
+💗|trái tim lớn dần, tim lồng tim|7
+💕|hai trái tim, trái tim đôi, tim đôi, two hearts|7
+💔|trái tim vỡ, tim vỡ, trái tim tan vỡ, broken heart|7
+🐵|mặt khỉ, monkey face|
+🐒|con khỉ, monkey|
+🐶|mặt chó, mặt cún, dog face|
+🐺|chó sói, con sói, wolf|
+🦝|gấu mèo, raccoon|
+🐱|mặt mèo, cat face|
+🦁|sư tử, con sư tử, lion|
+🐯|con hổ, mặt hổ, con cọp, tiger|
+🐴|mặt ngựa, đầu ngựa, horse face|
+🦄|kỳ lân, ngựa một sừng, unicorn|
+🦓|ngựa vằn, zebra|
+🦌|!con hươu, !hươu, con hươu sao|
+🐮|mặt bò, con bò, bò sữa, cow|
+🐂|bò đực, con bò đực, ox|
+🐃|con trâu, trâu, trâu nước, buffalo|
+🐷|con lợn, con heo, mặt lợn, mặt heo, pig|
+🐑|con cừu, cừu, sheep|
+🐪|lạc đà, con lạc đà, camel|
+🐫|lạc đà hai bướu|
+🦙|lạc đà không bướu, llama, alpaca|
+🦒|hươu cao cổ, giraffe|
+🐭|con chuột, mặt chuột, mouse|
+🐹|chuột hamster, hamster|
+🐰|mặt thỏ, rabbit face|
+🐿|con sóc, sóc, squirrel, chipmunk|
+🐨|gấu túi, gấu koala, koala|
+🐼|!gấu trúc, !con gấu trúc, panda|
+🐾|dấu chân thú, dấu chân mèo, dấu chân chó, paw print|
+🐤|gà con, chick|7
+🦢|thiên nga, con thiên nga, swan|7
+🪶|lông chim, lông vũ, feather|
+🦩|hồng hạc, chim hồng hạc, flamingo|
+🦜|con vẹt, vẹt, parrot|
+🪿|con ngỗng, ngỗng, goose|
+🐸|con ếch, ếch, frog|7
+🦎|thằn lằn, con thằn lằn, lizard|
+🐍|con rắn, rắn, snake|7
+🐬|cá heo, con cá heo, dolphin|
+🦭|hải cẩu, chó biển, seal|7
+🐠|cá nhiệt đới, cá cảnh, tropical fish|
+🦈|cá mập, con cá mập, shark|
+🐚|vỏ ốc, vỏ sò, shell|
+🪸|san hô, coral|
+🪼|con sứa, sứa, sứa biển, jellyfish|7
+🦞|tôm hùm, con tôm hùm, lobster|
+🐜|con kiến, kiến, ant|
+🕷|con nhện, nhện, spider|7
+🌸|hoa anh đào, hoa đào, cherry blossom|7
+🪷|hoa sen, bông sen, lotus|
+🌻|hoa hướng dương, hướng dương, sunflower|7
+🌼|hoa nở, bông hoa tròn, blossom|7
+🌷|hoa tulip, tulip|
+🌱|mầm cây, cây non, seedling, sprout|7
+🌲|cây tùng, evergreen tree|
+🌳|cái cây, cây xanh, cây cổ thụ, tree|7
+🌴|cây dừa, cây cọ, palm tree|
+🌿|cành lá, nhành lá, herb|
+☘|cỏ ba lá, shamrock|7
+🍀|cỏ bốn lá, four leaf clover, clover|7
+🍁|lá phong, maple leaf|7
+🪾|cây trụi lá, cây khô|
+🍇|chùm nho, quả nho, nho, grapes|
+🍈|dưa lưới, quả dưa, melon|7
+🍉|dưa hấu, miếng dưa hấu, watermelon|
+🍊|quả cam, quả quýt, orange, tangerine|7
+🍋|quả chanh, chanh vàng, lemon|7
+🍌|quả chuối, chuối, banana|
+🍍|quả dứa, quả thơm, dứa, pineapple|
+🥭|quả xoài, xoài, mango|7
+🍐|quả lê, pear|7
+🍑|quả đào, peach|7
+🍒|quả anh đào, cherry, cherries|7
+🍓|quả dâu, dâu tây, quả dâu tây, strawberry|7
+🫐|việt quất, quả việt quất, blueberry, blueberries|
+🥝|quả kiwi, kiwi|
+🍅|cà chua, quả cà chua, tomato|7
+🫒|quả ô liu, ô liu, olive|
+🥑|quả bơ, trái bơ, avocado|7
+🍆|cà tím, quả cà tím, eggplant|7
+🥔|khoai tây, củ khoai tây, potato|7
+🥕|cà rốt, củ cà rốt, carrot|7
+🌽|bắp ngô, trái bắp, corn|
+🌶|quả ớt, chilli, hot pepper|
+🫑|ớt chuông, bell pepper|
+🧄|củ tỏi, garlic|
+🧅|củ hành, hành tây, onion|7
+🥜|đậu phộng, hạt lạc, củ lạc, peanut|7
+🌰|hạt dẻ, chestnut|7
+🫛|đậu hà lan, pea pod|
+🥐|bánh sừng bò, croissant|
+🥖|bánh mì, bánh mì que, baguette|7
+🧀|miếng phô mai, phô mai, cheese|
+🍗|đùi gà, chicken leg|
+🍔|bánh hamburger, hamburger, burger|
+🍟|khoai tây chiên, french fries|
+🥚|quả trứng, egg|7
+🍳|trứng chiên, trứng ốp la, fried egg|
+🍿|bỏng ngô, bắp rang, popcorn|7
+🍙|cơm nắm, onigiri, rice ball|7
+🍚|bát cơm, chén cơm, bowl of rice|
+🍦|cây kem, que kem, kem ốc quế, ice cream|
+🍩|bánh donut, bánh vòng, donut, doughnut|7
+🧁|bánh cupcake, cupcake|
+🍬|viên kẹo, cái kẹo|
+🍭|kẹo mút, lollipop|
+☕|tách cà phê, cốc cà phê, ly cà phê, cà phê, coffee|
+🫖|ấm trà, teapot|
+🍷|ly rượu vang, ly rượu, wine glass|7
+🍸|ly cocktail, cocktail|7
+🍺|cốc bia, ly bia, beer|
+🥤|cốc nước, ly nước, cốc nước ngọt|7
+🧋|trà sữa, ly trà sữa, cốc trà sữa, bubble tea, milk tea|
+🍽|dao nĩa, dao dĩa, fork and knife|
+🥄|cái thìa, cái muỗng, spoon|7
+🔪|con dao, dao bếp, knife|
+⛰|ngọn núi, quả núi, núi, mountain|7
+🌋|núi lửa, volcano|
+🏝|hòn đảo, đảo dừa, island|
+🏛|đền cổ, tòa nhà cổ, classical building|
+🛖|túp lều tranh, nhà tranh, hut|
+🏰|lâu đài, castle|
+🗼|ngọn tháp, tháp, tower|
+⛪|nhà thờ, church|7
+⛺|lều trại, cái lều, tent|7
+🌅|bình minh, mặt trời mọc, sunrise|
+🛝|cầu trượt, slide|
+🎪|rạp xiếc, lều xiếc, circus tent|
+🚂|tàu hỏa, đầu tàu, xe lửa, đoàn tàu, train, locomotive|
+🚃|toa tàu, railway car|
+🚌|xe buýt, xe bus, bus|
+🚕|xe taxi, taxi|
+🚚|xe tải, truck|
+🚜|máy cày, máy kéo, tractor|
+🛵|xe máy, xe tay ga, scooter|
+🛴|xe trượt, xe hẩy, kick scooter|
+🛞|bánh xe, wheel|
+🚦|đèn giao thông, traffic light|7
+🛙|hải đăng, ngọn hải đăng, lighthouse|
+⚓|mỏ neo, anchor|7
+🛟|phao cứu sinh, cái phao, lifebuoy|7
+⛵|thuyền buồm|7
+🚢|tàu thủy, con tàu, steamship|
+✈|máy bay, chiếc máy bay, airplane, plane|
+🪂|dù nhảy, nhảy dù, parachute|7
+🚡|cáp treo, cable car|
+🚀|tên lửa, phi thuyền, rocket|7
+🌕|trăng tròn, full moon|7
+🌙|trăng lưỡi liềm, crescent moon|7
+🌡|nhiệt kế, thermometer|7
+🪐|sao thổ, hành tinh, planet, saturn|
+☁|đám mây, mây, cloud|7
+🌧|mây mưa, đám mây mưa, rain cloud|7
+🌪|lốc xoáy, vòi rồng, tornado|
+🌀|xoắn ốc, hình xoắn ốc, spiral|7
+⚡|tia chớp, tia sét, sấm sét, lightning|7
+☃|người tuyết, snowman|7
+🪋|thiên thạch, sao băng, meteor|
+🔥|ngọn lửa, đốm lửa, lửa, fire, flame|7
+💧|giọt nước, water drop|7
+🌊|sóng biển, con sóng, sóng nước, wave|
+🎃|bí ngô, quả bí ngô, halloween, pumpkin|
+🎄|cây thông noel, cây noel|
+✨|lấp lánh, ánh sao lấp lánh, sparkles|
+🎈|bóng bay, quả bóng bay, balloon|7
+🎀|cái nơ, nơ, dải nơ, ribbon, bow|7
+🎗|ruy băng, dải ruy băng, awareness ribbon|
+🏆|cúp vàng, chiếc cúp, cúp vô địch, trophy|
+🏅|huy chương, medal|
+🥇|huy chương vàng, gold medal|
+⚽|bóng đá, quả bóng đá, quả bóng, soccer ball, football|7
+⚾|bóng chày, baseball|7
+🏀|bóng rổ, quả bóng rổ, basketball|7
+🏐|bóng chuyền, quả bóng chuyền, volleyball|7
+🏈|bóng bầu dục, rugby|7
+🎾|vợt tennis, tennis|
+🏓|vợt bóng bàn, bóng bàn, ping pong|
+🏸|cầu lông, vợt cầu lông, badminton|
+⛸|giày trượt băng, ice skate|
+🎯|bia bắn, hồng tâm, target|7
+🪄|đũa thần, gậy thần, magic wand|
+🎮|tay cầm chơi game, tay cầm game, game controller|
+🎲|xúc xắc, xí ngầu, dice|7
+🧩|mảnh ghép, miếng ghép hình, puzzle|
+🧸|!gấu bông, !con gấu bông, teddy bear|
+♠|quân bích, lá bích, spade|7
+♥|quân cơ, lá cơ|7
+♦|quân rô, lá rô|7
+♣|quân nhép, lá nhép, quân chuồn|7
+♟|quân tốt, quân cờ, chess pawn|7
+🧵|cuộn chỉ, ống chỉ, thread|
+🧶|cuộn len, quả bóng len, yarn|
+👓|kính mắt, mắt kính, glasses|
+🧤|găng tay, đôi găng tay, gloves|
+🧦|đôi tất, đôi vớ, socks|
+🪭|quạt giấy, cái quạt, folding fan|
+👜|túi xách, handbag|
+🎒|ba lô, cái ba lô, backpack|
+🩴|dép xỏ ngón, dép tông, flip flop|
+👠|giày cao gót, high heel|7
+👢|đôi bốt, giày bốt, boot|7
+👑|vương miện, crown|7
+🎩|mũ ảo thuật, mũ chóp cao, top hat|
+🎓|mũ tốt nghiệp, mũ cử nhân, graduation cap|
+🧢|mũ lưỡi trai, cap|
+💍|chiếc nhẫn, nhẫn kim cương, ring|7
+💎|viên kim cương, đá quý, diamond gem, gem|7
+🎵|nốt nhạc, music note|7
+🎶|các nốt nhạc, music notes|
+🎤|micro, cái micro, microphone|
+🎧|tai nghe, headphones|7
+🎷|kèn saxophone, saxophone|
+🎺|kèn trumpet, trumpet|
+🪗|đàn xếp, phong cầm, accordion|
+🎸|đàn ghi ta, đàn guitar, guitar|
+🎹|phím đàn, đàn piano, piano|7
+🎻|đàn violin, vĩ cầm, violin|
+🪕|đàn banjo, banjo|
+🥁|cái trống, drum|
+🪈|cây sáo, ống sáo, flute|
+🪉|đàn hạc, harp|
+📱|điện thoại, điện thoại di động, phone|
+☎|điện thoại bàn, telephone|
+📞|ống nghe điện thoại|
+🔋|cục pin, viên pin, battery|7
+🔌|phích cắm, phích cắm điện, plug|
+💻|máy tính xách tay, laptop|
+🖥|máy tính, máy tính để bàn, computer|
+🖱|chuột máy tính, computer mouse|
+💿|đĩa nhạc, đĩa cd, cd|7
+📺|ti vi, cái ti vi, tivi, tv|
+📷|máy ảnh, camera|
+🔍|kính lúp, magnifying glass|7
+💡|bóng đèn, light bulb|7
+🔦|đèn pin, flashlight|
+🏮|đèn lồng, lồng đèn, lantern|
+📚|chồng sách, quyển sách, cuốn sách, books|
+✉|phong bì, lá thư, bức thư, envelope|7
+📦|thùng hàng, hộp các tông, package, box|
+📪|hộp thư, hòm thư, mailbox|
+✏|bút chì, cây bút chì, pencil|7
+🖋|bút máy, cây bút, pen|
+🖌|cọ vẽ, cây cọ vẽ, paintbrush|
+🖍|bút sáp, bút màu, crayon|
+💼|cặp tài liệu, cái cặp, briefcase|
+📅|tờ lịch, cuốn lịch, calendar|
+📌|đinh ghim, pushpin|
+📎|kẹp giấy, ghim giấy, paperclip|7
+📏|thước kẻ, cây thước, ruler|7
+📐|ê ke, thước tam giác, triangular ruler|7
+✂|cái kéo, cây kéo, scissors|7
+🔒|ổ khóa, cái khóa, lock|7
+🗝|chìa khóa, key|7
+🔨|cái búa, cây búa, hammer|7
+🪓|cái rìu, axe|
+⛏|cuốc chim, pickaxe|7
+🛠|búa và cờ lê, hammer and wrench|7
+🗡|dao găm, thanh kiếm, dagger, sword|
+⚔|hai thanh kiếm, kiếm bắt chéo, crossed swords|7
+🛡|cái khiên, khiên, shield|7
+🔧|cờ lê, wrench|7
+🪛|tua vít, tuốc nơ vít, screwdriver|
+⚙|bánh răng, gear|7
+⚖|cái cân, cân thăng bằng, scales|
+🔗|mắt xích, chain link|
+🪝|cái móc, móc câu, hook|7
+🧲|nam châm, magnet|7
+🪜|cái thang, ladder|7
+🪏|cái xẻng, xẻng, shovel|
+🧬|chuỗi adn, dna|
+🔬|kính hiển vi, microscope|
+🔭|kính thiên văn, kính viễn vọng, telescope|
+💊|viên thuốc, pill|
+🚪|cánh cửa, door|7
+🪞|gương soi, cái gương, mirror|7
+🪟|cửa sổ, window|7
+🛏|cái giường, giường ngủ, bed|7
+🪑|cái ghế, chair|7
+🧹|cây chổi, cái chổi, broom|7
+🧺|cái giỏ, cái rổ, basket|
+🫧|bong bóng, bong bóng xà phòng, bubbles|
+🪥|bàn chải, bàn chải đánh răng, toothbrush|
+🧯|bình chữa cháy, fire extinguisher|

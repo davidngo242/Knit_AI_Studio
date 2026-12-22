@@ -320,8 +320,8 @@
   const PIECE_VN = {polo: 'Bo cổ polo', cuff: 'Bo tay', body: 'Thân áo', vest: 'Áo sát nách', uneck: 'Cổ U', vneck: 'Cổ V', front: 'Thân trước', back: 'Thân sau', sleeve: 'Tay áo', placket: 'Nẹp', hemband: 'Bo gấu', scarf: 'Khăn quàng', free: 'Tự đặt khổ'};
   const MOTIF_VN = {text: 'Chữ', snow: 'Bông tuyết', diamond: 'Thoi', stripe: 'Sọc ngang', check: 'Caro', heart: 'Trái tim', flower: 'Hoa nhí'};
   function think(raw, opts) {
-    const o = opts || {};
-    const it = enrich(raw, rulesParse(raw));
+    const o = opts || {}; const said = o.text == null ? raw : o.text; /* câu đã bỏ tên hình, để "hồng hạc" không thành màu hồng */
+    const it = enrich(said, rulesParse(said));
     it.conf = confidence(it);
     if (o.missing) { it.missing = [o.missing]; it.leftover = []; it.motifFound = false; it.motif = null; } /* người dùng bảo vẽ từ chưa rõ */
     const gauge = it.gauge || '12G'; const W = 48, H = 24;
@@ -383,12 +383,12 @@
     const w = rec.cells[0].length, h = rec.cells.length; const rx = Math.max(1, Math.round(56 / w)); const ry = Math.max(1, Math.round((rx * w * 0.62) / (h * FABRIC[gauge])));
     return {rx, ry, w, h, cells: mk(h * ry, w * rx, (x, y) => rec.cells[y % h][x % w])};
   };
-  const VIA = {kho: 'lấy từ hình đã duyệt trên máy này', claude: 'Claude vẽ', dung_san: 'hình vẽ sẵn'};
+  const VIA = {kho: 'lấy từ hình đã duyệt trên máy này', claude: 'Claude vẽ', dung_san: 'hình vẽ sẵn', bieu_tuong: 'kho biểu tượng mở, không tốn token'};
   const quote = (s) => '“' + esc(s) + '”';
   function say(r, d) {
     const it = r.it;
     if (r.drawn && d && d.via === 'kho') return ['ok', 'Đã có hình ' + quote(d.subject) + ' trên máy này', 'Chưa dệt thử. Muốn dùng thì duyệt lại trong app.'];
-    if (r.drawn) return ['warn', (d && d.partial ? 'Chưa có hình ' + quote(it.missing[0]) + ', dùng tạm ' + quote(d.partial) : 'Kho chưa có ' + quote(it.missing[0]) + ', Bộ não tự vẽ'), 'Chưa dệt thử. Khóa xuất .DAT tới khi thợ duyệt trong app.'];
+    if (r.drawn) return ['warn', (d && d.partial ? 'Chưa có hình ' + quote(it.missing[0]) + ', dùng tạm ' + quote(d.partial) : 'Kho chưa có ' + quote(it.missing[0]) + (d && d.via === 'bieu_tuong' ? ', lấy từ kho biểu tượng mở' : ', Bộ não tự vẽ')), 'Chưa dệt thử. Khóa xuất .DAT tới khi thợ duyệt trong app.'];
     if (it.missing.length) return ['bad', 'Chưa vẽ được ' + quote(it.missing[0]), d && d.message ? esc(d.message.replace(/^Chưa vẽ được "[^"]*": h/, 'H')) : 'Khóa xuất .DAT.'];
     if (it.leftover.length) return ['warn', 'Chưa rõ ' + quote(it.leftover[0]), 'Bộ luật chỉ biết ' + quote(MOTIF_VN[it.motif] || '') + '. Khóa xuất .DAT tới khi rõ câu.'];
     if (!it.motifFound) return ['warn', 'Câu chưa nói hình gì', 'Thêm tên hình, ví dụ: con rùa, bông tuyết.'];
@@ -430,7 +430,13 @@
   async function run(opts) {
     const o = opts || {}; const raw = $('.bn-q').value.trim(); if (!raw) { $('.bn-q').focus(); return; }
     const id = ++running; if (!M) await ready; if (!M || id !== running) return;
-    let r = think(raw, {missing: o.subject}); let d = null; last = {r, o};
+    let r = think(raw, {missing: o.subject}); let d = null; const sub = {missing: o.subject};
+    if (!o.subject && !r.it.text) { /* luật thử: tên hình trong kho biểu tượng dài hơn chữ kho đã khớp ("hoa hướng dương" > "hoa") */
+      const D = await loadDraw(); const ic = D ? await D.findIcon(raw) : null; if (id !== running) return;
+      const got = fold((r.it.chosen && r.it.chosen.matched) || (r.it.und.find((u) => u[0] === 'motif') || ['', '', ''])[2]);
+      if (ic && (!r.it.motifFound || (ic.words > got.split(' ').length && (' ' + fold(ic.text) + ' ').includes(' ' + got + ' ')))) { sub.missing = ic.text; sub.text = ic.rest; r = think(raw, sub); }
+    }
+    last = {r, o};
     if (r.it.missing.length) {
       busy('Đang vẽ ' + r.it.missing[0] + '…');
       const D = await loadDraw(); if (id !== running) return;
@@ -440,7 +446,7 @@
         if (d && d.cells) {
           const drawn = {id: 'draw-' + fold(r.it.missing[0]).replace(/ /g, '-').slice(0, 30), name: d.subject || r.it.missing[0], aliases: [], motif: null, cells: d.cells, colors: d.colors,
             width: d.cells[0].length, height: d.cells.length, label: M.labels[d.label] ? d.label : 'external_unverified', tags: ['tự vẽ']};
-          r = think(raw, {drawn, missing: o.subject}); last = {r, o};
+          r = think(raw, {...sub, drawn}); last = {r, o};
         }
       }
     }
@@ -459,7 +465,7 @@
     const el = $('.bn-pics'); if (!el || el.dataset.on || !KHO) return; el.dataset.on = '1';
     const D = await loadDraw(); const items = KHO.recs.map((r) => ({name: r.name, cells: r.cells || engineCells(r.motif, 40, 40), a: 1}));
     const have = new Set(items.map((x) => fold(x.name)));
-    if (D) for (const n of D.pictograms()) if (!have.has(fold(n))) { const d = await D.drawFull(n, {gauge: '12G', useModel: false}); if (d.cells) items.push({name: n, cells: d.cells, a: FABRIC['12G']}); }
+    if (D) for (const n of D.pictograms().concat(await D.icons())) if (!have.has(fold(n))) { const d = await D.drawFull(n, {gauge: '12G', useModel: false}); if (d.cells) { have.add(fold(n)); items.push({name: n, cells: d.cells, a: FABRIC['12G']}); } }
     el.innerHTML = items.map((x) => '<button type="button" class="bn-pic" data-q="' + esc(x.name) + '"><canvas aria-hidden="true"></canvas>' + esc(x.name) + '</button>').join('');
     el.querySelectorAll('canvas').forEach((cv, i) => { if (items[i].cells) paint(cv, items[i].cells, ['#efe6d2', '#1f3a5f', '#b3362f'], items[i].a, 128); });
   }
@@ -515,7 +521,7 @@
 
   /* ---------- Hai việc, một ô gõ ---------- */
   const MODES = {
-    draw: {ph: 'Tả mẫu như nói với thợ, ví dụ: khăn 12G con rùa đỏ', go: 'Thử', ex: ['áo len 12G con mèo xanh navy nền kem', 'áo sát nách 7G hình tuần lộc đỏ kem', 'bo cổ 12G hình ngôi xao vàng nền đỏ', 'bo cổ polo 12G chữ "KNIT" nền trắng']},
+    draw: {ph: 'Tả mẫu như nói với thợ, ví dụ: khăn 12G con rùa đỏ', go: 'Thử', ex: ['áo len 12G con mèo xanh navy nền kem', 'khăn 12G con hồng hạc trắng nền xanh navy', 'bo cổ 12G hình ngôi xao vàng nền đỏ', 'bo cổ polo 12G chữ "KNIT" nền trắng']},
     ask: {ph: 'Hỏi về mã mũi, Option Line, máy, sợi', go: 'Tìm', ex: ['mã 51 52 là gì', 'float tối đa máy 12G là bao nhiêu mũi', 'R11 bật tắt dùng giá trị mấy', 'WSG122SV có mấy ray dẫn sợi']},
   };
   let mode = 'draw'; const typed = {draw: '', ask: ''};

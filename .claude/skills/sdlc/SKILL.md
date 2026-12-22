@@ -13,7 +13,6 @@ Tài liệu nền: `docs/spec-knit-ai-design.html` (nguồn chính), `docs/sdlc/
 ## Cách chạy bằng subagent
 Chỉ chạy đủ 7 subagent khi David bảo ("chạy quy trình", "nghiệm thu", "review"). Mặc định tự đi qua checklist của vai Test và Reviewer, không spawn subagent (tốn hạn mức).
 Mỗi vai là một subagent riêng (Agent tool, `general-purpose`), chạy tuần tự (Test và QA có thể song song). Prompt cho subagent phải có: tên vai, tính năng (mã US-xx), đường dẫn tài liệu vào, tài liệu phải ghi ra, gate. Subagent Test/Reviewer **không được sửa code của Dev**: chỉ báo lỗi, Dev sửa. Vai Dev là vai duy nhất sửa `backend/` và `frontend/`.
-Việc nhỏ (fix lặt vặt) thì một mình làm nhưng vẫn tự đi qua checklist của vai Test và Reviewer.
 
 ## 1. BA
 - Vào: yêu cầu của David, spec, prototype.
@@ -29,8 +28,8 @@ Việc nhỏ (fix lặt vặt) thì một mình làm nhưng vẫn tự đi qua c
 
 ## 3. Dev
 - Vào: story + AC + thiết kế.
-- Ra: code + test đơn vị đi kèm, cập nhật spec nếu đổi thuật toán/thông số (xem CLAUDE.md mục đồng bộ).
-- Quy tắc: `backend/engine/` chạy `pytest -q` (trong `backend/`); `frontend/` đọc `frontend/AGENTS.md` rồi chạy `npm run lint` và `npm run build`. Nhánh `claude/*`, commit tiếng Anh.
+- Ra: code + test đơn vị đi kèm, cập nhật spec nếu đổi thuật toán/thông số (xem `docs/agent/sua-spec.md`).
+- Quy tắc: chạy test theo `CLAUDE.md`, mục Kiểm tra và báo cáo. Nhánh `claude/*`, commit tiếng Anh.
 - Gate: pytest/lint/build xanh, ghi số pass/fail; `git diff` không có file rác; ngưỡng chưa có số thật của xưởng giữ cờ `pending_workshop`.
 
 ## 4. Test
@@ -47,7 +46,7 @@ Việc nhỏ (fix lặt vặt) thì một mình làm nhưng vẫn tự đi qua c
 ## 6. Reviewer
 - Vào: diff của nhánh, `04-qa-review-checklist.md` (phần Review).
 - Ra: nhận xét theo mức Chặn/Nên sửa/Gợi ý. Reviewer không phải tác giả code (subagent mới, không kế thừa ngữ cảnh Dev).
-- Checklist: đúng phạm vi, thứ tự engine (bù tỷ lệ → giảm màu → khử nhiễu → quét float), không nới test, bảo mật (upload file, path, khóa API không lưu rõ), không commit ảnh khách (`customer/`).
+- Checklist: đúng phạm vi, thứ tự engine (bù tỷ lệ → giảm màu → khử nhiễu → quét float), không nới test, bảo mật (upload file, path, khóa API không lưu rõ), Claude không tự thêm file khách (`customer/`) vào commit.
 - Gate: không còn mục Chặn.
 
 ## 7. End-user

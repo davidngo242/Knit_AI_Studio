@@ -22,8 +22,8 @@ Yêu cầu cần làm rõ: $ARGUMENTS (trống thì hỏi David đúng một câ
 2. Phạm vi: file, module, màn hình đụng tới; phần **không được đụng**.
 3. Tiêu chí xong: test phải pass (`pytest -q`, `npm run lint`, `npm run build`), kiểm tay gì, ví dụ đầu vào và đầu ra.
 4. Ràng buộc: máy 7G–12G, định dạng `.DAT`, hạn, việc phải chờ đồng ý (`CLAUDE.md`).
-5. Trường hợp biên và lỗi: dữ liệu rỗng, file hỏng, mẫu khách (chỉ trong `customer/`, không commit).
-6. Tài liệu phải sửa: `docs/STATE.md`, spec (theo quy ước ở `CLAUDE.md`).
+5. Trường hợp biên và lỗi: dữ liệu rỗng, file hỏng, mẫu khách (chỉ trong `customer/`, Claude không tự thêm vào commit).
+6. Tài liệu phải sửa: `docs/STATE.md`, spec (theo `docs/agent/sua-spec.md`).
 
 ## Kết thúc
 Đưa bản chốt ngắn (tối đa 15 dòng): "Em hiểu là: ...", phạm vi, không đụng, tiêu chí xong, các bước, giả định còn lại. Hỏi "Anh duyệt để em làm?" rồi chờ. Chỉ bắt đầu sửa sau khi David duyệt.

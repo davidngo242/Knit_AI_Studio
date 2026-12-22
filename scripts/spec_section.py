@@ -7,7 +7,7 @@ The spec (docs/spec-knit-ai-design.html) is about 480 KB on ~1,300 lines, some l
     python scripts/spec_section.py b2            # section #b2
     python scripts/spec_section.py a5 p4         # several sections
     python scripts/spec_section.py --list        # every id with its title and text size
-    python scripts/spec_section.py --file docs/ky-thuat/tai-lieu-ky-thuat.html --list
+    python scripts/spec_section.py --file docs/ky-thuat/tai-lieu-ky-thuat.html --list  # build it first (build_ky_thuat_html.py)
 
 A heading id (<h2 id="b2">) runs to the next heading of the same or a higher level.
 Any other element id (<div id="t1">) covers that element only.

@@ -25,7 +25,7 @@ Các từ MVP, G0, G1, G2, v1.5 trong tài liệu này hiểu theo bảng "Thu�
 | 16 | [Đặc tả đầu vào tính dáng (đề xuất)](16-dac-ta-dau-vao-tinh-dang.md) | Số đo, mật độ theo vùng, co rút, kiểu áo, kiểu đường giảm, bảng size, luật kiểm, câu hỏi xưởng |
 | 05 | [Câu hỏi chờ chốt](05-cau-hoi-chot.md) | Xem câu hỏi kỹ thuật còn mở (để cuối cùng; 06–16 là tài liệu tham chiếu nên đặt trước) |
 
-Bản đọc dễ một file: `tai-lieu-ky-thuat.html` (sinh bằng `python scripts/build_ky_thuat_html.py`; sửa `.md` rồi chạy lại). Hình ở `hinh/`: ảnh máy thật lấy từ `docs/thong-so-may/`, hình dữ liệu do engine chạy thật, sơ đồ có ghi rõ là sơ đồ; sinh lại bằng `python scripts/build_ky_thuat_figures.py` (cần cài `backend/requirements.txt`).
+Bản đọc dễ: trang Claude [Tài liệu kỹ thuật KnitAI](https://claude.ai/artifact/LtFeQDGpUvvMacxuMxH53u), dựng từ các file `.md` bằng `python scripts/build_ky_thuat_html.py`; sửa `.md`, chạy lại rồi đăng đè lên trang đó. File HTML sinh ra không commit. Hình ở `hinh/`: ảnh máy thật lấy từ `docs/thong-so-may/`, hình dữ liệu do engine chạy thật, sơ đồ có ghi rõ là sơ đồ; sinh lại bằng `python scripts/build_ky_thuat_figures.py` (cần cài `backend/requirements.txt`).
 
 ## Nhãn tin cậy (dùng chung cả bộ)
 
@@ -52,7 +52,7 @@ Mỗi ý ghi nguồn (đường dẫn file, mục spec, trang help). Kết luậ
 
 | Nguồn | Gộp vào |
 |---|---|
-| `docs/tham-khao/tai-lieu-ky-thuat-knitai.md` (+ bản `.html`), 05/12 | 01, 03 |
+| `docs/tham-khao/tai-lieu-ky-thuat-knitai.md`, 05/12 | 01, 03 |
 | Spec A4 (K1–K11, SH1, EX4, bảng "Nguồn gốc ngưỡng"), P2 (thuật ngữ, điều rút ra về file) | 01, 02, 03, 04 |
 | `docs/tham-khao/bo-tai-lieu-g0-07-12.md` (kết quả tự kiểm `pm.zip`) | 02, 03 |
 | `docs/tham-khao/knitpaint/doi-chieu-knitout-to-dat.md`, `bang-ma-knitpaint-va-option-line.md` | 02, 03 |

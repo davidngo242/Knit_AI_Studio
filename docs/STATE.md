@@ -56,5 +56,6 @@ Test gần nhất: `pytest -q` 955 pass, 2 skip, 1 xfail (22/12); G1-EVAL 20/20 
 | Bộ não AI | `docs/bo-nao/dac-ta-engine-boi-canh-va-fine-tune.html`, `docs/bo-nao/kho-tri-thuc-ky-thuat.md` |
 | Tìm code | `graphify def/callers/outline` (`.claude/CLAUDE.md`) |
 | Issue, phiếu Antigravity | `docs/test-log/ISSUES.md`, `docs/tasks/agent/README.md` |
+| Tri thức kỹ thuật (bản đọc) | Trang Claude https://claude.ai/artifact/LtFeQDGpUvvMacxuMxH53u, dựng từ `docs/ky-thuat/*.md` (nguồn, Bộ não đọc); HTML không còn commit (David 22/12) |
 | Kỹ thuật `.DAT`, máy xưởng | `docs/ky-thuat/`, `docs/g0/`, `docs/thong-so-may/`, `presets/machines.json` |
 | Đồng bộ Dash Knit | `scripts/dash/README.md` |

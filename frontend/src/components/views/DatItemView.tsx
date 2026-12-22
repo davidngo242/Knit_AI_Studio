@@ -163,7 +163,7 @@ export default function DatItemView({ id }: { id: string }) {
 
           {tab === "text" && (
             fileErr ? <div className="block err" role="alert"><Icon n="alert" /><span>{fileErr}</span></div>
-              : file ? <DatTextPanel key={fileKey} file={file} fileLabel={version === 0 ? t("bản gốc") : t("bản {n}", { n: version })} onSave={saveVersion} />
+              : file ? <DatTextPanel key={fileKey} file={file} fileLabel={version === 0 ? t("bản gốc") : t("bản {n}", { n: version })} gauge={rec?.gauge} onSave={saveVersion} />
                 : <p className="muted" role="status"><span className="spin" /> {t("Đang lấy file .DAT trong kho…")}</p>
           )}
 

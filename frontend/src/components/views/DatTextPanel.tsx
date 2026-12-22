@@ -8,6 +8,8 @@ import { useApp } from "../store";
 import { datInspect, datSplit, datWriteText, decodeBase64ToBytes, errorText, type DatInspectResult, type DatTextResult } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import { datText } from "@/lib/i18n/dat";
+import { datCheckGate, datCheckLabel, sortFindings } from "@/lib/knit/datCheck";
+import type { GaugeId } from "@/lib/knit/types";
 
 function parseOptionalInt(raw: string): number | null {
   const s = raw.trim();
@@ -18,8 +20,9 @@ function parseOptionalInt(raw: string): number | null {
 
 const MAX_TEXT = 40;
 
-/** `file`: bản vẽ đang chọn trong mẫu; `onSave`: lưu kết quả thành bản mới (trả lỗi thì hiện ở panel). */
-export default function DatTextPanel({ file, fileLabel, onSave }: { file: File; fileLabel: string; onSave: (bytes: Uint8Array<ArrayBuffer>, label: string) => Promise<void> }) {
+/** `file`: bản vẽ đang chọn trong mẫu; `gauge`: cỡ kim của mẫu, để kiểm file vừa ghi (P5);
+    `onSave`: lưu kết quả thành bản mới (trả lỗi thì hiện ở panel). Có lỗi đỏ thì khóa tải và lưu (UI-009). */
+export default function DatTextPanel({ file, fileLabel, gauge, onSave }: { file: File; fileLabel: string; gauge?: GaugeId; onSave: (bytes: Uint8Array<ArrayBuffer>, label: string) => Promise<void> }) {
   const app = useApp();
   const { t, lang } = useLang();
   const [inspecting, setInspecting] = useState(true);
@@ -115,6 +118,7 @@ export default function DatTextPanel({ file, fileLabel, onSave }: { file: File; 
         rotate180,
         panel,
         allow_structure_change: allowStructureChange,
+        gauge,
       });
       if (writeReqRef.current !== reqId) return;
       setResult(res);
@@ -149,7 +153,7 @@ export default function DatTextPanel({ file, fileLabel, onSave }: { file: File; 
   };
 
   const save = async () => {
-    if (!result || saving || saved) return;
+    if (!result || saving || saved || datCheckGate(result.report.check).blocked) return;
     setSaving(true);
     setErr("");
     try {
@@ -171,6 +175,9 @@ export default function DatTextPanel({ file, fileLabel, onSave }: { file: File; 
   const rep = result?.report;
   const diffEntries = rep ? Object.entries(rep.diff.code_changes) : [];
   const intact = rep ? rep.diff.same_size && rep.diff.header_same && rep.diff.palette_same && rep.diff.wrapper_same : false;
+  const check = rep?.check;
+  const gate = datCheckGate(check);
+  const notRun = check ? Object.entries(check.not_run) : [];
 
   return (
     <div className="dat-wrap">
@@ -365,16 +372,29 @@ export default function DatTextPanel({ file, fileLabel, onSave }: { file: File; 
           ) : (
             <div className="dat-result">
               <div className="dat-dlbar">
-                <button type="button" className="btn primary" onClick={save} disabled={saving || saved || offline}>
+                <button type="button" className="btn primary" onClick={save} disabled={saving || saved || offline || gate.blocked} aria-describedby={gate.blocked ? "datCheckBlock" : undefined}>
                   {saving ? <><span className="spin" aria-hidden="true" />{t("Đang lưu…")}</> : saved ? <><Icon n="check" />{t("Đã lưu vào kho")}</> : <><Icon n="save" />{t("Lưu thành bản mới trong kho")}</>}
                 </button>
-                <a className="btn" href={downloadData.url} download={result.filename}>
-                  <Icon n="down" />
-                  {t("Tải {name}", { name: result.filename })}
-                </a>
+                {gate.blocked ? (
+                  <button type="button" className="btn" disabled aria-describedby="datCheckBlock">
+                    <Icon n="down" />
+                    {t("Tải {name}", { name: result.filename })}
+                  </button>
+                ) : (
+                  <a className="btn" href={downloadData.url} download={result.filename}>
+                    <Icon n="down" />
+                    {t("Tải {name}", { name: result.filename })}
+                  </a>
+                )}
                 <span className="chip mono">{Math.max(1, Math.round(downloadData.size / 1024))} KB</span>
                 {(result.pieces_left_out ?? 0) > 0 && (
                   <span className="chip">{t("Chỉ chứa mảnh {index}, bỏ {n} mảnh khác", { index: rep.piece.index, n: result.pieces_left_out ?? 0 })}</span>
+                )}
+                {gate.blocked && check && (
+                  <div className="block err" id="datCheckBlock" role="alert">
+                    <Icon n="alert" />
+                    <span>{t("Còn {n} lỗi đỏ khi kiểm trước khi lên máy, chưa tải và lưu được. Sửa trong KnitPaint hoặc ghi chữ ở chỗ khác.", { n: check.errors })}</span>
+                  </div>
                 )}
                 {rep.diff.outside !== 0 && (
                   <div className="block warn dat-outside-warn" role="alert">
@@ -399,6 +419,35 @@ export default function DatTextPanel({ file, fileLabel, onSave }: { file: File; 
                     <img src={result.after_png} alt={t("Ảnh vùng chữ sau khi ghi")} />
                   </div>
                 </figure>
+              </div>
+
+              <div className="dat-warns-box" aria-live="polite">
+                <h3>{t("Kiểm trước khi lên máy")}</h3>
+                {!check ? (
+                  <p className="muted" style={{ margin: 0, fontSize: 13 }}>{t("Chưa kiểm: máy chủ chưa trả kết quả kiểm, hãy cập nhật máy chủ KnitAI.")}</p>
+                ) : (
+                  <>
+                    <div className="row" style={{ gap: 6, marginBottom: 8 }}>
+                      <span className={"pill " + (check.errors ? "err" : "ok")}>{t("{n} lỗi đỏ", { n: check.errors })}</span>
+                      <span className={"pill " + (check.warnings ? "warn" : "ok")}>{t("{n} cảnh báo vàng", { n: check.warnings })}</span>
+                    </div>
+                    {check.findings.length > 0 ? (
+                      <ul className="dat-warns">
+                        {sortFindings(check.findings).map((f, idx) => (
+                          <li key={idx}>
+                            <b>{f.level === "error" ? t("Đỏ") : f.level === "warning" ? t("Vàng") : t("Tin")}</b>
+                            {" · "}{t(datCheckLabel(f.check))}{f.piece != null ? " · " + t("mảnh {n}", { n: f.piece }) : ""}: {datText(f.message, lang)}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="muted" style={{ margin: 0, fontSize: 13 }}>{t("Không có lỗi hay cảnh báo nào.")}</p>
+                    )}
+                    {notRun.map(([c, why]) => (
+                      <p key={c} className="muted" style={{ margin: "6px 0 0", fontSize: 13 }}>{t("Chưa kiểm: {what} ({why})", { what: t(datCheckLabel(c)), why: datText(why, lang) })}</p>
+                    ))}
+                  </>
+                )}
               </div>
 
               <div className="dat-warns-box">

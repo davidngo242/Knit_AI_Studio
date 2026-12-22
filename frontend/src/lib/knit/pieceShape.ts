@@ -2,6 +2,7 @@
    Đổi size hoặc đổi số đo: tính lại hình, hoa văn và ô sửa tay giữ chỗ so với tâm và mép trên của mảnh. */
 import type { ShapePieceOut, ShapeReq } from "../api";
 import { colorName, computeGrid, hex2, stitchBase } from "./engine";
+import { withAnchor } from "./motif";
 import { BASE_SIZE, SIZES, gaugeOf, measOf, measValue, visibleParts, type Kit } from "./kit";
 import type { PartDef, ProductDef } from "./constants";
 import type { Doc, Edit, GaugeId, GaugeInfo, KitPart, PieceId, PieceShape, Project, Settings } from "./types";
@@ -115,7 +116,7 @@ export function refit(P: Project, set: Settings, edits: Edit[], sedits: Edit[], 
     return s ? P.base[r + s[0]][c0 + s[1]] : ground;
   }));
   const move = (l: Edit[]) => l.map((e): Edit => [e[0] >= top ? e[0] + dh : e[0], e[1] + dc, e[2]]).filter((e) => f.mask[e[0]]?.[e[1]]);
-  const P2: Project = { ...P, ...f, base, sbase: [], motifs: (P.motifs ?? []).map((m) => ({ ...m, c: m.c + dc })), shape: { ...shape, neck } };
+  const P2: Project = { ...P, ...f, base, sbase: [], motifs: (P.motifs ?? []).map((m) => withAnchor(m, m.r, m.c + dc)), layers: dh ? undefined : P.layers, shape: { ...shape, neck } };
   P2.sbase = stitchBase(P2);
   return { P: P2, edits: move(edits), sedits: move(sedits) };
 }

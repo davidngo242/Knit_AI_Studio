@@ -9,7 +9,7 @@
 - **Chi tiết Bước 2 (giao 14/12):**
   - Nguồn duy nhất: `docs/test-log/g1-eval-cau-hoi.md` đã duyệt (câu nguyên văn, đầu vào API, fixture mục 1 cho `Q13..Q18`, tiêu chí "Đạt" từng câu). KHÔNG sửa file này, kể cả khi thấy đáp án sai: ghi vào cột ghi chú của `g1-eval.md` và nêu trong PR để Claude quyết.
   - Chạy offline, bộ luật mặc định: không có khóa AI, Cài đặt để tắt LLM; mỗi kết quả phải có `provider == "rules"`, khác thì DỪNG và báo. Không chạy bộ `C01..C06` (mục 4 của bộ câu, không tính G1).
-  - Chấm bằng script, không chấm tay: `scripts/g1_eval_run.py` (chỉ đọc bộ câu, gọi API qua `TestClient` của FastAPI hoặc server đang chạy, áp đúng biểu thức "Đạt" của bộ câu, in bảng). Không import script vào app, không thêm vào CI.
+  - Chấm bằng script, không chấm tay: `scripts/eval/g1_eval_run.py` (chỉ đọc bộ câu, gọi API qua `TestClient` của FastAPI hoặc server đang chạy, áp đúng biểu thức "Đạt" của bộ câu, in bảng). Không import script vào app, không thêm vào CI.
   - `g1-eval.md` ghi: bảng `Q01..Q20` (câu, kết quả thực rút gọn, Đạt/Không, ghi chú), tổng `/20` và điểm riêng `Q01..Q18` (theo đầu file bộ câu), lệnh chạy, ngày giờ VN, commit `main` đã đo. Chạy 2 vòng để xác nhận tái hiện; hai vòng lệch nhau thì ghi cả hai và nói rõ.
   - Câu "Không": ghi lý do cụ thể (trường nào sai, giá trị thực). Nếu là lỗi của app thì thêm mục AG mới vào `ISSUES.md` (Loại Bug, trạng thái Mới), KHÔNG sửa `backend/app/ai/`.
   - Sau khi merge: Claude cập nhật trạng thái `AG-057` (phần `g1-eval.md`) và kết quả G1 trong spec; Antigravity không sửa spec, không đổi trạng thái `ISSUES.md` cũ.

@@ -2,7 +2,7 @@
 
 - Đo: 20/12/2026 20:49 (giờ VN), commit gốc `cec75b5` cộng thay đổi của PR này.
 - Chế độ: offline, bộ luật + kho họa tiết, không model ngôn ngữ, không model nhúng (`KNITAI_AI_PROVIDER=rules`). Không tính vào mốc G1 17/20.
-- Lệnh: `backend/.venv/bin/python scripts/tu_do_eval_run.py --md docs/test-log/tu-do-eval.md`
+- Lệnh: `backend/.venv/bin/python scripts/eval/tu_do_eval_run.py --md docs/test-log/tu-do-eval.md`
 - **Vòng A** (kho chỉ có khối dựng sẵn): **20/20**. **Vòng B** (thêm khối tuần lộc từ ảnh): **4/4**.
 
 | Mã | Câu | Loại | Kết quả | Thực tế (rút gọn) |

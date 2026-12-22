@@ -7,7 +7,7 @@ Phần quy tắc không riêng KnitAI, tách ra để đặt ở tầng tài kho
 |---|---|---|
 | `CLAUDE.md` (3,2 KB) | `~/.claude/CLAUDE.md` | Cách làm, mức xác nhận, báo cáo 3 mục, một việc một phiên, cách dùng Graphify, nguyên tắc đổi quy tắc |
 | `skills/grill-me/` | `~/.claude/skills/grill-me/` | Đã bỏ tham chiếu KnitAI; chỉ chạy khi gõ `/grill-me` |
-| `diagram-design` | `~/.claude/skills/diagram-design/` | Không chép vào đây (6,6 MB, đã chung sẵn): chép nguyên thư mục `.claude/skills/diagram-design` của repo |
+| `diagram-design` | Tài khoản Claude (Customize › Skills) | Đã cài 22/12/2026 bản rút gọn 187 file (giới hạn tải lên 200); bản đủ 340 file ở `~/.claude/skills/diagram-design/` trên laptop và trong git tại `cad2d4a`. Đã gỡ khỏi repo |
 
 Không đưa lên tầng tài khoản: `graphify`, `sdlc`, `ui-ux-pro-max`, `impeccable` (nặng hoặc riêng dự án; cài theo dự án), `rea`, `dash-sync` (riêng KnitAI).
 

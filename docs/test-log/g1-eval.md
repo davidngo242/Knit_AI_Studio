@@ -8,7 +8,7 @@
 - **Chế độ chạy:** offline, bộ luật mặc định (`provider == "rules"` xác nhận cho **20/20 câu** ở cả 2 vòng; script cô lập `KNITAI_APP_DIR` vào thư mục tạm trống, đặt `KNITAI_AI_PROVIDER=rules` và xóa biến môi trường khóa API trước khi nạp app)
 - **Lệnh chạy tái hiện:**
   ```bash
-  backend/.venv/bin/python scripts/g1_eval_run.py --rounds 2
+  backend/.venv/bin/python scripts/eval/g1_eval_run.py --rounds 2
   ```
 
 ---

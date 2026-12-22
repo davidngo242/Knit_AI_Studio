@@ -29,7 +29,7 @@ Nguyên tắc: AI chỉ hiểu ý và tư vấn; lưới, kiểm lỗi, BMP luô
 | Engine Python K2–K8 | `backend/engine/`, gọi qua `POST /api/grid/from-image` (`app/api/grid.py`, `image_to_grid`) | API và `pytest`; `POST /api/ai/image/generate` cũng chạy `image_to_grid` nhưng Web UI chỉ lấy ảnh `image`, bỏ qua trường `engine` | Mục 3, 4: Bilateral + `INTER_AREA`, CIELAB K-Means++, CCA, lọc Mode, ép màu/hàng theo hàng |
 | Engine trình duyệt | `frontend/src/lib/knit/engine.ts` (`buildProject`, gọi từ `ProcessingView`) | **Web UI hiện tại** (ảnh tải lên, ảnh AI, mẫu sinh sẵn) | Canvas hạ dần ½ về lưới 3× rồi lấy màu đa số mỗi ô; gom màu theo khoảng cách RGB (histogram 4 bit/kênh); CCA `denoise` port đúng `denoise.remove_small_clusters` (tối đa 4 lượt, cụm nhỏ nhất trước; AG-011); **không** có Bilateral, CIELAB, lọc Mode (K7) hay ép màu/hàng (K5) theo từng hàng |
 
-**Bộ luật kiểm lỗi** (AG-011, Python `engine/locate.py` là chuẩn; cùng ca `tests/shared/knit_check_cases.json`, `denoise_cases.json`, so bằng `scripts/compare_py_ts_checks.py`):
+**Bộ luật kiểm lỗi** (AG-011, Python `engine/locate.py` là chuẩn; cùng ca `tests/shared/knit_check_cases.json`, `denoise_cases.json`, so bằng `scripts/eval/compare_py_ts_checks.py`):
 
 | Kiểm tra | Python `check_grid` | TS `checks.ts` (xem trước) |
 |---|---|---|
@@ -67,7 +67,7 @@ Thứ tự thực thi thật của engine Python (`backend/app/api/grid.py`, `im
 
 Module ngoài pipeline: `commands.py` (4 lệnh KnitPaint + kẻ nét), `subpatterns.py` (mẫu con), `shaping.py` (SH1), `preview.py` (ảnh xem trước nearest, không làm mịn).
 
-![Hình 4.1. Engine chạy thật trên một ảnh thử tự tạo (nền đỏ, hình ê-líp kem, sao navy, dải vàng, cộng nhiễu như ảnh chụp). Từ trái sang: ảnh vào; K2 về lưới 72 kim × 86 hàng (mật độ 7G tạm); K3 giảm còn 4 màu; K5 ép tối đa 3 màu/hàng rồi K6, K7 khử nhiễu, khung đỏ là các đoạn float dài hơn 4 kim do K8 báo (122 đoạn, phần lớn là sợi kem và navy trôi qua hình sao). Hình cho thấy vì sao ảnh nhiều mảng xen nhau cần kiểu mặt sau khác hoặc chỉnh mẫu. Hình dựng bằng `scripts/build_ky_thuat_figures.py` theo thứ tự cũ (K5 trước K6, K7); API hiện chạy K5 sau cùng như bảng trên.](hinh/pipeline-engine.png)
+![Hình 4.1. Engine chạy thật trên một ảnh thử tự tạo (nền đỏ, hình ê-líp kem, sao navy, dải vàng, cộng nhiễu như ảnh chụp). Từ trái sang: ảnh vào; K2 về lưới 72 kim × 86 hàng (mật độ 7G tạm); K3 giảm còn 4 màu; K5 ép tối đa 3 màu/hàng rồi K6, K7 khử nhiễu, khung đỏ là các đoạn float dài hơn 4 kim do K8 báo (122 đoạn, phần lớn là sợi kem và navy trôi qua hình sao). Hình cho thấy vì sao ảnh nhiều mảng xen nhau cần kiểu mặt sau khác hoặc chỉnh mẫu. Hình dựng bằng `scripts/docs/build_ky_thuat_figures.py` theo thứ tự cũ (K5 trước K6, K7); API hiện chạy K5 sau cùng như bảng trên.](hinh/pipeline-engine.png)
 
 ## 4. Thuật toán
 

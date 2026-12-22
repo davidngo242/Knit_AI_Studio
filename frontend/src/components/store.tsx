@@ -8,6 +8,7 @@ import type { BuildInput } from "@/lib/knit/engine";
 import type { Variant } from "@/lib/knit/variants";
 import type { Kit } from "@/lib/knit/kit";
 import type { Doc, GaugeId, GaugeInfo, Motif, PieceId, Project } from "@/lib/knit/types";
+import { useDrafts } from "./useDrafts";
 
 export const ROUTES = ["thu-vien", "tao-moi", "dang-tao", "phuong-an", "studio", "tinh-dang", "xuat", "cai-dat"] as const;
 export type Route = (typeof ROUTES)[number];
@@ -78,6 +79,8 @@ export type { Variant };
 export interface Job { o: BuildInput; P: Project | null; variants: Variant[]; regen: number; aiNote: string | null; done: boolean }
 
 interface Ctx {
+  /** Đã đọc xong nháp tự lưu. */
+  ready: boolean;
   gauges: Record<GaugeId, GaugeInfo>;
   online: boolean | null;
   ai: AiStatus | null;
@@ -184,13 +187,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (dd) setDirty(true);
   }, []);
 
+  const restoreDoc = useCallback((d: Doc, dd: boolean) => { setDoc(d); setDirty(dd); }, [setDoc]);
+  const ready = useDrafts({ doc, dirty, wz, fresh: freshWz, restoreDoc, restoreWizard: setWzState, toast });
+
   const value = useMemo<Ctx>(() => ({
-    gauges, online, ai, refreshAi, recheck,
+    ready, gauges, online, ai, refreshAi, recheck,
     doc, setDoc, updateDoc,
     dirty, setDirty, savedAt, setSavedAt, exportedAt, setExportedAt,
     wz, setWz: (fn) => setWzState((w) => fn(w)), job, setJob, toast, toastMsg, saveRef,
     setSaver: (fn) => { saveRef.current = fn; },
-  }), [gauges, online, ai, refreshAi, recheck, doc, setDoc, updateDoc, dirty, savedAt, exportedAt, wz, job, toast, toastMsg]);
+  }), [ready, gauges, online, ai, refreshAi, recheck, doc, setDoc, updateDoc, dirty, savedAt, exportedAt, wz, job, toast, toastMsg]);
   return <C.Provider value={value}>{children}</C.Provider>;
 }
 

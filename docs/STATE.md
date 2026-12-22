@@ -8,6 +8,7 @@ Luật file khách (17/12): `customer/` (pm.zip, G0.x) được commit (repo pri
 
 | Mã | Việc | Hiện trạng |
 |---|---|---|
+| NHAP | Tự lưu nháp Tạo mẫu mới và Studio (22/12) | IndexedDB trên trình duyệt: `lib/knit/drafts.ts`, `components/useDrafts.ts`. Không thay nút Lưu; không giữ lịch sử hoàn tác; hai tab cùng mở thì tab ghi sau thắng |
 | P1–P6 | Tuần 2: ghi và đọc `.DAT`, font 12G, ghi chữ bo cổ, kiểm trước khi lên máy, bộ file buổi xưởng | Đã merge (PR #169, #172, #173, #195, #199, `engine/workshop_pack.py`). Còn: chạy trên `.DAT` bo cổ cũ đã dệt đạt, mở trong KnitPaint, dệt |
 | SOI-DAT | Soi lỗi lõi `.DAT`, ghi chữ, kiểm, bộ file buổi xưởng | 22/12: lõi đọc/ghi không ra lỗi; sửa các chỗ kiểm bỏ sót và bộ file buổi xưởng (`docs/ky-thuat/03-dinh-dang-file.md` mục 2.5). Còn chờ KnitPaint: nghĩa R2 = 102, mã 80/90 giữa quãng sợi |
 | SOAT-G1 | Soát app so với backend cho G1 | Xong 18/12 (`docs/ui-ux/soat-app-vs-backend.md`); UI-009 phần A (API kiểm `.DAT`) xong 22/12, phần B chờ; UI-010..013 còn Nháp |
@@ -22,20 +23,23 @@ Luật file khách (17/12): `customer/` (pm.zip, G0.x) được commit (repo pri
 | TACH-MANH | Mỗi mảnh một file `.DAT` | `engine/dat_split.py`, API `/api/dat/split`, nút ở Xuất xưởng (22/12); ghi chữ và `workshop_pack` cũng chỉ ra một mảnh; gói BMP từ chối lưới có nhiều mảnh rời. 12 `.DAT` cũ ra 108 file, không mất ô. Còn: mở và Auto Process trong KnitPaint. Chi tiết `docs/ky-thuat/03-dinh-dang-file.md` mục 2.5 |
 | MANH-HV | Mảnh tự tính, hoa văn dễ chỉnh (David 22/12) | Số đo → hình thân, tay, cổ, bo thẳng vào Studio (`POST /api/shaping/pieces`, `pieceShape.ts`); 12G gập từng nấc theo 12 `.DAT` đã dệt đạt (`docs/ky-thuat/03` mục 2.3b); sửa lỗi tay hẹp một nửa. Hoa văn là vật thể (`motif.ts`): kéo dời, phóng thu, lặp, đổi màu, đổi size giữ chỗ. Còn: dệt thật cuối tuần xác minh; chưa có số thật 7G; mật độ và bảng size vẫn tạm |
 
-Test gần nhất: `pytest -q` 966 pass, 2 skip, 1 xfail (22/12); G1-EVAL 20/20 hai vòng; bộ câu gõ tự do 20/20 + 4/4 (`docs/test-log/tu-do-eval.md`); frontend lint, 96 test, build pass (22/12).
+Test gần nhất: `pytest -q` 972 pass, 2 skip, 1 xfail (22/12); G1-EVAL 20/20 hai vòng; bộ câu gõ tự do 20/20 + 4/4 (`docs/test-log/tu-do-eval.md`); frontend lint, 98 test, build pass (22/12).
 
 ## Việc tiếp theo
 
 1. Buổi xưởng 26–27/12: 12 `.DAT` cũ đều đã dệt đạt (David 22/12). Bộ file bo cổ dựng từ `MAU 3` mảnh 15, chữ `KIM 12G`; mở trong KnitPaint, Auto Process, đủ 7 điều kiện "Sẵn sàng dệt" rồi dệt và họp duyệt G0.
+   Dệt thêm miếng đo mật độ 12G (134 kim × 269 hàng, dựng từ tay `MAU 10`; `docs/g0/mieng-do-mat-do-12g.md`), rồi thay mật độ tạm 47 × 67 của preset `12G` bằng số đo sau giặt.
    Sửa AG-098 (gói xuất Studio bỏ lớp mũi) trước khi dùng gói đó để dệt.
 2. David: gom `.DAT` cũ có hoa văn hình (tuần lộc, cây thông, chữ Noel...), nạp ở Thư viện › Cắt họa tiết từ .DAT cũ (hoặc `python -m app.library.motifs import-dat THƯ_MỤC --gauge 12G`), đặt tên từng khối.
 3. Máy xưởng: tải model ONNX (`scripts/rag/fetch_models.py`) để bật tìm theo nghĩa cho cả kho tri thức và kho họa tiết.
-4. UI-009 phần B (khóa nút tải theo `report.check`) sau khi PR sửa xuất Studio merge; David chọn phiếu Nháp UI-010..013.
+4. Kế hoạch tới G1 (David duyệt 22/12): trước 25/12 làm Studio xuất `.DAT` đủ màu và mũi (AG-098, UI-010), UI-009, tự lưu nháp, miếng vuông 12G đo mật độ; tuần 28/12 làm một dự án đủ 5 mảnh áo, UI-013, chỉnh ngưỡng; tuần 04/01 làm màn cho nhân viên mẫu, UI-011. UI-012 sau G1. Danh sách và tiêu chí: https://claude.ai/artifact/6a8GCwgxmTFHnxuYDnMrwS
+   UI-009 phần A (API kiểm `.DAT`) xong 22/12; phần B (khóa nút tải theo `report.check`) làm sau khi PR sửa xuất Studio merge.
 5. Chờ David duyệt: bản nháp bộ luật chung tầng tài khoản `docs/bo-luat-chung/` (16/12).
 6. Mọi tính năng Bộ não làm thử trước trên tab Bộ não AI của Dash Knit (David 20/12).
 
 ## Quyết định gần nhất (đủ ở spec A5)
 
+- 22/12 (David): G1 = 2 mẫu cũ + 1 áo cổ tròn 12G may thành phẩm; người dùng chính là nhân viên làm mẫu; xưởng chỉ cuối tuần, phần mềm không chờ; prototype cập nhật gộp mỗi cuối tuần tới G1.
 - 20/12: Bộ não làm sớm kho họa tiết + RAG + câu gõ tự do; model ngôn ngữ chỉ chọn mã khối trong kho; fine-tune vẫn sau G2 (SPEC-BONAO-01 mục 2.8).
 - 17/12 (David): miếng dệt thử dùng chữ KHÔNG dấu, in hoa, vị trí ngẫu nhiên.
 - 16/12: chữ trên `.DAT` có sẵn mặc định chỉ dùng cặp mã 1/2; mã 3, 51, 52 phải bật cho phép. Mã 100–199 trong vùng kim luôn là lỗi đỏ (P5). Mã 2xx là màu đăng ký package.

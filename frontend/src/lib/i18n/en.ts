@@ -1298,4 +1298,8 @@ export const EN: Record<string, string> = {
   "Kín mảnh": "Fill piece",
   "Hoa văn {n}": "Motif {n}",
   "Dài tay tới nách (gồm bo)": "Sleeve length to underarm (incl. cuff)",
+  "Đã khôi phục nháp “{name}” thành mẫu riêng: bản trong thư viện đã đổi, bị xóa hoặc đang mở ở máy khác.": "Restored draft “{name}” as a separate pattern: the library copy changed, was deleted or is open on another computer.",
+  "Đã khôi phục nháp “{name}”. Bấm Lưu để ghi vào thư viện.": "Restored draft “{name}”. Press Save to write it to the library.",
+  "Đã khôi phục bài Tạo mẫu mới đang làm dở.": "Restored your unfinished New pattern.",
+  "Không giữ được nháp trên máy này. Nhớ bấm Lưu.": "Could not keep a draft on this computer. Remember to Save.",
 };

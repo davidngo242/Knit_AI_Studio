@@ -54,7 +54,7 @@ export default function ProcessingView() {
   }, [job]);
 
   if (!job) return null;
-  const { W, H } = gridSize(job.o.gauge, job.o.wcm, job.o.hcm);
+  const { W, H } = job.o.frame ?? gridSize(job.o.gauge, job.o.wcm, job.o.hcm);
   const pct = Math.round((i / STEPS.length) * 100);
   return (
     <section className="view page">

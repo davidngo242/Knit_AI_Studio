@@ -1,0 +1,69 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import type { ShapePieceOut } from "@/lib/api";
+import { FALLBACK_GAUGES } from "@/lib/knit/constants";
+import { computeGrid } from "@/lib/knit/engine";
+import { freshKit, productOf } from "@/lib/knit/kit";
+import { fromBlock } from "@/lib/knit/motif";
+import { blankProject, editReq, kitParts, kitShape, maskOf, refit, shapeReq } from "@/lib/knit/pieceShape";
+
+const out = (W: number, H: number, cut: number): ShapePieceOut => ({
+  piece: "body_front", label: "Thân trước", cast_on: W, total_rows: H, widest: W, stitches_total: W * H - 2 * cut, final_needles: 0, sections: [], messages: [],
+  hem_rows: 2, neck_line: [[H - 1, 4, W - 4]], text: "", profile: Array.from({ length: H }, (_, r) => (r === H - 1 ? [[cut, W - cut]] : [[0, W]])),
+});
+
+test("Bộ mảnh ra việc tính hình: kiểu cổ, thân sau theo thân trước, tay trừ mũ, bo theo cỡ kim riêng", () => {
+  const v = productOf("vneck"), kit = { ...freshKit("vneck"), ov: { "front.ah.1": 25 } };
+  const by = Object.fromEntries(kitParts(kit, v, "7G").map((p) => [p.id, p]));
+  assert.equal(by.front.reqs[1].neck, "v");
+  assert.equal(by.back.reqs[1].measurements!.armhole_depth, 25);
+  assert.equal(by.back.reqs[2].measurements!.armhole_depth, 26); // nhảy size theo gia số
+  const s = by.sleeve.reqs[1].measurements!;
+  assert.equal(s.sleeve_length + s.cap_height, 50);
+  assert.deepEqual([by.neck.reqs[1].kind, by.neck.reqs[1].preset_id, by.neck.reqs[1].width_cm], ["band", "12G", 40]);
+  const c = productOf("cardigan"), f = shapeReq(null, c, c.parts[0], "7G", 1);
+  assert.ok(f.half && f.measurements!.chest_width === 52);
+});
+
+test("Hình từ máy chủ lật đúng chiều: hàng dệt cuối nằm trên cùng màn hình", () => {
+  const m = maskOf(out(10, 6, 3));
+  assert.deepEqual(m[0], [false, false, false, true, true, true, true, false, false, false]);
+  assert.ok(m[5].every(Boolean));
+});
+
+test("Đổi size: hoa văn giữ chỗ so với tâm và mép trên, bo gấu theo hình mới", () => {
+  const G = FALLBACK_GAUGES["7G"], round = productOf("round"), shape = kitShape(kitParts(null, round, "7G"), "front");
+  const P = blankProject({ name: "a", customer: "", gauge: G, piece: "body", rib: "hem", pal: ["#ffffff", "#b3262e"], out: out(20, 20, 3), shape, origin: "" });
+  P.motifs = [fromBlock({ name: "t", cells: [[1, 1], [1, 1]] }, 2, { r: 5, c: 9 })];
+  const set = { colors: 2, clean: 0, fl: 4, ratio: 70 };
+  const R = refit(P, set, [[6, 0, 1]], [[6, 0, 2]], out(26, 24, 3), G, { ...shape, size: 2 });
+  assert.deepEqual([R.P.W, R.P.H, R.P.motifs![0].r, R.P.motifs![0].c], [26, 24, 5, 12]);
+  assert.deepEqual([R.edits[0], R.sedits[0]], [[6, 3, 1], [6, 3, 2]]);
+  assert.deepEqual(R.P.shape!.neck, [[0, 4, 22]]);
+  const m = computeGrid(R.P, set, [], []).m;
+  assert.equal(m[5][12], 1);
+  assert.equal(m[0][0], -1);
+  // về size nhỏ lại đúng như ban đầu
+  assert.deepEqual(refit(R.P, set, R.edits, R.sedits, out(20, 20, 3), G, shape).P.motifs, P.motifs);
+});
+
+test("Sửa số đo thân trước: số đo chung sang thân sau cùng size, sâu cổ và tay giữ nguyên", () => {
+  const parts = kitParts(null, productOf("round"), "7G");
+  const front = parts.find((p) => p.id === "front")!, req = front.reqs[1];
+  const next = editReq(parts, "front", 1, { ...req, measurements: { ...req.measurements, chest_width: 56, neck_depth_front: 11 } });
+  const of = (l: typeof parts, id: string) => l.find((p) => p.id === id)!.reqs;
+  assert.equal(of(next, "back")[1].measurements!.chest_width, 56);
+  assert.equal(of(next, "back")[1].measurements!.neck_depth_front, of(parts, "back")[1].measurements!.neck_depth_front);
+  assert.deepEqual(of(next, "back")[2], of(parts, "back")[2]);
+  assert.deepEqual(of(next, "sleeve"), of(parts, "sleeve"));
+});
+
+test("Đổi sang size to: hoa văn nền lặp đều được nối tiếp, bo gấu màu riêng bám mép dưới", () => {
+  const G = FALLBACK_GAUGES["7G"], shape = kitShape(kitParts(null, productOf("round"), "7G"), "front");
+  const P = blankProject({ name: "a", customer: "", gauge: G, piece: "body", rib: "hem", pal: ["#ffffff", "#000000", "#00aa00"], out: out(40, 48, 0), shape, origin: "" });
+  const at = (r: number, c: number, H: number) => (r >= H - 6 ? 2 : r % 12 < 3 && (((c % 10) + 10) % 10) < 3 ? 1 : 0);
+  P.base = P.base.map((row, r) => row.map((_, c) => at(r, c, 48)));
+  const R = refit(P, { colors: 3, clean: 0, fl: 4, ratio: 70 }, [[46, 0, 1]], [], out(48, 58, 0), G, shape);
+  assert.deepEqual(R.edits, [[56, 4, 1]]);
+  for (let r = 0; r < 58; r++) if (r < 40 || r >= 52) for (let c = 0; c < 48; c++) assert.equal(R.P.base[r][c], at(r, c - 4, 58), `${r},${c}`);
+});

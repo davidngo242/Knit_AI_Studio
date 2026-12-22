@@ -10,12 +10,15 @@ Quy ước:
 - Một lần tăng/giảm xảy ra ở hàng `offset` và có hiệu lực từ hàng đó trở đi.
 - Quy tắc giảm kim (số kim mỗi lần, gập nách bao nhiêu, cổ giữa, nhịp hàng chẵn) là MẶC ĐỊNH TẠM,
   chờ thợ xưởng xác nhận (phiếu chốt, nhóm tính dáng); số đo mặc định và gia số size cũng vậy.
+- Hai kiểu tạo dáng (`Rules.style`): "gradual" giảm dần từng kim; "block" gập từng nấc lớn, vai ngang, cổ cắt
+  may sau khi dệt. Kiểu "block" chép theo 12 .DAT 12G đã dệt đạt của xưởng (docs/ky-thuat/03, mục 2.3b).
+- Tay là một mảnh khép ống: bắp tay và cửa tay đo phẳng (nửa vòng) nên khổ mảnh gấp đôi số đo.
 """
 
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field, fields
+from dataclasses import dataclass, field, fields, replace
 
 # ---------------------------------------------------------------- dữ liệu vào
 
@@ -46,6 +49,10 @@ def density_from_swatch(stitches: float, rows: float, width_cm: float, height_cm
     return Density(round(stitches / width_cm * 10, 2), round(rows / height_cm * 10, 2), provisional=False)
 
 
+STYLES = ("gradual", "block")
+NECKS = ("round", "u", "v")
+
+
 @dataclass(frozen=True)
 class Rules:
     """Thói quen giảm kim. Mặc định là số tạm, chờ xưởng (không phải chuẩn ngành)."""
@@ -62,9 +69,16 @@ class Rules:
     cap_dec_step: int = 1
     even_rows: bool = True  # nhịp tăng giảm chỉ ở số hàng chẵn (hàng đôi trái/phải)
     force_even_needles: bool = True  # số kim mỗi mảnh chẵn để hai bên đối xứng
+    style: str = "gradual"  # "gradual" | "block" (theo .DAT 12G xưởng)
+    block_armhole_steps: int = 2  # block: số nấc gập ở nách mỗi bên
+    block_armhole_rows: int = 26  # block: số hàng giữa hai nấc nách
+    block_cap_needles: int = 8  # block: kim gập mỗi nấc ở mũ tay
 
     def __post_init__(self) -> None:
-        for n in ("armhole_dec_step", "neck_dec_step", "sleeve_inc_step", "cap_dec_step", "shoulder_steps"):
+        if self.style not in STYLES:
+            raise ValueError("Kiểu tạo dáng phải là gradual hoặc block")
+        for n in ("armhole_dec_step", "neck_dec_step", "sleeve_inc_step", "cap_dec_step", "shoulder_steps",
+                  "block_armhole_steps", "block_armhole_rows", "block_cap_needles"):
             if getattr(self, n) < 1:
                 raise ValueError(f"{n} phải >= 1")
         if self.armhole_bindoff < 0:
@@ -87,12 +101,12 @@ class Measurements:
     neck_depth_front: float = 8.0
     neck_depth_back: float = 2.5
     shoulder_slope: float = 3.0  # độ xuôi vai theo chiều dọc
-    cuff_width: float = 9.0  # rộng bo tay (phẳng)
+    cuff_width: float = 9.0  # rộng bo tay (phẳng, nửa vòng)
     cuff_height: float = 6.0
-    upper_arm_width: float = 18.0  # rộng bắp tay (phẳng)
+    upper_arm_width: float = 18.0  # rộng bắp tay (phẳng, nửa vòng)
     sleeve_length: float = 44.0  # từ bo tay tới đầu nách tay (gồm bo)
-    cap_height: float = 16.0  # cao mũ tay
-    cap_top_width: float = 9.0  # rộng đỉnh mũ tay
+    cap_height: float = 10.0  # cao mũ tay (để ráp khớp nách 22 cm)
+    cap_top_width: float = 9.0  # rộng đỉnh mũ tay trên mảnh đã mở phẳng
 
     def __post_init__(self) -> None:
         for f in fields(self):
@@ -113,8 +127,8 @@ class Measurements:
             out.append(Msg("warn", "Cổ sâu hơn nách: kiểm lại số đo cổ.",))
         if m.cuff_height >= m.sleeve_length:
             out.append(Msg("error", "Cao bo tay ({a} cm) không nhỏ hơn dài tay ({b} cm).", a=m.cuff_height, b=m.sleeve_length))
-        if m.cap_top_width > m.upper_arm_width:
-            out.append(Msg("error", "Đỉnh mũ tay ({a} cm) rộng hơn bắp tay ({b} cm).", a=m.cap_top_width, b=m.upper_arm_width))
+        if m.cap_top_width > 2 * m.upper_arm_width:
+            out.append(Msg("error", "Đỉnh mũ tay ({a} cm) rộng hơn khổ mảnh tay ({b} cm).", a=m.cap_top_width, b=2 * m.upper_arm_width))
         if m.shoulder_slope > m.armhole_depth / 2:
             out.append(Msg("warn", "Độ xuôi vai quá lớn so với cao nách.",))
         return out
@@ -145,6 +159,7 @@ class Msg:
 STEP_MSG = {
     "dec": "Giảm {amount} kim mỗi {every} hàng × {times} lần",
     "inc": "Tăng {amount} kim mỗi {every} hàng × {times} lần",
+    "block": "Gập {amount} kim mỗi nấc, cách {every} hàng × {times} nấc",
     "bindoff": "Gập {amount} kim",
     "bindoff_all": "Gập hết {amount} kim ở hàng cuối",
 }
@@ -192,6 +207,19 @@ def schedule(total: int, rows: int, step: int, even: bool = True) -> dict:
     return {"offsets": offsets, "steps": steps, "rows_used": acc, "overflow": overflow}
 
 
+MAX_AUTO_STEP = 6  # tự tăng số kim mỗi lần tới mức này khi không đủ hàng
+
+
+def fit_schedule(total: int, rows: int, step: int, even: bool = True) -> dict:
+    """Như schedule(), nhưng khi không đủ hàng thì tự tăng số kim mỗi lần (tối đa MAX_AUTO_STEP)."""
+    sch = schedule(total, rows, step, even)
+    for k in range(step + 1, MAX_AUTO_STEP + 1):
+        if not sch["overflow"]:
+            break
+        sch = schedule(total, rows, k, even)
+    return sch
+
+
 def _even(n: int, force: bool) -> int:
     return n + (n % 2) if force else n
 
@@ -209,11 +237,15 @@ class Plan:
     messages: list[Msg]
     density: Density
     final_needles: int = 0
+    hem_rows: int = 0
+    # đường cổ theo hàng [hàng, kim trái, kim phải]; kiểu block không cắt cổ trên máy nên chỉ là đường dẫn
+    neck_line: list[list[int]] = field(default_factory=list)
 
     def as_dict(self, with_profile: bool = True) -> dict:
         d = {
             "piece": self.piece, "label": self.label, "cast_on": self.cast_on, "total_rows": self.total_rows,
             "widest": self.widest, "stitches_total": self.stitches_total, "final_needles": self.final_needles,
+            "hem_rows": self.hem_rows, "neck_line": self.neck_line,
             "sections": self.sections, "messages": [m.as_dict() for m in self.messages],
             "density": {"wales": self.density.wales, "courses": self.density.courses, "provisional": self.density.provisional},
         }
@@ -232,6 +264,22 @@ class Plan:
         return m
 
 
+U_NECK_RATIO = 0.35  # cổ U: phần độ sâu dành cho giảm, trên đó dệt thẳng (số tạm)
+MIN_NEEDLES, MIN_ROWS = 8, 6  # lưới nhỏ nhất, khớp gridSize() ở frontend
+
+
+def _blocks(total: int, n: int, every: int, rows: int) -> dict:
+    """Chia `total` kim mỗi bên thành `n` nấc gập đều nhau, cách nhau `every` hàng (cùng dạng với schedule())."""
+    amounts = [total // n + (1 if i < total % n else 0) for i in range(n)]
+    steps: list[dict] = []
+    for a in amounts:
+        if steps and steps[-1]["amount"] == a:
+            steps[-1]["times"] += 1
+        else:
+            steps.append({"amount": a, "every": every, "times": 1})
+    return {"offsets": [(i * every, a) for i, a in enumerate(amounts)], "steps": steps, "rows_used": rows, "overflow": False}
+
+
 def _section(name: str, r0: int, r1: int, n0: int, n1: int, steps: list[dict]) -> dict:
     return {"name": name, "row_from": r0 + 1, "row_to": r1, "rows": max(0, r1 - r0), "needles_from": n0, "needles_to": n1, "steps": steps}
 
@@ -240,8 +288,13 @@ def _steps_from(sch: dict, kind: str, side: str = SIDE_EACH) -> list[dict]:
     return [_step(kind, s["amount"], s["every"], s["times"], side) for s in sch["steps"]]
 
 
-def plan_body(m: Measurements, d: Density, rules: Rules, front: bool = True) -> Plan:
-    """Thân trước (front=True, cổ sâu) hoặc thân sau: bo gấu → thân thẳng → nách → cổ → vai."""
+def plan_body(m: Measurements, d: Density, rules: Rules, front: bool = True, neck: str = "round") -> Plan:
+    """Thân trước (front=True, cổ sâu) hoặc thân sau: bo gấu → thân thẳng → nách → cổ → vai.
+
+    `neck`: "round" gập giữa rồi giảm; "u" gập giữa, giảm nhanh rồi dệt thẳng; "v" giảm đều từ một điểm."""
+    if neck not in NECKS:
+        raise ValueError("Kiểu cổ phải là round, u hoặc v")
+    block = rules.style == "block"
     msgs = list(m.check())
     ev = rules.force_even_needles
     W = _even(d.needles(m.chest_width), ev)
@@ -250,7 +303,7 @@ def plan_body(m: Measurements, d: Density, rules: Rules, front: bool = True) -> 
     total = d.rows(m.body_length)
     hem = d.rows(m.hem_height)
     A = d.rows(m.armhole_depth)
-    S = d.rows(m.shoulder_slope)
+    S = 0 if block else d.rows(m.shoulder_slope)
     N = d.rows(m.neck_depth_front if front else m.neck_depth_back)
     if hem + A >= total:
         raise ValueError("Cao bo gấu + cao nách không nhỏ hơn dài áo")
@@ -265,13 +318,20 @@ def plan_body(m: Measurements, d: Density, rules: Rules, front: bool = True) -> 
 
     # nách
     T = (W - Sw) // 2
-    b = min(rules.armhole_bindoff, T)
     asteps: list[dict] = []
-    if b > 0:
-        asteps.append(_step("bindoff", b))
-    shape_rows = max(0, round(rules.armhole_shaping_ratio * (A - S)))
-    sch = schedule(T - b, shape_rows, rules.armhole_dec_step, rules.even_rows)
-    base = a0 + (2 if rules.even_rows else 1)
+    if block and T > 0:
+        n = min(rules.block_armhole_steps, T)
+        sch = _blocks(T, n, rules.block_armhole_rows, n * rules.block_armhole_rows)
+        b, shape_rows, base = 0, sch["rows_used"], a0
+        if (n - 1) * rules.block_armhole_rows >= A:
+            raise ValueError("Cao nách không đủ hàng cho số nấc gập")
+    else:
+        b = min(rules.armhole_bindoff, max(0, T))
+        if b > 0:
+            asteps.append(_step("bindoff", b))
+        shape_rows = max(0, round(rules.armhole_shaping_ratio * (A - S)))
+        sch = fit_schedule(max(0, T - b), shape_rows, rules.armhole_dec_step, rules.even_rows)
+        base = a0 + (2 if rules.even_rows else 1)
     if sch["overflow"] or (T - b > 0 and shape_rows == 0):
         msgs.append(Msg("warn", "Nách: không đủ hàng để giảm {n} kim mỗi bên với nhịp {k} kim/lần; tăng cao nách hoặc số kim mỗi lần.", n=T - b, k=rules.armhole_dec_step))
     cum = [0] * (A + 1)
@@ -284,29 +344,34 @@ def plan_body(m: Measurements, d: Density, rules: Rules, front: bool = True) -> 
     for r in range(a0, total):
         L[r] += cum[r - a0]
         R[r] -= cum[r - a0]
-    asteps += _steps_from(sch, "dec")
+    asteps += _steps_from(sch, "block" if block else "dec")
     sections.append(_section("Nách", a0, total, W, Sw, asteps))
 
     # cổ + vai
-    c = min(Nw, max(2, _even(round(Nw * rules.neck_center_ratio), ev))) if Nw >= 2 else 0
+    c = min(Nw, max(2, _even(round(Nw * rules.neck_center_ratio), ev))) if Nw >= 2 and neck != "v" else 0
     n0 = total - N
     mid = W // 2
     td = (Nw - c) // 2
     nsteps: list[dict] = []
     if c > 0:
         nsteps.append(_step("bindoff", c, side=SIDE_CENTER))
-    nrows = max(0, round(rules.neck_shaping_ratio * N) - 2)
-    nsch = schedule(td, nrows, rules.neck_dec_step, rules.even_rows)
+    ratio = {"round": rules.neck_shaping_ratio, "u": U_NECK_RATIO, "v": 1.0}[neck]
+    nrows = max(0, round(ratio * N) - 2)
+    nsch = fit_schedule(td, nrows, rules.neck_dec_step, rules.even_rows)
     if nsch["overflow"]:
         msgs.append(Msg("warn", "Cổ: không đủ hàng để giảm {n} kim mỗi bên; thêm độ sâu cổ hoặc tăng số kim mỗi lần.", n=td))
     nbase = n0 + (2 if rules.even_rows else 1)
     hole: list[tuple[int, int] | None] = [None] * total
-    if N > 0 and c > 0:
+    if N > 0 and Nw > 0:
         for r in range(n0, total):
             g = c // 2 + sum(a for off, a in nsch["offsets"] if r >= nbase + off)
             hole[r] = (mid - g, mid + g)
     nsteps += _steps_from(nsch, "dec")
-    if N > 0:
+    neck_line = [[r, *h] for r, h in enumerate(hole) if h and h[1] > h[0]]
+    if block:
+        msgs.append(Msg("info", "Cổ không tạo dáng trên máy: dệt liền tới vai, cắt theo đường cổ khi may (như các mẫu 12G của xưởng)."))
+        hole = [None] * total
+    elif N > 0:
         sections.append(_section("Cổ", n0, total, Sw, Sw, nsteps))  # bề rộng ngoài; cổ cắt ở giữa
     sh = (Sw - Nw) // 2  # kim mỗi vai
     step_amt = math.ceil(sh / rules.shoulder_steps) if sh > 0 else 0
@@ -333,7 +398,7 @@ def plan_body(m: Measurements, d: Density, rules: Rules, front: bool = True) -> 
         if h is None:
             segs = [[L[r], R[r]]]
         else:
-            segs = [[L[r], h[0]], [h[1], R[r]]]
+            segs = [[L[r], h[0]], [h[1], R[r]]] if h[1] > h[0] else [[L[r], R[r]]]
         profile.append([s for s in segs if s[1] > s[0]])
     width = [sum(b_ - a_ for a_, b_ in segs) for segs in profile]
     if W > 0 and sh <= 0:
@@ -341,16 +406,49 @@ def plan_body(m: Measurements, d: Density, rules: Rules, front: bool = True) -> 
     return Plan(
         piece="body_front" if front else "body_back", label="Thân trước" if front else "Thân sau", cast_on=W, total_rows=total,
         widest=W, stitches_total=sum(width), sections=sections, profile=profile, messages=msgs, density=d,
-        final_needles=max(0, final),
+        final_needles=max(0, final) if not block else Sw, hem_rows=hem, neck_line=neck_line,
     )
+
+
+def half_body(p: Plan) -> Plan:
+    """Thân trước mở giữa (cardigan): lấy nửa trái của thân trước, mép phải là mép cài nút."""
+    mid = p.widest // 2
+    profile = [[[a, min(b, mid)] for a, b in segs if a < mid] for segs in p.profile]
+    steps_one_side = {SIDE_EACH: "một bên", SIDE_CENTER: "ở mép cổ"}
+
+    def cut(sec: dict) -> dict:
+        shoulder = sec["name"].startswith("Vai")
+        steps = []
+        for st in sec["steps"]:
+            amount = st["amount"] // 2 if st["side"] == SIDE_CENTER else st["amount"]
+            side = steps_one_side.get(st["side"], st["side"])
+            steps.append(dict(st, amount=amount, side=side,
+                              text=st["msg"].format(amount=amount, every=st["every"], times=st["times"]) + " " + side))
+        k = 1 if shoulder else 2
+        return dict(sec, name="Vai" if shoulder else sec["name"], steps=steps,
+                    needles_from=sec["needles_from"] // k, needles_to=sec["needles_to"] // k)
+
+    return replace(p, label="Thân trước (mỗi bên)", cast_on=mid, widest=mid, profile=profile,
+                   stitches_total=sum(b - a for segs in profile for a, b in segs),
+                   sections=[cut(s) for s in p.sections], neck_line=[[r, a, mid] for r, a, _ in p.neck_line])
+
+
+def plan_band(width_cm: float, height_cm: float, d: Density, label: str = "Bo", even: bool = True) -> Plan:
+    """Mảnh chữ nhật: bo cổ, bo tay, bo gấu, nẹp, khăn."""
+    W, H = _even(d.needles(width_cm), even), d.rows(height_cm)
+    if W < MIN_NEEDLES or H < MIN_ROWS:
+        raise ValueError("Mảnh quá nhỏ so với mật độ: tăng rộng hoặc cao")
+    return Plan(piece="band", label=label, cast_on=W, total_rows=H, widest=W, stitches_total=W * H,
+                sections=[_section("Dệt thẳng", 0, H, W, W, [])], profile=[[[0, W]] for _ in range(H)],
+                messages=[], density=d, final_needles=W)
 
 
 def plan_sleeve(m: Measurements, d: Density, rules: Rules) -> Plan:
     """Tay: bo tay → tăng kim tới bắp tay → thẳng → mũ tay (gập nách rồi giảm) → gập hết đỉnh."""
     msgs = list(m.check())
     ev = rules.force_even_needles
-    C = _even(d.needles(m.cuff_width), ev)
-    U = _even(d.needles(m.upper_arm_width), ev)
+    C = _even(d.needles(2 * m.cuff_width), ev)
+    U = _even(d.needles(2 * m.upper_arm_width), ev)
     Tw = _even(d.needles(m.cap_top_width), ev)
     cuff = d.rows(m.cuff_height)
     length = d.rows(m.sleeve_length)
@@ -362,7 +460,7 @@ def plan_sleeve(m: Measurements, d: Density, rules: Rules) -> Plan:
     inc_total = (U - C) // 2
     kind = "inc" if inc_total >= 0 else "dec"
     inc_rows = max(0, round(rules.sleeve_inc_ratio * (length - cuff)) - 2)
-    sch = schedule(abs(inc_total), inc_rows, rules.sleeve_inc_step, rules.even_rows)
+    sch = fit_schedule(abs(inc_total), inc_rows, rules.sleeve_inc_step, rules.even_rows)
     if sch["overflow"]:
         msgs.append(Msg("warn", "Tay: không đủ hàng để đổi {n} kim mỗi bên; tăng dài tay hoặc số kim mỗi lần.", n=abs(inc_total)))
     ibase = cuff + (2 if rules.even_rows else 1)
@@ -372,11 +470,17 @@ def plan_sleeve(m: Measurements, d: Density, rules: Rules) -> Plan:
         half[r] = C // 2 + (grown if kind == "inc" else -grown)
     # mũ tay
     T = (U - Tw) // 2
-    b = min(rules.armhole_bindoff, max(0, T))
-    csch = schedule(max(0, T - b), max(0, cap - 2 - 2), rules.cap_dec_step, rules.even_rows)
+    if rules.style == "block" and T > 0:
+        n = math.ceil(T / rules.block_cap_needles)
+        every = max(2, cap // n // 2 * 2)
+        b, csch = 0, _blocks(T, n, every, n * every)
+        csch["overflow"] = n * every > cap
+    else:
+        b = min(rules.armhole_bindoff, max(0, T))
+        csch = fit_schedule(max(0, T - b), max(0, cap - 2 - 2), rules.cap_dec_step, rules.even_rows)
     if csch["overflow"]:
         msgs.append(Msg("warn", "Mũ tay: không đủ hàng để giảm {n} kim mỗi bên; tăng cao mũ tay hoặc số kim mỗi lần.", n=T - b))
-    cbase = length + (2 if rules.even_rows else 1)
+    cbase = length if rules.style == "block" else length + (2 if rules.even_rows else 1)
     u_half = half[length - 1]
     for r in range(length, total):
         cut = b + sum(a for off, a in csch["offsets"] if r >= cbase + off)
@@ -390,7 +494,7 @@ def plan_sleeve(m: Measurements, d: Density, rules: Rules) -> Plan:
         _section("Bo tay", 0, cuff, C, C, []),
         _section("Thân tay (tăng)" if kind == "inc" else "Thân tay (giảm)", cuff, length, C, 2 * u_half, esteps),
     ]
-    cs = ([_step("bindoff", b)] if b > 0 else []) + _steps_from(csch, "dec")
+    cs = ([_step("bindoff", b)] if b > 0 else []) + _steps_from(csch, "block" if rules.style == "block" else "dec")
     if top > 0:
         cs.append(_step("bindoff_all", top, side="đỉnh mũ"))
     sections.append(_section("Mũ tay", length, total, 2 * u_half, top, cs))
@@ -398,8 +502,55 @@ def plan_sleeve(m: Measurements, d: Density, rules: Rules) -> Plan:
         msgs.append(Msg("error", "Đỉnh mũ tay rộng hơn bắp tay."))
     return Plan(
         piece="sleeve", label="Tay", cast_on=C, total_rows=total, widest=widest, stitches_total=sum(width),
-        sections=sections, profile=profile, messages=msgs, density=d, final_needles=top,
+        sections=sections, profile=profile, messages=msgs, density=d, final_needles=top, hem_rows=cuff,
     )
+
+
+SEAM_TOLERANCE_CM = 2.5  # lệch đường ráp tay và nách cho phép (số tạm)
+
+
+def _edge_cm(x: list[int], d: Density) -> float:
+    """Độ dài mép (cm) khi mép ở vị trí kim x[r] tại hàng r; đo theo đoạn 2 cm để bỏ bậc thang."""
+    step = max(1, d.rows(2))
+    idx = [*range(0, len(x) - 1, step), len(x) - 1]
+    return sum(math.hypot((x[j] - x[i]) * 10 / d.wales, (j - i) * 10 / d.courses) for i, j in zip(idx, idx[1:]))
+
+
+def armhole_cm(body: Plan, m: Measurements) -> float:
+    """Độ dài đường nách một bên, kể cả đoạn gập ở hàng đầu nách."""
+    a0 = body.total_rows - body.density.rows(m.armhole_depth)
+    end = body.total_rows - (0 if body.neck_line and not any(len(s) > 1 for s in body.profile) else body.density.rows(m.shoulder_slope))
+    return _edge_cm([0] + [segs[0][0] for segs in body.profile[a0:max(a0 + 1, end)]], body.density)
+
+
+def cap_cm(sleeve: Plan, m: Measurements) -> float:
+    """Độ dài nửa mũ tay: từ đầu nách tay tới giữa đỉnh."""
+    L = sleeve.density.rows(m.sleeve_length)
+    left = [sleeve.profile[L - 1][0][0]] + [segs[0][0] for segs in sleeve.profile[L:]]
+    return _edge_cm(left, sleeve.density) + sleeve.final_needles / 2 * 10 / sleeve.density.wales
+
+
+def neck_opening_cm(front: Plan, back: Plan) -> float:
+    """Độ dài vòng cổ đo trên hai thân (cm), để chọn chiều dài bo cổ."""
+    out = 0.0
+    for p in (front, back):
+        if p.neck_line:
+            bottom = p.neck_line[0]
+            out += (bottom[2] - bottom[1]) * 10 / p.density.wales
+            out += 2 * _edge_cm([h[1] for h in p.neck_line], p.density)
+    return round(out, 1)
+
+
+def seam_messages(body: Plan, sleeve: Plan, m: Measurements, rules: Rules, body_m: Measurements | None = None) -> list[Msg]:
+    """So đường ráp mũ tay với đường nách; lệch quá ngưỡng thì gợi ý cao mũ tay. `body_m`: số đo thân nếu khác `m`."""
+    a, c = armhole_cm(body, body_m or m), cap_cm(sleeve, m)
+    if abs(a - c) <= SEAM_TOLERANCE_CM:
+        return [Msg("info", "Đường ráp tay khớp nách: mũ tay {c} cm, nách {a} cm mỗi bên.", c=round(c, 1), a=round(a, 1))]
+    best = min((abs(cap_cm(plan_sleeve(t, sleeve.density, rules), t) - a), h / 2)
+               for h in range(10, 61) if (t := replace(m, cap_height=h / 2)))
+    if best[0] <= SEAM_TOLERANCE_CM:
+        return [Msg("warn", "Mũ tay {c} cm, nách {a} cm mỗi bên: ráp bị lệch. Nên để cao mũ tay khoảng {h} cm.", c=round(c, 1), a=round(a, 1), h=best[1])]
+    return [Msg("warn", "Mũ tay {c} cm, nách {a} cm mỗi bên: ráp bị lệch. Xem lại rộng bắp tay hoặc cao nách.", c=round(c, 1), a=round(a, 1))]
 
 
 def machine_checks(plan: Plan, max_needles: int | None) -> list[Msg]:
@@ -422,6 +573,7 @@ def plan_garment(m: Measurements, d: Density, rules: Rules | None = None, max_ne
     msgs.append(Msg("info", "Quy tắc giảm kim (số kim mỗi lần, gập nách, cổ giữa, nhịp hàng) là mặc định tạm, chờ xưởng xác nhận."))
     for p in pieces:
         msgs += machine_checks(p, max_needles)
+    msgs += seam_messages(pieces[0], pieces[2], m, rules)
     return {"pieces": pieces, "messages": msgs}
 
 
@@ -500,12 +652,19 @@ __all__ = [
     "Msg",
     "Plan",
     "Rules",
+    "armhole_cm",
+    "cap_cm",
     "density_from_swatch",
+    "fit_schedule",
     "grade",
+    "half_body",
+    "neck_opening_cm",
+    "plan_band",
     "plan_body",
     "plan_garment",
     "plan_grading",
     "plan_sleeve",
     "render_text",
     "schedule",
+    "seam_messages",
 ]

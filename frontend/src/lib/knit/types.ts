@@ -1,3 +1,5 @@
+import type { ShapeReq } from "../api";
+
 export type GaugeId = "7G" | "12G";
 export type PieceId = "polo" | "cuff" | "body" | "vest" | "uneck" | "vneck" | "front" | "back" | "sleeve" | "placket" | "hemband" | "scarf" | "free";
 export type Motif = "text" | "snow" | "diamond" | "stripe" | "check" | "heart" | "flower";
@@ -31,6 +33,19 @@ export interface GaugeInfo {
 /** Khối hoa văn từ kho (lưới chỉ số màu, 0 = nền), lặp kín mảnh. */
 export interface BlockGrid { id: string; name: string; w: number; h: number; cells: number[][] }
 
+/** Hoa văn đặt trên mảnh, còn chỉnh được. `cells`: 0 = trong suốt, v ≥ 1 lấy màu sợi colors[v]. (r, c) là góc trên trái, tính theo mũi. */
+export interface PlacedMotif {
+  id: string; name: string; cells: number[][]; colors: number[];
+  w: number; h: number; r: number; c: number; flipX?: boolean; flipY?: boolean;
+  /** Đặt một lần, lặp một hàng ngang, hoặc rải kín; gx, gy = khoảng cách (mũi); stagger = hàng so le. */
+  rep: "one" | "row" | "fill"; gx: number; gy: number; stagger?: boolean;
+}
+
+/** Một mảnh trong bộ: việc tính hình cho từng size. */
+export interface KitPart { id: string; n: string; piece: PieceId; gauge: GaugeId; reqs: ShapeReq[] }
+/** Hình mảnh do máy chủ tính từ số đo; giữ cả bộ để đổi size hoặc mở mảnh khác. neck: [hàng, kim trái, kim phải]. */
+export interface PieceShape { part: string; size: number; sizes: string[]; parts: KitPart[]; neck: number[][] }
+
 export interface DesignSpec {
   motif: Motif;
   pal: string[];
@@ -61,6 +76,8 @@ export interface Project {
   inside: number;
   origin: string;
   motif?: Motif;
+  motifs?: PlacedMotif[];
+  shape?: PieceShape;
 }
 
 /** Kiểu mặt sau (spec K8): bag là mặt sau đặc nên không kiểm float. Thiếu = sợi nổi. */

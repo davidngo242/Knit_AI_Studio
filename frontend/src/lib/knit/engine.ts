@@ -3,7 +3,8 @@
    Không có AI ở đây: cùng đầu vào luôn cho cùng kết quả. */
 import { NAMED, pieceOf } from "./constants";
 import { drawDesign } from "./design";
-import type { DesignSpec, Edit, GaugeInfo, GridResult, Project, RGB, Settings } from "./types";
+import { eachCell, fillFromBlock } from "./motif";
+import type { DesignSpec, Edit, GaugeInfo, GridResult, PieceShape, Project, RGB, Settings } from "./types";
 
 export const hex2 = (h: string): RGB => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 export const rgb2hex = (a: number[]) => "#" + a.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
@@ -61,11 +62,13 @@ export type Source =
 export interface BuildInput {
   name: string; customer: string; gauge: GaugeInfo; piece: string; wcm: number; hcm: number; src: Source;
   maxColors: number; productName?: string;
+  /** Hình mảnh đã tính từ số đo; thiếu (mất kết nối) thì dùng hình gần đúng theo loại mảnh. */
+  frame?: Pick<Project, "W" | "H" | "mask" | "ribN" | "inside">; shape?: PieceShape;
 }
 
 export function buildProject(o: BuildInput): Project {
   const G = o.gauge, pc = pieceOf(o.piece);
-  const { W, H } = gridSize(G, o.wcm, o.hcm);
+  const { W, H } = o.frame ?? gridSize(G, o.wcm, o.hcm);
   const cw = Math.max(W * 3, Math.min(1200, Math.round(o.wcm * 22)));
   const ch = Math.max(H * 3, Math.round((cw * o.hcm) / o.wcm));
   const src = mk(cw, ch);
@@ -89,37 +92,30 @@ export function buildProject(o: BuildInput): Project {
   const sm = mk(W * F, H * F), smx = sm.getContext("2d", { willReadFrequently: true })!;
   smx.imageSmoothingQuality = "high"; smx.drawImage(cur, 0, 0, W * F, H * F);
   const data = smx.getImageData(0, 0, W * F, H * F).data;
-  const mask: boolean[][] = [];
-  for (let r = 0; r < H; r++) {
+  const mask: boolean[][] = o.frame?.mask ?? [];
+  for (let r = 0; r < H && !o.frame; r++) {
     const row: boolean[] = [];
     for (let c = 0; c < W; c++) row.push(insideShape(pc.shape, (c + 0.5) / W, (H - 1 - r) / (H - 1)));
     mask.push(row);
   }
-  // Khối kho: lặp đúng từng mũi lên lưới, không qua giảm màu (lưới khối đã là chỉ số màu sợi)
+  // Khối kho: nền trơn + hoa văn rải kín còn chỉnh được, không qua giảm màu (lưới khối đã là chỉ số màu sợi)
   const blk = o.src.kind === "design" ? o.src.spec.block : null;
-  const q = blk ? tileBlock(blk.cells, W, H, mask, o.src.kind === "design" ? o.src.spec.pal : [], o.maxColors) : quantize(data, W, H, F, mask, o.maxColors);
-  const ribN = pc.rib === "hem" ? Math.round(4 * G.rpc) : 2;
+  const q = blk ? blockBase(blk.cells, W, H, o.src.kind === "design" ? o.src.spec.pal : [], o.maxColors) : quantize(data, W, H, F, mask, o.maxColors);
+  const ribN = o.frame ? o.frame.ribN : pc.rib === "hem" ? Math.round(4 * G.rpc) : 2;
   const base = { rib: pc.rib, ribN, H, W, mask };
   return {
     name: o.name, customer: o.customer, gauge: G.id, piece: pc.id, wcm: o.wcm, hcm: o.hcm, W, H,
     base: q.base, rgb: q.pal, pal: q.pal.map(rgb2hex), names: q.pal.map(colorName), mask,
     sbase: stitchBase(base), rib: pc.rib, ribN, inside: mask.flat().filter(Boolean).length,
     origin: o.src.label, motif: o.src.kind === "design" ? o.src.spec.motif : undefined,
+    motifs: blk ? [fillFromBlock(blk, W, q.pal.length)] : [], shape: o.shape,
   };
 }
 
-/** Lặp khối (0 = nền) kín lưới W×H, khối căn giữa theo chiều ngang. Màu theo bảng `pal`, tối đa K màu. */
-export function tileBlock(cells: number[][], W: number, H: number, mask: boolean[][], pal: string[], K: number) {
-  const bw = cells[0]?.length || 1, bh = cells.length || 1;
+/** Nền trơn cho mẫu dựng từ khối kho; bảng màu cắt về số màu khối dùng, tối đa K màu. */
+export function blockBase(cells: number[][], W: number, H: number, pal: string[], K: number) {
   const n = Math.max(2, Math.min(K, pal.length, 1 + Math.max(0, ...cells.flat())));
-  const off = ((Math.floor((W - bw) / 2) % bw) + bw) % bw;
-  const base: number[][] = [];
-  for (let r = 0; r < H; r++) {
-    const row: number[] = [];
-    for (let c = 0; c < W; c++) row.push(mask[r][c] ? Math.min(n - 1, cells[r % bh][(c - off + bw * 1000) % bw]) : 0);
-    base.push(row);
-  }
-  return { base, pal: pal.slice(0, n).map(hex2) as RGB[] };
+  return { base: Array.from({ length: H }, () => new Array<number>(W).fill(0)), pal: pal.slice(0, n).map(hex2) as RGB[] };
 }
 
 export function quantize(data: Uint8ClampedArray, W: number, H: number, F: number, mask: boolean[][], K: number) {
@@ -256,6 +252,7 @@ export function computeGrid(P: Project, set: Settings, edits: Edit[], sedits: Ed
   const W = P.W, H = P.H, k = Math.max(1, Math.min(set.colors, P.pal.length)), mm = mergeMap(P.rgb, k);
   const m = P.base.map((row, r) => row.map((v, c) => (P.mask[r][c] ? mm[v] : -1)));
   if (set.clean > 0) denoise(m, W, H, set.clean);
+  for (const mo of P.motifs ?? []) eachCell(mo, P, (r, c, v) => { m[r][c] = mm[v] ?? 0; });
   for (const e of edits) if (P.mask[e[0]]?.[e[1]] && e[2] < k) m[e[0]][e[1]] = e[2];
   const S = P.sbase.map((x) => x.slice());
   for (const e of sedits) if (P.mask[e[0]]?.[e[1]]) S[e[0]][e[1]] = e[2];
@@ -308,13 +305,22 @@ export function autoTuck(P: Project, set: Settings, edits: Edit[], sedits: Edit[
   return add;
 }
 
+/** Sau khi dời hoa văn: bỏ mũi bắt sợi cũ ở các hàng bị đụng rồi chèn lại theo hình mới. Hàng chưa từng chèn thì để nguyên. */
+export function retuck(P: Project, set: Settings, edits: Edit[], sedits: Edit[], rows: Set<number>): Edit[] {
+  if (!sedits.some((e) => isTuck(e[2]) && rows.has(e[0]))) return sedits;
+  const kept = sedits.filter((e) => !(isTuck(e[2]) && rows.has(e[0])));
+  return [...kept, ...autoTuck(P, set, edits, kept).filter((e) => rows.has(e[0]))];
+}
+
 /** Đổi màu một dự án theo bảng màu mới (dùng cho Biến tấu): giữ nguyên hình, chỉ thay màu. */
 export function recolorCanvas(P: Project, colors: string[] | null) {
   const c = mk(P.W, P.H), x = c.getContext("2d")!;
   const img = x.createImageData(P.W, P.H);
   const pal = P.pal.map((h, i) => hex2(colors && colors[i] ? colors[i] : h));
+  const base = P.base.map((row) => row.slice());
+  for (const mo of P.motifs ?? []) eachCell(mo, P, (r, cc, v) => { base[r][cc] = v; });
   for (let r = 0; r < P.H; r++) for (let cc = 0; cc < P.W; cc++) {
-    const i = (r * P.W + cc) * 4, v = P.mask[r][cc] ? pal[P.base[r][cc]] : [255, 255, 255];
+    const i = (r * P.W + cc) * 4, v = P.mask[r][cc] ? pal[base[r][cc]] : [255, 255, 255];
     img.data[i] = v[0]; img.data[i + 1] = v[1]; img.data[i + 2] = v[2]; img.data[i + 3] = 255;
   }
   x.putImageData(img, 0, 0);

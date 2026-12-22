@@ -24,7 +24,7 @@
 | [TEST-003](TEST-003.md) | Thử tay Tạo mẫu mới 4 bước (UI-014, PR #230) trên trình duyệt: 3 nguồn hoa văn, báo lỗi, quay lại, English, BMP 24-bit khóa; ghi AG và sửa lỗi frontend | Giao (20/12) | PR `ag/test-003` |
 | [TEST-004](TEST-004.md) | Thử lại AG-091..095 (ưu tiên Back/Forward với `#tao-moi/3`), chạy sau khi PR #236 và PR sửa AG-095 merge; chỉ ghi, không sửa code | Giao (21/12) | PR `ag/test-004` |
 | [TEST-005](TEST-005.md) | Thử rail chia nhóm (PR #238, #241: 4 nhóm, huy hiệu, thẻ máy 48 inch, nút ngôn ngữ gộp, thanh dưới 5 mục, đối chiếu prototype) và nhóm mã "Điều khiển" 99/231/232/243 (PR #240, AG-017); chỉ ghi, không sửa code | Giao (21/12) | PR `ag/test-005` |
-| [TEST-006](TEST-006.md) | Thử lại AG-096 (rail `1366×768`), AG-097 (màn `390 px`) sau PR #259; AG-098 bổ sung khi PR sửa xuất Studio merge; chỉ ghi, không sửa code | Giao (22/12) | PR `ag/test-006` |
+| [TEST-006](TEST-006.md) | Thử lại AG-096 (rail `1366×768`), AG-097 (màn `390 px`) sau PR #259, AG-098 (gói xuất Studio có `.DAT`); chỉ ghi, không sửa code | Giao (22/12) | PR `ag/test-006` |
 
 Trạng thái: Giao, Đang làm, Review, Xong, Không làm. Chỉ Claude đổi trạng thái.
 

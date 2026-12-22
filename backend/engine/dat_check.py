@@ -276,13 +276,13 @@ def _check_gaps(bed: np.ndarray, piece: Piece, limits: Limits) -> list[Finding]:
 # --------------------------------------------------------------------------- main entry
 
 def check_dat(img: DatImage, limits: Limits, source: DatImage | None = None, *, name: str = "",
-              source_name: str | None = None) -> CheckReport:
-    """Run every check. Without ``source`` the Option Line comparison is listed in ``not_run``."""
+              source_name: str | None = None, min_piece: tuple[int, int] = MIN_PIECE) -> CheckReport:
+    """Run every check. ``min_piece``: smallest frame that counts as a piece. Without ``source`` the Option Line comparison is listed in ``not_run``."""
     rep = CheckReport(name, limits, source_name, img.width, img.height)
     if source is None:
         rep.not_run["option_line"] = "không có file gốc để so"
     try:
-        rep.pieces = find_pieces(img)
+        rep.pieces = find_pieces(img, min_piece)
     except DatTextError as e:
         rep.findings.append(Finding(ERROR, "option_line", str(e)))
         rep.not_run.update({c: "không tách được mảnh" for c in CHECKS})

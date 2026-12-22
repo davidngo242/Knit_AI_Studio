@@ -143,6 +143,25 @@ Chạy lại trên 12 `.DAT` của kho `pm.zip` (204 mục, 7.619.273 byte giả
 - **Điểm mới khi đọc theo help (file 09, 12):** trong 27 mã có **9 mã ≥ 200 là màu đặc biệt/mã điều khiển, không phải mã mũi**: 201 (146.474 ô, 8/12 tệp), 202 (110.061 ô, 7/12), 203 (5/12), 204 (8/12), 205 (1/12), 211 (4/12), 212 (4/12), 222 (1/12, 23.305 ô), 243 (7/12, 32 ô). Khớp việc kho có 1 tệp `.666` và 3 tệp `.999`: bản vẽ gốc còn màu jacquard/intarsia chờ Dev. Còn lại 18 mã là mã mũi (thường gặp: 1, 2, 3, 6, 51, 52, 16, 80, 90, 31, 7). Soát lại 16/12: các mã 201–205, 211, 212 là **màu đăng ký của Package Software (Free Color Mode)**, nghĩa do từng file tự định nghĩa bằng mẫu gốc nằm ở góc bản vẽ; 243 là Partial Knit trong mẫu gốc; 222 (MAU 7) không có khối định nghĩa, nghĩa thật nằm ở Pack List/`.TBL` trên máy xưởng [Chưa biết]; David 16/12 chốt bỏ qua, theo help là màu đăng ký package, không hỏi xưởng. Chi tiết: `/mnt/project-files/tham-khao/g0-06-12/nghia-ma-211-212-222.md`.
 - **Hệ quả:** mã 2xx là mẫu nén (compressed pattern) chưa triển khai: bộ đọc không dịch theo bảng chung mà đánh dấu "màu đăng ký chưa triển khai" hoặc triển khai từ mẫu gốc trong file. "27 mã bàn kim" không nên đọc là 27 mã mũi; bộ đọc `.DAT` của KnitAI phải phân biệt mã mũi với màu đặc biệt (mã ≥ 100 không xuất ra như mã mũi, file 09).
 
+### 2.7 Studio ghi lớp màu và lớp mũi vào một `.DAT` (22/12/2026)
+Một ô của bản vẽ chỉ chứa một mã mũi, không chứa màu. Lưới Studio có hai lớp (màu sợi, loại mũi) nên ghi theo kiểu jacquard đã Dev.: mỗi hàng dệt thành nhiều hàng vẽ, mỗi màu một hàng. Code: `backend/engine/dat_layers.py`, dùng trong `POST /api/export/package`.
+
+**Căn cứ:** `MAU 9` mảnh 1 trong `pm.zip` (David xác nhận 12 mẫu cũ đã dệt đạt). Mỗi hàng dệt là 4 hàng vẽ, R3 = 5, 4, 3, 2 (chỉ mục tổ hợp cò); mã 51 ở chỗ màu hiện mặt trước, mã 16 (miss) ở chỗ khác, 52/16 xen kẽ làm mặt sau birdseye. Mảnh 2 của cùng file là bản chưa Dev. (mã 201–204). `MAU 7` mảnh 1 có mã 1 và 16 trên cùng một cò.
+
+| Phần | Cách ghi |
+|---|---|
+| Hàng dệt | Mỗi màu có trong hàng một hàng vẽ, xếp từ dưới lên |
+| Ô của màu đang vẽ | Mã mũi của lớp mũi (1, 2...) |
+| Ô của màu khác | 16 (miss), sợi đi sau |
+| Mũi bắt sợi 11/12 | Nằm ở hàng của sợi có quãng bỏ qua dài hơn ngưỡng; màu chính của kim đó giữ mũi nền |
+| R3 | Chỉ số màu + 1 (màu 1 là 2...) |
+| Cột Option Line khác | 0, thợ đặt |
+
+- **Bị từ chối:** mã từ 100 trở lên trong lớp mũi; hàng trống giữa mảnh; lưới có nhiều mảnh rời; lỗi đỏ của `dat_check`. Mã 99 chỉ cảnh báo. Hàng trống ở đầu và cuối lưới bị cắt.
+- **Tự kiểm:** ghi xong đọc lại từ byte, hai lớp phải trùng lưới gửi vào thì mới cho tải. Số trên phiếu (kim, hàng, mũi mỗi màu, sợi dài, mũi bắt sợi) đếm từ file đọc lại, không lấy số của trình duyệt.
+- **Thợ còn phải làm:** gán R3 với cò thật, đặt các cột Option Line khác, dựng mặt sau (birdseye, ladder, bag) nếu cần, rồi Auto Process. `MAU 9` mảnh 1 dùng ở các hàng này: L12 = 14, L11 = 4, L7 = 13, R2 = 102, R5 = 2 ở mọi hàng vẽ trừ hàng đầu của mỗi hàng dệt, R6 = 6, R11 = 1. Đây là số của mẫu đó, chưa phải mặc định.
+- **Chưa kiểm chứng:** mở trong KnitPaint, Auto Process, dệt.
+
 ## 3. `.PAK` (package base pattern)
 
 737 file trong `KnitPaint/.../SHAPE/` của bộ cài (Doubling 396, PPK 60, PC1 32, PF0 30, nhóm FUS/IFFUS/UFUS, CKIC/DKIC...). Đọc toàn bộ 07/12; chỉ mục từng file ở thư mục chia sẻ (`pak-chi-muc.csv`). Không nén, không mã hóa. [Đã kiểm chứng] trừ chỗ ghi khác.

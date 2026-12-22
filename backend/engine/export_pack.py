@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import re
+import textwrap
 import unicodedata
 import zipfile
 from pathlib import Path
@@ -46,8 +47,12 @@ def build_package_sheet(
     warnings: list[str] | None = None,
     origin: str = "",
     code_offset: int = 0,
+    dat: dict | None = None,
 ) -> dict:
     """Sinh dữ liệu Tech Sheet (EX5): dòng máy, cỡ kim, mật độ, kim × hàng, bảng màu sợi, cảnh báo.
+
+    ``dat``: số đếm đọc lại từ file .DAT của gói (file, lines, tucks, stitch_codes); khi có thì ``grid`` và
+    ``float_count`` cũng phải là số đọc từ file đó.
 
     ``grid`` dùng -1 cho ô ngoài hình mảnh. Số mũi mỗi màu đếm trên phần trong mảnh.
     """
@@ -85,7 +90,23 @@ def build_package_sheet(
         "float_count": float_count,
         "warnings": list(warnings or []),
         "origin": origin,
+        "dat": dat,
     }
+
+
+def dat_sheet_rows(sheet: dict) -> list[tuple[str, str]]:
+    """Các dòng của phiếu lấy từ file .DAT đã xuất (nhãn, nội dung); dùng chung cho PDF và HTML."""
+    d = sheet.get("dat")
+    if not d:
+        return []
+    codes = ", ".join(f"mã {c}: {n}" for c, n in list(d["stitch_codes"].items())[:6])
+    more = len(d["stitch_codes"]) - 6
+    return [
+        ("File cho KnitPaint", str(d["file"])),
+        ("Hàng vẽ trong file", f'{d["lines"]} (mỗi màu một hàng vẽ, số cò ở cột R3)'),
+        ("Mũi trong file", codes + (f" và {more} mã khác" if more > 0 else "")),
+        ("Mũi bắt sợi", str(d["tucks"])),
+    ]
 
 
 def export_basename(gauge: str, code: str, name: str) -> str:
@@ -152,6 +173,8 @@ def render_package_pdf(sheet: dict, created: str = "") -> bytes:
     line(f'Lưới: {sheet["needles"]} kim × {sheet["rows"]} hàng · {sheet["stitches_inside"]} mũi trong mảnh')
     line(f'Màu tối đa mỗi hàng: {sheet["max_colors_per_row"]}')
     fl = sheet["float_limit"]
+    for label, text in dat_sheet_rows(sheet):
+        line(f"{label}: {text}")
     line("Float còn lại: " + (f'{sheet["float_count"]} đoạn > {fl} mũi' if fl else "–"), dy=7 * mm)
     line("Bảng màu sợi", 12, 6 * mm)
     for col in sheet["colours"]:
@@ -183,8 +206,11 @@ def render_package_pdf(sheet: dict, created: str = "") -> bytes:
     y -= 3 * mm
     line("Cần lưu ý", 12, 6 * mm)
     for w in sheet["warnings"] or ["Không có"]:
-        line(f"- {w}", 9, 4.6 * mm)
+        for i, part in enumerate(textwrap.wrap(w, 105)):
+            line(f"- {part}" if i == 0 else f"  {part}", 9, 4.6 * mm)
     y -= 2 * mm
+    if sheet.get("dat"):
+        line("Số trên phiếu đọc lại từ file .DAT trong gói.", 8.5, 5 * mm, (.4, .4, .4))
     line("BMP: hàng 1 nằm dưới cùng ảnh. Nạp thử 1 mẫu trên máy trước khi chạy hàng.", 8.5, 5 * mm, (.4, .4, .4))
     c.save()
     return buf.getvalue()

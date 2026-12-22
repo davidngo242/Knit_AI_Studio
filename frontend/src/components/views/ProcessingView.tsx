@@ -25,7 +25,7 @@ export default function ProcessingView() {
   const [i, setI] = useState(0);
 
   useEffect(() => {
-    if (!job) { go("tao-moi/1", true); return; }
+    if (!job) { go("tao-moi/" + app.wz.step, true); return; }
     if (job.done) { go("phuong-an", true); return; }
     const timers: ReturnType<typeof setTimeout>[] = [];
     let n = 0;

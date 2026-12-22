@@ -109,14 +109,16 @@ function Shell() {
             <button className="btn sm" onClick={app.recheck}>{t("Thử lại")}</button>
           </div>
         )}
-        {route === "thu-vien" && <LibraryView />}
-        {route === "tao-moi" && <WizardView stepParam={parts[1]} />}
-        {route === "dang-tao" && <ProcessingView />}
-        {route === "phuong-an" && <VariantsView />}
-        {route === "studio" && <StudioView />}
-        {route === "tinh-dang" && <ShapingView />}
-        {route === "xuat" && <ExportView />}
-        {route === "cai-dat" && <SettingsView />}
+        {app.ready && <>
+          {route === "thu-vien" && <LibraryView />}
+          {route === "tao-moi" && <WizardView stepParam={parts[1]} />}
+          {route === "dang-tao" && <ProcessingView />}
+          {route === "phuong-an" && <VariantsView />}
+          {route === "studio" && <StudioView />}
+          {route === "tinh-dang" && <ShapingView />}
+          {route === "xuat" && <ExportView />}
+          {route === "cai-dat" && <SettingsView />}
+        </>}
       </main>
 
       <nav className="bnav" aria-label={t("Màn hình")}>

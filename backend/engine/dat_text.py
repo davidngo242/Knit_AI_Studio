@@ -257,11 +257,23 @@ def _option_line_warnings(img: DatImage, piece: Piece, y: int, h: int) -> list[s
         return ["Bản vẽ không có Option Line: cò, độ chặt do KnitPaint Auto Process đặt, chưa kiểm được ở đây"]
     right = piece.x + piece.width
     out = []
-    for col, name in ((3, "tổ hợp cò (R3)"), (6, "độ chặt (R6)")):
+    for col, name in ((1, "số lặp (R1)"), (2, "số lặp (R2)"), (3, "tổ hợp cò (R3)"), (6, "độ chặt (R6)")):
         values = np.unique(img.cells[y:y + h, right + 2 * (col - 1) + 1]).tolist()
         if len(values) > 1:
             out.append(f"Các hàng của chữ dùng nhiều {name}: {values}")
+    cancelled = int((img.cells[y:y + h, right + 9] == 1).sum())  # R5 = 1: knit cancel
+    if cancelled:
+        out.append(f"{cancelled} hàng của chữ có R5 = 1 (hủy dệt): nét chữ ở các hàng đó không được dệt")
     return out
+
+
+def _edge_warnings(target: Piece, cells: np.ndarray, x: int, y: int, w: int, h: int) -> list[str]:
+    """Automatic placement keeps :data:`MARGIN` plain cells around the text; a chosen x, y may not."""
+    around = cells[max(y - MARGIN, target.y):min(y + h + MARGIN, target.y + target.height),
+                   max(x - MARGIN, target.x):min(x + w + MARGIN, target.x + target.width)]
+    if around.shape == (h + 2 * MARGIN, w + 2 * MARGIN) and np.isin(around, list(PLAIN)).all():
+        return []
+    return [f"Chữ cách mép mảnh hoặc ô không phải mũi trơn dưới {MARGIN} ô, nét ngoài cùng dễ méo hoặc tuột mũi"]
 
 
 # --------------------------------------------------------------------------- pictures
@@ -372,6 +384,8 @@ def write_text(src_bytes: bytes, text: str, *, piece: int | None = None, x: int 
     patch = np.where(mask, ink, KEEP)
     writable = mask
     contrast = float((box[mask] != ink).mean())
+    if not panel and contrast == 0:
+        raise DatTextError(f"Mã chữ {ink} trùng mã nền ở mọi ô của nét chữ, chữ sẽ không hiện")
     if panel:
         region = (x - MARGIN, y - MARGIN, w + 2 * MARGIN, h + 2 * MARGIN)
         area = src.cells[max(region[1], 0):y + h + MARGIN, max(region[0], 0):x + w + MARGIN]
@@ -393,6 +407,7 @@ def write_text(src_bytes: bytes, text: str, *, piece: int | None = None, x: int 
     elif contrast < MIN_CONTRAST:
         warnings.append(f"Chỉ {contrast:.0%} số ô của nét chữ khác nền (nền gân hoặc kẻ), chữ khó đọc. "
                         "Có thể bật làm nền phẳng quanh chữ hoặc tăng cỡ nét")
+    warnings += _edge_warnings(target, src.cells, x, y, w, h)
     warnings += _option_line_warnings(src, target, region[1], region[3])
 
     data = write_checked(write_into(src, region[0], region[1], patch))

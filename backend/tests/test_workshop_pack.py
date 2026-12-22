@@ -58,3 +58,38 @@ def test_cli_exit_codes(tmp_path, capsys):
     assert (out / "TONG-KET.md").exists()
     assert main([str(tmp_path / "none"), "A", "-o", str(out)]) in (1, 2)
     assert main([str(tmp_path), "A", "-o", str(out), "--gauge", "14G"]) == 2
+
+
+def test_second_run_ignores_its_own_results_inside_the_input_folder(tmp_path):
+    (tmp_path / "A.DAT").write_bytes(drawing(bed()))
+    out = tmp_path / "_out"
+    build([tmp_path], "AB", out)
+    results = build([tmp_path], "AB", out)
+    assert [Path(r.name).name for r in results] == ["A.DAT"]
+    assert "A-KNITAI.DAT" in (out / "TONG-KET.md").read_text(encoding="utf-8")  # listed as skipped
+
+
+def test_failed_run_does_not_leave_the_old_drawing_as_if_it_were_new(tmp_path):
+    src = tmp_path / "A.DAT"
+    src.write_bytes(drawing(bed()))
+    out = tmp_path / "out"
+    [first] = build([src], "AB", out)
+    old = (out / first.folder / "A-KNITAI.DAT").read_bytes()
+    [r] = build([src], "ABCDEFGHIJKLMN", out)
+    assert "A-KNITAI.DAT.cu" in r.error and not (out / r.folder / "A-KNITAI.DAT").exists()
+    assert (out / r.folder / "A-KNITAI.DAT.cu").read_bytes() == old
+
+
+def test_forgotten_text_is_not_replaced_by_a_file_name(tmp_path, capsys):
+    for name in ("A.DAT", "B.DAT"):
+        (tmp_path / name).write_bytes(drawing(bed()))
+    assert main([str(tmp_path / "A.DAT"), "B.DAT", "-o", str(tmp_path / "out")]) == 2
+    assert "thiếu TEXT" in capsys.readouterr().err and not (tmp_path / "out").exists()
+
+
+def test_summary_shows_the_warnings_of_the_text(tmp_path):
+    src = tmp_path / "A.DAT"
+    src.write_bytes(drawing(rib()))
+    [r] = build([src], "AB", tmp_path / "out")
+    summary = (tmp_path / "out" / "TONG-KET.md").read_text(encoding="utf-8")
+    assert r.text.report["warnings"] and all(w in summary for w in r.text.report["warnings"])

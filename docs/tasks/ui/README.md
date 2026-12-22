@@ -13,12 +13,12 @@
 | [UI-007](UI-007.md) | Studio, menu | Xong (PR 114) | Chữ nhỏ dưới 11px và tương phản thấp (quét Impeccable, 10 mục) |
 | [UI-008](UI-008.md) | Xuất xưởng | Xong (PR 212) | Màn “Ghi chữ vào bo cổ” (tuần 2, cắt được nếu trễ) |
 | [UI-AUDIT](UI-AUDIT.md) | Toàn app | Xong (PR #220; sửa ở PR #222) | Rà giao diện trước buổi xưởng 19/12, chỉ ghi lỗi vào `ISSUES.md`, không sửa code |
-| [UI-009](UI-009.md) | Xuất xưởng, Ghi chữ | Đang làm | Kiểm trước khi lên máy (P5): API rồi khóa nút tải khi có lỗi đỏ (Cần cho G1) |
-| [UI-010](UI-010.md) | Xuất xưởng | Nháp | Gói xuất có thêm `.DAT` thân áo theo c17: API rồi bật dòng `.dat` (Cần cho G1) |
+| [UI-009](UI-009.md) | Thư viện, Ghi chữ .DAT | Review | Kiểm trước khi lên máy (P5): API rồi khóa nút tải khi có lỗi đỏ (Cần cho G1) |
+| [UI-010](UI-010.md) | Xuất xưởng | Xong (22/12) | Gói xuất có `.DAT` đủ lớp màu và lớp mũi, phiếu đọc số từ file (Cần cho G1) |
 | [UI-011](UI-011.md) | Studio, Tạo mới | Nháp | Mẫu con và chữ lấy từ backend, chữ đúng kim cho UAT-01 (Cần cho G1) |
 | [UI-012](UI-012.md) | Tạo mới, Studio, Xuất xưởng | Nháp | Nối dựng lưới và kiểm lỗi sang engine Python (tuần 3; Nên) |
 | [UI-013](UI-013.md) | Thư viện | Nháp | Nhập `.DAT` cũ của xưởng để biến tấu, UAT-03 (Nên, chờ David chốt) |
 
-Trạng thái: Nháp, Giao, Đang làm, Review, Xong, Không làm. Nháp là phiếu viết sẵn chưa giao: Antigravity không nhận, David chọn thì Claude đổi sang Giao (UI-009..013 từ bảng soát `docs/ui-ux/soat-app-vs-backend.md`, 18/12/2026). App chỉ dùng trên máy tính (David chốt 08/12/2026). Chỉ Claude đổi trạng thái.
+Trạng thái: Nháp, Giao, Đang làm, Review, Xong, Không làm. Nháp là phiếu viết sẵn chưa giao: Antigravity không nhận, David chọn thì Claude đổi sang Giao (UI-009, 011..013 từ bảng soát `docs/ui-ux/soat-app-vs-backend.md`, 18/12/2026). App chỉ dùng trên máy tính (David chốt 08/12/2026). Chỉ Claude đổi trạng thái.
 
 **Luật tránh đè nhau:** khi một phiếu đang giao (Giao, Đang làm, Review), Claude không sửa các file ghi trong phiếu đó. Antigravity làm lần lượt từng phiếu, PR trước merge xong mới làm phiếu sau.

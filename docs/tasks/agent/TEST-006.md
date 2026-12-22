@@ -1,7 +1,7 @@
 # TEST-006 Thử lại AG-096, AG-097 (PR #259) trên `main`, chỉ ghi, không sửa code
 
 - **Điều kiện chạy:** `main` có PR #259 (`git pull`, `scripts\start.ps1 -Rebuild`). Chưa có thì dừng, báo David. Mỗi lúc chạy MỘT phiếu (luật chung README).
-- **Bổ sung sau:** AG-098 (gói xuất Studio bỏ lớp mũi, phiếu ghi sai số sợi) đang sửa ở PR "Sửa xuất Studio đủ màu và mũi" của project KnitAI, chưa merge lúc viết phiếu (22/12). Khi PR đó merge, Claude thêm mục C vào phiếu này; chưa có mục C thì chỉ làm A, B.
+- **Bổ sung 22/12:** mục C (AG-098, gói xuất Studio có `.DAT`) đã thêm, làm cả A, B, C.
 - **Mức khó / model đề xuất:** Dễ, thử tay và đo, không sửa code. Sonnet đủ; suy luận nhanh. David chọn model thật.
 - **Chuẩn xác:** theo mục 5 của `docs/tasks/START.md`. Mỗi kết quả có bước bấm và số đo (Playwright `boundingBox()`) hoặc ảnh; không kiểm được thì ghi "không kiểm được" và lý do.
 - **Vì sao:** PR #259 sửa AG-096, AG-097 bằng ước tính bề rộng chữ theo phông Fira; container của Claude không có trình duyệt nên chưa đo thật. Cần đo lại đúng các số TEST-005 đã đo.
@@ -25,9 +25,11 @@ Mỗi mục thử tiếng Việt rồi English, giao diện sáng và tối nế
 6. **Thanh trên:** ở `390×844`, nút ngoài cùng phải ("Giải thích" / "Explain") có `right <= 375` (hoặc bề rộng khả dụng thật); trang không có thanh cuộn ngang (`document.documentElement.scrollWidth <= innerWidth`). Logo còn, tên "KnitAI Studio" ẩn nhưng trình đọc màn hình vẫn đọc (ghi tên truy cập của `.appbar`). Ở `800×768` nút vẫn có icon và chữ như cũ.
 7. **Thanh dưới:** 5 ô nhãn ngắn "Thư viện, Tạo mới, Studio, Nhảy size, Xuất" (EN "Library, New, Studio, Size grading, Export"), không cắt đáy chữ, mỗi ô cao `>= 44 px`; rê chuột hiện nhãn đầy đủ (`title`). Bấm từng ô chuyển đúng màn.
 
-### C. AG-098 (thêm sau khi PR sửa xuất Studio merge)
+### C. Gói xuất Studio (AG-098)
 
-Để trống.
+9. **Gói có `.DAT`:** mở một mẫu 2–3 màu, bật chèn mũi bắt sợi, vào Xuất xưởng tải gói. Zip có `<tên>.DAT`, `.bmp`, phiếu PDF, `-luoi.json`, ảnh mô phỏng. Danh sách trên màn (Việt và English) khớp file trong zip.
+10. **Phiếu khớp file:** số sợi dài, số mũi bắt sợi trên phiếu bằng số ở Studio.
+11. **Mã điều khiển:** ở Studio Chuyên sâu chấm một ô mã 243: Xuất xưởng báo lỗi đỏ, không tải được. Đổi ô đó sang 99: chỉ báo vàng, tải được.
 
 ### D. Test tự động
 
@@ -43,6 +45,6 @@ File log `thu-lai-ag-096-097-<ngày>.md`: bảng (mục | các bước | số đ
 
 ## Tiêu chí đạt
 
-Đủ mục 1–8 (mục không làm được ghi lý do); mỗi lỗi có mã AG và số đo; diff PR chỉ gồm file log và ảnh; `git status` sạch file rác.
+Đủ mục 1–11 (mục không làm được ghi lý do); mỗi lỗi có mã AG và số đo; diff PR chỉ gồm file log và ảnh; `git status` sạch file rác.
 
 - **Bước cuối (Dash Knit):** chạy `python scripts/dash/sync_dash.py --fetch --prev .dash/in` rồi đăng các file trong `.dash/out/publish.json` lên Dash Knit, theo `scripts/dash/README.md` (cách Claude Code chạy). Không có công cụ đăng thì ghi "Dash Knit: chưa đăng" vào mô tả PR để luồng Dash Knit làm. Chi tiết: `docs/tasks/START.md` mục 4.

@@ -1,5 +1,5 @@
 import { FALLBACK_GAUGES } from "./knit/constants";
-import type { GaugeId, GaugeInfo, Motif, PieceId } from "./knit/types";
+import type { BackStyle, GaugeId, GaugeInfo, Motif, PieceId } from "./knit/types";
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
 
@@ -263,6 +263,8 @@ export const reindexStorage = () => req<StorageInfo>("/api/settings/storage/rein
 export interface PackageIn {
   project_id: string | null; name: string; customer: string; yarn_type?: string; code?: string; piece: string; gauge: GaugeId; machine: string;
   wcm: number; hcm: number; grid: number[][]; palette: string[]; color_names: string[]; yarn_codes: string[];
+  /** Lớp mũi, và lớp mũi trước khi thêm mũi bắt sợi: cùng khổ với grid, ghi vào file .DAT. */
+  stitches: number[][]; base_stitches: number[][]; back: BackStyle;
   float_limit: number; float_count: number; warnings: string[]; origin: string; mockup_png: string | null;
 }
 export async function exportPackage(body: PackageIn): Promise<{ blob: Blob; name: string }> {
@@ -349,6 +351,8 @@ export interface DatTextOptions {
   rotate180?: boolean;
   panel?: boolean;
   allow_structure_change?: boolean;
+  /** Cỡ kim để kiểm file vừa ghi (P5); bỏ trống thì máy chủ dùng 12G. */
+  gauge?: GaugeId;
 }
 export interface DatBox {
   x: number;
@@ -381,6 +385,16 @@ export interface DatTextReport {
     only_inside_regions: boolean;
   };
   warnings: string[];
+  /** Kiểm trước khi lên máy (P5) của đúng file trả về, so với mảnh gốc (UI-009). Máy chủ cũ không trả. */
+  check?: DatCheckReport;
+}
+/** `CheckReport.to_dict()` của backend/engine/dat_check.py. `ok` = false khi có lỗi đỏ. */
+export interface DatCheckFinding { level: "error" | "warning" | "info"; check: string; message: string; piece: number | null }
+export interface DatCheckReport {
+  status: string; file: string; source: string | null; ok: boolean; errors: number; warnings: number;
+  /** Mục chưa kiểm và lý do: chưa kiểm không phải đã đạt. */
+  not_run: Record<string, string>;
+  width: number; height: number; findings: DatCheckFinding[];
 }
 export interface DatTextResult {
   filename: string;
@@ -405,6 +419,7 @@ export function buildDatTextFormData(file: File | Blob, options: DatTextOptions,
   fd.set("rotate180", String(Boolean(options.rotate180)));
   fd.set("panel", String(Boolean(options.panel)));
   fd.set("allow_structure_change", String(Boolean(options.allow_structure_change)));
+  if (options.gauge) fd.set("gauge", options.gauge);
   return fd;
 }
 

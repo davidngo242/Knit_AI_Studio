@@ -388,3 +388,12 @@ test("toGauge should preserve per-back-style float_limits from MachinePreset", (
 });
 
 
+test("AG-098: control codes on the stitch layer block the export, code 99 only warns", () => {
+  const P = makeProject([[0, 0, 0, 0], [0, 0, 0, 0]], { gauge: "12G" }), set = makeSettings("12G"), G = FALLBACK_GAUGES["12G"];
+  const check = (sedits: Edit[]) => byTitle(checkGrid(P, computeGrid(P, set, [], sedits), set, G, false, 0), "Mã điều khiển");
+  assert.equal(check([]), undefined);
+  assert.equal(check([[0, 1, 99]])?.l, "warn");
+  const err = check([[0, 1, 99], [1, 2, 243], [1, 3, 231]]);
+  assert.equal(err?.l, "err");
+  assert.match(err?.d ?? "", /2 ô.*231, 243.*hàng 1, kim 3/);
+});

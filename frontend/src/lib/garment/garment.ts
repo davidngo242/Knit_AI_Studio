@@ -1,5 +1,6 @@
 /* Từ cái áo (vector, cm) ra hoa văn trên lưới mũi của từng mảnh. Hoa văn ra dạng PlacedMotif của Studio và được vẽ bằng
    chính hàm eachCell của Studio, nên lưới nhìn thấy trên áo 3D và lưới mở ở Studio là một. */
+import { denoise, findSmallClusters } from "@/lib/knit/engine";
 import { eachCell, renderMotif } from "@/lib/knit/motif";
 import { maskOf } from "@/lib/knit/pieceShape";
 import type { PlacedMotif, Project } from "@/lib/knit/types";
@@ -60,22 +61,51 @@ export function rasterize(m: VecMotif, w: number, h: number, scale: number, npc:
 export const packRows = (cells: number[][]) => cells.map((r) => r.map((v) => v.toString(36)).join(""));
 export const unpackRows = (rows: string[]) => rows.map((r) => Array.from(r, (c) => parseInt(c, 36)));
 
-const drawn = new WeakMap<VecMotif, Map<string, { cells: number[][]; err: number }>>();
-/** Hoa văn ở một cỡ và một mật độ: lưới lớp màu, và phần nét sai so với bản vector (0–1). */
-export function cellsAt(m: VecMotif, scale: number, npc: number, rpc: number) {
-  const w = Math.max(1, Math.round(m.w * scale * npc)), h = Math.max(1, Math.round(m.h * scale * rpc)), key = `${w}x${h}x${scale.toFixed(4)}`;
+/** Hoa văn đọc từ ảnh thành hình dệt được: bỏ đốm dưới `min` mũi, nét dọc mảnh một mũi thì thêm cho đủ hai mũi. Trả số ô đã đổi. */
+export function knittable(cells: number[][], min: number) {
+  const H = cells.length, W = cells[0].length, was = cells.map((r) => r.slice()), specks = findSmallClusters(cells, W, H, min).filter((s) => s.color > 0).length;
+  denoise(cells, W, H, min);
+  for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
+    const v = cells[r][c];
+    if (!v || cells[r][c - 1] === v || cells[r][c + 1] === v) continue;
+    const free = [c + 1, c - 1].filter((q) => cells[r][q] === 0), side = free.find((q) => cells[r - 1]?.[q] === v) ?? free[0];
+    if (side !== undefined) cells[r][side] = v;
+  }
+  let changed = 0;
+  cells.forEach((row, r) => row.forEach((v, c) => { if (v !== was[r][c]) changed++; }));
+  return { specks, changed };
+}
+
+const drawn = new WeakMap<VecMotif, Map<string, { cells: number[][]; err: number; specks: number }>>();
+const SPECK = 3; // đốm nhỏ hơn 3 mũi trong ảnh coi là nhiễu
+/** Hoa văn ở một cỡ và một mật độ: lưới lớp màu, và phần nét sai so với bản vector (0–1). `min`: cụm nhỏ nhất dệt được của cỡ kim. */
+export function cellsAt(m: VecMotif, scale: number, npc: number, rpc: number, min = 1) {
+  const w = Math.max(1, Math.round(m.w * scale * npc)), h = Math.max(1, Math.round(m.h * scale * rpc)), key = `${w}x${h}x${scale.toFixed(4)}x${min}`;
   let by = drawn.get(m);
   if (!by) drawn.set(m, (by = new Map()));
   let hit = by.get(key);
   if (!hit) {
     if (m.rows) {
       const cells = unpackRows(m.rows), mo: PlacedMotif = { id: "", name: "", cells, colors: Array.from({ length: m.layers.length + 1 }, (_, i) => i), w, h, r: 0, c: 0, rep: "one", gx: 0, gy: 0 };
-      hit = { cells: cells.length === h && cells[0].length === w ? cells : renderMotif(mo).map((r) => r.map((v) => Math.max(0, v))), err: 0 };
-    } else { const e = rasterize(m, w, h, scale, npc, rpc); hit = { cells: e.cells, err: e.area ? e.wrong / e.area : 0 }; }
-    if (by.size > 40) by.clear();
+      hit = { cells: cells.length === h && cells[0].length === w ? cells : renderMotif(mo).map((r) => r.map((v) => Math.max(0, v))), err: 0, specks: 0 };
+    } else {
+      const e = rasterize(m, w, h, scale, npc, rpc), k = m.kind === "photo" ? knittable(e.cells, Math.max(min, SPECK)) : { specks: 0, changed: 0 };
+      hit = { cells: e.cells, err: e.area ? (e.wrong + k.changed) / e.area : 0, specks: k.specks };
+    }
+    if (by.size > 80) by.clear();
     by.set(key, hit);
   }
   return hit;
+}
+
+const ROUGH = .3; // sai nét quá 30% thì hình khó nhận ra (số tạm)
+/** Hoa văn từ ảnh có đủ lớn cho cỡ kim này không; `need` = cỡ phóng nhỏ nhất để đủ nét (thiếu = phóng 3 lần vẫn chưa đủ). */
+export function fitOf(m: VecMotif, scale: number, set: Pick<PieceSet, "npc" | "rpc" | "min">) {
+  const { err, specks } = cellsAt(m, scale, set.npc, set.rpc, set.min);
+  if (err <= ROUGH) return { ok: true as const, err, specks };
+  let need: number | undefined;
+  for (let i = Math.floor(scale * 20) + 1; i <= scale * 60 && !need; i++) if (cellsAt(m, i / 20, set.npc, set.rpc, set.min).err <= ROUGH) need = i / 20;
+  return { ok: false as const, err, specks, need };
 }
 
 /* ---------- đặt lên mảnh ---------- */
@@ -116,7 +146,7 @@ export function motifsOf(g: Garment, piece: PieceKey, set: PieceSet): Motifs {
     if (!m) continue;
     const { at, scale } = centers(it, m, piece, set);
     if (!at.length) continue;
-    const { cells } = cellsAt(m, scale, set.npc, set.rpc), h = cells.length, w = cells[0].length;
+    const { cells } = cellsAt(m, scale, set.npc, set.rpc, set.min), h = cells.length, w = cells[0].length;
     const inst = at.map(([x, y]): [number, number] => [Math.round(y * set.rpc - h / 2), Math.round(x * set.npc - w / 2)]).filter(([r, c]) => r < H && r + h > 0 && c < W && c + w > 0);
     if (!inst.length) continue;
     const base = { id: it.id, name: m.name, cells, colors: [0, ...m.layers.map((l, i) => slot(it.colors[i] ?? l.color))], w, h, r: inst[0][0], c: inst[0][1], gx: 0, gy: 0 };

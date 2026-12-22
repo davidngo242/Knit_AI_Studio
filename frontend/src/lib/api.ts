@@ -217,7 +217,8 @@ export const aiSetTasks = (tasks: Record<string, string>) => req<AiProviders>("/
 
 /* ---------------- Thư viện ---------------- */
 /** Nguồn mẫu trong thư viện: "app" = vẽ trong app, "dat" = .DAT có sẵn tải lên. */
-export type ProjectKind = "app" | "dat";
+/** app = vẽ kỹ thuật ở Studio, garment = vẽ 3D ở màn Áo 3D, dat = .DAT tải lên. */
+export type ProjectKind = "app" | "garment" | "dat";
 /** Nguồn lọc ở Thư viện: thêm "ok" = mẫu .DAT đã dệt đạt ở xưởng (nguồn mặc định, David 22/12). */
 export type LibSource = ProjectKind | "all" | "ok";
 export interface ProjectSummary {
@@ -228,7 +229,7 @@ export interface ProjectSummary {
   verified?: boolean;
 }
 export interface ProjectRecord extends ProjectSummary { data: unknown }
-export type ProjectIn = Omit<ProjectSummary, "id" | "created" | "updated" | "kind" | "verified"> & { data: unknown };
+export type ProjectIn = Omit<ProjectSummary, "id" | "created" | "updated" | "kind" | "verified"> & { kind?: "app" | "garment"; data: unknown };
 
 export const listProjects = (q = "", gauge?: string, sort: "new" | "name" = "new", kind: LibSource = "app") => {
   const p = new URLSearchParams({ sort });
@@ -276,6 +277,9 @@ export interface PackageIn {
 export async function exportPackage(body: PackageIn): Promise<{ blob: Blob; name: string }> {
   return fetchPackage("/api/export/package", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 }
+/** Cả áo: mỗi mảnh một thư mục, một .DAT riêng. */
+export const exportGarment = (body: { project_id: string | null; name: string; code: string; size: string; gauge: GaugeId; pieces: (PackageIn & { count: number })[]; mockup_png: string | null }) =>
+  fetchPackage("/api/export/garment", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 async function fetchPackage(path: string, init: RequestInit): Promise<{ blob: Blob; name: string }> {
   let res: Response;
   try {

@@ -16,10 +16,12 @@ export interface PieceSet {
   /** Khóa duy nhất theo việc tính hình; cùng khóa là cùng hình. */
   key: string;
   gauge: GaugeId; npc: number; rpc: number;
+  /** Cụm mũi nhỏ nhất dệt được của cỡ kim. */
+  min?: number;
   m: Record<string, number>; base: Record<string, number>;
   sloped: boolean;
   out: Record<PieceKey, ShapePieceOut>;
-  collar: { w: number; h: number };
+  collar: { w: number; h: number; /** Hình bo cổ đủ để xuất file. */ out?: ShapePieceOut };
   notes: ShapeMsg[];
 }
 
@@ -59,19 +61,19 @@ export function regauge(spec: GarmentSpec, gauge: GaugeId): GarmentSpec {
 /** Tính ba mảnh và bo cổ của một size. */
 export async function loadSet(spec: GarmentSpec, size: number, G: GaugeInfo): Promise<PieceSet> {
   const req = (k: PieceKey, i = size): ShapeReq => ({ ...partOf(spec, k)!.reqs[i], id: k, with_profile: true });
-  const items = KEYS.map((k) => req(k)), key = JSON.stringify([items, G.npc, G.rpc]);
+  const items = KEYS.map((k) => req(k)), key = JSON.stringify([items, G.npc, G.rpc, G.minCluster]);
   return cached("p" + key, async () => {
     const d = await defaults(spec.gauge), res = await shapePieces(items), out = {} as PieceSet["out"];
     for (const k of KEYS) { const p = res.pieces[k]; if ("error" in p) throw new Error(p.error); out[k] = p; }
     const dens = items[0].density, npc = dens ? dens.wales / 10 : G.npc, rpc = dens ? dens.courses / 10 : G.rpc;
-    const neck = res.neck_opening_cm ?? 50, band = (await shapePieces([{ id: "neck", kind: "band", preset_id: spec.gauge, density: dens, width_cm: Math.round(neck * COLLAR_EASE * 10) / 10, height_cm: COLLAR_CM }])).pieces.neck;
+    const neck = res.neck_opening_cm ?? 50, band = (await shapePieces([{ id: "neck", kind: "band", preset_id: spec.gauge, density: dens, width_cm: Math.round(neck * COLLAR_EASE * 10) / 10, height_cm: COLLAR_CM, with_profile: true }])).pieces.neck;
     if ("error" in band) throw new Error(band.error);
     const meas = (i: number): Record<string, number> => {
       const sl = req("sleeve", i).measurements ?? {}, own = Object.fromEntries(SLEEVE_KEYS.filter((k) => sl[k] !== undefined).map((k) => [k, sl[k]]));
       return { ...d.measurements, ...req("front", i).measurements, ...own };
     };
     const style = items[0].rules?.style ?? d.rules.style;
-    return { key, gauge: spec.gauge, npc, rpc, m: meas(size), base: meas(baseIndex(spec.sizes)), sloped: style !== "block", out, collar: { w: band.widest, h: band.total_rows }, notes: [...res.checks, ...KEYS.flatMap((k) => out[k].messages)].filter((x) => x.level !== "info") };
+    return { key, gauge: spec.gauge, npc, rpc, min: G.minCluster, m: meas(size), base: meas(baseIndex(spec.sizes)), sloped: style !== "block", out, collar: { w: band.widest, h: band.total_rows, out: band }, notes: [...res.checks, ...KEYS.flatMap((k) => out[k].messages)].filter((x) => x.level !== "info") };
   });
 }
 

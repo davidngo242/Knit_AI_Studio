@@ -16,7 +16,7 @@ export function keyOf(P: Pick<Project, "shape">): PieceKey | null {
 }
 
 const spare = (ground: string) => (parseInt(ground.slice(3, 5), 16) > 128 ? "#1f2f4a" : "#f4f1ea");
-const lean = (g: Garment): Garment => { const { stitch, ...rest } = g; void stitch; return rest; };
+const lean = (g: Garment): Garment => { const { stitch, saved, ...rest } = g; void stitch; void saved; return rest; };
 
 /** Mở một mảnh của áo ở Studio. `prev`: mẫu đang mở, để giữ tên, khách, mã lưu trong thư viện nếu vẫn là mảnh đó. */
 export function toStudio(g: Garment, key: PieceKey, spec: GarmentSpec, set: PieceSet, G: GaugeInfo, prev: Doc | null, t: (s: string) => string): Doc {

@@ -1509,6 +1509,7 @@ export const EN: Record<string, string> = {
   "{s} chạm bo gấu: hoa văn không dệt trong bo. Kéo lên trên bo để thấy đủ hình.": "{s} touches the hem rib: motifs are not knitted in the rib. Drag it above the rib to see the whole shape.",
   "Bo gấu còn hình của ảnh gốc.": "The hem rib still shows the original image.",
   "Làm trơn bo": "Clear the rib",
+  "Đã chỉnh {n} mũi ở mép cho các bản giống nhau": "Adjusted {n} edge stitch(es) so the copies match",
   "Đã làm trơn bo gấu. Ctrl+Z để hoàn tác.": "Hem rib cleared. Ctrl+Z to undo.",
   /* Studio 5 bước (21/12) */
   "Bố trí": "Layout",

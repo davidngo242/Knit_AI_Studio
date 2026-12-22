@@ -140,3 +140,28 @@ test("Bố trí: bo gấu khác màu thân không bị coi là họa tiết", ()
   assert.ok(P.motifs!.every((m) => m.r + m.h <= 16));
   assert.equal(hemDrawn(P), false);
 });
+
+test("Bố trí: hình khác màu hoặc chỉ hơi giống nhau không bị gom và vẽ đè", () => {
+  const P0 = sample();
+  for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) if (DIA[r][c]) P0.base[7 + r][25 + c] = 3; // cùng hình, khác màu
+  const a = detect(P0);
+  assert.equal(a.P.motifs!.filter((m) => m.inst!.length > 1).length, 0);
+  assert.deepEqual(computeGrid(a.P, SET, [], []).m, a.g.m);
+  const P1 = sample(); // hai chữ cách xa: O và D, chỉ khác hai góc
+  for (let r = 6; r < 18; r++) P1.base[r].fill(0);
+  const O = ["01110", "10001", "10001", "10001", "10001", "10001", "01110"];
+  O.forEach((row, r) => [...row].forEach((v, c) => { if (+v) { P1.base[8 + r][5 + c] = 2; P1.base[8 + r][20 + c] = 2; } }));
+  P1.base[8][20] = 2; P1.base[14][20] = 2;
+  const b = detect(P1);
+  assert.deepEqual(computeGrid(b.P, SET, [], []).m, b.g.m);
+});
+
+test("Bố trí: bản lệch vài mũi ở mép vẫn gom ×N và báo số mũi đã chỉnh", () => {
+  const P0: Project = { ...sample() };
+  for (let r = 4; r < 18; r++) P0.base[r].fill(0);
+  for (const c0 of [4, 22]) for (let r = 5; r < 15; r++) for (let c = 0; c < 10; c++) P0.base[r][c0 + c] = 1;
+  P0.base[5][31] = 0;
+  const { P } = detect(P0);
+  assert.equal(P.motifs![0].inst!.length, 2);
+  assert.equal(P.layers!.evened, 1);
+});

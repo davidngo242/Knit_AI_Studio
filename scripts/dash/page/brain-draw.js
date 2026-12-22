@@ -3,10 +3,9 @@
    backend/app/ai/draw.py (thứ tự kho → model → hình dựng sẵn), API POST /api/motifs/draw và /api/motifs/draw/save.
    Danh sách hình dựng sẵn sinh từ backend/engine/pictograms.py: python scripts/dash/page/gen_brain_draw.py.
 
-   Dùng từ tab:  KnitDraw.draw(chữ gõ, {gauge, colors}) → Promise<kết quả>;  KnitDraw.mount(phần tử, chữ gõ, opts)
-   vẽ cả khung (lưới, bộ kiểm, nhãn, nút thợ duyệt). brain.js tự nạp file này khi Tìm kho báo kho chưa có; file
-   cũng gắn một thẻ "Tự vẽ khi kho chưa có" vào #brain (xem các bước tự sửa, nhờ Claude vẽ lại). Model: Claude qua quyền "sample" của trang (chỉ khi trang được cấp);
-   không có thì dùng hình dựng sẵn và ghi rõ. */
+   Dùng từ tab (brain.js): KnitDraw.drawFull(chữ gõ, {gauge, colors, useModel, preferModel, onStage}) → Promise<kết quả>.
+   Model: Claude qua quyền "sample" của trang, chỉ gọi khi hình dựng sẵn không khớp trọn tên hoặc khi preferModel.
+   Tab không duyệt, không lưu kho: việc đó làm trong app (POST /api/motifs/draw/save). */
 (() => {
   'use strict';
   /*PICTO*/const SHAPES = [
@@ -47,7 +46,6 @@
 
   const PROFILE = {'7G': {lmax: 4, colors: 3, min: 8, max: 14}, '12G': {lmax: 6, colors: 3, min: 12, max: 24}}; // presets/machines.json, số tạm chờ xưởng
   const MARGIN = [1, 2];
-  const LBL = {external_unverified: 'Phỏng đoán, chưa duyệt · khóa xuất .DAT', synthetic_draft: 'Thợ đã duyệt, qua bộ kiểm, chưa dệt thử'};
   const MEMKEY = 'dashknit.brain.drawn';
   const PROTECTED = ['mickey', 'minnie', 'donald', 'pikachu', 'pokemon', 'hello kitty', 'doraemon', 'nobita', 'sonic', 'mario', 'elsa',
     'spiderman', 'spider man', 'batman', 'superman', 'snoopy', 'minion', 'totoro', 'nike', 'adidas', 'puma', 'gucci', 'louis vuitton', 'chanel', 'disney', 'marvel', 'logo'];
@@ -60,7 +58,6 @@
     'theo kiểu', 'kiểu', 'vẽ', 'motif', 'pattern', 'cái', 'chiếc'];
 
   const fold = (s) => String(s || '').normalize('NFC').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^0-9a-z]+/g, ' ').trim();
-  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const clone = (g) => g.map((r) => r.slice());
 
   /* ---------- 1. Nhận diện chủ thể ---------- */
@@ -104,9 +101,8 @@
     return best ? {p: best[1], alias: best[2]} : null;
   }
 
-  /* ---------- 2. Kho đã học (thợ duyệt trên máy này) ---------- */
+  /* ---------- 2. Hình đã duyệt trước đây trên máy này (chỉ đọc) ---------- */
   const loadMem = () => { try { return JSON.parse(localStorage.getItem(MEMKEY) || '[]'); } catch (e) { return []; } };
-  const saveMem = (m) => { try { localStorage.setItem(MEMKEY, JSON.stringify(m.slice(-60))); } catch (e) { /* bỏ qua */ } };
   function lookup(text) {
     const r = recognize(text); const keys = [r.subject, r.core].map(fold).filter(Boolean);
     return loadMem().slice().reverse().find((m) => m.aliases.some((a) => keys.includes(fold(a)))) || null;
@@ -324,7 +320,7 @@
     const out = {subject: rec.subject, core: rec.core, gauge, colors, via: null, steps, fixes: [], notes: []};
     steps.push({k: 'Nhận diện', v: rec.subject ? 'chủ thể "' + rec.subject + '"' : 'chưa thấy chủ thể'});
     if (!rec.subject) { out.message = 'Chưa thấy chủ thể để vẽ (ví dụ: con rùa, quả táo).'; return out; }
-    if (isProtected(rec.subject)) { out.refused = true; out.message = 'Không tự vẽ nhân vật, logo hay thương hiệu có bản quyền. Dùng hình khách có giấy phép (tải ảnh lên).'; return out; }
+    if (isProtected(rec.subject)) { out.refused = true; out.message = 'Không tự vẽ nhân vật, logo hay thương hiệu có bản quyền. Dùng hình khách có giấy phép (tải ảnh lên trong app).'; return out; }
     const mem = lookup(raw);
     steps.push({k: 'Tìm kho', v: mem ? 'có "' + mem.name + '" (thợ đã duyệt)' : 'kho chưa có'});
     if (mem) { Object.assign(out, {via: 'kho', cells: mem.cells, colors: mem.colors, label: 'synthetic_draft', checks: checks(mem.cells, gauge), aliases: mem.aliases, message: 'Kho đã có "' + mem.name + '", không vẽ lại.'}); return out; }
@@ -343,7 +339,7 @@
       if (!full) { out.partial = hit.p.name; out.notes.push('Chưa có hình "' + rec.core + '", dùng tạm hình "' + hit.p.name + '"'); }
     }
     steps.push({k: 'Vẽ', v: out.via === 'claude' ? 'Claude vẽ lưới ' + cells[0].length + '×' + cells.length : out.via === 'dung_san' ? 'hình dựng sẵn (offline)' : 'không vẽ được'});
-    if (!cells) { out.message = 'Chưa vẽ được "' + rec.subject + '": hình dựng sẵn chưa có' + (out.notes.length ? ' và ' + out.notes[0].toLowerCase() : '') + '. Bật model (Ollama, Gemini) hoặc tải ảnh lên.'; return out; }
+    if (!cells) { out.message = 'Chưa vẽ được "' + rec.subject + '": hình dựng sẵn chưa có' + (out.notes.length ? ' và ' + out.notes[0].toLowerCase() : '') + '. Muốn dùng ảnh thì tải lên trong app.'; return out; }
     const r = finish(cells, gauge);
     Object.assign(out, {cells: r.cells, fixes: r.fixes, checks: r.checks, label: 'external_unverified',
       aliases: [...new Set(out.partial ? [rec.subject, rec.core] : [rec.subject, rec.core, meta.name_vi, meta.name_en].filter(Boolean))],
@@ -352,95 +348,5 @@
     steps.push({k: 'Bộ kiểm', v: r.checks.ok ? 'đạt' : 'chưa đạt'});
     return out;
   }
-  function approve(res, extra) {
-    if (!res || !res.cells || res.via === 'kho') return null;
-    const c = {cells: res.cells, checks: checks(res.cells, res.gauge)}; if (!c.checks.ok) return null; // kiểm lại, lưu đúng lưới thợ vừa xem
-    const entry = {name: res.subject, aliases: [...new Set([...(res.aliases || []), ...(extra || [])])], cells: c.cells, colors: res.colors, gauge: res.gauge, via: res.via, label: 'synthetic_draft', at: new Date().toISOString()};
-    const m = loadMem().filter((x) => fold(x.name) !== fold(entry.name)); m.push(entry); saveMem(m); return entry;
-  }
-
-  /* ---------- Hiển thị ---------- */
-  function paint(cv, cells, colors, rep, gauge) {
-    const A = ASPECT[gauge] || ASPECT['12G']; // vẽ ô theo tỉ lệ mũi thật: rộng hơn cao
-    const R = rep || [3, 2]; const H = cells.length * R[1], W = cells[0].length * R[0];
-    const cs = Math.max(3, Math.floor(Math.min(460 / W, 340 * A / H))); const ch = cs / A; cv.width = W * cs; cv.height = Math.round(H * ch); const ctx = cv.getContext('2d');
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      ctx.fillStyle = colors[cells[y % cells.length][x % cells[0].length]] || colors[1];
-      ctx.fillRect(x * cs, Math.round(y * ch), cs, Math.ceil(ch));
-      if (cs >= 5) { ctx.strokeStyle = 'rgba(0,0,0,.07)'; ctx.strokeRect(x * cs + 0.5, Math.round(y * ch) + 0.5, cs - 1, Math.max(1, Math.round(ch) - 1)); }
-    }
-    ctx.strokeStyle = 'rgba(179,54,47,.55)'; ctx.setLineDash([4, 3]); ctx.strokeRect(0.5, 0.5, cells[0].length * cs - 1, cells.length * ch - 1);
-  }
-  const VIA = {kho: 'Kho (thợ đã duyệt)', claude: 'Claude vẽ', dung_san: 'Hình dựng sẵn'};
-  async function mount(el, raw, opts) {
-    const o = opts || {}; const id = (el.__kdw = (el.__kdw || 0) + 1);
-    el.innerHTML = '<div class="kdw-res"><div class="kdw-wait">Đang nhận diện…</div></div>';
-    const res = await drawFull(raw, {...o, onStage: (t) => { if (el.__kdw === id) { const w = el.querySelector('.kdw-wait'); if (w) w.textContent = t; } }});
-    if (el.__kdw !== id) return res;
-    const steps = '<ol class="kdw-steps">' + res.steps.map((s) => '<li><b>' + esc(s.k) + '</b> ' + esc(s.v) + '</li>').join('') + '</ol>';
-    if (!res.cells) {
-      el.innerHTML = '<div class="kdw-res">' + steps + '<p class="kdw-msg ' + (res.refused ? 'bad' : 'warn') + '">' + esc(res.message) + '</p></div>';
-      return res;
-    }
-    const ck = res.checks.items.map((i) => '<li class="' + (i.ok ? 'ok' : 'bad') + '"><i></i>' + esc(i.k) + '<small>' + esc(i.v) + '</small></li>').join('');
-    const fx = res.fixes.length ? '<ul class="kdw-fix">' + res.fixes.map((f) => '<li>' + esc(f) + '</li>').join('') + '</ul>' : '';
-    el.innerHTML = '<div class="kdw-res">' + steps + '<div class="kdw-grid"><div><canvas class="kdw-cv" aria-label="Lưới mũi tự vẽ, lặp 3 x 2"></canvas>' +
-      '<div class="kdw-sub">' + res.cells[0].length + ' kim × ' + res.cells.length + ' hàng · khung đỏ là một khối · lặp 3 × 2 · đúng tỉ lệ vải (số tạm)</div></div><div>' +
-      '<div class="kdw-via">' + esc(VIA[res.via] || '') + '</div><ul class="kdw-ck">' + ck + '</ul>' + fx +
-      '<div class="kdw-label l-' + res.label + '">' + esc(LBL[res.label]) + '<small>' + res.label + '</small></div>' +
-      '<div class="kdw-gate ' + (res.label === 'synthetic_draft' && res.checks.ok ? 'ok' : 'bad') + '">' + (res.label === 'synthetic_draft' && res.checks.ok ? 'Cho xuất .DAT kèm cảnh báo chưa dệt thử' : 'Khóa xuất .DAT tới khi thợ duyệt') + '</div>' +
-      '<div class="kdw-act">' + (res.via !== 'kho' ? '<button type="button" class="btn sm pri kdw-ok"' + (res.checks.ok ? '' : ' disabled') + '>Thợ duyệt → vào kho</button>' : '') +
-      '<button type="button" class="btn sm kdw-again">Nhờ Claude vẽ lại</button></div>' +
-      '<p class="kdw-msg">' + esc(res.message) + (res.notes.length ? ' <small>' + esc(res.notes.join(' · ')) + '</small>' : '') + '</p></div></div></div>';
-    paint(el.querySelector('.kdw-cv'), res.cells, res.colors, null, res.gauge);
-    const ok = el.querySelector('.kdw-ok');
-    if (ok) ok.addEventListener('click', () => { const e = approve(res); if (e) { ok.disabled = true; ok.textContent = 'Đã vào kho · gõ lại sẽ tìm thấy'; if (o.onApprove) o.onApprove(e); document.dispatchEvent(new CustomEvent('knitdraw:approved', {detail: e})); } });
-    el.querySelector('.kdw-again').addEventListener('click', () => mount(el, raw, {...o, preferModel: true}));
-    return res;
-  }
-
-  /** Giao kèo với tab (brain.js): {cells, colors, name, label} hoặc null khi không vẽ được. */
-  async function draw(query, opts) {
-    const r = await drawFull(query, opts);
-    if (!r.cells) return null;
-    return {cells: r.cells, colors: r.colors, name: r.subject, label: r.label, via: r.via, fixes: r.fixes, checks: r.checks, notes: r.notes, message: r.message};
-  }
-
-  window.KnitDraw = Object.freeze({recognize, lookup, draw, drawFull, approve, rasterize, finish, mount, paint, pictograms: () => SHAPES.map((p) => p.name),
-    canModel: async () => Boolean(await sampler())});
-
-  /* ---------- Thẻ thử trong tab Bộ não AI ---------- */
-  const CSS = '.kd #brain .kd-draw .kdw-in{display:flex;gap:8px;flex-wrap:wrap}.kd #brain .kd-draw .kdw-q{flex:1;min-width:180px;font:inherit;font-size:15px;padding:9px 12px;border:1px solid var(--color-border-line);border-radius:10px;background:var(--color-bg);color:var(--color-fg)}' +
-    '.kd #brain .kd-draw select{font:inherit;border:1px solid var(--color-border-line);border-radius:10px;background:var(--color-bg);color:var(--color-fg);padding:0 8px}' +
-    '.kd #brain .kd-draw .kdw-exs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}.kd #brain .kd-draw .kdw-ex{font:inherit;font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--color-border-line);background:var(--color-bg);color:var(--color-fg-muted);cursor:pointer}' +
-    '.kd #brain .kd-draw .kdw-steps{display:flex;flex-wrap:wrap;gap:6px 18px;list-style:none;padding:0;margin:0 0 10px;font-size:12.5px;color:var(--color-fg-muted)}.kd #brain .kd-draw .kdw-steps b{color:var(--color-fg);font-weight:600}' +
-    '.kd #brain .kd-draw .kdw-grid{display:grid;grid-template-columns:minmax(0,auto) minmax(220px,1fr);gap:16px;align-items:start}@media (max-width:720px){.kd #brain .kd-draw .kdw-grid{grid-template-columns:1fr}}' +
-    '.kd #brain .kd-draw .kdw-cv{max-width:100%;border-radius:8px;border:1px solid var(--color-border-line);image-rendering:pixelated}.kd #brain .kd-draw .kdw-sub,.kd #brain .kd-draw .kdw-note{font-size:12px;color:var(--color-fg-muted)}' +
-    '.kd #brain .kd-draw .kdw-via{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--color-fg-muted);margin-bottom:6px}' +
-    '.kd #brain .kd-draw .kdw-ck,.kd #brain .kd-draw .kdw-fix{list-style:none;padding:0;margin:0 0 8px;font-size:13px}.kd #brain .kd-draw .kdw-ck li{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;margin:3px 0}' +
-    '.kd #brain .kd-draw .kdw-ck i{width:8px;height:8px;border-radius:50%;background:var(--color-ok);flex:none}.kd #brain .kd-draw .kdw-ck .bad i{background:var(--color-bad)}.kd #brain .kd-draw .kdw-ck small{color:var(--color-fg-muted);flex-basis:100%;padding-left:14px}' +
-    '.kd #brain .kd-draw .kdw-fix li{font-size:12px;color:var(--color-fg-muted);padding-left:14px;position:relative}.kd #brain .kd-draw .kdw-fix li::before{content:"↻";position:absolute;left:0}' +
-    '.kd #brain .kd-draw .kdw-label{font-weight:600;color:var(--color-warn);margin:6px 0}.kd #brain .kd-draw .kdw-label.l-synthetic_draft{color:var(--color-ok)}.kd #brain .kd-draw .kdw-label small{display:block;font:400 11px ui-monospace,monospace;color:var(--color-fg-muted)}' +
-    '.kd #brain .kd-draw .kdw-gate{font-size:12.5px;padding:6px 10px;border-radius:8px;margin:6px 0;background:color-mix(in srgb,var(--color-bad) 12%,transparent)}.kd #brain .kd-draw .kdw-gate.ok{background:color-mix(in srgb,var(--color-ok) 14%,transparent)}' +
-    '.kd #brain .kd-draw .kdw-act{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.kd #brain .kd-draw .kdw-msg{font-size:13px;margin:6px 0 0}.kd #brain .kd-draw .kdw-msg.warn{color:var(--color-warn)}.kd #brain .kd-draw .kdw-msg.bad{color:var(--color-bad)}.kd #brain .kd-draw .kdw-msg small{color:var(--color-fg-muted)}' +
-    '.kd #brain .kd-draw .kdw-wait{font-size:13px;color:var(--color-fg-muted)}.kd #brain .kd-draw .kdw-mem{font-size:12px;color:var(--color-fg-muted)}';
-  function card() {
-    const brain = document.getElementById('brain'); if (!brain || brain.querySelector('.kd-draw')) return;
-    const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
-    const c = document.createElement('div'); c.className = 'card kd-draw';
-    c.innerHTML = '<h3>Tự vẽ khi kho chưa có <span class="mute">thử nghiệm</span></h3>' +
-      '<p class="kdw-note">Gõ con vật, đồ vật kho chưa có. Bộ não nhận diện chủ thể, tìm kho, nhờ Claude vẽ lưới mũi (không có model thì dùng ' + SHAPES.length + ' hình dựng sẵn), tự sửa cho qua bộ kiểm, gắn nhãn chưa dệt thử. Thợ duyệt thì vào kho với từ vừa gõ.</p>' +
-      '<div class="kdw-in"><input class="kdw-q" type="text" maxlength="120" placeholder="Ví dụ: con rùa" aria-label="Chủ thể cần vẽ"><select class="kdw-g" aria-label="Cỡ kim"><option>12G</option><option>7G</option></select><button type="button" class="btn pri kdw-run">Vẽ</button></div>' +
-      '<div class="kdw-exs">' + ['con rùa', 'con khủng long', 'con cá voi', 'tuần lộc đỏ nền kem', 'quả táo', 'cây xương rồng'].map((t) => '<button type="button" class="kdw-ex">' + t + '</button>').join('') + '</div>' +
-      '<div class="kdw-out" aria-live="polite"></div><div class="kdw-mem"></div>';
-    const lab = brain.querySelector('.bn-lab'); if (lab && lab.nextSibling) brain.insertBefore(c, lab.nextSibling); else brain.appendChild(c);
-    const out = c.querySelector('.kdw-out'); const q = c.querySelector('.kdw-q'); const g = c.querySelector('.kdw-g');
-    const memLine = () => { const m = loadMem(); c.querySelector('.kdw-mem').textContent = m.length ? 'Kho tự vẽ đã duyệt (máy này): ' + m.map((x) => x.name).join(', ') : ''; };
-    const go = (t, gauge) => { if (t) q.value = t; if (gauge) g.value = gauge; if (q.value.trim()) mount(out, q.value.trim(), {gauge: g.value, onApprove: memLine}); };
-    c.querySelector('.kdw-run').addEventListener('click', () => go());
-    q.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
-    c.addEventListener('click', (e) => { const b = e.target.closest('.kdw-ex'); if (b) go(b.textContent); });
-    memLine();
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', card); else card();
+  window.KnitDraw = Object.freeze({recognize, lookup, drawFull, rasterize, finish, pictograms: () => SHAPES.map((p) => p.name)});
 })();

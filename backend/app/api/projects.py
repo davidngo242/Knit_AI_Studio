@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 from typing import Any, Literal
+from urllib.parse import quote
 
-from fastapi import APIRouter, HTTPException, Query, Response
+from fastapi import APIRouter, File, Form, HTTPException, Query, Response, UploadFile
 from pydantic import BaseModel, Field, field_validator
 
 from app import db
+from app.library import dat_items
+from app.library.dat_items import DatItemError
 
 router = APIRouter(prefix="/api/projects", tags=["projects"])
 
@@ -79,10 +82,63 @@ class ProjectPatch(BaseModel):
         return _check_data(v)
 
 
+KINDS = {"app": ("app",), "dat": ("dat",), "all": ("app", "dat")}
+MAX_DAT_BYTES = 8 * 1024 * 1024
+
+
 @router.get("")
 def list_projects(q: str = Query("", max_length=100), gauge: Literal["7G", "12G"] | None = None,
-                  sort: Literal["new", "name"] = "new") -> list[dict]:
-    return db.list_projects(q.strip(), gauge, sort)
+                  sort: Literal["new", "name"] = "new",
+                  kind: Literal["app", "dat", "all"] = Query("app", description="app: mẫu vẽ trong app; dat: mẫu .DAT tải lên; all: cả hai")) -> list[dict]:
+    return db.list_projects(q.strip(), gauge, sort, KINDS[kind])
+
+
+def _read_dat_upload(file: UploadFile) -> bytes:
+    data = file.file.read(MAX_DAT_BYTES + 1)
+    if len(data) > MAX_DAT_BYTES:
+        raise HTTPException(413, "File .DAT quá lớn (tối đa 8 MB)")
+    if not data:
+        raise HTTPException(400, "File rỗng")
+    return data
+
+
+@router.post("/import-dat", status_code=201)
+def import_dat(file: UploadFile = File(...), name: str = Form("", max_length=120), gauge: Literal["7G", "12G"] = Form("12G"),
+               customer: str = Form("", max_length=120), tags: str = Form("", max_length=600),
+               verified: bool = Form(False, description="File đã dệt đạt ở xưởng")) -> dict:
+    """Nạp .DAT có sẵn vào thư viện thành mẫu kind "dat" (file gốc giữ nguyên trong thư mục mẫu)."""
+    data = _read_dat_upload(file)
+    stem = (file.filename or "").replace("\\", "/").rsplit("/", 1)[-1].rsplit(".", 1)[0]
+    title = name.strip() or stem or "Mẫu .DAT"
+    try:
+        return dat_items.import_dat(data, file.filename or "", title, gauge, customer,
+                                    [t.strip() for t in tags.split(",") if t.strip()], verified)
+    except DatItemError as e:
+        raise HTTPException(422, str(e)) from e
+
+
+@router.get("/{pid}/dat")
+def get_dat(pid: str, version: int = Query(0, ge=0, description="0 = file gốc; 1, 2… = bản đã lưu")) -> Response:
+    try:
+        data, name = dat_items.dat_file(pid, version)
+    except KeyError:
+        raise HTTPException(404, "Không tìm thấy mẫu")
+    except DatItemError as e:
+        raise HTTPException(422, str(e)) from e
+    return Response(content=data, media_type="application/octet-stream",
+                    headers={"Content-Disposition": f"attachment; filename*=UTF-8''{quote(name)}"})
+
+
+@router.post("/{pid}/dat/versions", status_code=201)
+def add_dat_version(pid: str, file: UploadFile = File(...), label: str = Form("", max_length=200)) -> dict:
+    """Lưu bản .DAT đã sửa (vd đã ghi chữ) thành file mới trong mẫu; không ghi đè bản nào."""
+    data = _read_dat_upload(file)
+    try:
+        return dat_items.add_version(pid, data, label)
+    except KeyError:
+        raise HTTPException(404, "Không tìm thấy mẫu")
+    except DatItemError as e:
+        raise HTTPException(422, str(e)) from e
 
 
 @router.post("", status_code=201)

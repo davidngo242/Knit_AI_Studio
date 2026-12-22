@@ -450,6 +450,7 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
                       onDone={(b) => { setWz((w) => ({ ...w, blockPick: b.id })); setMotifRev((n) => n + 1); app.toast(t("Đã thêm “{name}” vào kho họa tiết", { name: b.name })); }} />
                     <MotifUpload key={ai.intent.missing[0]} name0={ai.intent.missing[0]} gauge={pg}
                       onDone={(b) => { setWz((w) => ({ ...w, blockPick: b.id })); setMotifRev((n) => n + 1); app.toast(t("Đã thêm “{name}” vào kho họa tiết", { name: b.name })); }} />
+                    <a className="btn sm" href="#thu-vien/kho" style={{ marginTop: 8 }}><Icon n="lib" />{t("Mở Kho họa tiết")}</a>
                   </div>
                 )}
               </div>

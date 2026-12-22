@@ -5,6 +5,7 @@ import Icon from "../Icon";
 import { deleteMotif, listMotifs, motifImportDat, patchMotif, errorText, type MotifBlock } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import type { GaugeId } from "@/lib/knit/types";
+import MotifUpload from "./MotifUpload";
 
 /** Kho họa tiết (motif_blocks): khối cắt từ .DAT cũ chờ đặt tên, khối đã có tên, khối dựng sẵn. */
 export default function MotifKho({ online, toast }: { online: boolean | null; toast: (m: string) => void }) {
@@ -17,6 +18,7 @@ export default function MotifKho({ online, toast }: { online: boolean | null; to
   const [verified, setVerified] = useState(false);
   const [edit, setEdit] = useState<Record<string, { name: string; aliases: string }>>({});
   const [reload, setReload] = useState(0);
+  const [fromImage, setFromImage] = useState(false);
 
   useEffect(() => {
     if (online !== true) return;
@@ -85,13 +87,17 @@ export default function MotifKho({ online, toast }: { online: boolean | null; to
   return (
     <section style={{ marginTop: 28 }} aria-labelledby="khoT">
       <h2 id="khoT" style={{ fontSize: 19 }}>{t("Kho họa tiết")}</h2>
-      <p className="muted" style={{ fontSize: 13 }}>{t("Họa tiết có tên thì gõ ở Tạo mẫu mới là tìm thấy (có dấu, không dấu, gõ sai, tiếng Anh). Khối cắt từ .DAT cũ phải đặt tên mới dùng được: bỏ khối là logo hay chữ của khách.")}</p>
+      <p className="muted" style={{ fontSize: 13 }}>{t("Họa tiết có tên thì gõ ở Tạo mẫu mới là tìm thấy (có dấu, không dấu, gõ sai, tiếng Anh). Thêm bằng cách cắt từ .DAT cũ hoặc chuyển từ ảnh. Khối cắt từ .DAT cũ phải đặt tên mới dùng được: bỏ khối là logo hay chữ của khách.")}</p>
       <div className="row" style={{ gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
         <button className="btn sm" onClick={() => fileRef.current?.click()} disabled={busy}>{busy ? <span className="spin" /> : <Icon n="upload" />}{t("Cắt họa tiết từ .DAT cũ")}</button>
+        <button className="btn sm" aria-expanded={fromImage} onClick={() => setFromImage((v) => !v)}><Icon n="plus" />{t("Thêm họa tiết từ ảnh")}</button>
         <input ref={fileRef} type="file" accept=".dat,.DAT" hidden onChange={(e) => { importDat(e.target.files?.[0]); e.target.value = ""; }} />
         <select className="input" style={{ width: "auto" }} aria-label={t("Cỡ kim")} value={gauge} onChange={(e) => setGauge(e.target.value as GaugeId)}><option>12G</option><option>7G</option></select>
         <label className="muted" style={{ fontSize: 13 }}><input type="checkbox" checked={verified} onChange={(e) => setVerified(e.target.checked)} /> {t("File này đã dệt đạt ở xưởng")}</label>
       </div>
+      {fromImage && (
+        <MotifUpload key={gauge} name0="" gauge={gauge} onDone={(b) => { setFromImage(false); toast(t("Đã thêm “{name}” vào kho", { name: b.name })); setReload((n) => n + 1); }} />
+      )}
       {err && <div className="block err"><Icon n="alert" /><span>{err}</span></div>}
       {items === null && !err && <p className="muted"><span className="spin" /> {t("Đang tải kho họa tiết…")}</p>}
       {unnamed.length > 0 && <><div className="sec">{t("Chờ đặt tên ({n})", { n: unnamed.length })}</div><div className="lib">{unnamed.map(card)}</div></>}

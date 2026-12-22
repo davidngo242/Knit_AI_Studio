@@ -144,11 +144,13 @@ test("UI-008: datInspect and datWriteText call P4 endpoints with FormData and su
   }
 });
 
-test("UI-008: ExportView enforces experimental badge, verbatim warnings, conditional outside warning, and complete i18n", () => {
-  const src = fs.readFileSync(path.join(FRONTEND_ROOT, "src/components/views/ExportView.tsx"), "utf8");
+test("UI-008: DatTextPanel (Thư viện › mẫu .DAT) enforces experimental badge, verbatim warnings, conditional outside warning, and complete i18n", () => {
+  // Panel ghi chữ chuyển từ Xuất xưởng sang Thư viện mẫu (21/12): kiểm cùng các yêu cầu trên file mới.
+  const src = fs.readFileSync(path.join(FRONTEND_ROOT, "src/components/views/DatTextPanel.tsx"), "utf8");
+  const item = fs.readFileSync(path.join(FRONTEND_ROOT, "src/components/views/DatItemView.tsx"), "utf8");
 
   assert.ok(src.includes('t("Thử nghiệm, chưa dệt kiểm chứng")'), "Fixed experimental label missing");
-  assert.ok(src.includes('t("Ghi chữ vào bo cổ")'), "Collar text tab missing");
+  assert.ok(item.includes('"Ghi chữ bo cổ"'), "Collar text tab missing");
   assert.ok(src.includes("rep.warnings.map((w, idx) =>"), "Must render report.warnings verbatim");
   assert.ok(src.includes("rep.diff.changed") && src.includes("rep.diff.outside"), "Must display diff.changed & diff.outside");
   assert.ok(src.includes("rep.diff.outside !== 0"), "Outside warning must guard on diff.outside !== 0");

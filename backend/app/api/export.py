@@ -23,6 +23,7 @@ import zipfile
 from typing import Literal
 from urllib.parse import quote
 
+import cv2
 import numpy as np
 from engine.bmp_export import EXPORT_PROFILES, BmpExportError, encode_bmp
 from engine.export_pack import (
@@ -93,6 +94,10 @@ def _validate(req: PackageRequest) -> tuple[np.ndarray, dict]:
     if worst > hard_colors:
         row_no = len(per_row) - per_row.index(worst)
         raise HTTPException(422, f"Hàng {row_no} dùng {worst} màu, vượt {hard_colors} cò sợi")
+    # Mỗi file một mảnh (David 22/12): các vùng dệt rời nhau trên lưới là nhiều mảnh.
+    regions = cv2.connectedComponents((g >= 0).astype(np.uint8), connectivity=8)[0] - 1
+    if regions > 1:
+        raise HTTPException(422, f"Lưới chứa {regions} mảnh rời nhau: mỗi mảnh phải xuất một file riêng")
     return g, {"preset": preset, "max_colors": worst}
 
 

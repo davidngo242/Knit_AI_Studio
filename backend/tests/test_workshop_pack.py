@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 
 from engine import dat_io
+from engine.dat_text import find_pieces
 from engine.workshop_pack import build, main
 
 from tests.test_dat_text import bed, drawing, rib
@@ -19,14 +20,15 @@ def test_pack_for_one_file(tmp_path):
     assert r.ready and r.only_text_changed and r.check.ok
     d = out / r.folder
     names = {p.name for p in d.iterdir()}
-    assert names == {f"BO-{s}" for s in ("GOC.DAT", "KNITAI.DAT", "truoc.png", "sau.png", "bao-cao-so-o.md",
+    assert names == {f"BO-M02-PHU-{s}" for s in ("GOC.DAT", "KNITAI.DAT", "truoc.png", "sau.png", "bao-cao-so-o.md",
                                            "bao-cao-so-o.json", "bao-cao-kiem.txt", "bao-cao-kiem.json")}
-    assert (d / "BO-GOC.DAT").read_bytes() == src.read_bytes()
-    new = dat_io.read_dat((d / "BO-KNITAI.DAT").read_bytes())
+    old = dat_io.read_dat((d / "BO-M02-PHU-GOC.DAT").read_bytes())
+    assert len(find_pieces(old)) == 1  # one piece per file
+    new = dat_io.read_dat((d / "BO-M02-PHU-KNITAI.DAT").read_bytes())
     assert (new.cells != dat_io.read_dat(src.read_bytes()).cells).any()
-    rep = json.loads((d / "BO-bao-cao-so-o.json").read_text(encoding="utf-8"))
-    assert rep["diff"]["outside"] == 0 and "ĐẠT" in (d / "BO-bao-cao-so-o.md").read_text(encoding="utf-8")
-    assert json.loads((d / "BO-bao-cao-kiem.json").read_text(encoding="utf-8"))["source"] == "BO.DAT"
+    rep = json.loads((d / "BO-M02-PHU-bao-cao-so-o.json").read_text(encoding="utf-8"))
+    assert rep["diff"]["outside"] == 0 and "ĐẠT" in (d / "BO-M02-PHU-bao-cao-so-o.md").read_text(encoding="utf-8")
+    assert json.loads((d / "BO-M02-PHU-bao-cao-kiem.json").read_text(encoding="utf-8"))["source"] == "BO.DAT"
     summary = (out / "TONG-KET.md").read_text(encoding="utf-8")
     assert "BO.DAT" in summary and "thử nghiệm, chưa dệt kiểm chứng" in summary
     assert not list(out.rglob("*.000"))

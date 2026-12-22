@@ -321,7 +321,11 @@ def classify(img: DatImage) -> list[PieceKind]:
 def narrow_strips(img: DatImage) -> list[Piece]:
     """Framed strips too narrow for :data:`MIN_PIECE` (straps); they have no piece number."""
     known = {(p.x, p.y) for p in find_pieces(img)}
-    return [p for p in find_pieces(img, STRIP_MIN)
+    try:
+        tall = find_pieces(img, STRIP_MIN)
+    except DatTextError:  # every frame is shorter than a strip
+        return []
+    return [p for p in tall
             if p.option_line and p.width < MIN_PIECE[0] and (p.x, p.y) not in known]
 
 

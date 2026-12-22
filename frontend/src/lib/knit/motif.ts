@@ -173,7 +173,7 @@ export function hitPlace(P: Project, r: number, c: number): { i: number; k: numb
 /** Dời góc neo (r, c); Giữ chỗ cũ thì mọi bản dời theo cùng khoảng. */
 export function withAnchor(mo: PlacedMotif, r: number, c: number): PlacedMotif {
   const dr = r - mo.r, dc = c - mo.c;
-  return { ...mo, r, c, inst: mo.inst?.map(([y, x]) => [y + dr, x + dc] as [number, number]) };
+  return mo.inst ? { ...mo, r, c, inst: mo.inst.map(([y, x]) => [y + dr, x + dc] as [number, number]) } : { ...mo, r, c };
 }
 
 /** Dời riêng bản thứ k của Giữ chỗ cũ; bản đầu là góc neo nên (r, c) đi theo. */

@@ -41,7 +41,7 @@ export default function VariantsView() {
   const { job, setJob } = app;
   const [busy, setBusy] = useState<string | null>(null);
 
-  useEffect(() => { if (!job?.P) go("tao-moi/1", true); }, [job]);
+  useEffect(() => { if (!job?.P) go("tao-moi/" + app.wz.step, true); }, [job, app.wz.step]);
   if (!job?.P) return null;
   const P = job.P, G = job.o.gauge;
 
@@ -62,6 +62,7 @@ export default function VariantsView() {
       try { doc.serverId = await saveDoc(doc, G); saved = true; } catch (e) { saveErr = e; }
     }
     app.setDoc(doc);
+    if (!saved) app.setDirty(true);
     app.setSavedAt(saved ? hhmm() : null);
     setJob(null);
     app.setWz(() => freshWz());

@@ -90,7 +90,7 @@ export default function MotifPanel({ P, G, k, online, sel, onSelect, change, rem
 
   const doMerge = () => {
     const r = mergeMotifs(P, picked); if (!r) return;
-    setPick([]);
+    setMarked([]);
     setList(r.list, r.kept > 1 ? t("Đã gộp {n} họa tiết, giữ {k} bản", { n: picked.length, k: r.kept }) : t("Đã gộp {n} họa tiết thành một", { n: picked.length }), r.mo.id);
   };
   const doSplit = () => {
@@ -117,7 +117,7 @@ export default function MotifPanel({ P, G, k, online, sel, onSelect, change, rem
       <section className="pgroup" aria-labelledby="mo-layers">
         <div className="row" style={{ justifyContent: "space-between", gap: 6, marginBottom: 6 }}>
           <h3 id="mo-layers" style={{ margin: 0 }}>{t("Họa tiết trên mảnh")}</h3>
-          <button className={"btn sm" + (L ? "" : " primary")} onClick={() => { setPick([]); setNote(""); detect(); }} title={t("Tách lưới thành bo, nền, sọc và từng họa tiết. Gộp hoặc tách khi AI nhận sai.")}>{L ? t("Nhận diện lại") : t("Nhận diện họa tiết")}</button>
+          <button className={"btn sm" + (L ? "" : " primary")} onClick={() => { setMarked([]); setNote(""); detect(); }} title={t("Tách lưới thành bo, nền, sọc và từng họa tiết. Gộp hoặc tách khi AI nhận sai.")}>{L ? t("Nhận diện lại") : t("Nhận diện họa tiết")}</button>
         </div>
         {L ? <p className="muted" style={{ fontSize: 12.5, margin: "0 0 8px" }}>
           {t("Tách được {n} họa tiết · nền {c}", { n: list.length, c: colN(L.bg) })}{L.bands.length ? " · " + t("{n} dải sọc", { n: L.bands.length }) : ""}

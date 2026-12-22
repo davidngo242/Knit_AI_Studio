@@ -558,3 +558,9 @@ table.loc tbody tr{cursor:pointer}table.loc tbody tr:hover{background:var(--acce
   .appbar button .i{display:none}
   .bnav a{font-size:11px;padding:8px 2px}
 }
+/* Studio 5 bước (21/12) */
+.ssteps-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--line);flex-wrap:wrap;background:var(--surface)}
+.stepper.ssteps{margin:0}
+.ssteps li button{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px}
+.ssteps li button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:99px}
+.ssteps li.lock{opacity:.55}.ssteps li button:disabled{cursor:not-allowed}

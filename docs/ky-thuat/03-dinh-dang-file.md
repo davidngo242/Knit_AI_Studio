@@ -56,6 +56,25 @@ Vai trò theo help (`KnitPaintE.chm/Supplement/extension.htm`, `Standard/Save.ht
 - Chiều dọc (knitout_to_dat): đệm 5 hàng đáy, 3 hàng khởi động, các lượt dệt, 3 hàng kết, 1 hàng trống, hàng khai báo bề rộng (mã 1), đệm 6 hàng đỉnh. Trong `pm.zip` hàng bề rộng chỉ có ở 81/142 mảnh. [Đã kiểm chứng] số mảnh
 - Giá trị Option Line mặc định của xưởng: file 02 mục 4.
 
+### 2.3a Mảnh nào là thân, tay, cổ (22/12/2026)
+Code: `backend/engine/piece_kinds.py`, lệnh `python -m engine.piece_kinds FILE_HOẶC_THƯ_MỤC [-o OUT]`, ra ảnh tổng đánh số và báo cáo JSON. Số mảnh trùng số của `dat_text --list`. `.DAT` không ghi tên mảnh, nên nhãn là suy từ dáng và mã mũi, kèm mức chắc / khá / đoán. Thợ chưa chấm nhãn nào.
+
+Đọc 12 `.DAT` 12G của `pm.zip` (107 khung) [Đã kiểm chứng] bằng mắt trên ảnh, trừ chỗ ghi khác:
+- **Một khung có thể chứa hai chi tiết:** thân trước và thân sau thường dệt nối nhau trong một khung, ngăn nhau bằng bo gân mới. Đa số thân sau ở dưới (dệt trước); `MAU 9` ngược lại. Thân trước nhận ra nhờ dấu mở cổ ở giữa [Suy luận].
+- **Một chi tiết thường được vẽ nhiều lần:** bản còn mã package (2xx) và bản đã khai triển, cùng số kim, số ô mũi gần bằng nhau.
+
+| Nhãn | Dấu hiệu | Căn cứ |
+|---|---|---|
+| Thân | cao từ 300 hàng, thu vào ở nách rồi loe lại ở hàng cuối | dáng; giống `M1-TH.000` |
+| Tay | có bo, đỉnh thu nhỏ dần từng nấc | dáng; giống `M1-TAY.000` |
+| Cổ, dệt ống | mã 51/52 từ 15%, rộng hơn 200 kim | giống `M1-CO.000` |
+| Cổ, chữ V | đáy liền, trên tách hai cánh | `MAU 1` mảnh 4, 6, 9 giống `T1-CO.000` |
+| Cổ, bo gân | dải 1/2 ngang từ 200 kim | giống các file `-N` (`26AT01`, `AT04`); có thể nhầm với bo nách (`AT05-T`) |
+| Nẹp/trụ | dệt ống dưới 200 kim, hoặc dải mã 3 thấp | `M1-TRU.000` rộng 160 kim như `MAU 3` mảnh 8; `T1-NEP.000` rộng 302 kim như `MAU 1` mảnh 12–15 |
+| Phụ | còn lại | chưa biết |
+
+Ngưỡng chỉnh trên chính 12 file này, chưa thử trên file khác.
+
 ### 2.4 Giải mã 6 file `.DAT` do KnitPaint xưởng lưu (G0, 09/12/2026) [Đã kiểm chứng]
 Nguồn: BMP 8-bit của `samples/bmp/` → SDS-ONE Paint A-51 → Send to KnitPaint → Save, máy SES122S. File thật giữ ở thư mục chia sẻ `thong-so-may/g0/thu-nap-bmp-2026-12-09/my-samples/`; ghi chú quan sát và ảnh: `g0/ket-qua-thu-nap-bmp-2026-12-09.md`.
 

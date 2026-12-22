@@ -38,6 +38,14 @@ export function groundLayers(P: Project, m: number[][]): { bg: number; stripe: (
   return { bg, stripe };
 }
 
+const isHem = (P: Pick<Project, "rib" | "ribN" | "H">, r: number) => P.rib === "hem" && isRibRow(P, r);
+/** Màu nhiều mũi nhất của một hàng. */
+function rowTop(P: Project, m: number[][], r: number, def: number): number {
+  const k = new Map<number, number>();
+  for (let c = 0; c < P.W; c++) if (P.mask[r][c] && m[r][c] >= 0) k.set(m[r][c], (k.get(m[r][c]) ?? 0) + 1);
+  return most(k, def);
+}
+
 function components(P: Project, m: number[][], isObj: (r: number, c: number) => boolean): Comp[] {
   const { H, W } = P, lab = new Int32Array(H * W).fill(-1), out: Comp[] = [];
   for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
@@ -91,8 +99,10 @@ function kindOf(o: { w: number; h: number; strokes: number; fill: number }, W: n
 export function detectMotifs(P: Project, g: GridResult, flat: GridResult): { P: Project; edits: Edit[] } {
   const { H, W } = P, m = g.m;
   const { bg, stripe } = groundLayers(P, m);
-  const isObj = (r: number, c: number) => m[r][c] >= 0 && !isRibRow(P, r) && stripe[r] === undefined && m[r][c] !== bg;
-  const comps = components(P, m, isObj), col = (cp: Comp) => m[cp.cells[0][0]][cp.cells[0][1]];
+  // Bo gấu: màu chính của hàng bo là nền bo; phần còn lại chỉ lấy khi dính vào họa tiết ở thân, để họa tiết không bị cắt nửa (AG-099)
+  const hemTop = Array.from({ length: H }, (_, r) => (isHem(P, r) ? rowTop(P, m, r, bg) : -1));
+  const isObj = (r: number, c: number) => m[r][c] >= 0 && m[r][c] !== bg && (isHem(P, r) ? m[r][c] !== hemTop[r] : !isRibRow(P, r) && stripe[r] === undefined);
+  const comps = components(P, m, isObj).filter((cp) => !isHem(P, cp.r0)), col = (cp: Comp) => m[cp.cells[0][0]][cp.cells[0][1]];
 
   /* đốm nhỏ cạnh họa tiết lớn cùng màu đi theo họa tiết đó; đốm lẻ rất nhỏ đứng riêng thì giữ trên nền */
   const owner = comps.map((_, i) => i);
@@ -147,7 +157,7 @@ export function detectMotifs(P: Project, g: GridResult, flat: GridResult): { P: 
   /* nền mới: nướng ô do vật thể cũ / ô sửa tay tạo ra, rồi trả chỗ của họa tiết vừa nhấc về màu nền */
   const base = P.base.map((row) => row.slice());
   for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) if (m[r][c] >= 0 && m[r][c] !== flat.m[r][c]) base[r][c] = m[r][c];
-  for (const gr of use) for (const it of gr) for (const [r, c] of it.px) base[it.r0 + r][it.c0 + c] = bg;
+  for (const gr of use) for (const it of gr) for (const [r, c] of it.px) if (!isHem(P, it.r0 + r)) base[it.r0 + r][it.c0 + c] = bg; // trong bo gấu giữ nguyên: vật thể không vẽ lên bo
 
   const bands: Layers["bands"] = [];
   for (let r = 0; r < H; r++) {
@@ -246,6 +256,27 @@ export function splitMotif(P: Project, id: string): { list: PlacedMotif[]; first
 /** Tách được không (để khóa nút): nhóm nhiều bản, hoặc một bản có từ 2 vùng liền. */
 export const canSplit = (P: Project, mo: PlacedMotif) => (mo.rep === "orig" && (mo.inst?.length ?? 0) > 1) || (mo.strokes ?? 1) > 1 || !!splitMotif(P, mo.id);
 
+/* ---------- bo gấu ---------- */
+
+/** Vật thể có phần nằm trong bo gấu, chỗ không được vẽ hoa văn. Lặp một cột và lặp kín luôn chạy tới bo nên không báo. */
+export function onHem(P: Project): string[] {
+  if (P.rib !== "hem") return [];
+  const top = P.H - P.ribN;
+  return (P.motifs ?? []).filter((mo) => !mo.hidden && mo.rep !== "col" && mo.rep !== "fill" && placements(mo, P.W, P.H).some(([r0, c0]) =>
+    renderMotif(mo).some((row, y) => r0 + y >= top && r0 + y < P.H && row.some((v, x) => v >= 0 && !!P.mask[r0 + y][c0 + x])))).map((mo) => mo.id);
+}
+/** Bo gấu còn hình vẽ của ảnh gốc (có hàng dùng từ 2 màu). */
+export function hemDrawn(P: Project): boolean {
+  if (P.rib !== "hem") return false;
+  for (let r = P.H - P.ribN; r < P.H; r++) { const v = rowTop(P, P.base, r, 0); if (P.base[r].some((x, c) => P.mask[r][c] && x !== v)) return true; }
+  return false;
+}
+/** Làm trơn bo gấu: mỗi hàng về màu chính của hàng đó, bỏ ô sửa tay màu trong bo. */
+export function plainHem(P: Project, m: number[][], edits: Edit[]): { P: Project; edits: Edit[] } {
+  const base = P.base.map((row, r) => { if (!isHem(P, r)) return row; const v = rowTop(P, m, r, 0); return row.map((x, c) => (P.mask[r][c] ? v : x)); });
+  return { P: { ...P, base }, edits: edits.filter((e) => !isHem(P, e[0])) };
+}
+
 /* ---------- chồng lấn, gợi ý ---------- */
 
 /** Cặp vật thể chồng lên nhau [ở dưới, ở trên] và số mũi chồng. */
@@ -256,7 +287,7 @@ export function clashes(P: Project): [string, string, number][] {
     const g = renderMotif(mo), mine = new Set<number>();
     for (const [r0, c0] of placements(mo, P.W, P.H)) g.forEach((row, y) => row.forEach((v, x) => {
       const r = r0 + y, c = c0 + x;
-      if (v < 0 || r < 0 || c < 0 || r >= P.H || c >= P.W || !P.mask[r][c]) return;
+      if (v < 0 || r < 0 || c < 0 || r >= P.H || c >= P.W || !P.mask[r][c] || isHem(P, r)) return;
       const k = r * P.W + c, o = own.get(k);
       if (o && o !== mo.id && !mine.has(k)) n.set(o + "|" + mo.id, (n.get(o + "|" + mo.id) ?? 0) + 1);
       own.set(k, mo.id); mine.add(k);

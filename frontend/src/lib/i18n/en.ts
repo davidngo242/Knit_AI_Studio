@@ -1504,4 +1504,10 @@ export const EN: Record<string, string> = {
   "Lặp một hàng": "Repeat in a row",
   "Lặp một cột": "Repeat in a column",
   "Lặp kín": "Repeat all over",
+  "Chọn, kéo, phóng hoa văn (V)": "Select, drag, resize motifs (V)",
+  "Chọn hoa văn": "Select motif",
+  "{s} chạm bo gấu: hoa văn không dệt trong bo. Kéo lên trên bo để thấy đủ hình.": "{s} touches the hem rib: motifs are not knitted in the rib. Drag it above the rib to see the whole shape.",
+  "Bo gấu còn hình của ảnh gốc.": "The hem rib still shows the original image.",
+  "Làm trơn bo": "Clear the rib",
+  "Đã làm trơn bo gấu. Ctrl+Z để hoàn tác.": "Hem rib cleared. Ctrl+Z to undo.",
 };

@@ -8,7 +8,7 @@ import ParamField from "./ParamField";
 import { useLang } from "@/lib/i18n";
 import { errorText, getMotif, listMotifs, type MotifBlock } from "@/lib/api";
 import { MOTIF_MAX, MOTIF_MIN, renderMotif, resize, withAnchor } from "@/lib/knit/motif";
-import { adviceFor, canSplit, clashes, mergeMotifs, placeAt, quickSpots, setRep, splitMotif } from "@/lib/knit/layout";
+import { adviceFor, canSplit, clashes, hemDrawn, mergeMotifs, onHem, placeAt, quickSpots, setRep, splitMotif } from "@/lib/knit/layout";
 import { rowNo } from "@/lib/knit/checks";
 import type { GaugeInfo, MotifRep, PlacedMotif, Project } from "@/lib/knit/types";
 
@@ -19,6 +19,8 @@ interface Props {
   add: (b: { name: string; cells: number[][] }) => void; addColor: (hex: string) => void;
   /** Nhận diện (lại) mọi họa tiết trên lưới đang thấy. */
   detect: () => void;
+  /** Làm trơn bo gấu (bỏ phần hình của ảnh nằm trong bo). */
+  cleanHem: () => void;
   /** Thay cả danh sách vật thể (gộp, tách, ẩn, đổi cách đặt) thành một bước hoàn tác. */
   setList: (list: PlacedMotif[], msg: string, sel?: string | null) => void;
 }
@@ -39,7 +41,7 @@ function Thumb({ mo, pal }: { mo: PlacedMotif; pal: string[] }) {
   return <canvas ref={ref} className="othumb" aria-hidden="true" />;
 }
 
-export default function MotifPanel({ P, G, k, online, sel, onSelect, change, remove, duplicate, center, add, addColor, detect, setList }: Props) {
+export default function MotifPanel({ P, G, k, online, sel, onSelect, change, remove, duplicate, center, add, addColor, detect, cleanHem, setList }: Props) {
   const { t, lang } = useLang();
   const [lib, setLib] = useState<MotifBlock[] | null>(null);
   const [q, setQ] = useState("");
@@ -82,7 +84,7 @@ export default function MotifPanel({ P, G, k, online, sel, onSelect, change, rem
   };
   const list = P.motifs ?? [], L = P.layers;
   const picked = marked.filter((id) => list.some((x) => x.id === id));
-  const clash = clashes(P);
+  const clash = clashes(P), hem = L ? onHem(P) : [], hemPix = !!L && hemDrawn(P);
   const byId = (id: string) => list.find((x) => x.id === id);
   const colN = (v: number) => t(P.names[v] ?? "") || t("màu {n}", { n: v });
   const adv = sel ? adviceFor(P, sel) : null;
@@ -144,6 +146,10 @@ export default function MotifPanel({ P, G, k, online, sel, onSelect, change, rem
         {clash.slice(0, 3).map(([a, b]) => { const A = byId(a), B = byId(b); return A && B ? (
           <div key={a + b} className="block warn" style={{ marginTop: 8 }}><Icon n="alert" /><span>{t("{b} đang chồng lên {a}. Kéo ra chỗ khác, giảm cỡ hoặc tăng khoảng cách.", { a: label(A.name), b: label(B.name) })}</span></div>
         ) : null; })}
+        {(hem.length > 0 || hemPix) && <div className="block warn" style={{ marginTop: 8 }}><Icon n="alert" /><span>
+          {hem.length > 0 && <>{t("{s} chạm bo gấu: hoa văn không dệt trong bo. Kéo lên trên bo để thấy đủ hình.", { s: hem.slice(0, 3).map((id) => label(byId(id)!.name)).join(", ") + (hem.length > 3 ? "…" : "") })} </>}
+          {hemPix && <>{t("Bo gấu còn hình của ảnh gốc.")} <button className="linkb" onClick={cleanHem}>{t("Làm trơn bo")}</button></>}
+        </span></div>}
         {L && <details style={{ marginTop: 8, fontSize: 13 }}>
           <summary style={{ cursor: "pointer", fontWeight: 600, minHeight: 32 }}>{t("Lớp nền (không kéo)")}</summary>
           <ul className="cfg" style={{ marginTop: 6 }}>

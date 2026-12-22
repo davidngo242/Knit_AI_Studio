@@ -14,7 +14,7 @@ import { CODE_GROUPS, CODE_MAP, OPTION_LINES, isUnverified } from "@/lib/knit/st
 import { stitchSymbol } from "@/lib/knit/stitchSymbol";
 import { autoTuck, colorName, computeGrid, hex2, isRibRow, retuck } from "@/lib/knit/engine";
 import { MOTIF_MIN, absorbEdits, eachCell, figureIn, fromBlock, groundOf, hitPlace, lift, moveInst, newMotifId, pickFigure, placements, resize, rowsOf, withAnchor } from "@/lib/knit/motif";
-import { detectMotifs } from "@/lib/knit/layout";
+import { detectMotifs, plainHem } from "@/lib/knit/layout";
 import { blankProject, editReq, lostCells, refit } from "@/lib/knit/pieceShape";
 import { simTo } from "@/lib/knit/render";
 import { defaultRatio, saveDoc } from "@/lib/knit/docio";
@@ -84,7 +84,7 @@ function knob(m: PlacedMotif, sx: number, sy: number, z: number, rowH: number): 
 
 function Studio() {
   const app = useApp();
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const doc = app.doc!;
   const P = doc.P, W = P.W, H = P.H, G = app.gauges[P.gauge];
   const [cbg, setCbgS] = useState<"grey" | "dark">(() => { try { return localStorage.getItem("knitai.canvasBg") === "dark" ? "dark" : "grey"; } catch { return "grey"; } });
@@ -103,7 +103,10 @@ function Studio() {
   const [aiFilter, setAiFilter] = useState<Level | "all">("all");
   const [aiSel, setAiSel] = useState(0);
   const [hover, setHover] = useState<[number, number] | null>(null);
-  const [status, setStatus] = useState("");
+  // Thông báo lưu kèm ngôn ngữ lúc báo: đổi Việt/Anh thì câu cũ tự ẩn thay vì hiện sai ngôn ngữ (AG-101)
+  const [said, setSaid] = useState({ lang, text: "" });
+  const setStatus = (text: string) => setSaid({ lang, text });
+  const status = said.lang === lang ? said.text : "";
   const [advice, setAdvice] = useState<{ key: string; a: Advice | null; err?: string } | null>(null);
   const [saving, setSaving] = useState(false);
   const [lock, setLock] = useState<Lock>(NO_LOCK);
@@ -257,6 +260,13 @@ function Studio() {
     pushSnap({ P: r.P, set, edits: r.edits, sedits: doc.sedits });
     setMoSel(r.P.motifs?.[0]?.id ?? null); setTool("move"); setTab("motif");
     const msg = t("AI đã nhận diện {n} họa tiết", { n: r.P.motifs?.length ?? 0 });
+    setStatus(msg); app.toast(msg);
+  };
+  /** Bỏ phần hình của ảnh nằm trong bo gấu, một bước hoàn tác. */
+  const cleanHem = () => {
+    const r = plainHem(P, g.m, doc.edits), rows = new Set(Array.from({ length: P.ribN }, (_, i) => H - 1 - i));
+    pushSnap({ P: r.P, set, edits: r.edits, sedits: retuck(r.P, set, r.edits, doc.sedits, rows) });
+    const msg = t("Đã làm trơn bo gấu. Ctrl+Z để hoàn tác.");
     setStatus(msg); app.toast(msg);
   };
   const liftCells = (cells: [number, number][], ground: number): PlacedMotif | null => {
@@ -870,7 +880,7 @@ function Studio() {
             {tab === "motif" && (
               <MotifPanel P={P} G={G} k={g.k} online={app.online} sel={ghost ?? moCur} onSelect={(id) => { setMoSel(id); if (id) setTool("move"); }} change={putMotif} remove={() => moCur && putMotif(null, moCur.id)}
                 duplicate={dupMotif} center={() => moCur && putMotif(withAnchor(moCur, moCur.r, Math.floor((W - moCur.w) / 2)))} add={addMotif} addColor={addColor}
-                detect={detectAll} setList={setMotifs} />
+                detect={detectAll} cleanHem={cleanHem} setList={setMotifs} />
             )}
             {tab === "piece" && P.shape && <PiecePanel key={P.shape.part + P.shape.size} P={P} shape={P.shape} refit={refitPiece} toSize={toSize} toPart={toPart} />}
             {tab === "quick" && (

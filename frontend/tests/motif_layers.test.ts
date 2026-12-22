@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { computeGrid, stitchBase } from "@/lib/knit/engine";
-import { clashes, detectMotifs, mergeMotifs, placeAt, setRep, splitMotif, adviceFor } from "@/lib/knit/layout";
+import { clashes, detectMotifs, hemDrawn, mergeMotifs, onHem, placeAt, plainHem, setRep, splitMotif, adviceFor } from "@/lib/knit/layout";
 import { eachCell, hitPlace, moveInst, placements, renderMotif, resize, withAnchor } from "@/lib/knit/motif";
 import type { PlacedMotif, Project, RGB } from "@/lib/knit/types";
 
@@ -112,4 +112,31 @@ test("Bố trí: báo chồng lấn, gợi ý cách đặt và vị trí nhanh",
   assert.deepEqual(placeAt(P, txt, 0.5), { r: txt.r, c: Math.round(20 - txt.w / 2) });
   const r = setRep([dia, { ...txt, name: "Hình thoi (cắt ở mép)" }], dia.id, "fill");
   assert.equal(r.hidden, 1);
+});
+
+test("Bố trí: họa tiết đè bo gấu được nhận đủ hình, kéo lên là thấy đủ, làm trơn được bo (AG-099)", () => {
+  const P0: Project = { ...sample(), rib: "hem", ribN: 10 }; // bo từ hàng 10: hình thoi (hàng 7 đến 11) nằm một nửa trong bo
+  P0.sbase = stitchBase(P0);
+  const { g, P } = detect(P0), dia = P.motifs!.find((m) => m.kind === "diamond")!;
+  assert.deepEqual([dia.w, dia.h, dia.inst!.length], [5, 5, 2]); // đủ hình, không chỉ phần trên bo
+  assert.equal(P.motifs!.length, 1); // hình chỉ nằm trong bo thì để nguyên
+  assert.deepEqual(computeGrid(P, SET, [], []).m, g.m); // lưới nhìn thấy không đổi
+  assert.deepEqual(onHem(P), [dia.id]);
+  const up = { ...P, motifs: [withAnchor(dia, 4, 5)] }, m = computeGrid(up, SET, [], []).m;
+  assert.equal(m[8][7], 1); // đáy hình thoi hiện ra trên bo
+  assert.deepEqual(onHem(up), []);
+  assert.equal(hemDrawn(up), true);
+  const r = plainHem(up, m, [[15, 3, 2], [5, 30, 1]]);
+  assert.equal(hemDrawn(r.P), false);
+  assert.deepEqual(r.edits, [[5, 30, 1]]);
+  assert.deepEqual(computeGrid(r.P, SET, [], []).m.slice(0, 10), m.slice(0, 10)); // phần thân giữ nguyên
+});
+
+test("Bố trí: bo gấu khác màu thân không bị coi là họa tiết", () => {
+  const P0: Project = { ...sample(), rib: "hem", ribN: 4 };
+  for (let r = 16; r < 20; r++) P0.base[r].fill(3);
+  P0.sbase = stitchBase(P0);
+  const { P } = detect(P0);
+  assert.ok(P.motifs!.every((m) => m.r + m.h <= 16));
+  assert.equal(hemDrawn(P), false);
 });

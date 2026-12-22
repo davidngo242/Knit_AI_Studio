@@ -566,3 +566,4 @@ table.loc tbody tr{cursor:pointer}table.loc tbody tr:hover{background:var(--acce
   .appbar button .i{display:none}
   .bnav a{font-size:11px;padding:8px 2px}
 }
+.block.info{background:var(--info-soft);color:var(--info)}

@@ -47,7 +47,7 @@ function Shell() {
     return () => window.removeEventListener("keydown", h);
   }, []);
 
-  const studioActive = route === "studio" && !!app.doc;
+  const studioActive = route === "studio" && parts[1] !== "dat" && !!app.doc;
   const aiTask = app.ai?.tasks?.parse;
   const nav: [Route, string, string, string][] = [
     ["thu-vien", "lib", t("Thư viện mẫu"), t("Mẫu của xưởng")],
@@ -124,7 +124,7 @@ function Shell() {
           {route === "tao-moi" && <WizardView stepParam={parts[1]} />}
           {route === "dang-tao" && <ProcessingView />}
           {route === "phuong-an" && <VariantsView />}
-          {route === "studio" && <StudioView />}
+          {route === "studio" && (parts[1] === "dat" && parts[2] ? <DatItemView key={parts[2]} id={decodeURIComponent(parts[2])} /> : <StudioView />)}
           {route === "tinh-dang" && <ShapingView />}
           {route === "xuat" && <ExportView />}
           {route === "cai-dat" && <SettingsView />}

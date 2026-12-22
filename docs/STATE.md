@@ -63,7 +63,7 @@ Test gần nhất: `pytest -q` 1088 pass, 2 skip, 1 xfail (22/12); G1-EVAL 20/20
 | Quy tắc, quy ước repo, chọn model | `CLAUDE.md`; thủ tục theo việc ở `docs/agent/` |
 | Thiết kế, quyết định, tiến độ | `docs/spec-knit-ai-design.html` (A5, B1–B4, P4); đọc một mục: `python scripts/spec_section.py a5` |
 | Bộ não AI | `docs/bo-nao/dac-ta-engine-boi-canh-va-fine-tune.html`, `docs/bo-nao/kho-tri-thuc-ky-thuat.md` |
-| Tìm code | `graphify def/callers/outline` (`.claude/CLAUDE.md`) |
+| Tìm code, đọc code cùng tài liệu | `graphify def/callers/outline` (`.claude/CLAUDE.md`); đọc trong Obsidian: `docs/obsidian.md` (mục lục code ↔ tài liệu, `scripts/graphify/obsidian_refresh.sh`) |
 | Issue, phiếu Antigravity | `docs/test-log/ISSUES.md` (còn mở), `docs/test-log/ISSUES-da-dong.md` (đã đóng, tách 22/12), `docs/tasks/agent/README.md` |
 | Tri thức kỹ thuật (bản đọc) | Trang Claude https://claude.ai/artifact/LtFeQDGpUvvMacxuMxH53u, dựng từ `docs/ky-thuat/*.md` (nguồn, Bộ não đọc); HTML không còn commit (David 22/12); dựng bằng `scripts/docs/build_ky_thuat_html.py`. Script chấm điểm ở `scripts/eval/` |
 | Kỹ thuật `.DAT`, máy xưởng | `docs/ky-thuat/`, `docs/g0/`, `docs/thong-so-may/`, `presets/machines.json` |

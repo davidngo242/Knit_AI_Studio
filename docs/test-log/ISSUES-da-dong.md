@@ -94,6 +94,7 @@ Tách từ `ISSUES.md` ngày 22/12/2026, giữ nguyên nội dung. Chỉ tra c�
 | AG-095 | Đề xuất sửa | Thấp | Đã sửa (PR #237) | UI-014: Ở English `1366×768`, hàng checkbox `"Use"` lệch `+18 px` trên 3 thẻ `12G` ở bước 2 và thanh nút chân bước 1 tràn `24 px` dưới nếp gấp `768 px` |
 | AG-096 | Bug | Thấp | Đã sửa PR #259 (huy hiệu ngắn, thẻ máy gập, rail gọn ở màn ≤ 900 px cao); chờ đo lại TEST-006 | TEST-005 (PR #238/#241): Rail trái hồi quy tương phản dòng phụ mục đang chọn (`#d7e3ff` trên `#2a63d6`, `4.23:1`), huy hiệu `10.5px` và nhóm 2 gập 2 dòng, thẻ `.machine` đẩy 2 nút cuối quá `768 px` ở `1366×768` |
 | AG-097 | Bug | Thấp | Đã sửa PR #259 (thanh trên gọn ở ≤ 480 px, thanh dưới nhãn ngắn); chờ đo lại TEST-006 | TEST-005 (PR #241): Màn hẹp `390×844` tràn cắt nút `"Giải thích"`/`"Explain"` trên `.appbar` và cắt đáy nhãn 2–3 dòng trong `.bnav` 5 cột (`800×768` đạt) |
+| AG-098 | Bug | Cao | Đã sửa (22/12, UI-010) | Gói xuất bỏ cả lớp mũi, phiếu ghi sai số sợi dài (xác nhận 22/12); TEST-005 (PR #240): `#xuat` và `checks.ts` chưa cảnh báo khi có mã điều khiển `99/231/232/243` (`"Không đi ra máy"` / `"Chưa kiểm trên máy xưởng"`) trên lớp mũi; gói `.zip` chỉ xuất lưới màu `g.m` |
 
 ---
 
@@ -2044,3 +2045,23 @@ Tách từ `ISSUES.md` ngày 22/12/2026, giữ nguyên nội dung. Chỉ tra c�
 - Bằng chứng: `frontend/src/app/globals.css:319-328`; báo cáo `docs/test-log/thu-rail-ma-dieu-khien-2026-12-21.md` (mục 6). Ảnh: `docs/test-log/img/test-005-narrow-390-vi.png`, `docs/test-log/img/test-005-narrow-390-en.png`.
 - Gợi ý giải pháp: Nếu cần hỗ trợ màn `390 px`, ẩn nhãn chữ hoặc rút gọn gap/padding nút trên `.appbar` dưới `@media(max-width:480px)` và dùng nhãn ngắn riêng cho `.bnav` (hoặc `overflow: visible` + `min-height` đủ dòng).
 - Trạng thái: Đã sửa PR #259 (22/12): ở `<= 480px` tên app trên `.appbar` ẩn (trình đọc màn hình vẫn đọc), icon trong nút chữ ẩn, `.bnav` nhãn ngắn (Thư viện, Tạo mới, Studio, Nhảy size, Xuất). Ước tính bề rộng chưa đo trình duyệt: chờ TEST-006
+
+### AG-098 TEST-005 (PR #240): `#xuat` và `checks.ts` chưa cảnh báo khi có mã điều khiển `99/231/232/243` trên lớp mũi; gói `.zip` chỉ xuất lưới màu `g.m`
+- Ngày giờ (giờ VN), máy: 21/12/2026 12:44 (UTC+7), devbox (`TEST-005`)
+- Loại: Bug
+- Mức độ: Cao (nâng từ Nghi vấn 22/12/2026)
+- Xác nhận 22/12/2026 (Claude): gói xuất mất toàn bộ lớp mũi, không riêng mã điều khiển. Lưới thử 60 × 40, 2 màu, sọc 10 kim, ngưỡng 5: có 160 sợi dài, chèn 160 mũi bắt sợi, phiếu ghi 0; lưới màu `g.m` trong file không đổi nên đọc lại vẫn đủ 160 sợi dài. Sửa cần chốt cách đưa lớp mũi ra máy (BMP mỗi ô chỉ chứa một mã).
+- Vị trí: `frontend/src/components/views/ExportView.tsx:112-117`; `frontend/src/lib/knit/checks.ts`; màn `#xuat`
+- Cách tái hiện:
+  1. Tạo mẫu từ ảnh mẫu sẵn (`Ảnh mảnh len bông tuyết`), vào `#studio` → `Chuyên sâu` / `Expert`.
+  2. Chấm 4 mã nhóm `control` (`99, 231, 232, 243`) bằng Bút (`P`) lên lớp mũi (`g.S` / `sedits`), kiểm `AI kiểm` và mở màn `#xuat` Tab 1 (VI & EN).
+  3. Gọi HTTP `POST /api/export/package` và kiểm tra danh sách file và các khóa trong `*-luoi.json` của gói `.zip`.
+- Thực tế / Mong đợi:
+  - Thực tế:
+    1. Trong `stitch-codes.json`, mã `99` có ghi chú `"Chưa kiểm trên máy xưởng"` và mã `231, 232, 243` đều có ghi chú `"Không đi ra máy"`.
+    2. Cả `AI kiểm` lẫn màn `#xuat` (VI & EN) **không hiển thị cảnh báo hay chặn xuất** nào nhắc tới `99, 231, 232, 243` (lỗi `Float dài` hàng 177 kim 28 xuất hiện do chấm `99` ghi đè 1 mũi bắt sợi tự động, không phải do kiểm mã điều khiển).
+    3. `ExportView.tsx:112-117` chỉ gửi `grid: g.m` (chỉ số màu sợi), không gửi `g.S`/`sedits`. File `*-luoi.json` trong `.zip` (`200 OK`) chỉ có khóa `['sheet', 'outside_index', 'outside_code', 'code_offset', 'grid', 'machine_profile']` (`has_sedits=False`, `has_stitch=False`); hiện chưa có xuất `.DAT` thân áo.
+  - Mong đợi (nghi vấn cần David/Claude chốt thiết kế): không khẳng định lỗi engine; cần chốt xem khi sau này nối xuất `.DAT` (hoặc ngay ở `#xuat` hiện tại) có nên cảnh báo/ghi chú khi bản vẽ chứa mã có nhãn `"Không đi ra máy"` / `"Chưa kiểm trên máy xưởng"` hay không.
+- Bằng chứng: `frontend/src/components/views/ExportView.tsx:112-117`; kiểm HTTP `POST /api/export/package` (`200 OK`, 4 file `.bmp`, `-phieu-thong-so.pdf`, `-luoi.json`, `-mockup.png`, không chứa `sedits`/mã mũi); `POST /api/projects` (`201`) → `GET /api/projects/{id}` (`200`) xác nhận `data.sedits == [[0,0,99],[0,1,231],[0,2,232],[0,3,243]]` vẫn lưu đúng. Ảnh: `docs/test-log/img/test-005-control-vi.png`, `docs/test-log/img/test-005-control-en.png`, `docs/test-log/img/test-005-export-vi.png`, `docs/test-log/img/test-005-export-en.png`.
+- Gợi ý giải pháp: Ghi rõ ở `#xuat` (hoặc `checks.ts` dạng thông tin/cảnh báo) nếu bản vẽ có `sedits` chứa mã nhóm `control` (`99/231/232/243`), nhắc người dùng rằng gói BMP hiện chỉ xuất màu sợi và các mã `231/232/243` mang nhãn `"Không đi ra máy"`.
+- Trạng thái: Đã sửa 22/12/2026: gói có `.DAT` đủ lớp màu và lớp mũi (`docs/ky-thuat/03-dinh-dang-file.md` mục 2.7); phiếu đếm từ file; lưới 60 × 40 ở trên ra 0 sợi dài và 160 mũi bắt sợi, đúng như file; `checks.ts` và API chặn mã từ 100 trở lên, mã 99 cảnh báo. Chưa mở trong KnitPaint

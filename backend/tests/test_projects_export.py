@@ -118,7 +118,7 @@ def test_export_package_contents():
     assert r.headers["x-package-name"] == "12G-BOCOANPHAT.zip"
     z = zipfile.ZipFile(io.BytesIO(r.content))
     names = set(z.namelist())
-    assert names == {"12G-BOCOANPHAT.bmp", "12G-BOCOANPHAT-phieu-thong-so.pdf",
+    assert names == {"12G-BOCOANPHAT.DAT", "12G-BOCOANPHAT.bmp", "12G-BOCOANPHAT-phieu-thong-so.pdf",
                      "12G-BOCOANPHAT-luoi.json", "12G-BOCOANPHAT-mockup.png"}
     bmp = z.read("12G-BOCOANPHAT.bmp")
     info = read_bmp_info(bmp)

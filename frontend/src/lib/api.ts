@@ -1,5 +1,5 @@
 import { FALLBACK_GAUGES } from "./knit/constants";
-import type { GaugeId, GaugeInfo, Motif, PieceId } from "./knit/types";
+import type { BackStyle, GaugeId, GaugeInfo, Motif, PieceId } from "./knit/types";
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
 
@@ -259,6 +259,8 @@ export const reindexStorage = () => req<StorageInfo>("/api/settings/storage/rein
 export interface PackageIn {
   project_id: string | null; name: string; customer: string; yarn_type?: string; code?: string; piece: string; gauge: GaugeId; machine: string;
   wcm: number; hcm: number; grid: number[][]; palette: string[]; color_names: string[]; yarn_codes: string[];
+  /** Lớp mũi, và lớp mũi trước khi thêm mũi bắt sợi: cùng khổ với grid, ghi vào file .DAT. */
+  stitches: number[][]; base_stitches: number[][]; back: BackStyle;
   float_limit: number; float_count: number; warnings: string[]; origin: string; mockup_png: string | null;
 }
 export async function exportPackage(body: PackageIn): Promise<{ blob: Blob; name: string }> {

@@ -103,7 +103,7 @@ function StudioExportPanel({ doc, g }: { doc: ExportDoc; g: ExportGrid }) {
       const k = g.k;
       const { blob, name } = await exportPackage({
         project_id: id, name: P.name, customer: P.customer, yarn_type: yarnType.trim(), code: code.trim(), piece: pieceOf(P.piece).n, gauge: P.gauge, machine,
-        wcm: P.wcm, hcm: P.hcm, grid: g.m, palette: P.pal.slice(0, k), color_names: P.names.slice(0, k),
+        wcm: P.wcm, hcm: P.hcm, grid: g.m, stitches: g.S, base_stitches: P.sbase, back: doc.set.back ?? "float", palette: P.pal.slice(0, k), color_names: P.names.slice(0, k),
         yarn_codes: Array.from({ length: k }, (_, i) => doc.yarn[i] ?? ""), float_limit: doc.set.fl, float_count: g.list.length,
         warnings: warnsVi.map((w) => `${w.t}: ${w.d}`).slice(0, 20), origin: P.origin.slice(0, 300), mockup_png: sim.toDataURL("image/png"),
       });
@@ -152,12 +152,13 @@ function StudioExportPanel({ doc, g }: { doc: ExportDoc; g: ExportGrid }) {
             <div className="field" style={{ marginTop: 10 }}><label htmlFor="xYarn">{t("Loại sợi (không bắt buộc, ghi lên phiếu)")}</label>
               <input className="input" id="xYarn" autoComplete="off" maxLength={80} value={yarnType} onChange={(e) => setYarnType(e.target.value)} /></div>
             <ul className="files" style={{ marginTop: 14 }}>
-              <li><span title={`${nm}.bmp`}>{breakFileName(`${nm}.bmp`)}</span><span className="muted">{t("BMP 8-bit · {w}×{h} · ô ngoài mảnh = mã {k} (trắng)", { w: P.W, h: P.H, k: g.k + BMP_INDEX_OFFSET })}</span></li>
+              <li><span title={`${nm}.DAT`}>{breakFileName(`${nm}.DAT`)}</span><span className="muted">{t("bản vẽ KnitPaint của mảnh này, đủ lớp màu và lớp mũi; mỗi màu một hàng vẽ, số cò ở cột R3. Thợ đặt Option Line và chạy Auto Process")}</span></li>
+              <li><span title={`${nm}.bmp`}>{breakFileName(`${nm}.bmp`)}</span><span className="muted">{t("chỉ lớp màu · BMP 8-bit · {w}×{h} · ô ngoài mảnh = mã {k} (trắng)", { w: P.W, h: P.H, k: g.k + BMP_INDEX_OFFSET })}</span></li>
               <li><span title={`${nm}-mockup.png`}>{breakFileName(`${nm}-mockup.png`)}</span><span className="muted">{t("ảnh mô phỏng gửi khách")}</span></li>
-              <li><span title={`${nm}-phieu-thong-so.pdf`}>{breakFileName(`${nm}-phieu-thong-so.pdf`)}</span><span className="muted">{t("phiếu thông số, in được")}</span></li>
+              <li><span title={`${nm}-phieu-thong-so.pdf`}>{breakFileName(`${nm}-phieu-thong-so.pdf`)}</span><span className="muted">{t("phiếu thông số in được, số đọc lại từ file .DAT")}</span></li>
               <li><span title={`${nm}-luoi.json`}>{breakFileName(`${nm}-luoi.json`)}</span><span className="muted">{t("lưới + bảng màu để nạp lại")}</span></li>
-              <li className="off"><span title={`${nm}.dat`}>{breakFileName(`${nm}.dat`)}</span><span className="muted">{t("gói này chưa xuất .DAT thân áo; ghi chữ bo cổ vào .DAT có sẵn: nạp .DAT vào Thư viện mẫu rồi mở mẫu đó")}</span></li>
             </ul>
+            {(doc.set.back ?? "float") !== "float" && <p className="muted" style={{ margin: "10px 0 0", fontSize: 13 }}>{t("Kiểu mặt sau đang chọn chưa vẽ trong file .DAT, thợ phải dựng trong KnitPaint. Phiếu đếm sợi dài theo file.")}</p>}
             <div style={{ marginTop: 12 }}>
               {block ? <div className="block err" id="xBlockMsg"><Icon n="alert" /><span>{t("Còn {n} lỗi chặn, sửa xong mới tải được", { n: blockN })}</span></div>
                 : warns.length ? <div className="block warn"><Icon n="alert" /><span>{t("Tải được, nhưng còn mục vàng nên xem lại trước khi gửi thợ máy.")}</span></div>

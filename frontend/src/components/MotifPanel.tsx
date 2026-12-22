@@ -47,7 +47,7 @@ export default function MotifPanel({ P, G, k, online, sel, onSelect, change, rem
   const [err, setErr] = useState("");
   const [lockRatio, setLockRatio] = useState(true);
   const [color, setColor] = useState("#b3262e");
-  const [pick, setPick] = useState<string[]>([]);
+  const [marked, setMarked] = useState<string[]>([]);
   const [note, setNote] = useState("");
 
   useEffect(() => {
@@ -81,7 +81,7 @@ export default function MotifPanel({ P, G, k, online, sel, onSelect, change, rem
     return t(m[1]) + (m[2] ? " " + t("(cắt ở mép)") : "") + (m[3] ?? "");
   };
   const list = P.motifs ?? [], L = P.layers;
-  const picked = pick.filter((id) => list.some((x) => x.id === id));
+  const picked = marked.filter((id) => list.some((x) => x.id === id));
   const clash = clashes(P);
   const byId = (id: string) => list.find((x) => x.id === id);
   const colN = (v: number) => t(P.names[v] ?? "") || t("màu {n}", { n: v });
@@ -126,7 +126,7 @@ export default function MotifPanel({ P, G, k, online, sel, onSelect, change, rem
         {list.length > 0 && <div className="olist" role="list">
           {list.map((x) => (
             <div key={x.id} role="listitem" className={"orow" + (x.id === sel?.id ? " on" : "") + (x.hidden ? " off" : "")}>
-              <input type="checkbox" checked={pick.includes(x.id)} aria-label={t("Chọn {s} để gộp", { s: label(x.name) })} onChange={(e) => setPick(e.target.checked ? [...pick, x.id] : pick.filter((y) => y !== x.id))} />
+              <input type="checkbox" checked={marked.includes(x.id)} aria-label={t("Chọn {s} để gộp", { s: label(x.name) })} onChange={(e) => setMarked(e.target.checked ? [...marked, x.id] : marked.filter((y) => y !== x.id))} />
               <button className="osel" aria-pressed={x.id === sel?.id} onClick={() => onSelect(x.id === sel?.id ? null : x.id)}>
                 <Thumb mo={x} pal={P.pal} />
                 <span><b>{label(x.name)}</b>{x.rep === "orig" && (x.inst?.length ?? 1) > 1 && <span className="muted"> ×{x.inst!.length}</span>}

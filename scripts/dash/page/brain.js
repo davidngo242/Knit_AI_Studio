@@ -354,7 +354,7 @@
     const drawn = it.missing.length && o.drawn ? o.drawn : null;
     if (drawn) { rec = drawn; src = 'draw'; }
     else if (it.blockId) { rec = KHO.recs.find((r) => r.id === it.blockId); src = 'block'; }
-    if (rec && rec.cells) { cells = mk(H, W, (x, y) => rec.cells[y % rec.height][x % rec.width]); fl = rec.float && rec.float[gauge] ? rec.float[gauge] : floatReport(rec.cells, gauge); }
+    if (rec && rec.cells) { cells = mk(Math.max(H, drawn ? rec.height : 0), W, (x, y) => rec.cells[y % rec.height][x % rec.width]); fl = rec.float && rec.float[gauge] ? rec.float[gauge] : floatReport(rec.cells, gauge); }
     else if (it.text) { const tc = textCells(it.text); src = 'text'; if (tc) { cells = mk(H, W, () => 0); const x0 = Math.max(0, (W - tc[0].length) >> 1), y0 = (H - 7) >> 1; tc.forEach((r, y) => r.forEach((v, x) => { if (x0 + x < W) cells[y0 + y][x0 + x] = v; })); fl = floatReport(tc, gauge); } }
     else if (it.motifFound && it.motif) { src = 'engine'; rec = M.seeds.find((r) => r.motif === it.motif) || null; cells = engineCells(it.motif, W, H); if (cells) { const [mx, over] = longestFloat(cells, M.float_limit[gauge]); fl = {limit: M.float_limit[gauge], max_float: mx, runs_over: over, ok: over === 0, est: true}; } }
     const bo = it.piece && BO.includes(it.piece);
@@ -422,8 +422,9 @@
   function paint(cv, r) {
     const G = r.cells; const H = G.length, W = G[0].length; let ctx = null; try { ctx = cv.getContext('2d'); } catch (e) { ctx = null; } if (!ctx || !ctx.fillRect) return;
     const cols = r.drawn && r.drawn.colors ? r.drawn.colors : r.cols;
-    const cs = Math.floor(Math.min(cv.width / W, cv.height / H)); cv.width = W * cs; cv.height = H * cs;
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { ctx.fillStyle = cols[G[y][x]] || cols[0]; ctx.fillRect(x * cs, y * cs, cs, cs); ctx.strokeStyle = 'rgba(0,0,0,.08)'; ctx.strokeRect(x * cs + 0.5, y * cs + 0.5, cs - 1, cs - 1); }
+    const A = r.src === 'draw' ? 47 / 67 : 1; // bản tự vẽ xem theo tỉ lệ vải (mũi rộng hơn cao)
+    const cs = Math.floor(Math.min(cv.width / W, cv.height / (H * A))); const ch = cs * A; cv.width = W * cs; cv.height = Math.round(H * ch);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { ctx.fillStyle = cols[G[y][x]] || cols[0]; ctx.fillRect(x * cs, Math.round(y * ch), cs, Math.ceil(ch)); ctx.strokeStyle = 'rgba(0,0,0,.08)'; ctx.strokeRect(x * cs + 0.5, Math.round(y * ch) + 0.5, cs - 1, Math.max(1, Math.round(ch) - 1)); }
   }
   const STEPS = ['y', 'f', 's', 'm', 'j', 'k', 'g', 'n'];
   const VERDICT = {ok: ['ok', 'Đạt'], ask: ['warn', 'Cần hỏi lại'], missing: ['bad', 'Chưa có trong kho'], blocked: ['bad', 'Chặn'], drawn: ['warn', 'Tự vẽ · chưa dệt thử']};

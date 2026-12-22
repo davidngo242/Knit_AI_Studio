@@ -1,6 +1,6 @@
 # STATE: điểm vào cho phiên mới
 
-Cập nhật: 22/12/2026 (giờ VN), sau khi thêm nhận diện mảnh trong `.DAT`. Phiên nào xong việc thì sửa file này (dưới 60 dòng, chỉ hiện trạng; lịch sử ở spec B4/P4 và git log).
+Cập nhật: 22/12/2026 (giờ VN), sau khi thêm nhận diện mảnh trong `.DAT` và thử cách vẽ mới của Bộ não trên tab Bộ não AI. Phiên nào xong việc thì sửa file này (dưới 60 dòng, chỉ hiện trạng; lịch sử ở spec B4/P4 và git log).
 
 Luật file khách (17/12): `customer/` (pm.zip, G0.x) được commit (repo private; đổi sang public phải gỡ trước); chỉ `customer/_out/` gitignore; Antigravity chỉ đọc; David tự `git add` file khách, Claude không tự thêm, không gửi lên dịch vụ AI online.
 
@@ -18,7 +18,7 @@ Luật file khách (17/12): `customer/` (pm.zip, G0.x) được commit (repo pri
 | UI-014 | Tạo mẫu mới 4 bước, chọn áo trước | Đã merge PR #230 (20/12); TEST-003 thử tay xong, PR #236 sửa AG-091..094 (21/12); AG-095 sửa ở PR #237 |
 | AG-095, AG-017 | Rà issue 21/12: sửa bố cục English `1366×768` (PR #237); thêm nhóm mã `control` với 99, 231, 232, 243 (PR #240) | AG-095 đã sửa; TEST-004 (Antigravity) thử lại AG-091..095; TEST-005 thử rail chia nhóm (#238, #241) và nhóm mã Điều khiển (#240). Còn mở AG-015, 017–021, 023: đều chờ G0/xưởng |
 | UI-KHOP | Khớp local với prototype (21/12) | Đã merge PR #238: rail chia 4 nhóm, dòng máy thêm khổ 48 inch, nút “Dáng & nhảy size”, 3 thẻ nguồn ảnh; Studio đã khớp. Prototype thêm Bộ não tự vẽ + kho họa tiết. Rail: thẻ máy ghi đủ Weihuan WSG122SV · Jinhao GD-H122S + nạp qua KnitPaint, nút ngôn ngữ liền khối, thanh dưới màn hẹp 5 cột (PR 21/12 sau #238). App local còn rail phẳng là bản build cũ: chạy `scripts\start.ps1 -Rebuild` trên PC |
-| TU-VE | Bộ não tự vẽ họa tiết kho chưa có (David giao 20/12) | Đã merge PR #233; PR #235 khóa xuất `.DAT` với kết quả chưa duyệt (tab Bộ não, Dash Knit). `engine/motif_draw.py` (tự sửa: mũi đỡ sợi, màu mỗi hàng, khổ), `engine/pictograms.py` (24 hình dựng sẵn), `app/ai/draw.py`, API `/api/motifs/draw`, `/api/motifs/draw/save`, khung `MotifDraw.tsx`; thử trên Dash Knit: `scripts/dash/page/brain-draw.js`. Đặc tả SPEC-BONAO-01 mục 2.9. Còn: đo hình model vẽ thật, dệt thử một khối tự vẽ |
+| TU-VE | Bộ não tự vẽ họa tiết kho chưa có (David giao 20/12) | Đã merge PR #233; PR #235 khóa xuất `.DAT` với kết quả chưa duyệt (tab Bộ não, Dash Knit). `engine/motif_draw.py` (tự sửa: mũi đỡ sợi, màu mỗi hàng, khổ), `engine/pictograms.py` (24 hình dựng sẵn), `app/ai/draw.py`, API `/api/motifs/draw`, `/api/motifs/draw/save`, khung `MotifDraw.tsx`; thử trên Dash Knit: `scripts/dash/page/brain-draw.js`. Đặc tả SPEC-BONAO-01 mục 2.9. 22/12: cách vẽ mới bằng khối, đúng tỉ lệ vải, 33 hình, đang thử trên tab Bộ não AI, chưa vào engine. Còn: David chấm ảnh trước/sau rồi chuyển sang `motif_draw.py`; đo hình model vẽ thật; dệt thử một khối tự vẽ |
 | MANH-DAT | Nhận diện thân, tay, cổ, nẹp trong `.DAT`, ảnh tổng đánh số | `engine/piece_kinds.py` (22/12), chạy trên 12 `.DAT` của pm.zip; chi tiết `docs/ky-thuat/03-dinh-dang-file.md` mục 2.3a. Còn: David chấm nhãn, rồi mới nối vào màn Ghi chữ và `/api/dat/inspect` |
 
 Test gần nhất: `pytest -q` 911 pass, 2 skip, 1 xfail (22/12, nhận diện mảnh); G1-EVAL 20/20 hai vòng; bộ câu gõ tự do 20/20 + 4/4 (`docs/test-log/tu-do-eval.md`); frontend lint, 85 test, build pass (21/12).

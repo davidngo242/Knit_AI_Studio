@@ -11,8 +11,6 @@ File này chỉ giữ mục còn mở; mục đã đóng nằm ở `ISSUES-da-do
 | AG-020 | Tài liệu lệch code | Nghi vấn | Sửa một phần (PR #125: đã thêm R2, R4, R16, L20 và giá trị R5, R8, R9; các cột theo dòng máy chờ xưởng) | Các cột Option Line L1, L3, L4, L12–L14, R1/R2, R8, R10, R13, R15 lệch mô hình/dòng máy và thiếu R4, R16, L20 |
 | AG-021 | Tài liệu lệch code | Nghi vấn | Chờ G0/xưởng (KnitPaint xong ở G0 & PR #103; còn HQ-PDS/Raynen) | Bảng màu hiển thị stitch-codes.json và BMP xuất không khớp Table1.cot mặc định của KnitPaint |
 | AG-023 | Tài liệu lệch code | Nghi vấn | Chờ G0/xưởng | autoTuck và AI giải thích dùng mã 11 (Front tuck) cho float mặt sau trong khi tài liệu tham khảo nêu mã 12 (Back tuck) |
-| AG-096 | Bug | Thấp | Đã sửa một phần | TEST-005 (PR #238/#241): Rail trái hồi quy tương phản dòng phụ mục đang chọn (`#d7e3ff` trên `#2a63d6`, `4.23:1`), huy hiệu `10.5px` và nhóm 2 gập 2 dòng, thẻ `.machine` đẩy 2 nút cuối quá `768 px` ở `1366×768` |
-| AG-097 | Bug | Thấp | Mới | TEST-005 (PR #241): Màn hẹp `390×844` tràn cắt nút `"Giải thích"`/`"Explain"` trên `.appbar` và cắt đáy nhãn 2–3 dòng trong `.bnav` 5 cột (`800×768` đạt) |
 | AG-098 | Bug | Cao | Mới | Gói xuất bỏ cả lớp mũi, phiếu ghi sai số sợi dài (xác nhận 22/12); TEST-005 (PR #240): `#xuat` và `checks.ts` chưa cảnh báo khi có mã điều khiển `99/231/232/243` (`"Không đi ra máy"` / `"Chưa kiểm trên máy xưởng"`) trên lớp mũi; gói `.zip` chỉ xuất lưới màu `g.m` |
 
 ---
@@ -144,43 +142,6 @@ File này chỉ giữ mục còn mở; mục đã đóng nằm ở `ISSUES-da-do
   - `02-bang-ma-va-option-line.md:33`: `| 11, 12 | Front tuck, back tuck | | khớp | 12 không có trong pm.zip; K9 vẫn thử nghiệm |`.
 - Gợi ý giải pháp: Giữ nguyên mã `11` chờ xưởng xác nhận K9 khi dệt thử ở G0 xem máy dùng `11` hay `12` cho mũi bắt sợi mặt sau Jacquard.
 - Trạng thái: Chờ G0/xưởng
-
-### AG-096 TEST-005 (PR #238/#241): Rail trái hồi quy tương phản dòng phụ mục đang chọn (`4.23:1`), huy hiệu `10.5px` và nhóm 2 gập 2 dòng, thẻ `.machine` đẩy 2 nút cuối quá `768 px` ở `1366×768`
-- Ngày giờ (giờ VN), máy: 21/12/2026 12:44 (UTC+7), devbox (`TEST-005`)
-- Loại: Bug
-- Mức độ: Thấp
-- Vị trí: `frontend/src/app/globals.css:58,516-520`; `frontend/src/components/KnitApp.tsx:86` (thanh rail trái)
-- Cách tái hiện:
-  1. Mở `http://localhost:3000` ở `1366×768` và `1920×1080`, cả Tiếng Việt lẫn English.
-  2. Đo `boundingBox()` của `.navgrp`, `.navgrp.sep`, thẻ `em`, các mục `.nav a` và phần chân rail (`.machine`, `Tài liệu kỹ thuật`, `Giải thích màn hình`).
-  3. Đối chiếu màu `.nav a[aria-current="page"] small` (`globals.css:520`) với `--rail-active` (`globals.css:19,29`) và mục 3 của `docs/tasks/ui/UI-007.md:7`.
-- Thực tế / Mong đợi:
-  - Thực tế:
-    1. **Hồi quy tương phản `UI-007`:** `globals.css:520` đặt `.nav a[aria-current="page"] small{color:#d7e3ff}`, ghi đè `color:#fff` ở `:58`. Ở giao diện sáng (`--rail-active:#2a63d6`), tỉ lệ tương phản giảm còn **4.23:1** (`< 4.5:1` WCAG AA; giao diện tối `#2a4f9e` đạt `6.02:1`).
-    2. **Chữ huy hiệu nhỏ hơn `11px`:** `.navgrp em` (`globals.css:518`) dùng `font-size:10.5px`.
-    3. **Huy hiệu nhóm 2 gập dòng thứ 2:** ở cả 4 tổ hợp (`1366×768` & `1920×1080`, VI & EN), huy hiệu `"chặng riêng · từ tuần 3"` / `"separate stage · from week 3"` xuống dòng thứ 2 (`.navgrp.sep h=51.25 px`, `em` ở `y=342.5`, `.navgrp w=173` ở `1366` / `188` ở `1920`, EN `em w=150.05 px`). Ở `1366×768` EN, nhãn `#tinh-dang` (`Shaping & size grading`) cũng gập 2 dòng (`h=79.5 px` so với `57.75 px` ở `1920`).
-    4. **Tràn dọc rail ở `1366×768`:** thẻ `.machine` (`KnitApp.tsx:86`) đẩy 2 nút cuối vượt `768 px` (phải cuộn dọc `.rail`): VI `.machine bottom=868.25`, `Tài liệu kỹ thuật bottom=974.25`, `Giải thích màn hình bottom=1028.25`; EN `bottom=890.0 / 996.0 / 1050.0` (ở `1920×1080` vừa trọn, `bottom=1062`).
-  - Mong đợi: dòng phụ mục đang chọn giữ `color:#fff` (`>= 4.5:1`, đúng `UI-007`); chữ huy hiệu `>= 11px`; cân nhắc rút gọn/nới rộng để huy hiệu nhóm 2 không gập dòng xấu và các nút chân rail dễ tiếp cận hơn ở `1366×768`.
-- Bằng chứng: `frontend/src/app/globals.css:19,29,58,516-520`; `frontend/src/components/KnitApp.tsx:86`; báo cáo `docs/test-log/thu-rail-ma-dieu-khien-2026-12-21.md` (mục 2, 3, 4). Ảnh: `docs/test-log/img/test-005-rail-1366-vi.png`, `docs/test-log/img/test-005-rail-bottom-1366-vi.png`, `docs/test-log/img/test-005-rail-1366-en.png`, `docs/test-log/img/test-005-rail-1920-en.png`.
-- Gợi ý giải pháp: Bỏ dòng `.nav a[aria-current="page"] small{color:#d7e3ff}` ở `globals.css:520` để quay về `#fff` (`:58`); tăng `.navgrp em` lên `11px`; rút gọn chữ huy hiệu nhóm 2 (hoặc cho nằm gọn dưới nhãn có chủ đích) và giảm padding/gap trong `.rail` nếu muốn vừa khít `768 px`.
-- Trạng thái: Đã sửa một phần (tương phản dòng phụ về #fff, huy hiệu 11px). Còn: huy hiệu nhóm 2 gập dòng, rail tràn 768 px ở 1366×768 (cần David chốt kiểu rail)
-
-### AG-097 TEST-005 (PR #241): Màn hẹp `390×844` tràn cắt nút `"Giải thích"`/`"Explain"` trên `.appbar` và cắt đáy nhãn 2–3 dòng trong `.bnav` 5 cột (`800×768` đạt)
-- Ngày giờ (giờ VN), máy: 21/12/2026 12:44 (UTC+7), devbox (`TEST-005`)
-- Loại: Bug
-- Mức độ: Thấp
-- Vị trí: `frontend/src/app/globals.css:319-328` (`.appbar`, `.bnav`)
-- Cách tái hiện:
-  1. Mở `http://localhost:3000` ở kích thước `800×768` rồi thu xuống `390×844`, cả Tiếng Việt lẫn English.
-  2. Đo vị trí `right`, `width`, `height` của các nút trong `.appbar` và 5 liên kết trong `.bnav`.
-- Thực tế / Mong đợi:
-  - Thực tế: Ở `800×768` hiển thị đạt (`.bnav` `y=711, h=57`, 5 mục `w=160, h=56`, không cắt chữ). Ở `390×844` (bề rộng khả dụng `375 px` trừ thanh cuộn):
-    1. `.appbar`: nút ngoài cùng bên phải `"Giải thích"` (`x=310.44, w=81.88, right=392.31 > 375`) / `"Explain"` (`x=307.11, w=95.27, right=402.38 > 375`) tràn cắt mép phải và sinh thanh cuộn ngang.
-    2. `.bnav`: 5 mục nằm 1 hàng (`w=75, h=72.5`) nhưng nhãn dài gập 2–3 dòng và bị cắt ở đáy (`"Dáng & nhảy size"` cắt mất `"size"` ở VI; `"Shaping & size grading"` gập 3 dòng cắt mất `"size grading"` ở EN).
-  - Mong đợi: *(Lưu ý: app chính chỉ dùng trên máy tính theo chốt 08/12; ghi lại theo yêu cầu mục 6 của `TEST-005`.)* Ở `<= 400 px`, nút `.appbar` không tràn ra ngoài màn hình và nhãn `.bnav` ngắn gọn/không bị cắt đáy.
-- Bằng chứng: `frontend/src/app/globals.css:319-328`; báo cáo `docs/test-log/thu-rail-ma-dieu-khien-2026-12-21.md` (mục 6). Ảnh: `docs/test-log/img/test-005-narrow-390-vi.png`, `docs/test-log/img/test-005-narrow-390-en.png`.
-- Gợi ý giải pháp: Nếu cần hỗ trợ màn `390 px`, ẩn nhãn chữ hoặc rút gọn gap/padding nút trên `.appbar` dưới `@media(max-width:480px)` và dùng nhãn ngắn riêng cho `.bnav` (hoặc `overflow: visible` + `min-height` đủ dòng).
-- Trạng thái: Mới
 
 ### AG-098 TEST-005 (PR #240): `#xuat` và `checks.ts` chưa cảnh báo khi có mã điều khiển `99/231/232/243` trên lớp mũi; gói `.zip` chỉ xuất lưới màu `g.m`
 - Ngày giờ (giờ VN), máy: 21/12/2026 12:44 (UTC+7), devbox (`TEST-005`)

@@ -104,7 +104,7 @@ def _label_runs(cells: np.ndarray, labels) -> np.ndarray:
     return hits
 
 
-def find_pieces(img: DatImage) -> list[Piece]:
+def find_pieces(img: DatImage, min_piece: tuple[int, int] = MIN_PIECE) -> list[Piece]:
     """Pieces framed by Option Line blocks; the whole drawing when it has none.
 
     The left block is matched on labels L20..L2 and the right one on R2..R20: the label cells of
@@ -123,7 +123,7 @@ def find_pieces(img: DatImage) -> list[Piece]:
     boxes = []
     for (left, right), ys in open_runs.items():
         for run in np.split(np.array(ys), np.flatnonzero(np.diff(ys) != 1) + 1):
-            if right - left >= MIN_PIECE[0] and run.size >= MIN_PIECE[1]:
+            if right - left >= min_piece[0] and run.size >= min_piece[1]:
                 boxes.append((int(run[0]), left, right - left, int(run.size)))
     if not boxes:
         if rights or open_runs:

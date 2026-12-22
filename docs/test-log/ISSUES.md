@@ -12,6 +12,7 @@ File này chỉ giữ mục còn mở; mục đã đóng nằm ở `ISSUES-da-do
 | AG-021 | Tài liệu lệch code | Nghi vấn | Chờ G0/xưởng (KnitPaint xong ở G0 & PR #103; còn HQ-PDS/Raynen) | Bảng màu hiển thị stitch-codes.json và BMP xuất không khớp Table1.cot mặc định của KnitPaint |
 | AG-023 | Tài liệu lệch code | Nghi vấn | Chờ G0/xưởng | autoTuck và AI giải thích dùng mã 11 (Front tuck) cho float mặt sau trong khi tài liệu tham khảo nêu mã 12 (Back tuck) |
 | AG-103 | Đề xuất sửa | Thấp | Mới | PR #264: nhảy size `.DAT` có thể ra hai size cùng khổ (chu kỳ rộng), không báo |
+| AG-104 | Đề xuất sửa | Thấp | Mới | TEST-006: Xuất xưởng báo “còn mục vàng” khi chỉ có mục “Cần xác minh” (xám); bản English ghi “1 cells” |
 
 ---
 
@@ -150,4 +151,13 @@ File này chỉ giữ mục còn mở; mục đã đóng nằm ở `ISSUES-da-do
 - Vị trí: `backend/engine/dat_resize.py` (`grade_plan`)
 - Cách tái hiện: mảnh 120 kim, chu kỳ 12 kim, size gốc M, ra S, L, XL.
 - Thực tế / Mong đợi: L và XL đều ra 132 kim (6% và 12% cùng làm tròn về 1 chu kỳ), thành hai bản giống nhau. Mong đợi: báo “trùng khổ size L”, như đã báo với size trùng khổ gốc.
+- Trạng thái: Mới
+
+### AG-104 TEST-006: Xuất xưởng báo “còn mục vàng” khi chỉ có mục “Cần xác minh”; bản English ghi “1 cells”
+- Ngày giờ (giờ VN): 22/12/2026, Claude, `main` f940467
+- Loại: Đề xuất sửa
+- Mức độ: Thấp
+- Vị trí: `frontend/src/components/views/ExportView.tsx` (`warns` gộp cả `info`); thông báo “Mã điều khiển” trong `frontend/src/lib/knit/checks.ts` và bản dịch `frontend/src/lib/i18n`
+- Cách tái hiện: mẫu không còn cảnh báo vàng, mở `#xuat`; chấm một ô mã 243 rồi xem English.
+- Thực tế / Mong đợi: banner vàng “Tải được, nhưng còn mục vàng…” trong khi danh sách chỉ có một mục xám “Cần xác minh”; English “has 1 cells”. Mong đợi: chữ banner khớp mức mục còn lại; “1 cell”.
 - Trạng thái: Mới

@@ -19,6 +19,7 @@ export default function MotifKho({ online, toast }: { online: boolean | null; to
   const [edit, setEdit] = useState<Record<string, { name: string; aliases: string }>>({});
   const [reload, setReload] = useState(0);
   const [fromImage, setFromImage] = useState(false);
+  const [src, setSrc] = useState<"all" | "dat" | "image" | "draw">("all");
 
   useEffect(() => {
     if (online !== true) return;
@@ -56,8 +57,9 @@ export default function MotifKho({ online, toast }: { online: boolean | null; to
     try { await deleteMotif(b.id); setReload((n) => n + 1); } catch (e) { setErr(errorText(e, t, t("Không xóa được"))); }
   };
 
-  const unnamed = (items ?? []).filter((b) => b.status === "unnamed");
-  const named = (items ?? []).filter((b) => b.status === "named" && b.thumb);
+  const shown = (items ?? []).filter((b) => src === "all" || b.source?.kind === src);
+  const unnamed = shown.filter((b) => b.status === "unnamed");
+  const named = shown.filter((b) => b.status === "named" && b.thumb);
   const card = (b: MotifBlock) => {
     const fl = b.float[gauge] ?? Object.values(b.float)[0];
     return (
@@ -98,6 +100,11 @@ export default function MotifKho({ online, toast }: { online: boolean | null; to
       {fromImage && (
         <MotifUpload key={gauge} name0="" gauge={gauge} onDone={(b) => { setFromImage(false); toast(t("Đã thêm “{name}” vào kho", { name: b.name })); setReload((n) => n + 1); }} />
       )}
+      <div className="seg" role="group" aria-label={t("Nguồn họa tiết")} style={{ marginBottom: 10 }}>
+        {([["all", "Tất cả"], ["dat", "Cắt từ .DAT"], ["image", "Từ ảnh"], ["draw", "Bộ não vẽ"]] as const).map(([k, n]) => (
+          <button key={k} aria-pressed={src === k} onClick={() => setSrc(k)}>{t(n)}</button>
+        ))}
+      </div>
       {err && <div className="block err"><Icon n="alert" /><span>{err}</span></div>}
       {items === null && !err && <p className="muted"><span className="spin" /> {t("Đang tải kho họa tiết…")}</p>}
       {unnamed.length > 0 && <><div className="sec">{t("Chờ đặt tên ({n})", { n: unnamed.length })}</div><div className="lib">{unnamed.map(card)}</div></>}

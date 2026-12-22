@@ -27,6 +27,8 @@ export default function DatResizePanel({ rec, version, mode, onSaved }: Props) {
   const [width, setWidth] = useState<number | null>(null);
   const [anchor, setAnchor] = useState<Anchor>("center");
   const [on, setOn] = useState<Record<SizeId, boolean>>({ S: true, M: false, L: true, XL: true });
+  const [custom, setCustom] = useState(false);
+  const [cw, setCw] = useState<Partial<Record<SizeId, number>>>({});
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<string[] | null>(null);
 
@@ -60,11 +62,35 @@ export default function DatResizePanel({ rec, version, mode, onSaved }: Props) {
       onSaved(r.project, t("Đã lưu khổ {w} kim thành bản mới", { w: r.result.new_width }));
     } catch (e) { setDone(null); setRep(cur && { ...cur, err: datText(errorText(e, t, t("Không đổi khổ được")), lang) }); } finally { setBusy(false); }
   };
+  // Khổ tùy chỉnh của từng size: phải nguyên chu kỳ, trong khổ máy, tối thiểu 2 chu kỳ (cùng luật với Chỉnh kích thước)
+  const customErr = (width: number): string => {
+    if (!p || !w0) return "";
+    if (((width - w0) % p + p) % p) return t("Lệch nguyên chu kỳ {p} kim", { p });
+    if (maxN && width > maxN) return t("Vượt khổ {m} kim", { m: maxN });
+    if (width < 2 * p) return t("Tối thiểu {n} kim", { n: 2 * p });
+    return "";
+  };
   const doGrade = async () => {
     const sizes = SIZES.filter((s) => s !== base && on[s]);
     if (!sizes.length) return;
     setBusy(true); setDone(null);
     try {
+      if (custom) {
+        const made: string[] = [], skipped: string[] = [];
+        let last: DatItemRecord | null = null;
+        for (const s of sizes) {
+          const width = cw[s] ?? out?.sizes.find((r) => r.size === s)?.width ?? w0;
+          const bad = customErr(width);
+          if (bad) { skipped.push(`${s}: ${bad}`); continue; }
+          if (width === w0) { skipped.push(`${s}: ${t("Trùng khổ gốc")}`); continue; }
+          const r = await datResize(rec.id, { version, piece, width, anchor: "center" });
+          last = r.project;
+          made.push(`${s} · ${width} ${t("kim")} · ` + (r.project.data.dat.versions.at(-1)?.file.split("/").pop() ?? "") + (r.result.moved ? " · " + t(MOVED) : ""));
+        }
+        setDone([...made, ...skipped]);
+        if (last) onSaved(last, t("Đã ra {n} bản theo size", { n: made.length }));
+        return;
+      }
       const r = await datGrade(rec.id, { version, piece, base, sizes, ...(table ? { table } : {}) });
       setDone([...r.made.map((m) => (m.file.split("/").pop() ?? "") + (m.moved ? " · " + t(MOVED) : "")), ...r.skipped.map((s) => `${s.size}: ${datText(s.reason, lang)}`)]);
       onSaved(r.project, t("Đã ra {n} bản theo size", { n: r.made.length }));
@@ -123,14 +149,21 @@ export default function DatResizePanel({ rec, version, mode, onSaved }: Props) {
           <tbody>{out.sizes.map((r) => (
             <tr key={r.size}>
               <td>{r.base ? <span className="muted">{t("gốc")}</span> : <input type="checkbox" checked={on[r.size]} aria-label={t("Ra size {s}", { s: r.size })} onChange={(e) => { setOn({ ...on, [r.size]: e.target.checked }); setDone(null); }} />}</td>
-              <td><b>{r.size}</b></td><td className="mono">{r.width}</td>
-              <td>{r.base ? "–" : r.too_wide ? <span className="pill err">{t("Vượt khổ {m} kim", { m: maxN ?? 0 })}</span> : r.same_as_base ? <span className="pill warn">{t("Trùng khổ gốc")}</span> : <span className="mono">{(r.repeats > 0 ? "+" : "") + r.repeats} {t("chu kỳ")}</span>}</td>
+              <td><b>{r.size}</b></td>
+              <td className="mono">{custom && !r.base
+                ? <input className="input mono" type="number" step={p || 1} min={2 * p} style={{ width: 90, minHeight: 32 }} aria-label={t("Kim size {s}", { s: r.size })} value={cw[r.size] ?? r.width} onChange={(e) => { setCw({ ...cw, [r.size]: Number(e.target.value) }); setDone(null); }} />
+                : r.width}</td>
+              <td>{custom && !r.base ? (() => { const wv = cw[r.size] ?? r.width, bad = customErr(wv); return bad ? <span className="pill err">{bad}</span> : wv === w0 ? <span className="pill warn">{t("Trùng khổ gốc")}</span> : <span className="mono">{(wv > w0 ? "+" : "") + (wv - w0) / p} {t("chu kỳ")}</span>; })() : r.base ? "–" : r.too_wide ? <span className="pill err">{t("Vượt khổ {m} kim", { m: maxN ?? 0 })}</span> : r.same_as_base ? <span className="pill warn">{t("Trùng khổ gốc")}</span> : <span className="mono">{(r.repeats > 0 ? "+" : "") + r.repeats} {t("chu kỳ")}</span>}</td>
             </tr>))}</tbody>
         </table></div>
+        <div className="row" style={{ marginTop: 8, gap: 6 }}>
+          <button className="btn sm" aria-pressed={custom} onClick={() => { setCustom(!custom); setDone(null); }}>{t("Tùy chỉnh size")}</button>
+          {(custom || Object.keys(cw).length > 0) && <button className="btn sm" onClick={() => { setCw({}); setCustom(false); setDone(null); }}>{t("Về gợi ý")}</button>}
+        </div>
         {out.sizes.some((r) => r.same_as_base) && <p className="muted" style={{ fontSize: 12.5, margin: "6px 0 0" }}>{t("Size trùng khổ gốc: chênh dưới 1 chu kỳ, app không tự thêm nền.")}</p>}
         <p className="muted" style={{ fontSize: 12.5, margin: "6px 0 0" }}>{t("Kim làm tròn theo nguyên chu kỳ {p} kim; số hàng giữ nguyên.", { p })} <a href="#bang-size">{t("Nhập ở Bảng size xưởng")}</a></p>
         <div className="shopt"><label className="shsw"><input type="checkbox" disabled /> <span><b>{t("Tính dáng khi nhảy size")}</b> <span className="pill info">{t("Đang phát triển")}</span></span></label></div>
-        <div className="row" style={{ marginTop: 12 }}><button className="btn primary" disabled={busy || !SIZES.some((s) => s !== base && on[s])} onClick={doGrade}>{busy ? <span className="spin" /> : <Icon n="save" />}{t("Ra .DAT các size đã chọn")}</button></div>
+        <div className="row" style={{ marginTop: 12 }}><button className="btn primary" disabled={busy || !SIZES.some((s) => s !== base && on[s]) || (custom && SIZES.some((s) => s !== base && on[s] && !!customErr(cw[s] ?? out?.sizes.find((r) => r.size === s)?.width ?? w0)))} onClick={doGrade}>{busy ? <span className="spin" /> : <Icon n="save" />}{t("Ra .DAT các size đã chọn")}</button></div>
       </>}
 
       {done && <ul className="files" style={{ marginTop: 10 }}>{done.map((f) => <li key={f}><span>{f}</span></li>)}</ul>}

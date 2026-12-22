@@ -100,7 +100,7 @@ function ModuleCard<P>({ m, onChange, ops }: { m: AiModule; onChange: (p: P) => 
   );
 }
 
-function ImagePanel() {
+function ImagePanel({ part }: { part: "use" | "list" }) {
   const app = useApp();
   const t = useT();
   const { online } = app;
@@ -119,6 +119,7 @@ function ImagePanel() {
   };
 
   if (online !== true) return null;
+  if (part === "list") return data ? <div className="mods" style={{ marginTop: 12 }}>{data.modules.map((m) => <ModuleCard key={m.id} m={m} onChange={setData} ops={IMAGE_OPS} />)}</div> : null;
   return (
     <div className="panel" style={{ marginTop: 20 }}>
       <h2>{t("Image AI: tạo hình từ mô tả")} <InfoTip text={t("Khe cắm riêng, không ảnh hưởng phần hiểu mô tả ở trên. Ảnh AI vẽ luôn đi qua engine lưới (giảm màu về số cò sợi, khử nhiễu, kiểm sợi dài mặt sau) rồi mới thành phương án. Không dùng thì 3 phương án là biến thể tự động của bộ luật.")} /></h2>
@@ -141,7 +142,6 @@ function ImagePanel() {
               <small>{t("Hôm nay đã dùng {used}/{limit} lượt.", { used: data.used_today, limit: data.daily_limit })}</small>
             </div>
           </div>
-          <div className="mods">{data.modules.map((m) => <ModuleCard key={m.id} m={m} onChange={setData} ops={IMAGE_OPS} />)}</div>
         </>
       )}
     </div>
@@ -153,6 +153,8 @@ export default function SettingsView() {
   const t = useT();
   const [data, setData] = useState<AiProviders | null>(null);
   const [err, setErr] = useState("");
+  const [tab, setTab] = useState<"use" | "list">("use");
+  const [kind, setKind] = useState<"all" | "text" | "img">("all");
   const { online, refreshAi } = app;
 
   useEffect(() => {
@@ -177,7 +179,11 @@ export default function SettingsView() {
       {online === false && <div className="block warn"><Icon n="alert" /><span>{t("Cần máy chủ KnitAI để xem và đổi kết nối AI.")}</span></div>}
       {err && <div className="block err"><Icon n="alert" /><span>{err}</span></div>}
       {online && !data && !err && <p className="muted" role="status" aria-busy="true"><span className="spin" /> {t("Đang tải…")}</p>}
-      {data && (
+      <div className="seg" role="tablist" aria-label={t("Phần của Kết nối AI")} style={{ marginBottom: 12 }}>
+        <button role="tab" aria-selected={tab === "use"} onClick={() => setTab("use")}>{t("Đang dùng")}</button>
+        <button role="tab" aria-selected={tab === "list"} onClick={() => setTab("list")}>{t("Danh sách module")} {data && <span className="chip">{data.modules.length}</span>}</button>
+      </div>
+      {data && tab === "use" && (
         <>
           <div className="panel" style={{ marginBottom: 20 }}>
             <h2>{t("Dùng module nào cho việc gì")}</h2>
@@ -193,10 +199,18 @@ export default function SettingsView() {
               ))}
             </div>
           </div>
-          <div className="mods">{data.modules.map((m) => <ModuleCard key={m.id} m={m} onChange={change} ops={TEXT_OPS} />)}</div>
         </>
       )}
-      <ImagePanel />
+      {data && tab === "list" && (
+        <>
+          <div className="seg" role="group" aria-label={t("Lọc loại module")}>
+            {([["all", "Tất cả"], ["text", "Chữ"], ["img", "Hình"]] as const).map(([k, n]) => <button key={k} aria-pressed={kind === k} onClick={() => setKind(k)}>{t(n)}</button>)}
+          </div>
+          {kind !== "img" && <div className="mods" style={{ marginTop: 12 }}>{data.modules.map((m) => <ModuleCard key={m.id} m={m} onChange={change} ops={TEXT_OPS} />)}</div>}
+          {kind !== "text" && <ImagePanel part="list" />}
+        </>
+      )}
+      {tab === "use" && <ImagePanel part="use" />}
     </section>
   );
 }

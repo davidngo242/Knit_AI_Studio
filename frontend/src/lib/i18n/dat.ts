@@ -88,6 +88,7 @@ const RULES: [RegExp, string][] = ([
   [`Vượt khổ máy \\(${N} kim\\)`, "Wider than the machine ($1 needles)"],
   [`Khổ ${N} kim \\(gốc ${N}, ([+-]?\\d+) chu kỳ\\)`, "$1 needles wide (original $2, $3 repeats)"],
   [`Size (S|M|L|XL) · ${N} kim \\(gốc (S|M|L|XL) ${N}\\)`, "Size $1 · $2 needles (original $3 $4)"],
+  [`Ghi chữ “${ANY}”`, "Text “$1”"],
   [`Mẫu đã có ${N} bản; nạp thành mẫu mới nếu cần thêm`, "The pattern already has $1 versions; import it as a new pattern to add more"],
   [`Không có bản ${N}`, "There is no version $1"],
   // Lý do “chưa kiểm” (not_run)

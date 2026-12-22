@@ -257,9 +257,10 @@ function Studio() {
   /** Nhận diện (lại) mọi họa tiết trên lưới đang thấy. Lưới nhìn thấy giữ nguyên, trừ vài mũi ở mép các bản của nhóm ×N (`evened`). */
   const detectAll = () => {
     const r = detectMotifs(P, g, computeGrid({ ...P, motifs: [] }, set, [], []));
-    pushSnap({ P: r.P, set, edits: r.edits, sedits: doc.sedits });
+    const ev = r.P.layers?.evened ?? 0, rows = new Set<number>();
+    if (ev) for (const m of r.P.motifs ?? []) if ((m.inst?.length ?? 0) > 1) rowsOf(m, r.P).forEach((y) => rows.add(y));
+    pushSnap({ P: r.P, set, edits: r.edits, sedits: retuck(r.P, set, r.edits, doc.sedits, rows) });
     setMoSel(r.P.motifs?.[0]?.id ?? null); setTool("move"); setTab("motif");
-    const ev = r.P.layers?.evened ?? 0;
     const msg = t("AI đã nhận diện {n} họa tiết", { n: r.P.motifs?.length ?? 0 }) + (ev ? ". " + t("Đã chỉnh {n} mũi ở mép cho các bản giống nhau", { n: ev }) : "");
     setStatus(msg); app.toast(msg);
   };

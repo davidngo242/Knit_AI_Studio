@@ -61,7 +61,7 @@ export function bake(P: Project, set: Settings, out: CanvasJson): { P: Project; 
   const H = out.m.length, W = out.m[0].length;
   const mask = out.valid.map((r) => r.slice());
   const P2: Project = {
-    ...P, H, W, mask, motifs: [], shape: P.shape && { ...P.shape, neck: [] }, base: out.m.map((r) => r.map((v) => (v < 0 ? 0 : v))), sbase: [],
+    ...P, H, W, mask, motifs: [], layers: undefined, shape: P.shape && { ...P.shape, neck: [] }, base: out.m.map((r) => r.map((v) => (v < 0 ? 0 : v))), sbase: [],
     hcm: Math.round((P.hcm * H) / P.H * 10) / 10, wcm: Math.round((P.wcm * W) / P.W * 10) / 10,
     inside: mask.flat().filter(Boolean).length,
   };

@@ -25,6 +25,9 @@ test("5 bước: Sửa .DAT ở bước 1, khổ và nhảy size ở bước 2",
   assert.ok(s1.includes("<DatTextPanel") && s1.includes("cutMotifs"), "bước 1: đổi chữ, cắt họa tiết");
   const s2 = v.slice(v.indexOf("{step === 2 &&"), v.indexOf("{step === 3 &&"));
   assert.ok(s2.includes('mode="resize"') && s2.includes('mode="grade"'), "bước 2: khổ và nhảy size");
+  const s4 = v.slice(v.indexOf("{step === 4 &&"), v.indexOf("{step === 5 &&"));
+  assert.ok(s4.includes("<DatCheckList file={file}"), "bước 4: kiểm đúng bản đang làm");
+  assert.ok(!s4.includes("Xuất xưởng"), "không dẫn sang Xuất xưởng, nơi không nhận .DAT");
   const s5 = v.slice(v.indexOf("{step === 5 &&"));
   assert.ok(s5.includes("splitPieces") && v.includes("await datSplit(file)"), "bước 5: mỗi mảnh một file");
 });

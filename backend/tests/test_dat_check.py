@@ -4,6 +4,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from app.main import app
 from engine import dat_check, dat_io
 from engine.dat_check import (
     ERROR,
@@ -15,11 +16,13 @@ from engine.dat_check import (
     yarn_gaps,
 )
 from engine.dat_text import write_text
+from fastapi.testclient import TestClient
 
 from tests.test_dat_text import bed, drawing, rib
 
 FIXTURES = Path(__file__).parent / "fixtures" / "knitpaint_dat"
 LIMITS = Limits("12G", 576, 6)
+client = TestClient(app)
 
 
 def edit(data: bytes, where, value) -> bytes:
@@ -187,3 +190,44 @@ def test_block_too_narrow_to_be_a_piece_is_reported():
 @pytest.mark.parametrize("code", [20, 30, 41, 42, 88, 91, 95])
 def test_knit_and_transfer_or_tuck_codes_also_hold_a_float(code):
     assert yarn_gaps(np.array([[code] + [0] * 8 + [1]]), 6) == [(0, 1, 8)]
+
+
+# --------------------------------------------------------------------------- POST /api/dat/check
+
+def post_check(data, source=None, **form):
+    files = {"file": ("Cổ.DAT", data, "application/octet-stream")}
+    if source is not None:
+        files["source"] = ("goc.DAT", source, "application/octet-stream")
+    return client.post("/api/dat/check", files=files, data=form)
+
+
+def test_api_check_clean_file_without_source():
+    r = post_check(drawing(bed()))
+    assert r.status_code == 200
+    body = r.json()
+    assert body == check_bytes(drawing(bed()), load_limits("12G"), name="Cổ.DAT").to_dict()
+    assert body["ok"] and body["errors"] == 0 and "option_line" in body["not_run"]
+
+
+def test_api_check_control_code_on_the_bed_is_red():
+    b = bed()
+    b[10, 10] = 120
+    body = post_check(drawing(b), source=drawing(bed())).json()
+    assert not body["ok"] and body["source"] == "goc.DAT" and "option_line" not in body["not_run"]
+    assert {(f["level"], f["check"]) for f in body["findings"]} >= {("error", "codes")}
+
+
+def test_api_check_yellow_does_not_fail_and_gauge_changes_limits():
+    data = edit(drawing(bed()), (slice(10, 19), 185), np.arange(1, 10))  # 9 carrier combinations
+    body = post_check(data, gauge="7G").json()
+    assert body["ok"] and body["warnings"] == 1 and body["limits"]["gauge"] == "7G"
+
+
+@pytest.mark.parametrize("data, source, status", [
+    (b"", None, 400),
+    (b"not a drawing", None, 422),
+    (None, b"not a drawing", 422),
+])
+def test_api_check_bad_uploads(data, source, status):
+    r = post_check(drawing(bed()) if data is None else data, source=source)
+    assert r.status_code == status and isinstance(r.json()["detail"], str)

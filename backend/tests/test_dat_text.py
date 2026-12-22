@@ -250,7 +250,10 @@ def test_api_inspect_and_text():
     out, whole = dat_io.read_dat(base64.b64decode(body["dat_base64"])), dat_io.read_dat(direct.data)
     (only,), piece = find_pieces(out), find_pieces(whole)[1]
     assert np.array_equal(only.bed(out.cells), piece.bed(whole.cells)) and body["pieces_left_out"] == 1
+    check = body["report"].pop("check")  # P5 of the returned file against its source piece
     assert body["report"] == direct.report
+    assert check["ok"] and check["file"] == body["filename"] and check["source"] == "Cổ áo.DAT"
+    assert "option_line" not in check["not_run"]
     assert body["filename"] == "Co_ao-M02-PHU-KNITAI.DAT"
     assert body["before_png"].startswith("data:image/png;base64,")
 

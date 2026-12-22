@@ -19,6 +19,14 @@ Các bước tay bên dưới là giải thích cho từng việc script làm.
 
 Sau khi `git pull` code mới: chạy lại `bash scripts/graphify/obsidian_refresh.sh`. Chạy lại **ghi đè** các ghi chú do Graphify sinh (mọi sửa tay trong đó mất), **không xóa** file lạ; ghi chú của hàm đã xóa khỏi code vẫn nằm lại. Ghi chú tay của bạn đừng để trong `graphify-out/obsidian/`.
 
+## Đọc trên điện thoại
+
+Obsidian có bản Android và iOS; `setup_obsidian.sh` không chạy trên điện thoại.
+
+- Chỉ đưa thư mục `docs/` sang điện thoại làm vault riêng, chỉ để đọc. Không đưa cả repo: bản đồ code 4.500 ghi chú làm máy chậm, và `customer/` chứa file khách (luật file khách ở `docs/STATE.md`).
+- Đồng bộ bằng plugin Obsidian Git hoặc Syncthing. Cấu hình tay một lần trên điện thoại; `.obsidian/` không đi theo git.
+- Link trong mục lục trỏ ra ngoài `docs/` (tới `backend/`, `frontend/`) sẽ không mở được trên điện thoại. Các link tới tài liệu trong `docs/` vẫn dùng bình thường.
+
 ## 5 quy tắc dùng chung Graphify và Obsidian
 
 1. **Tra bằng Graphify trước, đọc bằng Obsidian sau.** Claude: `graphify def/callers/outline` rồi mới grep. Người: mở trang này, bấm link tới file gốc. Không bảo Claude đọc `graphify-out/obsidian/` (4.500 ghi chú sinh tự động, chỉ tốn token).

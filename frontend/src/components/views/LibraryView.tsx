@@ -73,7 +73,7 @@ export default function LibraryView({ kho = false }: { kho?: boolean }) {
   }, [q, gf, sort, src, online, gauges, toast, reload, t]);
 
   const open = async (it: ProjectSummary, vary: boolean) => {
-    if (it.kind === "dat") { go("thu-vien/dat/" + encodeURIComponent(it.id)); return; }
+    if (it.kind === "dat") { go("studio/dat/" + encodeURIComponent(it.id)); return; }
     if (app.dirty && !vary && !window.confirm(t("Mẫu đang mở có thay đổi chưa lưu. Bỏ thay đổi và mở mẫu khác?"))) return;
     setBusy(it.id);
     try {
@@ -202,7 +202,7 @@ export default function LibraryView({ kho = false }: { kho?: boolean }) {
         <DatImport
           defaultGauge={gf === "7G" ? "7G" : "12G"}
           onClose={() => setImporting(false)}
-          onDone={(rec) => { setImporting(false); toast(t("Đã nạp “{name}” vào kho", { name: rec.name })); go("thu-vien/dat/" + encodeURIComponent(rec.id)); }}
+          onDone={(rec) => { setImporting(false); toast(t("Đã nạp “{name}” vào kho", { name: rec.name })); go("studio/dat/" + encodeURIComponent(rec.id)); }}
         />
       )}
 

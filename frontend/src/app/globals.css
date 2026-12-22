@@ -583,3 +583,4 @@ table.loc tbody tr{cursor:pointer}table.loc tbody tr:hover{background:var(--acce
 .ssteps li button{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px}
 .ssteps li button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:99px}
 .ssteps li.lock{opacity:.55}.ssteps li button:disabled{cursor:not-allowed}
+.block.info{background:var(--info-soft);color:var(--info)}

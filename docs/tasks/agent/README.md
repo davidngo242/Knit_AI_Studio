@@ -25,7 +25,7 @@
 | [TEST-004](TEST-004.md) | Thử lại AG-091..095 (ưu tiên Back/Forward với `#tao-moi/3`), chạy sau khi PR #236 và PR sửa AG-095 merge; chỉ ghi, không sửa code | Giao (21/12) | PR `ag/test-004` |
 | [TEST-005](TEST-005.md) | Thử rail chia nhóm (PR #238, #241: 4 nhóm, huy hiệu, thẻ máy 48 inch, nút ngôn ngữ gộp, thanh dưới 5 mục, đối chiếu prototype) và nhóm mã "Điều khiển" 99/231/232/243 (PR #240, AG-017); chỉ ghi, không sửa code | Giao (21/12) | PR `ag/test-005` |
 | [TEST-006](TEST-006.md) | Thử lại AG-096 (rail `1366×768`), AG-097 (màn `390 px`) sau PR #259, AG-098 (gói xuất Studio có `.DAT`); chỉ ghi, không sửa code | Giao (22/12) | PR `ag/test-006` |
-| [TEST-007](TEST-007.md) | Chạy test và thử tay 4 PR Studio, .DAT (#263 bố trí từng họa tiết, #264 đổi khổ và nhảy size, #265 Studio .DAT 5 bước, #266 Studio 5 bước); chỉ ghi, không sửa code | Giao (22/12) | PR `ag/test-007` |
+| [TEST-007](TEST-007.md) | Chạy test và thử tay 4 PR Studio, .DAT (#263 bố trí từng họa tiết, #264 đổi khổ và nhảy size, #265 Studio .DAT 5 bước, #266 Studio 5 bước); chỉ ghi, không sửa code | Xong (22/12), 4 lỗi đã sửa | PR #268 |
 
 Trạng thái: Giao, Đang làm, Review, Xong, Không làm. Chỉ Claude đổi trạng thái.
 

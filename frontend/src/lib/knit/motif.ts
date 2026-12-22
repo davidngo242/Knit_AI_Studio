@@ -42,6 +42,12 @@ function sample(cells: number[][], sw: number, sh: number, x0: number, x1: numbe
 /** Góc trên trái của mọi lần lặp có thể chạm lưới W×H. */
 export function placements(mo: PlacedMotif, W: number, H: number): [number, number][] {
   if (mo.rep === "one") return [[mo.r, mo.c]];
+  if (mo.rep === "orig") return mo.inst?.length ? mo.inst.map(([r, c]) => [r, c] as [number, number]) : [[mo.r, mo.c]];
+  if (mo.rep === "col") {
+    const py = Math.max(1, mo.h + mo.gy), out: [number, number][] = [];
+    for (let i = -Math.ceil((mo.r + mo.h) / py); i <= Math.ceil((H - mo.r) / py); i++) out.push([mo.r + i * py, mo.c]);
+    return out;
+  }
   const px = Math.max(1, mo.w + mo.gx), py = Math.max(1, mo.h + mo.gy), out: [number, number][] = [];
   const i0 = mo.rep === "fill" ? -Math.ceil((mo.r + mo.h) / py) : 0, i1 = mo.rep === "fill" ? Math.ceil((H - mo.r) / py) : 0;
   for (let i = i0; i <= i1; i++) {
@@ -55,6 +61,7 @@ type Piece = Pick<Project, "W" | "H" | "mask" | "rib" | "ribN">;
 
 /** Gọi `fn(hàng, kim, màu)` cho mọi mũi vật thể phủ lên mảnh. Bo gấu để trơn; ngoài hình mảnh bị cắt. */
 export function eachCell(mo: PlacedMotif, P: Piece, fn: (r: number, c: number, v: number) => void) {
+  if (mo.hidden) return;
   const g = renderMotif(mo), bottom = P.rib === "hem" ? P.H - P.ribN : P.H;
   for (const [r0, c0] of placements(mo, P.W, P.H)) {
     for (let y = Math.max(0, -r0); y < mo.h && r0 + y < bottom; y++) {
@@ -149,12 +156,31 @@ export function absorbEdits(mo: PlacedMotif, edits: Edit[], ground: number): { m
 
 /** Vật thể trên cùng đang phủ ô (r, c); -1 nếu không có. */
 export function hitMotif(P: Project, r: number, c: number): number {
+  return hitPlace(P, r, c)?.i ?? -1;
+}
+
+/** Vật thể trên cùng đang phủ ô (r, c) và lần đặt nào (k = chỉ số trong `placements`; với Giữ chỗ cũ là chỉ số bản). */
+export function hitPlace(P: Project, r: number, c: number): { i: number; k: number } | null {
   const list = P.motifs ?? [];
   for (let i = list.length - 1; i >= 0; i--) {
-    const g = renderMotif(list[i]);
-    for (const [r0, c0] of placements(list[i], P.W, P.H)) if ((g[r - r0]?.[c - c0] ?? -1) >= 0) return i;
+    if (list[i].hidden) continue;
+    const g = renderMotif(list[i]), at = placements(list[i], P.W, P.H);
+    for (let k = 0; k < at.length; k++) if ((g[r - at[k][0]]?.[c - at[k][1]] ?? -1) >= 0) return { i, k };
   }
-  return -1;
+  return null;
+}
+
+/** Dời góc neo (r, c); Giữ chỗ cũ thì mọi bản dời theo cùng khoảng. */
+export function withAnchor(mo: PlacedMotif, r: number, c: number): PlacedMotif {
+  const dr = r - mo.r, dc = c - mo.c;
+  return { ...mo, r, c, inst: mo.inst?.map(([y, x]) => [y + dr, x + dc] as [number, number]) };
+}
+
+/** Dời riêng bản thứ k của Giữ chỗ cũ; bản đầu là góc neo nên (r, c) đi theo. */
+export function moveInst(mo: PlacedMotif, k: number, dr: number, dc: number): PlacedMotif {
+  if (mo.rep !== "orig" || !mo.inst?.length) return withAnchor(mo, mo.r + dr, mo.c + dc);
+  const inst = mo.inst.map(([y, x], i) => (i === k ? [y + dr, x + dc] : [y, x]) as [number, number]);
+  return { ...mo, inst, r: inst[0][0], c: inst[0][1] };
 }
 
 /** Đổi cỡ trong giới hạn, giữ tâm nếu `center`, giữ tỷ lệ gốc nếu `keep`. */
@@ -162,5 +188,6 @@ export function resize(mo: PlacedMotif, w: number, h: number, o: { center?: bool
   const lim = (v: number) => Math.max(MOTIF_MIN, Math.min(MOTIF_MAX, Math.round(v)));
   let nw = lim(w), nh = lim(h);
   if (o.keep) { if (nw / mo.w > nh / mo.h) nh = lim((mo.h * nw) / mo.w); else nw = lim((mo.w * nh) / mo.h); }
-  return { ...mo, w: nw, h: nh, r: o.center ? mo.r + Math.round((mo.h - nh) / 2) : mo.r, c: o.center ? mo.c + Math.round((mo.w - nw) / 2) : mo.c };
+  const sized = { ...mo, w: nw, h: nh };
+  return o.center ? withAnchor(sized, mo.r + Math.round((mo.h - nh) / 2), mo.c + Math.round((mo.w - nw) / 2)) : sized;
 }

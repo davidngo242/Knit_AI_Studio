@@ -181,7 +181,7 @@ function StudioExportPanel({ doc, g }: { doc: ExportDoc; g: ExportGrid }) {
           <div className="panel"><h2>{t("Phiếu thông số")}</h2>
             <div className="tw"><table><tbody>
               {([["Mẫu", P.name], ["Khách hàng", P.customer || "–"], ["Hình mảnh", `${t(pieceOf(P.piece).n)} · ${num(P.wcm)}×${num(P.hcm)} cm`], ["Máy / cỡ kim", `${t(MACHINES.find((m) => m.id === machine)?.label ?? "")} · ${P.gauge}`],
-                ["Mật độ", t("~{a} kim/cm × {b} hàng/cm", { a: num(G.npc.toFixed(2)), b: num(G.rpc.toFixed(2)) }) + (G.pending ? " " + t("(tạm)") : "")], ["Lưới", t("{w} kim × {h} hàng", { w: P.W, h: P.H })], ["Float còn lại", t("{n} đoạn > {m} mũi", { n: g.list.length, m: doc.set.fl })], ["Nguồn", originText(P.origin, t)]] as [string, string][])
+                ["Mật độ", t("~{a} kim/cm × {b} hàng/cm", { a: num(G.npc.toFixed(2)), b: num(G.rpc.toFixed(2)) }) + (G.pending ? " " + t("(tạm)") : "")], ["Lưới", t("{w} kim × {h} hàng", { w: P.W, h: P.H })], ["Sợi dài mặt sau còn lại", t("{n} đoạn > {m} mũi", { n: g.list.length, m: doc.set.fl })], ["Nguồn", originText(P.origin, t)]] as [string, string][])
                 .map(([k, v]) => <tr key={k}><th>{t(k)}</th><td>{v}</td></tr>)}
             </tbody></table></div>
             <div className="sec" style={{ marginTop: 16 }}>{t("Bảng màu sợi (gõ mã sợi của kho)")}</div>

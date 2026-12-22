@@ -18,15 +18,20 @@ import StudioView from "./views/StudioView";
 import ShapingView from "./views/ShapingView";
 import ExportView from "./views/ExportView";
 import SettingsView from "./views/SettingsView";
+import SizeTableView from "./views/SizeTableView";
+import PlacesView from "./views/PlacesView";
+import { SETTINGS } from "./SetTabs";
 import { HELP } from "./help";
 import Guide, { openGuide } from "./Guide";
 import { API_URL } from "@/lib/api";
 import { LangProvider, useLang } from "@/lib/i18n";
+import { setTheme, useTheme, type Theme } from "@/lib/theme";
 
 const TITLES: Record<Route, string> = {
   "thu-vien": "Thư viện", "tao-moi": "Tạo mẫu mới", "dang-tao": "AI đang dựng", "phuong-an": "Chọn phương án",
-  studio: "Studio", "tinh-dang": "Tính dáng & nhảy size", xuat: "Xuất xưởng", "cai-dat": "Kết nối AI",
+  studio: "Studio", "tinh-dang": "Tính dáng & nhảy size", xuat: "Xuất xưởng", "cai-dat": "Kết nối AI", "bang-size": "Bảng size xưởng", "thu-muc": "Thư mục và máy",
 };
+const THEMES: [Theme, string][] = [["auto", "Theo máy"], ["light", "Sáng"], ["dark", "Tối"]];
 const NAVMAP: Partial<Record<Route, Route>> = { "dang-tao": "tao-moi", "phuong-an": "tao-moi" };
 
 function Shell() {
@@ -34,6 +39,8 @@ function Shell() {
   const app = useApp();
   const { t, lang, setLang } = useLang();
   const [helpOpen, setHelpOpen] = useState(false);
+  const { theme } = useTheme();
+  const nextTheme = THEMES[(THEMES.findIndex(([k]) => k === theme) + 1) % THEMES.length][0];
   const mainRef = useRef<HTMLElement>(null);
   const navKey = NAVMAP[route] ?? route;
 
@@ -86,14 +93,14 @@ function Shell() {
             </Fragment>
           ))}
           <div className="navgrp sep">{t("Cài đặt")}</div>
-          <a href="#cai-dat" aria-current={navKey === "cai-dat" ? "page" : undefined}><Icon n="plug" /><span>{t("Kết nối AI")}<small title={aiSub}>{aiSub}</small></span></a>
+          {SETTINGS.map(([r, ic, label]) => (
+            <a key={r} href={"#" + r} aria-current={navKey === r ? "page" : undefined}><Icon n={ic} /><span>{t(label)}{r === "cai-dat" && <small title={aiSub}>{aiSub}</small>}{r === "thu-muc" && <small>Weihuan · 7G/12G</small>}</span></a>
+          ))}
         </nav>
         <div className="rail-foot">
-          {/* AG-096: thẻ máy gập lại để 2 nút chân rail nằm trong 768 px; bấm để xem ghi chú */}
-          <details className="machine">
-            <summary>{t("Máy mặc định")}<b>Weihuan WSG122SV · Jinhao GD-H122S · 7G/12G</b></summary>
-            <p>{t("Nạp qua KnitPaint: .DAT → .000")}<br />{t("Số liệu máy là tạm, chờ xưởng")}<br />{t("Khổ 48 inch: 7G = 336 kim, 12G = 576 kim")}</p>
-          </details>
+          <div className="lang" role="group" aria-label={t("Giao diện")}>
+            {THEMES.map(([k, l]) => <button key={k} className="btn sm" aria-pressed={theme === k} onClick={() => setTheme(k)}>{t(l)}</button>)}
+          </div>
           <div className="lang" role="group" aria-label={t("Ngôn ngữ")}>
             <button className="btn sm" aria-pressed={lang === "vi"} onClick={() => setLang("vi")}>Tiếng Việt</button>
             <button className="btn sm" aria-pressed={lang === "en"} onClick={() => setLang("en")}>English</button>
@@ -106,7 +113,8 @@ function Shell() {
         <div className="brand"><BrandMark /><b className="appbar-name">KnitAI Studio</b></div>
         <span className="sp" />
         <button onClick={() => setLang(lang === "vi" ? "en" : "vi")} aria-label={t("Ngôn ngữ")}>{lang === "vi" ? "EN" : "VI"}</button>
-        <a href="#cai-dat" style={{ color: "inherit" }} aria-label={t("Kết nối AI")}><Icon n="plug" /></a>
+        <button onClick={() => setTheme(nextTheme)} aria-label={t("Đổi giao diện sáng tối")} title={t("Sáng / tối / theo máy")}>◐</button>
+        <a href="#cai-dat" style={{ color: "inherit" }} aria-label={t("Cài đặt")}><Icon n="plug" /></a>
         <button onClick={() => openGuide()}><Icon n="info" />{t("Kỹ thuật")}</button>
         <button onClick={() => setHelpOpen((v) => !v)}><Icon n="info" />{t("Giải thích")}</button>
       </header>
@@ -128,6 +136,8 @@ function Shell() {
           {route === "tinh-dang" && <ShapingView />}
           {route === "xuat" && <ExportView />}
           {route === "cai-dat" && <SettingsView />}
+          {route === "bang-size" && <SizeTableView />}
+          {route === "thu-muc" && <PlacesView />}
         </>}
       </main>
 

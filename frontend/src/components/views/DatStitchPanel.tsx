@@ -30,7 +30,6 @@ interface Props { rec: DatItemRecord; version: number; onSaved: (next: DatItemRe
 interface Loaded { key: string; info: StitchInfo | null; bed: Bed | null; err: string }
 
 const rgb = (hex: string): [number, number, number] => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
-const css = (n: string) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || "#888";
 
 export default function DatStitchPanel({ rec, version, onSaved }: Props) {
   const { t, lang } = useLang();
@@ -172,7 +171,7 @@ export default function DatStitchPanel({ rec, version, onSaved }: Props) {
     }
     ctx.strokeStyle = "#1b2438"; ctx.fillStyle = "#1b2438"; ctx.lineWidth = 1.3; ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.font = `${Math.round(px * 0.55)}px sans-serif`;
-    const edited = css("--accent");
+    const edited = "#1d4ed8"; // lưới luôn nền sáng, kể cả giao diện tối
     for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
       const i = y * bed.w + x, v = bed.cells[i], X = x * px - sx, Y = y * px - sy;
       if (px >= SYMBOL_FROM && v) {

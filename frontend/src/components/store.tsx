@@ -10,7 +10,7 @@ import type { Kit } from "@/lib/knit/kit";
 import type { Doc, GaugeId, GaugeInfo, Motif, PieceId, Project } from "@/lib/knit/types";
 import { useDrafts } from "./useDrafts";
 
-export const ROUTES = ["thu-vien", "tao-moi", "dang-tao", "phuong-an", "studio", "tinh-dang", "xuat", "cai-dat"] as const;
+export const ROUTES = ["thu-vien", "tao-moi", "dang-tao", "phuong-an", "studio", "tinh-dang", "xuat", "cai-dat", "bang-size", "thu-muc"] as const;
 export type Route = (typeof ROUTES)[number];
 
 function readHash(): string {

@@ -4,7 +4,7 @@ export const HELP: Record<Route, { t: string; p: string; c: string[]; ai: string
   "thu-vien": {
     t: "Thư viện mẫu",
     p: "Tìm lại mẫu cũ trong vài giây, mở để sửa tiếp, hoặc biến tấu thành mẫu mới. Mỗi mẫu là một thư mục trong thư mục thư viện (chọn ở Cài đặt); SQLite chỉ là chỉ mục để tìm nhanh.",
-    c: ["Tìm theo tên, khách, thẻ; chọn nguồn (mẫu vẽ trong app hoặc .DAT tải lên); lọc 7G/12G; sắp xếp.", "Thẻ mẫu: ảnh lưới thật, kim × hàng, trạng thái Nháp/Đã xuất.", "Mở, Biến tấu, Xóa (có hỏi lại).", "Nạp .DAT có sẵn: file gốc giữ nguyên trong kho; mở mẫu để ghi chữ bo cổ, xem cỡ từng mảnh, lưu bản mới.", "Kho họa tiết: cắt từ .DAT cũ hoặc thêm từ ảnh."],
+    c: ["Tìm theo tên, khách, thẻ; chọn nguồn (mẫu vẽ trong app hoặc .DAT tải lên); lọc 7G/12G; sắp xếp.", "Thẻ mẫu: ảnh lưới thật, kim × hàng, trạng thái Nháp/Đã xuất.", "Mở, Biến tấu, Xóa (có hỏi lại).", "Nạp .DAT có sẵn: file gốc giữ nguyên trong kho; mở mẫu để ghi chữ bo cổ, sửa từng mũi, xem cỡ từng mảnh, lưu bản mới.", "Kho họa tiết: cắt từ .DAT cũ hoặc thêm từ ảnh."],
     ai: ["Không có AI ở màn này."],
     o: ["Quyền xem theo khách hàng (để bản sau).", "Sửa cỡ và nhảy size thẳng trên .DAT là việc v1.5."],
   },
@@ -49,6 +49,20 @@ export const HELP: Record<Route, { t: string; p: string; c: string[]; ai: string
     c: ["Checklist xanh/vàng/đỏ có nút làm tiếp.", "Gói .zip: BMP 8-bit, phiếu thông số PDF (lùi về HTML nếu máy chủ thiếu reportlab), ảnh mô phỏng PNG, lưới JSON.", "Ô nhập mã sợi theo kho."],
     ai: ["Không có AI quyết định ở màn này; mọi kiểm tra là luật tất định."],
     o: ["Chỉ APEX3 / KnitPaint đã nạp thử BMP 8-bit, mã từ 1 (G0 09/12); HQ-PDS và Raynen chưa.", "Vùng ngoài hình mảnh ghi mã gì (đang tạm là số màu + 1, chờ xưởng chốt)."],
+  },
+  "bang-size": {
+    t: "Cài đặt › Bảng size xưởng",
+    p: "Rộng khổ phẳng S, M, L, XL của xưởng cho từng loại mảnh.",
+    c: ["Một dòng đủ 4 size thì chọn được ở Studio › Nhảy size của mẫu .DAT.", "Lưu trong thư mục thư viện nên các máy dùng chung."],
+    ai: ["Không có AI ở màn này."],
+    o: ["Chưa có bảng thật của xưởng.", "Tính dáng & nhảy size (số đo) chưa dùng bảng này."],
+  },
+  "thu-muc": {
+    t: "Cài đặt › Thư mục và máy",
+    p: "Nơi lưu thư viện mẫu và máy dệt mặc định.",
+    c: ["Đường dẫn thư mục thư viện: ổ máy, ổ mạng hoặc Google Drive.", "Quét lại thư viện khi chỉ mục lệch.", "Thẻ máy mặc định (số liệu tạm)."],
+    ai: ["Không có AI ở màn này."],
+    o: ["Chọn máy khác chưa có."],
   },
   "cai-dat": {
     t: "Kết nối AI",

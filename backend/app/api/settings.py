@@ -6,6 +6,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from app import db
+from app.library import sizes
 
 router = APIRouter(prefix="/api/settings", tags=["settings"])
 
@@ -32,3 +33,31 @@ def set_storage(body: StorageIn) -> dict:
 def reindex() -> dict:
     """Dựng lại chỉ mục từ thư mục thư viện (khi chỉ mục lệch hoặc hỏng)."""
     return {"count": db.rebuild_index(), **db.storage_info()}
+
+
+class SizeRowIn(BaseModel):
+    S: float | None = Field(None, gt=0, le=300)
+    M: float | None = Field(None, gt=0, le=300)
+    L: float | None = Field(None, gt=0, le=300)
+    XL: float | None = Field(None, gt=0, le=300)
+
+
+class SizeTableIn(BaseModel):
+    """Flat width (cm) per size for each piece type; a missing size stays empty."""
+
+    body: SizeRowIn = SizeRowIn()
+    polo: SizeRowIn = SizeRowIn()
+    cuff: SizeRowIn = SizeRowIn()
+
+
+@router.get("/sizes")
+def get_sizes() -> dict:
+    return sizes.load()
+
+
+@router.put("/sizes")
+def set_sizes(body: SizeTableIn) -> dict:
+    try:
+        return sizes.save(body.model_dump())
+    except OSError as exc:
+        raise HTTPException(400, f"Không ghi được bảng size: {exc.strerror or exc}") from exc

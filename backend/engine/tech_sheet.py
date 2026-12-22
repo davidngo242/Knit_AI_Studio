@@ -132,7 +132,7 @@ def render_html(sheet: dict) -> str:
 <table><tr><th>Mã</th><th>Màu</th><th>Cò sợi</th><th>Số mũi</th><th>Tỷ lệ</th><th>Số hàng dùng</th></tr>{colour_rows}</table>
 <h2>Kết quả kiểm lỗi</h2>
 <p>{status} · Lỗi: {s["error"]} · Cảnh báo: {s["warning"]} · Cần xác minh: {s["verify"]}<br>
-<span class="muted">Ngưỡng: float ≤ {lim["max_float"]} mũi (cứng {lim["max_float_hard"]}), ≤ {lim["max_colors"]} màu/hàng
+<span class="muted">Ngưỡng: sợi dài mặt sau ≤ {lim["max_float"]} mũi (cứng {lim["max_float_hard"]}), ≤ {lim["max_colors"]} màu/hàng
 (cứng {lim["max_colors_hard"]}), cụm tối thiểu {lim["min_cluster"]} mũi.</span></p>
 {"<table><tr><th>Mức</th><th>Mã</th><th>Hàng</th><th>Kim</th><th>Nội dung</th></tr>" + issue_rows + "</table>" + more if issue_rows else ""}
 <h2>Xem trước</h2>

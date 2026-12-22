@@ -2,11 +2,13 @@
 
 import { useEffect, useState } from "react";
 import Icon from "../Icon";
+import InfoTip from "../InfoTip";
+import SetTabs from "../SetTabs";
 import { useApp } from "../store";
 import { useT } from "@/lib/i18n";
 import {
-  aiDisconnect, aiProviders, aiSaveProvider, aiSetTasks, aiTest, getStorage, imageAi, imageDisconnect, imageSaveProvider, imageSetActive, imageSetLimit, imageTest,
-  reindexStorage, setStorage, type AiModule, type AiProviders, type ImageAi, type StorageInfo, errorText } from "@/lib/api";
+  aiDisconnect, aiProviders, aiSaveProvider, aiSetTasks, aiTest, imageAi, imageDisconnect, imageSaveProvider, imageSetActive, imageSetLimit, imageTest,
+  type AiModule, type AiProviders, type ImageAi, errorText } from "@/lib/api";
 
 type TestOut = { ok: boolean; ms?: number; sample?: string; error?: string };
 type TestRes = TestOut | "busy";
@@ -119,8 +121,7 @@ function ImagePanel() {
   if (online !== true) return null;
   return (
     <div className="panel" style={{ marginTop: 20 }}>
-      <h2>{t("Image AI: tạo hình từ mô tả")}</h2>
-      <p className="muted">{t("Khe cắm riêng, không ảnh hưởng phần hiểu mô tả ở trên. Ảnh AI vẽ luôn đi qua engine lưới (giảm màu về số cò sợi, khử nhiễu, kiểm sợi dài mặt sau) rồi mới thành phương án. Không dùng thì 3 phương án là biến thể tự động của bộ luật.")}</p>
+      <h2>{t("Image AI: tạo hình từ mô tả")} <InfoTip text={t("Khe cắm riêng, không ảnh hưởng phần hiểu mô tả ở trên. Ảnh AI vẽ luôn đi qua engine lưới (giảm màu về số cò sợi, khử nhiễu, kiểm sợi dài mặt sau) rồi mới thành phương án. Không dùng thì 3 phương án là biến thể tự động của bộ luật.")} /></h2>
       {err && <div className="block err"><Icon n="alert" /><span>{err}</span></div>}
       {data && (
         <>
@@ -141,52 +142,6 @@ function ImagePanel() {
             </div>
           </div>
           <div className="mods">{data.modules.map((m) => <ModuleCard key={m.id} m={m} onChange={setData} ops={IMAGE_OPS} />)}</div>
-        </>
-      )}
-    </div>
-  );
-}
-
-function StoragePanel() {
-  const app = useApp();
-  const t = useT();
-  const { online } = app;
-  const [info, setInfo] = useState<StorageInfo | null>(null);
-  const [dir, setDir] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState("");
-
-  useEffect(() => {
-    if (online !== true) return;
-    let alive = true;
-    getStorage().then((d) => { if (alive) { setInfo(d); setDir(d.library_dir); } }).catch((e) => { if (alive) setErr(errorText(e, t, t("Không tải được"))); });
-    return () => { alive = false; };
-  }, [online, t]);
-
-  const run = async (fn: () => Promise<StorageInfo>, ok: string) => {
-    setBusy(true); setErr("");
-    try { const d = await fn(); setInfo(d); setDir(d.library_dir); app.toast(ok); }
-    catch (e) { setErr(errorText(e, t, t("Không lưu được"))); }
-    finally { setBusy(false); }
-  };
-
-  if (online !== true) return null;
-  return (
-    <div className="panel" style={{ marginTop: 20 }}>
-      <h2>{t("Thư mục thư viện mẫu")}</h2>
-      <p className="muted">{t("Mỗi mẫu là một thư mục (lưới, ảnh thu nhỏ, file xuất, phiếu). Có thể chọn ổ máy, ổ mạng hoặc thư mục Google Drive trên máy để các máy dùng chung. Chỉ mục tìm kiếm và khóa AI vẫn nằm riêng trên từng máy.")}</p>
-      {err && <div className="block err"><Icon n="alert" /><span>{err}</span></div>}
-      {info && (
-        <>
-          <div className="field">
-            <label htmlFor="libdir">{t("Đường dẫn thư mục")}</label>
-            <input className="input" id="libdir" value={dir} onChange={(e) => setDir(e.target.value)} disabled={busy || info.env_override} spellCheck={false} />
-            <small>{info.env_override ? t("Đang bị biến môi trường KNITAI_LIBRARY_DIR ghi đè.") : t("Đang có {n} mẫu. Ví dụ: G:\\My Drive\\KnitAI Library", { n: info.count })}</small>
-          </div>
-          <div className="row" style={{ gap: 8, marginTop: 8 }}>
-            <button className="btn primary" disabled={busy || info.env_override || !dir.trim() || dir.trim() === info.library_dir} onClick={() => run(() => setStorage(dir.trim()), t("Đã đổi thư mục thư viện"))}>{t("Lưu thư mục")}</button>
-            <button className="btn" disabled={busy} onClick={() => run(reindexStorage, t("Đã quét lại thư viện"))}>{t("Quét lại thư viện")}</button>
-          </div>
         </>
       )}
     </div>
@@ -216,8 +171,9 @@ export default function SettingsView() {
 
   return (
     <section className="view page">
+      <SetTabs on="cai-dat" />
       <header className="ph"><div><h1 tabIndex={-1}>{t("Kết nối AI")}</h1>
-        <p>{t("AI chỉ hiểu mô tả và giải thích lỗi. Lưới mũi, kiểm lỗi và file BMP luôn do engine tất định làm. Không kết nối gì thì app vẫn chạy bằng bộ luật tích hợp, miễn phí.")}</p></div></header>
+        <p>{t("Không kết nối gì thì app vẫn chạy bằng bộ luật tích hợp, miễn phí.")} <InfoTip text={t("AI chỉ hiểu mô tả và giải thích lỗi. Lưới mũi, kiểm lỗi và file BMP luôn do engine tất định làm.")} /></p></div></header>
       {online === false && <div className="block warn"><Icon n="alert" /><span>{t("Cần máy chủ KnitAI để xem và đổi kết nối AI.")}</span></div>}
       {err && <div className="block err"><Icon n="alert" /><span>{err}</span></div>}
       {online && !data && !err && <p className="muted" role="status" aria-busy="true"><span className="spin" /> {t("Đang tải…")}</p>}
@@ -241,7 +197,6 @@ export default function SettingsView() {
         </>
       )}
       <ImagePanel />
-      <StoragePanel />
     </section>
   );
 }

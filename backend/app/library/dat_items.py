@@ -18,6 +18,7 @@ import io
 import time
 from pathlib import Path, PurePath
 
+from app.library import sizes
 from engine import dat2png, dat_check, dat_resize, dat_stitch, dat_text
 from engine.dat_io import DatFormatError, read_dat
 from engine.dat_text import DatTextError
@@ -165,7 +166,17 @@ def _max_needles(rec: dict) -> int | None:
         return None
 
 
-def repeat_info(pid: str, version: int, piece: int, base: str = "M") -> dict:
+def _ratios(table: str | None) -> dict[str, float] | None:
+    """None = standard ratio. A chosen row of the workshop size table must have all four sizes."""
+    if not table:
+        return None
+    r = sizes.ratios(table)
+    if r is None:
+        raise DatItemError("Bảng size xưởng của loại mảnh này chưa đủ 4 size (Cài đặt › Bảng size xưởng)")
+    return r
+
+
+def repeat_info(pid: str, version: int, piece: int, base: str = "M", table: str | None = None) -> dict:
     """Chu kỳ hoa văn của mảnh và bảng size gợi ý (tỉ lệ chuẩn, làm tròn nguyên chu kỳ)."""
     rec, _ = _item(pid)
     data, _ = dat_file(pid, version)
@@ -175,7 +186,7 @@ def repeat_info(pid: str, version: int, piece: int, base: str = "M") -> dict:
         raise DatItemError(str(e)) from e
     out = {"info": info.to_dict(), "max_needles": _max_needles(rec), "status": dat_resize.STATUS_LABEL, "sizes": []}
     if not info.reason:
-        out["sizes"] = dat_resize.grade_plan(info, base, max_needles=out["max_needles"])
+        out["sizes"] = dat_resize.grade_plan(info, base, _ratios(table), max_needles=out["max_needles"])
     return out
 
 
@@ -191,18 +202,18 @@ def resize_version(pid: str, version: int, piece: int, width: int, anchor: str =
     return {"project": add_version(pid, out, label), "result": res.to_dict()}
 
 
-def grade_versions(pid: str, version: int, piece: int, base: str, sizes: list[str]) -> dict:
+def grade_versions(pid: str, version: int, piece: int, base: str, wanted: list[str], table: str | None = None) -> dict:
     """Mỗi size đã chọn ra một bản mới. Size trùng khổ gốc hoặc vượt khổ máy thì bỏ qua và báo."""
     rec, _ = _item(pid)
     data, _ = dat_file(pid, version)
     maxn = _max_needles(rec)
     try:
         info = dat_resize.analyse(_read(data), piece)
-        plan = {r["size"]: r for r in dat_resize.grade_plan(info, base, max_needles=maxn)}
+        plan = {r["size"]: r for r in dat_resize.grade_plan(info, base, _ratios(table), max_needles=maxn)}
     except dat_resize.DatResizeError as e:
         raise DatItemError(str(e)) from e
     made, skipped, project = [], [], rec
-    for s in sizes:
+    for s in wanted:
         row = plan.get(s)
         if row is None or row["base"]:
             continue

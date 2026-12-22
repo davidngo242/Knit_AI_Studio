@@ -3,10 +3,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Icon from "../Icon";
 import { go, useApp, vn } from "../store";
-import { addDatVersion, errorText, getProject, isDatRecord, libDatFile, motifImportDat, type DatItemRecord } from "@/lib/api";
+import { addDatVersion, datPieces, errorText, getProject, isDatRecord, libDatFile, motifImportDat, type DatItemRecord } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import { datText } from "@/lib/i18n/dat";
 import DatTextPanel from "./DatTextPanel";
+import DatResizePanel from "./DatResizePanel";
 
 const fmtDate = (ts: number, loc = "vi-VN") =>
   new Date(ts * 1000).toLocaleString(loc, { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -81,6 +82,15 @@ export default function DatItemView({ id }: { id: string }) {
     toast(t("Đã lưu bản {n} vào kho", { n: next.data.dat.versions.length }));
   };
 
+  /* Đổi khổ, nhảy size đã ghi bản mới ở máy chủ: cập nhật mẫu và chọn bản mới nhất làm bản đang làm. */
+  const afterResize = (next: DatItemRecord, msg: string) => {
+    setRec(next);
+    setVersion(next.data.dat.versions.length);
+    toast(msg);
+  };
+  /* Nhảy size ra nhiều bản: giữ bản đang làm là bản gốc của size. */
+  const afterGrade = (next: DatItemRecord, msg: string) => { setRec(next); toast(msg); };
+
   const cutMotifs = async () => {
     if (!rec || !file || cutting) return;
     setCutting(true);
@@ -95,7 +105,7 @@ export default function DatItemView({ id }: { id: string }) {
   };
 
   const G = rec ? app.gauges[rec.gauge] : null;
-  const sizes = useMemo(() => (info && G ? info.pieces.map((p) => ({ ...p, wcm: p.width / G.npc, hcm: p.height / G.rpc })) : []), [info, G]);
+  const sizes = useMemo(() => (info && G ? datPieces(info, version).map((p) => ({ ...p, wcm: p.width / G.npc, hcm: p.height / G.rpc })) : []), [info, version, G]);
 
   if (online === false) {
     return (
@@ -135,7 +145,7 @@ export default function DatItemView({ id }: { id: string }) {
                 <select id="datVer" className="input" value={version} onChange={(e) => setVersion(Number(e.target.value))}>
                   <option value={0}>{t("Bản gốc: {name}", { name: info.filename || "source.DAT" })}</option>
                   {info.versions.map((v, i) => (
-                    <option key={v.file} value={i + 1}>{t("Bản {n}: {label}", { n: i + 1, label: v.label || v.file.split("/").pop() || "" })}</option>
+                    <option key={v.file} value={i + 1}>{t("Bản {n}: {label}", { n: i + 1, label: datText(v.label, lang) || v.file.split("/").pop() || "" })}</option>
                   ))}
                 </select>
                 <small>{t("Ghi chữ dựa trên bản đang làm; kết quả lưu thành bản mới, không ghi đè bản nào.")}</small>
@@ -147,7 +157,7 @@ export default function DatItemView({ id }: { id: string }) {
                 </li>
                 {info.versions.map((v, i) => (
                   <li className="row" key={v.file} style={{ justifyContent: "space-between", gap: 6 }}>
-                    <span>{t("Bản {n}", { n: i + 1 })}{v.label ? ` · ${v.label}` : ""} · {fmtDate(v.created, loc)}</span>
+                    <span>{t("Bản {n}", { n: i + 1 })}{v.label ? ` · ${datText(v.label, lang)}` : ""} · {fmtDate(v.created, loc)}</span>
                     <button className="btn sm" onClick={() => download(i + 1)}><Icon n="down" />{t("Tải")}</button>
                   </li>
                 ))}
@@ -168,44 +178,28 @@ export default function DatItemView({ id }: { id: string }) {
           )}
 
           {tab === "resize" && (
-            <div className="panel">
-              <h2>{t("Cỡ từng mảnh")}</h2>
-              {sizes.length === 0 ? (
-                <p className="muted">{t("Không tách được mảnh nào trong bản vẽ này.")}</p>
-              ) : (
-                <div className="tw"><table>
-                  <thead><tr><th>{t("Mảnh")}</th><th>{t("Kim × hàng")}</th><th>{t("Ước cm (rộng × cao)")}</th></tr></thead>
-                  <tbody>
-                    {sizes.map((p) => (
-                      <tr key={p.index}><td className="mono">{p.index}</td><td className="mono">{p.width}×{p.height}</td><td className="mono">{num(Math.round(p.wcm * 10) / 10)} × {num(Math.round(p.hcm * 10) / 10)}</td></tr>
-                    ))}
-                  </tbody>
-                </table></div>
-              )}
-              <small className="muted" style={{ display: "block", marginTop: 6 }}>{t("Cm ước theo mật độ của hồ sơ máy {g} (số tạm, chờ đo miếng thử).", { g: rec.gauge })}</small>
-              <div className="block warn" role="note" style={{ marginTop: 12 }}>
-                <Icon n="alert" />
-                <span>{t("Chỉnh kích thước thẳng trên .DAT đang phát triển, đang chờ chốt cách làm (ví dụ lặp lại họa tiết khi nới khổ).")}</span>
+            <>
+              <div className="panel" style={{ marginBottom: 12 }}>
+                <h2>{t("Cỡ từng mảnh")}</h2>
+                {sizes.length === 0 ? (
+                  <p className="muted">{t("Không tách được mảnh nào trong bản vẽ này.")}</p>
+                ) : (
+                  <div className="tw"><table>
+                    <thead><tr><th>{t("Mảnh")}</th><th>{t("Kim × hàng")}</th><th>{t("Ước cm (rộng × cao)")}</th></tr></thead>
+                    <tbody>
+                      {sizes.map((p) => (
+                        <tr key={p.index}><td className="mono">{p.index}</td><td className="mono">{p.width}×{p.height}</td><td className="mono">{num(Math.round(p.wcm * 10) / 10)} × {num(Math.round(p.hcm * 10) / 10)}</td></tr>
+                      ))}
+                    </tbody>
+                  </table></div>
+                )}
+                <small className="muted" style={{ display: "block", marginTop: 6 }}>{t("Cm ước theo mật độ của hồ sơ máy {g} (số tạm, chờ đo miếng thử).", { g: rec.gauge })}</small>
               </div>
-              <div className="row" style={{ marginTop: 12 }}>
-                <button type="button" className="btn" disabled title={t("Đang phát triển")}><Icon n="sel" />{t("Chỉnh kích thước · Đang phát triển")}</button>
-              </div>
-            </div>
+              <DatResizePanel rec={rec} version={version} mode="resize" onSaved={afterResize} />
+            </>
           )}
 
-          {tab === "grade" && (
-            <div className="panel">
-              <h2>{t("Nhảy size")}</h2>
-              <div className="block warn" role="note">
-                <Icon n="alert" />
-                <span>{t("Nhảy size thẳng trên bản vẽ .DAT đang phát triển: cần bảng size của xưởng, và dựng lại dáng thành chương trình máy là việc v1.5 theo spec. Hiện tính kế hoạch kim, hàng, tăng giảm cho từng size ở màn Dáng & nhảy size, rồi thợ sửa trong KnitPaint.")}</span>
-              </div>
-              <div className="row" style={{ marginTop: 12 }}>
-                <button type="button" className="btn" disabled title={t("Đang phát triển")}><Icon n="sel" />{t("Nhảy size · Đang phát triển")}</button>
-                <a className="btn primary" href="#tinh-dang"><Icon n="sel" />{t("Mở Dáng & nhảy size")}</a>
-              </div>
-            </div>
-          )}
+          {tab === "grade" && <DatResizePanel rec={rec} version={version} mode="grade" onSaved={afterGrade} />}
 
           {tab === "cut" && (
             <div className="panel">

@@ -18,7 +18,7 @@ import io
 import time
 from pathlib import Path, PurePath
 
-from engine import dat2png, dat_text
+from engine import dat2png, dat_check, dat_resize, dat_text
 from engine.dat_io import DatFormatError, read_dat
 from engine.dat_text import DatTextError
 from engine.export_pack import safe_name
@@ -149,7 +149,72 @@ def add_version(pid: str, data: bytes, label: str = "") -> dict:
         path = folder / rel
     path.parent.mkdir(exist_ok=True)
     path.write_bytes(data)
+    pieces = _pieces(img)
     vs.append({"file": rel, "label": label.strip()[:200], "created": time.time(),
-               "width": img.width, "height": img.height, "pieces": len(_pieces(img))})
+               "width": img.width, "height": img.height, "pieces": len(pieces), "piece_list": pieces})
     data_field = {"dat": {**info, "versions": vs}}
     return db.update_project(pid, {"data": data_field, "thumb": _thumb(img)})  # type: ignore[return-value]
+
+
+# --------------------------------------------------------------------------- đổi khổ, nhảy size (engine.dat_resize)
+
+def _max_needles(rec: dict) -> int | None:
+    try:
+        return dat_check.load_limits(rec.get("gauge") or "12G").bed_needles
+    except Exception:  # noqa: BLE001 - thiếu preset thì không chặn theo khổ máy
+        return None
+
+
+def repeat_info(pid: str, version: int, piece: int, base: str = "M") -> dict:
+    """Chu kỳ hoa văn của mảnh và bảng size gợi ý (tỉ lệ chuẩn, làm tròn nguyên chu kỳ)."""
+    rec, _ = _item(pid)
+    data, _ = dat_file(pid, version)
+    try:
+        info = dat_resize.analyse(_read(data), piece)
+    except dat_resize.DatResizeError as e:
+        raise DatItemError(str(e)) from e
+    out = {"info": info.to_dict(), "max_needles": _max_needles(rec), "status": dat_resize.STATUS_LABEL, "sizes": []}
+    if not info.reason:
+        out["sizes"] = dat_resize.grade_plan(info, base, max_needles=out["max_needles"])
+    return out
+
+
+def resize_version(pid: str, version: int, piece: int, width: int, anchor: str = "center") -> dict:
+    """Ghi bản mới đổi khổ theo nguyên chu kỳ; file gốc và các bản cũ giữ nguyên."""
+    rec, _ = _item(pid)
+    data, _ = dat_file(pid, version)
+    try:
+        out, res = dat_resize.resize_bytes(data, piece, width, anchor, _max_needles(rec))
+    except dat_resize.DatResizeError as e:
+        raise DatItemError(str(e)) from e
+    label = f"Khổ {res.new_width} kim (gốc {res.old_width}, {'+' if res.delta > 0 else ''}{res.delta // (res.info.period or 1)} chu kỳ)"
+    return {"project": add_version(pid, out, label), "result": res.to_dict()}
+
+
+def grade_versions(pid: str, version: int, piece: int, base: str, sizes: list[str]) -> dict:
+    """Mỗi size đã chọn ra một bản mới. Size trùng khổ gốc hoặc vượt khổ máy thì bỏ qua và báo."""
+    rec, _ = _item(pid)
+    data, _ = dat_file(pid, version)
+    maxn = _max_needles(rec)
+    try:
+        info = dat_resize.analyse(_read(data), piece)
+        plan = {r["size"]: r for r in dat_resize.grade_plan(info, base, max_needles=maxn)}
+    except dat_resize.DatResizeError as e:
+        raise DatItemError(str(e)) from e
+    made, skipped, project = [], [], rec
+    for s in sizes:
+        row = plan.get(s)
+        if row is None or row["base"]:
+            continue
+        if row["same_as_base"] or row["too_wide"]:
+            skipped.append({"size": s, "reason": "Trùng khổ gốc (chênh dưới 1 chu kỳ)" if row["same_as_base"] else f"Vượt khổ máy ({maxn} kim)"})
+            continue
+        try:
+            out, res = dat_resize.resize_bytes(data, piece, row["width"], "center", maxn)
+        except dat_resize.DatResizeError as e:
+            skipped.append({"size": s, "reason": str(e)})
+            continue
+        project = add_version(pid, out, f"Size {s} · {res.new_width} kim (gốc {base} {res.old_width})")
+        made.append({"size": s, "width": res.new_width, "moved": res.moved,
+                     "file": project["data"]["dat"]["versions"][-1]["file"]})
+    return {"project": project, "made": made, "skipped": skipped, "status": dat_resize.STATUS_LABEL}

@@ -130,6 +130,48 @@ def get_dat(pid: str, version: int = Query(0, ge=0, description="0 = file gốc;
                     headers={"Content-Disposition": f"attachment; filename*=UTF-8''{quote(name)}"})
 
 
+class DatResizeIn(BaseModel):
+    version: int = Field(0, ge=0, description="0 = file gốc; 1, 2… = bản đã lưu")
+    piece: int = Field(1, ge=1, description="Số mảnh (find_pieces)")
+    width: int = Field(ge=8, le=2000, description="Khổ dệt mới (kim), nguyên chu kỳ")
+    anchor: Literal["center", "left", "right"] = "center"
+
+
+class DatGradeIn(BaseModel):
+    version: int = Field(0, ge=0)
+    piece: int = Field(1, ge=1)
+    base: Literal["S", "M", "L", "XL"] = "M"
+    sizes: list[Literal["S", "M", "L", "XL"]] = Field(min_length=1, max_length=4)
+
+
+def _dat_call(fn, *a):
+    try:
+        return fn(*a)
+    except KeyError as e:
+        raise HTTPException(404, "Không có mẫu này") from e
+    except DatItemError as e:
+        raise HTTPException(422, str(e)) from e
+
+
+@router.get("/{pid}/dat/repeat")
+def dat_repeat(pid: str, version: int = Query(0, ge=0), piece: int = Query(1, ge=1),
+               base: Literal["S", "M", "L", "XL"] = Query("M")) -> dict:
+    """Chu kỳ hoa văn của mảnh, có đổi khổ được không, và bảng size gợi ý (thử nghiệm, chưa dệt kiểm chứng)."""
+    return _dat_call(dat_items.repeat_info, pid, version, piece, base)
+
+
+@router.post("/{pid}/dat/resize", status_code=201)
+def dat_resize(pid: str, body: DatResizeIn) -> dict:
+    """Đổi khổ mảnh bằng cách lặp hoặc cắt nguyên chu kỳ; ghi thành bản mới, file gốc giữ nguyên."""
+    return _dat_call(dat_items.resize_version, pid, body.version, body.piece, body.width, body.anchor)
+
+
+@router.post("/{pid}/dat/grade", status_code=201)
+def dat_grade(pid: str, body: DatGradeIn) -> dict:
+    """Ra bản .DAT cho từng size đã chọn (tỉ lệ chuẩn, làm tròn nguyên chu kỳ)."""
+    return _dat_call(dat_items.grade_versions, pid, body.version, body.piece, body.base, list(body.sizes))
+
+
 @router.post("/{pid}/dat/versions", status_code=201)
 def add_dat_version(pid: str, file: UploadFile = File(...), label: str = Form("", max_length=200)) -> dict:
     """Lưu bản .DAT đã sửa (vd đã ghi chữ) thành file mới trong mẫu; không ghi đè bản nào."""

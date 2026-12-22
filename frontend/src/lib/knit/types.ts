@@ -53,7 +53,7 @@ export type MotifKind = "text" | "block" | "dot" | "diamond" | "motif" | "merged
 
 /** Lớp nền engine tách được khi nhận diện họa tiết: màu nền, các dải sọc (hàng trên màn hình, từ trên xuống),
  *  số đốm lẻ giữ nguyên trên nền, số họa tiết vượt giới hạn danh sách (giữ trên nền). */
-export interface Layers { bg: number; bands: { r0: number; r1: number; col: number }[]; kept: number; left: number }
+export interface Layers { bg: number; bands: { r0: number; r1: number; col: number }[]; kept: number; left: number; /** Số mũi ở mép đã đổi để các bản của nhóm ×N giống hệt nhau. */ evened?: number }
 
 /** Một mảnh trong bộ: việc tính hình cho từng size. */
 export interface KitPart { id: string; n: string; piece: PieceId; gauge: GaugeId; reqs: ShapeReq[] }

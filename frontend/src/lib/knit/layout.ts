@@ -11,6 +11,7 @@ export const MAX_MOTIFS = 60;
 const STRIPE = 0.85;      // một màu (khác nền) chiếm từ 85% hàng thì cả hàng là dải sọc
 const BIG = 30;           // họa tiết từ 30 mũi trở lên giữ được đốm nhỏ cùng màu quanh nó
 const SPECK = 8, NEAR = 6, TINY = 3;
+const SAME = 0.9;         // hai họa tiết trùng từ 90% số mũi mới là một nhóm ×N
 const GAP = 2;            // nét chữ cách nhau tối đa 2 kim theo ngang
 
 type Cell = [number, number];
@@ -69,12 +70,15 @@ function components(P: Project, m: number[][], isObj: (r: number, c: number) => 
 
 const near = (a: Comp, b: Comp, d: number) => a.r0 <= b.r1 + d && a.r1 >= b.r0 - d && a.c0 <= b.c1 + d && a.c1 >= b.c0 - d;
 
-/** Tỉ lệ trùng hình của hai bản đặt cùng góc trên trái (khổ lệch quá 2 thì 0). */
-function iou(a: Inst, b: Inst): number {
+/** Số mũi trùng cả vị trí lẫn màu của hai bản đặt cùng góc trên trái (khổ lệch quá 2 thì 0). */
+function shared(a: Inst, b: Inst): number {
   if (Math.abs(a.w - b.w) > 2 || Math.abs(a.h - b.h) > 2) return 0;
-  const A = new Set(a.px.map(([r, c]) => r * 1000 + c));
-  let i = 0;
-  for (const [r, c] of b.px) if (A.has(r * 1000 + c)) i++;
+  const A = new Map(a.px.map(([r, c, v]) => [r * 1000 + c, v]));
+  return b.px.filter(([r, c, v]) => A.get(r * 1000 + c) === v).length;
+}
+/** Tỉ lệ trùng hình, trùng màu của hai bản. */
+function iou(a: Inst, b: Inst): number {
+  const i = shared(a, b);
   return i / (a.px.length + b.px.length - i);
 }
 
@@ -134,10 +138,12 @@ export function detectMotifs(P: Project, g: GridResult, flat: GridResult): { P: 
     return { r0, c0, w: c1 - c0 + 1, h: r1 - r0 + 1, strokes: ids.length, px: cells.map(([r, c]) => [r - r0, c - c0, m[r][c]] as [number, number, number]) };
   }).sort((a, b) => b.px.length - a.px.length);
 
-  /* gom họa tiết giống nhau: cùng khổ ±2 và trùng hình từ 50% */
+  /* gom họa tiết giống nhau: cùng khổ ±2, trùng cả hình lẫn màu từ SAME. Thấp hơn thì hai chữ gần giống hay hai màu khác nhau
+     bị vẽ thành một. Các bản trong nhóm vẽ theo bản đầu nên mép có thể đổi vài mũi: `evened` đếm lại để báo. */
   const groups: Inst[][] = [];
-  for (const it of inst) { const gr = groups.find((x) => iou(x[0], it) >= 0.5); if (gr) gr.push(it); else groups.push([it]); }
+  for (const it of inst) { const gr = groups.find((x) => iou(x[0], it) >= SAME); if (gr) gr.push(it); else groups.push([it]); }
   const left = Math.max(0, groups.length - MAX_MOTIFS), use = groups.slice(0, MAX_MOTIFS);
+  const evened = use.reduce((n, gr) => n + gr.slice(1).reduce((k, it) => k + new Set([...gr[0].px, ...it.px].map(([r, c]) => r * 1000 + c)).size - shared(gr[0], it), 0), 0);
 
   const outside = (r: number, c: number) => r < 0 || c < 0 || r >= H || c >= W || !P.mask[r][c];
   const motifs: PlacedMotif[] = use.map((gr) => {
@@ -165,7 +171,7 @@ export function detectMotifs(P: Project, g: GridResult, flat: GridResult): { P: 
     const l = bands[bands.length - 1];
     if (l && l.col === v && r === l.r1 + 1) l.r1 = r; else bands.push({ r0: r, r1: r, col: v });
   }
-  return { P: { ...P, base, motifs, layers: { bg, bands, kept, left } }, edits: [] };
+  return { P: { ...P, base, motifs, layers: { bg, bands, kept, left, ...(evened ? { evened } : {}) } }, edits: [] };
 }
 
 /* ---------- gộp, tách ---------- */

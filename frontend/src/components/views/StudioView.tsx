@@ -254,12 +254,13 @@ function Studio() {
     setMoSel(selId && list.some((m) => m.id === selId) ? selId : null);
     setStatus(msg); app.toast(msg);
   };
-  /** Nhận diện (lại) mọi họa tiết trên lưới đang thấy. Lưới nhìn thấy không đổi nên lớp mũi giữ nguyên. */
+  /** Nhận diện (lại) mọi họa tiết trên lưới đang thấy. Lưới nhìn thấy giữ nguyên, trừ vài mũi ở mép các bản của nhóm ×N (`evened`). */
   const detectAll = () => {
     const r = detectMotifs(P, g, computeGrid({ ...P, motifs: [] }, set, [], []));
     pushSnap({ P: r.P, set, edits: r.edits, sedits: doc.sedits });
     setMoSel(r.P.motifs?.[0]?.id ?? null); setTool("move"); setTab("motif");
-    const msg = t("AI đã nhận diện {n} họa tiết", { n: r.P.motifs?.length ?? 0 });
+    const ev = r.P.layers?.evened ?? 0;
+    const msg = t("AI đã nhận diện {n} họa tiết", { n: r.P.motifs?.length ?? 0 }) + (ev ? ". " + t("Đã chỉnh {n} mũi ở mép cho các bản giống nhau", { n: ev }) : "");
     setStatus(msg); app.toast(msg);
   };
   /** Bỏ phần hình của ảnh nằm trong bo gấu, một bước hoàn tác. */

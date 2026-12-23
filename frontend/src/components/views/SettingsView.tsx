@@ -133,7 +133,6 @@ function ImagePanel({ part }: { part: "use" | "list" }) {
                 <option value="none">{t("Không dùng (biến thể tự động của bộ luật)")}</option>
                 {data.modules.filter((m) => m.configured).map((m) => <option key={m.id} value={m.id}>{t(m.label)}{m.paid ? " · " + t("TRẢ PHÍ") : ""}</option>)}
               </select>
-              <small>{t("Chỉ hiện module đã kết nối.")}</small>
             </div>
             <div className="field">
               <label htmlFor="img-limit">{t("Giới hạn lượt tạo mỗi ngày")}</label>
@@ -186,7 +185,7 @@ export default function SettingsView() {
       {data && tab === "use" && (
         <>
           <div className="panel" style={{ marginBottom: 20 }}>
-            <h2>{t("Dùng module nào cho việc gì")}</h2>
+            <h2>{t("Dùng module nào cho việc gì")} <InfoTip text={t("Chỉ hiện module đã kết nối. Module ngoài lỗi hoặc quá giờ thì tự quay về bộ luật.")} /></h2>
             <div className="tasks">
               {Object.entries(data.task_labels).map(([task, label]) => (
                 <div className="field" key={task}>
@@ -194,7 +193,6 @@ export default function SettingsView() {
                   <select className="input" id={"task-" + task} value={data.tasks[task]} onChange={(e) => setTask(task, e.target.value)}>
                     {data.modules.filter((m) => m.configured).map((m) => <option key={m.id} value={m.id}>{t(m.label)}</option>)}
                   </select>
-                  <small>{t("Chỉ hiện module đã kết nối. Module ngoài lỗi hoặc quá giờ thì tự quay về bộ luật.")}</small>
                 </div>
               ))}
             </div>

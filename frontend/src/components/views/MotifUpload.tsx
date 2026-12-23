@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import Icon from "../Icon";
+import InfoTip from "../InfoTip";
 import { motifFromImage, previewMotifImage, errorText, type MotifBlock, type MotifPreview } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import { cropPixels, cutPng, dragCrop, FULL_CROP, type Crop } from "@/lib/knit/photoGrid";
@@ -108,7 +109,7 @@ export default function MotifUpload({ name0, gauge, onDone }: { name0: string; g
   const fl = out?.b?.float[gauge];
   return (
     <div className="field" style={{ margin: "4px 0 16px", padding: 14, gap: 10, border: "1px solid var(--line)", borderRadius: 12, background: "var(--surface)" }}>
-      <b style={{ fontSize: 13.5 }}>{t("Thêm họa tiết vào kho từ ảnh")}</b>
+      <b style={{ fontSize: 13.5 }}>{t("Thêm họa tiết vào kho từ ảnh")} <InfoTip text={t("Ảnh chuyển thành lưới mũi trên máy chủ KnitAI của xưởng và được kiểm sợi dài mặt sau. Họa tiết mang nhãn “chưa dệt thử” cho tới khi xưởng dệt đạt.")} /></b>
       <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
         <button className="btn sm" onClick={() => fileRef.current?.click()}><Icon n="upload" /><span className="mu-file">{pic ? pic.name : t("Chọn ảnh")}</span></button>
         <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/bmp" hidden onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
@@ -148,7 +149,6 @@ export default function MotifUpload({ name0, gauge, onDone }: { name0: string; g
           </figure>
         </div>
       )}
-      <small>{t("Ảnh chuyển thành lưới mũi trên máy chủ KnitAI của xưởng và được kiểm sợi dài mặt sau. Họa tiết mang nhãn “chưa dệt thử” cho tới khi xưởng dệt đạt.")}</small>
       {err && <p className="field-err" role="alert"><Icon n="alert" />{err}</p>}
     </div>
   );

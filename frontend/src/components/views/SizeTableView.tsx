@@ -48,7 +48,7 @@ export default function SizeTableView() {
   return (
     <section className="view page">
       <SetTabs on="bang-size" />
-      <header className="ph"><div><h1 tabIndex={-1}>{t("Bảng size xưởng")}</h1><p>{t("Bắt đầu bằng: nhập rộng khổ phẳng S, M, L, XL cho từng loại mảnh.")}</p></div></header>
+      <header className="ph"><div><h1 tabIndex={-1}>{t("Bảng size xưởng")}</h1></div></header>
       {online === false && <div className="block warn"><Icon n="alert" /><span>{t("Cần máy chủ KnitAI để xem và đổi bảng size.")}</span></div>}
       {err && <div className="block err"><Icon n="alert" /><span>{err}</span></div>}
       {online && !text && !err && <p className="muted" role="status" aria-busy="true"><span className="spin" /> {t("Đang tải…")}</p>}

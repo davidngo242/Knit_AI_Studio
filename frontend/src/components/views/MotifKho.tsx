@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Icon from "../Icon";
+import InfoTip from "../InfoTip";
 import { deleteMotif, listMotifs, motifImportDat, patchMotif, errorText, type MotifBlock } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import type { GaugeId } from "@/lib/knit/types";
@@ -73,8 +74,9 @@ export default function MotifKho({ online, toast }: { online: boolean | null; to
               <input className="input" aria-label={t("Từ gọi khác")} placeholder={t("Từ gọi khác, cách nhau dấu phẩy")} maxLength={300} value={edit[b.id]?.aliases ?? ""} onChange={(e) => { const aliases = e.target.value; setEdit((s) => ({ ...s, [b.id]: { name: s[b.id]?.name ?? "", aliases } })); }} />
             </div>
           ) : <b>{b.name}</b>}
-          <span className="meta">{b.width}×{b.height} {t("mũi")} · {t(b.label_text)}{b.count && b.count > 1 ? " · " + t("gặp {n} lần", { n: b.count }) : ""}</span>
-          {fl && <span className={"pill " + (fl.ok ? "ok" : "warn")}>{fl.ok ? t("Sợi dài mặt sau ≤ {n} mũi", { n: fl.limit }) : t("Sợi dài mặt sau tới {a} mũi, vượt {n}", { a: fl.max_float, n: fl.limit })}</span>}
+          <span className="meta" title={t(b.label_text)}>{b.width}×{b.height} {t("mũi")}{b.count && b.count > 1 ? " · " + t("gặp {n} lần", { n: b.count }) : ""}</span>
+          {b.label === "verified_workshop" && <span className="pill ok">{t("Đã dệt đạt")}</span>}
+          {fl && !fl.ok && <span className="pill warn">{t("Sợi dài mặt sau tới {a} mũi, vượt {n}", { a: fl.max_float, n: fl.limit })}</span>}
           {!b.id.startsWith("seed-") && (
             <div className="acts">
               {b.status === "unnamed" && <button className="btn sm primary" onClick={() => save(b)}>{t("Lưu tên")}</button>}
@@ -88,8 +90,7 @@ export default function MotifKho({ online, toast }: { online: boolean | null; to
 
   return (
     <section style={{ marginTop: 20 }} aria-labelledby="khoT">
-      <h2 id="khoT" style={{ fontSize: 19 }}>{t("Kho họa tiết")}</h2>
-      <p className="muted" style={{ fontSize: 13, margin: "4px 0 14px", maxWidth: "90ch" }}>{t("Họa tiết có tên thì gõ ở Tạo mẫu mới là tìm thấy (có dấu, không dấu, gõ sai, tiếng Anh). Thêm bằng cách cắt từ .DAT cũ hoặc chuyển từ ảnh. Khối cắt từ .DAT cũ phải đặt tên mới dùng được: bỏ khối là logo hay chữ của khách.")}</p>
+      <h2 id="khoT" style={{ fontSize: 19 }}>{t("Kho họa tiết")} <InfoTip text={t("Họa tiết có tên thì gõ ở Tạo mẫu mới là tìm thấy (có dấu, không dấu, gõ sai, tiếng Anh). Thêm bằng cách cắt từ .DAT cũ hoặc chuyển từ ảnh. Khối cắt từ .DAT cũ phải đặt tên mới dùng được: bỏ khối là logo hay chữ của khách.")} /></h2>
       <div className="lib-opts">
         <button className="btn sm" onClick={() => fileRef.current?.click()} disabled={busy}>{busy ? <span className="spin" /> : <Icon n="upload" />}{t("Cắt họa tiết từ .DAT cũ")}</button>
         <button className="btn sm" aria-expanded={fromImage} onClick={() => setFromImage((v) => !v)}><Icon n="plus" />{t("Thêm họa tiết từ ảnh")}</button>

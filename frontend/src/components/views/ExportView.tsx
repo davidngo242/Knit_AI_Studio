@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Icon from "../Icon";
+import InfoTip from "../InfoTip";
 import KnitLog from "../KnitLog";
 import SignBox from "../SignBox";
 import SizeExport from "../SizeExport";
@@ -145,8 +146,7 @@ function StudioExportPanel({ doc, g }: { doc: ExportDoc; g: ExportGrid }) {
   return (
     <div className="xgrid">
         <div className="xcol">
-        <div className="panel"><h2>{t("Kiểm tra trước khi gửi thợ máy")}</h2>
-          <p className="muted" style={{ margin: "-6px 0 12px", fontSize: 13 }}>{t("Đỏ: phải sửa. Vàng: sửa hoặc ký nhận. Tin: để biết. Danh sách này tính từ lưới, máy chủ kiểm lại trên file .DAT sẽ xuất.")}</p>
+        <div className="panel"><h2>{t("Kiểm tra trước khi gửi thợ máy")} <InfoTip text={t("Đỏ: phải sửa. Vàng: sửa hoặc ký nhận. Tin: để biết. Danh sách này tính từ lưới, máy chủ kiểm lại trên file .DAT sẽ xuất.")} /></h2>
           <div className="chk">
             {L.map((c) => (
               <div key={c.t}>
@@ -192,16 +192,16 @@ function StudioExportPanel({ doc, g }: { doc: ExportDoc; g: ExportGrid }) {
                 <select className="input" id="xMachine" value={machine} onChange={(e) => setMachine(e.target.value)}>{MACHINES.map((m) => <option key={m.id} value={m.id}>{t(m.label)}</option>)}</select></div>
               <div className="field"><label htmlFor="xFmt">{t("Định dạng BMP")}</label><select className="input" id="xFmt" defaultValue="8"><option value="8">{t("8-bit (bảng màu)")}</option><option value="24" disabled>{t("24-bit · Đang phát triển")}</option></select></div>
             </div>
-            <div className="field" style={{ marginTop: 14 }}><label htmlFor="xCode">{t("Mã bài (không bắt buộc, ghép vào tên file: 12G-A1-TAYTREN)")}</label>
-              <input className="input" id="xCode" autoComplete="off" maxLength={30} value={code} onChange={(e) => setCode(e.target.value)} /></div>
-            <div className="field" style={{ marginTop: 10 }}><label htmlFor="xYarn">{t("Loại sợi (không bắt buộc, ghi lên phiếu)")}</label>
+            <div className="field" style={{ marginTop: 14 }}><label htmlFor="xCode">{t("Mã bài (không bắt buộc)")}</label>
+              <input className="input" id="xCode" autoComplete="off" maxLength={30} placeholder="A1" title={t("Ghép vào tên file: 12G-A1-TAYTREN")} value={code} onChange={(e) => setCode(e.target.value)} /></div>
+            <div className="field" style={{ marginTop: 10 }}><label htmlFor="xYarn">{t("Loại sợi (không bắt buộc)")}</label>
               <input className="input" id="xYarn" autoComplete="off" maxLength={80} value={yarnType} onChange={(e) => setYarnType(e.target.value)} /></div>
             <ul className="files" style={{ marginTop: 14 }}>
-              <li><span title={`${nm}.DAT`}>{breakFileName(`${nm}.DAT`)}</span><span className="muted">{t("bản vẽ KnitPaint của mảnh này, đủ lớp màu và lớp mũi; mỗi màu một hàng vẽ, số cò ở cột R3. Thợ đặt Option Line và chạy Auto Process")}</span></li>
-              <li><span title={`${nm}.bmp`}>{breakFileName(`${nm}.bmp`)}</span><span className="muted">{t("chỉ lớp màu · BMP 8-bit · {w}×{h} · ô ngoài mảnh = mã {k} (trắng)", { w: P.W, h: P.H, k: g.k + BMP_INDEX_OFFSET })}</span></li>
-              <li><span title={`${nm}-mockup.png`}>{breakFileName(`${nm}-mockup.png`)}</span><span className="muted">{t("ảnh mô phỏng gửi khách")}</span></li>
-              <li><span title={`${nm}-phieu-thong-so.pdf`}>{breakFileName(`${nm}-phieu-thong-so.pdf`)}</span><span className="muted">{t("phiếu thông số in được, số đọc lại từ file .DAT")}</span></li>
-              <li><span title={`${nm}-luoi.json`}>{breakFileName(`${nm}-luoi.json`)}</span><span className="muted">{t("lưới + bảng màu để nạp lại")}</span></li>
+              <li title={t("bản vẽ KnitPaint của mảnh này, đủ lớp màu và lớp mũi; mỗi màu một hàng vẽ, số cò ở cột R3. Thợ đặt Option Line và chạy Auto Process")}><span>{breakFileName(`${nm}.DAT`)}</span><span className="muted">{t("bản vẽ KnitPaint")}</span></li>
+              <li title={t("chỉ lớp màu · BMP 8-bit · {w}×{h} · ô ngoài mảnh = mã {k} (trắng)", { w: P.W, h: P.H, k: g.k + BMP_INDEX_OFFSET })}><span>{breakFileName(`${nm}.bmp`)}</span><span className="muted">{t("ảnh lớp màu")}</span></li>
+              <li title={t("ảnh mô phỏng gửi khách")}><span>{breakFileName(`${nm}-mockup.png`)}</span><span className="muted">{t("ảnh gửi khách")}</span></li>
+              <li title={t("phiếu thông số in được, số đọc lại từ file .DAT")}><span>{breakFileName(`${nm}-phieu-thong-so.pdf`)}</span><span className="muted">{t("phiếu in")}</span></li>
+              <li title={t("lưới + bảng màu để nạp lại")}><span>{breakFileName(`${nm}-luoi.json`)}</span><span className="muted">{t("file nạp lại")}</span></li>
             </ul>
             {(doc.set.back ?? "float") !== "float" && <p className="muted" style={{ margin: "10px 0 0", fontSize: 13 }}>{t("Kiểu mặt sau đang chọn chưa vẽ trong file .DAT, thợ phải dựng trong KnitPaint. Phiếu đếm sợi dài theo file.")}</p>}
             {doc.differs && <div className="block warn" style={{ marginTop: 10 }}><Icon n="alert" /><span>{app.dirty ? t("Lưới app tính lại khác bản dệt đã lưu. Tạo gói sẽ lưu và xuất theo lưới mới.") : t("Lưới app tính lại khác bản dệt đã lưu. Gói theo bản đã lưu, không theo hình đang xem. Muốn theo lưới mới thì bấm Lưu ở Studio.")}</span></div>}

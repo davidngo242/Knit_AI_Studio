@@ -2,6 +2,8 @@
 /* Tab "Mảnh" của Studio: đổi size, mở mảnh khác cùng bộ, sửa số đo, xem lịch tăng giảm mũi. Hình mảnh do máy chủ tính lại. */
 import { useEffect, useState } from "react";
 import Icon from "./Icon";
+import InfoTip from "./InfoTip";
+import PieceFigure, { DIM_OF, type Dim } from "./PieceFigure";
 import SizeGrade from "./SizeGrade";
 import { useApp } from "./store";
 import { useLang } from "@/lib/i18n";
@@ -29,6 +31,8 @@ export default function PiecePanel({ P, shape, older, refit, renew, toSize, toPa
   const { t, lang } = useLang();
   const part = shape.parts.find((p) => p.id === shape.part)!, req = part.reqs[shape.size];
   const [draft, setDraft] = useState<Record<string, string>>({});
+  const [dim, setDim] = useState<Dim | null>(null);
+  const keys = fieldsOf(req).filter((k) => valuesOf(req)[k] !== undefined);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const run = async (fn: () => Promise<void>) => {
@@ -56,29 +60,29 @@ export default function PiecePanel({ P, shape, older, refit, renew, toSize, toPa
         <p className="phelp">{t("Tính lại thì hình mảnh giữ số đo cm, hoa văn giữ số mũi nên to nhỏ khác đi. Ctrl+Z để hoàn tác.")}</p>
       </section>}
       {shape.sizes.length > 1 && <section className="pgroup" aria-labelledby="pp-size">
-        <h3 id="pp-size">{t("Size")}</h3>
+        <h3 id="pp-size">{t("Size")} <InfoTip text={t("Đổi size mở một bản riêng, hoa văn giữ chỗ so với tâm và cổ. Bản đang mở được lưu trước.")} /></h3>
         <div className="seg" role="group" aria-label={t("Size")}>{shape.sizes.map((s, i) => <button key={s} aria-pressed={i === shape.size} disabled={busy} onClick={() => i !== shape.size && run(() => toSize(i))}>{s}</button>)}</div>
-        <p className="phelp">{t("Đổi size mở một bản riêng, hoa văn giữ chỗ so với tâm và cổ. Bản đang mở được lưu trước.")}</p>
-      </section>}
-      {shape.sizes.length > 1 && <SizeGrade P={P} shape={shape} />}
-      {shape.parts.length > 1 && <section className="pgroup" aria-labelledby="pp-part">
-        <h3 id="pp-part">{t("Mảnh khác cùng bộ")}</h3>
-        <div className="row" style={{ gap: 6 }}>{shape.parts.filter((p) => p.id !== shape.part).map((p) => <button key={p.id} className="btn sm" disabled={busy} onClick={() => run(() => toPart(p.id))}>{t(p.n)}</button>)}</div>
-        <p className="phelp">{t("Mở mảnh trơn cùng màu sợi, mỗi mảnh là một mẫu riêng.")}</p>
       </section>}
       <section className="pgroup" aria-labelledby="pp-meas">
-        <h3 id="pp-meas">{t("Số đo")} <small className="muted" style={{ fontWeight: 400 }}>{t("(cm, khổ phẳng)")}</small></h3>
+        <h3 id="pp-meas">{t("Số đo")} <small className="muted" style={{ fontWeight: 400 }}>cm</small>{(req.kind === "front" || req.kind === "back") && <> <InfoTip text={t("Ngực, dài, nách, vai và rộng cổ dùng chung cho thân trước và thân sau.")} /></>}</h3>
+        <PieceFigure kind={req.kind} neck={req.neck} tall={(req.height_cm ?? 0) > (req.width_cm ?? 0)} on={dim} label={t("Hình số đo: {p}", { p: t(part.n) })}
+          values={Object.fromEntries(keys.map((k) => [DIM_OF[k], draft[k] ?? num(valuesOf(req)[k])]))}
+          onPick={(d) => { setDim(d); document.getElementById("pm-" + d)?.focus(); }} />
         <div style={{ display: "grid", gap: 8 }}>
-          {fieldsOf(req).filter((k) => valuesOf(req)[k] !== undefined).map((k) => (
-            <label key={k} className="row" style={{ justifyContent: "space-between", fontSize: 13, gap: 8 }}>
+          {keys.map((k) => (
+            <label key={k} className={"row mrow" + (dim === DIM_OF[k] ? " on" : "")} onMouseEnter={() => setDim(DIM_OF[k])}>
               <span>{t(MEAS_LABEL[k])}</span>
-              <input className="mcell" inputMode="decimal" value={draft[k] ?? num(valuesOf(req)[k])} onChange={(e) => { const s = e.target.value; setDraft((d) => ({ ...d, [k]: s })); }} onKeyDown={(e) => { if (e.key === "Enter") void apply(); }} />
+              <input className="mcell" id={"pm-" + DIM_OF[k]} inputMode="decimal" onFocus={() => setDim(DIM_OF[k])} value={draft[k] ?? num(valuesOf(req)[k])} onChange={(e) => { const s = e.target.value; setDraft((d) => ({ ...d, [k]: s })); }} onKeyDown={(e) => { if (e.key === "Enter") void apply(); }} />
             </label>
           ))}
         </div>
-        {(req.kind === "front" || req.kind === "back") && <p className="phelp">{t("Ngực, dài, nách, vai và rộng cổ dùng chung cho thân trước và thân sau.")}</p>}
         <button className="btn primary" style={{ width: "100%", marginTop: 12 }} disabled={busy || !Object.keys(draft).length} onClick={apply}>{busy ? t("Đang tính…") : t("Tính lại mảnh")}</button>
       </section>
+      {shape.sizes.length > 1 && <SizeGrade P={P} shape={shape} />}
+      {shape.parts.length > 1 && <section className="pgroup" aria-labelledby="pp-part">
+        <h3 id="pp-part">{t("Mảnh khác cùng bộ")} <InfoTip text={t("Mở mảnh trơn cùng màu sợi, mỗi mảnh là một mẫu riêng.")} /></h3>
+        <div className="row" style={{ gap: 6 }}>{shape.parts.filter((p) => p.id !== shape.part).map((p) => <button key={p.id} className="btn sm" disabled={busy} onClick={() => run(() => toPart(p.id))}>{t(p.n)}</button>)}</div>
+      </section>}
       {err && <p className="field-err" role="alert"><Icon n="alert" />{err}</p>}
       <Schedule P={P} req={req} />
     </div>

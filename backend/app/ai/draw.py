@@ -153,7 +153,7 @@ def _result(subject: str, core: str, gauge: str, via: str | None, **kw) -> dict:
 def _drawn_block(drawn: md.Drawn, colors: list[str], gauge: str) -> dict:
     blk = md.to_block(drawn, colors)
     rec = {"cells": blk.cells, "colors": blk.colors, "width": blk.width, "height": blk.height}
-    return {**rec, "thumb": motifs._thumb(rec, fabric=True), "float": mb.float_report(np.asarray(blk.cells), mb.float_limit(gauge)).to_dict(),
+    return {**rec, "thumb": motifs._thumb(rec), "float": mb.float_report(np.asarray(blk.cells), mb.float_limit(gauge)).to_dict(),
             "fixes": drawn.fixes, "checks": drawn.checks}
 
 

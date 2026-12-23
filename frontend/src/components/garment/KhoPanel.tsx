@@ -3,13 +3,14 @@
 /* Kho của màn Áo 3D: lưu áo thành mẫu, mở lại, lấy hoa văn từ mẫu vẽ kỹ thuật hoặc kho họa tiết đặt lên áo. */
 import { useEffect, useState } from "react";
 import Icon from "../Icon";
+import KnitLog from "../KnitLog";
 import MotifDraw from "../views/MotifDraw";
 import { errorText, getMotif, getProject, listMotifs, listProjects, type MotifBlock, type ProjectSummary } from "@/lib/api";
 import { useT } from "@/lib/i18n";
 import { claimProject } from "@/lib/knit/lock";
-import { docFromRecord } from "@/lib/knit/docio";
+import { docFromRecord, settle } from "@/lib/knit/docio";
 import type { GaugeId, GaugeInfo } from "@/lib/knit/types";
-import { garmentFromRecord, motifFromDoc, type Taken } from "@/lib/garment/kho";
+import { motifFromDoc, openGarment, type Taken } from "@/lib/garment/kho";
 import type { Garment } from "@/lib/garment/types";
 
 type Src = "garment" | "app" | "motif";
@@ -19,10 +20,10 @@ const plain = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g
 interface Props {
   g: Garment; online: boolean | null; gauges: Record<GaugeId, GaugeInfo>; saved: boolean; busy: boolean;
   onName: (name: string) => void; onSave: () => void; onSaveAs: () => void; onNew: () => void;
-  onOpen: (g: Garment) => void; onTake: (d: Taken) => void; onBlock: (b: MotifBlock) => void;
+  onOpen: (g: Garment) => void; onTake: (d: Taken) => void; onBlock: (b: MotifBlock) => void; onNote: (m: string) => void;
 }
 
-export default function KhoPanel({ g, online, gauges, saved, busy, onName, onSave, onSaveAs, onNew, onOpen, onTake, onBlock }: Props) {
+export default function KhoPanel({ g, online, gauges, saved, busy, onName, onSave, onSaveAs, onNew, onOpen, onTake, onBlock, onNote }: Props) {
   const t = useT();
   const [src, setSrc] = useState<Src>("garment");
   const [q, setQ] = useState("");
@@ -49,8 +50,11 @@ export default function KhoPanel({ g, online, gauges, saved, busy, onName, onSav
   };
   const open = (it: ProjectSummary) => run(it.id, async () => {
     if (!saved && !window.confirm(t("Áo 3D đang mở chưa lưu vào thư viện. Mở mẫu khác?"))) return;
-    const a = garmentFromRecord(await getProject(it.id));
-    if (await claimProject(it.id, t)) onOpen(a);
+    const got = await openGarment(it.id, gauges);
+    if (!(await claimProject(it.id, t))) return;
+    const { item, mark, note } = settle(got, (m) => window.confirm(m), t, it.name);
+    onOpen(mark ? { ...item, saved: undefined } : item);
+    if (note) onNote(note);
   });
   const take = (it: ProjectSummary) => run(it.id, async () => {
     const d = docFromRecord(await getProject(it.id)), got = motifFromDoc(d, gauges[d.P.gauge]);
@@ -74,6 +78,7 @@ export default function KhoPanel({ g, online, gauges, saved, busy, onName, onSav
         {g.sid && <button className="btn sm" disabled={busy || online !== true} onClick={onSaveAs}>{t("Lưu thành mẫu mới")}</button>}
         <button className="btn sm" disabled={busy} onClick={onNew}><Icon n="plus" />{t("Áo mới")}</button>
       </div>
+      {g.sid && online && <KnitLog key={g.sid} id={g.sid} size={g.size} />}
       <div className="seg" role="group" aria-label={t("Chọn nguồn mẫu")}>{SRCS.map(([k, name]) => <button key={k} type="button" aria-pressed={src === k} onClick={() => { setSrc(k); setErr(""); }}>{t(name)}</button>)}</div>
       <p className="a3-s">{src === "garment" ? t("Bấm một áo để mở ra vẽ tiếp.") : src === "app" ? t("Bấm một mẫu vẽ ở Studio để đặt hoa văn của mẫu đó lên áo.") : t("Bấm một họa tiết để đặt lên áo, giữ đúng từng mũi.")}</p>
       <input className="input" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Tìm theo tên")} aria-label={t("Tìm trong kho")} />

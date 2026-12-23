@@ -59,7 +59,7 @@ export default function VariantsView() {
     let saved = false;
     let saveErr: unknown = null;
     if (app.online) {
-      try { doc.serverId = await saveDoc(doc, G); saved = true; } catch (e) { saveErr = e; }
+      try { Object.assign(doc, await saveDoc(doc, app.gauges[P.gauge])); saved = true; } catch (e) { saveErr = e; }
     }
     app.setDoc(doc);
     if (!saved) app.setDirty(true);

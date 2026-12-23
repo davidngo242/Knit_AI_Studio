@@ -1,14 +1,20 @@
 /* Áo 3D trong Thư viện mẫu: lưu, mở lại, và lấy hoa văn từ mẫu vẽ kỹ thuật hoặc kho họa tiết đặt lên áo. */
-import { ApiError, createProject, updateProject, type MotifBlock, type ProjectIn, type ProjectRecord } from "@/lib/api";
+import { ApiError, type MotifBlock, type ProjectIn, type ProjectRecord } from "@/lib/api";
+import { openKept } from "@/lib/knit/docio";
 import { computeGrid } from "@/lib/knit/engine";
+import { handEdits, handOf, NO_HAND } from "@/lib/knit/handEdits";
+import { putPattern } from "@/lib/knit/keep";
 import { pinned, withOldPins } from "@/lib/knit/pins";
-import type { Doc, GaugeInfo } from "@/lib/knit/types";
+import type { Doc, GaugeId, GaugeInfo } from "@/lib/knit/types";
 import { keyOf } from "./bridge";
+import { fabricsOf, type Fabric } from "./fabric";
 import { newId, packRows } from "./garment";
-import type { PieceSet } from "./pieces";
-import type { Garment, PieceKey, VecMotif } from "./types";
+import { specOf } from "./link";
+import { loadSet, type PieceSet } from "./pieces";
+import { PARTS, programOfGarment } from "./program";
+import type { Garment, GarmentSpec, PieceKey, VecMotif } from "./types";
 
-const strip = (g: Garment) => { const { sid, saved, ...rest } = g; void sid; void saved; return rest; };
+const strip = (g: Garment) => { const { sid, saved, rev, hash, carriers, differs, ...rest } = g; void [sid, saved, rev, hash, carriers, differs]; return rest; };
 /** Dấu của nội dung áo, không tính chỗ lưu. */
 export function markOf(g: Garment): string {
   const s = JSON.stringify(strip(g));
@@ -25,27 +31,46 @@ export function garmentInput(g: Garment, set: PieceSet, thumb: string): ProjectI
     needles: o.widest, rows: o.total_rows, status: "Nháp", tags: ["Áo 3D", `Size ${g.size}`], origin: "Áo 3D", thumb, data: { v: 1, garment: strip(g) },
   };
 }
-/** Lưu áo vào thư viện: đè bản đã lưu, hoặc tạo mẫu mới nếu chưa có hay mẫu cũ đã bị xóa. */
-export async function saveGarment(g: Garment, set: PieceSet, thumb: string): Promise<Garment> {
-  const body = garmentInput(g, set, thumb);
-  let sid = g.sid;
-  if (sid) try { await updateProject(sid, body); } catch (e) { if (!(e instanceof ApiError && e.status === 404)) throw e; sid = undefined; }
-  sid ??= (await createProject(body)).id;
-  return { ...g, sid, saved: markOf(g) };
+/** Lưu áo và hồ sơ bài dệt đủ 5 mảnh: đè bản đã lưu, hoặc tạo mẫu mới nếu chưa có hay mẫu cũ đã bị xóa. `now` = hồ sơ máy hiện tại;
+ *  `parts` = các mảnh đã tính bằng tiếng Việt, nếu có sẵn. Áo đã bị lưu ở nơi khác thì báo StaleError, không ghi gì. */
+export async function saveGarment(g: Garment, set: PieceSet, spec: GarmentSpec, now: GaugeInfo, thumb: string, parts: Fabric[] = fabricsOf(g, set, spec, now)): Promise<Garment> {
+  const put = (id: string | null) => putPattern(id, g, garmentInput(g, set, thumb), programOfGarment(g, parts, now), (was) => garmentEdits(g, parts, was));
+  let got: Awaited<ReturnType<typeof put>>;
+  try { got = await put(g.sid ?? null); } catch (e) { if (!(g.sid && e instanceof ApiError && e.status === 404)) throw e; got = await put(null); }
+  const { id, ...kept } = got;
+  return { ...g, ...kept, sid: id, saved: markOf(g) };
+}
+/** Mũi sửa tay (ở Studio) thêm, đổi hay bỏ so với áo đã lưu. Lưới của mảnh đã khác thì so như chưa sửa gì. */
+export function garmentEdits(g: Garment, parts: Fabric[], was: unknown) {
+  const old = (was as { garment?: Garment } | null)?.garment;
+  return parts.flatMap((f) => {
+    if (f.key === "collar") return [];
+    const { P } = f.doc, a = old?.stitch?.[f.key], same = a && old!.size === g.size && old!.gauge === g.gauge && (!g.stitch?.[f.key] || a.key === g.stitch[f.key]!.key);
+    const now = handOf([], f.doc.sedits, P.pal), before = same ? handOf([], a.sedits, P.pal) : NO_HAND;
+    return PARTS.filter(([, key]) => key === f.key).flatMap(([id]) => handEdits(P, now, before, id, g.size));
+  });
 }
 /** Áo từ nháp của bản app cũ: ghi số cũ, áo đã lưu thì vẫn là đã lưu. */
 export function oldGarment(g: Garment): Garment {
   const a = withOldPins(g);
   return a !== g && isSaved(g) ? { ...a, saved: markOf(a) } : a;
 }
-/** Bản sao đứng riêng: lưu sẽ thành mẫu mới. */
-export const copyGarment = (g: Garment, name: string): Garment => ({ ...strip(g), id: newId("ao"), name });
+/** Bản sao đứng riêng: lưu sẽ thành mẫu mới. Chép từ áo cũ thì giữ cách đặt cò của áo đó. */
+export const copyGarment = (g: Garment, name: string): Garment => ({ ...strip(g), id: newId("ao"), name, ...(g.carriers === "old" ? { carriers: "old" } : {}) });
 
 export function garmentFromRecord(rec: ProjectRecord): Garment {
   const g = (rec.data as { garment?: Garment } | null)?.garment;
   if (!g || g.v !== 1 || !Array.isArray(g.items) || !g.lib) throw new Error("Mẫu này không phải áo 3D hoặc file bị hỏng.");
   const a: Garment = { ...withOldPins(strip(g)), name: rec.name, sid: rec.id };
   return { ...a, saved: markOf(a) };
+}
+
+export const openGarment = (id: string, gauges: Record<GaugeId, GaugeInfo>) =>
+  openKept(id, garmentFromRecord, async (g) => programOfGarment(g, await fabricsAt(g, gauges[g.gauge]), gauges[g.gauge]).pieces);
+/** Tính các mảnh của áo ở size đang lưu, không cần màn 3D. */
+export async function fabricsAt(g: Garment, now: GaugeInfo): Promise<Fabric[]> {
+  const spec = await specOf(g);
+  return fabricsOf(g, await loadSet(spec, Math.max(0, spec.sizes.indexOf(g.size)), pinned(now, g.pins)), spec, now);
 }
 
 /** Khối kho họa tiết (0 = nền), giữ đúng từng mũi ở cỡ kim đang chọn. */

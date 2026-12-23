@@ -179,7 +179,7 @@ Một ô của bản vẽ chỉ chứa một mã mũi, không chứa màu. Lư�
 - **Chưa kiểm chứng:** ngưỡng sợi dài (12G = 6, 7G = 4) và khe 13 kim là số tạm, chờ dải thử 26–27/12.
 
 ### 2.9 Hồ sơ bài dệt `program.json` (23/12/2026)
-Nằm cạnh `pattern.json` trong thư mục mẫu, là bản gốc của bản dệt: từng mảnh × size, một bảng sợi cho cả mẫu. Khuôn và luật: `backend/engine/program.py`; đọc, lưu: `backend/app/library/programs.py`; API: `/api/projects/{id}/program`. Màn hình chưa dùng (bước 3).
+Nằm cạnh `pattern.json` trong thư mục mẫu, là bản gốc của bản dệt: từng mảnh × size, một bảng sợi cho cả mẫu. Khuôn và luật: `backend/engine/program.py`; đọc, lưu: `backend/app/library/programs.py`; API: `/api/projects/{id}/program`, `/api/programs` (mẫu mới; `/check` kiểm bản đang mở mà không ghi). Studio và Áo 3D lưu, kiểm, xuất qua hồ sơ từ 23/12: `lib/knit/keep.ts`, `lib/knit/docio.ts`, `lib/garment/kho.ts`.
 
 | Phần | Nội dung |
 |---|---|
@@ -188,16 +188,19 @@ Nằm cạnh `pattern.json` trong thư mục mẫu, là bản gốc của bản 
 | `yarns[]` | `id`, màu, tên, mã sợi, `carriers` (cò), `role` (nền, hoa văn, không còn dùng). Mã `id` giữ nguyên khi đổi màu, thêm bớt mảnh |
 | `pieces[]` | `id`, loại, tên, số chiếc, `sizes`: mỗi size một bản dệt. `form: layers` có lớp màu, lớp mũi, lớp mũi nền, `yarns` (sợi của từng chỉ số màu), mặt sau, ngưỡng, cm. `form: drawing` là mảnh của `.DAT` có sẵn: tên file, số mảnh, mã băm, không đổi sang lớp |
 | `params[]` | Cột lệnh máy theo khoảng hàng dệt: `col` (L1–L20, R1–R20), `rows` [đầu, cuối) đếm như lớp màu, `on` (`all`, `first`, `not_first`, `transfer`, mã sợi), `value` |
-| `edits[]` | Chỗ sửa ở bản dệt: `by`, `proposal`, `anchor`, `step`, `rev` |
+| `edits[]` | Chỗ sửa ở bản dệt so với lần lưu trước: `by`, `proposal` (mã đề xuất của AI, sửa tay thì trống), `anchor`, `step`, `rev`. `anchor` ghi chỗ bám: hoa văn, bo gấu, cổ, mép, giữa mảnh; `step.runs` là `[hàng, kim, số kim, giá trị]`. Quá 80 cụm thì gộp, không ghi chỗ bám (`lib/knit/handEdits.ts`) |
 | `design`, `source`, `signs`, `open` | Thiết kế gốc; nơi đổi sang; chữ ký theo mảnh và size; câu hỏi chưa trả lời |
 | `locks`, `share.external_ai`, `structures`, `back`, `ends` | Giữ chỗ cho bước sau |
 
 - **Lớp lưới:** `{w, h, rows}`, hàng từ trên xuống, mỗi phần tử `[số hàng giống nhau, "giá trị*số kim,..."]`; -1 là ngoài mảnh.
 - **Phần chưa biết giữ nguyên khi lưu**, ở mọi cấp. **Phần chưa ghi được vào `.DAT` thì Đỏ** (`not_written`): `params`, `structures`, `ends`, khóa lạ, sợi có hai cò, bảng mã khác. Riêng mặt sau là Vàng.
 - **Bảng sợi:** `presets/yarn_carriers.json`: sợi nền cò 5, rồi 4, 3, 2 theo số mũi; để dành 7, 8, 9. Một sợi giữ một cò ở mọi mảnh. Sợi thứ năm chưa có cò nên Đỏ (`yarn_carrier`). Chỉ áp khi lưu với `carriers: table`; mẫu cũ giữ cách tính cò cũ nên `.DAT` ra giống từng byte (11 mẫu chuẩn). Quy ước cò chờ thợ xác nhận (x51–x53).
-- **Mở chỉ đọc.** Lưu mới ghi, không sửa `pattern.json`. Lưu gửi kèm số lần sửa đang mở (`base_rev`); nơi khác đã lưu thì báo 409. `pattern_changed` báo mẫu vừa bị lưu bằng đường cũ.
+- **Mở chỉ đọc.** Lưu ghi `pattern.json` và `program.json` trong một lượt, nên bản app cũ vẫn mở được mẫu. Lưu gửi kèm số lần sửa đang mở (`base_rev`) và dấu `pattern_hash`; nơi khác đã lưu thì báo 409, app hỏi lưu thành mẫu riêng. `pattern_changed`: mẫu vừa bị lưu bằng đường cũ, app hỏi lấy bản nào.
+- **Bản đang mở đúng là bản đã lưu** thì kiểm và xuất thẳng từ hồ sơ, không lưu lại. Lưới app tính lại mà khác bản đã lưu thì app báo; gói theo bản đã lưu tới khi bấm Lưu.
+- **Đường cũ còn đủ:** Cài đặt › Thư mục và máy › Đường lưu và xuất cũ, chỉ cho trình duyệt đang dùng.
+- **Thử chỉ đọc cả thư viện:** `frontend/scripts/check-library.ts` mở từng mẫu, kiểm trên hai đường rồi so, chặn mọi lệnh ghi.
 - **Chữ ký** lưu theo mảnh và size, còn hiệu lực khi mục Vàng chưa đổi. Thiết kế đổi mà mảnh chưa tính lại thì Vàng (`design_drift`).
-- **Nhật ký** `log.jsonl`: mỗi lần lưu, xuất một dòng; lần xuất ghi mã băm từng `.DAT` để sau này gắn kết quả dệt đúng file.
+- **Nhật ký** `log.jsonl`: mỗi lần lưu, xuất một dòng; lần xuất ghi mã băm từng `.DAT`. Kết quả dệt (`POST …/program/log`: đạt hay không, ngày, máy, sợi, số đo sau giặt, ghi chú) gắn vào mã băm đó; file chưa từng xuất từ mẫu thì từ chối. Nhập ở Xuất xưởng và tab Kho của Áo 3D. Chưa lưu ảnh.
 
 ## 3. `.PAK` (package base pattern)
 

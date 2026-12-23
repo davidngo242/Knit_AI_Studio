@@ -9,7 +9,7 @@ import { tvi, type TFn } from "@/lib/i18n";
 import type { PackageIn } from "@/lib/api";
 import type { Doc, GaugeInfo, GridResult } from "@/lib/knit/types";
 import { toStudio } from "./bridge";
-import type { PieceSet } from "./pieces";
+import { KEYS, type PieceSet } from "./pieces";
 import type { Garment, GarmentSpec, PieceKey } from "./types";
 
 export type PartKey = PieceKey | "collar";
@@ -58,6 +58,12 @@ export function inspect(key: PartKey, doc: Doc, G: GaugeInfo, t: TFn = tvi): Fab
   let tucks = 0;
   for (const row of calc.S) for (const v of row) if (v === 11 || v === 12) tucks++;
   return { key, doc, calc, tucks, found, density: sheetDensity(doc.P, G) };
+}
+
+/** Cả áo ở một size: ba mảnh và bo cổ, ghi chú tiếng Việt như phiếu. `G` = hồ sơ máy hiện tại. */
+export function fabricsOf(g: Garment, set: PieceSet, spec: GarmentSpec, G: GaugeInfo): Fabric[] {
+  const collar = collarDoc(g, set, G, tvi);
+  return [...KEYS.map((k) => inspect(k, pieceDoc(g, k, spec, set, G, null, tvi), G)), ...(collar ? [inspect("collar", collar, G)] : [])];
 }
 
 const COUNT: Partial<Record<PartKey, number>> = { sleeve: 2 };

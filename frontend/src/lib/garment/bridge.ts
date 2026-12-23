@@ -35,7 +35,7 @@ export function toStudio(g: Garment, key: PieceKey, spec: GarmentSpec, set: Piec
   const kept = g.stitch?.[key], sedits = kept && kept.key === gridKey(paintMotifs(out, motifs), out.widest) ? kept.sedits : [];
   return {
     P, set: { colors: colors.length, clean: 0, fl: G.fl, ratio: defaultRatio(G) }, edits: [], sedits, yarn: same && same.P.pal.join() === colors.join() ? same.yarn : [],
-    serverId: same?.serverId ?? null, status: same?.status ?? "Nháp", tags: same?.tags ?? [PIECE_NAME[key], "Áo 3D"],
+    serverId: same?.serverId ?? null, ...(same && { rev: same.rev, hash: same.hash, carriers: same.carriers }), status: same?.status ?? "Nháp", tags: same?.tags ?? [PIECE_NAME[key], "Áo 3D"],
   };
 }
 

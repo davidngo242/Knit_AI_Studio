@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import datetime
 import hashlib
 import time
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from engine import dat_check, dat_split, rules
 from engine import program as pg
@@ -19,12 +20,14 @@ from fastapi import APIRouter, HTTPException, Response
 from pydantic import BaseModel, Field, ValidationError
 
 from app.api import export as ex
+from app.api.projects import ProjectIn, ProjectPatch
 from app.library import dat_items, programs
 from app.library.dat_items import DatItemError
 from app.library.programs import StaleProgram
 from app.schemas import SignIn
 
 router = APIRouter(prefix="/api/projects/{pid}/program", tags=["program"])
+new_router = APIRouter(prefix="/api/programs", tags=["program"])  # mẫu chưa có trong thư viện, và kiểm thử không ghi
 
 Layer = list[list[int]]
 Id = Field(pattern=pg.ID.pattern)
@@ -81,8 +84,9 @@ class EditIn(BaseModel):
     step: dict[str, Any]
 
 
-class ProgramIn(BaseModel):
-    base_rev: int = Field(ge=0, description="Số lần sửa của bản đang mở; 0 = chưa có hồ sơ")
+class ProgramBody(BaseModel):
+    """Nội dung một lần lưu hồ sơ."""
+
     pins: PinsIn | None = None
     design: dict[str, Any] | None = Field(None, description="Thiếu = giữ thiết kế đang có, hoặc chép từ mẫu khi hồ sơ mới")
     pieces: list[ProgramPieceIn] = Field(default_factory=list, max_length=40)
@@ -91,6 +95,27 @@ class ProgramIn(BaseModel):
     carriers: Literal["table", "old"] | None = Field(None, description="table: theo bảng sợi; old: thứ tự màu + 1 như mẫu cũ; thiếu: giữ cách đang dùng, hồ sơ mới thì old")
     edits: list[EditIn] = Field(default_factory=list, max_length=500)
     dat_version: int = Field(0, ge=0, description="Mẫu .DAT: bản vẽ nào (0 = file gốc)")
+
+
+class ProgramIn(ProgramBody):
+    base_rev: int = Field(ge=0, description="Số lần sửa của bản đang mở; 0 = chưa có hồ sơ")
+    pattern_hash: str | None = Field(None, max_length=64, description="Dấu pattern.json lúc mở; khác bản trên đĩa thì 409")
+    record: ProjectPatch | None = Field(None, description="Ghi pattern.json trong cùng lượt; thiếu = chỉ ghi hồ sơ")
+
+
+class NewProgram(BaseModel):
+    record: ProjectIn
+    program: ProgramBody
+
+
+class TryProgram(BaseModel):
+    """Kiểm bản đang mở mà không lưu."""
+
+    project_id: str | None = None
+    kind: Literal["app", "garment"] = "app"
+    name: str = Field(min_length=1, max_length=120)
+    size: str | None = Field(None, max_length=20)
+    program: ProgramBody
 
 
 class PiecesPick(BaseModel):
@@ -104,6 +129,18 @@ class ProgramExport(PiecesPick):
     yarn_type: str = Field("", max_length=80)
     mockup_png: str | None = Field(None, max_length=12_000_000)
     signs: dict[str, SignIn] = Field(default_factory=dict, description="Ký nhận theo mã mảnh; thiếu thì dùng chữ ký đã lưu")
+
+
+class KnitIn(BaseModel):
+    """Kết quả dệt thật của một file .DAT đã xuất."""
+
+    sha256: str = Field(pattern=r"^[0-9a-f]{64}$", description="Mã băm file .DAT, lấy ở dòng xuất của nhật ký")
+    ok: bool = Field(description="Dệt đạt")
+    date: datetime.date
+    machine: str = Field("", max_length=80)
+    yarn: str = Field("", max_length=80)
+    washed_cm: tuple[Annotated[float, Field(gt=0, le=300)], Annotated[float, Field(gt=0, le=300)]] | None = Field(None, description="Rộng, cao sau giặt")
+    note: str = Field("", max_length=500)
 
 
 def _call(fn: Callable, *a, **kw):
@@ -128,13 +165,30 @@ def get_log(pid: str) -> list[dict]:
     return _call(programs.read_log, pid)
 
 
+@router.post("/log", status_code=201)
+def add_knit(pid: str, body: KnitIn) -> list[dict]:
+    """Thêm kết quả dệt vào nhật ký, trả cả nhật ký."""
+    return _call(programs.knitted, pid, body.sha256, body.model_dump(mode="json", exclude={"sha256"}))
+
+
 @router.put("")
 def save_program(pid: str, body: ProgramIn) -> dict:
     """Lưu lần sửa kế tiếp. Mảnh, size và phần không gửi lên được giữ nguyên, kể cả phần bản app này chưa biết."""
-    d = body.model_dump(exclude={"base_rev", "dat_version"})
+    record = body.record.model_dump(exclude_none=True) if body.record else None
+    return _call(programs.save, pid, body.base_rev, version=body.dat_version, record=record, pattern_hash=body.pattern_hash, **_change(body))
+
+
+@new_router.post("", status_code=201)
+def create_with_program(body: NewProgram) -> dict:
+    """Mẫu mới vào thư viện kèm hồ sơ trong một lượt. Hồ sơ sai khuôn thì không tạo mẫu."""
+    return _call(programs.create, body.record.model_dump(), **_change(body.program))
+
+
+def _change(body: ProgramBody) -> dict:
+    d = body.model_dump(include=set(ProgramBody.model_fields) - {"dat_version"})
     if d["pins"]:
         d["pins"]["float"] = d["pins"].pop("float_limit")
-    return _call(programs.save, pid, body.base_rev, version=body.dat_version, **d)
+    return d
 
 
 # --------------------------------------------------------------------------- kiểm và xuất
@@ -161,10 +215,15 @@ def _pick(program: dict, body: PiecesPick) -> tuple[str, list[str]]:
     return size, list(dict.fromkeys(ids))
 
 
-def _jobs(pid: str, body: PiecesPick, o: ProgramExport) -> tuple[dict, int, str, list[Job]]:
+def _jobs(pid: str, body: PiecesPick, o: ProgramExport) -> tuple[dict, dict, str, list[Job]]:
     rec, program, _ = programs.load(pid)
     if program is None:
         raise ProgramError("Mẫu này chưa có hồ sơ bài dệt. Mở mẫu và bấm Lưu trước")
+    return _jobs_of(rec, program, body, o)
+
+
+def _jobs_of(rec: dict, program: dict, body: PiecesPick, o: ProgramExport) -> tuple[dict, dict, str, list[Job]]:
+    pid = rec.get("id", "")
     size, ids = _pick(program, body)
     plans: dict[str, dat_split.SplitPlan] = {}
     jobs = []
@@ -177,7 +236,7 @@ def _jobs(pid: str, body: PiecesPick, o: ProgramExport) -> tuple[dict, int, str,
         elif not any(f.level == rules.ERROR for f in job.known):
             job.request = _request(rec, program, piece, size, entry, o)
         jobs.append(job)
-    return rec, program["rev"], size, jobs
+    return rec, program, size, jobs
 
 
 def _request(rec: dict, program: dict, piece: dict, size: str, entry: dict, o: ProgramExport) -> ex.PackageRequest:
@@ -225,14 +284,28 @@ def _findings(job: Job) -> list[Finding]:
 @router.post("/check")
 def check_program(pid: str, body: PiecesPick) -> dict:
     """Kết quả kiểm của từng mảnh trên đúng bản vẽ sẽ xuất. `signed`: chữ ký đã lưu còn đủ hiệu lực, khỏi ký lại."""
-    _, rev, size, jobs = _call(_jobs, pid, body, ProgramExport())
+    return _report(*_call(_jobs, pid, body, ProgramExport()))
+
+
+@new_router.post("/check")
+def try_program(body: TryProgram) -> dict:
+    """Như /program/check nhưng trên bản đang mở, không ghi gì: đúng kết quả sẽ có sau khi lưu, kể cả cò và chữ ký còn hiệu lực."""
+    def jobs():
+        gauge = body.program.pins.gauge if body.program.pins else "12G"
+        made = programs.preview(body.project_id, {"kind": body.kind, "name": body.name, "gauge": gauge, **({} if body.project_id else {"data": body.program.design or {}})}, **_change(body.program))
+        return _jobs_of(*made, PiecesPick(size=body.size, pieces=[p.id for p in body.program.pieces] or None), ProgramExport())
+    return _report(*_call(jobs))
+
+
+def _report(_rec: dict, program: dict, size: str, jobs: list[Job]) -> dict:
     out = []
     for j in jobs:
         found = _findings(j)
         keys = [f.key for f in found if f.level == rules.WARNING]
         ok = bool(keys) and not rules.unsigned(keys, j.sign and j.sign.accepted())
-        out.append({"id": j.id, "piece": j.name, "findings": [asdict(f) for f in found], "signed": {"name": j.sign.name, "reason": j.sign.reason} if ok else None})
-    return {"rev": rev, "size": size, "pieces": out}
+        out.append({"id": j.id, "piece": j.name, "findings": [asdict(f) for f in found], "signed": {"name": j.sign.name, "reason": j.sign.reason} if ok else None,
+                    "carriers": pg.carriers_of(program, pg.entry_of(program, j.id, size)[1])})
+    return {"rev": program["rev"], "size": size, "pieces": out}
 
 
 @router.post("/export")

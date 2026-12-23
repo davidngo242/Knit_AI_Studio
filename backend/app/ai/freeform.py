@@ -76,6 +76,27 @@ def _drop_unknown(intent: DesignIntent, rec: dict) -> None:
     intent.unknown = [u for u in intent.unknown if fold(u) not in names]
 
 
+# Từ nối không bao giờ là chữ gõ sai của tên màu ("xanh trên" không phải "xanh biển")
+JOINERS = {"tren", "nen", "va", "voi", "cho", "mau", "background", "on", "with", "and"}
+XANH_KINDS = {"la", "bien", "duong", "navy", "reu", "ngoc", "dam", "nhat"}
+PLANTS = {"cay", "thong", "rung"}
+
+
+def _bare_xanh(res_tokens: list[str], intent: DesignIntent, found: list[tuple[int, str, str, str, bool]]) -> tuple[int, str, str, str, bool] | None:
+    """"xanh" đứng một mình: cây cỏ thì xanh lá ("cây thông xanh"), còn lại xanh biển."""
+    if any(n.startswith("Xanh") for n in [*intent.color_names, *(f[2] for f in found)]):
+        return None
+    for i, tok in enumerate(res_tokens):
+        after = res_tokens[i + 1] if i + 1 < len(res_tokens) else ""
+        if tok != "xanh" or after in XANH_KINDS:
+            continue
+        is_bg = i > 0 and res_tokens[i - 1] in ("nen", "background")
+        green = not is_bg and bool(PLANTS & set(res_tokens[max(0, i - 3):i]))
+        name, hexv = ("Xanh lá", "#2f6b3a") if green else ("Xanh biển", "#1d4e89")
+        return i, tok, name, hexv, is_bg
+    return None
+
+
 def _fix_colors(res_tokens: list[str], intent: DesignIntent) -> None:
     """Màu bộ luật bỏ sót (gõ sai, câu lẫn có dấu và không dấu, tiếng Anh).
 
@@ -91,6 +112,8 @@ def _fix_colors(res_tokens: list[str], intent: DesignIntent) -> None:
         s, span = phrase_score(res_tokens, word)
         if not span or s < AUTO or (intent.color_names and s >= 1.0):
             continue
+        if s < 1.0 and JOINERS & set(res_tokens[span[0]:span[1]]):
+            continue
         if hexv in have or any(f[3] == hexv for f in found):
             continue
         if any(f[0] < span[1] and span[0] < f[0] + len(f[1].split()) for f in found):
@@ -98,6 +121,9 @@ def _fix_colors(res_tokens: list[str], intent: DesignIntent) -> None:
         is_bg = span[0] > 0 and res_tokens[span[0] - 1] in ("nen", "background")
         typo = typo or (" (sửa lỗi gõ)" if s < 1.0 else "")
         found.append((span[0], " ".join(res_tokens[span[0]:span[1]]), name, hexv, is_bg))
+    if xanh := _bare_xanh(res_tokens, intent, found):
+        found.append(xanh)
+        intent.unknown = [u for u in intent.unknown if fold(u) != "xanh"]
     if not found:
         return
     found.sort(key=lambda f: (not f[4], f[0]))

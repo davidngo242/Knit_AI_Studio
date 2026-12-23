@@ -241,6 +241,10 @@ def test_seed_cannot_be_edited():
     ("khăn quàng cây thông noel", lambda r: r.block_id == "seed-cay-thong" and r.palette_id == "noel"),
     ("ao len hoa tiet cham bi nen trắg xanh navy", lambda r: r.block_id == "seed-cham-bi" and r.colors[0] == "#f6f5ef"),
     ("bo coo polo kẻ caro", lambda r: r.piece == "polo" and r.motif == "check"),
+    ("cây thông xanh trên nền đỏ", lambda r: r.color_names == ["Đỏ", "Xanh lá"] and not any("gõ" in u.label for u in r.understood)),
+    ("cây thông trên nền xanh", lambda r: r.color_names == ["Xanh biển"]),
+    ("caro xanh và trắng", lambda r: r.color_names == ["Trắng", "Xanh biển"]),
+    ("trái tim đỏ nền xanh bien", lambda r: r.color_names == ["Xanh biển", "Đỏ"]),
     ("áo có con mèo", lambda r: "mèo" in r.missing and not r.motif_found),
     ("con hươu sừng to", lambda r: r.missing == ["con hươu sừng to"] and not r.motif_found),
 ])

@@ -11,18 +11,27 @@ import type { Garment, Item, PieceKey, Pt, VecLayer, VecMotif } from "./types";
 
 const star = (n: number, R: number, r: number) => Array.from({ length: n * 2 }, (_, i): Pt => { const a = (i * Math.PI) / n - Math.PI / 2, q = i % 2 ? r : R; return [Math.cos(a) * q, Math.sin(a) * q]; });
 const mk = (id: string, name: string, loops: Pt[][]): VecMotif => { const q = loops.flat(), f = (j: 0 | 1) => Math.max(...q.map((v) => Math.abs(v[j]))) * 2; return { id, name, w: f(0), h: f(1), layers: [{ color: "#efe6d2", loops }] }; };
+/** Hình vẽ theo ô vuông như sơ đồ đan: # là có nét. */
+const px = (id: string, name: string, cm: number, rows: string[]): VecMotif => ({ id, name, w: rows[0].length * cm, h: rows.length * cm, layers: [{ color: "#efe6d2", loops: [] }], rows: rows.map((r) => r.replace(/./g, (c) => (c === "#" ? "1" : "0"))) });
+const SNOW = [".....#.....", ".#..###..#.", "..#..#..#..", "...#.#.#...", ".#..###..#.", "###########"];
+/** Khoảng hở mặc định khi lặp vòng (cm); hình chạy liền thì sát hoặc chồng mép để không đứt ở đường may. */
+export const GAP: Record<string, number> = { zigzag: 0, soc: -.8 };
 export const BUILTIN: VecMotif[] = [
   mk("tram", "Quả trám", [[[0, -2.2], [1.9, 0], [0, 2.2], [-1.9, 0]], [[0, -1], [.85, 0], [0, 1], [-.85, 0]]]),
   mk("sao", "Sao tám cánh", [star(8, 2.4, 1.15), star(4, .8, .8)]),
   mk("thong", "Cây thông", [[[0, -2.8], [1.1, -1.3], [.6, -1.3], [1.6, .2], [.9, .2], [2.1, 1.9], [.4, 1.9], [.4, 2.8], [-.4, 2.8], [-.4, 1.9], [-2.1, 1.9], [-.9, .2], [-1.6, .2], [-.6, -1.3], [-1.1, -1.3]]]),
   mk("tim", "Trái tim", [Array.from({ length: 72 }, (_, i): Pt => { const t = ((i + .5) / 72) * 6.2832; return [2.08 * Math.sin(t) ** 3, -.13 * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) - .3]; })]),
+  px("tuyet", "Bông tuyết", .43, [...SNOW, ...SNOW.slice(0, 5).reverse()]),
+  px("tuanloc", "Tuần lộc", .43, ["#.#.#........", "#.#.#........", ".###.........", "..##.........", "####.........", "####.........", "..###......#.", "..##########.", "..#########..", "..#########..", "..##.....##..", "..##.....##..", "..#.......#..", "..#.......#.."]),
+  mk("zigzag", "Zíc zắc", [[[-1.6, .4], [0, -1.1], [1.6, .4], [1.6, 1.1], [0, -.4], [-1.6, 1.1]]]),
+  mk("soc", "Kẻ sọc", [[[-2, -.7], [2, -.7], [2, .7], [-2, .7]]]),
 ];
 export const YARNS: [string, string][] = [["#8e2430", "Đỏ mận"], ["#c4372f", "Đỏ tươi"], ["#d98a2b", "Vàng nghệ"], ["#efe6d2", "Kem"], ["#b9ab95", "Be"], ["#6d4a36", "Nâu"], ["#2f5d46", "Xanh thông"], ["#7f9a86", "Xanh xám"], ["#27406b", "Xanh chàm"], ["#7ba0c4", "Xanh trời"], ["#d9a3a6", "Hồng phấn"], ["#8b8d92", "Ghi"], ["#2b2523", "Đen nâu"]];
 
 let seq = 0;
 export const newId = (p: string) => p + Date.now().toString(36) + (seq++).toString(36);
 export const motifOf = (g: Pick<Garment, "lib">, src: string): VecMotif | undefined => g.lib[src] ?? BUILTIN.find((m) => m.id === src);
-export const newItem = (src: string, o: Partial<Item> = {}): Item => ({ id: newId("i"), src, mode: "one", piece: "front", x: 0, y: 25, scale: 1, gap: 1.1, grow: true, colors: [], ...o });
+export const newItem = (src: string, o: Partial<Item> = {}): Item => ({ id: newId("i"), src, mode: "one", piece: "front", x: 0, y: 25, scale: 1, gap: GAP[src] ?? 1.1, grow: true, colors: [], ...o });
 export const freshGarment = (): Garment => ({
   v: 1, id: newId("ao"), name: "Áo 3D", size: "M", sex: "nu", body: "M", gauge: "12G", ground: "#8e2430", lib: {},
   items: [newItem("sao", { mode: "band", y: 14, scale: 1.1 }), newItem("tram", { mode: "band", y: 20, scale: .6, gap: .3 })],

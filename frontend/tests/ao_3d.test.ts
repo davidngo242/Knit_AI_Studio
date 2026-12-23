@@ -136,6 +136,23 @@ test("Hoa văn vòng mới nằm vào chỗ trống, không đè hình đang có
   assert.ok(old.length && old.every((q) => Math.abs(q.y - h.y) >= (q.h + h.h) / 2));
 });
 
+test("Hình có sẵn: hình nào cũng ra mũi ở 7G và 12G; kẻ sọc chạy liền, không đứt mũi", () => {
+  for (const key of ["7GM", "12GM"]) {
+    const set = FX.sets[key];
+    for (const m of BUILTIN) assert.ok(compose({ ...freshGarment(), items: [newItem(m.id, { y: 20 })] }, "front", set).g.some((v) => v > 0), m.id + key);
+    for (const piece of ["front", "sleeve"] as const) {
+      const gr = compose({ ...freshGarment(), items: [newItem("soc", { mode: "band", y: 14 })] }, piece, set), full = compose({ ...freshGarment(), items: [] }, piece, set);
+      let rows = 0;
+      for (let r = 0; r < gr.H; r++) {
+        const row = Array.from(gr.g.subarray(r * gr.W, (r + 1) * gr.W)), base = full.g.subarray(r * gr.W, (r + 1) * gr.W);
+        if (row.every((v, c) => v === base[c])) continue;
+        rows++; assert.ok(row.every((v, c) => (v !== base[c]) || base[c] !== base[gr.W >> 1]), `${key} ${piece} hàng ${r}`);
+      }
+      assert.ok(rows > 2);
+    }
+  }
+});
+
 test("Đọc ảnh chụp nghiêng, ánh sáng lệch: hình ra khớp bản gốc trên 90%", () => {
   const W = 640, H = 520, tim = BUILTIN[3], data = new Uint8ClampedArray(W * H * 4), pxcm = 40, cols = [[142, 36, 48], [239, 230, 210]];
   const true_ = rasterize(tim, 200, 200, 1, 40, 40).cells; // 40 điểm ảnh / cm

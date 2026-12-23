@@ -1,11 +1,14 @@
 "use client";
-/* Tab "Mảnh" của Studio: đổi size, mở mảnh khác cùng bộ, sửa số đo. Hình mảnh do máy chủ tính lại. */
-import { useState } from "react";
+/* Tab "Mảnh" của Studio: đổi size, mở mảnh khác cùng bộ, sửa số đo, xem lịch tăng giảm mũi. Hình mảnh do máy chủ tính lại. */
+import { useEffect, useState } from "react";
 import Icon from "./Icon";
+import { useApp } from "./store";
 import { useLang } from "@/lib/i18n";
-import { errorText, type ShapeReq } from "@/lib/api";
+import { errorText, shapePieces, type ShapePieceOut, type ShapeReq } from "@/lib/api";
 import { MEAS_LABEL, fieldsOf } from "@/lib/knit/pieceShape";
+import { densityOf, pinned } from "@/lib/knit/pins";
 import type { PieceShape, Project } from "@/lib/knit/types";
+import { changeText, rowChanges } from "@/lib/schedule";
 
 interface Props {
   P: Project; shape: PieceShape;
@@ -75,6 +78,76 @@ export default function PiecePanel({ P, shape, older, refit, renew, toSize, toPa
         <button className="btn primary" style={{ width: "100%", marginTop: 12 }} disabled={busy || !Object.keys(draft).length} onClick={apply}>{busy ? t("Đang tính…") : t("Tính lại mảnh")}</button>
       </section>
       {err && <p className="field-err" role="alert"><Icon n="alert" />{err}</p>}
+      <Schedule P={P} req={req} />
     </div>
+  );
+}
+
+/** Lịch tăng giảm mũi của mảnh đang mở (AG-105): tính lại ở máy chủ theo đúng số đo và mật độ của mẫu, chỉ để xem và chép. */
+function Schedule({ P, req }: { P: Project; req: ShapeReq }) {
+  const { t } = useLang();
+  const app = useApp();
+  const G = pinned(app.gauges[P.gauge], P.pins);
+  const item: ShapeReq = { ...req, with_profile: true, density: req.density ?? densityOf(G) };
+  const key = JSON.stringify(item);
+  const [open, setOpen] = useState(false);
+  const [view, setView] = useState<"sec" | "row">("sec");
+  const [got, setGot] = useState<{ key: string; out?: ShapePieceOut; err?: string } | null>(null);
+  useEffect(() => {
+    if (!open || !app.online || got?.key === key) return;
+    let alive = true;
+    const it: ShapeReq = JSON.parse(key);
+    shapePieces([it]).then((res) => {
+      const o = res.pieces[it.id];
+      if (alive) setGot("error" in o ? { key, err: o.error } : { key, out: o });
+    }).catch((e) => { if (alive) setGot({ key, err: errorText(e, t, t("Không tính được")) }); });
+    return () => { alive = false; };
+  }, [open, key, app.online, got?.key, t]);
+
+  const cur = got?.key === key ? got : null, out = cur?.out;
+  const rows = out?.profile ? rowChanges(out.profile) : [];
+  const copy = async () => {
+    if (!out) return;
+    const txt = view === "sec" ? out.text
+      : [t(out.label), ...rows.map((c) => `${t("Hàng {r}: {n} kim", { r: c.row, n: c.needles })} (${changeText(c, t)})`)].join("\n");
+    try { await navigator.clipboard.writeText(txt); app.toast(t("Đã chép bảng thông số")); } catch { app.toast(t("Trình duyệt chặn chép: bôi đen rồi chép tay")); }
+  };
+
+  return (
+    <details className="pgroup" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary><h3 style={{ display: "inline" }}>{t("Lịch tăng giảm mũi")}</h3></summary>
+      {!app.online ? <p className="phelp">{t("Cần máy chủ KnitAI để tính lịch tăng giảm.")}</p>
+        : !cur ? <p className="phelp">{t("Đang tính…")}</p>
+        : cur.err ? <p className="field-err" role="alert"><Icon n="alert" />{t(cur.err)}</p>
+        : out && <>
+          <p className="phelp">{t("{n} kim bắt đầu, {r} hàng, rộng nhất {w} kim, tổng {s} mũi", { n: out.cast_on, r: out.total_rows, w: out.widest, s: out.stitches_total })}</p>
+          <div className="seg" role="group" aria-label={t("Lịch tăng giảm mũi")}>
+            <button aria-pressed={view === "sec"} onClick={() => setView("sec")}>{t("Theo đoạn")}</button>
+            <button aria-pressed={view === "row"} onClick={() => setView("row")}>{t("Từng hàng")}</button>
+          </div>
+          <div style={{ maxHeight: 340, overflow: "auto", marginTop: 8 }}>
+            {view === "sec" ? (
+              <table style={{ fontSize: 12.5 }}>
+                <thead><tr><th align="left">{t("Đoạn")}</th><th align="left">{t("Hàng")}</th><th align="left">{t("Kim")}</th><th align="left">{t("Thao tác")}</th></tr></thead>
+                <tbody>
+                  {out.sections.map((s) => (
+                    <tr key={s.name + s.row_from} style={{ verticalAlign: "top" }}>
+                      <td>{t(s.name)}</td><td>{s.row_from}–{s.row_to}</td><td>{s.needles_from} → {s.needles_to}</td>
+                      <td>{s.steps.length ? s.steps.map((st, i) => <div key={i}>{t(st.msg, { amount: st.amount, every: st.every, times: st.times })} {t(st.side)}</div>) : "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : rows.length ? (
+              <table style={{ fontSize: 12.5 }}>
+                <thead><tr><th align="right">{t("Hàng")}</th><th align="right">{t("Kim")}</th><th align="left">{t("Thay đổi")}</th></tr></thead>
+                <tbody>{rows.map((c) => <tr key={c.row}><td align="right">{c.row}</td><td align="right">{c.needles}</td><td>{changeText(c, t)}</td></tr>)}</tbody>
+              </table>
+            ) : <p className="phelp">{t("Mảnh dệt thẳng, không hàng nào tăng giảm.")}</p>}
+          </div>
+          <p className="phelp">{view === "sec" ? t("Hàng đếm từ hàng dệt đầu tiên (mép dưới mảnh).") : t("Chỉ liệt kê hàng có số kim đổi, đếm từ hàng dệt đầu tiên. Số dương là tăng, số âm là giảm.")}</p>
+          <button className="btn sm" onClick={copy}><Icon n="save" />{t("Chép bảng thông số")}</button>
+        </>}
+    </details>
   );
 }

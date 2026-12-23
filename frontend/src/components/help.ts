@@ -13,7 +13,7 @@ export const HELP: Record<Route, { t: string; p: string; c: string[]; ai: string
     p: "Chọn áo trước, rồi mới tới hoa văn. Mỗi bước một quyết định; dùng mặc định thì 4 cú bấm là có lưới.",
     c: ["Bước 1: chọn áo và cỡ kim cho thân; cỡ khác thói quen của áo thì có cảnh báo.", "Bước 2: bộ mảnh gợi ý theo áo (bỏ tick mảnh không làm), số đo S/M/L/XL, chọn mảnh vẽ hoa văn trước; số kim × hàng tính ngay theo hồ sơ máy.", "Bước 3: chọn nguồn (ảnh / kho mẫu / mô tả).", "Bước 4: nạp ảnh, chọn mẫu gốc + câu biến tấu, hoặc gõ mô tả."],
     ai: ["Bộ mảnh và số đo theo size là gợi ý của bộ luật (số tạm, chờ bảng size của xưởng); sửa tay từng dòng được.", "AI đọc câu mô tả tiếng Việt và rút ra họa tiết, màu, chữ.", "Khung “AI hiểu là” cho thấy từng ý AI hiểu và module nào đã hiểu (bộ luật tích hợp hoặc module đã kết nối).", "Ý AI chưa hỗ trợ được báo lại, không đoán bừa."],
-    o: ["Mật độ hàng 7G/12G còn là số tạm (P1 câu 3).", "Lịch tăng giảm từng hàng và mật độ đo từ miếng thử chưa có màn riêng."],
+    o: ["Mật độ hàng 7G/12G còn là số tạm (P1 câu 3).", "Lịch tăng giảm mũi từng hàng xem ở Studio, bước Bố trí › tab Mảnh; mật độ đo từ miếng thử ở Cài đặt › Thư mục và máy."],
   },
   "dang-tao": {
     t: "AI đang dựng lưới",

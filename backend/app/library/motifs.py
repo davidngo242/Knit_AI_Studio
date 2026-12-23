@@ -347,6 +347,18 @@ def import_image(rgb: np.ndarray, *, name: str, aliases: list[str] | None = None
                source={"kind": "image"}, gauge=gauge)
 
 
+def preview_image(rgb: np.ndarray, *, needles: int = 24, n_colors: int = 2, gauge: str = "12G") -> dict:
+    """Lưới mà :func:`import_image` sẽ lưu với cùng thông số, kèm ảnh nhỏ một khối theo tỉ lệ mũi của
+    cỡ kim (mật độ tạm) và kết quả kiểm sợi dài. Không ghi vào kho."""
+    b = mb.from_image(rgb, needles=needles, n_colors=n_colors, gauge=gauge)
+    w = 10
+    h = max(1, round(w / mb.aspect(gauge)))
+    cells = np.repeat(np.repeat(np.asarray(b.cells), h, axis=0), w, axis=1)
+    png = mb.preview_png(cells, b.colors, scale=1)
+    return {"width": b.width, "height": b.height, "cells": b.cells, "colors": b.colors,
+            "float": _float_both(b.cells), "thumb": "data:image/png;base64," + base64.b64encode(png).decode()}
+
+
 # ---------------- tìm ----------------
 
 def _signature() -> tuple:

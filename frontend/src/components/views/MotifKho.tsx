@@ -98,7 +98,7 @@ export default function MotifKho({ online, toast }: { online: boolean | null; to
         <label className="muted" style={{ fontSize: 13 }}><input type="checkbox" checked={verified} onChange={(e) => setVerified(e.target.checked)} /> {t("File này đã dệt đạt ở xưởng")}</label>
       </div>
       {fromImage && (
-        <MotifUpload key={gauge} name0="" gauge={gauge} onDone={(b) => { setFromImage(false); toast(t("Đã thêm “{name}” vào kho", { name: b.name })); setReload((n) => n + 1); }} />
+        <MotifUpload name0="" gauge={gauge} onDone={(b) => { setFromImage(false); toast(t("Đã thêm “{name}” vào kho", { name: b.name })); setReload((n) => n + 1); }} />
       )}
       <div className="seg" role="group" aria-label={t("Nguồn họa tiết")} style={{ marginBottom: 10 }}>
         {([["all", "Tất cả"], ["dat", "Cắt từ .DAT"], ["image", "Từ ảnh"], ["draw", "Bộ não vẽ"]] as const).map(([k, n]) => (

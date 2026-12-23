@@ -12,10 +12,11 @@ from pathlib import Path
 
 import numpy as np
 from fastapi import APIRouter, File, Form, HTTPException, Query, UploadFile
-from PIL import Image, UnidentifiedImageError
+from PIL import Image, ImageOps
 from pydantic import BaseModel, Field
 
 from app.ai import draw as drawing
+from app.api.grid import MAX_IMAGE_PIXELS
 from app.library import motifs
 
 router = APIRouter(prefix="/api/motifs", tags=["motifs"])
@@ -31,6 +32,27 @@ def _read(file: UploadFile, limit: int, what: str) -> bytes:
     if not data:
         raise HTTPException(400, "File rỗng")
     return data
+
+
+def _read_image(file: UploadFile) -> np.ndarray:
+    """Ảnh tải lên → RGB đúng chiều chụp (theo EXIF), nền trong suốt thành trắng."""
+    data = _read(file, IMAGE_MAX_BYTES, "Ảnh")
+    too_big = HTTPException(413, "Ảnh quá nhiều điểm ảnh (tối đa 40 MP)")
+    try:
+        im = Image.open(io.BytesIO(data))
+        if im.width * im.height > MAX_IMAGE_PIXELS:  # kiểm trước khi giải mã đầy đủ
+            raise too_big
+        im = ImageOps.exif_transpose(im)  # ảnh điện thoại lưu nằm ngang kèm hướng xoay
+        if im.mode in ("RGBA", "LA", "P"):
+            im = im.convert("RGBA")
+            im = Image.alpha_composite(Image.new("RGBA", im.size, (255, 255, 255, 255)), im)
+        return np.asarray(im.convert("RGB"))
+    except HTTPException:
+        raise
+    except Image.DecompressionBombError as e:  # PIL tự chặn ngay khi mở
+        raise too_big from e
+    except Exception as e:
+        raise HTTPException(400, "Không đọc được ảnh (PNG, JPG, WEBP, BMP)") from e
 
 
 @router.get("")
@@ -129,23 +151,25 @@ def motif_from_image(file: UploadFile = File(...), name: str = Form(..., min_len
                      aliases: str = Form(""), needles: int = Form(24, ge=4, le=200),
                      n_colors: int = Form(2, ge=2, le=4), gauge: str = Form("12G", pattern="^(7G|12G)$")) -> dict:
     """Ảnh → lưới mũi → kiểm float → khối có tên trong kho, nhãn "Từ ảnh tải lên, chưa dệt thử"."""
-    data = _read(file, IMAGE_MAX_BYTES, "Ảnh")
-    try:
-        im = Image.open(io.BytesIO(data))
-        im.load()
-    except (UnidentifiedImageError, OSError) as e:
-        raise HTTPException(400, "Không đọc được ảnh (PNG, JPG, WEBP, BMP)") from e
-    if im.mode in ("RGBA", "LA", "P"):
-        im = im.convert("RGBA")
-        bg = Image.new("RGBA", im.size, (255, 255, 255, 255))
-        im = Image.alpha_composite(bg, im)
-    rgb = np.asarray(im.convert("RGB"))
+    rgb = _read_image(file)
     try:
         rec = motifs.import_image(rgb, name=name, aliases=_split(aliases), needles=needles,
                                   n_colors=n_colors, gauge=gauge)
     except ValueError as e:
         raise HTTPException(422, str(e)) from e
     return motifs.public(rec, with_cells=True)
+
+
+@router.post("/from-image/preview")
+def motif_from_image_preview(file: UploadFile = File(...), needles: int = Form(24, ge=4, le=200),
+                             n_colors: int = Form(2, ge=2, le=4),
+                             gauge: str = Form("12G", pattern="^(7G|12G)$")) -> dict:
+    """Xem trước lưới của ``/from-image`` với cùng ảnh và thông số. Không ghi gì vào kho."""
+    rgb = _read_image(file)
+    try:
+        return motifs.preview_image(rgb, needles=needles, n_colors=n_colors, gauge=gauge)
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from e
 
 
 @router.post("/import-dat")

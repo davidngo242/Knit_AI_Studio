@@ -165,14 +165,27 @@ export const getMotif = (id: string) => req<MotifBlock>(`/api/motifs/${encodeURI
 export const patchMotif = (id: string, body: { name?: string; aliases?: string[] }) =>
   req<MotifBlock>(`/api/motifs/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(body) });
 export const deleteMotif = (id: string) => req<{ ok: boolean }>(`/api/motifs/${encodeURIComponent(id)}`, { method: "DELETE" });
-export function motifFromImage(file: File, o: { name: string; aliases?: string; needles: number; n_colors: number; gauge: GaugeId }) {
+export interface MotifImageOpts { needles: number; n_colors: number; gauge: GaugeId }
+function motifImageForm(image: Blob, o: MotifImageOpts) {
   const fd = new FormData();
-  fd.append("file", file);
-  fd.append("name", o.name);
-  fd.append("aliases", o.aliases ?? "");
+  fd.append("file", image, "hoa-tiet.png");
   fd.append("needles", String(o.needles));
   fd.append("n_colors", String(o.n_colors));
   fd.append("gauge", o.gauge);
+  return fd;
+}
+export interface MotifPreview {
+  width: number; height: number; cells: number[][]; colors: string[]; float: Record<string, MotifFloat>;
+  /** Một khối, vẽ theo tỉ lệ mũi của cỡ kim. */
+  thumb: string;
+}
+/** Lưới mà motifFromImage sẽ lưu với cùng ảnh và thông số; không ghi vào kho. */
+export const previewMotifImage = (image: Blob, o: MotifImageOpts, signal?: AbortSignal) =>
+  req<MotifPreview>("/api/motifs/from-image/preview", { method: "POST", body: motifImageForm(image, o), signal });
+export function motifFromImage(image: Blob, o: MotifImageOpts & { name: string; aliases?: string }) {
+  const fd = motifImageForm(image, o);
+  fd.append("name", o.name);
+  fd.append("aliases", o.aliases ?? "");
   return req<MotifBlock>("/api/motifs/from-image", { method: "POST", body: fd });
 }
 export interface DrawCheck { key: string; ok: boolean; text: string; detail: string }

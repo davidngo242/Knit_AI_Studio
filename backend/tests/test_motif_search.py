@@ -1,5 +1,6 @@
 """Kho họa tiết trên lõi tìm kiếm chung (app.search) và hiểu câu gõ tự do (app.ai.freeform)."""
 
+import base64
 import io
 
 import numpy as np
@@ -337,3 +338,67 @@ def test_api_import_dat_and_bad_upload():
     assert bad.status_code == 400
     img = client.post("/api/motifs/from-image", files={"file": ("a.png", b"xx", "image/png")}, data={"name": "a"})
     assert img.status_code == 400
+
+
+def _phone_jpeg(orientation: int | None, size=(400, 200)) -> bytes:
+    """Ảnh lưu nằm ngang, hình ở nửa trái; Orientation=6 thì phải xoay 90 độ mới đúng chiều chụp."""
+    im = Image.new("RGB", size, (245, 245, 240))
+    im.paste((200, 30, 30), (40, 40, 160, 160))
+    exif = Image.Exif()
+    if orientation:
+        exif[0x0112] = orientation
+    buf = io.BytesIO()
+    im.save(buf, "JPEG", quality=95, exif=exif)
+    return buf.getvalue()
+
+
+def _from_image(data: bytes, path="", **form):
+    return client.post("/api/motifs/from-image" + path, files={"file": ("a", data, "image/jpeg")}, data=form)
+
+
+def test_api_from_image_follows_exif_orientation():
+    flat = _from_image(_phone_jpeg(None), name="ngang", needles=24).json()
+    up = _from_image(_phone_jpeg(6), name="dung", needles=24).json()
+    assert (flat["width"], flat["height"]) == (24, 17)
+    assert (up["width"], up["height"]) == (24, round(24 * 2 * mb.aspect("12G")))
+    a, b = np.asarray(flat["cells"]), np.asarray(up["cells"])
+    assert a[:, :12].any() and not a[:, 12:].any()  # nửa trái
+    half = b.shape[0] // 2
+    assert b[:half].any() and not b[half + 1:].any()  # xoay phải 90 độ: trái lên trên
+
+
+@pytest.mark.parametrize("size", [(8000, 5001), (13000, 13000)])  # hơn 40 triệu; hơn 160 triệu thì PIL chặn khi mở
+def test_api_from_image_too_many_pixels_rejected_before_decoding(size, monkeypatch):
+    from PIL.PngImagePlugin import PngImageFile
+    buf = io.BytesIO()
+    Image.new("1", size).save(buf, "PNG")
+    monkeypatch.setattr(PngImageFile, "load", lambda self: pytest.fail("không được giải mã"))
+    for path, form in (("", {"name": "to"}), ("/preview", {})):
+        assert _from_image(buf.getvalue(), path, **form).status_code == 413
+    assert not motifs.kho_dir().exists()
+
+
+def test_api_from_image_preview_matches_saved_and_writes_nothing():
+    form = {"needles": 30, "n_colors": 3, "gauge": "7G"}
+    r = _from_image(_phone_jpeg(6), "/preview", **form)
+    assert r.status_code == 200, r.text
+    pre = r.json()
+    assert not motifs.kho_dir().exists()  # xem trước không ghi gì
+    saved = _from_image(_phone_jpeg(6), name="thật", **form).json()
+    assert {k: pre[k] for k in ("width", "height", "cells", "colors", "float")} == \
+           {k: saved[k] for k in ("width", "height", "cells", "colors", "float")}
+    assert pre["float"]["7G"]["limit"] == mb.float_limit("7G")
+    head, data = pre["thumb"].split(",", 1)
+    im = Image.open(io.BytesIO(base64.b64decode(data)))
+    assert head == "data:image/png;base64"
+    stitch = (im.width / pre["width"]) / (im.height / pre["height"])
+    assert stitch == pytest.approx(mb.aspect("7G"), abs=0.01)  # rộng/cao một mũi
+    assert im.width / im.height == pytest.approx(200 / 400, abs=0.02)  # giữ tỉ lệ ảnh gốc
+
+
+def test_api_from_image_preview_errors():
+    plain = io.BytesIO()
+    Image.new("RGB", (50, 50), (255, 255, 255)).save(plain, "PNG")
+    assert _from_image(plain.getvalue(), "/preview").status_code == 422
+    assert _from_image(b"xx", "/preview").status_code == 400
+    assert _from_image(_phone_jpeg(None), "/preview", needles=3).status_code == 422

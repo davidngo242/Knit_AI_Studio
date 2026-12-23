@@ -1717,6 +1717,8 @@ export const EN: Record<string, string> = {
   "Họa tiết gộp": "Merged motif",
   "Bông tuyết": "Snowflake",
   "Trái tim": "Heart",
+  "Kẻ sọc": "Stripe",
+  "Zíc zắc": "Zigzag",
   "Hoa nhí": "Small flowers",
   "Chữ trên bo: đặt một lần ở giữa bo.": "Text on a rib band: place once in the middle of the band.",
   "Chữ trên thân: đặt một lần ở ngực trái người mặc.": "Text on the body: place once on the wearer's left chest.",

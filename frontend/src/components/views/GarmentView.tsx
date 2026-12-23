@@ -19,7 +19,7 @@ import type { GaugeId } from "@/lib/knit/types";
 import { BODY_SIZES, makeBody } from "@/lib/garment/body";
 import { keyOf } from "@/lib/garment/bridge";
 import { drawMotif, paintStitches } from "@/lib/garment/draw";
-import { BUILTIN, YARNS, cellsAt, centers, compose, fitOf, floats, freeBand, freshGarment, gridKey, motifOf, newItem, ratios, strayHand, wales, type Grid } from "@/lib/garment/garment";
+import { BUILTIN, GAP, YARNS, cellsAt, centers, compose, fitOf, floats, freeBand, freshGarment, gridKey, motifOf, newItem, ratios, strayHand, wales, type Grid } from "@/lib/garment/garment";
 import { collarDoc, inspect, pieceDoc, type Fabric, type PartKey } from "@/lib/garment/fabric";
 import { StaleError } from "@/lib/knit/keep";
 import { copyGarment, isSaved, motifFromBlock, saveGarment, type Taken } from "@/lib/garment/kho";
@@ -283,7 +283,8 @@ export default function GarmentView() {
     const p = dropAt(e), src = e.dataTransfer.getData(DRAG);
     if (!p || !src || !set) return scene?.mark(boxes(sel));
     const it = newItem(src, { piece: p.piece }), q = ratios(set, p.piece, it.grow);
-    Object.assign(it, { x: (p.x - wales(set.out[p.piece], set) / 2) / q.x, y: p.y / q.y });
+    if (src in GAP) Object.assign(it, { mode: "band", y: p.y - (p.piece === "sleeve" ? set.m.cap_height : set.m.armhole_depth) }); // zíc zắc, kẻ sọc luôn chạy vòng
+    else Object.assign(it, { x: (p.x - wales(set.out[p.piece], set) / 2) / q.x, y: p.y / q.y });
     change((a) => ({ ...a, items: [...a.items, it] })); setSel(it.id); setPiece(p.piece); setTouched(true);
   };
   const down = (e: Ptr, p: Point3 | null) => {

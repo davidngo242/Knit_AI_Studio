@@ -876,7 +876,7 @@ export const EN: Record<string, string> = {
   "Đóng": "Close",
   "Đường dẫn thư mục": "Folder path",
   "Đạt": "Pass",
-  "Đạt, sẵn sàng xuất": "Passed, ready to export",
+  "Lưới đạt, sang Xuất xưởng": "Grid passed, go to Export",
   "Đặt tên mẫu để tìm lại trong thư viện.": "Name the pattern so you can find it in the library.",
   "Để trống thì giữ nguyên màu gốc.": "Leave blank to keep the original colours.",
   "Định dạng BMP": "BMP format",

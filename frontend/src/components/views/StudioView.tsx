@@ -850,7 +850,7 @@ function Studio() {
     ...g.front.map((f) => ["warn", f[0], f[1], t("Sợi lộ mặt phải")] as [Level, number, number, string]),
   ];
   const onLoc = (e: React.SyntheticEvent<HTMLElement>) => jump(Number(e.currentTarget.dataset.r), Number(e.currentTarget.dataset.c));
-  const aiHead = cnt.err ? t("Cần sửa {n} lỗi", { n: cnt.err }) : cnt.warn ? t("Còn {n} mục Vàng, sửa hoặc ký nhận khi xuất", { n: cnt.warn }) : t("Đạt, sẵn sàng xuất");
+  const aiHead = cnt.err ? t("Cần sửa {n} lỗi", { n: cnt.err }) : cnt.warn ? t("Còn {n} mục Vàng, sửa hoặc ký nhận khi xuất", { n: cnt.warn }) : t("Lưới đạt, sang Xuất xưởng");
 
   /* ---------- thuộc tính ô đang rê ---------- */
   const prop: [string, string][] = (() => {

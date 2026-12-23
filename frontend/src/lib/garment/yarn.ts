@@ -15,7 +15,7 @@ const COLOR = /* glsl */`
 {
   vec2 st = vSt;
   float px = max(length(dFdx(st)), length(dFdy(st)));          // số mũi trên một điểm ảnh
-  kNear = 1. - smoothstep(.2, .55, px);
+  kNear = 1. - smoothstep(.16, .42, px);
   float ribs = 1. - smoothstep(.75, 1.2, px), u = fract(st.x), side = u < .5 ? -1. : 1.;
   bool inside = !gl_FrontFacing;
   float own = cellAt(st).a, h, ao; vec4 cell;
@@ -38,10 +38,15 @@ const COLOR = /* glsl */`
   if (own < .75) { if (max(L, R) > .75) groove = .46; }
   else { float e = (L < .75 ? smoothstep(.5, 0., u) : 0.) - (R < .75 ? smoothstep(.5, 1., u) : 0.); kSlope.x -= e * .9; groove = 1. - .22 * abs(e); }
   if (inside) groove = 1.;
-  vec3 far = texture2D(uCells, st / uSize).rgb, col = mix(cell.rgb, far, smoothstep(.45, .95, px));
+  vec4 mean = texture2D(uCells, st / uSize);
+  vec3 col = mix(cell.rgb, mean.rgb, smoothstep(.45, .95, px));
   col = mix(col, vec3(.93), uPlain);
   diffuseColor.rgb *= col * mix(.93, ao, kNear) * mix(.8, groove, ribs) / .93 * (inside ? .72 : 1.);
   if (own > .75 && L > .75 && R > .75) diffuseColor.rgb *= mix(1.08, 1., ribs);
+  // nhìn xa, gân bo nhỏ hơn điểm ảnh: gộp 2, 4, 8 gân làm một cho mắt vẫn thấy là bo
+  float lod = log2(max(px * 2., 1.)), n0 = floor(lod), w0 = 3.14159 * st.x / exp2(n0);
+  float wave = mix(cos(w0), cos(w0 * .5), smoothstep(.35, .65, lod - n0));
+  diffuseColor.rgb *= 1. + .15 * wave * (1. - ribs) * smoothstep(.97, .85, mean.a) * (1. - uPlain);
 }
 #include <color_fragment>
 `;

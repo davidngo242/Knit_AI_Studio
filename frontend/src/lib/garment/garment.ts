@@ -133,6 +133,13 @@ export function centers(it: Item, m: VecMotif, piece: PieceKey, set: PieceSet): 
   return { at: (it.inst ?? [[0, 0]]).map(([dx, dy]): Pt => [x + dx * q.x, y + dy * q.y]), scale: it.scale * q.k };
 }
 
+/** Độ cao (cm dưới nách) còn trống cho một vòng hoa văn mới, để hình mới không đè hình đang có. */
+export function freeBand(g: Garment, m: VecMotif, scale: number, set: PieceSet): number {
+  const o = set.out.front, hits = motifsOf(g, "front", set).hits, half = (m.h * scale) / 2, end = (o.total_rows - o.hem_rows) / set.rpc - set.m.armhole_depth - half - .5;
+  for (let y = 4; y <= end; y++) if (hits.every((h) => Math.abs(h.y - set.m.armhole_depth - y) > h.h / 2 + half + .6)) return y;
+  return 4;
+}
+
 export interface Hit { id: string; x: number; y: number; w: number; h: number }
 export interface Motifs { pal: string[]; motifs: PlacedMotif[]; hits: Hit[] }
 const masks = new WeakMap<ShapePieceOut, boolean[][]>();

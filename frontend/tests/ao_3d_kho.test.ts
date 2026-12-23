@@ -10,7 +10,7 @@ import { fromStudio } from "@/lib/garment/bridge";
 import { collarDoc, inspect, packageOf, pieceDoc } from "@/lib/garment/fabric";
 import { BUILTIN, cellsAt, compose, fitOf, freshGarment, knittable, newItem } from "@/lib/garment/garment";
 import { copyGarment, garmentFromRecord, garmentInput, isSaved, markOf, motifFromBlock, motifFromDoc } from "@/lib/garment/kho";
-import { KEYS, type PieceSet } from "@/lib/garment/pieces";
+import { KEYS, NECK_CM, neckOf, type PieceSet } from "@/lib/garment/pieces";
 import type { Garment, GarmentSpec, VecMotif } from "@/lib/garment/types";
 
 const FX = JSON.parse(fs.readFileSync(new URL("./fixtures/ao_3d.json", import.meta.url), "utf8")) as { specs: Record<GaugeId, GarmentSpec>; sets: Record<string, PieceSet> };
@@ -92,4 +92,15 @@ test("Gói xuất: đủ lớp màu, lớp mũi, tay dệt 2 chiếc; bo cổ l�
   assert.deepEqual(c.found, []);
   assert.ok(c.calc.S.every((r) => r.every((v, i) => v === (i % 2 ? 2 : 1))));
   assert.equal(computeGrid(c.doc.P, c.doc.set, [], []).maxc, 1);
+});
+
+test("Bo cổ: áo cũ giữ cỡ và màu nền; đổi màu thì chỉ mảnh bo cổ đổi; lưu và mở lại còn nguyên", () => {
+  const g = freshGarment(), n = { ...g, neck: { cm: 3.5, color: "#ede4d0" } };
+  assert.deepEqual(neckOf(g), { cm: NECK_CM, color: g.ground });
+  const out = { ...FX.sets["12GM"].out.front, widest: 40, total_rows: 6, hem_rows: 0, neck_line: [], profile: Array.from({ length: 6 }, () => [[0, 40]]) } as unknown as PieceSet["out"]["front"];
+  const set = { ...FX.sets["12GM"], collar: { w: 40, h: 6, out } };
+  assert.equal(collarDoc(g, set, G["12G"], t)!.P.pal[0], g.ground);
+  assert.equal(collarDoc(n, set, G["12G"], t)!.P.pal[0], "#ede4d0");
+  for (const k of KEYS) assert.equal(hexes(n, k), hexes(g, k));
+  assert.notEqual(markOf(n), markOf(g));
 });

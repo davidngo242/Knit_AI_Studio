@@ -77,7 +77,7 @@ export default function ExportGarment({ g, set, spec, parts, shot, onSaved, onCl
         <h2 id="a3x">{t("Xuất cả áo")}</h2>
         <p>{t("Một gói .zip, mỗi mảnh một thư mục có file .DAT, BMP và phiếu riêng. Áo được lưu vào thư viện trước khi xuất.")}</p>
         <ul className="a3-parts">{parts.map((p, i) => (
-          <li key={p.key}><span>{t(partName(p.key))}{p.key === "sleeve" ? " · " + t("dệt 2 chiếc") : ""}<br /><small className="muted">{t("{w} kim × {h} hàng", { w: p.doc.P.W, h: p.doc.P.H })} · {vn(p.doc.P.wcm)} × {vn(p.doc.P.hcm)} cm</small></span>
+          <li key={p.key}><span>{t(partName(p.key))}{p.key === "sleeve" ? " · " + t("dệt 2 chiếc") : ""}<br /><small className="muted">{t("{w} kim × {h} hàng", { w: p.doc.P.W, h: p.doc.P.H })} · {lang === "vi" ? vn(p.doc.P.wcm) : p.doc.P.wcm} × {lang === "vi" ? vn(p.doc.P.hcm) : p.doc.P.hcm} cm</small></span>
             <span className={"pill " + pillOf(p, i)[0]} style={{ alignSelf: "center" }}>{t(pillOf(p, i)[1])}</span></li>
         ))}</ul>
         {yarns.size > 0 && <p className="row" style={{ gap: 8, flexWrap: "wrap", margin: "8px 0", fontSize: 13 }} aria-label={t("Cò của từng sợi")}>{[...yarns].map(([hex, cs]) => (

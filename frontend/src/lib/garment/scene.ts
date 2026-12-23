@@ -245,16 +245,17 @@ export class GarmentScene {
     const g = new T.Group();
     g.visible = !!this.bare;
     if (!this.bare) return g;
+    const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#2159c9", onAccent = getComputedStyle(document.documentElement).getPropertyValue("--accent-fg").trim() || "#fff";
     const at: Record<TapeId, number> = { neck: 1.5, chest: m.chestY, waist: m.waistY, hip: m.hipY };
     for (const id of Object.keys(at) as TapeId[]) {
       const pts = Array.from({ length: 72 }, (_, i) => new T.Vector3(...m.skin(at[id], (i / 72) * Math.PI * 2, .25)));
-      g.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts, true), 144, .3, 8, true), new T.MeshBasicMaterial({ color: "#2159c9" })));
-      const cv = document.createElement("canvas"), x = cv.getContext("2d")!, font = "600 44px 'Fira Sans', system-ui, sans-serif";
+      g.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts, true), 144, .3, 8, true), new T.MeshBasicMaterial({ color: accent })));
+      const cv = document.createElement("canvas"), x = cv.getContext("2d")!, font = `600 44px ${getComputedStyle(document.body).fontFamily}`;
       x.font = font;
       const w = Math.ceil(x.measureText(this.bare.labels[id]).width) + 44;
       cv.width = w; cv.height = 72;
-      x.fillStyle = "#2159c9"; x.beginPath(); x.roundRect(0, 0, w, 72, 20); x.fill();
-      x.fillStyle = "#fff"; x.font = font; x.textBaseline = "middle"; x.fillText(this.bare.labels[id], 22, 38);
+      x.fillStyle = accent; x.beginPath(); x.roundRect(0, 0, w, 72, 20); x.fill();
+      x.fillStyle = onAccent; x.font = font; x.textBaseline = "middle"; x.fillText(this.bare.labels[id], 22, 38);
       const map = new T.CanvasTexture(cv); map.colorSpace = T.SRGBColorSpace;
       const tag = new T.Sprite(new T.SpriteMaterial({ map, depthTest: false }));
       tag.scale.set((w / 72) * 4.2, 4.2, 1); tag.position.set(0, at[id] + (id === "neck" ? -4 : 4), 18); tag.renderOrder = 8;

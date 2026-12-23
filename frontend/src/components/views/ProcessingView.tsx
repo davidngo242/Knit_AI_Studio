@@ -3,9 +3,10 @@
 import { useEffect, useState } from "react";
 import Icon from "../Icon";
 import { useLang } from "@/lib/i18n";
-import { errorText } from "@/lib/api";
+import { ApiError, errorText } from "@/lib/api";
 import { go, useApp } from "../store";
 import { buildProject, gridSize } from "@/lib/knit/engine";
+import { photoGrid } from "@/lib/knit/photoGrid";
 import { makeVariants } from "@/lib/knit/variants";
 import { defaultRatio } from "@/lib/knit/docio";
 import { pieceOf } from "@/lib/knit/constants";
@@ -28,27 +29,37 @@ export default function ProcessingView() {
     if (!job) { go("tao-moi/" + app.wz.step, true); return; }
     if (job.done) { go("phuong-an", true); return; }
     const timers: ReturnType<typeof setTimeout>[] = [];
+    const stop = new AbortController();
+    const { src } = job.o;
+    // Ảnh: máy chủ tách màu, gửi ngay lúc mở màn; bước 2 (lấy mẫu) chờ kết quả rồi mới đi tiếp
+    const colors = src.kind === "image" ? photoGrid(job.o, src, stop.signal) : Promise.resolve(undefined);
+    colors.catch(() => { /* lỗi được báo ở bước 2 */ });
+    const fail = (e: unknown) => {
+      setJob(null);
+      // Mất kết nối không phải lỗi của ảnh: chỉ báo máy chủ, không khuyên đổi ảnh
+      const err = e instanceof ApiError && e.status === 0 ? errorText(e, t, "") : t("Engine không dựng được lưới từ nguồn này ({err}). Thử ảnh khác.", { err: errorText(e, t, String(e)) });
+      setWz((w) => ({ ...w, err: { e4: err } }));
+      go("tao-moi/4", true);
+    };
     let n = 0;
-    const tick = () => {
-      n++;
-      setI(n);
-      if (n === 2) {
+    const tick = async () => {
+      if (n === 1) {
         try {
-          const P = buildProject(job.o);
-          const variants = makeVariants(P, job.o.gauge, 0, defaultRatio(job.o.gauge));
-          job.P = P; job.variants = variants;
+          const P = buildProject(job.o, await colors);
+          if (stop.signal.aborted) return;
+          job.P = P; job.variants = makeVariants(P, job.o.gauge, 0, defaultRatio(job.o.gauge));
         } catch (e) {
-          setJob(null);
-          setWz((w) => ({ ...w, err: { e4: t("Engine không dựng được lưới từ nguồn này ({err}). Thử ảnh khác.", { err: errorText(e, t, String(e)) }) } }));
-          go("tao-moi/4", true);
+          if (!stop.signal.aborted) fail(e);
           return;
         }
       }
+      n++;
+      setI(n);
       if (n >= STEPS.length) { timers.push(setTimeout(() => { setJob({ ...job, done: true }); go("phuong-an", true); }, 250)); return; }
       timers.push(setTimeout(tick, 380));
     };
     timers.push(setTimeout(tick, 200));
-    return () => timers.forEach(clearTimeout);
+    return () => { stop.abort(); timers.forEach(clearTimeout); };
     // chỉ chạy một lần cho mỗi job
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [job]);

@@ -305,7 +305,7 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
     } else if (w.src === "image" && w.img) src = { kind: "image", img: w.img, label: tvi("Ảnh: {s}", { s: w.imgLabel || "ảnh tải lên" }) };
     else if (w.src === "lib" && w.libP) {
       const it = lib.intent;
-      src = { kind: "image", img: recolorCanvas(w.libP, recolors(it) ? it!.colors : null), label: tvi("Biến tấu từ: {s}", { s: w.libName }) };
+      src = { kind: "image", img: recolorCanvas(w.libP, recolors(it) ? it!.colors : null), aspect: w.libP.wcm / w.libP.hcm, label: tvi("Biến tấu từ: {s}", { s: w.libName }) };
       if (it && recolors(it)) aiNote = t("Đổi màu theo “{p}” ({prov}).", { p: w.libPrompt.trim(), prov: t(it.provider_label) });
     } else if (w.aiImg) {
       // Ảnh Image AI là nguồn ảnh: engine dựng lưới, giảm màu về số cò, khử nhiễu, kiểm float như ảnh tải lên
@@ -382,7 +382,7 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
               onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileRef.current?.click(); } }}
               onDragEnter={(e) => { e.preventDefault(); setOver(true); }} onDragOver={(e) => { e.preventDefault(); setOver(true); }}
               onDragLeave={(e) => { e.preventDefault(); setOver(false); }} onDrop={(e) => { e.preventDefault(); setOver(false); loadFile(e.dataTransfer.files[0]); }}>
-              <Icon n="upload" /><b>{t("Kéo ảnh vào đây hoặc bấm để chọn")}</b><span>{t("PNG, JPG, WEBP, BMP · tối đa {max} MB · ảnh xử lý ngay trong trình duyệt; chỉ khi bấm Tách vùng trang phục, ảnh mới gửi tới máy chủ KnitAI của xưởng", { max: MAX_MB })}</span>
+              <Icon n="upload" /><b>{t("Kéo ảnh vào đây hoặc bấm để chọn")}</b><span>{t("PNG, JPG, WEBP, BMP · tối đa {max} MB · ảnh chỉ gửi tới máy chủ KnitAI của xưởng để dựng lưới, không ra Internet", { max: MAX_MB })}</span>
             </label>
             <input ref={fileRef} id="wzFile" type="file" accept="image/png,image/jpeg,image/webp,image/bmp" hidden onChange={(e) => { loadFile(e.target.files?.[0]); e.target.value = ""; }} />
             {errLine("file")}

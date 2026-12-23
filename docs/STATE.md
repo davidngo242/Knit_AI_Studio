@@ -35,7 +35,7 @@ Test gần nhất: `pytest -q` 1095 pass, 2 skip, 1 xfail (22/12); G1-EVAL 20/20
 1. Buổi xưởng 26–27/12: 12 `.DAT` cũ đều đã dệt đạt (David 22/12). Bộ file bo cổ dựng từ `MAU 3` mảnh 15, chữ `KIM 12G`; mở trong KnitPaint, Auto Process, đủ 7 điều kiện "Sẵn sàng dệt" rồi dệt và họp duyệt G0.
    Dệt thêm miếng đo mật độ 12G (134 kim × 269 hàng, dựng từ tay `MAU 10`; `docs/g0/mieng-do-mat-do-12g.md`), rồi thay mật độ tạm 47 × 67 của preset `12G` bằng số đo sau giặt. David 22/12: thường 8 kim/cm (12G), 4 kim/cm (7G), lệch xa preset (`docs/ky-thuat/01` mục 3).
    Mở thử một `.DAT` do Studio xuất trong KnitPaint, chạy Auto Process.
-   Mở một bản sửa mũi (bước 3 Cách dệt) trong KnitPaint: xem link giữa mã 1 và 2, Auto Process, rồi dệt một mảnh có vài mũi 1/2 đã đổi.
+   Mở một bản sửa mũi (bước 3 Cách dệt) trong KnitPaint: xem link giữa mã 1 và 2, Auto Process, rồi dệt một mảnh có vài mũi 1/2 đã đổi. File của hai việc này có sẵn (23/12, chưa mở KnitPaint) trong Drive "mẫu thử nhịp 3": `3-SUA-MUI-12G.DAT`, `4-XUAT-STUDIO-12G.DAT` (không có hàng gầy, không dệt).
 2. David: gom `.DAT` cũ có hoa văn hình (tuần lộc, cây thông, chữ Noel...), nạp ở Thư viện › Kho họa tiết › Cắt họa tiết từ .DAT cũ (hoặc `python -m app.library.motifs import-dat THƯ_MỤC --gauge 12G`), đặt tên từng khối.
 3. Máy xưởng: tải model ONNX (`scripts/rag/fetch_models.py`) để bật tìm theo nghĩa cho cả kho tri thức và kho họa tiết.
 4. Kế hoạch tới G1 (David duyệt 22/12): tuần 28/12 làm một dự án đủ 5 mảnh áo, UI-013, chỉnh ngưỡng; tuần 04/01 làm màn cho nhân viên mẫu, UI-011. UI-012 sau G1. Danh sách và tiêu chí: https://claude.ai/artifact/6a8GCwgxmTFHnxuYDnMrwS

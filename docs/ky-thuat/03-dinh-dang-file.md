@@ -160,7 +160,7 @@ Một ô của bản vẽ chỉ chứa một mã mũi, không chứa màu. Lư�
 | Hàng dệt | Mỗi màu có trong hàng một hàng vẽ, xếp từ dưới lên |
 | Ô của màu đang vẽ | Mã mũi của lớp mũi (1, 2...) |
 | Ô của màu khác | 16 (miss), sợi đi sau |
-| Mũi bắt sợi 11/12 | Nằm ở hàng của sợi có quãng bỏ qua dài hơn ngưỡng; màu chính của kim đó giữ mũi nền |
+| Mũi bắt sợi 11/12 | Nằm ở hàng của sợi có quãng bỏ qua dài hơn ngưỡng; màu chính của kim đó giữ mũi nền. Kim mã 1 dùng 11, kim mã 2 dùng 12 (`02` mục 2.1) |
 | R3 | Chỉ số màu + 1 (màu 1 là 2...) |
 | Cột Option Line khác | 0, thợ đặt |
 

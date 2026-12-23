@@ -142,7 +142,8 @@ def _file_warnings(req: PackageRequest, piece: PieceFile) -> list[str]:
         out.append(f"Mặt sau {BACK_LABEL[req.back]} chưa vẽ trong file .DAT, phải dựng trong KnitPaint.")
     wrong = piece.layers.catch_on_other_bed()
     if wrong:
-        out.append(f"{wrong} mũi bắt sợi nằm khác giường kim với mũi dệt cùng kim, dễ kẹt sợi. Kiểm lại ở hàng bo.")
+        out.append(f"{wrong} mũi bắt sợi khác giường kim với mũi dệt cùng kim, phải chuyển mũi thêm. "
+                   "Kiểm lại ở hàng bo: kim mã 1 dùng 11, kim mã 2 dùng 12.")
     if (piece.layers.stitches == 99).any():
         out.append("Có mã 99 (xử lý links), chưa kiểm trên máy xưởng.")
     if np.unique(piece.layers.stitches[piece.layers.stitches > 0]).tolist() != [1]:

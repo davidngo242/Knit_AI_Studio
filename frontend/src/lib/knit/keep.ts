@@ -42,6 +42,17 @@ export async function putPattern(id: string | null, kept: Kept, record: ProjectI
   }
 }
 
+/** Thêm hoặc thay bản dệt của size khác vào hồ sơ đã lưu (nhảy size). Thiết kế, pattern.json và size không gửi giữ nguyên. */
+export async function putSizes(id: string, kept: Kept, pieces: ProgramPieceIn[]): Promise<Kept> {
+  const v = await getProgram(id), at = keptOf(v);
+  if (kept.hash !== at.hash || kept.rev !== at.rev) throw new StaleError();
+  try {
+    return keptOf(await saveProgram(id, { base_rev: at.rev!, pattern_hash: at.hash, pieces, carriers: kept.carriers ?? at.carriers }));
+  } catch (e) {
+    throw e instanceof ApiError && e.status === 409 ? new StaleError() : e;
+  }
+}
+
 /** Bản dệt đã lưu có đúng là lưới app vừa tính lại không. Khác khi app đổi cách tính: bản đã lưu vẫn là bản gốc. */
 export function sameFabric(program: Program, pieces: ProgramPieceIn[]): boolean {
   return pieces.every((p) => {

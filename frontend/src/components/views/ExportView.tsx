@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Icon from "../Icon";
 import KnitLog from "../KnitLog";
 import SignBox from "../SignBox";
+import SizeExport from "../SizeExport";
 import { carriersFor, pickOf, useServerCheck, type ExportPlan } from "../useServerCheck";
 import { hhmm, startNewWizard, useApp, vn } from "../store";
 import { errorText, exportPackage, exportProgram } from "@/lib/api";
@@ -208,6 +209,7 @@ function StudioExportPanel({ doc, g }: { doc: ExportDoc; g: ExportGrid }) {
               </div>
             )}
           </div>
+          <SizeExport key={doc.serverId ?? ""} doc={doc} machine={machine} code={code} yarnType={yarnType} />
           <div className="panel"><h2>{t("Phiếu thông số")}</h2>
             <div className="tw"><table><tbody>
               {([["Mẫu", P.name], ["Khách hàng", P.customer || "–"], ["Hình mảnh", `${t(pieceOf(P.piece).n)} · ${num(P.wcm)}×${num(P.hcm)} cm`], ["Máy / cỡ kim", `${t(MACHINES.find((m) => m.id === machine)?.label ?? "")} · ${P.gauge}`],

@@ -197,6 +197,7 @@ Nằm cạnh `pattern.json` trong thư mục mẫu, là bản gốc của bản 
 - **Bảng sợi:** `presets/yarn_carriers.json`: sợi nền cò 5, rồi 4, 3, 2 theo số mũi; để dành 7, 8, 9. Một sợi giữ một cò ở mọi mảnh. Sợi thứ năm chưa có cò nên Đỏ (`yarn_carrier`). Chỉ áp khi lưu với `carriers: table`; mẫu cũ giữ cách tính cò cũ nên `.DAT` ra giống từng byte (11 mẫu chuẩn). Quy ước cò chờ thợ xác nhận (x51–x53).
 - **Mở chỉ đọc.** Lưu ghi `pattern.json` và `program.json` trong một lượt, nên bản app cũ vẫn mở được mẫu. Lưu gửi kèm số lần sửa đang mở (`base_rev`) và dấu `pattern_hash`; nơi khác đã lưu thì báo 409, app hỏi lưu thành mẫu riêng. `pattern_changed`: mẫu vừa bị lưu bằng đường cũ, app hỏi lấy bản nào.
 - **Bản đang mở đúng là bản đã lưu** thì kiểm và xuất thẳng từ hồ sơ, không lưu lại. Lưới app tính lại mà khác bản đã lưu thì app báo; gói theo bản đã lưu tới khi bấm Lưu.
+- **Nhiều size trong một mẫu (nhảy size, AG-106):** Studio › tab Mảnh tính các size khác từ mẫu đang mở (`lib/knit/grade.ts`, cùng cách đổi size) rồi thêm vào `pieces[p1].sizes`; `pattern.json` giữ size đang mở. Sửa mẫu rồi lưu thì các size kia Vàng (`design_drift`) tới khi tạo lại. Mẫu nhiều size thì tên file xuất ghi size.
 - **Đường cũ còn đủ:** Cài đặt › Thư mục và máy › Đường lưu và xuất cũ, chỉ cho trình duyệt đang dùng.
 - **Thử chỉ đọc cả thư viện:** `frontend/scripts/check-library.ts` mở từng mẫu, kiểm trên hai đường rồi so, chặn mọi lệnh ghi.
 - **Chữ ký** lưu theo mảnh và size, còn hiệu lực khi mục Vàng chưa đổi. Thiết kế đổi mà mảnh chưa tính lại thì Vàng (`design_drift`).

@@ -1,8 +1,7 @@
 /* 4 lệnh kiểu KnitPaint (lặp mẫu, chèn/xóa dòng, khóa màu, đổi màu). Engine chạy ở backend (engine/commands.py);
    file này chuyển lưới Studio ↔ lưới lệnh và đổi kết quả thành thao tác hoàn tác được. */
 import { req } from "../api";
-import { stitchBase } from "./engine";
-import type { Edit, GaugeInfo, GridResult, Project, Settings } from "./types";
+import type { Edit, GaugeInfo, GridResult, Project } from "./types";
 
 export type Layer = "color" | "stitch";
 export type Area = [number, number, number, number];
@@ -54,19 +53,4 @@ export function diffEdits(P: Project, g: GridResult, out: CanvasJson): { e: Edit
     if (out.S[r][c] !== g.S[r][c]) s.push([r, c, out.S[r][c]]);
   }
   return { e, s };
-}
-
-/** Kết quả đổi kích thước (chèn/xóa dòng) → Project mới: màu "nướng" vào base, mũi khác quy tắc bo thành sedits. */
-export function bake(P: Project, set: Settings, out: CanvasJson): { P: Project; set: Settings; edits: Edit[]; sedits: Edit[] } {
-  const H = out.m.length, W = out.m[0].length;
-  const mask = out.valid.map((r) => r.slice());
-  const P2: Project = {
-    ...P, H, W, mask, motifs: [], layers: undefined, shape: P.shape && { ...P.shape, neck: [] }, base: out.m.map((r) => r.map((v) => (v < 0 ? 0 : v))), sbase: [],
-    hcm: Math.round((P.hcm * H) / P.H * 10) / 10, wcm: Math.round((P.wcm * W) / P.W * 10) / 10,
-    inside: mask.flat().filter(Boolean).length,
-  };
-  P2.sbase = stitchBase(P2);
-  const sedits: Edit[] = [];
-  for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) if (mask[r][c] && out.S[r][c] !== P2.sbase[r][c]) sedits.push([r, c, out.S[r][c]]);
-  return { P: P2, set: { ...set, clean: 0 }, edits: [], sedits };
 }

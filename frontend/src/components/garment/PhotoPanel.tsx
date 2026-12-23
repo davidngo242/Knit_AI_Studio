@@ -74,7 +74,6 @@ export default function PhotoPanel({ onRead }: { onRead: (m: VecMotif, ground: s
 
   return (
     <div className="a3-photo">
-      <p className="a3-s">{t("Ảnh vải chụp thẳng hoặc hơi nghiêng đều được. Ảnh chỉ xử lý trên máy này, không gửi đi đâu.")}</p>
       <label className="btn a3-file">{t("Chọn ảnh")}<input type="file" accept="image/*" onChange={async (e) => {
         const f = e.target.files?.[0]; e.target.value = "";
         if (!f) return;
@@ -104,6 +103,7 @@ export default function PhotoPanel({ onRead }: { onRead: (m: VecMotif, ground: s
         </div>
         <button className="btn primary" onClick={() => read()}>{t("Đọc và đặt lên áo")}</button>
       </>}
+      {!photo && !msg && <p className="a3-s">{t("Ảnh chỉ xử lý trên máy này, không gửi đi đâu.")}</p>}
       {msg && <p className="a3-s" role="status">{msg}</p>}
     </div>
   );

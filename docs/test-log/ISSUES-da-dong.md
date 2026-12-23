@@ -103,6 +103,7 @@ Tách từ `ISSUES.md` ngày 22/12/2026, giữ nguyên nội dung. Chỉ tra c�
 | AG-103 | Đề xuất sửa | Thấp | Đã sửa (23/12): size trùng khổ size đứng trước được báo và không ra bản thứ hai | PR #264: nhảy size `.DAT` có thể ra hai size cùng khổ (chu kỳ rộng), không báo |
 | AG-104 | Đề xuất sửa | Thấp | Đã sửa (23/12): banner theo mức mục còn lại; English ghi “1 cell” | TEST-006: Xuất xưởng báo “còn mục vàng” khi chỉ có mục “Cần xác minh” (xám); bản English ghi “1 cells” |
 | AG-105 | Đề xuất sửa | Trung bình | Đã sửa (23/12): Studio bước 2 Bố trí › tab Mảnh có mục “Lịch tăng giảm mũi” (theo đoạn, từng hàng, chép bảng); không khôi phục màn Dáng & nhảy size | Bỏ màn Dáng & nhảy size: thiếu bảng lịch tăng giảm từng hàng của mảnh |
+| AG-106 | Đề xuất sửa | Trung bình | Đã sửa (23/12): Studio tab Mảnh có mục “Nhảy size”, một mẫu giữ nhiều size; Xuất xưởng xuất từng size | Bỏ màn Dáng & nhảy size: thiếu nhảy size cho mẫu vẽ trong app theo số đo |
 | AG-110 | Bug | Trung bình | Đã sửa (23/12): hỏi Làm tiếp / Làm lại từ đầu trước khi bỏ bài dở | Bấm Tạo mẫu mới khi đang làm dở bài Tạo mẫu mới: mất số đo, tên, mô tả mà không hỏi |
 | AG-107 | Đề xuất sửa | Nghi vấn | Đã sửa 23/12 (báo Vàng; chưa vẽ lượt chuyển 20/30) | Hoa văn nhiều màu phủ hàng bo: sợi dài có thể nằm trước mặt vải ở kim mã 2 |
 | AG-108 | Bug | Trung bình | Đã sửa 23/12 | Tự chèn mũi bắt sợi đè lên mũi sửa tay, file `.DAT` dệt mũi nền ở kim đó mà không báo |
@@ -2259,3 +2260,13 @@ Tách từ `ISSUES.md` ngày 22/12/2026, giữ nguyên nội dung. Chỉ tra c�
 - Còn trong app (để luồng “Gộp một bộ luật kiểm” AG-107..109 làm, không sửa riêng): Studio `frontend/src/lib/knit/checks.ts` (`checkGrid`) chưa báo mã 2xx; `backend/engine/dat_check.py` đang để mã >= 200 ở mức `info`, cần nâng lên `warning`. Mức này phải giống nhau ở bước Kiểm tra, AI kiểm và phiếu xuất.
 - Cách sửa (23/12/2026, bước 1 hồ sơ bài dệt): mã 2xx ngoài bảng là Vàng ở Studio, AI kiểm, phiếu xuất và máy chủ (`codes_package`): ký nhận thì tạo được gói, phiếu ghi để thợ kiểm khi chạy Auto Process. Mã 100–199 trong vùng kim và mã khác ngoài bảng vẫn Đỏ. File `.DAT` cũ có mã dưới 100 ngoài bảng (21, 24, 31, 34) không báo, vì 12 mẫu đó đã dệt đạt.
 - Trạng thái: Đã sửa 23/12/2026
+
+### AG-106 Bỏ màn Dáng & nhảy size: thiếu nhảy size cho mẫu vẽ trong app theo số đo
+- Ngày giờ (giờ VN): 22/12/2026, Claude, `main` 9f5c8b1
+- Loại: Đề xuất sửa
+- Mức độ: Trung bình
+- Vị trí: màn `#tinh-dang` đã gỡ; API `POST /api/shaping/grade` còn (`lib/garment/pieces.ts` dùng cho Áo 3D)
+- Cách tái hiện: nhảy size chỉ còn cho `.DAT` (Studio `.DAT` bước Bố trí, đổi khổ theo nguyên chu kỳ). Mẫu vẽ trong app đổi size ở Tạo mẫu mới bước 2 (bảng số đo S/M/L/XL) nhưng không có bảng so kim/hàng giữa các size sau khi vẽ.
+- Thực tế / Mong đợi: mong đợi David chốt có dựng lại không, hay dùng đường sửa từ `.DAT` đã dệt đạt là đủ.
+- Cách sửa (23/12/2026): Studio bước 2 Bố trí › tab Mảnh có mục “Nhảy size” (`SizeGrade.tsx`, `lib/knit/grade.ts`): bảng kim × hàng từng size và lệch so với size đang mở; nút tạo bản dệt các size khác vào cùng hồ sơ `program.json` (mỗi size một bản dệt, khuôn hồ sơ không đổi), báo trước mũi sửa tay bị bỏ và size sắp bị ghi đè. Xuất xưởng › “Xuất size khác” kiểm, ký và đóng gói từng size. Không khôi phục màn Dáng & nhảy size.
+- Trạng thái: Đã sửa (23/12)

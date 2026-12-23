@@ -243,6 +243,11 @@ def _request(rec: dict, program: dict, piece: dict, size: str, entry: dict, o: P
     lay, pins = pg.layers_of(program, entry), program["pins"]
     alone = len(program["pieces"]) == 1
     name = rec["name"] if alone else " ".join(x for x in (rec["name"].strip()[:22], "" if size == pg.ONE_SIZE else size, piece["name"]) if x)
+    if alone and len(piece["sizes"]) > 1:  # mẫu giữ nhiều size: tên file phải nói size nào
+        stem = rec["name"].strip()
+        for s in piece["sizes"]:
+            stem = stem.removesuffix(f" · {s}")
+        name = f"{stem[:30].rstrip()} {size}"  # export_basename cắt còn 40 ký tự: size phải nằm trong đó
     cm = entry.get("cm") or [None, None]
     try:
         return ex.PackageRequest(

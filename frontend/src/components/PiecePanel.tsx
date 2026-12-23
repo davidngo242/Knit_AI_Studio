@@ -2,6 +2,7 @@
 /* Tab "Mảnh" của Studio: đổi size, mở mảnh khác cùng bộ, sửa số đo, xem lịch tăng giảm mũi. Hình mảnh do máy chủ tính lại. */
 import { useEffect, useState } from "react";
 import Icon from "./Icon";
+import SizeGrade from "./SizeGrade";
 import { useApp } from "./store";
 import { useLang } from "@/lib/i18n";
 import { errorText, shapePieces, type ShapePieceOut, type ShapeReq } from "@/lib/api";
@@ -59,6 +60,7 @@ export default function PiecePanel({ P, shape, older, refit, renew, toSize, toPa
         <div className="seg" role="group" aria-label={t("Size")}>{shape.sizes.map((s, i) => <button key={s} aria-pressed={i === shape.size} disabled={busy} onClick={() => i !== shape.size && run(() => toSize(i))}>{s}</button>)}</div>
         <p className="phelp">{t("Đổi size mở một bản riêng, hoa văn giữ chỗ so với tâm và cổ. Bản đang mở được lưu trước.")}</p>
       </section>}
+      {shape.sizes.length > 1 && <SizeGrade P={P} shape={shape} />}
       {shape.parts.length > 1 && <section className="pgroup" aria-labelledby="pp-part">
         <h3 id="pp-part">{t("Mảnh khác cùng bộ")}</h3>
         <div className="row" style={{ gap: 6 }}>{shape.parts.filter((p) => p.id !== shape.part).map((p) => <button key={p.id} className="btn sm" disabled={busy} onClick={() => run(() => toPart(p.id))}>{t(p.n)}</button>)}</div>

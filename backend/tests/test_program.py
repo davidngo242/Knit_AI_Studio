@@ -490,3 +490,14 @@ def test_a_knit_result_is_tied_to_a_file_that_was_exported():
     log = client.post(url, json={**knit, "sha256": sha}).json()
     assert log[:-1] == before and {k: log[-1][k] for k in ("event", "file", "sha256", "ok", "washed_cm", "rev")} == {
         "event": "knit", "file": name.split("/")[-1], "sha256": sha, "ok": True, "washed_cm": [40.5, 61.0], "rev": 1}
+
+
+def test_one_piece_with_several_sizes_names_the_size_in_the_package():
+    pid = project(kind="app")
+    save(pid, pieces=[piece("p1", size="M")])
+    save(pid, base=1, pieces=[piece("p1", size="L", grid=grid(28, 34))])
+    for size, shape in (("M", (30, 24)), ("L", (34, 28))):
+        z = export(pid, size=size, pieces=["p1"])
+        dats = [n for n in z if n.endswith(".DAT")]
+        assert len(dats) == 1 and dats[0].removesuffix(".DAT").endswith(size), dats
+        assert read_dat(z[dats[0]]).cells.shape[1] > shape[0]

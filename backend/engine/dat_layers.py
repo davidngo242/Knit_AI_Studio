@@ -14,7 +14,8 @@ On the line of a colour:
   floats past is an ordinary tuck of the needle's own colour;
 * needles outside the piece hold 0.
 
-R3 is a carrier combination index (1 = first colour), the technician maps it to real carriers. The other
+R3 is a carrier combination index: 1 = first colour, or the carrier of the yarn table when the piece comes from a
+program (:mod:`engine.program`). The technician maps it to real carriers. The other
 Option Line columns are left at 0 and no backing (birdseye, ladder, bag) is drawn: both are for KnitPaint.
 
 :func:`read_layers` rebuilds the colour and the stitch layer from the drawing alone. :func:`write_piece`
@@ -26,6 +27,7 @@ Status: **thử nghiệm, chưa dệt kiểm chứng**. Not opened in KnitPaint 
 from __future__ import annotations
 
 import colorsys
+from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
 
 import numpy as np
@@ -52,7 +54,7 @@ class DatLayersError(ValueError):
 class Layers:
     """What a drawing says about one piece. Row 0 is the top row, as in the rest of the engine."""
 
-    colors: np.ndarray    # colour index (R3 - 1), NONE where no yarn is knitted
+    colors: np.ndarray    # colour index, NONE where no yarn is knitted
     stitches: np.ndarray  # stitch code, 0 outside the piece
     under: np.ndarray     # knit code of the needle where a catch tuck lies over it, else 0
     lines: int            # lines of the drawing
@@ -93,19 +95,34 @@ def _used_rows(stitches: np.ndarray) -> slice:
     return slice(int(rows[0]), int(rows[-1]) + 1)
 
 
-def develop(colors, stitches, base=None, float_limit: int = 0) -> DatImage:
+def _check_carriers(colors: np.ndarray, carriers: Sequence[int]) -> None:
+    """Every colour that is knitted needs its own R3, or the drawing cannot be read back."""
+    used = [int(c) for c in np.unique(colors[colors >= 0])]
+    if used and used[-1] >= len(carriers):
+        raise DatLayersError("Bảng sợi thiếu cò cho màu trong lưới")
+    r3 = [carriers[c] for c in used]
+    if any(not 1 <= v <= 127 for v in r3):
+        raise DatLayersError("Cò phải là số từ 1 tới 127 (cột R3)")
+    if len(set(r3)) != len(r3):
+        raise DatLayersError("Hai sợi trong cùng một mảnh đang dùng chung một cò")
+
+
+def develop(colors, stitches, base=None, float_limit: int = 0, carriers: Sequence[int] | None = None) -> DatImage:
     """The drawing of one piece. ``colors``: colour index, -1 outside; ``stitches``: stitch codes;
-    ``base``: stitch layer before tucks were added (what the needle knits under a catch tuck)."""
+    ``base``: stitch layer before tucks were added (what the needle knits under a catch tuck);
+    ``carriers``: R3 of each colour index, None = colour index + 1."""
     colors, stitches = np.asarray(colors), np.asarray(stitches)
     base = stitches if base is None else np.asarray(base)
     if not colors.shape == stitches.shape == base.shape:
         raise DatLayersError("Lớp mũi không cùng khổ với lớp màu")
     if colors.max() >= 127:
         raise DatLayersError("Quá nhiều màu: R3 chỉ ghi được 127 tổ hợp cò")
+    if carriers is not None:
+        _check_carriers(colors, carriers)
     stitches = np.where(colors < 0, 0, stitches)
     rows = _used_rows(stitches)
     lines: list[passes.YarnPass] = []
-    for i, course in enumerate(passes.from_layers(colors[rows], stitches[rows], base[rows], float_limit)):
+    for i, course in enumerate(passes.from_layers(colors[rows], stitches[rows], base[rows], float_limit, carriers)):
         if not course:
             raise DatLayersError(f"Hàng {stitches.shape[0] - rows.stop + 1 + i} không có mũi dệt nào, mảnh bị đứt ở đó")
         lines += course
@@ -127,8 +144,9 @@ def develop(colors, stitches, base=None, float_limit: int = 0) -> DatImage:
 
 # --------------------------------------------------------------------------- read
 
-def read_layers(img: DatImage) -> Layers:
-    """Colour and stitch layer of a drawing written by :func:`develop`, from the drawing alone.
+def read_layers(img: DatImage, carriers: Sequence[int] | None = None) -> Layers:
+    """Colour and stitch layer of a drawing written by :func:`develop`, from the drawing alone
+    (and the yarn table it was written with).
 
     Lines are joined into one knitted row until a carrier comes back or a needle would knit twice."""
     try:
@@ -139,15 +157,19 @@ def read_layers(img: DatImage) -> Layers:
         raise DatLayersError(f"File phải chứa đúng một mảnh có Option Line, đang có {len(pieces)}")
     p = pieces[0]
     bed = p.bed(img.cells).astype(np.int64)
-    carriers = img.cells[p.y:p.y + p.height, p.x + p.width + 5].astype(np.int64)
+    r3 = img.cells[p.y:p.y + p.height, p.x + p.width + 5].astype(np.int64)
+    index_of = None if carriers is None else {v: i for i, v in enumerate(carriers) if v}
     courses: list[list[tuple[int, np.ndarray]]] = []
     seen: set[int] = set()
     claimed = np.zeros(p.width, dtype=bool)
     line_beds = []
     for y in range(p.height - 1, -1, -1):
-        color, line = int(carriers[y]) - 1, bed[y]
-        if color < 0:
+        carrier, line = int(r3[y]), bed[y]
+        if carrier < 1:
             raise DatLayersError(f"Hàng vẽ {p.height - y} không ghi cò (R3)")
+        if index_of is not None and carrier not in index_of:
+            raise DatLayersError(f"Hàng vẽ {p.height - y} dùng cò {carrier} không có trong bảng sợi")
+        color = carrier - 1 if index_of is None else index_of[carrier]
         knits = ~np.isin(line, (*MISS, *TUCK))
         if not courses or color in seen or (claimed & knits).any():
             courses.append([])
@@ -194,7 +216,7 @@ class PieceFile:
 
 
 def write_piece(colors, stitches, limits: dat_check.Limits, *, base=None, float_limit: int | None = None,
-                name: str = "") -> PieceFile:
+                name: str = "", carriers: Sequence[int] | None = None) -> PieceFile:
     """File bytes of one piece. The bytes are decoded again and must give both layers back; codes that
     cannot leave KnitPaint and red findings of the pre-machine check raise :class:`DatLayersError`."""
     colors, stitches = np.asarray(colors), np.asarray(stitches)
@@ -213,9 +235,9 @@ def write_piece(colors, stitches, limits: dat_check.Limits, *, base=None, float_
     limit = limits.max_float if float_limit is None else float_limit
     if float_limit is not None and limits.max_float_hard:  # a looser limit of the pattern does not hide a finding
         limits = replace(limits, max_float=min(float_limit, limits.max_float_hard))
-    data = write_checked(develop(colors, stitches, base, limit))
+    data = write_checked(develop(colors, stitches, base, limit, carriers))
     img = read_dat(data)
-    layers = read_layers(img)
+    layers = read_layers(img, carriers)
     want = _expected(colors, stitches)
     if not (np.array_equal(layers.colors, want[0]) and np.array_equal(layers.stitches, want[1])):
         raise DatLayersError("Đọc lại file .DAT không ra đúng lớp màu và lớp mũi của Studio (có hàng quá nhiều ô bỏ mũi), "

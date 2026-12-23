@@ -1,5 +1,6 @@
 {
   "_doc": "Một bộ luật kiểm, ba mức (David duyệt 23/12/2026, spec A5). error = Đỏ: phải sửa. warning = Vàng: sửa hoặc ký nhận. info = Tin. Máy chủ đọc file này (backend/engine/rules.py); màn hình có bản chép ở frontend/src/lib/knit/checks.ts (RULE_LEVELS), frontend/tests/rules.test.ts so hai bên. Ngưỡng sợi dài theo cỡ kim ở presets/machines.json (float_max_stitches), không ghi ở đây.",
+  "version": "r1",
   "levels": {
     "read": "error",
     "bed_width": "error",
@@ -16,6 +17,11 @@
     "gap": "warning",
     "k11": "warning",
     "max_carrier": "warning",
+    "not_written": "error",
+    "open_question": "error",
+    "yarn_carrier": "error",
+    "back_not_drawn": "warning",
+    "design_drift": "warning",
     "row_colors_many": "info",
     "small_cluster": "info"
   },

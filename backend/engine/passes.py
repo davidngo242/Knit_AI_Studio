@@ -89,7 +89,7 @@ def _floats_past(yarn: np.ndarray, inside: np.ndarray, limit: int) -> tuple[np.n
     return past, long
 
 
-def _layer_course(colors: np.ndarray, stitches: np.ndarray, base: np.ndarray, limit: int) -> Course:
+def _layer_course(colors: np.ndarray, stitches: np.ndarray, base: np.ndarray, limit: int, carriers: Sequence[int] | None) -> Course:
     inside = stitches != 0
     tuck = np.isin(stitches, TUCK)
     yarn = {int(c): (colors == c) & ~np.isin(stitches, NO_YARN) for c in np.unique(colors[inside])}
@@ -112,19 +112,20 @@ def _layer_course(colors: np.ndarray, stitches: np.ndarray, base: np.ndarray, li
         catch = tuck & ~own & np.where(any_long, long, past)
         line[catch] = stitches[catch]
         if (~np.isin(line, MISS)).any():
-            out.append(YarnPass(c + 1, line))
+            out.append(YarnPass(carriers[c] if carriers else c + 1, line))
     return out
 
 
-def from_layers(colors, stitches, base=None, float_limit: int = 0) -> list[Course]:
-    """Knitted rows of the two layers, bottom row first; carrier = colour index + 1.
+def from_layers(colors, stitches, base=None, float_limit: int = 0, carriers: Sequence[int] | None = None) -> list[Course]:
+    """Knitted rows of the two layers, bottom row first. ``carriers``: carrier of each colour index, from the yarn table
+    of the program (:mod:`engine.program`); without it carrier = colour index + 1, as in every pattern saved before.
 
     ``colors``: colour index, -1 outside; ``stitches``: stitch codes, a tuck on a needle that another yarn floats past
     catches that yarn; ``base``: what the needle knits under such a tuck. A row without any stitch gives an empty course."""
     colors, stitches = np.asarray(colors), np.asarray(stitches)
     base = stitches if base is None else np.asarray(base)
     stitches = np.where(colors < 0, 0, stitches)
-    return [_layer_course(colors[r], stitches[r], base[r], float_limit) for r in range(colors.shape[0] - 1, -1, -1)]
+    return [_layer_course(colors[r], stitches[r], base[r], float_limit, carriers) for r in range(colors.shape[0] - 1, -1, -1)]
 
 
 # --------------------------------------------------------------------------- knitted rows

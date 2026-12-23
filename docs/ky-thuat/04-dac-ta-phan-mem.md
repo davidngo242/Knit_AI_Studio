@@ -151,6 +151,7 @@ Cột "Web UI gọi" đối chiếu `frontend/src/lib/api.ts` ngày 09/12 (AG-03
 | Lệnh | `POST /api/commands/apply`, `/plan`; `GET /api/commands/tools` | `apply`, `plan` |
 | Máy | `GET /api/machines`, `GET /api/machines/{preset_id}` | `GET /api/machines` |
 | Dự án | `/api/projects` (CRUD, `lock`) | Có |
+| Hồ sơ bài dệt | `/api/projects/{id}/program` (`GET`, `PUT`), `/check`, `/export`, `/log` (file 03 mục 2.9) | Chưa (đã có hàm gọi trong `api.ts`, nối ở bước 3) |
 | Thư viện lưới | `/api/library` (thêm, lọc theo thẻ, ảnh nhỏ, nhân bản) | Chưa (màn Thư viện dùng `/api/projects`) |
 | Mẫu con | `/api/subpatterns`, `POST /{sid}/insert` | Chưa (Studio dùng `STAMPS` cứng) |
 | Tính dáng | `/api/shaping` (mục 7) | Có |
@@ -168,7 +169,7 @@ Cột "Web UI gọi" đối chiếu `frontend/src/lib/api.ts` ngày 09/12 (AG-03
 
 ## 12. Lưu trữ (`backend/app/db.py`, `app/library/store.py`)
 
-Local-first: mỗi mẫu một thư mục là dữ liệu gốc; SQLite chỉ là chỉ mục trên từng máy (`%AppData%\KnitAI\index.db`), hỏng thì quét thư mục dựng lại; không đặt SQLite trong thư mục đồng bộ. Thư mục thư viện chọn được (ổ máy, ổ mạng, Google Drive for Desktop), mặc định `Documents\KnitAI Library`. Khóa mẫu bằng file `.lock`. Xóa mẫu là xóa mềm: thư mục mẫu được chuyển vào `<thư viện>/.trash/<thư mục>-<thời điểm>` (`db.delete_project`), khôi phục bằng cách chép lại ra thư viện rồi quét lại chỉ mục.
+Local-first: mỗi mẫu một thư mục là dữ liệu gốc (`pattern.json`; mẫu đã lưu theo khuôn mới thêm hồ sơ bài dệt `program.json` và nhật ký `log.jsonl`, file 03 mục 2.9); SQLite chỉ là chỉ mục trên từng máy (`%AppData%\KnitAI\index.db`), hỏng thì quét thư mục dựng lại; không đặt SQLite trong thư mục đồng bộ. Thư mục thư viện chọn được (ổ máy, ổ mạng, Google Drive for Desktop), mặc định `Documents\KnitAI Library`. Khóa mẫu bằng file `.lock`. Xóa mẫu là xóa mềm: thư mục mẫu được chuyển vào `<thư viện>/.trash/<thư mục>-<thời điểm>` (`db.delete_project`), khôi phục bằng cách chép lại ra thư viện rồi quét lại chỉ mục.
 
 ## 13. Kiểm thử và quy tắc
 

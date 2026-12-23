@@ -32,6 +32,11 @@ def level(rule: str) -> Level:
     return _table()["levels"][rule]
 
 
+def version() -> str:
+    """Name of this rule set, written into the program (``pins.rules``)."""
+    return _table()["version"]
+
+
 @cache
 def stitch_codes() -> frozenset[int]:
     """Codes that have a name in the code table of the app."""

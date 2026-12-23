@@ -332,6 +332,49 @@ async function fetchPackage(path: string, init: RequestInit): Promise<{ blob: Bl
   return { blob: await res.blob(), name: res.headers.get("X-Package-Name") || "goi-knitai.zip" };
 }
 
+/* ---- Hồ sơ bài dệt program.json (spec A5 23/12; khuôn ở docs/ky-thuat/03 mục 2.9) ---- */
+/** Một lớp lưới: hàng từ trên xuống, [số hàng giống nhau, "giá trị*số kim,…"]. */
+export interface PackedLayer { w: number; h: number; rows: [number, string][] }
+export interface ParamRange { col: string; /** Hàng dệt [đầu, cuối), đếm như lớp màu. */ rows: [number, number]; /** all, first, not_first, transfer hoặc mã sợi. */ on: string; value: number }
+/** `form` layers: lớp màu + lớp mũi. drawing: mảnh của file .DAT có sẵn. Phần chưa biết phải giữ nguyên. */
+export interface ProgramEntry {
+  form: "layers" | "drawing" | (string & {}); color?: PackedLayer; stitch?: PackedLayer; under?: PackedLayer;
+  /** Mã sợi của từng chỉ số màu. */
+  yarns?: string[]; back?: BackStyle; float?: number | null; cm?: [number, number] | null; notes?: string[]; params?: ParamRange[];
+  file?: string; piece?: number; sha256?: string; [key: string]: unknown;
+}
+export interface ProgramYarn { id: string; color: string; name: string; code: string; carriers: number[]; role: "ground" | "pattern" | "unused" | (string & {}); [key: string]: unknown }
+export interface ProgramPiece { id: string; kind: string; name: string; count: number; sizes: Record<string, ProgramEntry>; [key: string]: unknown }
+export interface Program { schema: number; rev: number; pins: Record<string, unknown>; yarns: ProgramYarn[]; pieces: ProgramPiece[]; design: Record<string, unknown> | null; edits: ProgramEdit[]; [key: string]: unknown }
+export interface ProgramView {
+  kind: string; saved: boolean; /** null: mẫu chưa có hồ sơ, trình duyệt tính rồi gửi lên khi bấm Lưu. */ program: Program | null;
+  /** Mẫu đã bị lưu bằng đường cũ sau lần lưu hồ sơ. */
+  pattern_changed: boolean; external_ai: boolean;
+}
+export interface ProgramPieceIn {
+  id: string; kind: string; name: string; count: number; /** "" = mẫu không chia size. */ size: string;
+  grid: number[][]; stitches: number[][]; base_stitches: number[][]; palette: string[]; color_names: string[]; yarn_codes: string[]; yarn_ids?: (string | null)[];
+  back: BackStyle; float_limit: number; cm: [number, number]; notes: string[]; params?: ParamRange[]; design_hash?: string;
+}
+export interface ProgramPinsIn { gauge: GaugeId; density: [number, number]; float_limit: number; min: number; pending: boolean; machine?: string }
+/** Một chỗ sửa ở bản dệt: ai sửa, từ đề xuất nào, bám vào đâu. */
+export interface ProgramEdit { id?: string; piece: string; size?: string | null; by?: string; proposal?: string | null; anchor?: Record<string, unknown> | null; step: Record<string, unknown> }
+export interface ProgramIn {
+  /** Số lần sửa của bản đang mở, 0 = chưa có hồ sơ. Khác bản trên máy chủ thì báo 409. */
+  base_rev: number; pins?: ProgramPinsIn; design?: Record<string, unknown>; pieces?: ProgramPieceIn[]; drop?: string[]; ground?: string;
+  /** table: cò theo bảng sợi 5, 4, 3, 2 (mẫu mới phải gửi). old: thứ tự màu + 1. Thiếu: giữ cách đang dùng, hồ sơ mới thì old. */
+  carriers?: "table" | "old"; edits?: ProgramEdit[]; dat_version?: number;
+}
+export interface ProgramPick { size?: string; pieces?: string[] }
+export interface CheckedProgramPiece extends CheckedPiece { id: string; /** Chữ ký đã lưu còn hiệu lực, khỏi ký lại. */ signed: { name: string; reason: string } | null }
+const programUrl = (id: string) => `/api/projects/${encodeURIComponent(id)}/program`;
+export const getProgram = (id: string) => req<ProgramView>(programUrl(id));
+export const saveProgram = (id: string, body: ProgramIn) => req<ProgramView>(programUrl(id), { method: "PUT", body: JSON.stringify(body) });
+export const checkProgram = (id: string, pick: ProgramPick = {}) => req<{ rev: number; size: string; pieces: CheckedProgramPiece[] }>(`${programUrl(id)}/check`, { method: "POST", body: JSON.stringify(pick) });
+/** Mọi mảnh trong một gói, mỗi mảnh một .DAT riêng. `signs` theo mã mảnh; thiếu thì máy chủ dùng chữ ký đã lưu. */
+export const exportProgram = (id: string, body: ProgramPick & { machine?: string; code?: string; yarn_type?: string; mockup_png?: string | null; signs?: Record<string, SignIn> }) =>
+  fetchPackage(`${programUrl(id)}/export`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+
 /* ---- Tính dáng & nhảy size (spec 2.22) ---- */
 export interface ShapeMsg { level: "error" | "warn" | "info"; msg: string; params: Record<string, string | number>; text: string }
 export interface ShapeStep { kind: string; amount: number; every: number; times: number; side: string; msg: string; text: string }

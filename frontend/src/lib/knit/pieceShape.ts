@@ -2,7 +2,9 @@
    Đổi size hoặc đổi số đo: tính lại hình, hoa văn và ô sửa tay giữ chỗ so với tâm và mép trên của mảnh. */
 import type { ShapePieceOut, ShapeReq } from "../api";
 import { colorName, computeGrid, hex2, stitchBase } from "./engine";
+import { handCells } from "./handwork";
 import { withAnchor } from "./motif";
+import { pinOf } from "./pins";
 import { BASE_SIZE, SIZES, gaugeOf, measOf, measValue, visibleParts, type Kit } from "./kit";
 import type { PartDef, ProductDef } from "./constants";
 import type { Doc, Edit, GaugeId, GaugeInfo, KitPart, PieceId, PieceShape, Project, Settings } from "./types";
@@ -51,6 +53,9 @@ export function editReq(parts: KitPart[], part: string, size: number, req: Shape
   }) }));
 }
 
+/** Bỏ mật độ đo riêng (màn Tính dáng) ghi ở mọi mảnh, mọi size, để cả bộ cùng tính theo mật độ của mẫu. */
+export const noDensity = (parts: KitPart[]): KitPart[] => parts.map((p) => ({ ...p, reqs: p.reqs.map((r) => ({ ...r, density: undefined })) }));
+
 /** Số đo có tác dụng với mảnh này, theo thứ tự hiện ra. */
 export function fieldsOf(r: ShapeReq): string[] {
   if (r.kind === "band") return ["width_cm", "height_cm"];
@@ -92,7 +97,7 @@ export function blankProject(o: { name: string; customer: string; gauge: GaugeIn
   const P: Project = {
     name: o.name, customer: o.customer, gauge: o.gauge.id, piece: o.piece, ...f, rib: o.rib,
     base: Array.from({ length: f.H }, () => new Array<number>(f.W).fill(0)),
-    rgb: o.pal.map(hex2), pal: o.pal, names: o.pal.map((h) => colorName(hex2(h))), sbase: [], origin: o.origin, motifs: [], shape: { ...o.shape, neck },
+    rgb: o.pal.map(hex2), pal: o.pal, names: o.pal.map((h) => colorName(hex2(h))), sbase: [], origin: o.origin, motifs: [], shape: { ...o.shape, neck }, pins: pinOf(o.gauge),
   };
   P.sbase = stitchBase(P);
   return P;
@@ -100,8 +105,8 @@ export function blankProject(o: { name: string; customer: string; gauge: GaugeIn
 
 /** Đặt mẫu đang vẽ lên hình mới (đổi size, đổi số đo): căn giữa ngang, giữ khoảng cách tới mép trên.
  *  Bo gấu giữ theo mép dưới; phần mảnh rộng thêm được nối tiếp theo nhịp lặp của hoa văn nền (không có nhịp thì để màu nền).
- *  Mũi bắt sợi cũ được giữ; hàng nào đổi bề rộng thì engine kiểm lại float như thường. */
-export function refit(P: Project, set: Settings, edits: Edit[], sedits: Edit[], out: ShapePieceOut, G: GaugeInfo, shape: Omit<PieceShape, "neck">): Pick<Doc, "P" | "edits" | "sedits"> {
+ *  Mũi bắt sợi cũ được giữ; hàng nào đổi bề rộng thì engine kiểm lại float như thường. `dropped` = số mũi sửa tay nằm ngoài hình mới nên bị bỏ. */
+export function refit(P: Project, set: Settings, edits: Edit[], sedits: Edit[], out: ShapePieceOut, G: GaugeInfo, shape: Omit<PieceShape, "neck">): Pick<Doc, "P" | "edits" | "sedits"> & { dropped: number } {
   const { neck, ...f } = frameOf(out, G, P.rib), dc = Math.floor((f.W - P.W) / 2);
   const ground = commonest(P);
   const hem = hemOf(P, ground), top = P.H - hem, dh = f.H - P.H;
@@ -115,10 +120,11 @@ export function refit(P: Project, set: Settings, edits: Edit[], sedits: Edit[], 
     const s = steps.find(([a, b]) => r + a < top && P.mask[r + a]?.[c0 + b]);
     return s ? P.base[r + s[0]][c0 + s[1]] : ground;
   }));
-  const move = (l: Edit[]) => l.map((e): Edit => [e[0] >= top ? e[0] + dh : e[0], e[1] + dc, e[2]]).filter((e) => f.mask[e[0]]?.[e[1]]);
-  const P2: Project = { ...P, ...f, base, sbase: [], motifs: (P.motifs ?? []).map((m) => withAnchor(m, m.r, m.c + dc)), layers: dh ? undefined : P.layers, shape: { ...shape, neck } };
+  const move = (l: Edit[]) => l.map((e): Edit => { const r = e[0] >= top ? e[0] + dh : e[0], c = e[1] + dc; return e[3] ? [r, c, e[2], 1] : [r, c, e[2]]; }).filter((e) => f.mask[e[0]]?.[e[1]]);
+  const P2: Project = { ...P, ...f, base, sbase: [], motifs: (P.motifs ?? []).map((m) => withAnchor(m, m.r, m.c + dc)), layers: dh ? undefined : P.layers, shape: { ...shape, neck }, pins: { ...P.pins, ...pinOf(G) } };
   P2.sbase = stitchBase(P2);
-  return { P: P2, edits: move(edits), sedits: move(sedits) };
+  const e2 = move(edits), s2 = move(sedits);
+  return { P: P2, edits: e2, sedits: s2, dropped: handCells(edits, sedits).size - handCells(e2, s2).size };
 }
 
 function commonIn(row: number[], none: number): number {

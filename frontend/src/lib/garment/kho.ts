@@ -1,6 +1,7 @@
 /* Áo 3D trong Thư viện mẫu: lưu, mở lại, và lấy hoa văn từ mẫu vẽ kỹ thuật hoặc kho họa tiết đặt lên áo. */
 import { ApiError, createProject, updateProject, type MotifBlock, type ProjectIn, type ProjectRecord } from "@/lib/api";
 import { computeGrid } from "@/lib/knit/engine";
+import { pinned, withOldPins } from "@/lib/knit/pins";
 import type { Doc, GaugeInfo } from "@/lib/knit/types";
 import { keyOf } from "./bridge";
 import { newId, packRows } from "./garment";
@@ -32,13 +33,18 @@ export async function saveGarment(g: Garment, set: PieceSet, thumb: string): Pro
   sid ??= (await createProject(body)).id;
   return { ...g, sid, saved: markOf(g) };
 }
+/** Áo từ nháp của bản app cũ: ghi số cũ, áo đã lưu thì vẫn là đã lưu. */
+export function oldGarment(g: Garment): Garment {
+  const a = withOldPins(g);
+  return a !== g && isSaved(g) ? { ...a, saved: markOf(a) } : a;
+}
 /** Bản sao đứng riêng: lưu sẽ thành mẫu mới. */
 export const copyGarment = (g: Garment, name: string): Garment => ({ ...strip(g), id: newId("ao"), name });
 
 export function garmentFromRecord(rec: ProjectRecord): Garment {
   const g = (rec.data as { garment?: Garment } | null)?.garment;
   if (!g || g.v !== 1 || !Array.isArray(g.items) || !g.lib) throw new Error("Mẫu này không phải áo 3D hoặc file bị hỏng.");
-  const a: Garment = { ...strip(g), name: rec.name, sid: rec.id };
+  const a: Garment = { ...withOldPins(strip(g)), name: rec.name, sid: rec.id };
   return { ...a, saved: markOf(a) };
 }
 
@@ -49,9 +55,9 @@ export function motifFromBlock(b: Pick<MotifBlock, "name" | "cells" | "colors">,
 }
 
 export interface Taken { motif: VecMotif; /** Mảnh gốc của mẫu, null = mảnh khác loại (bo cổ, khăn...). */ piece: PieceKey | null; /** cm: lệch tâm mảnh, từ mép trên */ x: number; y: number }
-/** Hoa văn của một mẫu vẽ kỹ thuật: mọi mũi khác màu nền, trừ phần bo. null = mẫu trơn. */
-export function motifFromDoc(doc: Doc, G: GaugeInfo): Taken | null {
-  const { P } = doc, m = computeGrid(P, doc.set, doc.edits, doc.sedits).m, H = P.H - (P.rib === "hem" ? P.ribN : 0), count: number[] = [];
+/** Hoa văn của một mẫu vẽ kỹ thuật: mọi mũi khác màu nền, trừ phần bo; cỡ cm theo mật độ của mẫu. null = mẫu trơn. */
+export function motifFromDoc(doc: Doc, now: GaugeInfo): Taken | null {
+  const { P } = doc, G = pinned(now, P.pins), m = computeGrid(P, doc.set, doc.edits, doc.sedits).m, H = P.H - (P.rib === "hem" ? P.ribN : 0), count: number[] = [];
   for (let r = 0; r < H; r++) for (const v of m[r]) if (v >= 0) count[v] = (count[v] ?? 0) + 1;
   const ground = count.reduce((b, n, i) => (n > (count[b] ?? 0) ? i : b), 0), used: number[] = [];
   let r0 = H, r1 = -1, c0 = P.W, c1 = -1;

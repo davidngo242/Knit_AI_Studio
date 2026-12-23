@@ -3,6 +3,7 @@ import { createProject, updateProject, type ProjectIn, type ProjectRecord } from
 import { buildProject, computeGrid, autoTuck, deserialize, serialize } from "./engine";
 import { thumbDataUrl } from "./render";
 import { LIB_SEEDS, PALS, MOTN, pieceOf } from "./constants";
+import { oldProject } from "./pins";
 import type { Doc, GaugeId, GaugeInfo } from "./types";
 
 export function docToInput(doc: Doc, G: GaugeInfo): ProjectIn {
@@ -28,7 +29,7 @@ export async function saveDoc(doc: Doc, G: GaugeInfo): Promise<string> {
 
 export function docFromRecord(rec: ProjectRecord): Doc {
   const d = deserialize(rec.data);
-  return { ...d, serverId: rec.id, status: rec.status, tags: rec.tags };
+  return { ...d, P: oldProject(d.P), serverId: rec.id, status: rec.status, tags: rec.tags };
 }
 
 /** Nạp 6 mẫu ví dụ khi thư viện còn trống (AC1.3). */

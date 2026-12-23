@@ -283,6 +283,8 @@ export const setSizeTable = (table: SizeTable) => req<SizeTable>("/api/settings/
 /* ---------------- Xuất ---------------- */
 export interface PackageIn {
   project_id: string | null; name: string; customer: string; yarn_type?: string; code?: string; piece: string; gauge: GaugeId; machine: string;
+  /** Mật độ (trên 10 cm) đã dùng để tính lưới của mẫu; thiếu thì phiếu ghi số của hồ sơ máy hiện tại. */
+  density?: { wales: number; courses: number; pending: boolean };
   wcm: number; hcm: number; grid: number[][]; palette: string[]; color_names: string[]; yarn_codes: string[];
   /** Lớp mũi, và lớp mũi trước khi thêm mũi bắt sợi: cùng khổ với grid, ghi vào file .DAT. */
   stitches: number[][]; base_stitches: number[][]; back: BackStyle;

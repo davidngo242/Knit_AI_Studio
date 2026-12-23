@@ -136,6 +136,7 @@ Thử nghiệm, chưa dệt kiểm chứng. Chữ hoa tiếng Việt có dấu c
 
 Mỗi preset (`7G`, `12G`) có: `gauge`, `needles_per_inch`, `needle_pitch_mm`, `bed_needles`, `machines` (danh sách, **mỗi máy một mục riêng**: `model`, khổ inch/cm, `yarn_carrier_rails`, `max_yarn_carriers`, `max_racking_inch`; `null` = chưa biết. GD-H122S: 16 cò sợi, racking 2 inch; WSG122SV: 8 ray theo ảnh máy, số cò và racking chưa biết; không gộp số máy này sang máy kia, AG-049), `products`, `yarn_types`, `density_per_10cm` (wales, courses), `max_colors_per_row`, `float_max_stitches`, `float_limits` (birdseye, ladder), `min_cluster_stitches`, tùy chọn `usable_needles`.
 Mọi trường số dạng `{value, range, pending_workshop, source}`: `range` là giới hạn cứng, `value` là mặc định, `pending_workshop = true` là số tạm. Hiện chưa có kiểm nào dùng `max_yarn_carriers` (cảnh báo vàng số cò theo hồ sơ máy đã chốt ở spec A5, hoãn tới sau G0). Thêm cỡ kim khác chỉ cần thêm preset. Stitch Value của máy không đi vào `density_per_10cm`.
+Đổi mật độ hoặc ngưỡng ở đây chỉ có tác dụng với mẫu vẽ mới: mẫu đã lưu mang số riêng (`pins`, file 17 mục 3.4) và gửi kèm khi tính hình (`density` của `/api/shaping/pieces`) và khi xuất (`density` của `/api/export/package`, `/garment`; thiếu thì phiếu in số của preset).
 
 ## 10. API (`backend/app/api/`)
 

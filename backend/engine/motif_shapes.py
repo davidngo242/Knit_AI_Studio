@@ -14,7 +14,6 @@ Bản JavaScript tương ứng: ``scripts/dash/page/brain-draw.js`` (test so hai
 
 from __future__ import annotations
 
-import json
 import math
 
 import numpy as np
@@ -22,21 +21,12 @@ import numpy as np
 from engine import motif_blocks as mb
 
 OPS = ("e", "p", "c", "l", "s")
-DEFAULT_ASPECT = 67 / 47
 SUB = 5  # mỗi mũi chia SUB x SUB điểm khi đổ khối
 MAX_SHAPES = 60
 
-
-def aspect(gauge: str | None) -> float:
-    """Mật độ hàng / mật độ kim của hồ sơ cỡ kim (số tạm, chờ xưởng)."""
-    try:
-        for p in json.loads(mb.PRESETS.read_text(encoding="utf-8")).get("presets", []):
-            if p.get("id") == (gauge or "12G"):
-                d = p["density_per_10cm"]
-                return float(d["courses"]) / float(d["wales"])
-    except (OSError, ValueError, KeyError, TypeError, ZeroDivisionError):
-        pass
-    return DEFAULT_ASPECT
+# Tỉ lệ hàng/kim theo cỡ kim: định nghĩa ở motif_blocks để from_image dùng chung mà không import vòng.
+DEFAULT_ASPECT = mb.DEFAULT_ASPECT
+aspect = mb.aspect
 
 
 def _round(x: float) -> int:

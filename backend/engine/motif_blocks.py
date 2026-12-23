@@ -62,6 +62,7 @@ OUTLINE_TOUCH = 0.2    # a patch with this share of its border on the background
 CONTRAST = 30.0        # delta E from which a patch must stay visible inside the shape around it
 DEFAULT_FLOAT = {"7G": 4, "12G": 6}  # presets/machines.json float_max_stitches (số tạm, chờ xưởng)
 PRESETS = Path(__file__).resolve().parents[2] / "presets" / "machines.json"
+DEFAULT_ASPECT = 67 / 47  # 12G course / wale per 10 cm in presets/machines.json (số tạm, chờ xưởng)
 
 
 def float_limit(gauge: str | None) -> int:
@@ -75,6 +76,23 @@ def float_limit(gauge: str | None) -> int:
     except (OSError, ValueError, KeyError, TypeError):
         pass
     return DEFAULT_FLOAT[g]
+
+
+def aspect(gauge: str | None) -> float:
+    """Mật độ hàng / mật độ kim của hồ sơ cỡ kim (số tạm, chờ xưởng).
+
+    A stitch is wider than it is tall, so a shape that should keep its proportions in the knitted
+    fabric needs this many rows per needle. Lives here (not in ``motif_shapes``, which imports this
+    module) so :func:`from_image` can use it without a circular import.
+    """
+    try:
+        for p in json.loads(PRESETS.read_text(encoding="utf-8")).get("presets", []):
+            if p.get("id") == (gauge or "12G"):
+                d = p["density_per_10cm"]
+                return float(d["courses"]) / float(d["wales"])
+    except (OSError, ValueError, KeyError, TypeError, ZeroDivisionError):
+        pass
+    return DEFAULT_ASPECT
 
 
 @dataclass
@@ -254,7 +272,9 @@ def from_image(rgb: np.ndarray, *, needles: int, rows: int | None = None, n_colo
                gauge: str = "12G", min_cluster: int = 2) -> Block:
     """A picture → one block of ``needles`` x ``rows`` stitches with up to ``n_colors`` yarns.
 
-    ``rows`` defaults to the picture's aspect ratio. The most common colour becomes index 0
+    ``rows`` defaults to the picture's aspect ratio times :func:`aspect` of the gauge (rows per
+    needle for the same length of fabric), so the knitted motif keeps the picture's proportions;
+    still capped at ``MAX_SIDE``. The most common colour becomes index 0
     (background). Raises ValueError when the picture gives a single colour (no motif left).
     Status: from a picture, never knitted.
     """
@@ -265,7 +285,7 @@ def from_image(rgb: np.ndarray, *, needles: int, rows: int | None = None, n_colo
         raise ValueError(f"Số màu phải từ 2 đến {MAX_COLORS}")
     h0, w0 = rgb.shape[:2]
     if rows is None:
-        rows = max(4, round(needles * h0 / max(1, w0)))
+        rows = max(4, round(needles * h0 / max(1, w0) * aspect(gauge)))
     rows = int(min(MAX_SIDE, max(4, rows)))
     grid, palette = _picture_cells(rgb, needles, rows, n_colors)
     grid = remove_small_clusters(grid, min_cluster) if min_cluster > 1 else grid

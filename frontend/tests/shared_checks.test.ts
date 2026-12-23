@@ -119,7 +119,7 @@ for (const tc of SHARED_DATA.cases) {
     const rowColorErr = issues.find((i) => i.kind === "row_colors" && i.l === "err");
     assert.equal(Boolean(rowColorErr), tc.expected.exceeds_hard_color_limit);
     if (tc.id === "row_colors_4_soft_vs_hard_12g") {
-      assert.equal(issues.find((i) => i.t === "Số màu mỗi hàng")?.l, "warn");
+      assert.equal(issues.find((i) => i.t === "Số màu mỗi hàng")?.l, "info");
     }
 
     // AG-011: same small-cluster and bed-width rules as backend/engine/locate.py

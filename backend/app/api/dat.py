@@ -10,6 +10,7 @@ import base64
 from pathlib import PurePath
 from typing import Literal
 
+from app.library import dat_items
 from engine import dat_check, dat_split, dat_text, pixel_font
 from engine.dat_io import DatFormatError, read_dat
 from engine.dat_text import DatTextError
@@ -38,6 +39,18 @@ def _name(file: UploadFile) -> str:
     return PurePath((file.filename or "").replace("\\", "/")).name
 
 
+def _good(project: str):
+    """Bản vẽ gốc đã dệt đạt của mẫu, để không bắt ký lại mục Vàng có sẵn trong đó."""
+    if not project:
+        return None
+    try:
+        return dat_items.good_drawing(project)
+    except KeyError as e:
+        raise HTTPException(404, "Không có mẫu này") from e
+    except dat_items.DatItemError as e:
+        raise HTTPException(422, str(e)) from e
+
+
 def _png_url(png: bytes) -> str:
     return "data:image/png;base64," + base64.b64encode(png).decode("ascii")
 
@@ -61,8 +74,9 @@ def check_dat_file(
     file: UploadFile = File(...),
     source: UploadFile | None = File(None, description="File .DAT gốc để so Option Line"),
     gauge: Literal["7G", "12G"] = Form("12G"),
+    project: str = Form("", description="Mẫu trong thư viện chứa file: nếu đã dệt đạt thì mục Vàng có sẵn hạ xuống Tin"),
 ) -> dict:
-    """Kiểm trước khi lên máy (P5). `ok` = false khi có lỗi đỏ; cảnh báo vàng không làm `ok` = false.
+    """Kiểm trước khi lên máy (P5). `ok` = false khi có lỗi đỏ; mục Vàng không làm `ok` = false nhưng phải ký nhận.
 
     Mục nằm trong `not_run` là chưa được kiểm, không phải đã đạt.
     """
@@ -77,7 +91,7 @@ def check_dat_file(
         except DatFormatError as e:
             raise HTTPException(422, f"File gốc: {dat_text.UNREADABLE_MESSAGE}") from e
     report = dat_check.check_dat(img, dat_check.load_limits(gauge), src, name=_name(file),
-                                 source_name=None if source is None else _name(source))
+                                 source_name=None if source is None else _name(source), good=_good(project))
     return report.to_dict()
 
 
@@ -109,6 +123,7 @@ def write_dat_text(
     panel: bool = Form(False, description="Làm nền phẳng quanh chữ khi nền là gân mã 1 và 2"),
     allow_structure_change: bool = Form(False, description="Cho phép cặp mã khác 1/2 (thợ phải kiểm)"),
     gauge: Literal["7G", "12G"] = Form("12G", description="Cỡ kim dùng để kiểm file vừa ghi"),
+    project: str = Form("", description="Mẫu trong thư viện chứa file: nếu đã dệt đạt thì mục Vàng có sẵn hạ xuống Tin"),
 ) -> dict:
     """Ghi chữ vào một mảnh: chỉ ô trong vùng chữ đổi, dùng mã đã có trong bản vẽ. File trả về chỉ chứa
     mảnh đó (`pieces_left_out` = số mảnh khác của bản vẽ không đưa vào). `report.check` là kết quả kiểm trước khi
@@ -125,8 +140,8 @@ def write_dat_text(
     except DatTextError as e:
         raise HTTPException(422, str(e)) from e
     filename = f"{one.stem}-KNITAI.DAT"
-    check = dat_check.check_bytes(one.edited, dat_check.load_limits(gauge), one.source, name=filename,
-                                  source_name=_name(file))
+    check = dat_check.check_dat(read_dat(one.edited), dat_check.load_limits(gauge), read_dat(one.source), name=filename,
+                                source_name=_name(file), good=_good(project))
     return {
         "filename": filename,
         "dat_base64": base64.b64encode(one.edited).decode("ascii"),

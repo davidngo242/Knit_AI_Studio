@@ -7,11 +7,12 @@ from urllib.parse import quote
 
 from engine import dat_stitch
 from fastapi import APIRouter, File, Form, HTTPException, Query, Response, UploadFile
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, ValidationError, field_validator
 
 from app import db
 from app.library import dat_items
 from app.library.dat_items import DatItemError
+from app.schemas import SignIn
 
 router = APIRouter(prefix="/api/projects", tags=["projects"])
 
@@ -156,6 +157,7 @@ class DatStitchesIn(BaseModel):
         description="Mũi sửa: [kim, hàng, số mũi liền nhau, mã]; kim và hàng đếm từ 0 ở góc trên trái của mảnh")
     allow_structure_change: bool = Field(False, description="Cho phép mã 3, 51, 52 (thợ phải kiểm)")
     save: bool = Field(False, description="false: chỉ kiểm; true: ghi thành bản mới")
+    sign: SignIn | None = Field(None, description="Ký nhận mục Vàng do lần sửa này sinh ra; thiếu thì không lưu")
 
 
 def _dat_call(fn, *a):
@@ -195,16 +197,22 @@ def dat_stitches(pid: str, version: int = Query(0, ge=0), piece: int = Query(1, 
 
 @router.post("/{pid}/dat/stitches")
 def edit_dat_stitches(pid: str, body: DatStitchesIn) -> dict:
-    """Kiểm hoặc lưu bản sửa từng mũi. Chỉ ô được gửi lên mới đổi; còn lỗi đỏ thì trả 422 và không lưu."""
-    return _dat_call(dat_items.stitch_edit, pid, body.version, body.piece, body.runs, body.allow_structure_change, body.save)
+    """Kiểm hoặc lưu bản sửa từng mũi. Chỉ ô được gửi lên mới đổi; còn lỗi đỏ hoặc mục Vàng chưa ký thì trả 422 và không lưu."""
+    return _dat_call(dat_items.stitch_edit, pid, body.version, body.piece, body.runs, body.allow_structure_change, body.save,
+                     body.sign and body.sign.accepted())
 
 
 @router.post("/{pid}/dat/versions", status_code=201)
-def add_dat_version(pid: str, file: UploadFile = File(...), label: str = Form("", max_length=200)) -> dict:
-    """Lưu bản .DAT đã sửa (vd đã ghi chữ) thành file mới trong mẫu; không ghi đè bản nào."""
+def add_dat_version(pid: str, file: UploadFile = File(...), label: str = Form("", max_length=200),
+                    sign: str = Form("", max_length=10_000, description="Ký nhận mục Vàng, JSON {name, reason, keys}")) -> dict:
+    """Lưu bản .DAT đã sửa (vd đã ghi chữ) thành file mới trong mẫu; không ghi đè bản nào. Máy chủ kiểm lại trước khi lưu."""
     data = _read_dat_upload(file)
     try:
-        return dat_items.add_version(pid, data, label)
+        accepted = SignIn.model_validate_json(sign).accepted() if sign else None
+    except ValidationError as e:
+        raise HTTPException(422, "Phần ký nhận không đúng định dạng") from e
+    try:
+        return dat_items.save_version(pid, data, label, accepted)
     except KeyError:
         raise HTTPException(404, "Không tìm thấy mẫu")
     except DatItemError as e:

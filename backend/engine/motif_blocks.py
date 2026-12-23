@@ -47,6 +47,7 @@ from engine.color_vote import image_to_labels
 from engine.dat2png import palette_rgb
 from engine.dat_io import DatImage, read_dat
 from engine.denoise import remove_small_clusters
+from engine.dat_check import PRESETS, load_limits
 from engine.float_check import find_floats
 from engine.quantize import delta_e, quantize_lab, rgb_to_lab
 from engine.resample import resample_to_grid
@@ -57,25 +58,16 @@ MIN_CELLS = 4          # smaller groups are specks, not motifs
 MIN_SIDE = 3
 MAX_SIDE = 200         # larger tiles are pictures, not repeat blocks
 MAX_COLORS = 4         # background + 3 yarns, the most the app knits per row today
+GAUGES = ("7G", "12G")
 SPLIT_COLORS = 6       # colours split out of a picture before they are fitted to the yarns
 OUTLINE_TOUCH = 0.2    # a patch with this share of its border on the background is part of the outline
 CONTRAST = 30.0        # delta E from which a patch must stay visible inside the shape around it
-DEFAULT_FLOAT = {"7G": 4, "12G": 6}  # presets/machines.json float_max_stitches (số tạm, chờ xưởng)
-PRESETS = Path(__file__).resolve().parents[2] / "presets" / "machines.json"
 DEFAULT_ASPECT = 67 / 47  # 12G course / wale per 10 cm in presets/machines.json (số tạm, chờ xưởng)
 
 
 def float_limit(gauge: str | None) -> int:
-    """``float_max_stitches`` of the gauge in presets/machines.json (pending_workshop numbers)."""
-    g = gauge if gauge in DEFAULT_FLOAT else "12G"
-    try:
-        data = json.loads(PRESETS.read_text(encoding="utf-8"))
-        for p in data.get("presets", []):
-            if p.get("id") == g:
-                return int(p["float_max_stitches"]["value"])
-    except (OSError, ValueError, KeyError, TypeError):
-        pass
-    return DEFAULT_FLOAT[g]
+    """``float_max_stitches`` of the gauge in presets/machines.json, the one place of this limit."""
+    return load_limits(gauge if gauge in GAUGES else "12G").max_float
 
 
 def aspect(gauge: str | None) -> float:
@@ -361,7 +353,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m engine.motif_blocks", description=__doc__.split("\n\n")[0])
     ap.add_argument("paths", nargs="+", help=".DAT file(s) or folder(s)")
     ap.add_argument("-o", "--out", required=True, help="output folder")
-    ap.add_argument("--gauge", default="12G", choices=sorted(DEFAULT_FLOAT))
+    ap.add_argument("--gauge", default="12G", choices=sorted(GAUGES))
     ap.add_argument("--max-side", type=int, default=MAX_SIDE)
     a = ap.parse_args(argv)
     res = extract_files(a.paths, gauge=a.gauge, max_side=a.max_side)

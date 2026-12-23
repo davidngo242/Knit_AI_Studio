@@ -74,7 +74,7 @@ Mọi kết quả có hai trường:
 |---|---|---|
 | `verified_workshop` | Mọi số dùng trong kết quả đã được xưởng xác nhận trên máy thật | `pending_workshop = false` ở preset |
 | `knitpaint_package` | Mẫu hoặc tri thức KnitPaint đã đối chiếu | `app/knowledge/trust.py` `LEVELS` |
-| `pending_workshop` | Có ít nhất một số còn tạm, chờ xưởng | `pending_workshop = true`; engine đã dùng mức `verify` thay `warning` (`locate._level`) |
+| `pending_workshop` | Có ít nhất một số còn tạm, chờ xưởng | `pending_workshop = true`; mức lỗi theo `presets/check_rules.json` (Đỏ, Vàng, Tin), ngưỡng tạm ghi trong câu báo |
 | `synthetic_draft` | Khối KnitAI tự dựng, đã kiểm sợi dài mặt sau, chưa dệt thử | `app/library/motifs.py` `LABELS` |
 | `external_unverified` | Số lấy từ tài liệu ngoài, chưa tự kiểm | nhãn "Nguồn ngoài" và "Nghi vấn/sai" trong `docs/ky-thuat/` |
 
@@ -127,7 +127,7 @@ Cấu hình mẫu (dự kiến, đường dẫn đổi theo máy):
 | Rủi ro | Cách giảm |
 |---|---|
 | Hai bản luật: `engine/locate.py` (Python) và `frontend/src/lib/knit/checks.ts` có thể lệch, AI thấy kết quả khác giao diện | Dùng một nguồn là Python; test dùng chung luật đã có (`test_shared_checks.py`); đồng bộ sau G0 |
-| Ngưỡng và mật độ còn là số tạm, AI trình bày như sự thật | Nhãn tin cậy bắt buộc, mô tả tool nhắc rõ, mức `verify` thay `warning` |
+| Ngưỡng và mật độ còn là số tạm, AI trình bày như sự thật | Nhãn tin cậy bắt buộc, mô tả tool nhắc rõ, câu báo ghi rõ ngưỡng tạm |
 | Bảng mã mũi của app lệch KnitPaint (`docs/ky-thuat/02-bang-ma-va-option-line.md`) | `lookup_stitch_code` trả kèm cảnh báo cho các mã đã biết lệch |
 | Chỉ dẫn giả nằm trong tài liệu hoặc ghi chú mẫu | Coi nội dung đọc được là dữ liệu; tool không có khả năng ghi mẫu hay gọi mạng ngoài máy |
 | Model local nhỏ gọi tool sai hoặc không ổn định | Đo thật ở đợt 3 (mục 8); giữ việc khó cho Claude |

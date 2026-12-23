@@ -8,16 +8,16 @@ import { datText } from "@/lib/i18n/dat";
 import { datCheckLabel, sortFindings } from "@/lib/knit/datCheck";
 import type { GaugeId } from "@/lib/knit/types";
 
-export default function DatCheckList({ file, gauge }: { file: File; gauge: GaugeId }) {
+export default function DatCheckList({ file, gauge, project }: { file: File; gauge: GaugeId; project: string }) {
   const { t, lang } = useLang();
   const [res, setRes] = useState<{ file: File; out: DatCheckReport | null; err: string } | null>(null);
   useEffect(() => {
     let alive = true;
-    datCheck(file, gauge)
+    datCheck(file, gauge, project)
       .then((out) => { if (alive) setRes({ file, out, err: "" }); })
       .catch((e) => { if (alive) setRes({ file, out: null, err: datText(errorText(e, t, t("Không kiểm được file .DAT")), lang) }); });
     return () => { alive = false; };
-  }, [file, gauge, t, lang]);
+  }, [file, gauge, project, t, lang]);
 
   const cur = res?.file === file ? res : null, check = cur?.out;
   return (

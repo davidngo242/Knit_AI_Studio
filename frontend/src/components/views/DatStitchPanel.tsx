@@ -4,6 +4,7 @@
    ô chuyển mũi bị khóa. Lưu ra bản mới chỉ chứa mảnh đang sửa; máy chủ còn thấy lỗi đỏ thì không lưu. */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Icon from "../Icon";
+import SignBox from "../SignBox";
 import { datEditStitches, datPieces, datStitches, errorText, type DatItemRecord, type StitchEditOut } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import { datText } from "@/lib/i18n/dat";
@@ -13,6 +14,7 @@ import {
   FILLS, REGION_NAME, anyDraft, apply, decodeBed, fillCode, firstNeedle, getDraft, joinPatch, lockOf, paint, putDraft, rectCells, rowsText, stitchKey, toRuns,
   type Bed, type Fill, type Lock, type Patch, type StitchDraft, type StitchInfo, type StitchRegion,
 } from "@/lib/knit/datStitch";
+import { mustSign, signOf, yellowOf, type SignText } from "@/lib/knit/sign";
 import { lineCells } from "@/lib/knit/paint";
 import { stitchSymbol } from "@/lib/knit/stitchSymbol";
 
@@ -50,6 +52,7 @@ export default function DatStitchPanel({ rec, version, onSaved }: Props) {
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState<"" | "check" | "save">("");
   const [result, setResult] = useState<{ out: StitchEditOut | null; err: string; saved: boolean } | null>(null);
+  const [sign, setSign] = useState<SignText>({ name: "", reason: "" });
   const box = useRef<HTMLDivElement>(null), cv = useRef<HTMLCanvasElement>(null);
   const stroke = useRef<{ last: Cell; patch: Patch; cells: Uint8Array } | null>(null);
   const [view, setView] = useState({ w: 0, h: 0 });
@@ -276,9 +279,13 @@ export default function DatStitchPanel({ rec, version, onSaved }: Props) {
   /* ---------- kiểm, lưu ---------- */
   const send = async (save: boolean) => {
     if (!diff.changed || busy) return;
-    setBusy(save ? "save" : "check"); setResult(null);
+    const body = { version, piece, runs: diff.runs, allow_structure_change: structural };
+    setBusy(save ? "save" : "check");
     try {
-      const out = await datEditStitches(rec.id, { version, piece, runs: diff.runs, allow_structure_change: structural, save });
+      let seen = result?.out && !result.saved ? result.out : null; // sửa thêm mũi thì kết quả kiểm cũ đã bị bỏ
+      if (!save || !seen) { setResult(null); seen = await datEditStitches(rec.id, { ...body, save: false }); }
+      if (!save || mustSign(seen.check.findings, sign)) { setResult({ out: seen, err: "", saved: false }); return; }
+      const out = await datEditStitches(rec.id, { ...body, save: true, sign: signOf(seen.check.findings, sign) });
       setResult({ out, err: "", saved: save });
       if (save && out.project) { putDraft(key, null); onSaved(out.project, t("Đã lưu bản {n} vào kho", { n: out.project.data.dat.versions.length })); }
     } catch (e) {
@@ -289,7 +296,8 @@ export default function DatStitchPanel({ rec, version, onSaved }: Props) {
   const at = cursor && bed ? bed.cells[cursor[0] * bed.w + cursor[1]] : null;
   const why = cursor && bed && info && at ? lockOf(bed, info.locked, allow, cursor[1], cursor[0]) : null;
   const palette = info ? [...info.codes, ...(allow ? info.structure_codes : [])] : [];
-  const found = result?.out ? sortFindings(result.out.check.findings.filter((f) => f.level !== "info")) : [];
+  const unsigned = !!result?.out && !result.saved && mustSign(result.out.check.findings, sign);
+  const found = result?.out ? sortFindings(result.out.check.findings.filter((f) => f.level === "error" || (result.saved && f.level === "warning"))) : [];
   const selN = sel ? (Math.abs(sel[1][0] - sel[0][0]) + 1) * (Math.abs(sel[1][1] - sel[0][1]) + 1) : 0;
 
   return (
@@ -378,7 +386,7 @@ export default function DatStitchPanel({ rec, version, onSaved }: Props) {
             <h3 style={{ marginTop: 16 }}>{t("Bản sửa")}</h3>
             <p style={{ margin: "0 0 8px" }}>{diff.changed ? t("{n} mũi khác bản đang làm", { n: diff.changed }) : t("Chưa sửa mũi nào")}</p>
             <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-              <button type="button" className="btn primary" disabled={!diff.changed || !!busy} onClick={() => send(true)}>{busy === "save" ? <span className="spin" /> : <Icon n="save" />}{t("Lưu thành bản mới")}</button>
+              <button type="button" className="btn primary" disabled={!diff.changed || !!busy || unsigned} onClick={() => send(true)}>{busy === "save" ? <span className="spin" /> : <Icon n="save" />}{t("Lưu thành bản mới")}</button>
               <button type="button" className="btn" disabled={!diff.changed || !!busy} onClick={() => send(false)}>{busy === "check" ? <span className="spin" /> : <Icon n="check" />}{t("Kiểm thử")}</button>
               <button type="button" className="btn sm" disabled={!draft.undo.length || !!busy} onClick={reset}>{t("Bỏ hết")}</button>
             </div>
@@ -389,6 +397,7 @@ export default function DatStitchPanel({ rec, version, onSaved }: Props) {
       <div aria-live="polite">
         {result?.err && <div className="block err" role="alert" style={{ marginTop: 12 }}><Icon n="alert" /><span>{result.err}</span></div>}
         {result?.out && <div style={{ marginTop: 12 }}>
+          {!result.saved && yellowOf(result.out.check.findings).length > 0 && <SignBox groups={[{ findings: result.out.check.findings }]} value={sign} onChange={setSign} disabled={!!busy} />}
           <div className="block ok"><Icon n="check" /><span>{result.saved ? t("Đã lưu {n} mũi sửa thành bản mới, không có lỗi đỏ.", { n: result.out.changed }) : t("{n} mũi sửa, không có lỗi đỏ. Chưa lưu.", { n: result.out.changed })}
             {result.out.pieces_left_out > 0 && " " + t("Bản mới chỉ chứa mảnh này, {n} mảnh khác vẫn ở bản cũ.", { n: result.out.pieces_left_out })}</span></div>
           {(result.out.warnings.length > 0 || found.length > 0) && <ul className="dat-warns" style={{ marginTop: 8 }}>

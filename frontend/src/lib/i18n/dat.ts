@@ -51,7 +51,7 @@ const RULES: [RegExp, string][] = ([
   ["Vùng kim của mảnh trống, không có mũi nào", "The needle area of the piece is empty, it has no stitches"],
   [`Mảnh rộng ${N} kim, giường kim ${ANY} có ${N} kim \\(số tạm, chờ đếm ở xưởng\\)`, "The piece is $1 needles wide; the $2 needle bed has $3 needles (provisional, to be counted at the workshop)"],
   [`Mã điều khiển nằm trong vùng kim \\(mã: số ô\\) ${ANY}, ô đầu tiên x=${N}, y=${N}\\. Mã 100 đến 199 chỉ được ở cột chức năng; màu 101 trở lên của Jacquard, Intarsia phải qua Dev\\. trong KnitPaint trước`, "Control codes inside the needle area (code: cells) $1, first cell x=$2, y=$3. Codes 100 to 199 belong only in the function columns; Jacquard and Intarsia colours 101 and up must go through Dev. in KnitPaint first"],
-  [`Màu đăng ký package \\(mã: số ô\\) ${ANY}: nghĩa do KnitPaint của xưởng định nghĩa, bộ kiểm không dịch`, "Registered package colours (code: cells) $1: their meaning is set by the workshop's KnitPaint; the checker does not interpret them"],
+  [`Màu đăng ký package \\(mã: số ô\\) ${ANY}: nghĩa do KnitPaint của xưởng định nghĩa, bộ kiểm không dịch\\. Thợ kiểm khi chạy Auto Process`, "Registered package colours (code: cells) $1: their meaning is set by the workshop's KnitPaint; the checker does not interpret them. The technician checks them when running Auto Process"],
   [`${N} hàng có khối Option Line hỏng hoặc thiếu một bên, hàng đầu tiên y=${N}: các hàng này không thuộc mảnh nào nên chưa được kiểm`, "$1 rows have a damaged or one-sided Option Line block, first at row y=$2: these rows belong to no piece, so they were not checked"],
   [`Khối hẹp ${N} kim, ${N} hàng ở x=${N}, y=${N} chưa được kiểm \\(dưới ${N} kim không tính là mảnh\\)`, "A narrow block of $1 needles, $2 rows at x=$3, y=$4 was not checked (under $5 needles does not count as a piece)"],
   [`Khổ bản vẽ ${N} × ${N} khác file gốc ${N} × ${N}`, "Drawing size $1 × $2 differs from the original file $3 × $4"],
@@ -61,9 +61,19 @@ const RULES: [RegExp, string][] = ([
   [`Option Line khác file gốc ở cột ${ANY} \\(${N} ô\\)`, "The Option Line differs from the original file in columns $1 ($2 cells)"],
   [`${N} ô ngoài vùng kim và Option Line khác file gốc, ô đầu tiên x=${N}, y=${N}`, "$1 cells outside the needle area and Option Line differ from the original file, first cell x=$2, y=$3"],
   [`${N} ô trong vùng kim khác file gốc`, "$1 cells in the needle area differ from the original file"],
-  [`Sợi bỏ qua quá ${N} kim giữa hai mũi dệt \\(ngưỡng ${ANY} tạm\\): ${N} hàng, dài nhất ${N} kim ở x=${N}, y=${N}`, "Yarn floats over more than $1 needles between two knit stitches (provisional $2 limit): $3 rows, longest $4 needles at x=$5, y=$6"],
-  [`Cò có thể phải kéo sợi từ ${N} kim trở lên giữa hai vùng dệt \\(K11, ngưỡng sổ tay Hengqiang, có chỗ trên ${N} kim, chưa tách được cò nào dệt vùng nào\\): ${N} hàng, dài nhất ${N} kim ở x=${N}, y=${N}`, "A carrier may have to pull yarn $1 needles or more between two knitted areas (K11, Hengqiang manual limit, some over $2 needles; which carrier knits which area is not separated yet): $3 rows, longest $4 needles at x=$5, y=$6"],
-  [`Cò có thể phải kéo sợi từ ${N} kim trở lên giữa hai vùng dệt \\(K11, ngưỡng sổ tay Hengqiang, chưa tách được cò nào dệt vùng nào\\): ${N} hàng, dài nhất ${N} kim ở x=${N}, y=${N}`, "A carrier may have to pull yarn $1 needles or more between two knitted areas (K11, Hengqiang manual limit; which carrier knits which area is not separated yet): $2 rows, longest $3 needles at x=$4, y=$5"],
+  // Luật đo theo đường sợi: câu luật + số chỗ + vị trí, ghép ở datText (PLACES)
+  [`Hàng ${N} dùng ${N} sợi, quá ${N} sợi một hàng`, "Row $1 uses $2 yarns, more than $3 per row"],
+  [`Có hàng dùng ${N} màu, nhiều hơn mức thường ${N} màu một hàng`, "Some rows use $1 colours, more than the usual $2 per row"],
+  [`Sợi dài quá ${N} kim ở mặt sau \\(ngưỡng ${ANY} tạm\\)`, "Floats longer than $1 needles on the back (provisional $2 limit)"],
+  ["Sợi không dệt đi qua trước kim mã 2, có thể lộ ra mặt phải vải \\(hoa văn nhiều màu trên hàng bo\\)", "Idle yarn passes in front of code 2 needles and may show on the right side (multi-colour motif on rib rows)"],
+  [`Một sợi đi qua khe trống rộng hơn ${N} kim`, "One yarn crosses an open gap wider than $1 needles"],
+  [`Cò kéo sợi qua khe trống từ ${N} kim trở lên \\(K11, ngưỡng sổ tay Hengqiang, có chỗ trên ${N} kim\\)`, "A carrier pulls yarn across an open gap of $1 needles or more (K11, Hengqiang manual limit, some over $2 needles)"],
+  [`Cò kéo sợi qua khe trống từ ${N} kim trở lên \\(K11, ngưỡng sổ tay Hengqiang\\)`, "A carrier pulls yarn across an open gap of $1 needles or more (K11, Hengqiang manual limit)"],
+  ["Hai mũi bắt sợi liền nhau, dễ thủng vải", "Two tucks side by side, the fabric may get holes"],
+  ["Mũi bắt sợi khác giường với vòng của kim, phải chuyển mũi thêm \\(kim mã 1 dùng 11, kim mã 2 dùng 12\\)", "The tuck is on another bed than the needle's loop and needs an extra transfer (code 1 needles use 11, code 2 needles use 12)"],
+  // Bộ xuất .DAT (backend/engine/dat_layers.py)
+  [`Lớp mũi có mã ${ANY} chưa có trong bảng mã, chưa xuất được\\. Đổi các mũi này trong Studio`, "The stitch layer has codes $1 that are not in the code table, so it cannot be exported. Change these stitches in Studio"],
+  [`Lớp mũi có mã điều khiển ${ANY} \\(không phải mã mũi\\), không ra máy được\\. Xóa các mũi này trong Studio`, "The stitch layer has control codes $1 (not stitch codes), which cannot go to the machine. Remove these stitches in Studio"],
   [`Không so được với file gốc: ${ANY}`, "Could not compare with the original file: $1"],
   [`Không đọc được file \\.DAT: ${ANY}`, "Cannot read the .DAT file: $1"],
   // Đổi khổ, nhảy size (backend/engine/dat_resize.py, app/library/dat_items.py) và nhãn bản tự sinh (AG-102)
@@ -115,11 +125,19 @@ const RULES: [RegExp, string][] = ([
   [`file gốc: ${ANY}`, "original file: $1"],
 ] as [string, string][]).map(([re, en]) => [new RegExp(`^${re}$`, "s"), en]);
 
+const PLACES = /^([\s\S]+): (\d+) chỗ trên (\d+) hàng(?:, dài nhất (\d+) kim)?, ở (?:hàng (\d+), kim (\d+)|(x=\d+, y=\d+))( \(có sẵn trong mẫu đã dệt đạt\))?$/;
+
 /** Câu lỗi hoặc cảnh báo của /api/dat/* theo ngôn ngữ; câu chưa có mẫu thì giữ nguyên. */
 export function datText(msg: string, lang: Lang): string {
   if (lang !== "en") return msg;
   const red = /^Bản sửa còn (\d+) lỗi đỏ, không lưu: ([\s\S]+)$/.exec(msg);
   if (red) return `The edit still has ${red[1]} red errors and was not saved: ${datText(red[2], lang)}`;
+  const open = /^([\s\S]*?)Còn (\d+) mục Vàng chưa ký nhận: ([\s\S]+)$/.exec(msg);
+  if (open) return `${open[1]}${open[2]} yellow item(s) not signed off: ${datText(open[3], lang)}`;
+  const fail = /^File \.DAT chưa đạt kiểm trước khi lên máy: ([\s\S]+)$/.exec(msg);
+  if (fail) return `The .DAT file fails the pre-machine check: ${datText(fail[1], lang)}`;
+  const at = PLACES.exec(msg);
+  if (at) return `${datText(at[1], lang)}: ${at[2]} place(s) on ${at[3]} row(s)${at[4] ? `, longest ${at[4]} needles` : ""}, at ${at[7] ?? `row ${at[5]}, needle ${at[6]}`}${at[8] ? " (already in the pattern that was knitted OK)" : ""}`;
   for (const [re, en] of RULES) if (re.test(msg)) return msg.replace(re, en);
   return msg;
 }

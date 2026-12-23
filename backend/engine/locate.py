@@ -1,28 +1,22 @@
 """Bộ kiểm lỗi kiểu "Locate" của KnitPaint: quét lưới, trả danh sách lỗi có vị trí.
 
-Mức (Severity):
-  error  – Lỗi: chắc chắn không dệt được / vượt giới hạn cứng, phải sửa.
-  warning – Cảnh báo: vượt ngưỡng đã được xưởng xác nhận, nên sửa.
-  verify – Cần xác minh: vượt ngưỡng mặc định nhưng ngưỡng đó còn là số TẠM
-           (pending_workshop), cần thợ máy xác nhận.
-Quy tắc: vượt giới hạn cứng (range tối đa) → error; vượt giá trị mặc định → warning,
-hoặc verify nếu ngưỡng còn pending.
+Ba mức của bộ luật chung (`engine.rules`, spec A5 23/12): error (Đỏ) phải sửa, warning (Vàng) sửa hoặc ký nhận,
+info (Tin) để biết. Đây là bản kiểm sớm trên lưới màu; khi xuất, máy chủ đo lại trên bản vẽ `.DAT`
+(`engine.dat_check`). Ngưỡng còn là số tạm hay không nằm ở `thresholds_pending`, không đổi mức.
 """
 
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
-from typing import Literal
 
 import numpy as np
 
+from engine import rules
 from engine.denoise import find_small_clusters
 from engine.float_check import find_floats
 
-Severity = Literal["error", "warning", "verify"]
-SEVERITY_LABEL = {"error": "Lỗi", "warning": "Cảnh báo", "verify": "Cần xác minh"}
 BACK_STYLE_LABEL = {"float": "sợi nổi", "birdseye": "mắt chim", "ladder": "thang", "bag": "bag đặc"}
-_SEV_ORDER = {"error": 0, "warning": 1, "verify": 2}
+_SEV_ORDER = {s: i for i, s in enumerate(rules.LEVELS)}
 
 
 @dataclass(frozen=True)
@@ -56,7 +50,7 @@ class CheckLimits:
 
 @dataclass(frozen=True)
 class Issue:
-    severity: Severity
+    severity: rules.Level
     code: str            # BED_WIDTH | FLOAT | ROW_COLORS | SMALL_CLUSTER
     row: int             # chỉ số hàng trong lưới (từ 0, hàng 0 = hàng trên cùng màn hình); -1 nếu cả lưới
     needle: int          # kim bắt đầu (từ 0); -1 nếu cả hàng
@@ -68,16 +62,8 @@ class Issue:
 
     def to_dict(self) -> dict:
         d = asdict(self)
-        d["severity_label"] = SEVERITY_LABEL[self.severity]
+        d["severity_label"] = rules.LABEL[self.severity]
         return d
-
-
-def _level(value: int, soft: int, hard: int, pending: bool) -> Severity | None:
-    if value > hard:
-        return "error"
-    if value > soft:
-        return "verify" if pending else "warning"
-    return None
 
 
 def knit_row_no(n_rows: int, row: int) -> int:
@@ -86,12 +72,13 @@ def knit_row_no(n_rows: int, row: int) -> int:
     return n_rows - row
 
 
-def check_grid(grid: np.ndarray, limits: CheckLimits) -> list[Issue]:
+def check_grid(grid: np.ndarray, limits: CheckLimits, stitches: np.ndarray | None = None) -> list[Issue]:
     """Kiểm khổ kim (nếu `limits.max_needles`), float, số màu mỗi hàng và ô lẻ/cụm nhiễu.
     Kết quả sắp theo mức rồi hàng.
 
     `grid[0]` là hàng trên cùng màn hình; `Issue.row` giữ chỉ số đó, còn `Issue.knit_row`
     và nội dung thông báo dùng số hàng dệt (hàng 1 ở dưới cùng, đếm từ dưới lên).
+    `stitches` (lớp mũi, không bắt buộc): mũi bắt sợi 11, 12 chia ngắn đoạn sợi dài.
     """
     grid = np.asarray(grid)
     if grid.ndim != 2:
@@ -103,16 +90,15 @@ def check_grid(grid: np.ndarray, limits: CheckLimits) -> list[Issue]:
     width = grid.shape[1]
     if limits.max_needles and width > limits.max_needles:
         issues.append(Issue(
-            "error", "BED_WIDTH", -1, -1, width,
+            rules.level("bed_width"), "BED_WIDTH", -1, -1, width,
             f"Lưới {width} kim vượt khổ máy {limits.max_needles} kim.",
             f"Giảm chiều rộng mẫu xuống ≤ {limits.max_needles} kim.", knit_row=0))
 
     # 1) Float dài
-    for f in (find_floats(grid, limits.max_float) if limits.check_float else []):
-        sev = _level(f.length, limits.max_float, limits.max_float_hard, limits.pending)
+    for f in (find_floats(grid, limits.max_float, stitches) if limits.check_float else []):
         style = "" if limits.back_style == "float" else f", mặt sau {BACK_STYLE_LABEL[limits.back_style]}"
         issues.append(Issue(
-            sev or "warning", "FLOAT", f.row, f.start, f.length,
+            rules.level("float"), "FLOAT", f.row, f.start, f.length,
             f"Sợi màu {f.color} trôi {f.length} mũi ở mặt sau (ngưỡng {limits.max_float}{style}).",
             "Thêm mũi bắt sợi (tuck) giữa đoạn, chèn thêm 1 mũi cùng màu, hoặc đổi sang Birdseye.",
             f.color, knit_row_no(n_rows, f.row)))
@@ -120,10 +106,9 @@ def check_grid(grid: np.ndarray, limits: CheckLimits) -> list[Issue]:
     # 2) Số màu mỗi hàng
     for y in range(grid.shape[0]):
         n = len(np.unique(grid[y][grid[y] >= 0]))  # ô ngoài mảnh không tính là màu
-        sev = _level(n, limits.max_colors, limits.max_colors_hard, limits.pending)
-        if sev:
+        if n > limits.max_colors:
             issues.append(Issue(
-                sev, "ROW_COLORS", y, -1, grid.shape[1],
+                rules.level("row_colors" if n > limits.max_colors_hard else "row_colors_many"), "ROW_COLORS", y, -1, grid.shape[1],
                 f"Hàng {knit_row_no(n_rows, y)} dùng {n} màu, vượt số cò sợi {limits.max_colors}.",
                 f"Gộp màu ít dùng về màu gần nhất để còn ≤ {limits.max_colors} màu/hàng.",
                 knit_row=knit_row_no(n_rows, y)))
@@ -131,10 +116,9 @@ def check_grid(grid: np.ndarray, limits: CheckLimits) -> list[Issue]:
     # 3) Ô lẻ / cụm nhiễu
     if limits.min_cluster > 1:
         for c in find_small_clusters(grid, limits.min_cluster):
-            sev: Severity = "verify" if limits.pending else "warning"
             kind = "Ô lẻ" if c["size"] == 1 else f"Cụm nhỏ {c['size']} mũi"
             issues.append(Issue(
-                sev, "SMALL_CLUSTER", c["row"], c["needle"], c["size"],
+                rules.level("small_cluster"), "SMALL_CLUSTER", c["row"], c["needle"], c["size"],
                 f"{kind} màu {c['color']} (ngưỡng tối thiểu {limits.min_cluster} mũi).",
                 "Gộp vào màu xung quanh hoặc vẽ lại cho đủ lớn.", c["color"],
                 knit_row_no(n_rows, c["row"])))
@@ -144,4 +128,4 @@ def check_grid(grid: np.ndarray, limits: CheckLimits) -> list[Issue]:
 
 
 def summarize(issues: list[Issue]) -> dict[str, int]:
-    return {s: sum(1 for i in issues if i.severity == s) for s in ("error", "warning", "verify")}
+    return {s: sum(1 for i in issues if i.severity == s) for s in rules.LEVELS}

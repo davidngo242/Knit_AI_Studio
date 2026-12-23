@@ -8,8 +8,15 @@ export const DAT_CHECK_LABELS: Record<string, string> = {
   bed_width: "Bề rộng so với giường kim",
   codes: "Mã trong vùng kim",
   option_line: "Option Line và so với file gốc",
-  float: "Sợi bỏ qua",
+  row_colors: "Số màu mỗi hàng",
+  row_colors_many: "Số màu mỗi hàng",
+  float: "Sợi dài mặt sau",
+  float_front: "Sợi lộ mặt phải",
+  gap: "Sợi qua khe trống",
   k11: "Kéo sợi giữa hai vùng (K11)",
+  tuck_adjacent: "Mũi bắt sợi liền nhau",
+  tuck_bed: "Mũi bắt sợi sai giường",
+  export: "Không xuất được",
   read: "Đọc file",
 };
 

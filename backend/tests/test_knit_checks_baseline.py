@@ -53,7 +53,7 @@ def test_single_stitch_grid_7g_and_12g(gauge, expected_min_cluster):
     assert find_floats(grid, lim.max_float) == []
     issues = check_grid(grid, lim)
     assert [i.code for i in issues] == ["SMALL_CLUSTER"]
-    assert issues[0].severity == "verify"
+    assert issues[0].severity == "info"
     assert (issues[0].row, issues[0].needle, issues[0].length) == (0, 0, 1)
 
 
@@ -61,11 +61,13 @@ def test_single_stitch_grid_7g_and_12g(gauge, expected_min_cluster):
     "gauge,gap,expected_severities",
     [
         ("7G", 4, []),
-        ("7G", 5, ["verify"]),
-        ("7G", 6, ["error"]),
+        ("7G", 5, ["warning"]),
+        ("7G", 6, ["warning"]),
+        ("7G", 20, ["warning"]),
         ("12G", 6, []),
-        ("12G", 7, ["verify"]),
-        ("12G", 8, ["error"]),
+        ("12G", 7, ["warning"]),
+        ("12G", 8, ["warning"]),
+        ("12G", 20, ["warning"]),
     ],
 )
 def test_float_thresholds_7g_and_12g(gauge, gap, expected_severities):
@@ -138,7 +140,7 @@ def test_invalid_back_style_rejected():
     [
         (1, []),
         (3, []),
-        (4, ["verify"]),
+        (4, ["info"]),
         (5, ["error"]),
     ],
 )
@@ -182,7 +184,7 @@ def test_api_check_overrides_and_summary():
     r2 = client.post("/api/grid/check", json={"preset_id": "7G", "grid": [[0, 1, 2, 3, 4]], "max_colors": 5})
     assert r2.status_code == 200
     assert not [i for i in r2.json()["issues"] if i["code"] == "ROW_COLORS"]
-    assert summarize(check_grid(np.array(grid), CheckLimits.from_preset(load_machines().get("7G"))))["error"] == 1
+    assert summarize(check_grid(np.array(grid), CheckLimits.from_preset(load_machines().get("7G"))))["warning"] == 1
 
 
 def test_ag002_find_floats_ignores_outside_mask_minus_one():

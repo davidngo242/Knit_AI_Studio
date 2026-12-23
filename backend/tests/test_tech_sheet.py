@@ -13,11 +13,13 @@ from PIL import Image
 
 client = TestClient(app)
 PAL = ["#ffffff", "#c8102e", "#0033a0"]
-# 6 hàng × 12 kim; hàng 2 có float màu 1 dài 8 mũi (vượt cả giới hạn cứng 7G = 5)
+# 6 hàng × 12 kim; hàng 2 có float màu 1 dài 8 mũi (vượt ngưỡng 7G: Vàng)
 GRID = np.zeros((6, 12), dtype=int)
 GRID[2, 0] = 1
 GRID[2, 9] = 1
 GRID[4, 5:8] = 2
+FIVE = np.array([[c for c in range(5) for _ in range(3)]] * 3)  # 5 màu một hàng: Đỏ
+FIVE_PAL = [*PAL, "#00aa00", "#111111"]
 P7 = load_machines().get("7G")
 
 
@@ -31,7 +33,8 @@ def test_sheet_data():
     assert [c["rows_used"] for c in s["colours"]] == [6, 1, 1]
     assert s["colours_used"] == 3 and s["max_colours_per_row"] == 2
     assert s["pending"] is True and s["machine"]["id"] == "7G"
-    assert s["check"]["summary"]["error"] >= 1 and s["check"]["ok"] is False
+    assert s["check"]["summary"]["warning"] >= 1 and s["check"]["ok"] is True
+    assert build_tech_sheet(FIVE, FIVE_PAL, P7, "5 màu")["check"]["ok"] is False
     assert Image.open(io.BytesIO(s["preview_png"])).size[0] >= 12
 
 
@@ -46,10 +49,11 @@ def test_html_content_and_escaping():
     s = build_tech_sheet(GRID, PAL, P7, '<script>alert(1)</script>')
     h = render_html(s)
     assert "<script>alert(1)</script>" not in h and "&lt;script&gt;" in h
-    for needle in ("7G", "12", "#c8102e", "data:image/png;base64,", "số tạm", "Có lỗi phải sửa"):
+    for needle in ("7G", "12", "#c8102e", "data:image/png;base64,", "số tạm", "Vàng: 1"):
         assert needle in h, needle
     ok = build_tech_sheet(np.zeros((3, 4), int), PAL[:1], P7, "sạch")
     assert "Không có lỗi chặn" in render_html(ok)
+    assert "Có lỗi phải sửa" in render_html(build_tech_sheet(FIVE, FIVE_PAL, P7, "5 màu"))
 
 
 def test_pdf_is_valid():

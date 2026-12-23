@@ -135,5 +135,13 @@ export interface GridResult {
   maxc: number;
   adj: [number, number][];
   ribBad: number;
+  /** Mũi kim dệt dưới mũi bắt sợi, gửi máy chủ làm base_stitches: lớp mũi gốc, hoặc mã sửa tay cùng giường với mũi bắt sợi. */
+  U: number[][];
+  /** Mũi bắt sợi khác giường với vòng của kim (AG-109). */
+  bed: [number, number][];
+  /** Mũi bắt sợi máy chèn đè mất mã sửa tay: [hàng, kim, mã đã mất] (AG-108). */
+  lost: [number, number, number][];
+  /** Sợi màu khác đi qua trước kim chỉ dệt giường sau: [hàng, kim đầu, kim cuối] (AG-107). */
+  front: [number, number, number][];
   k: number;
 }

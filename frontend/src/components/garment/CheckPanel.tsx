@@ -24,7 +24,7 @@ export default function CheckPanel({ parts, fresh, tuck, onTuck, onGo, onDrop }:
     <section className="a3-f" aria-label={t("Kiểm cả áo")} aria-busy={!fresh}>
       <div className="row" style={{ justifyContent: "space-between", gap: 8 }}>
         <b style={{ fontSize: 13.5 }}>{t("Kiểm cả áo")}</b>
-        <span className={"pill " + (!fresh || !parts ? "info" : bad ? "err" : look ? "warn" : "ok")} role="status">{!fresh || !parts ? t("Đang kiểm…") : bad ? t("{n} lỗi chặn xuất", { n: bad }) : look ? t("{n} chỗ nên xem", { n: look }) : t("Đạt")}</span>
+        <span className={"pill " + (!fresh || !parts ? "info" : bad ? "err" : look ? "warn" : "ok")} role="status">{!fresh || !parts ? t("Đang kiểm…") : bad ? t("{n} mục Đỏ", { n: bad }) : look ? t("{n} mục Vàng", { n: look }) : t("Đạt")}</span>
       </div>
       <label className="a3-ck"><input type="checkbox" checked={tuck} onChange={(e) => onTuck(e.target.checked)} />{t("Tự chèn mũi bắt sợi mặt sau")}{tucks > 0 && <span className="muted">({t("{n} mũi", { n: tucks })})</span>}</label>
       {!!stray.length && <ul className="a3-finds">{stray.map((p) => (

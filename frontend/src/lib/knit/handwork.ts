@@ -1,6 +1,6 @@
 /* Mũi người dùng sửa tay: đếm để báo khi một thao tác làm mất. Mũi bắt sợi do máy chèn không tính, vì máy chèn lại được. */
 import type { TFn } from "@/lib/i18n";
-import { isTuck } from "./engine";
+import { isTuck, tuckOn } from "./engine";
 import type { Edit } from "./types";
 
 /** Nét vẽ, mẫu con, lệnh của người dùng ở lớp mũi: đánh dấu mũi bắt sợi đặt tay để phân biệt với mũi máy chèn. */
@@ -10,10 +10,14 @@ export const byHand = (sedits: Edit[]): Edit[] => sedits.map((e) => (isTuck(e[2]
 export const handKey = (sedits: Edit[]): string => JSON.stringify(sedits.filter((e) => !isTuck(e[2]) || e[3]));
 
 const at = (e: Edit) => e[0] * 1e4 + e[1];
-/** Các ô sửa tay, mỗi ô tính một lần: ô màu đã sửa, và ô mà mũi sau cùng do người dùng đặt. */
+/** Các ô sửa tay, mỗi ô tính một lần: ô màu đã sửa, và ô mà mũi sau cùng do người dùng đặt.
+ *  Mũi bắt sợi máy chèn cùng giường với mũi sửa tay thì mũi sửa tay vẫn còn (kim vẫn dệt mã đó). */
 export function handCells(edits: Edit[], sedits: Edit[]): Set<number> {
-  const s = new Set<number>();
-  for (const e of sedits) if (isTuck(e[2]) && !e[3]) s.delete(at(e)); else s.add(at(e));
+  const s = new Set<number>(), code = new Map<number, number>();
+  for (const e of sedits) {
+    if (!isTuck(e[2])) code.set(at(e), e[2]);
+    if (isTuck(e[2]) && !e[3] && tuckOn(code.get(at(e)) ?? 0) !== e[2]) s.delete(at(e)); else if (!isTuck(e[2]) || e[3]) s.add(at(e));
+  }
   for (const e of edits) s.add(at(e));
   return s;
 }

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from engine import rules
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
@@ -152,3 +153,14 @@ class MachinePresetOut(MachinePreset):
     pending: bool
     aspect_ratio: float
     max_needles: int | None = None  # vùng kim dùng được, hoặc bed_needles nếu chưa khai báo
+
+
+class SignIn(BaseModel):
+    """Người chấp nhận các mục Vàng (spec A5 23/12): tên, lý do và khóa từng mục đã xem (`key` do /check trả)."""
+
+    name: str = Field(max_length=80)
+    reason: str = Field(max_length=300)
+    keys: list[str] = Field(default_factory=list, max_length=50)
+
+    def accepted(self) -> rules.Sign:
+        return rules.Sign(self.name, self.reason, frozenset(self.keys))

@@ -115,7 +115,12 @@ def package(**kw):
     colors = stripes()
     body = {"name": "Sọc", "gauge": "12G", "machine": "apex3", "grid": colors.tolist(), "palette": ["#1f3a5f", "#efe6d2"],
             "stitches": np.ones_like(colors).tolist(), "base_stitches": np.ones_like(colors).tolist(), "float_limit": 5}
-    r = client.post("/api/export/package", json={**body, **kw})
+    body |= kw
+    found = client.post("/api/export/check", json={"pieces": [body]})
+    if found.status_code == 200:  # 10 needle stripes float too far for 5: someone accepts it
+        keys = [f["key"] for f in found.json()["pieces"][0]["findings"] if f["level"] == "warning"]
+        body["sign"] = {"name": "Thử", "reason": "thử", "keys": keys}
+    r = client.post("/api/export/package", json=body)
     if r.status_code != 200:
         return r, None, None
     z = zipfile.ZipFile(io.BytesIO(r.content))

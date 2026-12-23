@@ -57,6 +57,14 @@ def _export(name: str, own_density: bool = True) -> dict[str, bytes]:
     for piece in body.get("pieces", [body]):
         if own_density:
             piece["density"] = OWN[piece["gauge"]]
+    pieces = body.get("pieces", [body])
+    checked = client.post("/api/export/check", json={"pieces": pieces})
+    assert checked.status_code == 200, checked.text[:300]
+    for piece, res in zip(pieces, checked.json()["pieces"], strict=True):  # người thử ký mọi mục Vàng máy chủ báo
+        assert not [f for f in res["findings"] if f["level"] == "error"], name
+        keys = [f["key"] for f in res["findings"] if f["level"] == "warning"]
+        if keys:
+            piece["sign"] = {"name": "Mẫu chuẩn", "reason": "Kiểm bộ mẫu chuẩn", "keys": keys}
     r = client.post(f"/api/export/{sample['api']}", json=body)
     assert r.status_code == 200, r.text[:300]
     with zipfile.ZipFile(io.BytesIO(r.content)) as z:

@@ -19,7 +19,7 @@ import time
 from pathlib import Path, PurePath
 
 from app.library import sizes
-from engine import dat2png, dat_check, dat_resize, dat_stitch, dat_text
+from engine import dat2png, dat_check, dat_resize, dat_stitch, dat_text, rules
 from engine.dat_io import DatFormatError, read_dat
 from engine.dat_text import DatTextError
 from engine.export_pack import safe_name
@@ -129,7 +129,34 @@ def dat_file(pid: str, version: int = 0) -> tuple[bytes, str]:
         raise DatItemError("Không đọc được file .DAT trong thư mục mẫu") from e
 
 
-def add_version(pid: str, data: bytes, label: str = "") -> dict:
+def good_drawing(pid: str):
+    """Bản gốc nếu đã dệt đạt ở xưởng, không thì None: mục Vàng có sẵn trong đó hạ xuống Tin (spec A5 23/12)."""
+    rec, _ = _item(pid)
+    return _read(dat_file(pid)[0]) if rec["data"]["dat"].get("verified") else None
+
+
+def _signed(check: dat_check.CheckReport, sign: rules.Sign | None) -> dict | None:
+    """Phần ký nhận ghi kèm bản lưu; còn lỗi Đỏ hoặc mục Vàng chưa ký thì không lưu."""
+    red = [f.message for f in check.findings if f.level == rules.ERROR]
+    if red:
+        raise DatItemError(f"Bản sửa còn {len(red)} lỗi đỏ, không lưu: {red[0]}")
+    left = rules.unsigned([f.key for f in check.yellow], sign)
+    if left:
+        first = next(f.message for f in check.yellow if f.key == left[0])
+        raise DatItemError(f"Còn {len(left)} mục Vàng chưa ký nhận: {first}")
+    if not check.yellow or sign is None:
+        return None
+    return {"name": sign.name.strip(), "reason": sign.reason.strip(), "items": [{"check": f.check, "message": f.message} for f in check.yellow]}
+
+
+def save_version(pid: str, data: bytes, label: str = "", sign: rules.Sign | None = None) -> dict:
+    """Lưu bản trình duyệt gửi lên (ghi chữ): máy chủ kiểm lại rồi mới lưu."""
+    rec, _ = _item(pid)
+    check = dat_check.check_dat(_read(data), dat_check.load_limits(rec.get("gauge") or "12G"), good=good_drawing(pid))
+    return add_version(pid, data, label, _signed(check, sign))
+
+
+def add_version(pid: str, data: bytes, label: str = "", signed: dict | None = None) -> dict:
     """Lưu một bản đã sửa thành file mới trong versions/; không ghi đè file nào.
 
     Bản có thể khác khổ bản gốc: ghi chữ trả file chỉ chứa mảnh vừa ghi (PR #252), nên mỗi bản tự ghi khổ và mảnh.
@@ -152,7 +179,8 @@ def add_version(pid: str, data: bytes, label: str = "") -> dict:
     path.write_bytes(data)
     pieces = _pieces(img)
     vs.append({"file": rel, "label": label.strip()[:200], "created": time.time(),
-               "width": img.width, "height": img.height, "pieces": len(pieces), "piece_list": pieces})
+               "width": img.width, "height": img.height, "pieces": len(pieces), "piece_list": pieces,
+               **({"sign": signed} if signed else {})})
     data_field = {"dat": {**info, "versions": vs}}
     return db.update_project(pid, {"data": data_field, "thumb": _thumb(img)})  # type: ignore[return-value]
 
@@ -249,18 +277,18 @@ def stitch_info(pid: str, version: int, piece: int) -> dict:
 
 
 def stitch_edit(pid: str, version: int, piece: int, runs: list[tuple[int, int, int, int]],
-                allow_structure_change: bool = False, save: bool = False) -> dict:
-    """Kiểm bản sửa mũi; `save` thì ghi thành bản mới chỉ chứa mảnh đó. Còn lỗi đỏ thì từ chối, không ghi gì."""
+                allow_structure_change: bool = False, save: bool = False, sign: rules.Sign | None = None) -> dict:
+    """Kiểm bản sửa mũi; `save` thì ghi thành bản mới chỉ chứa mảnh đó. Còn lỗi đỏ hoặc mục Vàng chưa ký thì không ghi gì."""
     rec, _ = _item(pid)
     data, name = dat_file(pid, version)
     try:
         res = dat_stitch.edit_piece(data, piece, runs, dat_check.load_limits(rec.get("gauge") or "12G"),
                                     safe_name(PurePath(name).stem or "ban-ve"), allow_structure_change=allow_structure_change,
-                                    write=save)
+                                    write=save, good=good_drawing(pid))
     except DatTextError as e:
         raise DatItemError(str(e)) from e
     out = {"status": dat_stitch.STATUS_LABEL, "changed": res.changed, "code_changes": res.code_changes,
            "pieces_left_out": res.dropped, "warnings": res.warnings, "check": res.check.to_dict(), "project": None}
     if save:
-        out["project"] = add_version(pid, res.data, f"Sửa {res.changed} mũi ở mảnh {piece}")
+        out["project"] = add_version(pid, res.data, f"Sửa {res.changed} mũi ở mảnh {piece}", _signed(res.check, sign))
     return out

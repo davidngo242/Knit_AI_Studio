@@ -106,7 +106,8 @@ test("Mũi bắt sợi đặt tay còn nguyên khi máy chèn lại; máy đè l
   assert.equal(handCells([], next).size, 2);
   const t = (s: string, v?: Record<string, string | number>) => s.replace("{n}", String(v?.n)), [r, c] = auto[0];
   assert.equal(overNote(mine, next, t), "");
-  assert.equal(overNote([...mine, [r, c, 2]], [...mine, [r, c, 2], ...auto], t), "Đè lên 1 mũi sửa tay");
+  assert.equal(overNote([...mine, [r, c, 20]], [...mine, [r, c, 20], ...auto], t), "Đè lên 1 mũi sửa tay");
+  assert.equal(overNote([...mine, [r, c, 2]], [...mine, [r, c, 2], [r, c, 12]], t), ""); // cùng giường: kim vẫn dệt mã 2 đã sửa
 });
 
 test("Hoa văn: lưu rồi mở lại vẫn chỉnh được", () => {

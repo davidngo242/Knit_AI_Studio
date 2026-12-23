@@ -12,7 +12,7 @@ import { AUTO_TUCK_LABEL, CODES, pieceOf, readableTextColor, stitchNameT } from 
 import { floodFill, lineCells } from "@/lib/knit/paint";
 import { CODE_GROUPS, CODE_MAP, OPTION_LINES, isUnverified } from "@/lib/knit/stitchCodes";
 import { stitchSymbol } from "@/lib/knit/stitchSymbol";
-import { autoTuck, colorName, computeGrid, hex2, isRibRow, retuck } from "@/lib/knit/engine";
+import { autoTuck, colorName, computeGrid, fixTucks, hex2, isRibRow, retuck } from "@/lib/knit/engine";
 import { byHand, gone, handCells, overNote, say } from "@/lib/knit/handwork";
 import { MOTIF_MIN, absorbEdits, eachCell, figureIn, fromBlock, groundOf, hitPlace, lift, moveInst, newMotifId, pickFigure, placements, resize, rowsOf, withAnchor } from "@/lib/knit/motif";
 import { detectMotifs, plainHem } from "@/lib/knit/layout";
@@ -52,7 +52,7 @@ const SSTEPS: { n: SStep; t: string; sub: string; tabs: Tab[]; tools: Tool[]; xt
 ];
 const toolsOf = (n: SStep, md: Mode): Tool[] => { const st = SSTEPS[n - 1]; return md === "expert" && st.xtools ? [...st.tools, ...st.xtools] : st.tools; };
 const TN: Record<Tool, string> = { move: "Chọn hoa văn", pen: "Bút chấm", bucket: "Tô vùng", pick: "Hút màu/mũi", hand: "Kéo khung nhìn", stamp: "Mẫu con", sel: "Chọn vùng" };
-const LAB: Record<Level, string> = { ok: "Đạt", warn: "Cảnh báo", err: "Lỗi", info: "Cần xác minh" };
+const LAB: Record<Level, string> = { ok: "Đạt", warn: "Vàng", err: "Đỏ", info: "Tin" };
 const VIEWS: [View, string][] = [["grid", "Lưới màu"], ["wool", "Vân sợi"], ["stitch", "Lớp mũi"], ["float", "Sợi dài"], ["split", "Song song"]];
 type Snap = Pick<Doc, "P" | "set" | "edits" | "sedits">;
 /* k: e = màu, s = mũi, b = cả hai (n màu + ns mũi), snap = lệnh đổi kích thước (lưu trạng thái trước/sau) */
@@ -817,7 +817,7 @@ function Studio() {
   };
   /* Nút sửa ngay trên dòng lỗi (prototype 21/12): việc engine làm được thì làm, còn lại nhảy tới chỗ lỗi trên lưới.
      Trả về mã việc; runFix làm khi bấm. */
-  type Fix = "tuck" | "colors" | "specks" | "view";
+  type Fix = "tuck" | "bed" | "colors" | "specks" | "view";
   const spotOf = (it: Issue): [number, number] | null =>
     it.act === "adj" && g.adj.length ? [g.adj[0][0], g.adj[0][1]] : it.params?.row && it.params.needle ? [H - it.params.row, it.params.needle - 1] : null;
   const fewColors = Math.max(2, G.colorsDefault);
@@ -825,6 +825,7 @@ function Studio() {
     if (it.l === "ok") return [];
     const out: [Fix, string][] = [];
     if (it.act === "apply") out.push(["tuck", t(AUTO_TUCK_LABEL)]);
+    if (it.act === "bed") out.push(["bed", t("Đặt lại đúng giường")]);
     if (it.kind === "row_colors" && set.colors > fewColors) out.push(["colors", t("Gộp về {n} màu", { n: fewColors })]);
     if (it.kind === "small_cluster" && set.clean < now.minCluster && now.minCluster <= 8) out.push(["specks", t("Xóa chấm lẻ")]);
     if (spotOf(it)) out.push(["view", t("Xem trên lưới")]);
@@ -833,16 +834,20 @@ function Studio() {
   const runFix = (fix: Fix, it: Issue) => {
     const at = spotOf(it);
     if (fix === "tuck") applyTuck();
+    else if (fix === "bed") { const add = fixTucks(g, doc.sedits); push("s", add); app.toast(t("Đã đặt lại {n} mũi bắt sợi", { n: add.length })); }
     else if (fix === "colors") { setSet("colors", fewColors); app.toast(t("Đã gộp màu. Muốn trả lại thì chỉnh Số màu sợi ở bước Họa tiết.")); }
     else if (fix === "specks") { setSet("clean", now.minCluster); app.toast(t("Đã xóa chấm lẻ. Muốn trả lại thì chỉnh Xóa chấm lẻ ở bước Họa tiết.")); }
     else if (at) jump(at[0], at[1]);
   };
   const locRows: [Level, number, number, string][] = [
-    ...g.adj.map((a) => ["err", a[0], a[1], t("Hai mũi bắt sợi liền nhau")] as [Level, number, number, string]),
+    ...g.adj.map((a) => ["warn", a[0], a[1], t("Hai mũi bắt sợi liền nhau")] as [Level, number, number, string]),
     ...g.list.map((f) => ["warn", f[0], f[1], t("Sợi ngầm {n} mũi (kim {a}–{b})", { n: f[2] - f[1] + 1, a: f[1] + 1, b: f[2] + 1 })] as [Level, number, number, string]),
+    ...g.bed.map((a) => ["warn", a[0], a[1], t("Mũi bắt sợi sai giường")] as [Level, number, number, string]),
+    ...g.lost.map((a) => ["info", a[0], a[1], t("Mũi sửa tay bị đè")] as [Level, number, number, string]),
+    ...g.front.map((f) => ["warn", f[0], f[1], t("Sợi lộ mặt phải")] as [Level, number, number, string]),
   ];
   const onLoc = (e: React.SyntheticEvent<HTMLElement>) => jump(Number(e.currentTarget.dataset.r), Number(e.currentTarget.dataset.c));
-  const aiHead = cnt.err ? t("Cần sửa {n} lỗi", { n: cnt.err }) : cnt.warn ? t("Đạt, còn {n} cảnh báo", { n: cnt.warn }) : t("Đạt, sẵn sàng xuất");
+  const aiHead = cnt.err ? t("Cần sửa {n} lỗi", { n: cnt.err }) : cnt.warn ? t("Còn {n} mục Vàng, sửa hoặc ký nhận khi xuất", { n: cnt.warn }) : t("Đạt, sẵn sàng xuất");
 
   /* ---------- thuộc tính ô đang rê ---------- */
   const prop: [string, string][] = (() => {
@@ -1037,9 +1042,9 @@ function Studio() {
                   <div className="pfield">
                     <div className="pfield-head"><label htmlFor="sBack">{t("Kiểu mặt sau")}</label><GuideHint id="mat-sau" /></div>
                     <select id="sBack" className="pselect" value={set.back ?? "float"} onChange={(e) => setSet("back", e.target.value as BackStyle)}>{BACK_STYLES.map(([k, l]) => <option key={k} value={k}>{t(l)}</option>)}</select>
-                    <p className="phelp">{set.back === "bag" ? t("Mặt sau đặc, không kiểm sợi dài mặt sau.") : t("Mắt chim và thang tạm dùng cùng ngưỡng sợi dài mặt sau, chờ thợ xác nhận.")}</p>
+                    <p className="phelp">{set.back === "bag" ? t("Mặt sau bag đặc chưa vẽ trong file .DAT: lưới không kiểm sợi dài, máy chủ vẫn đếm theo file lúc xuất.") : t("Mắt chim và thang tạm dùng cùng ngưỡng sợi dài mặt sau, chờ thợ xác nhận.")}</p>
                   </div>
-                  <ParamField id="sFloat" label={t("Sợi dài mặt sau tối đa")} value={set.fl} min={3} max={9} def={now.fl} unit={t("mũi")} extra={<GuideHint id="float" />}
+                  <ParamField id="sFloat" label={t("Sợi dài mặt sau tối đa")} value={set.fl} min={3} max={Math.max(now.flRange[1], set.fl)} def={now.fl} unit={t("mũi")} extra={<GuideHint id="float" />}
                     help={t("Sợi trôi mặt sau dài hơn N mũi thì báo. Mặc định {gauge}: {fl} (khoảng {a}–{b}, số tạm).", { gauge: P.gauge, fl: now.fl, a: now.flRange[0], b: now.flRange[1] })} onChange={(v) => setSet("fl", v)} />
                 </section>
                 <section className="pgroup" aria-labelledby="pg-cell">
@@ -1084,7 +1089,7 @@ function Studio() {
                 </div>
                 <div className="segbar" aria-hidden="true">{([["e", cnt.err], ["w", cnt.warn], ["v", cnt.info], ["o", cnt.ok]] as const).filter((s) => s[1]).map((s) => <i key={s[0]} className={s[0]} style={{ flex: s[1] }} />)}</div>
                 <div className="fchips" role="group" aria-label={t("Lọc kết quả")}>
-                  {([["all", "Tất cả", items.length], ["err", "Lỗi", cnt.err], ["warn", "Cảnh báo", cnt.warn], ["info", "Cần xác minh", cnt.info], ["ok", "Đạt", cnt.ok]] as const).filter((f) => f[0] === "all" || f[2]).map((f) => (
+                  {([["all", "Tất cả", items.length], ["err", "Đỏ", cnt.err], ["warn", "Vàng", cnt.warn], ["info", "Tin", cnt.info], ["ok", "Đạt", cnt.ok]] as const).filter((f) => f[0] === "all" || f[2]).map((f) => (
                     <button key={f[0]} className="fchip" aria-pressed={aiFilter === f[0]} onClick={() => { setAiFilter(f[0]); setAiSel(0); }}>{t(f[1])} <b>{f[2]}</b></button>
                   ))}
                 </div>
@@ -1124,7 +1129,7 @@ function Studio() {
                 <div className="tw" style={{ maxHeight: 240, overflow: "auto" }}><table className="loc"><thead><tr><th>{t("Mức")}</th><th>{t("Hàng")}</th><th>{t("Kim")}</th><th>{t("Nội dung")}</th></tr></thead><tbody>
                   {locRows.length ? locRows.slice(0, 60).map((r, i) => (
                     <tr key={i} tabIndex={0} data-r={r[1]} data-c={r[2]} onClick={onLoc} onKeyDown={(e) => { if (e.key === "Enter") onLoc(e); }}>
-                      <td><span className={"pill " + r[0]}>{r[0] === "err" ? t("Lỗi") : t("Cảnh báo")}</span></td><td className="mono">{rowNo(P, r[1])}</td><td className="mono">{r[2] + 1}</td><td>{r[3]}</td>
+                      <td><span className={"pill " + r[0]}>{t(LAB[r[0]])}</span></td><td className="mono">{rowNo(P, r[1])}</td><td className="mono">{r[2] + 1}</td><td>{r[3]}</td>
                     </tr>
                   )) : <tr><td colSpan={4} className="muted">{t("Không có vị trí lỗi.")}</td></tr>}
                 </tbody></table></div>

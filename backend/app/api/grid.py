@@ -132,6 +132,7 @@ class CheckRequest(BaseModel):
     min_cluster: int | None = Field(None, ge=1, description="Ghi đè A_min (tuỳ chọn)")
     back_style: Literal["float", "birdseye", "ladder", "bag"] = Field(
         "float", description="Kiểu mặt sau (K8): mỗi kiểu một ngưỡng float; bag không kiểm float")
+    stitches: list[list[int]] | None = Field(None, description="Lớp mũi cùng khổ (tuỳ chọn): mũi bắt sợi chia ngắn sợi dài")
 
 
 @router.post("/grid/check")
@@ -155,7 +156,9 @@ def grid_check(req: CheckRequest) -> dict:
         # Ghi đè mức mặc định thì giới hạn cứng không được thấp hơn
         limits = replace(limits, max_float_hard=max(limits.max_float_hard, limits.max_float),
                          max_colors_hard=max(limits.max_colors_hard, limits.max_colors))
-    issues = check_grid(grid, limits)
+    if req.stitches is not None and (len(req.stitches) != grid.shape[0] or any(len(r) != width for r in req.stitches)):
+        raise HTTPException(status_code=422, detail="Lớp mũi phải cùng khổ với grid")
+    issues = check_grid(grid, limits, None if req.stitches is None else np.array(req.stitches, dtype=int))
     return {
         "rows": grid.shape[0],
         "needles": grid.shape[1],

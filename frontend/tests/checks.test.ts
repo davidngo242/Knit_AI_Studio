@@ -7,7 +7,7 @@ import { toGauge, type MachinePreset } from "@/lib/api";
 import { translate } from "@/lib/i18n";
 import { checkGrid, rowNo } from "@/lib/knit/checks";
 import { FALLBACK_GAUGES } from "@/lib/knit/constants";
-import { autoTuck, computeGrid, hex2, stitchBase } from "@/lib/knit/engine";
+import { autoTuck, computeGrid, fixTucks, hex2, stitchBase } from "@/lib/knit/engine";
 import type { BackStyle, Edit, GaugeId, GridResult, PieceId, Project, RGB, Settings } from "@/lib/knit/types";
 
 const SAMPLE_HEX = ["#1f3a5f", "#efe6d2", "#d9a441", "#b3362f", "#2f6b3a", "#9b7fcf"];
@@ -112,7 +112,7 @@ test("empty grids (0x0, 0x2, 2x0) do not throw and are blocked as err (AG-008)",
 });
 
 for (const gauge of ["7G", "12G"] as GaugeId[]) {
-  test(`single stitch (1x1) on ${gauge}: clean when knit stitch=1, rib warning when stitch=2`, () => {
+  test(`single stitch (1x1) on ${gauge}: clean when knit stitch=1, rib note when stitch=2`, () => {
     const G = FALLBACK_GAUGES[gauge];
     const P = makeProject([[0]], { gauge });
     const set = makeSettings(gauge);
@@ -133,13 +133,13 @@ for (const gauge of ["7G", "12G"] as GaugeId[]) {
     assert.equal(badRibGrid.ribBad, 1);
     const ribIssues = checkGrid(P, badRibGrid, set, G, false, 0);
     const ribIssue = byTitle(ribIssues, "Bo 1×1");
-    assert.equal(ribIssue?.l, "warn");
+    assert.equal(ribIssue?.l, "info");
     assert.equal(ribIssue?.kind, "rib");
     assert.equal(ribIssue?.params?.count, 1);
   });
 }
 
-test("7G float boundaries: exact threshold 4 (ok), 5 (warn), 6 (err > hard range)", () => {
+test("7G float boundaries: exact threshold 4 (ok), 5 and 6 (warn: always yellow)", () => {
   const G = FALLBACK_GAUGES["7G"];
   const set = makeSettings("7G");
 
@@ -157,16 +157,16 @@ test("7G float boundaries: exact threshold 4 (ok), 5 (warn), 6 (err > hard range
   assert.equal(iss5?.kind, "float");
   assert.deepEqual(iss5?.params, { count: 1, limit: 4, value: 5, row: 1, needle: 2 });
 
-  // AG-003: floats above the hard range G.flRange[1] (5) are blocking, like locate.py
+  // spec A5 23/12: a long float is yellow at any length, like locate.py
   const over6 = makeProject([[0, 1, 1, 1, 1, 1, 1, 0]], { gauge: "7G" });
   const g6 = computeGrid(over6, set, [], []);
   assert.deepEqual(g6.list, [[0, 1, 6]]);
   const iss6 = byTitle(checkGrid(over6, g6, set, G, false, 0), "Sợi dài mặt sau");
-  assert.equal(iss6?.l, "err");
+  assert.equal(iss6?.l, "warn");
   assert.equal(iss6?.params?.value, 6);
 });
 
-test("12G float boundaries: exact threshold 6 (ok), 7 (warn), 8 (err > hard range)", () => {
+test("12G float boundaries: exact threshold 6 (ok), 7 and 8 (warn: always yellow)", () => {
   const G = FALLBACK_GAUGES["12G"];
   const set = makeSettings("12G");
 
@@ -185,7 +185,7 @@ test("12G float boundaries: exact threshold 6 (ok), 7 (warn), 8 (err > hard rang
   const over8 = makeProject([[0, 1, 1, 1, 1, 1, 1, 1, 1, 0]], { gauge: "12G" });
   const g8 = computeGrid(over8, set, [], []);
   assert.deepEqual(g8.list, [[0, 1, 8]]);
-  assert.equal(byTitle(checkGrid(over8, g8, set, G, false, 0), "Sợi dài mặt sau")?.l, "err");
+  assert.equal(byTitle(checkGrid(over8, g8, set, G, false, 0), "Sợi dài mặt sau")?.l, "warn");
 });
 
 test("back styles: bag suppresses floats in computeGrid, birdseye/ladder still check floats", () => {
@@ -196,24 +196,24 @@ test("back styles: bag suppresses floats in computeGrid, birdseye/ladder still c
     const set = makeSettings("7G", { back });
     const g = computeGrid(P, set, [], []);
     assert.equal(g.list.length, 1);
-    assert.equal(byTitle(checkGrid(P, g, set, G, false, 0), "Sợi dài mặt sau")?.l, "err"); // length 6 > hard 5
+    assert.equal(byTitle(checkGrid(P, g, set, G, false, 0), "Sợi dài mặt sau")?.l, "warn");
   }
 
   const bagSet = makeSettings("7G", { back: "bag" });
   const gBag = computeGrid(P, bagSet, [], []);
   assert.deepEqual(gBag.list, []);
   const bagIssue = byTitle(checkGrid(P, gBag, bagSet, G, false, 0), "Sợi dài mặt sau");
-  assert.equal(bagIssue?.l, "ok");
-  assert.equal(bagIssue?.d, "Mặt sau bag đặc, không kiểm sợi dài mặt sau.");
+  assert.equal(bagIssue?.l, "info");
+  assert.equal(bagIssue?.d, "Mặt sau bag đặc chưa vẽ trong file .DAT: lưới không kiểm sợi dài, máy chủ vẫn đếm theo file lúc xuất.");
 
   // AG-008: a non-empty g.list passed with back="bag" is still not float-checked
   const prePopulated: GridResult = { ...gBag, list: [[0, 1, 6]] };
   const bagConflict = byTitle(checkGrid(P, prePopulated, bagSet, G, false, 0), "Sợi dài mặt sau");
-  assert.equal(bagConflict?.l, "ok");
-  assert.equal(bagConflict?.d, "Mặt sau bag đặc, không kiểm sợi dài mặt sau.");
+  assert.equal(bagConflict?.l, "info");
+  assert.equal(bagConflict?.d, "Mặt sau bag đặc chưa vẽ trong file .DAT: lưới không kiểm sợi dài, máy chủ vẫn đếm theo file lúc xuất.");
 });
 
-test("tuck stitches split floats; adjacent tucks (11/12) emit blocking error", () => {
+test("tuck stitches split floats; adjacent tucks (11/12) are yellow", () => {
   const G = FALLBACK_GAUGES["7G"];
   const P = makeProject([[0, 1, 1, 1, 1, 1, 1, 0]], { gauge: "7G" });
   const set = makeSettings("7G");
@@ -231,7 +231,7 @@ test("tuck stitches split floats; adjacent tucks (11/12) emit blocking error", (
   assert.deepEqual(afterAuto.list, []);
   assert.deepEqual(afterAuto.adj, []);
 
-  // Adjacent tucks (11 then 12) trigger err with kind="adjacent_tuck"
+  // Adjacent tucks (11 then 12) trigger warn with kind="adjacent_tuck"
   const adjSedits: Edit[] = [
     [0, 3, 11],
     [0, 4, 12],
@@ -239,7 +239,7 @@ test("tuck stitches split floats; adjacent tucks (11/12) emit blocking error", (
   const adjGrid = computeGrid(P, set, [], adjSedits);
   assert.deepEqual(adjGrid.adj, [[0, 4]]);
   const adjIssue = byTitle(checkGrid(P, adjGrid, set, G, false, 0), "Mũi bắt sợi liền nhau");
-  assert.equal(adjIssue?.l, "err");
+  assert.equal(adjIssue?.l, "warn");
   assert.equal(adjIssue?.act, "adj");
   assert.equal(adjIssue?.kind, "adjacent_tuck");
   assert.deepEqual(adjIssue?.params, { count: 1, row: 1, needle: 5 });
@@ -279,7 +279,7 @@ test("bed width limits for 7G (336) and 12G (576)", () => {
   }
 });
 
-test("row colors check warns above G.colorsDefault (3) and flags above G.maxColors (4) as err", () => {
+test("row colors check notes above G.colorsDefault (3) and flags above G.maxColors (4) as err", () => {
   const G = FALLBACK_GAUGES["12G"];
   const set = makeSettings("12G");
 
@@ -292,7 +292,7 @@ test("row colors check warns above G.colorsDefault (3) and flags above G.maxColo
   const g4 = computeGrid(p4, set, [], []);
   assert.equal(g4.maxc, 4);
   const warnCol = byTitle(checkGrid(p4, g4, set, G, false, 0), "Số màu mỗi hàng");
-  assert.equal(warnCol?.l, "warn");
+  assert.equal(warnCol?.l, "info");
   assert.equal(warnCol?.kind, "row_colors");
   assert.deepEqual(warnCol?.params, { value: 4, limit: 3 });
   const enWarn = checkGrid(p4, g4, set, G, false, 0, (vi, vars) => translate("en", vi, vars)).find((i) => i.t === "Colours per row");
@@ -333,27 +333,27 @@ test("shaped piece, expert manual edits count, and English translation output", 
 // ---- xfail (todo) tests for known AG bugs ----
 
 test(
-  "float exceeding hard range (7G gap=6, 12G gap=8) should block export as err",
+  "float exceeding hard range (7G gap=6, 12G gap=8) is yellow, not blocking",
   () => {
     const g7 = FALLBACK_GAUGES["7G"];
     const p7 = makeProject([[0, 1, 1, 1, 1, 1, 1, 0]], { gauge: "7G" });
     const iss7 = byTitle(checkGrid(p7, computeGrid(p7, makeSettings("7G"), [], []), makeSettings("7G"), g7, false, 0), "Sợi dài mặt sau");
-    assert.equal(iss7?.l, "err");
+    assert.equal(iss7?.l, "warn");
 
     const g12 = FALLBACK_GAUGES["12G"];
     const p12 = makeProject([[0, 1, 1, 1, 1, 1, 1, 1, 1, 0]], { gauge: "12G" });
     const iss12 = byTitle(checkGrid(p12, computeGrid(p12, makeSettings("12G"), [], []), makeSettings("12G"), g12, false, 0), "Sợi dài mặt sau");
-    assert.equal(iss12?.l, "err");
+    assert.equal(iss12?.l, "warn");
   },
 );
 
-test("4 colors in one row (> soft default 3, <= hard 4) should emit warn/info matching backend locate.py", () => {
+test("4 colors in one row (> soft default 3, <= hard 4) should emit info matching backend locate.py", () => {
   const G = FALLBACK_GAUGES["12G"];
   const set = makeSettings("12G");
   const P = makeProject([[0, 1, 2, 3]], { gauge: "12G", paletteSize: 4 });
   const colIssue = byTitle(checkGrid(P, computeGrid(P, set, [], []), set, G, false, 0), "Số màu mỗi hàng");
   assert.notEqual(colIssue?.l, "ok");
-  assert.equal(colIssue?.l, "warn");
+  assert.equal(colIssue?.l, "info");
 });
 
 test("computeGrid should sort g.list by (row, start) so checks.ts reports the earliest needle", () => {
@@ -381,7 +381,7 @@ test(
     const pBag = makeProject([[0, 1, 1, 1, 1, 1, 0]], { gauge: "7G" });
     const bagSet = makeSettings("7G", { back: "bag" });
     const prePopulated: GridResult = { ...computeGrid(pBag, bagSet, [], []), list: [[0, 1, 5]] };
-    assert.equal(byTitle(checkGrid(pBag, prePopulated, bagSet, G, false, 0), "Sợi dài mặt sau")?.l, "ok");
+    assert.equal(byTitle(checkGrid(pBag, prePopulated, bagSet, G, false, 0), "Sợi dài mặt sau")?.l, "info");
   },
 );
 
@@ -402,12 +402,50 @@ test("toGauge should preserve per-back-style float_limits from MachinePreset", (
 });
 
 
-test("AG-098: control codes on the stitch layer block the export, code 99 only warns", () => {
+test("AG-098: control codes on the stitch layer block the export, code 99 is only noted", () => {
   const P = makeProject([[0, 0, 0, 0], [0, 0, 0, 0]], { gauge: "12G" }), set = makeSettings("12G"), G = FALLBACK_GAUGES["12G"];
   const check = (sedits: Edit[]) => byTitle(checkGrid(P, computeGrid(P, set, [], sedits), set, G, false, 0), "Mã điều khiển");
   assert.equal(check([]), undefined);
-  assert.equal(check([[0, 1, 99]])?.l, "warn");
+  assert.equal(check([[0, 1, 99]])?.l, "info");
   const err = check([[0, 1, 99], [1, 2, 243], [1, 3, 231]]);
   assert.equal(err?.l, "err");
   assert.match(err?.d ?? "", /2 ô.*231, 243.*hàng 1, kim 3/);
+});
+
+test("AG-111: a 2xx code outside the table is yellow, any other code without a name blocks", () => {
+  const P = makeProject([[0, 0, 0, 0], [0, 0, 0, 0]], { gauge: "12G" }), set = makeSettings("12G"), G = FALLBACK_GAUGES["12G"];
+  const check = (sedits: Edit[]) => checkGrid(P, computeGrid(P, set, [], sedits), set, G, false, 0).filter((i) => i.l === "err" || i.l === "warn").map((i) => [i.l, i.t]);
+  assert.deepEqual(check([[0, 1, 200]]), [["warn", "Mã 2xx ngoài bảng"]]);
+  assert.deepEqual(check([[0, 1, 21]]), [["err", "Mã ngoài bảng"]]);
+  assert.deepEqual(check([[0, 1, 150]]), [["err", "Mã điều khiển"]]);
+});
+
+const FAR = [0, ...Array(12).fill(1), 0]; // colour 0 floats over needles 1..12
+
+test("AG-108: automatic tucks follow the hand stitch and leave other hand codes alone", () => {
+  const P = makeProject([Array(14).fill(0), Array(14).fill(0), FAR, Array(14).fill(0), Array(14).fill(0)], { gauge: "12G" }), set = makeSettings("12G");
+  const [[r, c, code]] = autoTuck(P, set, [], []);
+  assert.deepEqual([r, code], [2, 11]);
+  const hand2: Edit[] = [[r, c, 2]], g2 = computeGrid(P, set, [], [...hand2, ...autoTuck(P, set, [], hand2)]);
+  assert.deepEqual([g2.S[r][c], g2.U[r][c], g2.list, g2.lost, g2.bed], [12, 2, [], [], []]); // still knits code 2 under the tuck
+  const cable: Edit[] = [[r, c - 1, 20], [r, c, 20], [r, c + 1, 20]], g20 = computeGrid(P, set, [], [...cable, ...autoTuck(P, set, [], cable)]);
+  assert.deepEqual([g20.S[r].slice(c - 1, c + 2), g20.list], [[20, 20, 20], []]);
+});
+
+test("AG-108, AG-109: old automatic tucks on the wrong bed or over a hand stitch are offered a fix", () => {
+  const P = makeProject([Array(14).fill(0), Array(14).fill(0), FAR, Array(14).fill(0), Array(14).fill(0)], { gauge: "12G", rib: "hem", ribN: 3 }), set = makeSettings("12G"), G = FALLBACK_GAUGES["12G"];
+  // rib rows: odd needles knit code 2, so 11 on needle 5 is on the wrong bed; the hand stitch 20 on needle 9 was covered
+  const old: Edit[] = [[2, 5, 11, 1], [2, 9, 20], [2, 9, 12]], g = computeGrid(P, set, [], old), found = checkGrid(P, g, set, G, false, 0);
+  assert.deepEqual([g.bed, g.lost], [[[2, 5]], [[2, 9, 20]]]);
+  assert.deepEqual(["Mũi bắt sợi sai giường", "Mũi sửa tay bị đè"].map((x) => byTitle(found, x)?.l), ["warn", "info"]);
+  const add = fixTucks(g, old), after = computeGrid(P, set, [], [...old, ...add]);
+  assert.deepEqual(add, [[2, 5, 12, 1], [2, 9, 20]]);
+  assert.deepEqual([after.bed, after.lost], [[], []]);
+});
+
+test("AG-107: a colour that passes rib needles of code 2 is reported, a plain body or a one-colour rib is not", () => {
+  const row = [0, 0, 1, 1, 1, 0, 0, 0], plain = Array(8).fill(0), G = FALLBACK_GAUGES["12G"], set = makeSettings("12G");
+  const P = makeProject([row, plain, row, plain], { gauge: "12G", rib: "hem", ribN: 2 }), g = computeGrid(P, set, [], []);
+  assert.deepEqual(g.front, [[2, 3, 3]]);
+  assert.equal(byTitle(checkGrid(P, g, set, G, false, 0), "Sợi lộ mặt phải")?.l, "warn");
 });

@@ -52,10 +52,10 @@ def test_shared_knit_check_case_python(case):
 
     # Check documented divergences on Python's side explicitly
     if div_kind == "row_colors_soft_limit":
-        assert any(i.code == "ROW_COLORS" and i.severity == "verify" for i in issues)
+        assert any(i.code == "ROW_COLORS" and i.severity == "info" for i in issues)
     elif div_kind == "row_numbering":
         float_issues = [i for i in issues if i.code == "FLOAT"]
-        assert [(i.row, i.severity) for i in float_issues] == [(2, "error"), (1, "verify")]
+        assert [(i.row, i.severity) for i in float_issues] == [(2, "warning"), (1, "warning")]
     elif div_kind == "float_sort_order":
         assert [f.start for f in floats] == [1, 8]
 

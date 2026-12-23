@@ -707,3 +707,7 @@ table.loc tbody tr{cursor:pointer}table.loc tbody tr:hover{background:var(--acce
 .a3-dl dt{color:var(--muted)}.a3-dl dd{margin:0;font-weight:600;text-align:right}
 .a3-dl .w{color:var(--warn)}.a3-dl .o{color:var(--ok)}
 @container (max-width:760px){.a3-grid,.a3-flat{grid-template-columns:minmax(0,1fr)}.a3-stage{height:64vh;min-height:380px}.a3-side{height:auto;min-height:0}}
+.signbox{margin:12px 0 0;padding:12px;border:1px solid var(--warn-border);border-radius:10px;display:grid;gap:10px;min-width:0}
+.signbox legend{padding:0 6px;font-weight:700;font-size:14px}
+.signbox p{margin:0;font-size:13px}
+.signbox .btn{justify-self:start}

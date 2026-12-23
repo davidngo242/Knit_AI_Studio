@@ -47,7 +47,7 @@ function placesOf(i: Issue, doc: Doc, c: GridResult, G: GaugeInfo): [number, num
       const over = c.m.map((row) => new Set(row.filter((v) => v >= 0)).size > (i.params?.limit ?? G.maxColors));
       return over.flatMap((on, r): [number, number][] => (on && !over[r - 1] ? [[r, doc.P.W >> 1]] : []));
     }
-    default: return i.params?.row ? [[doc.P.H - i.params.row, (i.params.needle ?? 1) - 1]] : [];
+    default: return i.at ?? (i.params?.row ? [[doc.P.H - i.params.row, (i.params.needle ?? 1) - 1]] : []);
   }
 }
 
@@ -69,8 +69,8 @@ export function packageOf(f: Fabric, g: Garment, code: string, machine: string):
   const notes = [...(count > 1 ? [`Dệt ${count} chiếc.`] : []), ...(f.key === "collar" ? ["Bo cổ: bo 1×1 dệt phẳng, cỡ và cách ráp là số tạm, chờ xưởng."] : uncut ? ["Cổ chưa khoét trong file .DAT: khoét theo đường cổ của mảnh khi ráp (số tạm)."] : [])];
   return {
     project_id: null, name: `${g.name.trim().slice(0, 22) || "Áo 3D"} ${g.size} ${NAMES[f.key]}`, customer: P.customer, yarn_type: "", code, piece: NAMES[f.key], gauge: P.gauge, density: f.density, machine, count,
-    wcm: P.wcm, hcm: P.hcm, grid: calc.m, stitches: calc.S, base_stitches: P.sbase, back: set.back ?? "float", palette: P.pal.slice(0, k), color_names: P.names.slice(0, k),
+    wcm: P.wcm, hcm: P.hcm, grid: calc.m, stitches: calc.S, base_stitches: calc.U, back: set.back ?? "float", palette: P.pal.slice(0, k), color_names: P.names.slice(0, k),
     yarn_codes: Array.from({ length: k }, (_, i) => yarn[i] ?? ""), float_limit: set.fl, float_count: calc.list.length,
-    warnings: [...notes, ...f.found.map((w) => `${w.t}: ${w.d}`)].slice(0, 20), origin: `Áo 3D · size ${g.size}`, mockup_png: null,
+    warnings: [...notes, ...f.found.filter((w) => !w.server).map((w) => `${w.t}: ${w.d}`)].slice(0, 20), origin: `Áo 3D · size ${g.size}`, mockup_png: null,
   };
 }

@@ -2,10 +2,12 @@
 
 import { useMemo, useState } from "react";
 import Icon from "../Icon";
+import SignBox from "../SignBox";
+import { useServerCheck } from "../useServerCheck";
 import { hhmm, startNewWizard, useApp, vn } from "../store";
 import { errorText, exportPackage } from "@/lib/api";
 import { AUTO_TUCK_LABEL, BMP_INDEX_OFFSET, MACHINES, pieceOf } from "@/lib/knit/constants";
-import { autoTuck, computeGrid, hex2 } from "@/lib/knit/engine";
+import { autoTuck, computeGrid, fixTucks, hex2 } from "@/lib/knit/engine";
 import { overNote, say } from "@/lib/knit/handwork";
 import { packageOfDoc } from "@/lib/knit/package";
 import { pinDiff, pinned } from "@/lib/knit/pins";
@@ -13,8 +15,10 @@ import { simTo } from "@/lib/knit/render";
 import { saveDoc } from "@/lib/knit/docio";
 import { checkGrid } from "@/lib/knit/checks";
 import { originText, useLang } from "@/lib/i18n";
+import { datText } from "@/lib/i18n/dat";
+import { mustSign, redOf, signOf, yellowOf, type SignText } from "@/lib/knit/sign";
 
-const LBL = { ok: "Đạt", warn: "Xem lại", err: "Lỗi chặn xuất", info: "Cần xác minh" } as const; // dịch khi hiển thị
+const LBL = { ok: "Đạt", warn: "Vàng", err: "Đỏ", info: "Tin" } as const; // dịch khi hiển thị
 const clean = (s: string, n: number) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, n);
 /** Tên file theo quy ước xưởng: <cỡ kim>-<mã bài>-<Tên bài>, ví dụ 12G-A1-TAYTREN (khớp backend export_basename). */
 const baseName = (gauge: string, code: string, name: string) => [clean(gauge, 4), clean(code, 20), clean(name, 40)].filter(Boolean).join("-") || "KNITAI";
@@ -27,8 +31,8 @@ type ExportGrid = NonNullable<ReturnType<typeof computeGrid>>;
 export default function ExportView() {
   const app = useApp();
   const { t } = useLang();
-  const doc = app.doc;
-  const g = useMemo(() => (doc ? computeGrid(doc.P, doc.set, doc.edits, doc.sedits) : null), [doc]);
+  const doc = app.doc, P = doc?.P, set = doc?.set, edits = doc?.edits, sedits = doc?.sedits; // gõ mã sợi không tính lại lưới
+  const g = useMemo(() => (P && set && edits && sedits ? computeGrid(P, set, edits, sedits) : null), [P, set, edits, sedits]);
 
   const subtitle = doc && g
     ? <>{doc.P.name} · {doc.P.gauge} · {t("{w} kim × {h} hàng", { w: doc.P.W, h: doc.P.H })}{app.dirty ? " · " + t("có thay đổi chưa lưu (sẽ lưu khi tạo gói)") : ""}</>
@@ -75,19 +79,29 @@ function StudioExportPanel({ doc, g }: { doc: ExportDoc; g: ExportGrid }) {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<{ name: string; size: number; url: string } | null>(null);
   const [err, setErr] = useState("");
-  const P = doc.P, now = app.gauges[P.gauge], G = pinned(now, P.pins), older = pinDiff(G, now, t); // kiểm theo hồ sơ máy hiện tại, mật độ theo mẫu
+  const { P, set } = doc, now = app.gauges[P.gauge], G = pinned(now, P.pins), older = pinDiff(G, now, t); // kiểm theo hồ sơ máy hiện tại, mật độ theo mẫu
   // Bản theo ngôn ngữ đang chọn để hiển thị; bản tiếng Việt cho phiếu do packageOfDoc soạn
   const keep = checkGrid(P, g, doc.set, now, false, 0).map((c) => c.t !== "Hình mảnh");
   const L = checkGrid(P, g, doc.set, now, false, 0, t).filter((_, i) => keep[i]);
   const blockN = L.filter((c) => c.l === "err").length;
-  const block = blockN > 0;
-  const warnN = L.filter((c) => c.l === "warn").length, infoN = L.filter((c) => c.l === "info").length;
+  /* Máy chủ kiểm trên đúng bản vẽ sẽ xuất: mục Vàng phải ký nhận mới tạo được gói. */
+  const [sign, setSign] = useState<SignText>({ name: "", reason: "" });
+  const pieces = useMemo(() => [packageOfDoc({ P, set, yarn: [] }, g, now, { project_id: null, machine: MACHINES[0].id, mockup_png: null })], [P, set, g, now]);
+  const server = useServerCheck(pieces, app.online), found = server.out?.[0].findings;
+  const reds = redOf(found), yellows = yellowOf(found), unsigned = mustSign(found, sign);
+  const block = blockN > 0 || reds.length > 0;
+  const infoN = L.filter((c) => c.l === "info").length;
   const nm = baseName(P.gauge, code, P.name);
 
   const fixTuck = () => {
     const add = autoTuck(P, doc.set, doc.edits, doc.sedits), sedits = [...doc.sedits, ...add];
     app.updateDoc({ ...doc, sedits });
     app.toast(add.length ? say(t("Engine đã chèn {n} mũi bắt sợi, danh sách đã cập nhật", { n: add.length }), overNote(doc.sedits, sedits, t)) : t("Không chèn được thêm mũi bắt sợi"));
+  };
+  const fixBed = () => {
+    const add = fixTucks(g, doc.sedits);
+    app.updateDoc({ ...doc, sedits: [...doc.sedits, ...add] });
+    app.toast(t("Đã đặt lại {n} mũi bắt sợi", { n: add.length }));
   };
   const setYarn = (i: number, v: string) => {
     const y = doc.yarn.slice(); y[i] = v.slice(0, 40);
@@ -101,7 +115,7 @@ function StudioExportPanel({ doc, g }: { doc: ExportDoc; g: ExportGrid }) {
       const id = await saveDoc(doc, G); // lưu trước để thư viện có bản mới nhất
       const sim = document.createElement("canvas");
       simTo(sim, P, g, Math.min(1400, P.W * 6), doc.set.ratio);
-      const { blob, name } = await exportPackage(packageOfDoc(doc, g, now, { project_id: id, yarn_type: yarnType.trim(), code: code.trim(), machine, mockup_png: sim.toDataURL("image/png") }));
+      const { blob, name } = await exportPackage({ ...packageOfDoc(doc, g, now, { project_id: id, yarn_type: yarnType.trim(), code: code.trim(), machine, mockup_png: sim.toDataURL("image/png") }), sign: signOf(found, sign) });
       if (done) URL.revokeObjectURL(done.url);
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
@@ -111,22 +125,23 @@ function StudioExportPanel({ doc, g }: { doc: ExportDoc; g: ExportGrid }) {
       setDone({ name, size: blob.size, url });
       app.toast(t("Gói đã sẵn sàng, đang tải về"));
     } catch (e) {
-      setErr(errorText(e, t, t("Không tạo được gói")));
+      setErr(datText(errorText(e, t, t("Không tạo được gói")), lang));
     } finally { setBusy(false); }
   };
 
   return (
     <div className="xgrid">
         <div className="panel"><h2>{t("Kiểm tra trước khi gửi thợ máy")}</h2>
-          <p className="muted" style={{ margin: "-6px 0 12px", fontSize: 13 }}>{t("Xanh: đạt. Vàng: nên xem lại. Đỏ: phải sửa mới tải được. Danh sách do engine tính lại từ lưới.")}</p>
+          <p className="muted" style={{ margin: "-6px 0 12px", fontSize: 13 }}>{t("Đỏ: phải sửa. Vàng: sửa hoặc ký nhận. Tin: để biết. Danh sách này tính từ lưới, máy chủ kiểm lại trên file .DAT sẽ xuất.")}</p>
           <div className="chk">
             {L.map((c) => (
               <div key={c.t}>
                 <span className={"pill " + c.l}>{t(LBL[c.l])}</span>
                 <span><b>{c.t}</b><p>{c.d}</p></span>
-                {(c.act === "apply" || c.act === "adj" || c.l === "err") && (
+                {(c.act || c.l === "err") && (
                   <span className="acts">
                     {c.act === "apply" && <button className="btn sm" onClick={fixTuck}>{t(AUTO_TUCK_LABEL)}</button>}
+                    {c.act === "bed" && <button className="btn sm" onClick={fixBed}>{t("Đặt lại đúng giường")}</button>}
                     <a className="btn sm" href="#studio">{t("Mở trong Studio để sửa")}</a>
                   </span>
                 )}
@@ -154,15 +169,20 @@ function StudioExportPanel({ doc, g }: { doc: ExportDoc; g: ExportGrid }) {
               <li><span title={`${nm}-luoi.json`}>{breakFileName(`${nm}-luoi.json`)}</span><span className="muted">{t("lưới + bảng màu để nạp lại")}</span></li>
             </ul>
             {(doc.set.back ?? "float") !== "float" && <p className="muted" style={{ margin: "10px 0 0", fontSize: 13 }}>{t("Kiểu mặt sau đang chọn chưa vẽ trong file .DAT, thợ phải dựng trong KnitPaint. Phiếu đếm sợi dài theo file.")}</p>}
-            <div style={{ marginTop: 12 }}>
-              {block ? <div className="block err" id="xBlockMsg"><Icon n="alert" /><span>{t("Còn {n} lỗi chặn, sửa xong mới tải được", { n: blockN })}</span></div>
-                : warnN ? <div className="block warn"><Icon n="alert" /><span>{t("Tải được, nhưng còn mục vàng nên xem lại trước khi gửi thợ máy.")}</span></div>
-                : infoN ? <div className="block info"><Icon n="info" /><span>{t("Tải được, nhưng còn mục “Cần xác minh”: hỏi thợ máy trước khi dệt.")}</span></div>
+            <SignBox groups={[{ findings: yellows }]} value={sign} onChange={setSign} disabled={busy} />
+            <div style={{ marginTop: 12 }} role="status">
+              {server.checking ? <p className="muted" style={{ margin: 0 }}><span className="spin" /> {t("Máy chủ đang kiểm file sẽ xuất…")}</p>
+                : reds.length ? <div className="block err" id="xBlockMsg"><Icon n="alert" /><span>{reds.map((f) => datText(f.message, lang)).join(" ")}</span></div>
+                : block ? <div className="block err" id="xBlockMsg"><Icon n="alert" /><span>{t("Còn {n} lỗi chặn, sửa xong mới tải được", { n: blockN })}</span></div>
+                : server.err ? <div className="block warn"><Icon n="alert" /><span>{datText(server.err, lang)}</span></div>
+                : unsigned ? <div className="block warn" id="xBlockMsg"><Icon n="alert" /><span>{t("Ghi tên và lý do cho {n} mục Vàng thì mới tạo được gói.", { n: yellows.length })}</span></div>
+                : yellows.length ? <div className="block ok"><Icon n="check" /><span>{t("Đã ký nhận {n} mục Vàng, tạo được gói.", { n: yellows.length })}</span></div>
+                : infoN ? <div className="block info"><Icon n="info" /><span>{t("Tạo được gói. Đọc các mục Tin trước khi gửi thợ máy.")}</span></div>
                 : <div className="block ok"><Icon n="check" /><span>{t("Mọi mục đạt. Sẵn sàng gửi thợ máy.")}</span></div>}
             </div>
             {err && <div className="block err" style={{ marginTop: 10 }} role="alert"><Icon n="alert" /><span>{err}</span></div>}
             <div className="row" style={{ marginTop: 12 }}>
-              <button className="btn primary" onClick={build} disabled={block || busy} aria-describedby={block ? "xBlockMsg" : undefined}>{busy ? <><span className="spin" />{t("Đang tạo gói…")}</> : <><Icon n="down" />{done ? t("Tạo lại gói") : t("Tạo gói .zip")}</>}</button>
+              <button className="btn primary" onClick={build} disabled={block || busy || server.checking || unsigned} aria-describedby={block || unsigned ? "xBlockMsg" : undefined}>{busy ? <><span className="spin" />{t("Đang tạo gói…")}</> : <><Icon n="down" />{done ? t("Tạo lại gói") : t("Tạo gói .zip")}</>}</button>
             </div>
             {done && (
               <div>

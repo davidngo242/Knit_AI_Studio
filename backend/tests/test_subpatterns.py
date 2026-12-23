@@ -117,7 +117,7 @@ def test_api_insert_text_with_check():
     assert j["placed"]["rows"] == 7 and j["placed"]["needles"] == 4 * 5 + 3
     assert j["grid"][0] == [0] * 40 and j["grid"][8] == [0] * 40  # hàng ngoài vùng chữ giữ nguyên
     assert any(1 in row for row in j["grid"][1:8])
-    assert set(j["summary"]) == {"error", "warning", "verify"}
+    assert set(j["summary"]) == {"error", "warning", "info"}
 
 
 def test_api_insert_errors():

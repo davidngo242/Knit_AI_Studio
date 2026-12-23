@@ -1557,6 +1557,7 @@ export const EN: Record<string, string> = {
   "Đã nạp “{name}” vào kho": "Imported “{name}” into the library",
   "Họa tiết có tên thì gõ ở Tạo mẫu mới là tìm thấy (có dấu, không dấu, gõ sai, tiếng Anh). Thêm bằng cách cắt từ .DAT cũ hoặc chuyển từ ảnh. Khối cắt từ .DAT cũ phải đặt tên mới dùng được: bỏ khối là logo hay chữ của khách.": "Named motifs can be found by typing in New design (with or without accents, typos, English). Add them by cutting from old .DAT files or converting an image. Blocks cut from old .DAT files must be named before use: discard blocks that are customer logos or text.",
   "Thêm họa tiết từ ảnh": "Add motif from image",
+  "Ảnh chỉ ra một màu nên không có hình: chọn ảnh có hình khác màu nền rõ hơn, hoặc tăng số kim": "The picture gives a single color, so there is no shape: choose a picture whose shape stands out more from the background, or use more needles",
   "Đã thêm “{name}” vào kho": "Added “{name}” to the library",
   "Kiểm tra mẫu Studio trước khi xuất gói cho thợ máy.": "Check the Studio pattern before exporting the package for the technician.",
   "Ghi chữ vào .DAT có sẵn đã chuyển sang Thư viện mẫu: bấm “Nạp .DAT có sẵn”, rồi mở mẫu .DAT để ghi chữ, xem cỡ và lưu bản mới.": "Writing text into an existing .DAT has moved to the Pattern library: click “Import existing .DAT”, then open the .DAT pattern to add text, check sizes and save new versions.",

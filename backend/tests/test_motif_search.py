@@ -140,6 +140,35 @@ def test_from_image_two_colors():
     assert a[5, 5] == 1 and a[0, 0] == 0 and b.colors[0] != b.colors[1]
 
 
+def _disc(rgb, c, r, color):
+    yy, xx = np.mgrid[:rgb.shape[0], :rgb.shape[1]]
+    rgb[(yy - c[0]) ** 2 + (xx - c[1]) ** 2 <= r * r] = color
+
+
+def test_from_image_two_colors_keeps_outline_and_inner_details():
+    """Cá thân xanh nhạt, lưng xanh đậm, mắt đen: 2 màu vẫn ra trọn dáng, mắt vẫn thấy."""
+    rgb = np.full((240, 240, 3), 255, dtype=np.uint8)
+    _disc(rgb, (120, 120), 90, (115, 200, 235))
+    top = rgb[:100]
+    top[(top != 255).any(axis=2)] = (30, 95, 165)
+    _disc(rgb, (140, 90), 16, (20, 20, 20))
+    b = mb.from_image(rgb, needles=24, n_colors=2)
+    a = np.array(b.cells)
+    assert b.n_colors == 2
+    assert a[5, 12] == 1 and a[18, 12] == 1 and a[0, 0] == 0  # lưng và bụng cùng là hình
+    assert a[14, 9] == 0                                       # mắt không bị thân nuốt
+
+
+def test_from_image_pale_shape_and_blank_picture():
+    rgb = np.full((240, 240, 3), 250, dtype=np.uint8)
+    _disc(rgb, (120, 120), 70, (226, 226, 228))
+    rgb = np.clip(rgb + np.random.default_rng(0).integers(-2, 3, rgb.shape), 0, 255).astype(np.uint8)
+    a = np.array(mb.from_image(rgb, needles=24, n_colors=2).cells)
+    assert a[12, 12] == 1 and a[0, 0] == 0
+    with pytest.raises(ValueError, match="một màu"):
+        mb.from_image(np.full((40, 40, 3), 200, np.uint8), needles=12)
+
+
 # ---------------- kho họa tiết ----------------
 
 def test_seeds_are_searchable_and_expand_concepts():

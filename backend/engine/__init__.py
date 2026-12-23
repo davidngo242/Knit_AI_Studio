@@ -11,8 +11,8 @@ giả và báo float sai):
     5. float_check  – K8: quét RLE phát hiện float (locate.check_grid)
     6. export_pack  – xuất .bmp + Tech Sheet (EX4, EX5)
 K4 (map_to_yarn_palette) có hàm nhưng chưa nối API/UI.
-resample_to_grid và quantize_lab (thu về 1 điểm/mũi rồi K-Means) còn dùng ở motif_blocks (cắt họa tiết
-từ ảnh vào kho).
+Họa tiết từ ảnh vào kho (motif_blocks.from_image) cũng dùng color_vote. resample_to_grid và quantize_lab
+(thu về 1 điểm/mũi rồi K-Means) chỉ còn là đường dự phòng ở đó khi hình quá nhạt so với nền.
 
 Tạo mẫu mới từ ảnh gọi /api/grid/from-image, chỉ lấy bước 1-2 (tắt 3, 4): khử chấm lẻ và số màu đi theo
 từng phương án ở frontend/src/lib/knit/variants.ts. Hình tự vẽ từ mô tả vẫn tách màu trên trình duyệt

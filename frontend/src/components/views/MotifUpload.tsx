@@ -107,15 +107,15 @@ export default function MotifUpload({ name0, gauge, onDone }: { name0: string; g
   const box = drag ?? crop, full = box.w === 1 && box.h === 1;
   const fl = out?.b?.float[gauge];
   return (
-    <div className="field" style={{ marginTop: 8, padding: 10, border: "1px dashed var(--line)", borderRadius: 10 }}>
+    <div className="field" style={{ margin: "4px 0 16px", padding: 14, gap: 10, border: "1px solid var(--line)", borderRadius: 12, background: "var(--surface)" }}>
       <b style={{ fontSize: 13.5 }}>{t("Thêm họa tiết vào kho từ ảnh")}</b>
       <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
         <button className="btn sm" onClick={() => fileRef.current?.click()}><Icon n="upload" /><span className="mu-file">{pic ? pic.name : t("Chọn ảnh")}</span></button>
         <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/bmp" hidden onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
-        <input className="input" style={{ width: 150 }} aria-label={t("Tên họa tiết")} placeholder={t("Tên, ví dụ: tuần lộc")} value={name} maxLength={60} onChange={(e) => setName(e.target.value)} />
-        <input className="input" style={{ width: 200 }} aria-label={t("Từ gọi khác")} placeholder={t("Từ gọi khác, cách nhau dấu phẩy")} value={aliases} maxLength={300} onChange={(e) => setAliases(e.target.value)} />
-        <label className="muted" style={{ fontSize: 12.5 }}>{t("Rộng")} <input className="input mono" style={{ width: 64 }} type="number" min={NEEDLES.min} max={NEEDLES.max} value={width} onChange={(e) => setWidth(e.target.value)} onBlur={() => setWidth(String(needles))} /> {t("kim")}</label>
-        <label className="muted" style={{ fontSize: 12.5 }}>{t("Số màu")} <select className="input" style={{ width: 60 }} value={nColors} onChange={(e) => setNColors(Number(e.target.value))}>{[2, 3, 4].map((n) => <option key={n}>{n}</option>)}</select></label>
+        <input className="input sm" style={{ width: 190 }} aria-label={t("Tên họa tiết")} placeholder={t("Tên, ví dụ: tuần lộc")} value={name} maxLength={60} onChange={(e) => setName(e.target.value)} />
+        <input className="input sm" style={{ width: 270 }} aria-label={t("Từ gọi khác")} placeholder={t("Từ gọi khác, cách nhau dấu phẩy")} value={aliases} maxLength={300} onChange={(e) => setAliases(e.target.value)} />
+        <label className="muted" style={{ fontSize: 12.5 }}>{t("Rộng")} <input className="input sm mono" style={{ width: 72 }} type="number" min={NEEDLES.min} max={NEEDLES.max} value={width} onChange={(e) => setWidth(e.target.value)} onBlur={() => setWidth(String(needles))} /> {t("kim")}</label>
+        <label className="muted" style={{ fontSize: 12.5 }}>{t("Số màu")} <select className="input sm" value={nColors} onChange={(e) => setNColors(Number(e.target.value))}>{[2, 3, 4].map((n) => <option key={n}>{n}</option>)}</select></label>
         <button className="btn sm primary" onClick={save} disabled={busy || (!!pic && !ready)}>{busy ? <><span className="spin" />{t("Đang chuyển…")}</> : t("Thêm vào kho")}</button>
       </div>
       {pic && (

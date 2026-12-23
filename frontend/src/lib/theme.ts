@@ -27,6 +27,9 @@ const subscribe = (f: () => void) => {
   return () => { subs.delete(f); m.removeEventListener("change", f); };
 };
 
+/** Màu đang hiện, đọc một lần (vd chọn nền lưới ban đầu). */
+export const shownTheme = () => snapshot().split(":")[1] as "light" | "dark";
+
 export function setTheme(t: Theme) {
   mem = t;
   try { window.localStorage.setItem(THEME_KEY, t); } catch { /* bỏ qua */ }

@@ -60,7 +60,7 @@ function Shell() {
     ["thu-vien", "lib", t("Thư viện mẫu"), t("Mẫu của xưởng")],
     ["tao-moi", "plus", t("Tạo mẫu mới"), route === "tao-moi" || app.wz.src || app.wz.step > 1 ? t("Đang ở bước {n}/4", { n: app.wz.step }) : t("4 bước, AI gợi ý")],
     ["studio", "pen", "Studio", app.doc ? app.doc.P.name : t("Chưa mở mẫu")],
-    ["ao-3d", "shirt", t("Áo 3D"), t("Đọc ảnh, thử áo, kéo hoa văn")],
+    ["ao-3d", "shirt", t("Áo 3D"), t("Thử áo, kéo hoa văn")],
     ["xuat", "down", t("Xuất xưởng"), app.exportedAt ? t("Đã tạo gói lúc {t}", { t: app.exportedAt }) : t("Kiểm tra và tải gói")],
   ];
   const aiSub = aiTask ? t(aiTask.label.split(" (")[0]) : t("Bộ luật tích hợp");
@@ -111,7 +111,7 @@ function Shell() {
         <div className="brand"><BrandMark /><b className="appbar-name">KnitAI Studio</b></div>
         <span className="sp" />
         <button onClick={() => setLang(lang === "vi" ? "en" : "vi")} aria-label={t("Ngôn ngữ")}>{lang === "vi" ? "EN" : "VI"}</button>
-        <button onClick={() => setTheme(nextTheme)} aria-label={t("Đổi giao diện sáng tối")} title={t("Sáng / tối / theo máy")}>◐</button>
+        <button onClick={() => setTheme(nextTheme)} aria-label={t("Đổi giao diện sáng tối")} title={t("Sáng / tối / theo máy")}><Icon n="contrast" /></button>
         <a href="#cai-dat" style={{ color: "inherit" }} aria-label={t("Cài đặt")}><Icon n="plug" /></a>
         <button onClick={() => openGuide()}><Icon n="info" />{t("Kỹ thuật")}</button>
         <button onClick={() => setHelpOpen((v) => !v)}><Icon n="info" />{t("Giải thích")}</button>

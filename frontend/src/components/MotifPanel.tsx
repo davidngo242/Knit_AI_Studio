@@ -28,16 +28,17 @@ interface Props {
 const REPS: [MotifRep, string][] = [["orig", "Giữ chỗ cũ"], ["one", "Đặt một lần"], ["row", "Lặp một hàng"], ["col", "Lặp một cột"], ["fill", "Lặp kín"]];
 const REP_N = Object.fromEntries(REPS) as Record<MotifRep, string>;
 
-/** Ảnh nhỏ của họa tiết theo bảng màu mẫu. */
-function Thumb({ mo, pal }: { mo: PlacedMotif; pal: string[] }) {
+/** Ảnh nhỏ của họa tiết theo bảng màu mẫu; `ratio` = cao / rộng của một mũi, để hình không bị kéo dài. */
+function Thumb({ mo, pal, ratio }: { mo: PlacedMotif; pal: string[]; ratio: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const cv = ref.current; if (!cv) return;
-    const g = renderMotif(mo), k = Math.max(1, Math.floor(40 / Math.max(mo.w, mo.h)));
-    cv.width = mo.w * k; cv.height = mo.h * k;
+    const g = renderMotif(mo), k = Math.max(2, Math.floor(80 / Math.max(mo.w, mo.h * ratio)));
+    const y = (r: number) => Math.round(r * k * ratio);
+    cv.width = mo.w * k; cv.height = Math.max(1, y(mo.h));
     const x = cv.getContext("2d")!;
-    g.forEach((row, r) => row.forEach((v, c) => { if (v >= 0) { x.fillStyle = pal[v] ?? "#888"; x.fillRect(c * k, r * k, k, k); } }));
-  }, [mo, pal]);
+    g.forEach((row, r) => row.forEach((v, c) => { if (v >= 0) { x.fillStyle = pal[v] ?? "#888"; x.fillRect(c * k, y(r), k, y(r + 1) - y(r)); } }));
+  }, [mo, pal, ratio]);
   return <canvas ref={ref} className="othumb" aria-hidden="true" />;
 }
 
@@ -130,7 +131,7 @@ export default function MotifPanel({ P, G, k, online, sel, onSelect, change, rem
             <div key={x.id} role="listitem" className={"orow" + (x.id === sel?.id ? " on" : "") + (x.hidden ? " off" : "")}>
               <input type="checkbox" checked={marked.includes(x.id)} aria-label={t("Chọn {s} để gộp", { s: label(x.name) })} onChange={(e) => setMarked(e.target.checked ? [...marked, x.id] : marked.filter((y) => y !== x.id))} />
               <button className="osel" aria-pressed={x.id === sel?.id} onClick={() => onSelect(x.id === sel?.id ? null : x.id)}>
-                <Thumb mo={x} pal={P.pal} />
+                <Thumb mo={x} pal={P.pal} ratio={G.npc / G.rpc} />
                 <span><b>{label(x.name)}</b>{x.rep === "orig" && (x.inst?.length ?? 1) > 1 && <span className="muted"> ×{x.inst!.length}</span>}
                   <small className="muted mono">{x.w}×{x.h} · {t(REP_N[x.rep])}{x.hidden ? " · " + t("ẩn") : ""}</small></span>
               </button>

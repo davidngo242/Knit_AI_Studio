@@ -87,14 +87,14 @@ export default function MotifKho({ online, toast }: { online: boolean | null; to
   };
 
   return (
-    <section style={{ marginTop: 28 }} aria-labelledby="khoT">
+    <section style={{ marginTop: 20 }} aria-labelledby="khoT">
       <h2 id="khoT" style={{ fontSize: 19 }}>{t("Kho họa tiết")}</h2>
-      <p className="muted" style={{ fontSize: 13 }}>{t("Họa tiết có tên thì gõ ở Tạo mẫu mới là tìm thấy (có dấu, không dấu, gõ sai, tiếng Anh). Thêm bằng cách cắt từ .DAT cũ hoặc chuyển từ ảnh. Khối cắt từ .DAT cũ phải đặt tên mới dùng được: bỏ khối là logo hay chữ của khách.")}</p>
-      <div className="row" style={{ gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
+      <p className="muted" style={{ fontSize: 13, margin: "4px 0 14px", maxWidth: "90ch" }}>{t("Họa tiết có tên thì gõ ở Tạo mẫu mới là tìm thấy (có dấu, không dấu, gõ sai, tiếng Anh). Thêm bằng cách cắt từ .DAT cũ hoặc chuyển từ ảnh. Khối cắt từ .DAT cũ phải đặt tên mới dùng được: bỏ khối là logo hay chữ của khách.")}</p>
+      <div className="lib-opts">
         <button className="btn sm" onClick={() => fileRef.current?.click()} disabled={busy}>{busy ? <span className="spin" /> : <Icon n="upload" />}{t("Cắt họa tiết từ .DAT cũ")}</button>
         <button className="btn sm" aria-expanded={fromImage} onClick={() => setFromImage((v) => !v)}><Icon n="plus" />{t("Thêm họa tiết từ ảnh")}</button>
         <input ref={fileRef} type="file" accept=".dat,.DAT" hidden onChange={(e) => { importDat(e.target.files?.[0]); e.target.value = ""; }} />
-        <select className="input" style={{ width: "auto" }} aria-label={t("Cỡ kim")} value={gauge} onChange={(e) => setGauge(e.target.value as GaugeId)}><option>12G</option><option>7G</option></select>
+        <select className="input sm" aria-label={t("Cỡ kim")} value={gauge} onChange={(e) => setGauge(e.target.value as GaugeId)}><option>12G</option><option>7G</option></select>
         <label className="muted" style={{ fontSize: 13 }}><input type="checkbox" checked={verified} onChange={(e) => setVerified(e.target.checked)} /> {t("File này đã dệt đạt ở xưởng")}</label>
       </div>
       {fromImage && (

@@ -168,7 +168,7 @@ export const EN: Record<string, string> = {
   "Đọc và đặt lên áo": "Read and place on garment",
   "Đọc được {n} màu trên nền, hình {w} × {h} cm. Màu đã đổi về sợi gần nhất.": "Read {n} colours on the ground, pattern {w} × {h} cm. Colours were matched to the nearest yarn.",
   "Đọc ảnh và may áo là thuật toán tất định, chạy trên máy này; ảnh không gửi đi đâu.": "Photo reading and garment sewing are deterministic algorithms running on this computer; photos are not sent anywhere.",
-  "Đọc ảnh, thử áo, kéo hoa văn": "Read photos, try on, drag patterns",
+  "Thử áo, kéo hoa văn": "Try on, drag patterns",
   "Đỏ mận": "Plum red",
   "Đỏ tươi": "Bright red",
   "Độ căng": "Stretch",

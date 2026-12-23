@@ -203,7 +203,7 @@ export default function SettingsView() {
       )}
       {data && tab === "list" && (
         <>
-          <div className="seg" role="group" aria-label={t("Lọc loại module")}>
+          <div className="seg" role="group" aria-label={t("Lọc loại module")} style={{ display: "flex", width: "fit-content" }}>
             {([["all", "Tất cả"], ["text", "Chữ"], ["img", "Hình"]] as const).map(([k, n]) => <button key={k} aria-pressed={kind === k} onClick={() => setKind(k)}>{t(n)}</button>)}
           </div>
           {kind !== "img" && <div className="mods" style={{ marginTop: 12 }}>{data.modules.map((m) => <ModuleCard key={m.id} m={m} onChange={change} ops={TEXT_OPS} />)}</div>}

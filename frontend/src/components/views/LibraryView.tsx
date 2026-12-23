@@ -189,8 +189,9 @@ export default function LibraryView({ kho = false }: { kho?: boolean }) {
                   <img className="thumb" src={it.thumb} alt="" />
                 </button>
                 <div className="body">
-                  <div className="row" style={{ justifyContent: "space-between", gap: 6 }}><b>{it.name}</b>{it.kind === "dat" ? (it.verified ? <span className="pill ok">{t("Đã dệt đạt")}</span> : <span className="pill warn">{t("Chưa dệt thử")}</span>) : <span className={"pill " + (it.status === "Đã xuất" ? "ok" : "info")}>{it.status === "Đã xuất" ? t("Đã xuất") : t("Nháp")}</span>}</div>
-                  <span className="meta">{it.customer || t("Chưa có khách")} · {it.gauge} · {it.kind === "dat" ? t("mảnh lớn nhất") : it.kind === "garment" ? t("Cả áo") : t(pieceOf(it.piece).n)} · <span className="mono">{it.needles}×{it.rows}</span> · {fmtDate(it.updated, loc)}</span>
+                  <div className="card-h"><b>{it.name}</b>{it.kind === "dat" ? (it.verified ? <span className="pill ok">{t("Đã dệt đạt")}</span> : <span className="pill warn">{t("Chưa dệt thử")}</span>) : <span className={"pill " + (it.status === "Đã xuất" ? "ok" : "info")}>{it.status === "Đã xuất" ? t("Đã xuất") : t("Nháp")}</span>}</div>
+                  <span className="meta one" title={it.customer || undefined}>{it.customer || t("Chưa có khách")} · {it.kind === "dat" ? t("mảnh lớn nhất") : it.kind === "garment" ? t("Cả áo") : t(pieceOf(it.piece).n)}</span>
+                  <span className="meta">{it.gauge} · <span className="mono">{it.needles}×{it.rows}</span> · {fmtDate(it.updated, loc)}</span>
                   <span className="tags">{it.kind !== "dat" && <span className="chip kind">{it.kind === "garment" ? t("Vẽ 3D") : t("Vẽ kỹ thuật")}</span>}{it.tags.map((tg) => <span className="chip" key={tg}>{SYSTEM_TAGS.has(tg) ? t(tg) : tg}</span>)}</span>
                   <div className="acts">
                     <button className="btn sm primary" onClick={() => open(it, false)} disabled={busy === it.id}>{busy === it.id ? t("Đang mở…") : t("Mở")}</button>

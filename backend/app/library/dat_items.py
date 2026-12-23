@@ -42,6 +42,11 @@ class DatItemError(ValueError):
 
 def _thumb(img) -> str:
     im = dat2png.to_image(img).convert("RGB")
+    # Khung .DAT rộng hơn mảnh nhiều lần (vd 4096×8192): bỏ viền đen quanh bản vẽ, chừa lề, để thấy được mảnh.
+    box = im.getbbox()
+    if box:
+        m = max(4, max(box[2] - box[0], box[3] - box[1]) // 40)
+        im = im.crop((max(0, box[0] - m), max(0, box[1] - m), min(im.width, box[2] + m), min(im.height, box[3] + m)))
     k = max(im.width, im.height) / THUMB_MAX
     if k > 1:
         im = im.resize((max(1, round(im.width / k)), max(1, round(im.height / k))), Image.Resampling.NEAREST)

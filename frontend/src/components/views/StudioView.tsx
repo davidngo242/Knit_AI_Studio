@@ -28,7 +28,7 @@ import { originText, tvi, useLang } from "@/lib/i18n";
 import { checkGrid, rowNo, type Issue, type Level } from "@/lib/knit/checks";
 import { GuideHint, openGuide } from "@/components/Guide";
 import Coach, { replayCoach } from "@/components/Coach";
-import { useTheme } from "@/lib/theme";
+import { shownTheme, useTheme } from "@/lib/theme";
 import { BACK_STYLES, type BackStyle, type Doc, type Edit, type GaugeInfo, type GridResult, type PlacedMotif, type Project } from "@/lib/knit/types";
 
 const CELL = 8;
@@ -111,7 +111,7 @@ function Studio() {
   const P = doc.P, W = P.W, H = P.H, now = app.gauges[P.gauge], G = useMemo(() => pinned(now, P.pins), [now, P.pins]);
   const measured = P.shape?.parts.find((p) => p.id === P.shape!.part)?.reqs[P.shape.size].density;  // số đo riêng ở màn Tính dáng thắng số ghi theo mẫu
   const older = pinDiff(measured ? { ...G, npc: measured.wales / 10, rpc: measured.courses / 10 } : G, now, t);
-  const [cbg, setCbgS] = useState<"grey" | "dark">(() => { try { return localStorage.getItem("knitai.canvasBg") === "dark" ? "dark" : "grey"; } catch { return "grey"; } });
+  const [cbg, setCbgS] = useState<"grey" | "dark">(() => { try { const v = localStorage.getItem("knitai.canvasBg"); return v ? (v === "dark" ? "dark" : "grey") : shownTheme() === "dark" ? "dark" : "grey"; } catch { return "grey"; } });
   const setCbg = (v: "grey" | "dark") => { setCbgS(v); try { localStorage.setItem("knitai.canvasBg", v); } catch { /* bỏ qua: không lưu được thì chỉ mất ghi nhớ */ } };
   const [keysOpen, setKeysOpen] = useState(false);
   const [mode, setModeS] = useState<Mode>("basic");
@@ -553,7 +553,7 @@ function Studio() {
     rrv.width = 44; rrv.height = hh; rrv.style.width = "44px"; rrv.style.height = hh + "px";
     x = rrv.getContext("2d")!; x.clearRect(0, 0, 44, hh); x.fillStyle = fg; x.strokeStyle = line; x.font = "10px sans-serif"; x.textBaseline = "middle"; x.textAlign = "right";
     const rs = rowH >= 14 ? 1 : rowH >= 7 ? 5 : 10;
-    for (let r = 0; r < H; r++) { const no = H - r; if (no % rs === 0 || no === 1) { x.beginPath(); x.moveTo(38, r * rowH + rowH / 2 + 0.5); x.lineTo(44, r * rowH + rowH / 2 + 0.5); x.stroke(); x.fillText(String(no), 35, r * rowH + rowH / 2); } }
+    for (let r = 0; r < H; r++) { const no = H - r; if (no % rs === 0 || no === 1) { x.beginPath(); x.moveTo(38, r * rowH + rowH / 2 + 0.5); x.lineTo(44, r * rowH + rowH / 2 + 0.5); x.stroke(); x.fillText(String(no), 35, Math.max(6, Math.min(hh - 6, r * rowH + rowH / 2))); } }
     if (mode === "expert") {
       const l = lf.current!; l.width = 34; l.height = hh; l.style.width = "34px"; l.style.height = hh + "px";
       x = l.getContext("2d")!; x.clearRect(0, 0, 34, hh); x.font = "10px sans-serif"; x.textBaseline = "middle"; x.textAlign = "center";
@@ -908,7 +908,7 @@ function Studio() {
             <span style={{ flex: 1 }} />
             <button className="tool" title={t("Hoàn tác (Ctrl+Z)")} aria-label={t("Hoàn tác")} disabled={hc.u === 0} onClick={undo}><Icon n="undo" /></button>
             <button className="tool" title={t("Làm lại (Ctrl+Y)")} aria-label={t("Làm lại")} disabled={hc.r === 0} onClick={redo}><Icon n="redo" /></button>
-            <button className="tool" title={cbg === "grey" ? t("Nền lưới tối") : t("Nền lưới xám")} aria-label={cbg === "grey" ? t("Nền lưới tối") : t("Nền lưới xám")} aria-pressed={cbg === "dark"} onClick={() => setCbg(cbg === "grey" ? "dark" : "grey")}><span aria-hidden="true">◐</span></button>
+            <button className="tool" title={cbg === "grey" ? t("Nền lưới tối") : t("Nền lưới xám")} aria-label={cbg === "grey" ? t("Nền lưới tối") : t("Nền lưới xám")} aria-pressed={cbg === "dark"} onClick={() => setCbg(cbg === "grey" ? "dark" : "grey")}><Icon n="contrast" /></button>
             <button className="tool" title={t("Phím tắt (?)")} aria-label={t("Phím tắt")} aria-expanded={keysOpen} aria-controls="keysPop" onClick={() => setKeysOpen((v) => !v)}><span aria-hidden="true">?</span></button>
             <button className="tool" title={t("Ẩn/hiện bảng bên phải")} aria-label={t("Ẩn hiện bảng phải")} onClick={() => setRclosed((v) => !v)}><Icon n="panel" /></button>
           </div>
@@ -1097,7 +1097,7 @@ function Studio() {
                   {vis.map((it, ix) => (
                     <li key={it.t + ix} aria-current={it === sel ? "true" : undefined} tabIndex={0} onClick={() => setAiSel(ix)} onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); setAiSel(ix); } }}>
                       <span className={"pill " + it.l}>{t(LAB[it.l])}</span><span>{it.t}</span>
-                      <span className="row" style={{ gap: 6, justifyContent: "flex-end" }}>{fixesOf(it).map(([fix, label]) => <button key={fix} type="button" className="btn sm" onClick={(e) => { e.stopPropagation(); setAiSel(ix); runFix(fix, it); }}>{fix === "tuck" ? <>{t(AUTO_TUCK_LABEL)}</> : label}</button>)}</span>
+                      <span className="row" style={{ gap: 6 }}>{fixesOf(it).map(([fix, label]) => <button key={fix} type="button" className="btn sm" onClick={(e) => { e.stopPropagation(); setAiSel(ix); runFix(fix, it); }}>{fix === "tuck" ? <>{t(AUTO_TUCK_LABEL)}</> : label}</button>)}</span>
                     </li>
                   ))}
                 </ul>

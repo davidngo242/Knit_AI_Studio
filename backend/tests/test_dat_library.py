@@ -1,5 +1,7 @@
 """Mẫu .DAT có sẵn trong thư viện (kind "dat"): nạp, lọc nguồn, tải file, lưu bản sửa không ghi đè."""
 
+import base64
+import io
 import json
 from pathlib import Path
 
@@ -119,3 +121,23 @@ def test_old_index_without_verified_column_is_rebuilt():
     con.commit()
     con.close()
     assert [r["id"] for r in client.get("/api/projects?kind=ok").json()] == [ok_id]
+
+
+def test_thumb_crops_empty_frame_around_the_piece():
+    """Khung 4096×8192 mà mảnh chỉ vài trăm ô: ảnh nhỏ phải cắt sát mảnh, không ra một ô đen."""
+    from types import SimpleNamespace
+
+    import numpy as np
+    from app.library import dat_items
+    from PIL import Image
+
+    im = Image.new("RGB", (4096, 8192))
+    im.paste((255, 0, 0), (1040, 7900, 1240, 8000))
+    old = dat_items.dat2png
+    dat_items.dat2png = SimpleNamespace(to_image=lambda _img: im)
+    try:
+        url = dat_items._thumb(None)
+    finally:
+        dat_items.dat2png = old
+    got = np.array(Image.open(io.BytesIO(base64.b64decode(url.split(",", 1)[1]))))
+    assert (got[:, :, 0] == 255).mean() > 0.8

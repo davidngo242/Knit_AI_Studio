@@ -1,5 +1,5 @@
 /* Cái áo là bản gốc: hoa văn vector đặt bằng cm. Lưới mũi của từng mảnh được tính ra theo size và cỡ kim. */
-import type { Edit, GaugeId, KitPart } from "@/lib/knit/types";
+import type { Edit, GaugeId, KitPart, Pins } from "@/lib/knit/types";
 
 export type Pt = [number, number];
 export type PieceKey = "front" | "back" | "sleeve";
@@ -51,6 +51,8 @@ export interface Garment {
   lib: Record<string, VecMotif>;
   /** Số đo lấy từ mẫu ở Studio; thiếu = bảng size mặc định của máy chủ. */
   spec?: GarmentSpec;
+  /** Mật độ và ngưỡng của áo ở từng cỡ kim (lib/knit/pins.ts); thiếu = áo vừa vẽ khi chưa kết nối máy chủ. */
+  pins?: Pins;
   /** Mũi riêng (bắt sợi...) đã đặt ở Studio, chỉ dùng lại khi lưới màu của mảnh còn y nguyên. */
   stitch?: Partial<Record<PieceKey, { key: string; sedits: Edit[] }>>;
   /** false = không tự chèn mũi đỡ sợi. */

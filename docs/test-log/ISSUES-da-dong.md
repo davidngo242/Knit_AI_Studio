@@ -20,6 +20,7 @@ Tách từ `ISSUES.md` ngày 22/12/2026, giữ nguyên nội dung. Chỉ tra c�
 | AG-014 | Tài liệu lệch code | Trung bình | Đã sửa (PR #66/#67; Studio vẽ riêng mã dịch 6/7/8 và chuyển 80/90 ở PR #158, BUG-004; mã 20/30 theo AG-015) | Mã 6/7 gán nhóm và nhãn transfer thay vì move (và dùng cho hàng chéo vặn thừng) |
 | AG-016 | Tài liệu lệch code | Trung bình | Đã sửa PR #66 | Mã 101/102 ghi nhãn split F→B/B→F và ghi chú "không liệt kê" lệch với Help "Front/back split knit" |
 | AG-022 | Tài liệu lệch code | Thấp | Đã sửa 16/12 (mặt trước/sau) | Nhãn tiếng Việt/Anh không thống nhất (mặt phải/trước) và có khóa trùng/thừa bị ghi đè trong en.ts |
+| AG-023 | Tài liệu lệch code | Nghi vấn | Đã sửa (23/12): kim mã 1 bắt sợi bằng 11, kim mã 2 bằng 12 (`docs/ky-thuat/02` mục 2.1) | autoTuck và AI giải thích dùng mã 11 (Front tuck) cho float mặt sau trong khi tài liệu tham khảo nêu mã 12 (Back tuck) |
 | AG-024 | Bug | Cao | Đã sửa PR #77 (kiểm chéo PR #112) | API POST /api/projects từ chối 7 loại chi tiết mới của Wizard (Sản phẩm → Chi tiết) bằng HTTP 422 |
 | AG-025 | Tài liệu lệch code | Cao | Đã sửa PR #78 | Quy ước hàng 0 của lưới màu mâu thuẫn giữa đặc tả/engine (đáy→đỉnh) với BMP export/API/frontend (trên→dưới) |
 | AG-026 | Tài liệu lệch code | Cao | Đã sửa PR #84 | Thứ tự thực thi K5 (ép số màu/hàng) và K6–K7 (khử nhiễu) trong api/grid.py đảo so với đặc tả 04, spec A2 và engine/__init__.py |
@@ -367,6 +368,25 @@ Tách từ `ISSUES.md` ngày 22/12/2026, giữ nguyên nội dung. Chỉ tra c�
   - `en.ts:97-98,101,113-114,182-185,497,923` và `stitch-codes.json:52,60,120,128,174,182`.
 - Gợi ý giải pháp: Dọn các khóa dịch tay bị ghi đè/thừa trong `en.ts` và thống nhất quy ước dịch `Front`/`Back` (mặt trước/sau hay phải/trái) khi rà lại bảng mã sau G0.
 - Trạng thái: Đã sửa (PR #67 dọn `en.ts`; 16/12 chốt "mặt trước/mặt sau", đổi nhãn mã 1, 2 trong `stitch-codes.json`)
+
+### AG-023 autoTuck và AI giải thích dùng mã 11 (Front tuck) cho float mặt sau trong khi tài liệu tham khảo nêu mã 12 (Back tuck)
+- Ngày giờ (giờ VN), máy (laptop/PC): 08/12/2026 12:35 (UTC+7), VM Linux (hostname: `devbox`)
+- Loại: Tài liệu lệch code
+- Mức độ: Nghi vấn
+- Vị trí:
+  - Code: `frontend/src/lib/knit/engine.ts:259-260`, `backend/app/ai/rules.py:244`
+  - Tài liệu: `docs/ky-thuat/02-bang-ma-va-option-line.md` mục 2 dòng 33; `docs/tham-khao/knitpaint/bang-ma-knitpaint-va-option-line.md` mục 3 Ví dụ 2
+- Cách tái hiện: Kiểm tra hàm `autoTuck` trong `frontend/src/lib/knit/engine.ts` và hàm `explain` (`kind == "float"`) trong `backend/app/ai/rules.py`, đối chiếu với Ví dụ 2 trong tài liệu tham khảo bảng mã KnitPaint.
+- Thực tế / Mong đợi (dẫn mục spec):
+  - Trong code: `engine.ts:259-260` khi xử lý float mặt sau luôn ghi cứng mã **`11`** (`Front tuck`); `rules.py:244` cũng giải thích dùng mã **`11`** (*"engine chia đều mũi bắt sợi (mã 11) vào giữa đoạn dài"* — đồng thời câu này vẫn ghi tên nút cũ `"Để AI chèn mũi bắt sợi"`, khác nhãn nút hiện tại).
+  - Trong tài liệu: `bang-ma-knitpaint-va-option-line.md` mục 3 Ví dụ 2 mô tả bắt sợi đoạn float mặt sau chèn **`12` (`Back tuck`)** ở giường sau; còn `02-bang-ma-va-option-line.md:33` ghi mã `12` chưa có trong 12 file `pm.zip` và ghi chú `K9 vẫn thử nghiệm` (`[Nội bộ/giả định]`).
+- Bằng chứng:
+  - `engine.ts:259`: `if (p >= 0) { S[r][p] = 11; add.push([r, p, 11]); cur.push([r, p, 11]); }`.
+  - `rules.py:244`: `"Bấm “Để AI chèn mũi bắt sợi”: engine chia đều mũi bắt sợi (mã 11)..."`.
+  - `02-bang-ma-va-option-line.md:33`: `| 11, 12 | Front tuck, back tuck | | khớp | 12 không có trong pm.zip; K9 vẫn thử nghiệm |`.
+- Gợi ý giải pháp: Giữ nguyên mã `11` chờ xưởng xác nhận K9 khi dệt thử ở G0 xem máy dùng `11` hay `12` cho mũi bắt sợi mặt sau Jacquard.
+- Kết luận (23/12/2026, đối chiếu Help A-56 và mã thật `LIntarsia.dll`): mũi bắt sợi nằm cùng giường với vòng của kim. Nền mã 1 thì `11` đúng, tài liệu tham khảo ghi `12` là sai; nền mã 2 (hàng bo) phải là `12`, `autoTuck` trước đó ghi `11`. Chưa mở KnitPaint, chưa dệt; dải thử sợi dài 12G (26–27/12) là lần kiểm đầu.
+- Trạng thái: Đã sửa (23/12): kim mã 1 bắt sợi bằng 11, kim mã 2 bằng 12 (`docs/ky-thuat/02` mục 2.1)
 
 ### AG-024 API POST /api/projects từ chối 7 loại chi tiết mới của Wizard (Sản phẩm → Chi tiết) bằng HTTP 422
 - Ngày giờ (giờ VN), máy (laptop/PC): 08/12/2026 17:30 (UTC+7), VM Linux (hostname: `devbox`)

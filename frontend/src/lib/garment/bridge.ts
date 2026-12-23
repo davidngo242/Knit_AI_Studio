@@ -4,8 +4,9 @@ import { computeGrid, mergeMap } from "@/lib/knit/engine";
 import { defaultRatio } from "@/lib/knit/docio";
 import { placements, renderMotif } from "@/lib/knit/motif";
 import { blankProject } from "@/lib/knit/pieceShape";
+import { pinned } from "@/lib/knit/pins";
 import type { Doc, GaugeInfo, PlacedMotif, Project } from "@/lib/knit/types";
-import { gridKey, motifsOf, newId, packRows, paintMotifs, ratios, wales } from "./garment";
+import { gridKey, motifsOf, newId, packRows, paintMotifs, ratios, strayHand, wales } from "./garment";
 import { PIECE_NAME, partOf, specOfShape, type PieceSet } from "./pieces";
 import type { Garment, GarmentSpec, Item, PieceKey, Pt, VecMotif } from "./types";
 
@@ -18,8 +19,9 @@ export function keyOf(P: Pick<Project, "shape">): PieceKey | null {
 const spare = (ground: string) => (parseInt(ground.slice(3, 5), 16) > 128 ? "#1f2f4a" : "#f4f1ea");
 const lean = (g: Garment): Garment => { const { stitch, saved, ...rest } = g; void stitch; void saved; return rest; };
 
-/** Mở một mảnh của áo ở Studio. `prev`: mẫu đang mở, để giữ tên, khách, mã lưu trong thư viện nếu vẫn là mảnh đó. */
-export function toStudio(g: Garment, key: PieceKey, spec: GarmentSpec, set: PieceSet, G: GaugeInfo, prev: Doc | null, t: (s: string) => string): Doc {
+/** Mở một mảnh của áo ở Studio, theo mật độ và ngưỡng của áo. `prev`: mẫu đang mở, để giữ tên, khách, mã lưu trong thư viện nếu vẫn là mảnh đó. */
+export function toStudio(g: Garment, key: PieceKey, spec: GarmentSpec, set: PieceSet, now: GaugeInfo, prev: Doc | null, t: (s: string) => string): Doc {
+  const G = pinned(now, g.pins);
   const { pal, motifs } = motifsOf(g, key, set), part = partOf(spec, key)!, out = set.out[key], size = Math.max(0, spec.sizes.indexOf(g.size));
   const colors = pal.length < 2 ? [...pal, spare(pal[0])] : pal;
   const same = prev?.P.garment?.id === g.id && prev.P.gauge === g.gauge && keyOf(prev.P) === key && prev.P.shape?.sizes[prev.P.shape.size] === g.size ? prev : null;
@@ -28,7 +30,8 @@ export function toStudio(g: Garment, key: PieceKey, spec: GarmentSpec, set: Piec
     shape: { part: part.id, size, sizes: spec.sizes, parts: spec.parts }, origin: "Áo 3D",
   });
   P.motifs = motifs;
-  P.garment = lean(g);
+  if (g.pins?.[G.id]) P.pins = g.pins;
+  P.garment = { ...lean(g), pins: P.pins };
   const kept = g.stitch?.[key], sedits = kept && kept.key === gridKey(paintMotifs(out, motifs), out.widest) ? kept.sedits : [];
   return {
     P, set: { colors: colors.length, clean: 0, fl: G.fl, ratio: defaultRatio(G) }, edits: [], sedits, yarn: same && same.P.pal.join() === colors.join() ? same.yarn : [],
@@ -40,7 +43,13 @@ const sameCells = (a: number[][], b: number[][]) => a.length === b.length && a.e
 /** Lưới lớp (0 = trong suốt) sau khi lật, đổi cỡ. */
 const layersOf = (mo: PlacedMotif) => renderMotif({ ...mo, colors: mo.colors.map((_, i) => i) }).map((r) => r.map((v) => Math.max(0, v)));
 
-export interface Import { garment: Garment; key: PieceKey; /** Mũi khác màu nền ở phần bo gấu: áo 3D để bo trơn. */ lost: number; patched: number }
+export interface Import {
+  garment: Garment; key: PieceKey; patched: number;
+  /** Mũi khác màu nền ở phần bo gấu: áo 3D để bo trơn. */
+  lost: number;
+  /** Mũi sửa tay cũ của mảnh không khớp lưới lúc mở nên không có trong mẫu này: bị thay. */
+  replaced: number;
+}
 
 /** Đưa mảnh đang mở ở Studio lên áo. `set` là hình mảnh ở đúng size và cỡ kim của mẫu; `into` = áo đang mở (nếu cùng áo thì nhập vào). */
 export function fromStudio(doc: Doc, set: PieceSet, into: Garment | null, t: (s: string) => string): Import {
@@ -55,7 +64,7 @@ export function fromStudio(doc: Doc, set: PieceSet, into: Garment | null, t: (s:
 
   const cur: Garment = linked && into?.id === linked.id ? into : linked ? { ...linked } : { v: 1, id: newId("ao"), name: P.name.split(" · ")[0], size: "", sex: "nu", body: "M", gauge: P.gauge, ground: "", items: [], lib: {} };
   const at: Garment = { ...(linked ?? cur), gauge: P.gauge, size: shape.sizes[shape.size] };
-  const sent = new Map(linked ? motifsOf(at, key, set).motifs.map((m) => [m.id, m]) : []), sentPal = linked ? motifsOf(at, key, set).pal : [];
+  const sent = new Map(linked ? motifsOf(at, key, set).motifs.map((m) => [m.id, m]) : []), replaced = strayHand(cur, key, gridKey(paintMotifs(set.out[key], [...sent.values()]), W)), sentPal = linked ? motifsOf(at, key, set).pal : [];
   const lib = { ...cur.lib }, half = wales(set.out[key], set) / 2;
   const place = (mo: PlacedMotif, grow: boolean): Pick<Item, "x" | "y" | "inst"> => {
     const y = ratios(set, key, grow), ps = placements(mo, W, H).filter(([r, c]) => r < H && r + mo.h > 0 && c < W && c + mo.w > 0), [r0, c0] = ps[0] ?? [mo.r, mo.c];
@@ -118,7 +127,7 @@ export function fromStudio(doc: Doc, set: PieceSet, into: Garment | null, t: (s:
 
   const live = new Set(items.map((i) => i.src));
   for (const id of Object.keys(lib)) if (!live.has(id) && lib[id].kind !== "photo") delete lib[id];
-  const garment: Garment = { ...cur, gauge: P.gauge, size: at.size, spec, ground: P.pal[ground].toLowerCase(), items, lib, stitch: { ...cur.stitch } };
+  const garment: Garment = { ...cur, gauge: P.gauge, size: at.size, spec, ground: P.pal[ground].toLowerCase(), items, lib, pins: { ...cur.pins, ...(P.pins && { [P.gauge]: P.pins[P.gauge] }) }, stitch: { ...cur.stitch } };
   if (doc.sedits.length) garment.stitch![key] = { key: gridKey(paintMotifs(set.out[key], motifsOf(garment, key, set).motifs), W), sedits: doc.sedits }; else delete garment.stitch![key];
-  return { garment, key, lost, patched: diff.length };
+  return { garment, key, lost, replaced, patched: diff.length };
 }

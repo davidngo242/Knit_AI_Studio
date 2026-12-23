@@ -1,6 +1,7 @@
 /* Từ cái áo (vector, cm) ra hoa văn trên lưới mũi của từng mảnh. Hoa văn ra dạng PlacedMotif của Studio và được vẽ bằng
    chính hàm eachCell của Studio, nên lưới nhìn thấy trên áo 3D và lưới mở ở Studio là một. */
 import { denoise, findSmallClusters } from "@/lib/knit/engine";
+import { handCells } from "@/lib/knit/handwork";
 import { eachCell, renderMotif } from "@/lib/knit/motif";
 import { maskOf } from "@/lib/knit/pieceShape";
 import type { PlacedMotif, Project } from "@/lib/knit/types";
@@ -194,5 +195,8 @@ export function gridKey(g: ArrayLike<number>, W: number) {
   for (let i = 0; i < g.length; i++) h = Math.imul(h ^ g[i], 16777619);
   return `${W}.${g.length}.${(h >>> 0).toString(36)}`;
 }
+
+/** Số mũi sửa tay ở Studio còn cất trong áo nhưng không khớp lưới `grid` (gridKey) của mảnh, nên không được dùng. */
+export const strayHand = (g: Garment, piece: PieceKey, grid: string): number => { const s = g.stitch?.[piece]; return s && s.key !== grid ? handCells([], s.sedits).size : 0; };
 
 export type { VecLayer };

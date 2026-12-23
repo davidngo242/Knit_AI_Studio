@@ -78,7 +78,8 @@ class Layers:
         return out
 
     def catch_on_other_bed(self) -> int:
-        """Catch tucks laid on the bed opposite to the loop of the needle; nothing knits them off."""
+        """Catch tucks laid on the bed opposite to the loop of the needle: over code 1 the catch is 11, over
+        code 2 it is 12, else the loop has to be transferred first (docs/ky-thuat/02 s2.1)."""
         front, back = np.isin(self.under, (1, 51)), np.isin(self.under, (2, 52))
         return int(((front & (self.stitches == 12)) | (back & (self.stitches == 11))).sum())
 

@@ -279,7 +279,7 @@ def explain(req: ExplainRequest) -> Advice:
             title=f"{req.count} đoạn sợi ngầm dài hơn {lim} mũi{where}",
             why=("Ở dệt Jacquard, màu không dệt trong đoạn đó chạy ngầm phía sau thành sợi dài mặt sau. "
                  f"Sợi dài mặt sau quá {lim} mũi dễ móc vào tay, ngón khi mặc và làm vải co rúm, lệch hình."),
-            fix=["Bấm “Tự chèn mũi bắt sợi”: engine chia đều mũi bắt sợi (mã 11) vào giữa đoạn dài, "
+            fix=["Bấm “Tự chèn mũi bắt sợi”: engine chia đều mũi bắt sợi (mã 11, ở kim mã 2 của hàng bo là 12) vào giữa đoạn dài, "
                  "không đặt hai mũi liền nhau.",
                  "Hoặc giảm số màu, tăng độ sạch nhiễu để mảng màu liền hơn.",
                  "Mặt sau Birdseye/Ladder (tab Cấu hình) cũng hết sợi dài mặt sau nhưng vải dày hơn."],

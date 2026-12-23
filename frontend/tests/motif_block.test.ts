@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { autoTuck, blockBase, computeGrid, deserialize, retuck, serialize, stitchBase } from "@/lib/knit/engine";
+import { byHand, handCells, overNote } from "@/lib/knit/handwork";
 import { absorbEdits, eachCell, fillFromBlock, fromBlock, hitMotif, lift, pickFigure, renderMotif, resize, rowsOf } from "@/lib/knit/motif";
 import type { PlacedMotif, Project, RGB } from "@/lib/knit/types";
 
@@ -94,6 +95,18 @@ test("Hoa văn: dời xong chèn lại mũi bắt sợi, chỉ ở hàng bị đ
   assert.ok(next.length > 0 && next.every((e) => e[0] === 4));
   assert.equal(computeGrid(P2, SET, [], next).list.length, 0);
   assert.deepEqual(retuck(P2, SET, [], [], new Set([1, 4])), []); // chưa từng chèn thì không tự chèn
+});
+
+test("Mũi bắt sợi đặt tay còn nguyên khi máy chèn lại; máy đè lên mũi sửa tay thì báo số", () => {
+  const P = project(24, 8, [fromBlock({ name: "hai cột", cells: [[1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1]] }, 2, { r: 1, c: 3 })]), rows = new Set([1]);
+  const mine = byHand([[1, 20, 11], [1, 21, 2]]), auto = autoTuck(P, SET, [], []);
+  assert.deepEqual(mine, [[1, 20, 11, 1], [1, 21, 2]]);
+  const next = retuck(P, SET, [], [...mine, ...auto], rows);
+  assert.deepEqual(next.slice(0, 2), mine);
+  assert.equal(handCells([], next).size, 2);
+  const t = (s: string, v?: Record<string, string | number>) => s.replace("{n}", String(v?.n)), [r, c] = auto[0];
+  assert.equal(overNote(mine, next, t), "");
+  assert.equal(overNote([...mine, [r, c, 2]], [...mine, [r, c, 2], ...auto], t), "Đè lên 1 mũi sửa tay");
 });
 
 test("Hoa văn: lưu rồi mở lại vẫn chỉnh được", () => {

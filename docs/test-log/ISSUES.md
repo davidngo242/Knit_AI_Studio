@@ -14,7 +14,7 @@ File này chỉ giữ mục còn mở; mục đã đóng nằm ở `ISSUES-da-do
 | AG-107 | Đề xuất sửa | Nghi vấn | Mới | Hoa văn nhiều màu phủ hàng bo: sợi dài có thể nằm trước mặt vải ở kim mã 2 |
 | AG-108 | Bug | Trung bình | Mới | Tự chèn mũi bắt sợi đè lên mũi sửa tay, file `.DAT` dệt mũi nền ở kim đó mà không báo |
 | AG-109 | Đề xuất sửa | Thấp | Mới | Mẫu Studio chèn mũi bắt sợi trước 23/12 giữ mã 11 ở hàng bo, nút Tự chèn không đổi lại |
-| AG-111 | Nghi vấn | Trung bình | Mới | Mã mũi 200 (và mã chưa có trong bảng): prototype chặn ở bước 4, app không báo ở bước Kiểm tra lẫn Xuất xưởng |
+| AG-111 | Nghi vấn | Trung bình | Đã chốt Xem lại (David 23/12); prototype đã sửa, app chờ bộ luật kiểm chung | Mã mũi 200 (và mã chưa có trong bảng): prototype chặn ở bước 4, app không báo ở bước Kiểm tra lẫn Xuất xưởng |
 
 ---
 
@@ -181,4 +181,7 @@ File này chỉ giữ mục còn mở; mục đã đóng nằm ở `ISSUES-da-do
 - Thực tế / Mong đợi: bản rà 22/12 ghi app không báo ở cả hai chỗ. Prototype chặn (“Mã chưa có trong bảng của máy SES122S”). Quyết định 16/12 trong STATE: mã 2xx là màu đăng ký package, nên có thể app cố ý cho qua. Cần David chốt: mã 2xx không có trong bảng thì Chặn, Xem lại hay cho qua; rồi để bộ luật chung (bước 1 hồ sơ bài dệt) và prototype theo cùng một mức.
 - Bằng chứng: bản rà 22/12 (https://claude.ai/artifact/LYFdYMH6jAUnnpQf79Zny9, lỗi 1, bảng “So với app thật”). Chưa bấm thử trên app.
 - Gợi ý giải pháp: ghi mức cho mã ngoài bảng vào bộ luật chung; prototype đổi theo.
-- Trạng thái: Mới
+- Quyết định (David 23/12 17:34, ở chat chính): “Mã 2xx: Xem lại”. Mã 200–255 không có trong bảng: mức Xem lại (vàng), vẫn tạo được gói, phiếu ghi để thợ kiểm khi Auto Process. Mã 100–199 trong vùng kim vẫn là lỗi đỏ (P5); mã khác ngoài bảng vẫn chặn.
+- Đã làm: prototype sửa theo quyết định (23/12, `knitChecks`, dòng “Mã 2xx ngoài bảng”).
+- Còn trong app (để luồng “Gộp một bộ luật kiểm” AG-107..109 làm, không sửa riêng): Studio `frontend/src/lib/knit/checks.ts` (`checkGrid`) chưa báo mã 2xx; `backend/engine/dat_check.py` đang để mã >= 200 ở mức `info`, cần nâng lên `warning`. Mức này phải giống nhau ở bước Kiểm tra, AI kiểm và phiếu xuất.
+- Trạng thái: Đã chốt, chờ bộ luật kiểm chung

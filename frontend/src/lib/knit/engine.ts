@@ -17,6 +17,10 @@ export function colorName(rgb: number[]) {
   return b[0];
 }
 export const isTuck = (v: number) => v === 11 || v === 12;
+/** Mã chỉ dệt giường trước, chỉ dệt giường sau: chỉ các kim này mới chèn mũi bắt sợi được. */
+const onFront = (v: number) => v === 1 || v === 51, onBack = (v: number) => v === 2 || v === 52;
+/** Mũi bắt sợi đúng giường với vòng của kim (AG-023): 11 trên mã 1, 51; 12 trên mã 2, 52. 0 = kim không có vòng đơn. */
+export const tuckOn = (loop: number) => (onFront(loop) ? 11 : onBack(loop) ? 12 : 0);
 
 export function mk(w: number, h: number) {
   const c = document.createElement("canvas");
@@ -261,7 +265,12 @@ export function computeGrid(P: Project, set: Settings, edits: Edit[], sedits: Ed
   for (const mo of P.motifs ?? []) eachCell(mo, P, (r, c, v) => { m[r][c] = mm[v] ?? 0; });
   for (const e of edits) if (P.mask[e[0]]?.[e[1]] && e[2] < k) m[e[0]][e[1]] = e[2];
   const S = P.sbase.map((x) => x.slice());
-  for (const e of sedits) if (P.mask[e[0]]?.[e[1]]) S[e[0]][e[1]] = e[2];
+  const hand = new Map<number, number>(); // mã sửa tay sau cùng dưới mũi bắt sợi máy chèn
+  for (const e of sedits) if (P.mask[e[0]]?.[e[1]]) {
+    const i = e[0] * W + e[1];
+    if (!isTuck(e[2])) hand.set(i, e[2]); else if (e[3] && tuckOn(hand.get(i) ?? 0) !== e[2]) hand.delete(i); // tự tay đặt mũi bắt sợi: người dùng đã thay mã cũ
+    S[e[0]][e[1]] = e[2];
+  }
   const list: [number, number, number][] = [];
   let maxc = 0;
   for (let r = 0; r < H; r++) {
@@ -282,14 +291,42 @@ export function computeGrid(P: Project, set: Settings, edits: Edit[], sedits: Ed
   }
   list.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
   const adj: [number, number][] = [];
-  let ribBad = 0;
   for (let r = 0; r < H; r++) for (let c = 1; c < W; c++) if (isTuck(S[r][c]) && isTuck(S[r][c - 1])) adj.push([r, c]);
-  for (let r = 0; r < H; r++) if (isRibRow(P, r)) for (let c = 0; c < W; c++) if (P.mask[r][c] && S[r][c] !== (c % 2 ? 2 : 1)) ribBad++;
-  return { m, S, list, maxc, adj, ribBad, k };
+  const U = P.sbase.map((x) => x.slice()), bed: [number, number][] = [], lost: [number, number, number][] = [];
+  for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
+    const v = S[r][c], h = hand.get(r * W + c);
+    if (!isTuck(v)) continue;
+    if (h !== undefined && tuckOn(h) === v) U[r][c] = h;
+    else if (h !== undefined && h !== U[r][c]) lost.push([r, c, h]);
+    if (tuckOn(U[r][c]) && tuckOn(U[r][c]) !== v) bed.push([r, c]);
+  }
+  let ribBad = 0;
+  for (let r = 0; r < H; r++) if (isRibRow(P, r)) for (let c = 0; c < W; c++) if (P.mask[r][c] && (isTuck(S[r][c]) ? U : S)[r][c] !== (c % 2 ? 2 : 1)) ribBad++;
+  return { m, S, U, list, maxc, adj, bed, lost, front: frontFloats(m, S), ribBad, k };
+}
+
+/** Đoạn sợi không dệt đi qua kim chỉ dệt giường sau: sợi nằm trước vòng nên có thể lộ ra mặt phải vải (AG-107). Máy chủ đo lại trên file. */
+function frontFloats(m: number[][], S: number[][]): [number, number, number][] {
+  const out: [number, number, number][] = [];
+  m.forEach((row, r) => {
+    if (!S[r].some(onBack)) return;
+    const last: Record<number, number> = {}, first: Record<number, number> = {};
+    row.forEach((v, c) => { if (v >= 0) { first[v] ??= c; last[v] = c; } });
+    const cols = Object.keys(first).map(Number);
+    if (cols.length < 2) return;
+    let from = -1;
+    for (let c = 0; c <= row.length; c++) {
+      const over = c < row.length && row[c] >= 0 && onBack(S[r][c]) && cols.some((v) => v !== row[c] && first[v] < c && c < last[v]);
+      if (over && from < 0) from = c;
+      else if (!over && from >= 0) { out.push([r, from, c - 1]); from = -1; }
+    }
+  });
+  return out;
 }
 
 /** Chèn mũi bắt sợi chia đều float, không đặt 2 mũi bắt sợi cạnh nhau; lặp tối đa 4 lượt.
- *  Mũi bắt sợi nằm cùng giường với vòng của kim: 11 trên kim dệt trước (mã 1), 12 trên kim dệt sau (mã 2, hàng bo) (AG-023). */
+ *  Mũi bắt sợi nằm cùng giường với vòng của kim, tính theo lớp mũi đang có, gồm cả mũi sửa tay (AG-023, AG-108).
+ *  Kim mang mã sửa tay khác (chuyển mũi, vặn thừng...) thì né sang kim bên cạnh. */
 export function autoTuck(P: Project, set: Settings, edits: Edit[], sedits: Edit[]): Edit[] {
   const add: Edit[] = [], cur = sedits.slice(), fl = set.fl;
   for (let pass = 0; pass < 4; pass++) {
@@ -299,11 +336,12 @@ export function autoTuck(P: Project, set: Settings, edits: Edit[], sedits: Edit[
       const r = f[0], s = f[1], e = f[2], L = e - s + 1, n = Math.ceil((L - fl) / (fl + 1));
       const base = Math.floor((L - n) / (n + 1)), extra = (L - n) % (n + 1);
       let x = s;
-      const ok = (q: number) => q >= s && q <= e && !isTuck(S[r][q]) && !isTuck(S[r][q - 1]) && !isTuck(S[r][q + 1]);
+      const ok = (q: number) => q >= s && q <= e && !isTuck(S[r][q]) && !isTuck(S[r][q - 1]) && !isTuck(S[r][q + 1]) && tuckOn(S[r][q]) > 0;
+      const busy = (q: number) => q >= s && q <= e && !isTuck(S[r][q]) && !tuckOn(S[r][q]);
       for (let i = 0; i < n; i++) {
         x += base + (i < extra ? 1 : 0);
-        const p = ok(x) ? x : ok(x - 1) ? x - 1 : ok(x + 1) ? x + 1 : -1;
-        if (p >= 0) { const code = P.sbase[r][p] === 2 ? 12 : 11; S[r][p] = code; add.push([r, p, code]); cur.push([r, p, code]); }
+        const near = [x, x - 1, x + 1], p = (near.some(busy) ? [...near, x - 2, x + 2, x - 3, x + 3] : near).find(ok) ?? -1;
+        if (p >= 0) { const code = tuckOn(S[r][p]); S[r][p] = code; add.push([r, p, code]); cur.push([r, p, code]); }
         x += 1;
       }
     }
@@ -318,6 +356,15 @@ export function retuck(P: Project, set: Settings, edits: Edit[], sedits: Edit[],
   if (!sedits.some(auto)) return sedits;
   const kept = sedits.filter((e) => !auto(e));
   return [...kept, ...autoTuck(P, set, edits, kept).filter((e) => rows.has(e[0]))];
+}
+
+/** Mũi bắt sợi cần đặt lại cho đúng giường (AG-109): mẫu lưu trước 23/12 dùng mã 11 trên kim mã 2, hoặc máy đã chèn đè lên mũi sửa tay.
+ *  Kim có mã sửa tay không bắt sợi được thì trả lại mã đó. Dấu "đặt tay" của mũi được giữ. */
+export function fixTucks(g: Pick<GridResult, "U" | "bed" | "lost">, sedits: Edit[]): Edit[] {
+  const mine = new Map<string, 1 | undefined>();
+  for (const e of sedits) mine.set(`${e[0]},${e[1]}`, isTuck(e[2]) ? e[3] : undefined);
+  const put = (r: number, c: number, code: number): Edit => (isTuck(code) && mine.get(`${r},${c}`) ? [r, c, code, 1] : [r, c, code]);
+  return [...g.bed.map(([r, c]) => put(r, c, tuckOn(g.U[r][c]))), ...g.lost.map(([r, c, h]) => put(r, c, tuckOn(h) || h))];
 }
 
 /** Đổi màu một dự án theo bảng màu mới (dùng cho Biến tấu): giữ nguyên hình, chỉ thay màu. */

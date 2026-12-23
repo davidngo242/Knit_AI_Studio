@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Icon from "../Icon";
 import DatCheckList from "../DatCheckList";
 import { go, useApp, vn } from "../store";
-import { addDatVersion, datPieces, datSplit, errorText, getProject, isDatRecord, libDatFile, motifImportDat, type DatItemRecord } from "@/lib/api";
+import { addDatVersion, datPieces, datSplit, errorText, getProject, isDatRecord, libDatFile, motifImportDat, type DatItemRecord, type SignIn } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import { datText } from "@/lib/i18n/dat";
 import { hasDraft } from "@/lib/knit/datStitch";
@@ -91,9 +91,9 @@ export default function DatItemView({ id }: { id: string }) {
     }
   };
 
-  const saveVersion = async (bytes: Uint8Array<ArrayBuffer>, label: string) => {
+  const saveVersion = async (bytes: Uint8Array<ArrayBuffer>, label: string, sign?: SignIn) => {
     if (!rec) return;
-    const next = await addDatVersion(rec.id, bytes, label);
+    const next = await addDatVersion(rec.id, bytes, label, sign);
     setRec(next);
     setVersion(next.data.dat.versions.length);
     toast(t("Đã lưu bản {n} vào kho", { n: next.data.dat.versions.length }));
@@ -210,7 +210,7 @@ export default function DatItemView({ id }: { id: string }) {
                     <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{t(label)}</button>
                   ))}
                 </div>
-                {tab === "text" && (file ? <DatTextPanel key={fileKey} file={file} fileLabel={version === 0 ? t("bản gốc") : t("bản {n}", { n: version })} gauge={rec.gauge} onSave={saveVersion} /> : fileWait)}
+                {tab === "text" && (file ? <DatTextPanel key={fileKey} file={file} fileLabel={version === 0 ? t("bản gốc") : t("bản {n}", { n: version })} gauge={rec.gauge} project={rec.id} onSave={saveVersion} /> : fileWait)}
                 {tab === "cut" && (
                   <div>
                     <p className="muted" style={{ fontSize: 13 }}>{t("Cắt các khối hoa văn trong bản đang làm vào Kho họa tiết. Khối mới phải đặt tên ở Thư viện › Kho họa tiết mới dùng được; bỏ khối là logo hay chữ của khách.")}</p>
@@ -263,7 +263,7 @@ export default function DatItemView({ id }: { id: string }) {
                   </table></div>
                 )}
                 <small className="muted" style={{ display: "block", marginTop: 6 }}>{t("Cm ước theo mật độ của hồ sơ máy {g} (số tạm, chờ đo miếng thử).", { g: rec.gauge })}</small>
-                {file ? <DatCheckList file={file} gauge={rec.gauge} /> : fileWait}
+                {file ? <DatCheckList file={file} gauge={rec.gauge} project={rec.id} /> : fileWait}
               </>}
 
               {step === 5 && <>

@@ -1,11 +1,12 @@
 """engine.dat_check (P5): checks on a .DAT drawing before the machine. No customer data."""
 import json
+import zipfile
 from pathlib import Path
 
 import numpy as np
 import pytest
 from app.main import app
-from engine import dat_check, dat_io
+from engine import dat_check, dat_io, passes
 from engine.dat_check import (
     ERROR,
     INFO,
@@ -13,9 +14,8 @@ from engine.dat_check import (
     Limits,
     check_bytes,
     load_limits,
-    yarn_gaps,
 )
-from engine.dat_text import write_text
+from engine.dat_text import Piece, write_text
 from fastapi.testclient import TestClient
 
 from tests.test_dat_text import bed, drawing, rib
@@ -36,7 +36,7 @@ def found(rep, level, check):
 
 
 def test_limits_come_from_the_machine_presets():
-    assert load_limits("12G") == Limits("12G", 576, 6, 8)
+    assert load_limits("12G") == Limits("12G", 576, 6, 8, max_float_hard=7, max_colors=3, max_colors_hard=4)
     assert load_limits("7G").bed_needles == 336
     with pytest.raises(ValueError, match="14G"):
         load_limits("14G")
@@ -71,7 +71,7 @@ def test_piece_wider_than_the_bed_is_red():
     assert not rep.ok and "116 kim" in found(rep, ERROR, "bed_width")[0].message
 
 
-@pytest.mark.parametrize("code, level", [(99, None), (100, ERROR), (199, ERROR), (200, INFO), (222, INFO)])
+@pytest.mark.parametrize("code, level", [(99, None), (100, ERROR), (199, ERROR), (200, WARNING), (222, WARNING)])
 def test_special_codes_on_the_bed(code, level):
     rep = check_bytes(edit(drawing(bed()), (20, 100), code), LIMITS)
     assert [f.level for f in rep.findings if f.check == "codes"] == ([level] if level else [])
@@ -129,18 +129,26 @@ def test_change_outside_the_pieces_palette_header_and_size_are_red():
     assert "Khổ bản vẽ" in message(drawing(bed(), bed()))
 
 
-@pytest.mark.parametrize("gap, check", [(6, None), (7, "float"), (29, "float"), (30, "k11"), (81, "k11")])
+@pytest.mark.parametrize("gap, check", [(7, None), (13, None), (14, "gap"), (29, "gap"), (30, "k11"), (81, "k11")])
 def test_gap_between_knitted_needles_is_only_a_warning(gap, check):
     rep = check_bytes(edit(drawing(bed()), (30, slice(70, 70 + gap)), 0), LIMITS)
     assert rep.ok and [f.check for f in rep.findings] == ([check] if check else [])
     if check:
-        assert rep.findings[0].level == WARNING and f"{gap} kim ở x=70, y=30" in rep.findings[0].message
+        assert rep.findings[0].level == WARNING and f"{gap} kim, ở x=70, y=30" in rep.findings[0].message
+
+
+def spots(row, max_float=6):
+    lim = Limits("12G", 576, max_float)
+    row = np.array(row)
+    img = dat_io.DatImage(cells=row.astype(np.uint8), header=b"", palette=b"")
+    return passes.measure(passes.courses(passes.from_drawing(img, Piece(0, 0, 0, row.shape[1], row.shape[0], False))),
+                          lim.max_float, 7, 30)
 
 
 def test_gaps_need_knitting_on_both_sides():
-    row = np.array([[0] * 10 + [1] + [16] * 8 + [2] + [0] * 9 + [80] + [0] * 9 + [1] + [0] * 10])
-    assert yarn_gaps(row, 6) == [(0, 11, 8)]
-    assert yarn_gaps(np.array([[1, 1, 1], [1, 1, 1]]), 0) == []  # never across rows
+    row = [[0] * 10 + [1] + [16] * 8 + [2] + [0] * 9 + [80] + [0] * 9 + [1] + [0] * 10]
+    assert [(s.rule, s.y, s.x, s.length) for s in spots(row)] == [("gap", 0, 11, 8)]
+    assert spots([[1, 1, 1], [1, 1, 1]]) == []  # never across rows
 
 
 def test_unreadable_file_and_unframed_piece_are_red_not_silent():
@@ -189,7 +197,7 @@ def test_block_too_narrow_to_be_a_piece_is_reported():
 
 @pytest.mark.parametrize("code", [20, 30, 41, 42, 88, 91, 95])
 def test_knit_and_transfer_or_tuck_codes_also_hold_a_float(code):
-    assert yarn_gaps(np.array([[code] + [0] * 8 + [1]]), 6) == [(0, 1, 8)]
+    assert [(s.x, s.length) for s in spots([[code] + [0] * 8 + [1]])] == [(1, 8)]
 
 
 # --------------------------------------------------------------------------- POST /api/dat/check
@@ -231,3 +239,43 @@ def test_api_check_yellow_does_not_fail_and_gauge_changes_limits():
 def test_api_check_bad_uploads(data, source, status):
     r = post_check(drawing(bed()) if data is None else data, source=source)
     assert r.status_code == status and isinstance(r.json()["detail"], str)
+
+
+# --------------------------------------------------------------------------- one rule set (spec A5 23/12)
+
+def test_what_a_knitted_drawing_already_has_is_info_and_new_parts_are_yellow():
+    src = edit(drawing(bed()), (30, slice(70, 90)), 0)
+    assert check_bytes(src, LIMITS).count(WARNING) == 1
+    assert check_bytes(src, LIMITS, knitted=True).count(WARNING) == 0
+    rep = check_bytes(edit(src, (40, slice(70, 90)), 0), LIMITS, src, knitted=True)
+    assert [(f.level, "y=40" in f.message) for f in rep.findings if f.check == "gap"] == [(WARNING, True), (INFO, False)]
+
+
+def test_one_piece_cut_out_of_a_knitted_drawing_is_compared_with_its_own_piece():
+    """Text and stitch edits give a file with one piece only (PR 252), so places are not those of the source."""
+    second = bed()
+    second[20, 20:40] = 0
+    whole = dat_io.read_dat(drawing(rib(), second))
+    alone = dat_io.read_dat(drawing(second))
+    assert dat_check.check_dat(alone, LIMITS).count(WARNING) == 1
+    assert dat_check.check_dat(alone, LIMITS, good=whole).count(WARNING) == 0
+
+
+def test_key_of_a_yellow_finding_follows_its_content():
+    one = edit(drawing(bed()), (30, slice(70, 90)), 0)
+    keys = [check_bytes(d, LIMITS).yellow[0].key for d in (one, one, edit(one, (40, slice(70, 90)), 0))]
+    assert keys[0] and keys[0] == keys[1] != keys[2]
+
+
+OLD = Path(__file__).resolve().parents[2] / "customer" / "pm.zip"
+
+
+@pytest.mark.skipif(not OLD.exists(), reason="không có customer/pm.zip trên máy này")
+def test_old_workshop_drawings_are_never_red_and_need_no_signature():
+    """The 12 workshop drawings, all knitted OK (David 22/12)."""
+    with zipfile.ZipFile(OLD) as z:
+        files = {n: z.read(n) for n in z.namelist() if n.lower().endswith(".dat")}
+    assert len(files) == 12
+    for name, data in files.items():
+        rep = check_bytes(data, load_limits("12G"), knitted=True)
+        assert (rep.count(ERROR), rep.count(WARNING)) == (0, 0), name

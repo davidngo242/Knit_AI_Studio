@@ -131,7 +131,7 @@ def render_html(sheet: dict) -> str:
 {'<span class="muted">(*) số cò gán tạm theo thứ tự màu.</span>' if sheet["pending"] else ""}</p>
 <table><tr><th>Mã</th><th>Màu</th><th>Cò sợi</th><th>Số mũi</th><th>Tỷ lệ</th><th>Số hàng dùng</th></tr>{colour_rows}</table>
 <h2>Kết quả kiểm lỗi</h2>
-<p>{status} · Lỗi: {s["error"]} · Cảnh báo: {s["warning"]} · Cần xác minh: {s["verify"]}<br>
+<p>{status} · Đỏ: {s["error"]} · Vàng: {s["warning"]} · Tin: {s["info"]}<br>
 <span class="muted">Ngưỡng: sợi dài mặt sau ≤ {lim["max_float"]} mũi (cứng {lim["max_float_hard"]}), ≤ {lim["max_colors"]} màu/hàng
 (cứng {lim["max_colors_hard"]}), cụm tối thiểu {lim["min_cluster"]} mũi.</span></p>
 {"<table><tr><th>Mức</th><th>Mã</th><th>Hàng</th><th>Kim</th><th>Nội dung</th></tr>" + issue_rows + "</table>" + more if issue_rows else ""}
@@ -226,7 +226,7 @@ def render_pdf(sheet: dict) -> bytes:
     s = ch["summary"]
     line("Kết quả kiểm lỗi", 12, 6 * mm)
     line(("Không có lỗi chặn" if ch["ok"] else "CÓ LỖI phải sửa trước khi dệt") +
-         f'  ·  Lỗi {s["error"]}  Cảnh báo {s["warning"]}  Cần xác minh {s["verify"]}',
+         f'  ·  Đỏ {s["error"]}  Vàng {s["warning"]}  Tin {s["info"]}',
          color=(0, .45, .15) if ch["ok"] else (.7, 0, 0))
     for i in ch["issues"][:12]:
         loc = f'hàng {i["knit_row"]}' + (f', kim {i["needle"] + 1}' if i["needle"] >= 0 else "")

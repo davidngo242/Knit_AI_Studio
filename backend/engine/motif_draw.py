@@ -31,6 +31,7 @@ import numpy as np
 
 from engine import motif_blocks as mb
 from engine import motif_shapes as ms
+from engine.dat_check import PRESETS
 from engine.pictograms import ART
 
 # Khổ hình (số kim) hợp từng cỡ kim, số hàng tối đa = max x tỉ lệ mũi (``max_rows``): nhỏ hơn thì hình vỡ, lớn hơn thì không còn là họa tiết lặp
@@ -50,7 +51,7 @@ def max_rows(gauge: str | None) -> int:
 def max_colors_per_row(gauge: str | None) -> int:
     g = gauge if gauge in DEFAULT_ROW_COLORS else "12G"
     try:
-        data = json.loads(mb.PRESETS.read_text(encoding="utf-8"))
+        data = json.loads(PRESETS.read_text(encoding="utf-8"))
         for p in data.get("presets", []):
             if p.get("id") == g:
                 return int(p["max_colors_per_row"]["value"])

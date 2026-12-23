@@ -1,6 +1,6 @@
 /* Bộ mảnh và số đo theo size cho bước 2 của Tạo mẫu mới (luồng 4 bước, chọn áo trước).
    Số gợi ý là bộ luật tạm, chờ bảng size của xưởng; chỉ dùng để dựng khổ lưới mảnh vẽ trước.
-   Bảng size chính thức, mật độ và lịch tăng giảm nằm ở màn Tính dáng & nhảy size. */
+   Bảng size chính thức và mật độ nằm ở màn Tính dáng & nhảy size; lịch tăng giảm mũi ở Studio, bước Bố trí, tab Mảnh. */
 import { PRODUCTS, pieceOf, type PartDef, type ProductDef } from "./constants";
 import type { GaugeId } from "./types";
 

@@ -11,10 +11,6 @@ File này chỉ giữ mục còn mở; mục đã đóng nằm ở `ISSUES-da-do
 | AG-020 | Tài liệu lệch code | Nghi vấn | Sửa một phần (PR #125: đã thêm R2, R4, R16, L20 và giá trị R5, R8, R9; các cột theo dòng máy chờ xưởng) | Các cột Option Line L1, L3, L4, L12–L14, R1/R2, R8, R10, R13, R15 lệch mô hình/dòng máy và thiếu R4, R16, L20 |
 | AG-021 | Tài liệu lệch code | Nghi vấn | Chờ G0/xưởng (KnitPaint xong ở G0 & PR #103; còn HQ-PDS/Raynen) | Bảng màu hiển thị stitch-codes.json và BMP xuất không khớp Table1.cot mặc định của KnitPaint |
 | AG-106 | Đề xuất sửa | Trung bình | Mới | Bỏ màn Dáng & nhảy size: thiếu nhảy size cho mẫu vẽ trong app theo số đo, so kim/hàng từng size |
-| AG-107 | Đề xuất sửa | Nghi vấn | Mới | Hoa văn nhiều màu phủ hàng bo: sợi dài có thể nằm trước mặt vải ở kim mã 2 |
-| AG-108 | Bug | Trung bình | Mới | Tự chèn mũi bắt sợi đè lên mũi sửa tay, file `.DAT` dệt mũi nền ở kim đó mà không báo |
-| AG-109 | Đề xuất sửa | Thấp | Mới | Mẫu Studio chèn mũi bắt sợi trước 23/12 giữ mã 11 ở hàng bo, nút Tự chèn không đổi lại |
-| AG-111 | Nghi vấn | Trung bình | Đã chốt Xem lại (David 23/12); prototype đã sửa, app chờ bộ luật kiểm chung | Mã mũi 200 (và mã chưa có trong bảng): prototype chặn ở bước 4, app không báo ở bước Kiểm tra lẫn Xuất xưởng |
 
 ---
 
@@ -137,51 +133,3 @@ File này chỉ giữ mục còn mở; mục đã đóng nằm ở `ISSUES-da-do
 - Cách tái hiện: nhảy size chỉ còn cho `.DAT` (Studio `.DAT` bước Bố trí, đổi khổ theo nguyên chu kỳ). Mẫu vẽ trong app đổi size ở Tạo mẫu mới bước 2 (bảng số đo S/M/L/XL) nhưng không có bảng so kim/hàng giữa các size sau khi vẽ.
 - Thực tế / Mong đợi: mong đợi David chốt có dựng lại không, hay dùng đường sửa từ `.DAT` đã dệt đạt là đủ.
 - Trạng thái: Mới
-
-### AG-107 Hoa văn nhiều màu phủ hàng bo: sợi dài có thể nằm trước mặt vải ở kim mã 2
-- Ngày giờ (giờ VN): 23/12/2026 12:45, Claude, thấy khi làm AG-023
-- Loại: Đề xuất sửa
-- Mức độ: Nghi vấn (suy luận từ Help, chưa dệt)
-- Vị trí: `backend/engine/dat_layers.py` (`_course`); hàng bo: `frontend/src/lib/knit/engine.ts` (`isRibRow`, `stitchBase`)
-- Cách tái hiện: mẫu Studio có hoa văn hai màu phủ cả hàng bo, xuất `.DAT`, xem hàng bo.
-- Thực tế / Mong đợi: kim mã 2 giữ vòng ở giường sau nên sợi không dệt đi qua trước vòng đó. KnitPaint khi tự khai triển jacquard S.Jersey chuyển vòng quanh mũi mã 2 (20 trước, 30 sau) để giấu sợi ra sau vải; file của app không có hai lượt chuyển này. Mong đợi: báo Vàng khi hàng bo có từ hai màu, hoặc vẽ đủ lượt chuyển.
-- Bằng chứng: Help `AutoSoftE.chm/Intarsia_Jacquard/Others/structure_dev_table.htm`, dòng mã 2 và ghi chú RE1; `docs/ky-thuat/02` mục 2.1.
-- Gợi ý giải pháp: hỏi xưởng có dệt hoa văn trên bo 1×1 không; trước mắt thêm cảnh báo vào bộ luật kiểm chung (bước 1).
-- Trạng thái: Mới
-
-### AG-108 Tự chèn mũi bắt sợi đè lên mũi sửa tay, file `.DAT` dệt mũi nền ở kim đó mà không báo
-- Ngày giờ (giờ VN): 23/12/2026 12:45, Claude, thấy khi làm AG-023
-- Loại: Bug
-- Mức độ: Trung bình
-- Vị trí: `frontend/src/lib/knit/engine.ts` (`autoTuck`); lớp nền gửi khi xuất là `P.sbase`: `frontend/src/components/views/ExportView.tsx`, `frontend/src/lib/garment/fabric.ts`
-- Cách tái hiện: Studio 12G nền mã 1, sửa tay sáu mũi thành mã 2 giữa một quãng sợi dài, bấm Tự chèn mũi bắt sợi, xuất `.DAT`.
-- Thực tế / Mong đợi: mũi bắt sợi rơi đúng kim đó thì thay luôn mã 2, file dệt mã 1 ở cả sáu mũi, không báo. Mong đợi: kim vẫn dệt mã 2 (mũi bắt sợi khi đó là 12) hoặc mũi bắt sợi tránh sang kim bên.
-- Bằng chứng: chạy `autoTuck` rồi `write_piece` trên lưới 40 × 20, đọc lại file: lớp mũi là 11, mã dệt dưới mũi bắt sợi là 1.
-- Gợi ý giải pháp: lớp nền gửi khi xuất gồm cả mũi sửa tay không phải bắt sợi; `autoTuck` chọn 11 hay 12 theo lớp đó.
-- Cập nhật 23/12/2026 (bước 0 hồ sơ bài dệt): app báo “Đè lên n mũi sửa tay” mỗi lần chèn ở Studio và Xuất xưởng. Cách chèn chưa đổi, sửa ở bước 1.
-- Trạng thái: Mới
-
-### AG-109 Mẫu Studio chèn mũi bắt sợi trước 23/12 giữ mã 11 ở hàng bo, nút Tự chèn không đổi lại
-- Ngày giờ (giờ VN): 23/12/2026 14:05, Claude, thấy khi chốt AG-023
-- Loại: Đề xuất sửa
-- Mức độ: Thấp (chỉ mẫu đã lưu có hoa văn phủ hàng bo; phiếu xuất đã cảnh báo)
-- Vị trí: `frontend/src/lib/knit/engine.ts` (`autoTuck`); `frontend/src/lib/knit/checks.ts` (`checkGrid`) chưa có luật mũi bắt sợi khác giường, luật này mới có ở máy chủ (`catch_on_other_bed` trong `backend/engine/dat_layers.py`)
-- Cách tái hiện: mở ở Studio một mẫu lưu trước 23/12 có mũi 11 trên kim mã 2 ở hàng bo, xem AI kiểm.
-- Thực tế / Mong đợi: mũi 11 cũ đã chia ngắn quãng sợi, nên không còn dòng sợi dài và nút Tự chèn không hiện; AI kiểm chỉ báo chung “Bo lệch n mũi”, đếm cả mũi đúng giường. Mong đợi: nêu số mũi sai giường và có nút đổi 11 thành 12.
-- Bằng chứng: chạy `autoTuck` trên ba mẫu thử có mũi cũ (12G bo gấu, 7G bo gấu, 12G bo viền): thêm 0 mũi, vẫn 60, 120, 10 mũi sai giường. `retuck` trên các hàng đó thì còn 0.
-- Gợi ý giải pháp: đưa luật này vào bộ luật kiểm chung (bước 1), kèm nút sửa. Trong lúc chờ: tô mã 12 ở Lớp mũi, chế độ Chuyên sâu; hoặc dời hoa văn, hàng bị đụng được chèn lại đúng mã.
-- Trạng thái: Mới
-
-### AG-111 Mã mũi 200 (và mã chưa có trong bảng): prototype chặn ở bước 4, app không báo ở bước Kiểm tra lẫn Xuất xưởng
-- Ngày giờ (giờ VN): 23/12/2026 15:20, Claude, khi sửa prototype theo bản rà giao diện 22/12 (lỗi 1)
-- Loại: Nghi vấn (luật chưa thống nhất)
-- Mức độ: Trung bình
-- Vị trí: bộ kiểm lỗi Studio và phiếu xuất (`frontend/src/lib/knit/`, đang có luồng khác sửa cho AG-107..109); prototype: `knitChecks`
-- Cách tái hiện: ở Studio Chuyên sâu, tô mã 200 lên một ô trong vùng kim, sang bước Kiểm tra rồi Xuất xưởng.
-- Thực tế / Mong đợi: bản rà 22/12 ghi app không báo ở cả hai chỗ. Prototype chặn (“Mã chưa có trong bảng của máy SES122S”). Quyết định 16/12 trong STATE: mã 2xx là màu đăng ký package, nên có thể app cố ý cho qua. Cần David chốt: mã 2xx không có trong bảng thì Chặn, Xem lại hay cho qua; rồi để bộ luật chung (bước 1 hồ sơ bài dệt) và prototype theo cùng một mức.
-- Bằng chứng: bản rà 22/12 (https://claude.ai/artifact/LYFdYMH6jAUnnpQf79Zny9, lỗi 1, bảng “So với app thật”). Chưa bấm thử trên app.
-- Gợi ý giải pháp: ghi mức cho mã ngoài bảng vào bộ luật chung; prototype đổi theo.
-- Quyết định (David 23/12 17:34, ở chat chính): “Mã 2xx: Xem lại”. Mã 200–255 không có trong bảng: mức Xem lại (vàng), vẫn tạo được gói, phiếu ghi để thợ kiểm khi Auto Process. Mã 100–199 trong vùng kim vẫn là lỗi đỏ (P5); mã khác ngoài bảng vẫn chặn.
-- Đã làm: prototype sửa theo quyết định (23/12, `knitChecks`, dòng “Mã 2xx ngoài bảng”).
-- Còn trong app (để luồng “Gộp một bộ luật kiểm” AG-107..109 làm, không sửa riêng): Studio `frontend/src/lib/knit/checks.ts` (`checkGrid`) chưa báo mã 2xx; `backend/engine/dat_check.py` đang để mã >= 200 ở mức `info`, cần nâng lên `warning`. Mức này phải giống nhau ở bước Kiểm tra, AI kiểm và phiếu xuất.
-- Trạng thái: Đã chốt, chờ bộ luật kiểm chung

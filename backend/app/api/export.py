@@ -23,13 +23,15 @@ import json
 import re
 import time
 import zipfile
+from dataclasses import asdict
 from typing import Literal
 from urllib.parse import quote
 
 import cv2
 import numpy as np
+from engine import rules
 from engine.bmp_export import EXPORT_PROFILES, BmpExportError, encode_bmp
-from engine.dat_check import load_limits
+from engine.dat_check import Finding, load_limits
 from engine.dat_layers import DatLayersError, PieceFile, write_piece
 from engine.export_pack import (
     build_export_pack,
@@ -45,6 +47,7 @@ from pydantic import BaseModel, Field
 
 from app import db
 from app.config import load_machines
+from app.schemas import SignIn
 
 router = APIRouter(prefix="/api/export", tags=["export"])
 
@@ -85,6 +88,7 @@ class PackageRequest(BaseModel):
     warnings: list[str] = Field(default_factory=list, max_length=20)
     origin: str = Field("", max_length=300)
     mockup_png: str | None = Field(None, max_length=12_000_000, description="data:image/png;base64,…")
+    sign: SignIn | None = Field(None, description="Ký nhận mục Vàng; còn mục Vàng chưa ký thì không xuất (409)")
 
 
 def _validate(req: PackageRequest) -> tuple[np.ndarray, dict]:
@@ -149,15 +153,23 @@ def _file_warnings(req: PackageRequest, piece: PieceFile) -> list[str]:
     out = ["Thợ map R3 vào cò thật và đặt các cột Option Line khác trong KnitPaint."]
     if req.back != "float":
         out.append(f"Mặt sau {BACK_LABEL[req.back]} chưa vẽ trong file .DAT, phải dựng trong KnitPaint.")
-    wrong = piece.layers.catch_on_other_bed()
-    if wrong:
-        out.append(f"{wrong} mũi bắt sợi khác giường kim với mũi dệt cùng kim, phải chuyển mũi thêm. "
-                   "Kiểm lại ở hàng bo: kim mã 1 dùng 11, kim mã 2 dùng 12.")
     if (piece.layers.stitches == 99).any():
         out.append("Có mã 99 (xử lý links), chưa kiểm trên máy xưởng.")
     if np.unique(piece.layers.stitches[piece.layers.stitches > 0]).tolist() != [1]:
         out.append("BMP chỉ có lớp màu; lớp mũi chỉ nằm trong file .DAT.")
-    return out + [f.message for f in piece.report.findings if f.level == "warning" and f.check != "float"]
+    yellow = piece.report.yellow
+    if yellow and req.sign:
+        out += [f"Vàng, đã ký nhận: {f.message}." for f in yellow]
+        out.append(f"Người ký nhận: {req.sign.name.strip()}. Lý do: {req.sign.reason.strip()}")
+    return out
+
+
+def _require_sign(yellow: list[Finding], sign: SignIn | None) -> None:
+    """Mục Vàng phải sửa hoặc có người ký nhận thì mới xuất. Mục đổi sau khi ký thì phải ký lại."""
+    open_keys = rules.unsigned([f.key for f in yellow], sign and sign.accepted())
+    if open_keys:
+        first = next(f.message for f in yellow if f.key == open_keys[0])
+        raise HTTPException(409, f"Còn {len(open_keys)} mục Vàng chưa ký nhận: {first}")
 
 
 def _sheet_html(sheet: dict, created: str, confirmed: bool = False) -> str:
@@ -218,6 +230,7 @@ def _package_files(req: PackageRequest) -> tuple[str, dict[str, bytes]]:
 
     base = export_basename(req.gauge, req.code, req.name)
     piece = _piece_file(req, g, base)
+    _require_sign(piece.report.yellow, req.sign)
     layers = piece.layers
     limit = req.float_limit or preset.float_max_stitches.value
     codes, counts = np.unique(layers.stitches[layers.stitches > 0], return_counts=True)
@@ -243,6 +256,9 @@ def _package_files(req: PackageRequest) -> tuple[str, dict[str, bytes]]:
         files[f"{base}-phieu-thong-so.pdf"] = render_package_pdf(sheet, created)
     except ImportError:
         files[f"{base}-phieu-thong-so.html"] = _sheet_html(sheet, created, prof.confirmed).encode()
+    if piece.report.yellow and req.sign:
+        sheet["sign"] = {"name": req.sign.name.strip(), "reason": req.sign.reason.strip(),
+                         "items": [{"check": f.check, "message": f.message} for f in piece.report.yellow]}
     files[f"{base}-luoi.json"] = json.dumps(
         {"sheet": sheet, "outside_index": k, "outside_code": k + prof.index_offset,
          "code_offset": prof.index_offset, "grid": g.tolist(), "stitches": req.stitches, "machine_profile": prof.key},
@@ -272,6 +288,26 @@ def _zip_response(base: str, files: dict[str, bytes], project_id: str | None) ->
         buf.getvalue(), media_type="application/zip",
         headers={"Content-Disposition": f'attachment; filename="{base}.zip"', "X-Package-Name": f"{base}.zip"},
     )
+
+
+class CheckPackagesRequest(BaseModel):
+    pieces: list[PackageRequest] = Field(min_length=1, max_length=8)
+
+
+@router.post("/check")
+def check_packages(req: CheckPackagesRequest) -> dict:
+    """Kết quả kiểm quyết định của máy chủ cho từng mảnh, đo trên bản vẽ sẽ xuất; không ghi gì.
+
+    `error` (Đỏ) phải sửa; `warning` (Vàng) phải sửa hoặc ký nhận bằng `key`; `info` (Tin) để biết."""
+    out = []
+    for p in req.pieces:
+        try:
+            g, _ = _validate(p)
+            findings = [asdict(f) for f in _piece_file(p, g, p.name).report.findings]
+        except HTTPException as exc:
+            findings = [{"level": rules.ERROR, "check": "export", "message": exc.detail, "piece": None, "key": ""}]
+        out.append({"piece": p.piece, "findings": findings})
+    return {"pieces": out}
 
 
 @router.post("/package")

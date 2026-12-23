@@ -363,8 +363,9 @@ def edit_stitches(src: DatImage, index: int, runs: Iterable[Run], *,
 
 
 def edit_piece(source: bytes, index: int, runs: Iterable[Run], limits: Limits, stem: str, *,
-               allow_structure_change: bool = False, write: bool = True) -> StitchResult:
-    """File of the edited piece alone (``write`` False: check only, much faster). Raises
+               allow_structure_change: bool = False, write: bool = True,
+               good: DatImage | None = None) -> StitchResult:
+    """File of the edited piece alone (``write`` False: check only, much faster; ``good``: see ``check_dat``). Raises
     :class:`DatStitchError` (with ``check``) when the pre-machine check has a red finding, so a drawing
     the machine must not get is never returned."""
     src = _decode(source)
@@ -377,7 +378,7 @@ def edit_piece(source: bytes, index: int, runs: Iterable[Run], limits: Limits, s
         after_plan = SplitPlan(edited, plan.parts, plan.loose)
         before, after, dropped = part_image(plan, part), part_image(after_plan, part), len(plan.parts) - 1
         stem = part.file_stem(stem)
-    check = check_dat(after, limits, before, name=f"{stem}.DAT", source_name=stem)
+    check = check_dat(after, limits, before, name=f"{stem}.DAT", source_name=stem, good=good)
     if not check.ok:
         first = next(f.message for f in check.findings if f.level == "error")
         raise DatStitchError(f"Bản sửa còn {check.count('error')} lỗi đỏ, không lưu: {first}", check)

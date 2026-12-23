@@ -56,7 +56,7 @@ def test_diverse_samples(name, fn, preset):
     g = np.array(d["grid"])
     assert g.shape == (d["rows"], d["needles"]) and g.max() < len(d["palette"])
     assert len(d["palette"]) <= 4
-    assert set(d["issue_summary"]) == {"error", "warning", "verify"}
+    assert set(d["issue_summary"]) == {"error", "warning", "info"}
     # row limit được áp: không hàng nào vượt giới hạn cứng
     assert d["issue_summary"]["error"] == 0 or all(len(set(r_)) <= 4 for r_ in g)
 

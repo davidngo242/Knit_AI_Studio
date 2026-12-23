@@ -3,29 +3,34 @@
 Status: **thử nghiệm, chưa dệt kiểm chứng**. The checks read the drawing only. They do not replace
 KnitPaint Auto Process, which stays the second check, nor the 7 conditions of the workshop plan.
 
-Levels: ``error`` (red, do not knit), ``warning`` (yellow, read it with the technician), ``info``.
-A red finding on a drawing that was already knitted OK means the check is wrong, not the drawing.
+Levels come from :mod:`engine.rules` (one table for the whole app): ``error`` red, do not knit;
+``warning`` yellow, fix it or sign for it; ``info``. A red finding on a drawing that was already knitted OK
+means the check is wrong, not the drawing.
 
-============  =======  =====================================================================
-check         level    rule
-============  =======  =====================================================================
-max_carrier   warning  carrier combinations (Option Line R3) per piece <= MaxCarrier (A5 07/12)
-bed_width     error    needles used by a piece <= needles of the bed (preset, provisional)
-codes         error    codes 100-199 only in the function columns, never on the needle bed;
-              info     codes >= 200 are registered package colours, reported only
-option_line   error    same size, header, palette, pieces and Option Line as the source drawing;
-              error    every Option Line row belongs to a piece (a broken label hides its rows)
-              warning  framed blocks too narrow to be a piece are not checked
-float         warning  gap between two knitted needles of a row > L_max (provisional)
-k11           warning  the same gap >= 30 needles: the carrier drags the yarn that far (K11)
-============  =======  =====================================================================
+=============  =======  ====================================================================
+check          level    rule
+=============  =======  ====================================================================
+bed_width      error    needles used by a piece <= needles of the bed (preset, provisional)
+codes          error    codes 100-199 only in the function columns, never on the needle bed;
+               warning  codes >= 200 are registered package colours, the technician looks (AG-111)
+option_line    error    same size, header, palette, pieces and Option Line as the source drawing;
+               error    every Option Line row belongs to a piece (a broken label hides its rows)
+               warning  framed blocks too narrow to be a piece are not checked
+row_colors     error    yarns of one knitted row <= hard limit of the preset
+max_carrier    warning  carrier combinations (Option Line R3) per piece <= MaxCarrier (A5 07/12)
+float          warning  a yarn passes more needles that another yarn knits than L_max (provisional)
+float_front    warning  a yarn passes a needle whose only loop is on the back bed (AG-107)
+gap            warning  one yarn crosses more open needles than the workshop drawings do
+k11            warning  the same crossing >= 30 needles: the carrier drags the yarn that far (K11)
+tuck_adjacent  warning  two tucks side by side
+tuck_bed       warning  a tuck on the bed opposite to the loop of its needle (AG-109)
+=============  =======  ====================================================================
 
 R3 is an index of a carrier combination (1-127, docs/ky-thuat/02 s4), not a carrier number, so the
 check counts the different values in a piece; a value above MaxCarrier is only reported as info.
 
-``float`` and ``k11`` measure one thing that the drawing really holds: needles without knitting (codes
-in :data:`GAP`) between two knitting codes of one row. Which carrier knits which colour is not in a
-stitch-code drawing, so K11 is an estimate and never an error.
+The last six are measured along every yarn with :mod:`engine.passes`. What the source drawing already has
+drops to info when that drawing was knitted OK (``good``): only new findings need a signature.
 
 CLI (exit code 1 when a file has a red finding or cannot be read)::
 
@@ -38,25 +43,23 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 
 import numpy as np
 
-from engine import dat_io
+from engine import dat_io, passes, rules
 from engine.dat2png import PACKAGE_FROM, SPECIAL_FROM, find_dat
 from engine.dat_io import DatFormatError, DatImage, read_dat
 from engine.dat_text import MIN_PIECE, OL_WIDTH, DatTextError, Piece, _label_runs, find_pieces
+from engine.rules import ERROR, INFO, WARNING
 
-ERROR, WARNING, INFO = "error", "warning", "info"
-CHECKS = ("max_carrier", "bed_width", "codes", "option_line", "float", "k11")
+MEASURED = ("float", "float_front", "gap", "k11", "tuck_adjacent", "tuck_bed")
+CHECKS = ("max_carrier", "bed_width", "codes", "option_line", "row_colors", *MEASURED)
+OFF = (1 << 30, 1 << 30)  # no open gap or carrier drag wanted from passes.measure
 PRESETS = Path(__file__).resolve().parents[2] / "presets" / "machines.json"
 
 KNITPAINT_MAX_CARRIER = 8  # MaxCarrier of SES122S, the KnitPaint profile of the workshop (docs/ky-thuat/03 s2.4)
-K11_FROM, K11_LONG = 30, 80  # Hengqiang manual: < 30 ignored, 30-80 edge tuck, > 80 error (docs/ky-thuat/01)
-# codes that lay yarn in the needle (docs/ky-thuat/02 s2), knit + transfer/move and tuck included
-KNIT = (1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 14, 15, 20, 30, 41, 42, 51, 52, 88, 91, 92, 93, 94, 95)
-GAP = (0, 16, 116, 117)                                     # miss: the yarn passes the needle
 
 
 @dataclass(frozen=True)
@@ -65,6 +68,9 @@ class Limits:
     bed_needles: int
     max_float: int
     max_carrier: int = KNITPAINT_MAX_CARRIER
+    max_float_hard: int = 0       # top of the preset range, 0 = not known
+    max_colors: int = 3
+    max_colors_hard: int = 4
 
 
 @dataclass(frozen=True)
@@ -73,6 +79,7 @@ class Finding:
     check: str
     message: str  # for the user (Vietnamese)
     piece: int | None = None
+    key: str = ""  # what a signature names (rules.finding_key); yellow findings only
 
 
 @dataclass
@@ -93,6 +100,10 @@ class CheckReport:
     def ok(self) -> bool:
         """No red finding. Checks in ``not_run`` did not look at the drawing at all."""
         return self.count(ERROR) == 0
+
+    @property
+    def yellow(self) -> list[Finding]:
+        return [f for f in self.findings if f.level == WARNING]
 
     def to_dict(self) -> dict:
         return {
@@ -115,7 +126,9 @@ def load_limits(gauge: str = "12G", presets_path: Path = PRESETS) -> Limits:
     presets = json.loads(Path(presets_path).read_text(encoding="utf-8"))["presets"]
     for p in presets:
         if p["id"] == gauge:
-            return Limits(gauge, p["bed_needles"]["value"], p["float_max_stitches"]["value"])
+            fl, colors = p["float_max_stitches"], p["max_colors_per_row"]
+            return Limits(gauge, p["bed_needles"]["value"], fl["value"], max_float_hard=fl["range"][1],
+                          max_colors=colors["value"], max_colors_hard=colors["range"][1])
     raise ValueError(f"Không có hồ sơ cỡ kim {gauge} (có: {', '.join(p['id'] for p in presets)})")
 
 
@@ -127,7 +140,7 @@ def _check_max_carrier(img: DatImage, piece: Piece, limits: Limits) -> list[Find
     used = used[used > 0].tolist()
     out = []
     if len(used) > limits.max_carrier:
-        out.append(Finding(WARNING, "max_carrier", f"Dùng {len(used)} tổ hợp cò khác nhau (R3: {used}), nhiều hơn "
+        out.append(Finding(rules.level("max_carrier"), "max_carrier", f"Dùng {len(used)} tổ hợp cò khác nhau (R3: {used}), nhiều hơn "
                            f"MaxCarrier {limits.max_carrier} của hồ sơ KnitPaint SES122S. Hỏi thợ số cò thật", piece.index))
     high = [v for v in used if v > limits.max_carrier]
     if high:
@@ -143,11 +156,12 @@ def _check_bed_width(bed: np.ndarray, piece: Piece, limits: Limits) -> list[Find
     width = int(columns[-1] - columns[0] + 1)
     if width <= limits.bed_needles:
         return []
-    return [Finding(ERROR, "bed_width", f"Mảnh rộng {width} kim, giường kim {limits.gauge} có {limits.bed_needles} kim "
+    return [Finding(rules.level("bed_width"), "bed_width", f"Mảnh rộng {width} kim, giường kim {limits.gauge} có {limits.bed_needles} kim "
                     "(số tạm, chờ đếm ở xưởng)", piece.index)]
 
 
-def _check_codes(bed: np.ndarray, piece: Piece) -> list[Finding]:
+def _check_codes(bed: np.ndarray, piece: Piece, knitted: frozenset[int]) -> list[Finding]:
+    """``knitted``: codes of the drawing that was knitted OK."""
     values, counts = np.unique(bed, return_counts=True)
     special = {int(c): int(n) for c, n in zip(values, counts) if c >= SPECIAL_FROM}
     control = {c: n for c, n in special.items() if c < PACKAGE_FROM}
@@ -155,12 +169,13 @@ def _check_codes(bed: np.ndarray, piece: Piece) -> list[Finding]:
     out = []
     if control:
         ys, xs = np.nonzero(np.isin(bed, list(control)))
-        out.append(Finding(ERROR, "codes", f"Mã điều khiển nằm trong vùng kim (mã: số ô) {control}, ô đầu tiên "
+        out.append(Finding(rules.level("codes"), "codes", f"Mã điều khiển nằm trong vùng kim (mã: số ô) {control}, ô đầu tiên "
                            f"x={piece.x + int(xs[0])}, y={piece.y + int(ys[0])}. Mã 100 đến 199 chỉ được ở cột chức năng; "
                            "màu 101 trở lên của Jacquard, Intarsia phải qua Dev. trong KnitPaint trước", piece.index))
     if package:
-        out.append(Finding(INFO, "codes", f"Màu đăng ký package (mã: số ô) {package}: nghĩa do KnitPaint của xưởng "
-                           "định nghĩa, bộ kiểm không dịch", piece.index))
+        level = INFO if package.keys() <= knitted else rules.level("codes_package")
+        out.append(Finding(level, "codes", f"Màu đăng ký package (mã: số ô) {package}: nghĩa do KnitPaint của xưởng "
+                           "định nghĩa, bộ kiểm không dịch. Thợ kiểm khi chạy Auto Process", piece.index))
     return out
 
 
@@ -243,41 +258,90 @@ def _check_source(img: DatImage, src: DatImage, pieces: list[Piece]) -> list[Fin
     return out
 
 
-def yarn_gaps(bed: np.ndarray, longer_than: int) -> list[tuple[int, int, int]]:
-    """``(row, first needle, length)`` of every run of :data:`GAP` codes longer than ``longer_than``
-    with a knitting code (:data:`KNIT`) on both sides. The yarn passes that many needles."""
-
-    ys, xs = np.nonzero(~np.isin(bed, GAP))
-    same_row = ys[1:] == ys[:-1]
-    length = xs[1:] - xs[:-1] - 1
-    knit = np.isin(bed[ys, xs], KNIT)
-    at = np.flatnonzero(same_row & (length > longer_than) & knit[1:] & knit[:-1])
-    return [(int(ys[i]), int(xs[i]) + 1, int(length[i])) for i in at]
+def _spots(img: DatImage, piece: Piece, limits: Limits, layered: bool) -> tuple[list[passes.Course], list[passes.Spot]]:
+    rows = passes.courses(passes.from_drawing(img, piece), one_loop=layered)
+    return rows, passes.measure(rows, limits.max_float, rules.open_gap(), rules.carrier_drag()[0])
 
 
-def _check_gaps(bed: np.ndarray, piece: Piece, limits: Limits) -> list[Finding]:
+def _text(rule: str, limits: Limits, longest: int) -> str:
+    """The sentence of a measured rule, up to the counts."""
+    drag, long = rules.carrier_drag()
+    return {
+        "float": f"Sợi dài quá {limits.max_float} kim ở mặt sau (ngưỡng {limits.gauge} tạm)",
+        "float_front": "Sợi không dệt đi qua trước kim mã 2, có thể lộ ra mặt phải vải (hoa văn nhiều màu trên hàng bo)",
+        "gap": f"Một sợi đi qua khe trống rộng hơn {rules.open_gap()} kim",
+        "k11": f"Cò kéo sợi qua khe trống từ {drag} kim trở lên (K11, ngưỡng sổ tay Hengqiang"
+               + (f", có chỗ trên {long} kim)" if longest > long else ")"),
+        "tuck_adjacent": "Hai mũi bắt sợi liền nhau, dễ thủng vải",
+        "tuck_bed": "Mũi bắt sợi khác giường với vòng của kim, phải chuyển mũi thêm (kim mã 1 dùng 11, kim mã 2 dùng 12)",
+    }[rule]
+
+
+def _check_yarns(img: DatImage, piece: Piece, limits: Limits, known: set[tuple], layered: bool, bottom_row: int) -> list[Finding]:
+    """Rules measured along the yarns. ``known``: places (in the piece) that were already knitted OK."""
+    rows, spots = _spots(img, piece, limits, layered)
     out = []
-    gaps = yarn_gaps(bed, limits.max_float)
-    for check, found in (("float", [g for g in gaps if g[2] < K11_FROM]), ("k11", [g for g in gaps if g[2] >= K11_FROM])):
-        if not found:
-            continue
-        y, x, n = max(found, key=lambda g: g[2])
-        where = (f"{len({g[0] for g in found})} hàng, dài nhất {n} kim ở x={piece.x + x}, y={piece.y + y}")
-        if check == "float":
-            msg = f"Sợi bỏ qua quá {limits.max_float} kim giữa hai mũi dệt (ngưỡng {limits.gauge} tạm): {where}"
-        else:
-            note = f"có chỗ trên {K11_LONG} kim, " if n > K11_LONG else ""
-            msg = (f"Cò có thể phải kéo sợi từ {K11_FROM} kim trở lên giữa hai vùng dệt (K11, ngưỡng sổ tay Hengqiang, "
-                   f"{note}chưa tách được cò nào dệt vùng nào): {where}")
-        out.append(Finding(WARNING, check, msg, piece.index))
+    worst = 0
+    for n, course in enumerate(rows):
+        # in a workshop drawing two reverse rows can read as one, so only the yarns of the front bed count
+        used = len({p.carrier for p in course if layered or np.isin(p.codes, passes.FRONT).any()})
+        if used > worst:
+            worst, at = used, n
+    if worst > limits.max_colors_hard and rows[at][0].carrier != passes.UNKNOWN:
+        out.append(Finding(rules.level("row_colors"), "row_colors", f"Hàng {at + 1 + bottom_row} dùng {worst} sợi, quá "
+                           f"{limits.max_colors_hard} sợi một hàng", piece.index))
+    elif layered and worst > limits.max_colors:
+        out.append(Finding(rules.level("row_colors_many"), "row_colors_many", f"Có hàng dùng {worst} màu, nhiều hơn mức thường "
+                           f"{limits.max_colors} màu một hàng", piece.index))
+    for rule in MEASURED:
+        every = [s for s in spots if s.rule == rule]
+        fresh = [s for s in every if s.place not in known]
+        for found, level in ((fresh, rules.level(rule)), ([s for s in every if s.place in known], INFO)):
+            if not found:
+                continue
+            big = max(found, key=lambda s: s.length)
+            first = min(found, key=lambda s: (s.course, s.x)) if big.length == 1 else big
+            size = "" if rule.startswith("tuck") else f", dài nhất {big.length} kim"
+            where = (f"hàng {first.course + 1 + bottom_row}, kim {first.x + 1}" if layered
+                     else f"x={piece.x + first.x}, y={piece.y + first.y}")
+            old = " (có sẵn trong mẫu đã dệt đạt)" if level == INFO else ""
+            out.append(Finding(level, rule, f"{_text(rule, limits, big.length)}: {len(found)} chỗ trên "
+                               f"{len({s.course for s in found})} hàng{size}, ở {where}{old}", piece.index))
     return out
+
+
+def _check_bed(img: DatImage, piece: Piece, limits: Limits, knitted: frozenset[int] = frozenset()) -> list[Finding]:
+    bed = piece.bed(img.cells)
+    return [*(_check_max_carrier(img, piece, limits) if piece.option_line else []),
+            *_check_bed_width(bed, piece, limits), *_check_codes(bed, piece, knitted)]
+
+
+def _settled(findings: list[Finding], seen: set[str]) -> list[Finding]:
+    """Yellow findings that the knitted drawing has as well become info."""
+    return [replace(f, level=INFO) if f.level == WARNING and f.message in seen else f for f in findings]
+
+
+def _same_piece(img: DatImage, piece: Piece, good: DatImage, pieces: list[Piece]) -> Piece | None:
+    """The piece of ``good`` that ``piece`` came from: same size, most cells in common. The file may hold one piece only."""
+    same = [p for p in pieces if (p.width, p.height) == (piece.width, piece.height)]
+    bed = piece.bed(img.cells)
+    return max(same, key=lambda p: int((p.bed(good.cells) == bed).sum()), default=None)
+
+
+def _with_keys(findings: list[Finding]) -> list[Finding]:
+    """Yellow findings get the key a signature names. The message holds every count of the finding."""
+    return [replace(f, key=rules.finding_key(f.check, f.message, f.piece)) if f.level == WARNING else f for f in findings]
 
 
 # --------------------------------------------------------------------------- main entry
 
 def check_dat(img: DatImage, limits: Limits, source: DatImage | None = None, *, name: str = "",
-              source_name: str | None = None, min_piece: tuple[int, int] = MIN_PIECE) -> CheckReport:
-    """Run every check. ``min_piece``: smallest frame that counts as a piece. Without ``source`` the Option Line comparison is listed in ``not_run``."""
+              source_name: str | None = None, min_piece: tuple[int, int] = MIN_PIECE, good: DatImage | None = None,
+              layered: bool = False, bottom_row: int = 0) -> CheckReport:
+    """Run every check. ``min_piece``: smallest frame that counts as a piece. Without ``source`` the Option Line
+    comparison is listed in ``not_run``. ``good``: the drawing the pieces came from, when it
+    was knitted OK; what it already has is info. ``layered``: a file of :mod:`engine.dat_layers`, places are given as row and
+    needle of the piece, with ``bottom_row`` rows of the grid left out below it."""
     rep = CheckReport(name, limits, source_name, img.width, img.height)
     if source is None:
         rep.not_run["option_line"] = "không có file gốc để so"
@@ -289,29 +353,37 @@ def check_dat(img: DatImage, limits: Limits, source: DatImage | None = None, *, 
         return rep
     if not rep.pieces[0].option_line:
         rep.not_run["max_carrier"] = "bản vẽ không có Option Line"
-        rep.findings.append(Finding(WARNING, "option_line", "Bản vẽ không có Option Line: cò, độ chặt do KnitPaint Auto "
+        rep.findings.append(Finding(INFO, "option_line", "Bản vẽ không có Option Line: cò, độ chặt do KnitPaint Auto "
                                     "Process đặt, chưa kiểm được ở đây"))
-    rep.findings += check_frames(img, rep.pieces)
+    old_pieces: list[Piece] = []
+    if good is not None:
+        try:
+            old_pieces = find_pieces(good, min_piece)
+        except DatTextError:
+            pass
+    seen = {f.message for f in check_frames(good, old_pieces)} if old_pieces else set()
+    knitted = frozenset(int(c) for p in old_pieces for c in np.unique(p.bed(good.cells)))
+    rep.findings += _settled(check_frames(img, rep.pieces), seen)
     for p in rep.pieces:
-        bed = p.bed(img.cells)
-        if p.option_line:
-            rep.findings += _check_max_carrier(img, p, limits)
-        rep.findings += _check_bed_width(bed, p, limits)
-        rep.findings += _check_codes(bed, p)
-        rep.findings += _check_gaps(bed, p, limits)
+        old = _same_piece(img, p, good, old_pieces) if old_pieces else None
+        seen = {f.message for f in _check_bed(good, old, limits)} if old else set()
+        known = {s.place for s in _spots(good, old, limits, layered)[1]} if old else set()
+        rep.findings += _settled(_check_bed(img, p, limits, knitted), seen) + _check_yarns(img, p, limits, known, layered, bottom_row)
     if source is not None:
         try:
             rep.findings += _check_source(img, source, rep.pieces)
         except DatTextError as e:
             rep.not_run["option_line"] = f"file gốc: {e}"
             rep.findings.append(Finding(ERROR, "option_line", f"Không so được với file gốc: {e}"))
+    rep.findings = _with_keys(rep.findings)
     return rep
 
 
 def check_bytes(data: bytes, limits: Limits, source: bytes | None = None, *, name: str = "",
-                source_name: str | None = None) -> CheckReport:
+                source_name: str | None = None, knitted: bool = False) -> CheckReport:
     """:func:`check_dat` on file bytes. A file that cannot be read gives a red report; a source that
-    cannot be read raises :class:`DatFormatError`."""
+    cannot be read raises :class:`DatFormatError`. ``knitted``: the source, or the file when there is none, was
+    knitted OK."""
     src = None if source is None else read_dat(source)
     try:
         img = read_dat(data)
@@ -320,7 +392,7 @@ def check_bytes(data: bytes, limits: Limits, source: bytes | None = None, *, nam
         rep.findings.append(Finding(ERROR, "read", f"Không đọc được file .DAT: {e}"))
         rep.not_run = {c: "không đọc được file" for c in CHECKS}
         return rep
-    return check_dat(img, limits, src, name=name, source_name=source_name)
+    return check_dat(img, limits, src, name=name, source_name=source_name, good=(src or img) if knitted else None)
 
 
 # --------------------------------------------------------------------------- CLI
@@ -347,6 +419,7 @@ def main(argv=None) -> int:
     ap.add_argument("inputs", nargs="+", help="file .DAT hoặc thư mục")
     ap.add_argument("--source", help="file gốc để so Option Line (chỉ khi kiểm 1 file)")
     ap.add_argument("--gauge", default="12G", help="cỡ kim trong presets/machines.json (mặc định 12G)")
+    ap.add_argument("--knitted", action="store_true", help="file (hoặc file gốc) đã dệt đạt: mục vàng có sẵn hạ xuống tin")
     ap.add_argument("--json", help="ghi báo cáo JSON vào file này")
     a = ap.parse_args(argv)
     files = find_dat(a.inputs)
@@ -355,7 +428,7 @@ def main(argv=None) -> int:
     try:
         limits = load_limits(a.gauge)
         source = Path(a.source).read_bytes() if a.source else None
-        reports = [check_bytes(path.read_bytes(), limits, source, name=name, source_name=a.source)
+        reports = [check_bytes(path.read_bytes(), limits, source, name=name, source_name=a.source, knitted=a.knitted)
                    for path, name in files]
     except (DatFormatError, OSError, ValueError) as e:
         print(e, file=sys.stderr)

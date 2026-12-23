@@ -129,13 +129,13 @@ def test_check_grid_clean():
 
 def test_check_grid_float_severity():
     g = np.zeros((1, 10), int)
-    g[0, 1:6] = 1   # màu 0 trôi 5 → trong (4, 5] → verify
+    g[0, 1:6] = 1   # màu 0 trôi 5 > 4
     iss = [i for i in check_grid(g, LIM) if i.code == "FLOAT"]
-    assert [i.severity for i in iss] == ["verify"]
+    assert [i.severity for i in iss] == ["warning"]
     assert (iss[0].row, iss[0].needle, iss[0].length) == (0, 1, 5)
     g2 = np.zeros((1, 12), int)
-    g2[0, 1:8] = 1  # trôi 7 > 5 → error
-    assert any(i.severity == "error" for i in check_grid(g2, LIM))
+    g2[0, 1:8] = 1  # trôi 7: sợi dài luôn là Vàng (spec A5 23/12)
+    assert [i.severity for i in check_grid(g2, LIM) if i.code == "FLOAT"] == ["warning"]
     # ngưỡng đã xác nhận → warning
     firm = CheckLimits(4, 5, 3, 4, 2, pending=False)
     assert [i.severity for i in check_grid(g, firm) if i.code == "FLOAT"] == ["warning"]
@@ -148,13 +148,13 @@ def test_check_grid_row_colors_and_cluster():
     g[2, 3] = 5  # ô lẻ
     iss = check_grid(g, LIM)
     rc = [i for i in iss if i.code == "ROW_COLORS"]
-    assert len(rc) == 1 and rc[0].row == 0 and rc[0].severity == "verify"
+    assert len(rc) == 1 and rc[0].row == 0 and rc[0].severity == "info"
     sc = [i for i in iss if i.code == "SMALL_CLUSTER"]
     assert any((i.row, i.needle, i.length) == (2, 3, 1) for i in sc)
-    assert summarize(iss)["verify"] >= 2
+    assert summarize(iss)["info"] >= 2
     # sắp theo mức: error trước
     sev = [i.severity for i in iss]
-    assert sev == sorted(sev, key={"error": 0, "warning": 1, "verify": 2}.get)
+    assert sev == sorted(sev, key={"error": 0, "warning": 1, "info": 2}.get)
 
 
 def test_limits_from_preset():
@@ -197,9 +197,9 @@ def test_api_check():
     assert r.status_code == 200
     d = r.json()
     assert d["rows"] == 2 and d["needles"] == 10
-    assert d["summary"]["error"] + d["summary"]["warning"] + d["summary"]["verify"] == len(d["issues"])
-    assert d["issues"][0]["code"] == "FLOAT" and d["issues"][0]["severity"] == "error"
-    assert d["issues"][0]["severity_label"] == "Lỗi"
+    assert d["summary"]["error"] + d["summary"]["warning"] + d["summary"]["info"] == len(d["issues"])
+    assert d["issues"][0]["code"] == "FLOAT" and d["issues"][0]["severity"] == "warning"
+    assert d["issues"][0]["severity_label"] == "Vàng"
     r2 = client.post("/api/grid/check", json={"preset_id": "7G", "grid": grid, "max_float": 20})
     assert not [i for i in r2.json()["issues"] if i["code"] == "FLOAT"]
 

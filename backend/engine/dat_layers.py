@@ -26,19 +26,16 @@ Status: **thử nghiệm, chưa dệt kiểm chứng**. Not opened in KnitPaint 
 from __future__ import annotations
 
 import colorsys
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 
-from engine import dat_check
-from engine.dat2png import SPECIAL_FROM
+from engine import dat_check, passes, rules
+from engine.dat2png import PACKAGE_FROM, SPECIAL_FROM
 from engine.dat_io import DatImage, new_dat, read_dat, write_checked
 from engine.dat_text import OL_WIDTH, DatTextError, find_pieces
+from engine.passes import MISS, MISS_CODE, TUCK
 
-MISS_CODE = 16
-MISS = (0, MISS_CODE)             # no yarn in the needle
-TUCK = (11, 12)
-NO_YARN = (*MISS, 80, 90, 99)     # misses, pure transfers and the links process code
 MARGIN = 4                        # empty cells around the frame
 MAX_FRAME = (4096, 8192)          # needles, lines: the KnitPaint frame of the workshop drawings
 NONE = -1                         # colour of a cell without a stitch
@@ -66,16 +63,10 @@ class Layers:
         return int(self.colors.shape[0])
 
     def floats(self, limit: int) -> list[int]:
-        """Lengths of the floats longer than ``limit``: needles a yarn passes between two of its own
-        stitches or tucks, cut where the piece is open (as ``find_floats``)."""
-        out = []
-        for _, bed in self.line_beds:
-            at = np.flatnonzero(~np.isin(bed, NO_YARN))
-            for i in np.flatnonzero(np.diff(at) - 1 > limit):
-                gap = bed[at[i] + 1:at[i + 1]]
-                cuts = np.concatenate(([-1], np.flatnonzero(gap == 0), [gap.size]))
-                out += [int(n) for n in np.diff(cuts) - 1 if n > limit]
-        return out
+        """Lengths of the floats longer than ``limit``, as the check rule ``float`` counts them."""
+        lines = [passes.YarnPass(c + 1, bed) for c, bed in self.line_beds]
+        found = passes.measure(passes.courses(lines, one_loop=True), limit, *dat_check.OFF)
+        return [s.length for s in found if s.rule == "float"]
 
     def catch_on_other_bed(self) -> int:
         """Catch tucks laid on the bed opposite to the loop of the needle: over code 1 the catch is 11, over
@@ -85,49 +76,6 @@ class Layers:
 
 
 # --------------------------------------------------------------------------- write
-
-def _floats_past(yarn: np.ndarray, inside: np.ndarray, limit: int) -> tuple[np.ndarray, np.ndarray]:
-    """Needles between two stitches of one yarn, and those that lie in a float longer than ``limit``."""
-    past, long = np.zeros_like(yarn), np.zeros_like(yarn)
-    at = np.flatnonzero(yarn)
-    for a, b in zip(at[:-1], at[1:]):
-        if b - a < 2:
-            continue
-        run = np.arange(a + 1, b)
-        for part in np.split(run, np.flatnonzero(np.diff(inside[run].astype(np.int8))) + 1):
-            if inside[part[0]]:
-                past[part] = True
-                long[part] = part.size > limit
-    return past, long
-
-
-def _course(colors: np.ndarray, stitches: np.ndarray, base: np.ndarray, limit: int) -> list[tuple[int, np.ndarray]]:
-    """``(colour, codes)`` of every line of one knitted row, in knitting order."""
-    inside = stitches != 0
-    tuck = np.isin(stitches, TUCK)
-    yarn = {int(c): (colors == c) & ~np.isin(stitches, NO_YARN) for c in np.unique(colors[inside])}
-    passing = {c: _floats_past(y, inside, limit) for c, y in yarn.items()}
-    any_long = np.zeros_like(inside)
-    any_past = np.zeros_like(inside)
-    for past, long in passing.values():
-        any_past |= past
-        any_long |= long
-    lines = []
-    for c in yarn:
-        past, long = passing[c]
-        own = inside & (colors == c)
-        line = np.where(inside, MISS_CODE, 0)
-        line[own] = stitches[own]
-        caught = own & tuck & any_past  # another yarn is caught here: this one knits
-        plain = np.where(np.isin(base, (0, *TUCK)), np.where(stitches == 12, 2, 1), base)
-        line[caught] = plain[caught]
-        # only the yarns whose float is too long are caught; if none is, all that pass
-        catch = tuck & ~own & np.where(any_long, long, past)
-        line[catch] = stitches[catch]
-        if (~np.isin(line, MISS)).any():
-            lines.append((c, line))
-    return lines
-
 
 def _palette() -> list[tuple[int, int, int]]:
     out = []
@@ -156,11 +104,10 @@ def develop(colors, stitches, base=None, float_limit: int = 0) -> DatImage:
         raise DatLayersError("Quá nhiều màu: R3 chỉ ghi được 127 tổ hợp cò")
     stitches = np.where(colors < 0, 0, stitches)
     rows = _used_rows(stitches)
-    lines: list[tuple[int, np.ndarray]] = []
-    for r in range(rows.stop - 1, rows.start - 1, -1):  # bottom row is knitted first
-        course = _course(colors[r], stitches[r], base[r], float_limit)
+    lines: list[passes.YarnPass] = []
+    for i, course in enumerate(passes.from_layers(colors[rows], stitches[rows], base[rows], float_limit)):
         if not course:
-            raise DatLayersError(f"Hàng {stitches.shape[0] - r} không có mũi dệt nào, mảnh bị đứt ở đó")
+            raise DatLayersError(f"Hàng {stitches.shape[0] - rows.stop + 1 + i} không có mũi dệt nào, mảnh bị đứt ở đó")
         lines += course
     width = colors.shape[1]
     frame = (width + 2 * (OL_WIDTH + MARGIN), len(lines) + 2 * MARGIN)
@@ -171,10 +118,10 @@ def develop(colors, stitches, base=None, float_limit: int = 0) -> DatImage:
     body = slice(MARGIN, MARGIN + len(lines))
     cells[body, left:left + OL_WIDTH:2] = np.arange(20, 0, -1)
     cells[body, right:right + OL_WIDTH:2] = np.arange(1, 21)
-    for i, (color, line) in enumerate(lines):
+    for i, line in enumerate(lines):
         y = MARGIN + len(lines) - 1 - i
-        cells[y, left + OL_WIDTH:right] = line
-        cells[y, right + 5] = color + 1  # value cell of R3
+        cells[y, left + OL_WIDTH:right] = line.codes
+        cells[y, right + 5] = line.carrier  # value cell of R3
     return new_dat(cells, _palette())
 
 
@@ -253,11 +200,19 @@ def write_piece(colors, stitches, limits: dat_check.Limits, *, base=None, float_
     colors, stitches = np.asarray(colors), np.asarray(stitches)
     if colors.shape != stitches.shape:
         raise DatLayersError("Lớp mũi không cùng khổ với lớp màu")
-    special = np.unique(stitches[(colors >= 0) & (stitches >= SPECIAL_FROM)]).tolist()
+    used = {int(c) for c in np.unique(stitches[colors >= 0])}
+    # a registered package colour outside the code table may leave the app: yellow in the check, the technician looks (AG-111)
+    special = sorted(c for c in used if SPECIAL_FROM <= c < PACKAGE_FROM or (c >= PACKAGE_FROM and c in rules.stitch_codes()))
+    unknown = sorted(c for c in used if c < SPECIAL_FROM and c not in rules.stitch_codes())
+    if unknown:
+        raise DatLayersError(f"Lớp mũi có mã {', '.join(map(str, unknown))} chưa có trong bảng mã, chưa xuất được. "
+                             "Đổi các mũi này trong Studio")
     if special:
-        raise DatLayersError(f"Lớp mũi có mã điều khiển {', '.join(map(str, special))} (từ 100 trở lên), không ra máy được. "
+        raise DatLayersError(f"Lớp mũi có mã điều khiển {', '.join(map(str, special))} (không phải mã mũi), không ra máy được. "
                              "Xóa các mũi này trong Studio")
     limit = limits.max_float if float_limit is None else float_limit
+    if float_limit is not None and limits.max_float_hard:  # a looser limit of the pattern does not hide a finding
+        limits = replace(limits, max_float=min(float_limit, limits.max_float_hard))
     data = write_checked(develop(colors, stitches, base, limit))
     img = read_dat(data)
     layers = read_layers(img)
@@ -265,7 +220,8 @@ def write_piece(colors, stitches, limits: dat_check.Limits, *, base=None, float_
     if not (np.array_equal(layers.colors, want[0]) and np.array_equal(layers.stitches, want[1])):
         raise DatLayersError("Đọc lại file .DAT không ra đúng lớp màu và lớp mũi của Studio (có hàng quá nhiều ô bỏ mũi), "
                              "chưa xuất được mẫu này")
-    report = dat_check.check_dat(img, limits, name=name, min_piece=(1, 1))
+    report = dat_check.check_dat(img, limits, name=name, min_piece=(1, 1), layered=True,
+                                 bottom_row=colors.shape[0] - _used_rows(np.where(colors < 0, 0, stitches)).stop)
     red = [f.message for f in report.findings if f.level == dat_check.ERROR]
     if red:
         raise DatLayersError(f"File .DAT chưa đạt kiểm trước khi lên máy: {red[0]}")

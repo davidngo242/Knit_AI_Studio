@@ -302,7 +302,15 @@ export interface PackageIn {
   /** Lớp mũi, và lớp mũi trước khi thêm mũi bắt sợi: cùng khổ với grid, ghi vào file .DAT. */
   stitches: number[][]; base_stitches: number[][]; back: BackStyle;
   float_limit: number; float_count: number; warnings: string[]; origin: string; mockup_png: string | null;
+  /** Còn mục Vàng chưa ký thì máy chủ không xuất (409). */
+  sign?: SignIn;
 }
+/** Người chấp nhận mục Vàng; `keys` = khóa của đúng các mục đã xem. */
+export interface SignIn { name: string; reason: string; keys: string[] }
+export interface CheckedPiece { piece: string; findings: DatCheckFinding[] }
+/** Kiểm trên đúng bản vẽ sẽ xuất, không ghi gì. */
+export const checkPackages = (pieces: PackageIn[]) =>
+  req<{ pieces: CheckedPiece[] }>("/api/export/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pieces: pieces.map((p) => ({ ...p, mockup_png: null })) }) });
 export async function exportPackage(body: PackageIn): Promise<{ blob: Blob; name: string }> {
   return fetchPackage("/api/export/package", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 }
@@ -392,6 +400,8 @@ export interface DatTextOptions {
   allow_structure_change?: boolean;
   /** Cỡ kim để kiểm file vừa ghi (P5); bỏ trống thì máy chủ dùng 12G. */
   gauge?: GaugeId;
+  /** Mẫu trong thư viện chứa file: mẫu đã dệt đạt thì mục Vàng có sẵn không phải ký lại. */
+  project?: string;
 }
 export interface DatBox {
   x: number;
@@ -428,7 +438,7 @@ export interface DatTextReport {
   check?: DatCheckReport;
 }
 /** `CheckReport.to_dict()` của backend/engine/dat_check.py. `ok` = false khi có lỗi đỏ. */
-export interface DatCheckFinding { level: "error" | "warning" | "info"; check: string; message: string; piece: number | null }
+export interface DatCheckFinding { level: "error" | "warning" | "info"; check: string; message: string; piece: number | null; /** Khóa để ký nhận, chỉ mục Vàng có. */ key?: string }
 export interface DatCheckReport {
   status: string; file: string; source: string | null; ok: boolean; errors: number; warnings: number;
   /** Mục chưa kiểm và lý do: chưa kiểm không phải đã đạt. */
@@ -459,14 +469,16 @@ export function buildDatTextFormData(file: File | Blob, options: DatTextOptions,
   fd.set("panel", String(Boolean(options.panel)));
   fd.set("allow_structure_change", String(Boolean(options.allow_structure_change)));
   if (options.gauge) fd.set("gauge", options.gauge);
+  if (options.project) fd.set("project", options.project);
   return fd;
 }
 
 /** Kiểm trước khi lên máy một file .DAT (P5), không so với file gốc. */
-export const datCheck = (file: File, gauge: GaugeId) => {
+export const datCheck = (file: File, gauge: GaugeId, project = "") => {
   const fd = new FormData();
   fd.set("file", file, file.name);
   fd.set("gauge", gauge);
+  if (project) fd.set("project", project);
   return req<DatCheckReport>("/api/dat/check", { method: "POST", body: fd });
 };
 
@@ -533,10 +545,11 @@ export async function libDatFile(id: string, version: number, fileName: string):
 }
 
 /** Lưu bản .DAT đã sửa thành bản mới của mẫu (không ghi đè file gốc hay bản trước). */
-export const addDatVersion = (id: string, bytes: Uint8Array<ArrayBuffer>, label: string) => {
+export const addDatVersion = (id: string, bytes: Uint8Array<ArrayBuffer>, label: string, sign?: SignIn) => {
   const fd = new FormData();
   fd.set("file", new Blob([bytes], { type: "application/octet-stream" }), "ban-sua.DAT");
   fd.set("label", label.slice(0, 200));
+  if (sign) fd.set("sign", JSON.stringify(sign));
   return req<DatItemRecord>(`/api/projects/${encodeURIComponent(id)}/dat/versions`, { method: "POST", body: fd });
 };
 
@@ -562,8 +575,8 @@ export interface StitchEditOut {
 }
 export const datStitches = (id: string, version: number, piece: number) =>
   req<StitchInfo>(`/api/projects/${encodeURIComponent(id)}/dat/stitches?version=${version}&piece=${piece}`);
-/** `save` false: chỉ kiểm. Còn lỗi đỏ thì máy chủ trả lỗi và không lưu. */
-export const datEditStitches = (id: string, body: { version: number; piece: number; runs: [number, number, number, number][]; allow_structure_change: boolean; save: boolean }) =>
+/** `save` false: chỉ kiểm. Còn lỗi đỏ hoặc mục Vàng chưa ký thì máy chủ trả lỗi và không lưu. */
+export const datEditStitches = (id: string, body: { version: number; piece: number; runs: [number, number, number, number][]; allow_structure_change: boolean; save: boolean; sign?: SignIn }) =>
   req<StitchEditOut>(`/api/projects/${encodeURIComponent(id)}/dat/stitches`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
 export function decodeBase64ToBytes(b64: string): Uint8Array<ArrayBuffer> {

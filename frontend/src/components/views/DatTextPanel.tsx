@@ -4,11 +4,13 @@
    file lấy từ kho (bản gốc hoặc bản đã lưu), kết quả lưu thành bản mới của mẫu, không ghi đè. */
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Icon from "../Icon";
+import SignBox from "../SignBox";
 import { useApp } from "../store";
-import { datInspect, datSplit, datWriteText, decodeBase64ToBytes, errorText, type DatInspectResult, type DatTextResult } from "@/lib/api";
+import { datInspect, datSplit, datWriteText, decodeBase64ToBytes, errorText, type DatInspectResult, type DatTextResult, type SignIn } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import { datText } from "@/lib/i18n/dat";
 import { datCheckGate, datCheckLabel, sortFindings } from "@/lib/knit/datCheck";
+import { mustSign, signOf, type SignText } from "@/lib/knit/sign";
 import type { GaugeId } from "@/lib/knit/types";
 
 function parseOptionalInt(raw: string): number | null {
@@ -22,7 +24,7 @@ const MAX_TEXT = 40;
 
 /** `file`: bản vẽ đang chọn trong mẫu; `gauge`: cỡ kim của mẫu, để kiểm file vừa ghi (P5);
     `onSave`: lưu kết quả thành bản mới (trả lỗi thì hiện ở panel). Có lỗi đỏ thì khóa tải và lưu (UI-009). */
-export default function DatTextPanel({ file, fileLabel, gauge, onSave }: { file: File; fileLabel: string; gauge?: GaugeId; onSave: (bytes: Uint8Array<ArrayBuffer>, label: string) => Promise<void> }) {
+export default function DatTextPanel({ file, fileLabel, gauge, project, onSave }: { file: File; fileLabel: string; gauge?: GaugeId; project: string; onSave: (bytes: Uint8Array<ArrayBuffer>, label: string, sign?: SignIn) => Promise<void> }) {
   const app = useApp();
   const { t, lang } = useLang();
   const [inspecting, setInspecting] = useState(true);
@@ -44,6 +46,7 @@ export default function DatTextPanel({ file, fileLabel, gauge, onSave }: { file:
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [splitting, setSplitting] = useState(false);
+  const [sign, setSign] = useState<SignText>({ name: "", reason: "" });
   const inspectReqRef = useRef(0);
   const writeReqRef = useRef(0);
 
@@ -119,6 +122,7 @@ export default function DatTextPanel({ file, fileLabel, gauge, onSave }: { file:
         panel,
         allow_structure_change: allowStructureChange,
         gauge,
+        project,
       });
       if (writeReqRef.current !== reqId) return;
       setResult(res);
@@ -152,12 +156,13 @@ export default function DatTextPanel({ file, fileLabel, gauge, onSave }: { file:
     }
   };
 
+  const unsigned = mustSign(result?.report.check?.findings, sign);
   const save = async () => {
-    if (!result || saving || saved || datCheckGate(result.report.check).blocked) return;
+    if (!result || saving || saved || datCheckGate(result.report.check).blocked || unsigned) return;
     setSaving(true);
     setErr("");
     try {
-      await onSave(decodeBase64ToBytes(result.dat_base64), t("Ghi chữ “{text}”", { text: result.report.text }));
+      await onSave(decodeBase64ToBytes(result.dat_base64), t("Ghi chữ “{text}”", { text: result.report.text }), signOf(result.report.check?.findings, sign));
       setSaved(true);
     } catch (ex) {
       setErr(datText(errorText(ex, t, t("Không lưu được bản mới vào kho")), lang));
@@ -372,11 +377,11 @@ export default function DatTextPanel({ file, fileLabel, gauge, onSave }: { file:
           ) : (
             <div className="dat-result">
               <div className="dat-dlbar">
-                <button type="button" className="btn primary" onClick={save} disabled={saving || saved || offline || gate.blocked} aria-describedby={gate.blocked ? "datCheckBlock" : undefined}>
+                <button type="button" className="btn primary" onClick={save} disabled={saving || saved || offline || gate.blocked || unsigned} aria-describedby={gate.blocked ? "datCheckBlock" : undefined}>
                   {saving ? <><span className="spin" aria-hidden="true" />{t("Đang lưu…")}</> : saved ? <><Icon n="check" />{t("Đã lưu vào kho")}</> : <><Icon n="save" />{t("Lưu thành bản mới trong kho")}</>}
                 </button>
-                {gate.blocked ? (
-                  <button type="button" className="btn" disabled aria-describedby="datCheckBlock">
+                {gate.blocked || unsigned ? (
+                  <button type="button" className="btn" disabled aria-describedby={gate.blocked ? "datCheckBlock" : undefined}>
                     <Icon n="down" />
                     {t("Tải {name}", { name: result.filename })}
                   </button>
@@ -403,6 +408,8 @@ export default function DatTextPanel({ file, fileLabel, gauge, onSave }: { file:
                   </div>
                 )}
               </div>
+
+              {check && !gate.blocked && <SignBox groups={[{ findings: check.findings }]} value={sign} onChange={setSign} disabled={saving || saved} />}
 
               <div className="dat-previews">
                 <figure className="dat-fig">

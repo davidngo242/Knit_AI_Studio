@@ -36,7 +36,8 @@ Nguyên tắc: AI chỉ hiểu ý và tư vấn; lưới, kiểm lỗi, BMP luô
 | Khổ kim (`BED_WIDTH` / `bed_width`, lỗi chặn) | Có, bật bằng `CheckLimits.from_preset(..., check_width=True)`; `/api/grid/*`, `/api/subpatterns` bật; `tech_sheet` không bật (xuất đã chặn ở `api/export.py`) | Có |
 | Float, số màu/hàng, ô lẻ/cụm nhỏ (`SMALL_CLUSTER` / `small_cluster`, không chặn) | Có | Có |
 | Lưới rỗng | Engine trả `[]`, API chặn 422 (AG-008) | Lỗi chặn |
-| Lớp mũi `S`: tuck `11`/`12` liền nhau (`adjacent_tuck`), bo 1×1 lệch (`ribBad`) | Không (engine không nhận lớp mũi) | Chỉ ở TS |
+| Lớp mũi: bắt sợi liền nhau, sai giường, sợi lộ mặt phải, mã ngoài bảng | Ở `dat_check.py` + `passes.py`, đo trên file sắp xuất (`03` mục 2.8) | Có, báo sớm |
+| Bo 1×1 lệch (`ribBad`, Tin) | Không | Chỉ ở TS |
 
 Web UI chưa gọi `/api/grid/check`, `/api/subpatterns` (Studio dùng 5 mẫu dấu cứng `STAMPS`), `/api/library`, `/api/export/pack`, `/api/export/techsheet` (mục 10); màn Xuất xưởng gọi `POST /api/export/package` với lưới do trình duyệt giữ.
 
@@ -82,12 +83,13 @@ Module ngoài pipeline: `commands.py` (4 lệnh KnitPaint + kẻ nét), `subpatt
 | K8 | Từng hàng, từng màu c: đoạn trôi = số mũi khác màu giữa hai mũi màu c liền kề; phần trước mũi đầu và sau mũi cuối không tính. Ngưỡng theo `back_style` (float dùng Lmax, birdseye/ladder dùng `float_limits`, bag không kiểm) | Lmax | Có |
 | K9 | Bản tạm trên trình duyệt (`frontend/src/lib/knit/engine.ts`, `autoTuck`): chia đều đoạn float, chèn mũi `11` trên kim mã 1 và `12` trên kim mã 2 (`02` mục 2.1), không đặt hai mũi bắt sợi cạnh nhau, chưa so le hàng chẵn/lẻ. Bật sẵn ở Phương án B, có nút ở Studio và Xuất xưởng. Engine Python chưa có. Bản so le chính thức chờ G0 | | Một phần (thử nghiệm, chỉ frontend) |
 | K10 | Birdseye tự động | | Chưa code, thử nghiệm |
-| K11 | Quãng kéo carrier intarsia <30 / 30–80 / >80 | | Hoãn code trên lưới ảnh (chờ N7). Trên `.DAT` có cảnh báo vàng ước lượng từ 30 kim (`engine/dat_check.py`, P5) |
+| K11 | Quãng kéo carrier intarsia <30 / 30–80 / >80 | | Hoãn code trên lưới ảnh (chờ N7). Trên `.DAT` đo theo từng cò: khe trên 13 kim và quãng từ 30 kim là Vàng (`engine/passes.py`) |
 
 ### 4.1 Mức lỗi (`engine/locate.py`)
-- `error` (Lỗi): chắc chắn không dệt được hoặc vượt giới hạn cứng.
-- `warning` (Cảnh báo): vượt ngưỡng xưởng đã xác nhận.
-- `verify` (Cần xác minh): vượt ngưỡng mặc định còn là số tạm (`pending_workshop`).
+Mức lấy từ `presets/check_rules.json` (`03` mục 2.8):
+- `error` (Đỏ): không dệt được hoặc vượt giới hạn cứng.
+- `warning` (Vàng): sửa hoặc ký nhận mới xuất được.
+- `info` (Tin): để biết. Mức `verify` cũ đã bỏ; ngưỡng còn tạm thì ghi trong câu báo.
 - `check_grid` kiểm float, số màu mỗi hàng, ô lẻ/cụm nhiễu; sắp theo mức rồi hàng; kết quả ghi kiểu mặt sau đã dùng.
 
 ## 5. Lệnh engine (`engine/commands.py`)

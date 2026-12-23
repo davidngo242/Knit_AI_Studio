@@ -288,7 +288,6 @@ export const EN: Record<string, string> = {
   "Bước 2: nạp ảnh, chọn mẫu gốc + câu biến tấu, hoặc gõ mô tả.": "Step 2: upload a photo, pick a base pattern + remix sentence, or type a description.",
   "Bước 3: hình mảnh, cỡ kim, kích thước; số kim × hàng tính ngay theo hồ sơ máy.": "Step 3: piece, gauge, size; needles × rows are computed instantly from the machine profile.",
   "Bước dựng lưới (resample, quantize, denoise, kiểm sợi dài mặt sau) do engine tất định làm, không phải AI: cùng đầu vào luôn ra cùng lưới.": "Grid building (resample, quantize, denoise, float check) is done by the deterministic engine, not AI: the same input always gives the same grid.",
-  "Thiết kế mẫu dệt kim": "Knitwear pattern design",
   "{g} · {n} mảnh": "{g} · {n} pieces",
   "Bảng màu sợi": "Yarn palette",
   "Bảng màu sợi (gõ mã sợi của kho)": "Yarn palette (enter your stock yarn codes)",

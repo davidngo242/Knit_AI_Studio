@@ -30,6 +30,10 @@ const P: Record<string, React.ReactNode> = {
   turntable: (<><ellipse cx="12" cy="12" rx="9" ry="4" /><path d="M15 18.5l-3-2.6 3-2.4" /></>),
   frame: <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />,
   stretch: <path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4M12 5v14" />,
+  sun: (<><circle cx="12" cy="12" r="4" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4" /></>),
+  moon: <path d="M19.5 14.5A8 8 0 019.5 4.5a8 8 0 1010 10z" />,
+  screen: (<><rect x="3" y="4" width="18" height="12" rx="1.5" /><path d="M9 20h6M12 16v4" /></>),
+  book: (<><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z" /><path d="M9 8h6M9 12h6" /></>),
   panel: (<><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M15 4v16" /></>),
 };
 

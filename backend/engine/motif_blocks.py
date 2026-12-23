@@ -17,8 +17,9 @@ From a ``.DAT`` (status: thử nghiệm, chưa dệt kiểm chứng):
 * identical blocks are kept once with a count; every block gets a float report of the tile
   repeated 3 x 3 (floats across the repeat seam count).
 
-From a picture: resample to the needle grid, reduce to ``n_colors`` yarns (Lab k-means), clean
-lone stitches, then the same float report. Such a block is never knitted: label it so.
+From a picture: per-stitch colour vote (:func:`engine.color_vote.image_to_labels`, up to
+``n_colors`` yarns), fit extra colours to the yarns without losing the outline, clean lone
+stitches, then the same float report. Such a block is never knitted: label it so.
 
 CLI::
 
@@ -42,11 +43,12 @@ import numpy as np
 from PIL import Image
 
 from engine import dat_io
+from engine.color_vote import image_to_labels
 from engine.dat2png import palette_rgb
 from engine.dat_io import DatImage, read_dat
 from engine.denoise import remove_small_clusters
 from engine.float_check import find_floats
-from engine.quantize import quantize_lab
+from engine.quantize import delta_e, quantize_lab, rgb_to_lab
 from engine.resample import resample_to_grid
 
 COLOR_FROM = 101       # codes >= 101 are colour codes (Jacquard 101..104, Package 2xx)
@@ -55,6 +57,9 @@ MIN_CELLS = 4          # smaller groups are specks, not motifs
 MIN_SIDE = 3
 MAX_SIDE = 200         # larger tiles are pictures, not repeat blocks
 MAX_COLORS = 4         # background + 3 yarns, the most the app knits per row today
+SPLIT_COLORS = 6       # colours split out of a picture before they are fitted to the yarns
+OUTLINE_TOUCH = 0.2    # a patch with this share of its border on the background is part of the outline
+CONTRAST = 30.0        # delta E from which a patch must stay visible inside the shape around it
 DEFAULT_FLOAT = {"7G": 4, "12G": 6}  # presets/machines.json float_max_stitches (số tạm, chờ xưởng)
 PRESETS = Path(__file__).resolve().parents[2] / "presets" / "machines.json"
 
@@ -201,12 +206,57 @@ def extract_from_dat(img: DatImage, *, gauge: str = "12G", max_side: int = MAX_S
     return sorted(found.values(), key=lambda b: (-b.count, -b.width * b.height))
 
 
+def _fit_yarns(grid: np.ndarray, palette: np.ndarray, keep: list[int]) -> np.ndarray:
+    """Recolour the patches of dropped colours so the motif keeps its shape.
+
+    ``keep[0]`` is the background. A patch on the outline joins the nearest motif yarn, never the
+    background, so legs and wings stay. A patch enclosed by one yarn (eyes, windows) takes the
+    nearest yarn other than that one when it stands out from it.
+    """
+    lab = rgb_to_lab(palette)
+    gap = delta_e(lab[:, None], lab[None])
+    out = np.where(np.isin(grid, keep), grid, -1)
+    patches = []
+    for c in range(len(palette)):
+        if c not in keep:
+            n, labels = cv2.connectedComponents((grid == c).astype(np.uint8), connectivity=8)
+            patches += [(c, labels == i) for i in range(1, n)]
+    # Large patches first: what they become is the surrounding of the small ones.
+    for c, patch in sorted(patches, key=lambda x: -int(x[1].sum())):
+        ring = cv2.dilate(patch.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool) & ~patch
+        near = np.bincount(out[ring][out[ring] >= 0], minlength=len(palette))
+        choices = keep[1:]
+        if near[keep[0]] < OUTLINE_TOUCH * ring.sum():
+            around = int(near.argmax())
+            hidden = near.any() and gap[c, around] >= CONTRAST
+            choices = [k for k in keep if not (hidden and k == around)]
+        out[patch] = min(choices, key=lambda k: gap[c, k])
+    return out
+
+
+def _picture_cells(rgb: np.ndarray, needles: int, rows: int, n_colors: int) -> tuple[np.ndarray, np.ndarray]:
+    """Colour grid of a picture and its palette, at most ``n_colors`` yarns used."""
+    grid, palette = image_to_labels(rgb, needles, rows, max(n_colors, SPLIT_COLORS))
+    if len(palette) < 2:
+        # Too pale for the vote (light grey on white): plain k-means still splits shape and background.
+        return quantize_lab(resample_to_grid(rgb, needles, rows), n_colors)
+    if len(palette) <= n_colors:
+        return grid, palette
+    if n_colors == 2:
+        keep = [0, 1]  # palette is sorted by stitch count: background and the main colour of the shape
+    else:
+        best = image_to_labels(rgb, needles, rows, n_colors)[1]
+        keep = [i for i, c in enumerate(palette) if (best == c).all(axis=1).any()]
+    return (_fit_yarns(grid, palette, keep), palette) if len(keep) > 1 else (grid, palette)
+
+
 def from_image(rgb: np.ndarray, *, needles: int, rows: int | None = None, n_colors: int = 2,
                gauge: str = "12G", min_cluster: int = 2) -> Block:
-    """A picture → one block of ``needles`` x ``rows`` stitches with ``n_colors`` yarns.
+    """A picture → one block of ``needles`` x ``rows`` stitches with up to ``n_colors`` yarns.
 
     ``rows`` defaults to the picture's aspect ratio. The most common colour becomes index 0
-    (background). Status: from a picture, never knitted.
+    (background). Raises ValueError when the picture gives a single colour (no motif left).
+    Status: from a picture, never knitted.
     """
     rgb = np.asarray(rgb)[..., :3].astype(np.uint8)
     if not (4 <= needles <= MAX_SIDE):
@@ -217,11 +267,13 @@ def from_image(rgb: np.ndarray, *, needles: int, rows: int | None = None, n_colo
     if rows is None:
         rows = max(4, round(needles * h0 / max(1, w0)))
     rows = int(min(MAX_SIDE, max(4, rows)))
-    small = resample_to_grid(rgb, needles, rows)
-    grid, palette = quantize_lab(small, n_colors)
+    grid, palette = _picture_cells(rgb, needles, rows, n_colors)
     grid = remove_small_clusters(grid, min_cluster) if min_cluster > 1 else grid
     counts = np.bincount(grid.ravel(), minlength=len(palette))
     order = [int(i) for i in np.argsort(-counts) if counts[i] > 0]
+    if len(order) < 2:
+        raise ValueError("Ảnh chỉ ra một màu nên không có hình: chọn ảnh có hình khác màu nền rõ hơn, "
+                         "hoặc tăng số kim")
     remap = np.zeros(len(palette), dtype=np.int16)
     for new, old in enumerate(order):
         remap[old] = new

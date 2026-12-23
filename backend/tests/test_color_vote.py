@@ -86,6 +86,23 @@ def test_shape_beyond_color_budget_does_not_vanish_into_background():
     assert all((grid[truth(m) == i] != bg).mean() > 0.95 for i in range(1, 5))
 
 
+def test_pale_shape_on_white_is_not_bridged_by_blended_edge():
+    im = np.full((136, 136, 3), 255, np.uint8)
+    cv2.circle(im, (68, 88), 38, (224, 224, 224), -1, cv2.LINE_AA)
+    cv2.rectangle(im, (48, 10), (88, 46), (71, 77, 80), -1)
+    grid, pal = image_to_labels(im, 24, 24, 3)
+    assert len(pal) == 3
+    body = pal[grid[15, 12]].astype(int)
+    assert abs(body - 224).max() <= 4 and grid[15, 12] != grid[0, 0]
+
+
+def test_large_flat_image_uses_area_not_single_pixels():
+    im = np.full((720, 720, 3), 240, np.uint8)
+    im[::9] = im[::9] // 4  # sọc 1 điểm ảnh, không mũi nào có sọc chiếm đa số
+    grid, _ = image_to_labels(im, 20, 20, 2)
+    assert (grid == grid[0, 0]).all()
+
+
 def test_colors_outside_piece_do_not_take_a_yarn():
     m = np.zeros((H, W), int)
     m[:, :20] = 1  # xanh chỉ nằm ngoài mảnh

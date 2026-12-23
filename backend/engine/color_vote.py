@@ -45,11 +45,17 @@ def _flat_colors(image: np.ndarray) -> np.ndarray | None:
     return np.stack([u >> 16, (u >> 8) & 255, u & 255], axis=1).astype(np.uint8)
 
 
-def _to_sub(image: np.ndarray, needles: int, rows: int, flat: bool) -> np.ndarray:
+def _to_sub(image: np.ndarray, needles: int, rows: int, flat: np.ndarray | None) -> np.ndarray:
     size = (needles * SUB, rows * SUB)
-    if flat:
-        return cv2.resize(image, size, interpolation=cv2.INTER_NEAREST)
     shrink = image.shape[1] >= size[0] and image.shape[0] >= size[1]
+    if flat is not None:
+        if not shrink:
+            return cv2.resize(image, size, interpolation=cv2.INTER_NEAREST)
+        # Ảnh lớn hơn lưới: mỗi điểm lấy màu chiếm nhiều diện tích nhất; chỉ lấy một điểm ảnh thì nét mảnh bị lệch.
+        codes = _codes(image)
+        share = np.stack([cv2.resize((codes == c).astype(np.uint8) * 255, size, interpolation=cv2.INTER_AREA)
+                          for c in _codes(flat)])
+        return flat[share.argmax(axis=0)]
     out = cv2.resize(image, size, interpolation=cv2.INTER_AREA if shrink else cv2.INTER_LINEAR)
     return cv2.bilateralFilter(out, d=5, sigmaColor=30, sigmaSpace=3)
 
@@ -93,7 +99,14 @@ def _merge_shades(lab_img: np.ndarray, labels: np.ndarray, centers: np.ndarray) 
         if group[i] == group[j]:
             continue
         a, b = np.flatnonzero(group == group[i]), np.flatnonzero(group == group[j])
-        if gap[np.ix_(a, b)].max() <= SHADE_SPAN and chroma[np.ix_(a, b)].max() <= SHADE_CHROMA:
+        # Xét cả ranh giới chung của hai nhóm: viền màu lai mỏng không được bắc cầu cho hai màu thật
+        # (người tuyết xám nhạt trên nền trắng).
+        ab = np.ix_(a, b)
+        n = count[ab].sum()
+        s, g = step[ab].sum() / n, (gap[ab] * count[ab]).sum() / n
+        if s >= SHADE_STEP and s >= SHADE_EDGE * g:
+            continue
+        if gap[ab].max() <= SHADE_SPAN and chroma[ab].max() <= SHADE_CHROMA:
             group[b] = group[i]
     return group
 
@@ -133,7 +146,7 @@ def image_to_labels(image: np.ndarray, needles: int, rows: int, n_colors: int,
         mask = np.ones((rows, needles), bool)
     image = np.ascontiguousarray(image, dtype=np.uint8)
     flat = _flat_colors(image)
-    sub = _to_sub(image, needles, rows, flat is not None)
+    sub = _to_sub(image, needles, rows, flat)
     lab = rgb_to_lab(sub)
     inside = np.repeat(np.repeat(mask, SUB, axis=0), SUB, axis=1)
 

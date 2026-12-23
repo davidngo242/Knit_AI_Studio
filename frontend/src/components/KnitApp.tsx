@@ -121,7 +121,7 @@ function Shell() {
         {app.online === false && (
           <div className="offline" role="alert">
             <Icon n="alert" />
-            <span>{t("Chưa kết nối máy chủ KnitAI ({url}). Thư viện, lưu và xuất gói cần máy chủ. Mở scripts\\start.ps1 hoặc chạy backend rồi bấm thử lại.", { url: API_URL })}</span>
+            <span>{t("Chưa kết nối máy chủ KnitAI ({url}). Thư viện, lưu và xuất gói cần máy chủ. Mở lại KnitAI Studio trên máy này rồi bấm thử lại.", { url: API_URL })}</span>
             <button className="btn sm" onClick={app.recheck}>{t("Thử lại")}</button>
           </div>
         )}

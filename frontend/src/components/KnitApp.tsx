@@ -32,6 +32,7 @@ const TITLES: Record<Route, string> = {
   studio: "Studio", "ao-3d": "Áo 3D", xuat: "Xuất xưởng", "cai-dat": "Kết nối AI", "bang-size": "Bảng size xưởng", "thu-muc": "Thư mục và máy",
 };
 const THEMES: [Theme, string][] = [["auto", "Theo máy"], ["light", "Sáng"], ["dark", "Tối"]];
+const THEME_ICON: Record<Theme, string> = { auto: "screen", light: "sun", dark: "moon" };
 const NAVMAP: Partial<Record<Route, Route>> = { "dang-tao": "tao-moi", "phuong-an": "tao-moi" };
 
 function Shell() {
@@ -64,9 +65,10 @@ function Shell() {
     ["xuat", "down", t("Xuất xưởng"), app.exportedAt ? t("Đã tạo gói lúc {t}", { t: app.exportedAt }) : t("Kiểm tra và tải gói")],
   ];
   const aiSub = aiTask ? t(aiTask.label.split(" (")[0]) : t("Bộ luật tích hợp");
+  // Dòng phụ chỉ hiện khi có việc đang làm (mẫu đang mở, bước đang dở, gói vừa tạo); lời giới thiệu nằm ở chú thích khi rê chuột.
+  const live: Partial<Record<Route, boolean>> = { "tao-moi": route === "tao-moi" || !!app.wz.src || app.wz.step > 1, studio: !!app.doc, xuat: !!app.exportedAt };
   // Nhóm rail theo prototype: nhãn nhóm hiện trước mục đầu của nhóm.
   const groups: Partial<Record<Route, string>> = {
-    "thu-vien": "Thiết kế hoa văn",
     xuat: "Ra xưởng",
   };
   const grp = (r: Route, first: boolean) => {
@@ -82,29 +84,31 @@ function Shell() {
   return (
     <div className="app">
       <aside className="rail" aria-label={t("Điều hướng chính")}>
-        <div className="brand"><BrandMark /><span><b>KnitAI Studio</b><small>{t("Thiết kế mẫu dệt kim")}</small></span></div>
+        <div className="brand"><BrandMark /><span><b>KnitAI Studio</b></span></div>
         <nav className="nav" aria-label={t("Màn hình")}>
           {nav.map(([r, ic, label, sub], i) => (
             <Fragment key={r}>
               {grp(r, i === 0)}
-              <a href={"#" + r} aria-current={navKey === r ? "page" : undefined}><Icon n={ic} /><span>{label}<small title={sub}>{sub}</small></span></a>
+              <a href={"#" + r} title={sub} aria-current={navKey === r ? "page" : undefined}><Icon n={ic} /><span>{label}{live[r] && <small>{sub}</small>}</span></a>
             </Fragment>
           ))}
           <div className="navgrp sep">{t("Cài đặt")}</div>
           {SETTINGS.map(([r, ic, label]) => (
-            <a key={r} href={"#" + r} aria-current={navKey === r ? "page" : undefined}><Icon n={ic} /><span>{t(label)}{r === "cai-dat" && <small title={aiSub}>{aiSub}</small>}{r === "thu-muc" && <small>Weihuan · 7G/12G</small>}</span></a>
+            <a key={r} href={"#" + r} title={r === "cai-dat" ? aiSub : r === "thu-muc" ? "Weihuan · 7G/12G" : undefined} aria-current={navKey === r ? "page" : undefined}><Icon n={ic} /><span>{t(label)}</span></a>
           ))}
         </nav>
         <div className="rail-foot">
-          <div className="lang" role="group" aria-label={t("Giao diện")}>
-            {THEMES.map(([k, l]) => <button key={k} className="btn sm" aria-pressed={theme === k} onClick={() => setTheme(k)}>{t(l)}</button>)}
-          </div>
-          <div className="lang" role="group" aria-label={t("Ngôn ngữ")}>
-            <button className="btn sm" aria-pressed={lang === "vi"} onClick={() => setLang("vi")}>Tiếng Việt</button>
-            <button className="btn sm" aria-pressed={lang === "en"} onClick={() => setLang("en")}>English</button>
-          </div>
-          <button className="ghost" onClick={() => openGuide()}><Icon n="lib" />{t("Tài liệu kỹ thuật")}</button>
+          <button className="ghost" onClick={() => openGuide()}><Icon n="book" />{t("Tài liệu kỹ thuật")}</button>
           <button className="ghost" onClick={() => setHelpOpen((v) => !v)}><Icon n="info" />{t("Giải thích màn hình")}</button>
+          <div className="rail-set">
+            <div className="lang" role="group" aria-label={t("Giao diện")}>
+              {THEMES.map(([k, l]) => <button key={k} className="btn sm" aria-pressed={theme === k} aria-label={t(l)} title={t(l)} onClick={() => setTheme(k)}><Icon n={THEME_ICON[k]} /></button>)}
+            </div>
+            <div className="lang" role="group" aria-label={t("Ngôn ngữ")}>
+              <button className="btn sm" aria-pressed={lang === "vi"} aria-label="Tiếng Việt" title="Tiếng Việt" onClick={() => setLang("vi")}>VI</button>
+              <button className="btn sm" aria-pressed={lang === "en"} aria-label="English" title="English" onClick={() => setLang("en")}>EN</button>
+            </div>
+          </div>
         </div>
       </aside>
       <header className="appbar">

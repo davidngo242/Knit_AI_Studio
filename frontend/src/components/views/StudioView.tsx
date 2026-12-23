@@ -503,7 +503,7 @@ function Studio() {
     // Thu nhỏ dưới cỡ vẽ: nét trong ô (len, ký hiệu) cần làm mịn, không thì vỡ thành sọc
     c.style.imageRendering = z < CELL && view !== "grid" ? "auto" : "";
     const o = ov.current!; o.width = c.width; o.height = c.height; o.style.width = c.style.width; o.style.height = c.style.height;
-    const hatch = cbg === "dark" ? "#2b3139" : "#d6dae1";
+    const hatch = cbg === "dark" ? "#322f2c" : "#d9d5ce";
     const symbol = (t: number, x: number, y: number) => {
       const sym = stitchSymbol(t);
       const cx = x + CELL / 2, cy = y + ch / 2;
@@ -551,7 +551,7 @@ function Studio() {
     const fg = css("--muted"), line = css("--line");
     const rcv = rc.current!; rcv.width = W * z; rcv.height = 24; rcv.style.width = W * z + "px"; rcv.style.height = "24px";
     let x = rcv.getContext("2d")!; x.clearRect(0, 0, rcv.width, 24); x.fillStyle = fg; x.strokeStyle = line; x.font = "10px sans-serif"; x.textBaseline = "top";
-    const step = z >= 14 ? 5 : z >= 6 ? 10 : 20;
+    const step = z >= 14 ? 5 : z >= 6 ? 10 : z >= 1.4 ? 20 : 50;
     for (let c2 = 0; c2 < W; c2++) {
       const n = c2 + 1;
       if (n % step === 0 || n === 1) { x.beginPath(); x.moveTo(c2 * z + 0.5, 14); x.lineTo(c2 * z + 0.5, 24); x.stroke(); x.fillText(String(n), c2 * z + 2, 2); }
@@ -560,8 +560,8 @@ function Studio() {
     const hh = Math.round(H * rowH), rrv = rr.current!;
     rrv.width = 44; rrv.height = hh; rrv.style.width = "44px"; rrv.style.height = hh + "px";
     x = rrv.getContext("2d")!; x.clearRect(0, 0, 44, hh); x.fillStyle = fg; x.strokeStyle = line; x.font = "10px sans-serif"; x.textBaseline = "middle"; x.textAlign = "right";
-    const rs = rowH >= 14 ? 1 : rowH >= 7 ? 5 : 10;
-    for (let r = 0; r < H; r++) { const no = H - r; if (no % rs === 0 || no === 1) { x.beginPath(); x.moveTo(38, r * rowH + rowH / 2 + 0.5); x.lineTo(44, r * rowH + rowH / 2 + 0.5); x.stroke(); x.fillText(String(no), 35, Math.max(6, Math.min(hh - 6, r * rowH + rowH / 2))); } }
+    const rs = rowH >= 14 ? 1 : [5, 10, 20, 50].find((n) => n * rowH >= 11) ?? 100; // số hàng không đè nhau khi thu nhỏ
+    for (let r = 0; r < H; r++) { const no = H - r; if (no % rs === 0 || (no === 1 && (rs - 1) * rowH >= 10)) { x.beginPath(); x.moveTo(38, r * rowH + rowH / 2 + 0.5); x.lineTo(44, r * rowH + rowH / 2 + 0.5); x.stroke(); x.fillText(String(no), 35, Math.max(6, Math.min(hh - 6, r * rowH + rowH / 2))); } }
     if (mode === "expert") {
       const l = lf.current!; l.width = 34; l.height = hh; l.style.width = "34px"; l.style.height = hh + "px";
       x = l.getContext("2d")!; x.clearRect(0, 0, 34, hh); x.font = "10px sans-serif"; x.textBaseline = "middle"; x.textAlign = "center";
@@ -575,7 +575,7 @@ function Studio() {
         if (rowH >= 9) { x.fillStyle = fg; x.textAlign = "left"; x.fillText((H - r) % 2 ? "→" : "←", 55, y + rowH / 2); }
       }
     }
-    if (view === "split" && simRef.current && simPane.current) simTo(simRef.current, P, g, Math.max(200, simPane.current.clientWidth - 32), set.ratio);
+    if (view === "split" && simRef.current && simPane.current) simTo(simRef.current, P, g, Math.max(900, P.W * 5), set.ratio);
   }, [g, view, mode, z, rowH, ch, W, H, P, set.ratio, themeShown, cbg]);
 
   useEffect(() => {
@@ -678,9 +678,9 @@ function Studio() {
   useEffect(() => {
     const t = requestAnimationFrame(() => { if (window.innerWidth <= 900) setRclosed(true); fit(); });
     return () => cancelAnimationFrame(t);
-    // chỉ khi mở mẫu / đổi chế độ
+    // chỉ khi mở mẫu / đổi chế độ / mở hay đóng xem song song (khung lưới đổi bề ngang)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode]);
+  }, [mode, view === "split"]);
 
   const stepTools = (n: SStep, md: Mode = mode): Tool[] => toolsOf(n, md);
   const goStep = (n: SStep, unlock = false) => {
@@ -939,6 +939,7 @@ function Studio() {
                 {t("Ký hiệu lớp mũi: V dệt phải · — dệt trái · · bỏ mũi · U bắt sợi · ←/→ dịch mũi · ◇ chuyển mũi thuần · × vặn thừng (tạm 20/30)")}
               </div>
             )}
+            <div className={"cad-split" + (view === "split" ? " on" : "")}>
             <div className="scroller" ref={sc} data-canvas={cbg}>
               <div className="gridwrap">
                 <div className="corner" title={t("Hàng") + " ↑ " + t("Kim") + " →"}><span>{t("Hàng")} ↑<br />{t("Kim")} →</span></div>
@@ -981,6 +982,7 @@ function Studio() {
             <div className="simpane" ref={simPane} hidden={view !== "split"}>
               <div className="muted" style={{ fontSize: 12, marginBottom: 6 }}>{t("Mô phỏng vải giản lược: mặt phải hình chữ V, mặt trái gạch ngang, bắt sợi chấm sáng. Không phải mô phỏng máy chạy.")}</div>
               <canvas ref={simRef} />
+            </div>
             </div>
             <div className="cad-pal">
               <div className="pal-group" role="group" aria-label={t("Bảng màu sợi")}><span className="pal-label">{t("Màu sợi")}</span>

@@ -502,7 +502,7 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
                 ) : null}
                 <small>{wz.aiImg ? t("Hình do {name} vẽ. Lưới mũi thật do engine dựng ở bước sau (giảm màu về số cò, khử nhiễu, kiểm sợi dài mặt sau).", { name: wz.aiImgLabel }) : t("Ảnh phác để kiểm tra ý. Lưới mũi thật do engine dựng ở bước sau.")}</small>
                 {online === true && imgAi && (imgAi.active === "none" ? (
-                  <div className="block warn" style={{ marginTop: 10 }}><Icon n="info" /><span>{t("Cần kết nối Image AI để vẽ hình mới từ mô tả. Hiện tại 3 phương án là biến thể tự động của bộ luật.")} <a href="#cai-dat">{t("Mở Cài đặt")}</a></span></div>
+                  <div className="block info" style={{ marginTop: 10 }}><Icon n="info" /><span>{t("Cần kết nối Image AI để vẽ hình mới từ mô tả. Hiện tại 3 phương án là biến thể tự động của bộ luật.")} <a href="#cai-dat">{t("Mở Cài đặt")}</a></span></div>
                 ) : (
                   <div className="row" style={{ marginTop: 10 }}>
                     <button className="btn sm" onClick={genImage} disabled={genBusy || wz.aiPrompt.trim().length < 3}>

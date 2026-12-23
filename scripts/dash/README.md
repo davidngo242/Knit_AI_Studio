@@ -70,6 +70,6 @@ Nguồn ở `scripts/dash/page/`: `brain_tab.html` (nút thanh bên + section), 
 
 Xuất lại dữ liệu khi đổi luật, kho hoặc tài liệu kỹ thuật: trong `backend/`, `python ../scripts/dash/page/export_brain_data.py motifs kb --out ../scripts/dash/page` (`test_brain_tab.py` báo khi `brain_motifs.json` lệch code).
 
-Kho biểu tượng (thử 22/12/2026, 0 token): `brain_icons.txt` là danh sách tên và hình được giữ sau khi xem mắt, `gen_brain_icons.py` đổi hình Noto Emoji (OFL-1.1, `brain_icons.LICENSE.txt`) thành lưới mũi ghi ra `brain_icons.json`. Thêm, bớt hình hoặc tên: sửa `.txt`, chạy lại script theo hướng dẫn đầu file, xem bảng `--sheet`.
+Kho biểu tượng (0 token): dùng chung với app, nguồn ở `backend/engine/icons/` (`icons.txt` là danh sách tên và hình giữ lại, `icons.json` là lưới mũi, `LICENSE.txt` là OFL-1.1); `add_brain_tab.py` chép thành `data/brain_icons.json`. Thêm, bớt hình hoặc tên: sửa `icons.txt`, chạy lại `gen_brain_icons.py` theo hướng dẫn đầu file, xem bảng `--sheet`.
 
 Đăng lại tab: tải `index.html` hiện tại của trang (`read_file`), chạy `python scripts/dash/page/add_brain_tab.py INDEX --out .dash/page` (chèn hoặc thay khối giữa dấu `<!-- brain:... -->`, chạy lại không chèn thêm), rồi `publish_files` mode patch với `.dash/page/publish.json`. Chỉ đổi việc cần David hoặc bảng khả năng: sửa `brain.json`, đăng riêng `data/brain.json`.

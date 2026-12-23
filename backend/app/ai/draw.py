@@ -2,7 +2,8 @@
 
 Thứ tự thử:
   1. kho     từ gọi đã có trong kho họa tiết (thợ đã duyệt lần trước): dùng luôn, không vẽ lại
-  2. dựng sẵn hình KnitAI tự vẽ trong ``engine.pictograms`` khớp trọn tên (33 hình, không cần mạng)
+  2. biểu tượng kho biểu tượng mở ``engine.motif_icons`` khớp trọn tên (289 hình, không cần mạng; 7G chỉ một phần)
+     dựng sẵn hình KnitAI tự vẽ trong ``engine.pictograms`` khớp trọn tên (33 hình); tên trùng thì theo ``icons.txt``
   3. model   module AI đang chọn cho việc "Hiểu mô tả" (Ollama, Gemini, dịch vụ tương thích OpenAI,
              Claude nếu xưởng bật) tả hình bằng khối dạng JSON (``engine.motif_shapes``). ``prefer_model`` thì hỏi model trước bước 2
   4. dựng sẵn khớp một phần ("cá voi" → hình cá), ghi rõ là hình tạm
@@ -31,6 +32,7 @@ from app.ai import providers, rules
 from app.library import motifs
 from engine import motif_blocks as mb
 from engine import motif_draw as md
+from engine import motif_icons
 from engine import motif_shapes as ms
 
 fold = md._fold  # cùng cách bỏ dấu với hình dựng sẵn; không phụ thuộc lõi tìm kiếm
@@ -160,6 +162,10 @@ def draw(text: str, *, gauge: str = "12G", colors: list[str] | None = None, n_co
     """Vẽ chủ thể trong ``text`` (chưa lưu vào kho). Xem docstring của module."""
     gauge = gauge if gauge in md.SIZE else "12G"
     subject, core = subject_of(text)
+    bare = re.sub(r"^(?:(?:hình|con|cái|chiếc)\s+)+", "", unicodedata.normalize("NFC", text or "").strip().lower())
+    icon = motif_icons.lookup(text, bare, subject, core)  # "con hồng hạc" tra "hồng hạc" trước khi mất chữ màu
+    if icon and not motif_icons.lookup(subject, core):  # chữ màu nằm trong tên ("hồng hạc", "quả cam")
+        subject = core = unicodedata.normalize("NFC", text).strip().lower()
     cols = (list(colors or []) + DEFAULT_COLORS[len(colors or []):])[:3]
     if not subject:
         return _result(subject, core, gauge, None, message="Chưa thấy chủ thể để vẽ (ví dụ: con rùa, quả táo)")
@@ -180,7 +186,12 @@ def draw(text: str, *, gauge: str = "12G", colors: list[str] | None = None, n_co
     cells, via, provider, meta = None, None, None, {}
     hit = md.match_pictogram(subject) or md.match_pictogram(core)
     full = hit is not None and hit[1] in (fold(subject), fold(core))
-    if full and not prefer_model:  # hình dựng sẵn khớp trọn: chắc, chạy không cần mạng, không tốn lượt model
+    symbol = icon.grid(gauge) if icon else None
+    if icon and symbol is None:
+        notes.append(f"Hình \"{icon.name}\" trong kho biểu tượng chỉ rõ ở 12G")
+    if symbol is not None and not prefer_model:
+        cells, via, meta = symbol, "bieu_tuong", {"name_vi": icon.name}
+    elif full and not prefer_model:  # hình dựng sẵn khớp trọn: chắc, chạy không cần mạng, không tốn lượt model
         cells, via, meta = hit[0].grid(gauge), "dung_san", {"name_vi": hit[0].name}
     pid = _model_provider() if use_model else None
     if cells is None and pid:
@@ -196,12 +207,17 @@ def draw(text: str, *, gauge: str = "12G", colors: list[str] | None = None, n_co
         elif meta.get("error"):
             notes.append(f"Model ({pid}): {meta['error']}; dùng hình dựng sẵn")
             meta = {}
+    if cells is None and symbol is not None:
+        cells, via, meta = symbol, "bieu_tuong", {"name_vi": icon.name}
     if cells is None and hit is not None:
         cells, via = hit[0].grid(gauge), "dung_san"
         if full:
             meta = {"name_vi": hit[0].name}
         else:  # "cá voi" chỉ khớp "cá": vẽ tạm, không lấy tên hình làm từ gọi
             notes.append(f"Chưa có hình \"{core}\", dùng tạm hình \"{hit[0].name}\"")
+    if cells is None and icon:
+        return _result(subject, core, gauge, None, provider=pid, notes=notes,
+                       message=f"Chưa vẽ được \"{subject}\": {notes[0][0].lower()}{notes[0][1:]}. Đổi sang 12G hoặc tải ảnh lên.")
     if cells is None:
         msg = ("Chưa vẽ được \"" + subject + "\": hình dựng sẵn chưa có. Bật Ollama hoặc Gemini ở Cài đặt > Kết nối AI "
                "để Bộ não tự vẽ mọi từ, hoặc tải ảnh lên.") if not pid else \
@@ -213,7 +229,7 @@ def draw(text: str, *, gauge: str = "12G", colors: list[str] | None = None, n_co
     return _result(subject, core, gauge, via, provider=provider, label=DRAFT_LABEL,
                    label_text=motifs.LABELS[DRAFT_LABEL], aliases=aliases, notes=notes,
                    block=_drawn_block(drawn, cols, gauge), ok=drawn.checks["ok"],
-                   message=("Bộ não tự vẽ" if via == "model" else "Hình dựng sẵn") + f" \"{subject}\": chưa dệt thử, "
+                   message={"model": "Bộ não tự vẽ", "bieu_tuong": "Hình từ kho biểu tượng"}.get(via, "Hình dựng sẵn") + f" \"{subject}\": chưa dệt thử, "
                            "thợ duyệt thì vào kho.")
 
 

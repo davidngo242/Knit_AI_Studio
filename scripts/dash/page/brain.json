@@ -1,15 +1,10 @@
 {
-  "updated": "22/12/2026",
+  "updated": "23/12/2026",
   "need": [
     {
       "title": "Gom file .DAT cũ có hoa văn hình",
       "why": "Kho đi kèm app mới có 11 hình đơn giản, chưa có hình cắt từ hàng xưởng đã dệt.",
       "how": "Mở app: Thư viện › Kho họa tiết › Cắt họa tiết từ .DAT cũ, đặt tên từng khối."
-    },
-    {
-      "title": "Chấm 289 hình của kho biểu tượng",
-      "why": "Hình đẹp thì đưa vào app, hình xấu thì bỏ. Không tốn token.",
-      "how": "Mở “Xem các hình có sẵn” ở ô thử, nhắn tên hình cần bỏ ở chat dự án."
     },
     {
       "title": "Tải model tìm kiếm về máy xưởng",
@@ -40,7 +35,7 @@
       "title": "Tự vẽ hình kho chưa có",
       "state": "Đang thử",
       "now": "322 hình không tốn token (113 hình biểu tượng rõ cả ở 7G); hình khác nhờ Claude vẽ.",
-      "next": "Anh chấm hình, đưa vào app, dệt thử một hình"
+      "next": "Dệt thử một hình; đo chất lượng hình Claude vẽ"
     },
     {
       "title": "Kho họa tiết của xưởng",

@@ -124,11 +124,13 @@ def test_brain_icons():
 
     from engine import motif_blocks as mb
     from engine import motif_draw as md
+    from engine import motif_icons
 
     node = shutil.which("node")
     if not node:
         pytest.skip("không có node")
     page = ROOT / "scripts" / "dash" / "page"
+    icons = ROOT / "backend" / "engine" / "icons"
     want = {
         "khăn 12G con hồng hạc trắng nền xanh navy": ("hồng hạc", "khăn 12g con trắng nền xanh navy"),
         "áo len hình quả cam": ("quả cam", "áo len hình"),
@@ -136,13 +138,15 @@ def test_brain_icons():
         "hình hổ vàng": ("con hổ", "hình vàng"),
         "con bò cạp": None, "con chuột túi": None, "cây thông": None, "chữ \"con ếch\"": None, "áo pin nền đỏ": None,
     }
-    r = subprocess.run([node, "-e", NODE_ICON, str(page / "brain-draw.js"), str(page / "brain_icons.json"), json.dumps(list(want))],
+    r = subprocess.run([node, "-e", NODE_ICON, str(page / "brain-draw.js"), str(icons / "icons.json"), json.dumps(list(want))],
                        capture_output=True, text=True, encoding="utf-8", timeout=60)
     assert r.returncode == 0, r.stderr
     got = json.loads(r.stdout)
     for s, w in want.items():
         f = got["find"][s]
         assert (f and (f["name"], f["rest"])) == w, s
+        h = motif_icons.find(s)  # engine phải tra giống hệt tab
+        assert (h and (h.icon.name, h.rest)) == w, s
     assert len(got["draw"]) > 800
     for d in got["draw"]:
         who = (d["gauge"], d["name"])
@@ -160,9 +164,9 @@ def test_brain_icons():
 
 
 def test_brain_icons_match_list():
-    """Tên trong brain_icons.json đúng danh sách brain_icons.txt; sửa danh sách thì chạy lại gen_brain_icons.py."""
-    page = ROOT / "scripts" / "dash" / "page"
-    data = json.loads((page / "brain_icons.json").read_text(encoding="utf-8"))
-    rows = [ln.split("|") for ln in (page / "brain_icons.txt").read_text(encoding="utf-8").splitlines() if ln and ln[0] != "#"]
+    """Tên trong icons.json đúng danh sách icons.txt; sửa danh sách thì chạy lại gen_brain_icons.py."""
+    icons = ROOT / "backend" / "engine" / "icons"
+    data = json.loads((icons / "icons.json").read_text(encoding="utf-8"))
+    rows = [ln.split("|") for ln in (icons / "icons.txt").read_text(encoding="utf-8").splitlines() if ln and ln[0] != "#"]
     assert data["license"] == "OFL-1.1" and "Noto Emoji" in data["credit"]
     assert [(r[1].split(",")[0].strip(" !"), r[2] == "7") for r in rows] == [(i["name"], "7G" in i) for i in data["icons"]]

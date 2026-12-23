@@ -38,7 +38,7 @@ export default function MotifDraw({ text, gauge, colors, onDone }: { text: strin
 
   const b = res?.block;
   const checks = b?.checks?.items ?? [];
-  const via = res?.via === "model" ? t("Model đã vẽ") : res?.via === "dung_san" ? t("Hình dựng sẵn") : res?.via === "kho" ? t("Kho đã có hình này") : "";
+  const via = res?.via === "model" ? t("Model đã vẽ") : res?.via === "dung_san" ? t("Hình dựng sẵn") : res?.via === "bieu_tuong" ? t("Kho biểu tượng mở (Noto Emoji, OFL)") : res?.via === "kho" ? t("Kho đã có hình này") : "";
   return (
     <div className="field" style={{ marginTop: 8, padding: 10, border: "1px dashed var(--line)", borderRadius: 10 }}>
       <div className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "center" }}>

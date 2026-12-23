@@ -9,6 +9,7 @@ from app.library import motifs
 from app.main import app
 from engine import motif_blocks as mb
 from engine import motif_draw as md
+from engine import motif_icons
 from engine import motif_shapes as ms
 
 client = TestClient(app)
@@ -125,7 +126,7 @@ def test_draw_offline_uses_pictogram_with_unverified_label():
 
 
 def test_draw_unknown_offline_asks_for_model_or_image():
-    r = draw.draw("con lạc đà")
+    r = draw.draw("con tê giác")
     assert r["via"] is None and r["block"] is None
     assert "Ollama" in r["message"]
 
@@ -159,8 +160,8 @@ CAMEL = [["c", [20, 45, 40, 30, 60, 45, 80, 40, 85, 65, 20, 65]], ["l", 8, [30, 
 
 def test_draw_with_model_repairs_its_grid(monkeypatch):
     calls = _fake_model(monkeypatch, {"refuse": False, "name_vi": "lạc đà", "name_en": "camel", "shapes": CAMEL})
-    r = draw.draw("con lạc đà", gauge="12G")
-    assert calls == ["Vẽ: con lạc đà"]
+    r = draw.draw("con tê giác", gauge="12G")
+    assert calls == ["Vẽ: con tê giác"]
     assert r["via"] == "model" and r["provider"] == "ollama" and r["ok"]
     assert "camel" in r["aliases"]
     assert any("mũi đỡ sợi" in f for f in r["block"]["fixes"])
@@ -183,7 +184,7 @@ def test_draw_model_bad_output_falls_back_to_pictogram(monkeypatch):
 
 def test_draw_model_refusal_is_reported(monkeypatch):
     _fake_model(monkeypatch, {"refuse": True, "reason": "nhân vật có bản quyền", "shapes": []})
-    r = draw.draw("con lạc đà")
+    r = draw.draw("con tê giác")
     assert r["via"] is None and r["refused"]
 
 
@@ -233,7 +234,7 @@ def test_rules_color_words_still_cover_draw_stripping():
 
 
 def test_partial_pictogram_match_is_flagged_and_not_aliased():
-    r = draw.draw("con cá mập")
+    r = draw.draw("con cá ngựa")
     assert r["via"] == "dung_san" and any("dùng tạm" in n for n in r["notes"])
     assert "cá" not in r["aliases"] and "fish" not in r["aliases"]
 
@@ -246,3 +247,46 @@ def test_dash_page_copy_of_pictograms_is_in_sync():
     script = Path(__file__).resolve().parents[2] / "scripts" / "dash" / "page" / "gen_brain_draw.py"
     r = subprocess.run([sys.executable, str(script), "--check"], capture_output=True, text=True)
     assert r.returncode == 0, r.stdout + r.stderr
+
+
+def test_icon_library_draws_every_icon_offline():
+    """289 hình kho biểu tượng: tra bằng tên ra đúng hình, không model, qua bộ kiểm ở cỡ kim có lưới."""
+    icons = motif_icons.all_icons()
+    assert len(icons) >= 289
+    for icon in icons:
+        coarse = icon.grid("7G")
+        if coarse is not None:
+            assert md.repair(coarse, "7G").checks["ok"], icon.name
+        r = draw.draw(icon.name, gauge="12G", use_model=False)
+        # "cây thông noel" ra khối "cây thông" đã có trong kho: kho thắng
+        assert r["via"] == "kho" or (r["via"] == "bieu_tuong" and r["ok"]), (icon.name, r["via"], r["message"])
+
+
+def test_icon_names_keep_colour_words_and_gauge_limit():
+    r = draw.draw("con hồng hạc", use_model=False)
+    assert r["via"] == "bieu_tuong" and r["subject"] == "con hồng hạc"
+    r = draw.draw("con vẹt", gauge="7G", use_model=False)
+    assert r["via"] is None and "12G" in r["message"]
+
+
+@pytest.mark.parametrize("text,name,colors", [
+    ("khăn 12G con hồng hạc trắng nền xanh navy", "hồng hạc", ["Xanh navy", "Trắng"]),
+    ("áo len hình quả cam", "quả cam", []),
+    ("áo len hình hoa hướng dương vàng", "hoa hướng dương", ["Vàng"]),
+])
+def test_parse_keeps_the_whole_icon_name(text, name, colors):
+    out = service.parse(text, provider="rules")
+    assert out.missing == [name] and not out.motif_found and out.color_names == colors
+
+
+def test_parse_leaves_other_motifs_alone():
+    assert service.parse("áo 12G bông tuyết", provider="rules").motif == "snow"
+    assert not service.parse('chữ "con ếch" nền trắng', provider="rules").missing
+
+
+def test_approved_icon_is_picked_next_time_without_colouring_it():
+    r = draw.draw("hồng hạc", use_model=False)
+    rec = draw.save(r["subject"], r["block"]["cells"], aliases=r["aliases"], via=r["via"])
+    motifs._index_cache = None
+    out = service.parse("khăn hình con hồng hạc trắng nền xanh navy", provider="rules")
+    assert out.block_id == rec["id"] and not out.missing and out.color_names == ["Xanh navy", "Trắng"]

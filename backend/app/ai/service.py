@@ -24,6 +24,7 @@ from app.ai.intent import (
     Piece,
     Understood,
 )
+from engine import motif_icons
 
 
 def _label(pid: str) -> str:
@@ -99,8 +100,36 @@ def _call_llm(pid: str, text: str, cands: list[dict]):
         return schema.model_validate(providers.call_json(pid, system, fix, schema))
 
 
+def _icon_subject(text: str, base: DesignIntent) -> DesignIntent:
+    """Tên hình trong kho biểu tượng dài hơn chữ đã hiểu ("hoa hướng dương" > "hoa") hoặc có chữ màu ("hồng hạc"):
+    đọc phần câu còn lại; kho đã có tên đó thì chọn khối ấy, chưa có thì để vào ``missing`` cho Bộ não vẽ."""
+    found = motif_icons.find(text)
+    if not found:
+        return base
+    kept = next(((h, r) for h, r in motifs.search(found.text, k=1, min_score=freeform.AUTO, semantic=False)
+                 if r.get("cells")), None)
+    has_colour = bool(rules.parse(found.text).color_names)  # "hồng hạc", "quả cam": chữ màu là một phần của tên
+    got = freeform.fold(next((u.source for u in base.understood if u.field == "motif"), ""))
+    longer = found.words > len(got.split()) and f" {got} " in f" {freeform.fold(found.text)} "
+    if (kept and not has_colour) or (not kept and base.motif_found and not longer):
+        return base
+    out = freeform.enrich(found.rest, rules.parse(found.rest))
+    out.understood = [u for u in out.understood if u.field != "motif"]
+    out.motif, out.motif_found, out.block_id, out.blocks = base.motif, False, None, []
+    out.unknown, out.missing = [found.text], [found.text]
+    if kept:  # thợ đã duyệt hình này: chọn luôn
+        hit, rec = kept
+        out.block_id, out.motif_found, out.trust_label = rec["id"], True, rec.get("label")
+        out.blocks = [freeform._match(hit, rec, out.gauge or "12G")]
+        out.unknown, out.missing = [], []
+        out.understood.append(Understood(field="motif", label=f"Họa tiết kho: {rec['name']}", source=found.text))
+    return freeform._confidence(out)
+
+
 def parse(text: str, base_motif: str | None = None, provider: str | None = None) -> DesignIntent:
     base = freeform.enrich(text, rules.parse(text, base_motif), base_motif)
+    if base_motif is None and not base.text:
+        base = _icon_subject(text, base)
     pid = provider or providers.load_config()["tasks"]["parse"]
     if pid == "rules":
         return base

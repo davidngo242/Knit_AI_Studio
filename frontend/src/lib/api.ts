@@ -177,7 +177,7 @@ export function motifFromImage(file: File, o: { name: string; aliases?: string; 
 }
 export interface DrawCheck { key: string; ok: boolean; text: string; detail: string }
 export interface DrawResult {
-  subject: string; core: string; gauge: GaugeId; via: "kho" | "model" | "dung_san" | null; provider: string | null;
+  subject: string; core: string; gauge: GaugeId; via: "kho" | "model" | "dung_san" | "bieu_tuong" | null; provider: string | null;
   label: string | null; label_text?: string; message: string; notes?: string[]; aliases?: string[]; ok?: boolean; refused?: boolean;
   block_id?: string;
   block: (Partial<MotifBlock> & { cells: number[][]; colors: string[]; width: number; height: number; thumb: string | null;

@@ -33,3 +33,8 @@ scripts/rea.sh run <lệnh rea khác...>
 - Chuỗi `LZSS`/`SDS LZSS COMPRESS` **không có** dạng chữ trong bất kỳ exe/dll nào của `KnitPaint.zip` (chuỗi chữ ký có thể được ghép lúc chạy).
 - `slogica.dll` (thư viện ảnh, Delphi) có bộ lọc mở/lưu `Bitmap Windows (*.BMP) | Dat 8Bpp (*.DAT) | Dat 7Bpp (*.DAT) | PCX`: Paint có hai kiểu `.DAT` (8 bit và **7 bit**, nghi mã ô 0–127). [Nguồn: chuỗi tại 0x5F0E30, 0x5F1DD0, 0x5F1DE8; ý nghĩa 7Bpp chưa kiểm chứng]
 - Chưa tìm ra hàm đọc/ghi LZSS và bảng màu.
+
+## Đã thử (23/12): mũi bắt sợi 11 hay 12 (AG-023)
+- Tra Help trước, nhanh hơn REA: file `.chm` trong bộ cài giải nén bằng `extract_chmLib FILE.chm THƯ_MỤC` (gói `libchm-bin`), ra HTML để grep.
+- Đọc được `LIntarsia.dll`: hàm `Global::BolCodiceLinks` (mã nào cần vòng ở giường nào) và `Global::GetCodeIntarsiaTack` (chọn mã bắt sợi). Kết quả ở `../ky-thuat/02-bang-ma-va-option-line.md` mục 2.1.
+- Bị đóng gói, không gỡ: `KnitPaint.exe`, `AutoDevelop.dll`, `AutoIntarsiaDevelop.dll`, `AutoIntegratedDevelop.dll`, `AmapLib.dll`. Phần jacquard chính nằm ở các file này, nên chỉ kiểm được bằng Help và bài thử trong KnitPaint.

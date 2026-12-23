@@ -10,9 +10,10 @@ File này chỉ giữ mục còn mở; mục đã đóng nằm ở `ISSUES-da-do
 | AG-019 | Tài liệu lệch code | Cao | Sửa một phần (R6, R7, R11 đã sửa ở PR #66; còn R3 chờ G0/xưởng; kiểm 14/12) | Nghĩa và dải giá trị các cột Option Line R3, R6, R7, R11 trong option-lines.json lệch Help SSG/SIG và pm.zip |
 | AG-020 | Tài liệu lệch code | Nghi vấn | Sửa một phần (PR #125: đã thêm R2, R4, R16, L20 và giá trị R5, R8, R9; các cột theo dòng máy chờ xưởng) | Các cột Option Line L1, L3, L4, L12–L14, R1/R2, R8, R10, R13, R15 lệch mô hình/dòng máy và thiếu R4, R16, L20 |
 | AG-021 | Tài liệu lệch code | Nghi vấn | Chờ G0/xưởng (KnitPaint xong ở G0 & PR #103; còn HQ-PDS/Raynen) | Bảng màu hiển thị stitch-codes.json và BMP xuất không khớp Table1.cot mặc định của KnitPaint |
-| AG-023 | Tài liệu lệch code | Nghi vấn | Chờ G0/xưởng | autoTuck và AI giải thích dùng mã 11 (Front tuck) cho float mặt sau trong khi tài liệu tham khảo nêu mã 12 (Back tuck) |
 | AG-105 | Đề xuất sửa | Trung bình | Mới | Bỏ màn Dáng & nhảy size: thiếu bảng lịch tăng giảm từng hàng của mảnh |
 | AG-106 | Đề xuất sửa | Trung bình | Mới | Bỏ màn Dáng & nhảy size: thiếu nhảy size cho mẫu vẽ trong app theo số đo, so kim/hàng từng size |
+| AG-107 | Đề xuất sửa | Nghi vấn | Mới | Hoa văn nhiều màu phủ hàng bo: sợi dài có thể nằm trước mặt vải ở kim mã 2 |
+| AG-108 | Bug | Trung bình | Mới | Tự chèn mũi bắt sợi đè lên mũi sửa tay, file `.DAT` dệt mũi nền ở kim đó mà không báo |
 
 ---
 
@@ -31,6 +32,7 @@ File này chỉ giữ mục còn mở; mục đã đóng nằm ở `ISSUES-da-do
   - `stitch-codes.json:188-195`: `"code": 20, "group": "transfer", "vi": "Chuyển kim trước → sau", "note": "...tài liệu KnitPaint không liệt kê."`; thiếu hẳn `"code": 80` và `"code": 90` trong danh sách 41 mã.
   - `02-bang-ma-va-option-line.md:37`: `| 20, 30 | Front/back knit + transfer | | ghi "transfer F→B/B→F" | **Lệch**: transfer thuần (không dệt) là **80, 90** |`.
 - Gợi ý giải pháp: Chờ kiểm tra file `.DAT` thật từ xưởng ở G0 để chốt nghĩa `20/30` và bổ sung `80/90` cùng ký hiệu vẽ trong `StudioView`.
+- Bằng chứng thêm (23/12/2026, thấy khi làm AG-023): Help `AutoSoftE.chm/SES/Col_No_explantion/S_col_20_21.htm` ghi `20` = front knit + transfer, `30` = back knit + transfer, chuyển sau khi dệt; bảng khai triển jacquard S.Jersey và mã thật `LIntarsia.dll` dùng `20` để đưa vòng từ trước ra sau, `30` từ sau ra trước. Chưa đối chiếu `80/90`.
 - Trạng thái: Chờ G0/xưởng (nhãn 20/30 = knit + transfer và mã 80/90 đã có ở PR #66; còn chờ xưởng chốt hướng chuyển; kiểm 14/12)
 
 ### AG-017 Thiếu nhiều mã KnitPaint trong stitch-codes.json (8, 99, 122–124, nhóm transfer/move, package) và 61/71 không có ở bảng 02
@@ -126,24 +128,6 @@ File này chỉ giữ mục còn mở; mục đã đóng nằm ở `ISSUES-da-do
 - Gợi ý giải pháp: Giữ nguyên màu UI dễ nhìn; sau khi thử nạp BMP ở G0 (N8), cân nhắc bổ sung tuỳ chọn xuất BMP theo `Table1.cot` nếu phần mềm CAD đọc theo RGB.
 - Trạng thái: Chờ G0/xưởng (KnitPaint xong ở G0 & PR #103; còn HQ-PDS/Raynen)
 
-### AG-023 autoTuck và AI giải thích dùng mã 11 (Front tuck) cho float mặt sau trong khi tài liệu tham khảo nêu mã 12 (Back tuck)
-- Ngày giờ (giờ VN), máy (laptop/PC): 08/12/2026 12:35 (UTC+7), VM Linux (hostname: `devbox`)
-- Loại: Tài liệu lệch code
-- Mức độ: Nghi vấn
-- Vị trí:
-  - Code: `frontend/src/lib/knit/engine.ts:259-260`, `backend/app/ai/rules.py:244`
-  - Tài liệu: `docs/ky-thuat/02-bang-ma-va-option-line.md` mục 2 dòng 33; `docs/tham-khao/knitpaint/bang-ma-knitpaint-va-option-line.md` mục 3 Ví dụ 2
-- Cách tái hiện: Kiểm tra hàm `autoTuck` trong `frontend/src/lib/knit/engine.ts` và hàm `explain` (`kind == "float"`) trong `backend/app/ai/rules.py`, đối chiếu với Ví dụ 2 trong tài liệu tham khảo bảng mã KnitPaint.
-- Thực tế / Mong đợi (dẫn mục spec):
-  - Trong code: `engine.ts:259-260` khi xử lý float mặt sau luôn ghi cứng mã **`11`** (`Front tuck`); `rules.py:244` cũng giải thích dùng mã **`11`** (*"engine chia đều mũi bắt sợi (mã 11) vào giữa đoạn dài"* — đồng thời câu này vẫn ghi tên nút cũ `"Để AI chèn mũi bắt sợi"`, khác nhãn nút hiện tại).
-  - Trong tài liệu: `bang-ma-knitpaint-va-option-line.md` mục 3 Ví dụ 2 mô tả bắt sợi đoạn float mặt sau chèn **`12` (`Back tuck`)** ở giường sau; còn `02-bang-ma-va-option-line.md:33` ghi mã `12` chưa có trong 12 file `pm.zip` và ghi chú `K9 vẫn thử nghiệm` (`[Nội bộ/giả định]`).
-- Bằng chứng:
-  - `engine.ts:259`: `if (p >= 0) { S[r][p] = 11; add.push([r, p, 11]); cur.push([r, p, 11]); }`.
-  - `rules.py:244`: `"Bấm “Để AI chèn mũi bắt sợi”: engine chia đều mũi bắt sợi (mã 11)..."`.
-  - `02-bang-ma-va-option-line.md:33`: `| 11, 12 | Front tuck, back tuck | | khớp | 12 không có trong pm.zip; K9 vẫn thử nghiệm |`.
-- Gợi ý giải pháp: Giữ nguyên mã `11` chờ xưởng xác nhận K9 khi dệt thử ở G0 xem máy dùng `11` hay `12` cho mũi bắt sợi mặt sau Jacquard.
-- Trạng thái: Chờ G0/xưởng
-
 ### AG-105 Bỏ màn Dáng & nhảy size: thiếu bảng lịch tăng giảm từng hàng của mảnh
 - Ngày giờ (giờ VN): 22/12/2026, Claude, `main` 9f5c8b1
 - Loại: Đề xuất sửa
@@ -160,4 +144,26 @@ File này chỉ giữ mục còn mở; mục đã đóng nằm ở `ISSUES-da-do
 - Vị trí: màn `#tinh-dang` đã gỡ; API `POST /api/shaping/grade` còn (`lib/garment/pieces.ts` dùng cho Áo 3D)
 - Cách tái hiện: nhảy size chỉ còn cho `.DAT` (Studio `.DAT` bước Bố trí, đổi khổ theo nguyên chu kỳ). Mẫu vẽ trong app đổi size ở Tạo mẫu mới bước 2 (bảng số đo S/M/L/XL) nhưng không có bảng so kim/hàng giữa các size sau khi vẽ.
 - Thực tế / Mong đợi: mong đợi David chốt có dựng lại không, hay dùng đường sửa từ `.DAT` đã dệt đạt là đủ.
+- Trạng thái: Mới
+
+### AG-107 Hoa văn nhiều màu phủ hàng bo: sợi dài có thể nằm trước mặt vải ở kim mã 2
+- Ngày giờ (giờ VN): 23/12/2026 12:45, Claude, thấy khi làm AG-023
+- Loại: Đề xuất sửa
+- Mức độ: Nghi vấn (suy luận từ Help, chưa dệt)
+- Vị trí: `backend/engine/dat_layers.py` (`_course`); hàng bo: `frontend/src/lib/knit/engine.ts` (`isRibRow`, `stitchBase`)
+- Cách tái hiện: mẫu Studio có hoa văn hai màu phủ cả hàng bo, xuất `.DAT`, xem hàng bo.
+- Thực tế / Mong đợi: kim mã 2 giữ vòng ở giường sau nên sợi không dệt đi qua trước vòng đó. KnitPaint khi tự khai triển jacquard S.Jersey chuyển vòng quanh mũi mã 2 (20 trước, 30 sau) để giấu sợi ra sau vải; file của app không có hai lượt chuyển này. Mong đợi: báo Vàng khi hàng bo có từ hai màu, hoặc vẽ đủ lượt chuyển.
+- Bằng chứng: Help `AutoSoftE.chm/Intarsia_Jacquard/Others/structure_dev_table.htm`, dòng mã 2 và ghi chú RE1; `docs/ky-thuat/02` mục 2.1.
+- Gợi ý giải pháp: hỏi xưởng có dệt hoa văn trên bo 1×1 không; trước mắt thêm cảnh báo vào bộ luật kiểm chung (bước 1).
+- Trạng thái: Mới
+
+### AG-108 Tự chèn mũi bắt sợi đè lên mũi sửa tay, file `.DAT` dệt mũi nền ở kim đó mà không báo
+- Ngày giờ (giờ VN): 23/12/2026 12:45, Claude, thấy khi làm AG-023
+- Loại: Bug
+- Mức độ: Trung bình
+- Vị trí: `frontend/src/lib/knit/engine.ts` (`autoTuck`); lớp nền gửi khi xuất là `P.sbase`: `frontend/src/components/views/ExportView.tsx`, `frontend/src/lib/garment/fabric.ts`
+- Cách tái hiện: Studio 12G nền mã 1, sửa tay sáu mũi thành mã 2 giữa một quãng sợi dài, bấm Tự chèn mũi bắt sợi, xuất `.DAT`.
+- Thực tế / Mong đợi: mũi bắt sợi rơi đúng kim đó thì thay luôn mã 2, file dệt mã 1 ở cả sáu mũi, không báo. Mong đợi: kim vẫn dệt mã 2 (mũi bắt sợi khi đó là 12) hoặc mũi bắt sợi tránh sang kim bên.
+- Bằng chứng: chạy `autoTuck` rồi `write_piece` trên lưới 40 × 20, đọc lại file: lớp mũi là 11, mã dệt dưới mũi bắt sợi là 1.
+- Gợi ý giải pháp: lớp nền gửi khi xuất gồm cả mũi sửa tay không phải bắt sợi; `autoTuck` chọn 11 hay 12 theo lớp đó.
 - Trạng thái: Mới

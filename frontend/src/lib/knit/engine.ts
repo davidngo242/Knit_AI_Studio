@@ -287,7 +287,8 @@ export function computeGrid(P: Project, set: Settings, edits: Edit[], sedits: Ed
   return { m, S, list, maxc, adj, ribBad, k };
 }
 
-/** Chèn mũi bắt sợi chia đều float, không đặt 2 mũi bắt sợi cạnh nhau; lặp tối đa 4 lượt. */
+/** Chèn mũi bắt sợi chia đều float, không đặt 2 mũi bắt sợi cạnh nhau; lặp tối đa 4 lượt.
+ *  Mũi bắt sợi nằm cùng giường với vòng của kim: 11 trên kim dệt trước (mã 1), 12 trên kim dệt sau (mã 2, hàng bo) (AG-023). */
 export function autoTuck(P: Project, set: Settings, edits: Edit[], sedits: Edit[]): Edit[] {
   const add: Edit[] = [], cur = sedits.slice(), fl = set.fl;
   for (let pass = 0; pass < 4; pass++) {
@@ -301,7 +302,7 @@ export function autoTuck(P: Project, set: Settings, edits: Edit[], sedits: Edit[
       for (let i = 0; i < n; i++) {
         x += base + (i < extra ? 1 : 0);
         const p = ok(x) ? x : ok(x - 1) ? x - 1 : ok(x + 1) ? x + 1 : -1;
-        if (p >= 0) { S[r][p] = 11; add.push([r, p, 11]); cur.push([r, p, 11]); }
+        if (p >= 0) { const code = P.sbase[r][p] === 2 ? 12 : 11; S[r][p] = code; add.push([r, p, code]); cur.push([r, p, code]); }
         x += 1;
       }
     }

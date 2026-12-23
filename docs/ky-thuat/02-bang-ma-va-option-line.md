@@ -30,7 +30,7 @@ Cột "Help": nghĩa theo Color No. List. Cột "`pm.zip`": có xuất hiện tr
 | 6, 7 | Front knit + **move** 1P trái/phải | 6 có | move (đã sửa 08/12) | Khớp; hướng trái/phải chưa thử trên máy |
 | 8 | Back knit + move 1P trái | | có (thêm 08/12) | |
 | 9, 91–95 | Back knit + move 1P–5P phải | | 9 "no links", 91–95 nghi vấn | Help khớp chuỗi 91–95; không ghi "no links" cho 9 |
-| 11, 12 | Front tuck, back tuck | | khớp | 12 không có trong `pm.zip`; K9 vẫn thử nghiệm |
+| 11, 12 | Front tuck, back tuck | | khớp | Bắt sợi trên kim mã 1 dùng 11, trên kim mã 2 dùng 12 (mục 2.1); `pm.zip` không có mã nào trong hai mã này |
 | 13 | Auto yarn feeder point (121–124 = màu 1–4 + điểm cò) | ở 41/142 mảnh | khớp (đã đủ 121–124, 11/12) | knitout_to_dat dùng 13 làm dấu dừng biên; help chỉ nói là điểm cò |
 | 16 | No needle selection | | khớp | |
 | 17, 18 | Kick back; ở SSG/SIG còn ghi "loose 2nd stitch (only SIG)" | | chỉ kick back | Help tự ghi 2 nghĩa |
@@ -51,6 +51,31 @@ Cột "Help": nghĩa theo Color No. List. Cột "`pm.zip`": có xuất hiện tr
 
 Mã có trong `.PAK` nhưng không có trong Color No. List nào: 125, 155–159, 167–169, 179, 190, 199, 229, 230, 242, 247, 248 [Chưa biết].
 Bảy mã cốt lõi có ở cả 12 file `pm.zip`: 3, 1, 2, 51, 52, 6, 4 [Đã kiểm chứng].
+
+### 2.1 Mũi bắt sợi dài mặt sau: 11 hay 12 (23/12/2026, AG-023)
+
+**Luật:** mũi bắt sợi nằm cùng giường với vòng của kim đó.
+
+| Kim đang dệt mã | Vòng ở giường | Mã bắt sợi |
+|---|---|---|
+| 1 (nền trơn mặt phải) | trước | **11** |
+| 2 (kim mặt trái, hàng bo) | sau | **12** |
+
+Đặt khác giường thì phải chuyển vòng sang giường kia rồi trả lại, thêm lượt chuyển mũi mà không được gì.
+
+Căn cứ (Help A-56 và mã trong `KnitPaint.zip`):
+- `AutoSoftE.chm/SES/Col_No_explantion/S_col_11_12.htm`: 11 = front tuck, 12 = back tuck; 171, 172 là bản không xử lý links. [Đã kiểm chứng]
+- `KnitPaintE.chm/Auto/gara_tenkai.htm`, `K_Paint_Integrate/All_Settings_inte_pick_up.htm`: *Picking Up Of Floating Yarn* chọn *Tuck* thì KnitPaint tự chèn mũi bắt sợi vào quãng sợi dài; hình minh họa ghi mã 11 giữa các ô mã 1. Trang ghi có hỗ trợ SES 2 cam. [Đã kiểm chứng]
+- `KnitPaintE.chm/Edit/Flechage_Knitting.htm`: nhóm màu mặt trước khai triển thành mã 1 và 11, nhóm mặt sau thành mã 2 và 12 (`12` mục 5). [Đã kiểm chứng]
+- `AutoSoftE.chm/Intarsia_Jacquard/Others/structure_dev_table.htm`, jacquard S.Jersey: 11 không cần chuyển mũi; 12 cần chuyển trước ra sau (20) rồi trả lại (30), giống mã 1 so với mã 2. [Đã kiểm chứng]
+- Mã thật của `LIntarsia.dll` (đọc bằng REA): 1, 11, 17 cần vòng ở giường trước; 2, 12, 18 cần vòng ở giường sau; vòng nằm khác giường thì module tự thêm hàng chuyển mũi. Đây là module phụ cùng bộ; module jacquard chính bị đóng gói nên không đọc. [Đã kiểm chứng] trên module này
+- 12 `.DAT` cũ (107 mảnh) không có ô bắt sợi nào (11, 12, 41, 42, 88, 111, 112, 151, 152, 171–175), nên không làm căn cứ được cho câu này. [Đã kiểm chứng]
+
+**Chưa kiểm chứng:** mở trong KnitPaint, Auto Process, dệt. Dải thử sợi dài 12G của buổi 26–27/12 có 1.120 mũi mã 11, mũi nào cũng trên kim mã 1.
+
+**Trong app:** `autoTuck` chọn mã theo luật này. Mẫu Studio đã chèn mũi trước 23/12 giữ mã cũ tới khi chèn lại; lúc xuất, phiếu có dòng cảnh báo.
+
+**Rủi ro còn lại** (suy luận từ bảng khai triển trên): ở hàng nhiều màu, sợi chạy qua kim mã 2 nằm trước mặt vải. KnitPaint giấu sợi bằng cặp chuyển 20 rồi 30, file `.DAT` của app chưa làm việc này (AG-107).
 
 ## 3. Bảng 256 màu mặc định (Table 1)
 

@@ -7,6 +7,7 @@
 > - `R6`: `0` = số 5; `1–70` (không set-up), `1–120` (có set-up); không phải `1–44`, `0` = giữ nguyên.
 > - `R11`: `1` = bật, **`4` = tắt**; không dùng `0`.
 > - `L13`/`L14`: không có ở dòng SSG/SIG, nghĩa đổi theo loại máy (vd `L13` = Used Bed ở FIRST/SWG-X, Auto transfer ở máy WG).
+> - Mã `12` không phải lệnh chung để bắt float mặt sau (mục 1, Ví dụ 2, mục 4.2 bên dưới đều ghi vậy): kim đang dệt mã `1` bắt sợi bằng `11`, kim đang dệt mã `2` mới dùng `12` (`02` mục 2.1, 23/12/2026).
 > - Nhánh `claude/dat-writer-draft` không merge (David 07/12); sau G0 nếu làm `.DAT` sẽ viết mới trên `main`.
 
 > **Mục đích:** Tài liệu tham chiếu chuẩn để đưa vào `docs/` của dự án **Knit_AI_Studio**, phục vụ đối chiếu bảng mã 0–255 trong chế độ **Studio Chuyên sâu**, hoàn thiện bộ ghi `.dat` (`claude/dat-writer-draft`) và chuẩn bị nền cho **v1.5 (mô phỏng luồng máy chạy)**.

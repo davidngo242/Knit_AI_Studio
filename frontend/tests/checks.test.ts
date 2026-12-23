@@ -245,6 +245,20 @@ test("tuck stitches split floats; adjacent tucks (11/12) emit blocking error", (
   assert.deepEqual(adjIssue?.params, { count: 1, row: 1, needle: 5 });
 });
 
+test("AG-023: autoTuck catches on the bed that holds the loop, 11 over code 1 and 12 over code 2", () => {
+  const rows = Array.from({ length: 12 }, (_, r) => Array.from({ length: 44 }, (_, c) => ((c + r) % 14 < 2 ? 1 : 0)));
+  const P = makeProject(rows, { gauge: "12G", rib: "hem", ribN: 6 });
+  const set = makeSettings("12G");
+  const tucks = autoTuck(P, set, [], []);
+  const codes = (from: number, to: number) => [...new Set(tucks.filter(([r]) => r >= from && r < to).map((e) => e[2]))].sort();
+
+  assert.deepEqual(codes(0, 6), [11]); // plain body, every needle knits code 1
+  assert.deepEqual(codes(6, 12), [11, 12]); // 1x1 rib, codes 1 and 2 alternate
+  for (const [r, c, code] of tucks) assert.equal(code, P.sbase[r][c] === 2 ? 12 : 11, `row ${r}, needle ${c}`);
+  const after = computeGrid(P, set, [], tucks);
+  assert.deepEqual([after.list, after.adj], [[], []]);
+});
+
 test("bed width limits for 7G (336) and 12G (576)", () => {
   for (const [gauge, maxN] of [
     ["7G", 336],

@@ -139,7 +139,7 @@ export default function CommandsPanel({ P, g, lock, setLock, sel, setSel, baseAr
 
   return (
     <div className="rpane cmdpane" role="tabpanel">
-      <p className="muted" style={{ margin: "0 0 8px", fontSize: 12.5 }}>{t("4 lệnh chỉnh lưới theo kiểu KnitPaint. Engine tính, AI chỉ hiểu câu và gọi lệnh; vùng đã khóa thì cả AI cũng không sửa được. Hoàn tác được (Ctrl+Z).")}</p>
+      <p className="muted" style={{ margin: "0 0 8px", fontSize: 12.5 }}>{t("4 lệnh chỉnh lưới theo kiểu KnitPaint. Phần mềm tính, AI chỉ hiểu câu và gọi lệnh; vùng đã khóa thì cả AI cũng không sửa được. Hoàn tác được (Ctrl+Z).")}</p>
       {err && <div className="cmderr" role="alert">{err}</div>}
 
       <details className="cmd" open>

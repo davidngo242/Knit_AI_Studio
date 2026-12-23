@@ -106,7 +106,7 @@ function StudioExportPanel({ doc, g }: { doc: ExportDoc; g: ExportGrid }) {
   const fixTuck = () => {
     const add = autoTuck(P, doc.set, doc.edits, doc.sedits), sedits = [...doc.sedits, ...add];
     app.updateDoc({ ...doc, sedits });
-    app.toast(add.length ? say(t("Engine đã chèn {n} mũi bắt sợi, danh sách đã cập nhật", { n: add.length }), overNote(doc.sedits, sedits, t)) : t("Không chèn được thêm mũi bắt sợi"));
+    app.toast(add.length ? say(t("Phần mềm đã chèn {n} mũi bắt sợi, danh sách đã cập nhật", { n: add.length }), overNote(doc.sedits, sedits, t)) : t("Không chèn được thêm mũi bắt sợi"));
   };
   const fixBed = () => {
     const add = fixTucks(g, doc.sedits);

@@ -45,10 +45,10 @@ type Tab = "motif" | "piece" | "quick" | "cfg" | "ai" | "prop" | "cmd";
 /* Studio theo 5 bước (bản vẽ 21/12, David: "không biết phải làm gì trước gì sau"): mỗi bước chỉ hiện bảng và công cụ cần cho bước đó. */
 type SStep = 1 | 2 | 3 | 4 | 5;
 const SSTEPS: { n: SStep; t: string; sub: string; tabs: Tab[]; tools: Tool[]; xtools?: Tool[] }[] = [
-  { n: 1, t: "Họa tiết", sub: "Xem họa tiết AI tách được, sửa màu, vẽ thêm", tabs: ["quick", "motif"], tools: ["pen", "bucket", "pick", "hand", "stamp"] },
-  { n: 2, t: "Bố trí", sub: "Chọn cách đặt, lặp, cỡ và kéo họa tiết tới chỗ muốn", tabs: ["motif", "piece"], tools: ["move", "hand", "stamp"] },
-  { n: 3, t: "Cách dệt", sub: "Kiểu mặt sau, sợi nổi và mã mũi theo luật máy", tabs: ["cfg", "prop", "cmd"], tools: ["hand", "pick"], xtools: ["pen", "bucket", "sel"] },
-  { n: 4, t: "Kiểm tra", sub: "Soát lỗi theo luật máy trước khi xuất", tabs: ["ai", "prop"], tools: ["hand", "pick"] },
+  { n: 1, t: "Họa tiết", sub: "Đổi màu hoặc vẽ thêm lên lưới. Ưng rồi thì bấm Tiếp.", tabs: ["quick", "motif"], tools: ["pen", "bucket", "pick", "hand", "stamp"] },
+  { n: 2, t: "Bố trí", sub: "Thêm hoa văn, kéo tới chỗ muốn đặt, chỉnh to nhỏ.", tabs: ["motif", "piece"], tools: ["move", "hand", "stamp"] },
+  { n: 3, t: "Cách dệt", sub: "Phần mềm đã điền sẵn. Xem qua rồi bấm Tiếp.", tabs: ["cfg", "prop", "cmd"], tools: ["hand", "pick"], xtools: ["pen", "bucket", "sel"] },
+  { n: 4, t: "Kiểm tra", sub: "Đỏ thì phải sửa, Vàng thì nên xem. Không còn Đỏ là đi tiếp được.", tabs: ["ai", "prop"], tools: ["hand", "pick"] },
   { n: 5, t: "Xuất xưởng", sub: "Kiểm lần cuối và tải gói cho xưởng", tabs: [], tools: [] },
 ];
 const toolsOf = (n: SStep, md: Mode): Tool[] => { const st = SSTEPS[n - 1]; return md === "expert" && st.xtools ? [...st.tools, ...st.xtools] : st.tools; };
@@ -224,7 +224,7 @@ function Studio() {
   const applyTuck = () => {
     const add = autoTuck(P, set, doc.edits, doc.sedits);
     push("s", add);
-    app.toast(add.length ? say(t("Engine đã chèn {n} mũi bắt sợi", { n: add.length }), overNote(doc.sedits, [...doc.sedits, ...add], t)) : t("Không chèn được thêm mũi bắt sợi"));
+    app.toast(add.length ? say(t("Phần mềm đã chèn {n} mũi bắt sợi", { n: add.length }), overNote(doc.sedits, [...doc.sedits, ...add], t)) : t("Không chèn được thêm mũi bắt sợi"));
   };
   /** Chèn lại mũi bắt sợi ở các hàng bị đụng; note = câu báo nếu đè lên mũi sửa tay. */
   const reknit = (nP: Project, edits: Edit[], rows: Set<number>) => {
@@ -738,7 +738,7 @@ function Studio() {
   const stampAt = (id: string, p: [number, number]) => {
     const s = STAMPS[id]; if (!s) return;
     push(s[1], s[2](P, p[0], p[1], g.k, paint).filter((e) => inb([e[0], e[1]])));
-    setStatus(t("Đã đặt mẫu con: {name}. Engine đã kiểm lại.", { name: t(s[0]) }));
+    setStatus(t("Đã đặt mẫu con: {name}. Phần mềm đã kiểm lại.", { name: t(s[0]) }));
     if (sstep === 1) goStep(2, true);  // đặt mẫu con là đã sang việc bố trí
   };
   const act = (e: React.PointerEvent, first: boolean) => {
@@ -850,7 +850,7 @@ function Studio() {
     ...g.front.map((f) => ["warn", f[0], f[1], t("Sợi lộ mặt phải")] as [Level, number, number, string]),
   ];
   const onLoc = (e: React.SyntheticEvent<HTMLElement>) => jump(Number(e.currentTarget.dataset.r), Number(e.currentTarget.dataset.c));
-  const aiHead = cnt.err ? t("Cần sửa {n} lỗi", { n: cnt.err }) : cnt.warn ? t("Còn {n} mục Vàng, sửa hoặc ký nhận khi xuất", { n: cnt.warn }) : t("Đạt, sẵn sàng xuất");
+  const aiHead = cnt.err ? t("Cần sửa {n} lỗi", { n: cnt.err }) : cnt.warn ? t("Còn {n} mục Vàng, sửa hoặc ký nhận khi xuất", { n: cnt.warn }) : t("Lưới đạt, sang Xuất xưởng");
 
   /* ---------- thuộc tính ô đang rê ---------- */
   const prop: [string, string][] = (() => {
@@ -874,7 +874,7 @@ function Studio() {
             <button aria-pressed={mode === "basic"} onClick={() => setMode("basic")}>{t("Cơ bản")}</button><button aria-pressed={mode === "expert"} onClick={() => setMode("expert")}>{t("Chuyên sâu")}</button>
           </div>
           <div className="cad-act">
-            <span className={"pill " + (g.list.length ? "warn" : "ok")}>{t("{n} chỗ sợi dài mặt sau", { n: g.list.length })}</span>
+            <span className={"pill " + (g.list.length ? "warn" : "ok")}>{g.list.length ? t("{n} chỗ sợi dài mặt sau", { n: g.list.length }) : t("Mặt sau ổn")}</span>
             <button className="btn sm" onClick={save} disabled={saving}><Icon n="save" />{saving ? t("Đang lưu…") : t("Lưu")}</button>
             {wearKey(P) && <button className="btn sm" onClick={on3D} disabled={saving}><Icon n="shirt" />{t("Xem trên áo 3D")}</button>}
             <a className="btn sm" href="#xuat">{t("Xuất xưởng")}<Icon n="next" /></a>
@@ -933,7 +933,7 @@ function Studio() {
               <button className="zfit" title={t("Vừa khung nhìn")} onClick={fit}>{t("Vừa màn")}</button>
             </div>
             </div>
-            {mode === "expert" && <div className="banner">{t("Chế độ Chuyên sâu: sửa trực tiếp từng mũi bằng mã 0–255 ở thanh dưới. Sửa sai có thể gây lỗi máy; engine kiểm lại sau mỗi lần sửa và khi xuất.")}</div>}
+            {mode === "expert" && <div className="banner">{t("Chế độ Chuyên sâu: sửa trực tiếp từng mũi bằng mã 0–255 ở thanh dưới. Sửa sai có thể gây lỗi máy; phần mềm kiểm lại sau mỗi lần sửa và khi xuất.")}</div>}
             {view === "stitch" && (
               <div style={{ padding: "4px 16px", fontSize: 12, color: "var(--muted)", background: "var(--surface)", borderBottom: "1px solid var(--line)" }}>
                 {t("Ký hiệu lớp mũi: V dệt phải · — dệt trái · · bỏ mũi · U bắt sợi · ←/→ dịch mũi · ◇ chuyển mũi thuần · × vặn thừng (tạm 20/30)")}
@@ -1024,6 +1024,7 @@ function Studio() {
             </div>
           </div>
           <aside className="cad-right" aria-label={t("Bảng thuộc tính")}>
+            <p className="step-hint">{t(SSTEPS[sstep - 1].sub)}</p>
             <div className="rtabs" role="tablist">
               {([["motif", "Hoa văn"], ...(P.shape ? [["piece", "Mảnh"]] : []), ["quick", "Chỉnh nhanh"], ["cfg", "Cấu hình"], ["ai", "AI kiểm"], ["prop", "Mũi"], ...(mode === "expert" ? [["cmd", "Lệnh"]] : [])] as [Tab, string][]).filter(([tb]) => SSTEPS[sstep - 1].tabs.includes(tb)).map(([tb, l]) => (
                 <button key={tb} role="tab" aria-selected={tab === tb} onClick={() => setTab(tb)}>{t(l)}{tb === "ai" && cnt.err + cnt.warn > 0 && <span className={"tabn " + (cnt.err ? "err" : "warn")} aria-label={t("{n} mục cần xem", { n: cnt.err + cnt.warn })}>{cnt.err + cnt.warn}</span>}</button>
@@ -1049,7 +1050,7 @@ function Studio() {
                   <div className="pfield">
                     <div className="pfield-head"><label htmlFor="sBack">{t("Kiểu mặt sau")}</label><GuideHint id="mat-sau" /></div>
                     <select id="sBack" className="pselect" value={set.back ?? "float"} onChange={(e) => setSet("back", e.target.value as BackStyle)}>{BACK_STYLES.map(([k, l]) => <option key={k} value={k}>{t(l)}</option>)}</select>
-                    <p className="phelp">{set.back === "bag" ? t("Mặt sau bag đặc chưa vẽ trong file .DAT: lưới không kiểm sợi dài, máy chủ vẫn đếm theo file lúc xuất.") : t("Mắt chim và thang tạm dùng cùng ngưỡng sợi dài mặt sau, chờ thợ xác nhận.")}</p>
+                    <p className="phelp">{set.back === "bag" ? t("Mặt sau bag đặc chưa vẽ trong file .DAT: lưới không kiểm sợi dài, máy chủ vẫn đếm theo file lúc xuất.") : t("Chưa rõ thì giữ Sợi nổi. Ngưỡng sợi dài của mắt chim và thang còn chờ thợ xác nhận.")}</p>
                   </div>
                   <ParamField id="sFloat" label={t("Sợi dài mặt sau tối đa")} value={set.fl} min={3} max={Math.max(now.flRange[1], set.fl)} def={now.fl} unit={t("mũi")} extra={<GuideHint id="float" />}
                     help={t("Sợi trôi mặt sau dài hơn N mũi thì báo. Mặc định {gauge}: {fl} (khoảng {a}–{b}, số tạm).", { gauge: P.gauge, fl: now.fl, a: now.flRange[0], b: now.flRange[1] })} onChange={(v) => setSet("fl", v)} />
@@ -1059,12 +1060,11 @@ function Studio() {
                   <ParamField id="sRatio" label={t("Tỷ lệ ô ngang/dọc")} value={set.ratio} min={50} max={130} scale={100} def={defaultRatio(G)}
                     help={t("Theo mật độ kim/hàng; chỉnh khi ảnh bị dẹt/phình sau khi dệt thử.")} onChange={(v) => setSet("ratio", v)} />
                 </section>
-                <button className="btn primary" style={{ width: "100%" }} onClick={() => { setAiFilter("all"); setAiSel(0); goStep(4, true); app.toast(t("Engine đã kiểm lại {n} hàng", { n: H })); }}>{t("Kiểm mũi lại")}</button>
+                <button className="btn primary" style={{ width: "100%" }} onClick={() => { setAiFilter("all"); setAiSel(0); goStep(4, true); app.toast(t("Phần mềm đã kiểm lại {n} hàng", { n: H })); }}>{t("Kiểm mũi lại")}</button>
               </div>
             )}
             {tab === "cfg" && (
               <div className="rpane" role="tabpanel">
-                <p className="muted" style={{ margin: "0 0 10px", fontSize: 12.5 }}>{t("Engine điền từ nguồn và hồ sơ máy. Chỉnh lại nếu xưởng chạy khác.")}</p>
                 <ul className="cfg">
                   <li><span className="k">{t("Hình mảnh")}</span><span className="v">{t(pc.n)}</span></li>
                   <li><span className="k">{t("Cỡ kim")}</span><span className="v">{P.gauge}</span></li>
@@ -1091,7 +1091,7 @@ function Studio() {
             {tab === "ai" && (
               <div className="rpane" role="tabpanel"><div aria-live="polite">
                 <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
-                  <div><div className="muted" style={{ fontSize: 12 }}>{t("Engine đã kiểm mũi · AI giải thích khi cần")}</div><div style={{ fontSize: 19, fontWeight: 600, color: cnt.err ? "var(--err)" : cnt.warn ? "var(--warn)" : "var(--ok)" }}>{aiHead}</div></div>
+                  <div><div className="muted" style={{ fontSize: 12 }}>{t("Bấm một dòng để xem giải thích")}</div><div style={{ fontSize: 19, fontWeight: 600, color: cnt.err ? "var(--err)" : cnt.warn ? "var(--warn)" : "var(--ok)" }}>{aiHead}</div></div>
                   <span className="chip">{mode === "basic" ? t("Cơ bản") : t("Chuyên sâu")}</span>
                 </div>
                 <div className="segbar" aria-hidden="true">{([["e", cnt.err], ["w", cnt.warn], ["v", cnt.info], ["o", cnt.ok]] as const).filter((s) => s[1]).map((s) => <i key={s[0]} className={s[0]} style={{ flex: s[1] }} />)}</div>
@@ -1131,7 +1131,7 @@ function Studio() {
                     </>
                   )}
                 </div>
-                <h4 style={{ margin: "16px 0 6px", fontSize: 14 }}>{t("Vị trí lỗi (Locate)")} <span className="chip" style={{ padding: "0 7px" }}>{locRows.length}</span></h4>
+                <h4 style={{ margin: "16px 0 6px", fontSize: 14 }}>{t("Chỗ cần xem trên lưới")} <span className="chip" style={{ padding: "0 7px" }}>{locRows.length}</span></h4>
                 <p className="muted" style={{ margin: "0 0 6px", fontSize: 12 }}>{t("Bấm một dòng để nhảy tới hàng/kim trên lưới.")}</p>
                 <div className="tw" style={{ maxHeight: 240, overflow: "auto" }}><table className="loc"><thead><tr><th>{t("Mức")}</th><th>{t("Hàng")}</th><th>{t("Kim")}</th><th>{t("Nội dung")}</th></tr></thead><tbody>
                   {locRows.length ? locRows.slice(0, 60).map((r, i) => (

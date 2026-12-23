@@ -12,7 +12,7 @@ export function makeVariants(P: Project, G: GaugeInfo, regen: number, ratio: num
   const n = P.pal.length, alt = regen % 2, fl = G.fl;
   const V: Variant[] = [
     { id: "A", n: "Giữ chi tiết", d: "Đủ màu, giữ nét nhỏ, giống nguồn nhất. Thợ cần xem lại sợi dài mặt sau.", why: "", set: { colors: n, clean: alt ? 2 : 1, fl, ratio }, sedits: [], g: null!, rawFloats: 0 },
-    { id: "B", n: "Cân bằng, dễ dệt", d: "Gộp tối đa 3 màu, xóa chấm lẻ, engine tự chèn mũi bắt sợi cho sợi dài mặt sau.", why: "", set: { colors: Math.min(3, n), clean: alt ? 5 : 4, fl, ratio }, tuck: true, sedits: [], g: null!, rawFloats: 0 },
+    { id: "B", n: "Cân bằng, dễ dệt", d: "Gộp tối đa 3 màu, xóa chấm lẻ, phần mềm tự chèn mũi bắt sợi cho sợi dài mặt sau.", why: "", set: { colors: Math.min(3, n), clean: alt ? 5 : 4, fl, ratio }, tuck: true, sedits: [], g: null!, rawFloats: 0 },
     { id: "C", n: "Tối giản 2 màu", d: "Hai màu tương phản, dệt nhanh, ít lỗi nhất. Mất bớt chi tiết.", why: "", set: { colors: Math.min(2, n), clean: alt ? 8 : 6, fl, ratio }, sedits: [], g: null!, rawFloats: 0 },
   ];
   for (const v of V) {

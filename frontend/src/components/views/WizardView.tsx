@@ -313,7 +313,7 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
     if (w.src === "image" && w.segImg && segReg) {
       // Vùng trang phục do AI tách (chạy trên máy): engine chỉ lấy màu, họa tiết của vùng này
       src = { kind: "image", img: w.segImg, label: tvi("Ảnh: {s}", { s: tvi("{s} · vùng {r}", { s: w.imgLabel || "ảnh tải lên", r: segReg.label }) }) };
-      aiNote = t("Vùng “{r}” do AI tách vùng (SegFormer, chạy trên máy) cắt ra; ảnh người mặc chỉ lấy cảm hứng màu và họa tiết, lưới mũi do engine dựng lại.", { r: t(segReg.label) });
+      aiNote = t("Vùng “{r}” do AI tách vùng (SegFormer, chạy trên máy) cắt ra; ảnh người mặc chỉ lấy cảm hứng màu và họa tiết, lưới mũi do phần mềm dựng lại.", { r: t(segReg.label) });
     } else if (w.src === "image" && w.img) src = { kind: "image", img: w.img, label: tvi("Ảnh: {s}", { s: w.imgLabel || "ảnh tải lên" }) };
     else if (w.src === "lib" && w.libP) {
       const it = lib.intent;
@@ -322,7 +322,7 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
     } else if (w.aiImg) {
       // Ảnh Image AI là nguồn ảnh: engine dựng lưới, giảm màu về số cò, khử nhiễu, kiểm float như ảnh tải lên
       src = { kind: "image", img: w.aiImg, label: `Image AI (${w.aiImgLabel}): “${w.aiPrompt.trim()}”` };
-      aiNote = t("Hình do {name} vẽ từ mô tả, đã qua engine lưới (giảm màu, khử nhiễu, kiểm sợi dài mặt sau).", { name: w.aiImgLabel });
+      aiNote = t("Hình do {name} vẽ từ mô tả, đã qua bước dựng lưới (giảm màu, khử nhiễu, kiểm sợi dài mặt sau).", { name: w.aiImgLabel });
     } else {
       const it = ai.intent ?? localParse(w.aiPrompt);
       src = { kind: "design", label: tvi("AI vẽ: “{s}”", { s: w.aiPrompt.trim() }), spec: { motif: it.motif, pal: it.colors, text: it.text, block: blockGrid } };
@@ -356,7 +356,7 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
 
   return (
     <section className="view page">
-      <header className="ph"><div><h1 tabIndex={-1}>{t("Tạo mẫu mới")}</h1><p>{t("Chọn áo trước, AI gợi ý bộ mảnh và số đo theo size, rồi mới tới hoa văn. Engine dựng lưới mũi và đưa 3 phương án ở cuối.")}</p></div></header>
+      <header className="ph"><div><h1 tabIndex={-1}>{t("Tạo mẫu mới")}</h1><p>{t("Chọn áo, chọn hoa văn. Phần mềm vẽ lưới dệt và đưa 3 phương án để chọn.")}</p></div></header>
       <ol className="stepper" aria-label={t("Các bước")}>
         {STEPS.map((sv, i) => {
           const st = t(sv);
@@ -500,7 +500,7 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
                   <Canvas key={wz.aiImg.src.length} style={{ width: "100%", height: "auto", borderRadius: 10, marginTop: 8 }} label={t("Hình do {name} vẽ", { name: wz.aiImgLabel })}
                     draw={(c) => { const im = wz.aiImg!; c.width = 480; c.height = Math.max(1, Math.round((480 * im.height) / im.width)); c.getContext("2d")!.drawImage(im, 0, 0, c.width, c.height); }} />
                 ) : null}
-                <small>{wz.aiImg ? t("Hình do {name} vẽ. Lưới mũi thật do engine dựng ở bước sau (giảm màu về số cò, khử nhiễu, kiểm sợi dài mặt sau).", { name: wz.aiImgLabel }) : t("Ảnh phác để kiểm tra ý. Lưới mũi thật do engine dựng ở bước sau.")}</small>
+                <small>{wz.aiImg ? t("Hình do {name} vẽ. Lưới mũi thật do phần mềm dựng ở bước sau (giảm màu về số cò, khử nhiễu, kiểm sợi dài mặt sau).", { name: wz.aiImgLabel }) : t("Ảnh phác để kiểm tra ý. Lưới mũi thật do phần mềm dựng ở bước sau.")}</small>
                 {online === true && imgAi && (imgAi.active === "none" ? (
                   <div className="block info" style={{ marginTop: 10 }}><Icon n="info" /><span>{t("Cần kết nối Image AI để vẽ hình mới từ mô tả. Hiện tại 3 phương án là biến thể tự động của bộ luật.")} <a href="#cai-dat">{t("Mở Cài đặt")}</a></span></div>
                 ) : (

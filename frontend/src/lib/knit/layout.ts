@@ -150,7 +150,8 @@ export function detectMotifs(P: Project, g: GridResult, flat: GridResult): { P: 
     const a = gr[0], { cells, colors } = toCells(a.px, a.w, a.h);
     const kind = kindOf({ w: a.w, h: a.h, strokes: a.strokes, fill: a.px.length / (a.w * a.h) }, W, H);
     const edge = kind !== "block" && a.px.some(([r, c]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dy, dx]) => outside(a.r0 + r + dy, a.c0 + c + dx)));
-    const name = (kind === "motif" && P.motif && MOTIF_VI[P.motif]) || KIND_VI[kind];
+    // nhóm liền ngang gần hết khổ là hàng họa tiết đặt sát nhau, không phải chữ
+    const name = kind === "text" && a.w > 0.7 * P.W ? "Hàng họa tiết" : (kind === "motif" && P.motif && MOTIF_VI[P.motif]) || KIND_VI[kind];
     return {
       id: newMotifId(), name: name + (edge ? EDGE_TAG : ""), kind, edge, strokes: a.strokes, cells, colors,
       w: a.w, h: a.h, r: a.r0, c: a.c0, rep: "orig" as MotifRep, gx: 0, gy: 0, inst: gr.map((x) => [x.r0, x.c0] as [number, number]),

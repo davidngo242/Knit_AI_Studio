@@ -144,6 +144,7 @@ function StudioExportPanel({ doc, g }: { doc: ExportDoc; g: ExportGrid }) {
 
   return (
     <div className="xgrid">
+        <div className="xcol">
         <div className="panel"><h2>{t("Kiểm tra trước khi gửi thợ máy")}</h2>
           <p className="muted" style={{ margin: "-6px 0 12px", fontSize: 13 }}>{t("Đỏ: phải sửa. Vàng: sửa hoặc ký nhận. Tin: để biết. Danh sách này tính từ lưới, máy chủ kiểm lại trên file .DAT sẽ xuất.")}</p>
           <div className="chk">
@@ -162,7 +163,28 @@ function StudioExportPanel({ doc, g }: { doc: ExportDoc; g: ExportGrid }) {
             ))}
           </div>
         </div>
-        <div style={{ display: "grid", gap: 20 }}>
+          <div className="panel"><h2>{t("Phiếu thông số")}</h2>
+            <div className="tw"><table><tbody>
+              {([["Mẫu", P.name], ["Khách hàng", P.customer || "–"], ["Hình mảnh", `${t(pieceOf(P.piece).n)} · ${num(P.wcm)}×${num(P.hcm)} cm`], ["Máy / cỡ kim", `${t(MACHINES.find((m) => m.id === machine)?.label ?? "")} · ${P.gauge}`],
+                ["Mật độ", t("~{a} kim/cm × {b} hàng/cm", { a: num(G.npc.toFixed(2)), b: num(G.rpc.toFixed(2)) }) + (G.pending ? " " + t("(tạm)") : "") + (older ? ". " + t("Hồ sơ máy hiện tại: {now}", older) : "")], ["Lưới", t("{w} kim × {h} hàng", { w: P.W, h: P.H })], ["Sợi dài mặt sau còn lại", t("{n} đoạn > {m} mũi", { n: g.list.length, m: doc.set.fl })], ["Nguồn", originText(P.origin, t)]] as [string, string][])
+                .map(([k, v]) => <tr key={k}><th>{t(k)}</th><td>{v}</td></tr>)}
+            </tbody></table></div>
+            <div className="sec" style={{ marginTop: 16 }}>{t("Bảng màu sợi (gõ mã sợi của kho)")}</div>
+            <div className="tw"><table><tbody>
+              <tr><th>{t("Mã")}</th><th>{t("Màu")}</th><th>{t("Cò")}</th><th>{t("Mã sợi")}</th></tr>
+              {P.pal.slice(0, g.k).map((c, i) => {
+                const fg = hex2(c).reduce((a, b) => a + b, 0) > 400 ? "#14213a" : "#fff";
+                return (
+                  <tr key={i}><td className="mono">{i + BMP_INDEX_OFFSET}</td><td><span className="chip" style={{ background: c, color: fg, borderColor: "transparent" }}>{t(P.names[i])}</span></td><td className="mono">{checked ? checked.carriers[i] || "–" : "…"}</td>
+                    <td><input className="input yarn" value={doc.yarn[i] ?? ""} placeholder={t("VD: NV-10{i}", { i })} aria-label={t("Mã sợi cho màu {i}", { i: i + BMP_INDEX_OFFSET })} onChange={(e) => setYarn(i, e.target.value)} /></td></tr>
+                );
+              })}
+            </tbody></table></div>
+            {wasOld && !oldWay() && <label className="a3-ck" style={{ marginTop: 10 }}><input type="checkbox" checked={carriers === "table"} disabled={busy} onChange={(e) => app.updateDoc({ ...doc, carriers: e.target.checked ? "table" : "old" })} />{t("Đặt cò theo bảng sợi (nền 5, rồi 4, 3, 2). Bỏ trống thì mẫu cũ giữ cò như trước.")}</label>}
+            {doc.serverId && app.online && <KnitLog key={doc.serverId + (app.exportedAt ?? "")} id={doc.serverId} />}
+          </div>
+        </div>
+        <div className="xcol">
           <div className="panel">
             <h2>{t("Gói tải về")}</h2>
             <div className="dims" style={{ gridTemplateColumns: "1fr 1fr" }}>
@@ -197,7 +219,7 @@ function StudioExportPanel({ doc, g }: { doc: ExportDoc; g: ExportGrid }) {
             </div>
             {err && <div className="block err" style={{ marginTop: 10 }} role="alert"><Icon n="alert" /><span>{err}</span></div>}
             <div className="row" style={{ marginTop: 12 }}>
-              <button className="btn primary" onClick={build} disabled={block || busy || server.checking || unsigned} aria-describedby={block || unsigned ? "xBlockMsg" : undefined}>{busy ? <><span className="spin" />{t("Đang tạo gói…")}</> : <><Icon n="down" />{done ? t("Tạo lại gói") : t("Tạo gói .zip")}</>}</button>
+              <button className="btn primary wide" onClick={build} disabled={block || busy || server.checking || unsigned} aria-describedby={block || unsigned ? "xBlockMsg" : undefined}>{busy ? <><span className="spin" />{t("Đang tạo gói…")}</> : <><Icon n="down" />{done ? t("Tạo lại gói") : t("Tạo gói .zip")}</>}</button>
             </div>
             {done && (
               <div>
@@ -210,26 +232,6 @@ function StudioExportPanel({ doc, g }: { doc: ExportDoc; g: ExportGrid }) {
             )}
           </div>
           <SizeExport key={doc.serverId ?? ""} doc={doc} machine={machine} code={code} yarnType={yarnType} />
-          <div className="panel"><h2>{t("Phiếu thông số")}</h2>
-            <div className="tw"><table><tbody>
-              {([["Mẫu", P.name], ["Khách hàng", P.customer || "–"], ["Hình mảnh", `${t(pieceOf(P.piece).n)} · ${num(P.wcm)}×${num(P.hcm)} cm`], ["Máy / cỡ kim", `${t(MACHINES.find((m) => m.id === machine)?.label ?? "")} · ${P.gauge}`],
-                ["Mật độ", t("~{a} kim/cm × {b} hàng/cm", { a: num(G.npc.toFixed(2)), b: num(G.rpc.toFixed(2)) }) + (G.pending ? " " + t("(tạm)") : "") + (older ? ". " + t("Hồ sơ máy hiện tại: {now}", older) : "")], ["Lưới", t("{w} kim × {h} hàng", { w: P.W, h: P.H })], ["Sợi dài mặt sau còn lại", t("{n} đoạn > {m} mũi", { n: g.list.length, m: doc.set.fl })], ["Nguồn", originText(P.origin, t)]] as [string, string][])
-                .map(([k, v]) => <tr key={k}><th>{t(k)}</th><td>{v}</td></tr>)}
-            </tbody></table></div>
-            <div className="sec" style={{ marginTop: 16 }}>{t("Bảng màu sợi (gõ mã sợi của kho)")}</div>
-            <div className="tw"><table><tbody>
-              <tr><th>{t("Mã")}</th><th>{t("Màu")}</th><th>{t("Cò")}</th><th>{t("Mã sợi")}</th></tr>
-              {P.pal.slice(0, g.k).map((c, i) => {
-                const fg = hex2(c).reduce((a, b) => a + b, 0) > 400 ? "#14213a" : "#fff";
-                return (
-                  <tr key={i}><td className="mono">{i + BMP_INDEX_OFFSET}</td><td><span className="chip" style={{ background: c, color: fg, borderColor: "transparent" }}>{t(P.names[i])}</span></td><td className="mono">{checked ? checked.carriers[i] || "–" : "…"}</td>
-                    <td><input className="input yarn" value={doc.yarn[i] ?? ""} placeholder={t("VD: NV-10{i}", { i })} aria-label={t("Mã sợi cho màu {i}", { i: i + BMP_INDEX_OFFSET })} onChange={(e) => setYarn(i, e.target.value)} /></td></tr>
-                );
-              })}
-            </tbody></table></div>
-            {wasOld && !oldWay() && <label className="a3-ck" style={{ marginTop: 10 }}><input type="checkbox" checked={carriers === "table"} disabled={busy} onChange={(e) => app.updateDoc({ ...doc, carriers: e.target.checked ? "table" : "old" })} />{t("Đặt cò theo bảng sợi (nền 5, rồi 4, 3, 2). Bỏ trống thì mẫu cũ giữ cò như trước.")}</label>}
-            {doc.serverId && app.online && <KnitLog key={doc.serverId + (app.exportedAt ?? "")} id={doc.serverId} />}
-          </div>
         </div>
     </div>
   );

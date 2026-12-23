@@ -20,7 +20,7 @@ import { keyOf as wearKey } from "@/lib/garment/bridge";
 import { densityAsk, openPiece, sendPiece, sentNote, strayNote } from "@/lib/garment/link";
 import { blankProject, editReq, lostCells, noDensity, refit } from "@/lib/knit/pieceShape";
 import { densityOf, pinDiff, pinned } from "@/lib/knit/pins";
-import { simTo } from "@/lib/knit/render";
+import { neckGuide, simTo } from "@/lib/knit/render";
 import { defaultRatio, saveDoc } from "@/lib/knit/docio";
 import { StaleError } from "@/lib/knit/keep";
 import { type Area, type Lock, type Step, NO_LOCK, MAX_CODE, applyCommands, diffEdits, planCommands, toCanvas } from "@/lib/knit/commands";
@@ -34,8 +34,8 @@ import { BACK_STYLES, type BackStyle, type Doc, type Edit, type GaugeInfo, type 
 
 const CELL = 8;
 /* Thu phóng chỉ tác động lên lưới. z = số px cho một kim; 100% = 5 px. Các mức cố định để bấm −/+ ra số tròn. */
-const Z100 = 5, ZMIN = 2, ZMAX = 24;
-const ZLEVELS = [2, 2.5, 3, 4, 5, 6, 7.5, 10, 12.5, 15, 20, 24];
+const Z100 = 5, ZMIN = 1, ZMAX = 24;
+const ZLEVELS = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 7.5, 10, 12.5, 15, 20, 24];
 const zpct = (z: number) => Math.round((z / Z100) * 100);
 const zstep = (z: number, dir: 1 | -1) => dir > 0 ? ZLEVELS.find((l) => l > z + 0.01) ?? ZMAX : [...ZLEVELS].reverse().find((l) => l < z - 0.01) ?? ZMIN;
 type Mode = "basic" | "expert";
@@ -500,8 +500,10 @@ function Studio() {
     const ctx = c.getContext("2d")!;
     c.width = W * CELL; c.height = H * ch;
     c.style.width = W * z + "px"; c.style.height = Math.round(H * rowH) + "px";
+    // Thu nhỏ dưới cỡ vẽ: nét trong ô (len, ký hiệu) cần làm mịn, không thì vỡ thành sọc
+    c.style.imageRendering = z < CELL && view !== "grid" ? "auto" : "";
     const o = ov.current!; o.width = c.width; o.height = c.height; o.style.width = c.style.width; o.style.height = c.style.height;
-    const hatch = css("--surface-2");
+    const hatch = cbg === "dark" ? "#2b3139" : "#d6dae1";
     const symbol = (t: number, x: number, y: number) => {
       const sym = stitchSymbol(t);
       const cx = x + CELL / 2, cy = y + ch / 2;
@@ -532,14 +534,14 @@ function Studio() {
     };
     for (let r = 0; r < H; r++) for (let c2 = 0; c2 < W; c2++) {
       const x = c2 * CELL, y = r * ch, v = g.m[r][c2];
-      if (v < 0) { ctx.fillStyle = hatch; ctx.fillRect(x, y, CELL, ch); ctx.strokeStyle = "rgba(120,130,150,.35)"; ctx.beginPath(); ctx.moveTo(x, y + ch); ctx.lineTo(x + CELL, y); ctx.stroke(); continue; }
+      if (v < 0) { ctx.fillStyle = hatch; ctx.fillRect(x, y, CELL, ch); if (z < 4) continue; ctx.strokeStyle = "rgba(120,130,150,.22)"; ctx.beginPath(); ctx.moveTo(x, y + ch); ctx.lineTo(x + CELL, y); ctx.stroke(); continue; }
       ctx.fillStyle = P.pal[v]; ctx.fillRect(x, y, CELL, ch);
       if (view === "wool") {
         ctx.fillStyle = "rgba(0,0,0,.28)"; ctx.beginPath(); ctx.moveTo(x + CELL / 2, y + ch - 1); ctx.lineTo(x + 1, y + 2); ctx.lineTo(x + 2.6, y + 1);
         ctx.lineTo(x + CELL / 2, y + ch - 3.5); ctx.lineTo(x + CELL - 2.6, y + 1); ctx.lineTo(x + CELL - 1, y + 2); ctx.closePath(); ctx.fill();
         ctx.fillStyle = "rgba(255,255,255,.2)"; ctx.fillRect(x + CELL / 2 - 1, y + 1, 2, ch * 0.45);
       } else if (view === "stitch") { ctx.fillStyle = "rgba(255,255,255,.62)"; ctx.fillRect(x, y, CELL, ch); symbol(g.S[r][c2], x, y); }
-      else { ctx.strokeStyle = "rgba(0,0,0,.12)"; ctx.strokeRect(x + 0.5, y + 0.5, CELL - 1, ch - 1); }
+      else if (z >= 4) { ctx.strokeStyle = "rgba(0,0,0,.12)"; ctx.strokeRect(x + 0.5, y + 0.5, CELL - 1, ch - 1); }
     }
     if (view === "float") {
       ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.fillRect(0, 0, c.width, c.height);
@@ -574,7 +576,7 @@ function Studio() {
       }
     }
     if (view === "split" && simRef.current && simPane.current) simTo(simRef.current, P, g, Math.max(200, simPane.current.clientWidth - 32), set.ratio);
-  }, [g, view, mode, z, rowH, ch, W, H, P, set.ratio, themeShown]);
+  }, [g, view, mode, z, rowH, ch, W, H, P, set.ratio, themeShown, cbg]);
 
   useEffect(() => {
     const o = ov.current; if (!o) return;
@@ -589,12 +591,7 @@ function Studio() {
       x.strokeRect(a[1] * CELL + 1, a[0] * ch + 1, (a[3] - a[1] + 1) * CELL - 2, (a[2] - a[0] + 1) * ch - 2);
       x.fillStyle = col + "22"; x.fillRect(a[1] * CELL, a[0] * ch, (a[3] - a[1] + 1) * CELL, (a[2] - a[0] + 1) * ch); x.restore();
     }
-    if (P.shape?.neck.length) {
-      // đường cổ: dẫn để đặt hoa văn; mảnh 12G cắt cổ khi may nên lưới không khoét
-      x.strokeStyle = "#0b57d0"; x.lineWidth = 1.5; x.setLineDash([5, 4]);
-      for (const side of [1, 2]) { x.beginPath(); P.shape.neck.forEach((n, i) => (i ? x.lineTo(n[side] * CELL, (n[0] + 0.5) * ch) : x.moveTo(n[side] * CELL, (n[0] + 0.5) * ch))); x.stroke(); }
-      x.setLineDash([]);
-    }
+    neckGuide(x, P, CELL, ch, CELL / z);  // dẫn để đặt hoa văn
     if (ghost) eachCell(ghost, P, (r, c, v) => { x.fillStyle = P.pal[Math.min(v, P.pal.length - 1)]; x.fillRect(c * CELL, r * ch, CELL, ch); });
     if (tool === "move") {
       const box = (r: number, c: number, h: number, w: number, dash: number[]) => {
@@ -876,18 +873,11 @@ function Studio() {
           <div className="seg" role="group" aria-label={t("Chế độ làm việc")}>
             <button aria-pressed={mode === "basic"} onClick={() => setMode("basic")}>{t("Cơ bản")}</button><button aria-pressed={mode === "expert"} onClick={() => setMode("expert")}>{t("Chuyên sâu")}</button>
           </div>
-          <div className="seg" role="group" aria-label={t("Chế độ xem")}>{VIEWS.map(([v, lb]) => <button key={v} aria-pressed={view === v} onClick={() => setView(v)}>{t(lb)}</button>)}</div>
-          <div className="zoombar" role="group" aria-label={t("Thu phóng lưới")}>
-            <button title={t("Thu nhỏ lưới (Ctrl −)")} aria-label={t("Thu nhỏ")} disabled={z <= ZMIN} onClick={() => zoomTo(zstep(z, -1))}><Icon n="minus" /></button>
-            <button className="zpct" title={t("Về 100%")} aria-label={t("Mức phóng {n}%, bấm để về 100%", { n: zpct(z) })} onClick={() => zoomTo(Z100)}>{zpct(z)}%</button>
-            <button title={t("Phóng to lưới (Ctrl +)")} aria-label={t("Phóng to")} disabled={z >= ZMAX} onClick={() => zoomTo(zstep(z, 1))}><Icon n="plus" /></button>
-            <button className="zfit" title={t("Vừa khung nhìn")} onClick={fit}>{t("Vừa màn")}</button>
-          </div>
           <div className="cad-act">
             <span className={"pill " + (g.list.length ? "warn" : "ok")}>{t("{n} chỗ sợi dài mặt sau", { n: g.list.length })}</span>
             <button className="btn sm" onClick={save} disabled={saving}><Icon n="save" />{saving ? t("Đang lưu…") : t("Lưu")}</button>
             {wearKey(P) && <button className="btn sm" onClick={on3D} disabled={saving}><Icon n="shirt" />{t("Xem trên áo 3D")}</button>}
-            <a className="btn sm primary" href="#xuat">{t("Xuất xưởng")}<Icon n="next" /></a>
+            <a className="btn sm" href="#xuat">{t("Xuất xưởng")}<Icon n="next" /></a>
           </div>
         </div>
         <div className="ssteps-row">
@@ -934,6 +924,15 @@ function Studio() {
             </div>
           )}
           <div className="cad-main">
+            <div className="cad-view">
+            <div className="seg" role="group" aria-label={t("Chế độ xem")}>{VIEWS.map(([v, lb]) => <button key={v} aria-pressed={view === v} onClick={() => setView(v)}>{t(lb)}</button>)}</div>
+            <div className="zoombar" role="group" aria-label={t("Thu phóng lưới")}>
+              <button title={t("Thu nhỏ lưới (Ctrl −)")} aria-label={t("Thu nhỏ")} disabled={z <= ZMIN} onClick={() => zoomTo(zstep(z, -1))}><Icon n="minus" /></button>
+              <button className="zpct" title={t("Về 100%")} aria-label={t("Mức phóng {n}%, bấm để về 100%", { n: zpct(z) })} onClick={() => zoomTo(Z100)}>{zpct(z)}%</button>
+              <button title={t("Phóng to lưới (Ctrl +)")} aria-label={t("Phóng to")} disabled={z >= ZMAX} onClick={() => zoomTo(zstep(z, 1))}><Icon n="plus" /></button>
+              <button className="zfit" title={t("Vừa khung nhìn")} onClick={fit}>{t("Vừa màn")}</button>
+            </div>
+            </div>
             {mode === "expert" && <div className="banner">{t("Chế độ Chuyên sâu: sửa trực tiếp từng mũi bằng mã 0–255 ở thanh dưới. Sửa sai có thể gây lỗi máy; engine kiểm lại sau mỗi lần sửa và khi xuất.")}</div>}
             {view === "stitch" && (
               <div style={{ padding: "4px 16px", fontSize: 12, color: "var(--muted)", background: "var(--surface)", borderBottom: "1px solid var(--line)" }}>

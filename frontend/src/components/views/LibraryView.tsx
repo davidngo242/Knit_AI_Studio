@@ -14,7 +14,7 @@ import DatImport from "./DatImport";
 
 const fmtDate = (ts: number, loc = "vi-VN") => new Date(ts * 1000).toLocaleDateString(loc, { day: "2-digit", month: "2-digit", year: "numeric" });
 
-/** Nhãn do hệ thống sinh (sản phẩm, chi tiết, mẫu ví dụ, "Mới"): chỉ dịch lúc hiển thị, giữ nguyên thẻ người dùng tự gõ. */
+/** Nhãn do hệ thống sinh (sản phẩm, chi tiết, mẫu ví dụ, "Mới"): vẫn tìm được nhưng không hiện trên thẻ cho gọn; thẻ người dùng tự gõ thì hiện. */
 const SYSTEM_TAGS = new Set<string>([
   "Mới", "Áo 3D",
   ...PRODUCTS.map((p) => p.n),
@@ -156,7 +156,7 @@ export default function LibraryView({ kho = false }: { kho?: boolean }) {
   return (
     <section className="view page">
       <header className="ph">
-        <div><h1 tabIndex={-1}>{t("Thư viện mẫu")}</h1><p>{t("Bắt đầu nhanh: mở một mẫu đã dệt đạt, đổi chữ, màu hoặc khổ, rồi gửi xưởng.")}</p></div>
+        <div><h1 tabIndex={-1}>{t("Thư viện mẫu")}</h1></div>
         <div className="ph-act">
           <button className="btn primary" onClick={editKnitted} disabled={online !== true}><Icon n="check" />{t("Sửa từ mẫu đã dệt đạt")}</button>
           <button className="btn" onClick={() => setImporting(true)} disabled={online !== true}><Icon n="upload" />{t("Nạp .DAT có sẵn")}</button>
@@ -201,9 +201,9 @@ export default function LibraryView({ kho = false }: { kho?: boolean }) {
                 </button>
                 <div className="body">
                   <div className="card-h"><b>{it.name}</b>{it.kind === "dat" ? (it.verified ? <span className="pill ok">{t("Đã dệt đạt")}</span> : <span className="pill warn">{t("Chưa dệt thử")}</span>) : <span className={"pill " + (it.status === "Đã xuất" ? "ok" : "info")}>{it.status === "Đã xuất" ? t("Đã xuất") : t("Nháp")}</span>}</div>
-                  <span className="meta one" title={it.customer || undefined}>{it.customer || t("Chưa có khách")} · {it.kind === "dat" ? t("mảnh lớn nhất") : it.kind === "garment" ? t("Cả áo") : t(pieceOf(it.piece).n)}</span>
+                  <span className="meta one" title={it.customer || undefined}>{it.customer ? it.customer + " · " : ""}{it.kind === "dat" ? t("mảnh lớn nhất") : it.kind === "garment" ? t("Cả áo") : t(pieceOf(it.piece).n)}</span>
                   <span className="meta">{it.gauge} · <span className="mono">{it.needles}×{it.rows}</span> · {fmtDate(it.updated, loc)}</span>
-                  <span className="tags">{it.kind !== "dat" && <span className="chip kind">{it.kind === "garment" ? t("Vẽ 3D") : t("Vẽ kỹ thuật")}</span>}{it.tags.map((tg) => <span className="chip" key={tg}>{SYSTEM_TAGS.has(tg) ? t(tg) : tg}</span>)}</span>
+                  {(it.kind === "dat" || it.tags.some((tg) => !SYSTEM_TAGS.has(tg))) && <span className="tags">{it.kind === "dat" && <span className="chip">.DAT</span>}{it.tags.filter((tg) => !SYSTEM_TAGS.has(tg) && tg !== ".DAT").map((tg) => <span className="chip" key={tg}>{tg}</span>)}</span>}
                   <div className="acts">
                     <button className="btn sm primary" onClick={() => open(it, false)} disabled={busy === it.id}>{busy === it.id ? t("Đang mở…") : t("Mở")}</button>
                     {it.kind !== "dat" && <button className="btn sm" onClick={() => open(it, true)} disabled={busy === it.id}>{t("Biến tấu")}</button>}

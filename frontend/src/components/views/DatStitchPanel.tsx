@@ -4,6 +4,7 @@
    ô chuyển mũi bị khóa. Lưu ra bản mới chỉ chứa mảnh đang sửa; máy chủ còn thấy lỗi đỏ thì không lưu. */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Icon from "../Icon";
+import InfoTip from "../InfoTip";
 import SignBox from "../SignBox";
 import { datEditStitches, datPieces, datStitches, errorText, type DatItemRecord, type StitchEditOut } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
@@ -355,8 +356,7 @@ export default function DatStitchPanel({ rec, version, onSaved }: Props) {
           </div>
 
           <div className="dst-side">
-            <h3>{t("Cách dệt từng vùng")}</h3>
-            <small className="muted">{t("Đọc từ mã mũi của bản đang làm. Cò và độ chặt là số có trong file.")}</small>
+            <h3>{t("Cách dệt từng vùng")} <InfoTip text={t("Đọc từ mã mũi của bản đang làm. Cò và độ chặt là số có trong file.")} /></h3>
             <ul className="dst-regs">
               {info.regions.map((r) => {
                 const rt = rowsText(r.rows, info.height);

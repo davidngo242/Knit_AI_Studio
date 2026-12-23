@@ -4,6 +4,7 @@
    "Tính dáng khi nhảy size". Mỗi kết quả là bản mới trong kho, bản gốc giữ nguyên. Thử nghiệm, chưa dệt kiểm chứng. */
 import { useEffect, useState } from "react";
 import Icon from "../Icon";
+import InfoTip from "../InfoTip";
 import { datGrade, datPieces, datRepeat, datResize, errorText, type DatItemRecord, type RepeatOut, type SizeId, type SizeRow } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import { datText } from "@/lib/i18n/dat";
@@ -119,10 +120,9 @@ export default function DatResizePanel({ rec, version, mode, onSaved }: Props) {
 
   return (
     <div className="panel">
-      <h2>{mode === "resize" ? t("Chỉnh kích thước") : t("Nhảy size")}</h2>
-      <p className="muted" style={{ fontSize: 13, margin: "0 0 10px" }}>{mode === "resize"
+      <h2>{mode === "resize" ? t("Chỉnh kích thước") : t("Nhảy size")} <InfoTip text={mode === "resize"
         ? t("Đổi khổ mẫu cũ mà không vẽ lại: thêm hoặc bớt nguyên chu kỳ họa tiết. Phần bo, cột chức năng và Option Line giữ nguyên.")
-        : t("Ra các size từ một .DAT đã dệt đạt: hoa văn lặp hoặc cắt theo nguyên chu kỳ cho vừa khổ mới.")}</p>
+        : t("Ra các size từ một .DAT đã dệt đạt: hoa văn lặp hoặc cắt theo nguyên chu kỳ cho vừa khổ mới.")} /></h2>
       {pick}
       {mode === "grade" && <div className="field" style={{ marginTop: 10 }}><label htmlFor="rzTable">{t("Tỉ lệ size")}</label>
         <select id="rzTable" className="input" value={table} onChange={(e) => { setTable(e.target.value as SizeRow | ""); setDone(null); }}>

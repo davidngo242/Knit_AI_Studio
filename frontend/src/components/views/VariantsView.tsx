@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Icon from "../Icon";
+import InfoTip from "../InfoTip";
 import { ApiError, errorText } from "@/lib/api";
 import { useLang, type TFn } from "@/lib/i18n";
 import { freshWz, go, hhmm, useApp } from "../store";
@@ -78,8 +79,8 @@ export default function VariantsView() {
   return (
     <section className="view page">
       <header className="ph">
-        <div><h1 tabIndex={-1}>{t("Chọn một phương án")}</h1><p>{P.name} · {t(pieceOf(P.piece).n)} · {P.gauge} · {t("{w} kim × {h} hàng", { w: P.W, h: P.H })}. {t("Phần mềm tách được {n} màu từ nguồn.", { n: P.pal.length })}</p>
-          <p><span className="pill info">{job.o.src.label.startsWith("Image AI") ? t("Biến thể của hình Image AI, đã qua bước dựng lưới") : t("Biến thể tự động (Bộ luật)")}</span></p></div>
+        <div><h1 tabIndex={-1}>{t("Chọn một phương án")}</h1><p>{P.name} · {t(pieceOf(P.piece).n)} · {P.gauge} · {t("{w} kim × {h} hàng", { w: P.W, h: P.H })}</p>
+          <p><span className="pill info">{job.o.src.label.startsWith("Image AI") ? t("Biến thể của hình Image AI, đã qua bước dựng lưới") : t("Biến thể tự động (Bộ luật)")}</span> <InfoTip text={t("Số liệu đếm thật trên lưới vừa dựng. Ngưỡng sợi dài mặt sau và mật độ hàng là số tạm, chờ khảo sát xưởng.")} /></p></div>
         <div className="ph-act"><a className="btn" href="#tao-moi/4"><Icon n="back" />{t("Sửa đầu vào")}</a><button className="btn" onClick={regen}><Icon n="regen" />{t("Tạo lại")}</button></div>
       </header>
       <div className="vgrid">
@@ -104,7 +105,6 @@ export default function VariantsView() {
           );
         })}
       </div>
-      <p className="muted" style={{ fontSize: 13, marginTop: 14 }}>{t("Số liệu đếm thật trên lưới vừa dựng. Ngưỡng sợi dài mặt sau và mật độ hàng là số tạm, chờ khảo sát xưởng.")}</p>
     </section>
   );
 }

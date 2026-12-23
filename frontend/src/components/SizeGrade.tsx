@@ -2,6 +2,7 @@
 /* Nhảy size mẫu vẽ theo số đo (AG-106), trong tab "Mảnh": bảng so kim, hàng từng size và tạo bản dệt các size trong cùng mẫu. */
 import { useEffect, useRef, useState } from "react";
 import Icon from "./Icon";
+import InfoTip from "./InfoTip";
 import { hhmm, useApp } from "./store";
 import { useT } from "@/lib/i18n";
 import { errorText, getProgram, shapePieces, type ShapePieceOut, type ShapeReq } from "@/lib/api";
@@ -108,7 +109,7 @@ export default function SizeGrade({ P, shape }: { P: Project; shape: PieceShape 
               ))}
             </tbody>
           </table>
-          <p className="phelp">{t("Kim là chỗ rộng nhất; cột lệch ghi kim / hàng. Bản dệt các size tính từ mẫu đang mở: sửa mẫu xong thì tạo lại.")}</p>
+          <InfoTip text={t("Kim là chỗ rộng nhất; cột lệch ghi kim / hàng. Bản dệt các size tính từ mẫu đang mở: sửa mẫu xong thì tạo lại.")} />
           {oldWay() ? <p className="phelp">{t("Đang bật đường lưu cũ nên không giữ được nhiều size trong một mẫu.")}</p>
             : <button className="btn sm" disabled={busy || !ready} onClick={make}>{busy ? t("Đang tính…") : t("Tạo bản dệt size {s}", { s: others.map((i) => shape.sizes[i]).join(", ") })}</button>}
         </>}

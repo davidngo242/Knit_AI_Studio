@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Icon from "../Icon";
+import InfoTip from "../InfoTip";
 import type { Wizard } from "../store";
 import { useLang } from "@/lib/i18n";
 import { segDownload, segStatus, segmentImage, type SegStatus, errorText } from "@/lib/api";
@@ -62,11 +63,7 @@ export default function SegmentPanel({ wz, setWz, online }: {
     <div className="segbox">
       <div className="row" style={{ justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
         <div>
-          <b>{t("Chỉ lấy một món đồ trong ảnh")}</b> <i className="aisrc" title={t("SegFormer clothes chạy trên máy chủ KnitAI, ảnh không ra Internet")}>{t("AI tách vùng")}</i>
-          <p className="muted" style={{ fontSize: 13, margin: "2px 0 0" }}>
-            {t("Ảnh người mặc: AI tô viền áo, quần, mũ, váy, giày; bấm chọn một vùng để phần mềm chỉ lấy màu và họa tiết của vùng đó.")}{" "}
-            {t("Ảnh gửi tới máy chủ KnitAI của xưởng, không ra Internet.")}
-          </p>
+          <b>{t("Chỉ lấy một món đồ trong ảnh")}</b> <i className="aisrc" title={t("SegFormer clothes chạy trên máy chủ KnitAI, ảnh không ra Internet")}>{t("AI tách vùng")}</i> <InfoTip text={t("Ảnh người mặc: AI tô viền áo, quần, mũ, váy, giày; bấm chọn một vùng để phần mềm chỉ lấy màu và họa tiết của vùng đó.") + " " + t("Ảnh gửi tới máy chủ KnitAI của xưởng, không ra Internet.")} />
         </div>
         <button className="btn sm" onClick={run} disabled={!!busy || online === false}>
           {busy === "seg" ? <><span className="spin" />{t("Đang tách…")}</> : <><Icon n="spark" />{seg ? t("Tách lại") : t("Tách vùng trang phục")}</>}
@@ -111,7 +108,6 @@ export default function SegmentPanel({ wz, setWz, online }: {
               <div className="row" style={{ gap: 10, marginTop: 10, alignItems: "center" }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={wz.segImg.src} alt={t("Vùng đã chọn")} style={{ width: 96, borderRadius: 8, border: "1px solid var(--line)" }} />
-                <small className="muted">{t("Phần mềm sẽ dựng lưới từ vùng này (giảm màu theo số cò của cỡ kim, khử nhiễu, kiểm sợi dài mặt sau).")}</small>
               </div>
             )}
             <small className="muted" style={{ display: "block", marginTop: 8 }}>{seg.note}</small>

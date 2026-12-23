@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Icon from "../Icon";
+import InfoTip from "../InfoTip";
 import DatCheckList from "../DatCheckList";
 import { go, useApp, vn } from "../store";
 import { addDatVersion, datPieces, datSplit, errorText, getProject, isDatRecord, libDatFile, motifImportDat, type DatItemRecord, type SignIn } from "@/lib/api";
@@ -188,21 +189,19 @@ export default function DatItemView({ id }: { id: string }) {
               <h2>{t("Bản vẽ")}</h2>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {rec.thumb && <img src={rec.thumb} alt={t("Ảnh bản vẽ {name}", { name: rec.name })} style={{ maxWidth: "100%", imageRendering: "pixelated", border: "1px solid var(--line)" }} />}
-              <small className="muted" style={{ display: "block" }}>{t("Ảnh dựng từ mã mũi của bản đang mới nhất.")}</small>
               <div className="field" style={{ marginTop: 12 }}>
-                <label htmlFor="datVer">{t("Bản đang làm")}</label>
+                <label htmlFor="datVer">{t("Bản đang làm")} <InfoTip text={t("Mọi việc dựa trên bản đang làm; kết quả lưu thành bản mới, không ghi đè bản nào.")} /></label>
                 <select id="datVer" className="input" value={version} onChange={(e) => setVersion(Number(e.target.value))}>
                   <option value={0}>{t("Bản gốc: {name}", { name: info.filename || "source.DAT" })}</option>
                   {info.versions.map((v, i) => (
                     <option key={v.file} value={i + 1}>{t("Bản {n}: {label}", { n: i + 1, label: datText(v.label, lang) || v.file.split("/").pop() || "" })}</option>
                   ))}
                 </select>
-                <small>{t("Mọi việc dựa trên bản đang làm; kết quả lưu thành bản mới, không ghi đè bản nào.")}</small>
               </div>
             </div>
 
             <div className="panel">
-              <h2>{t(cur.t)} <small className="muted" style={{ fontWeight: 400 }}>· {t(cur.sub)}</small></h2>
+              <h2>{t(cur.t)}</h2>
 
               {step === 1 && <>
                 <div className="seg" role="tablist" aria-label={t("Sửa .DAT")} style={{ marginBottom: 12 }}>
@@ -213,12 +212,12 @@ export default function DatItemView({ id }: { id: string }) {
                 {tab === "text" && (file ? <DatTextPanel key={fileKey} file={file} fileLabel={version === 0 ? t("bản gốc") : t("bản {n}", { n: version })} gauge={rec.gauge} project={rec.id} onSave={saveVersion} /> : fileWait)}
                 {tab === "cut" && (
                   <div>
-                    <p className="muted" style={{ fontSize: 13 }}>{t("Cắt các khối hoa văn trong bản đang làm vào Kho họa tiết. Khối mới phải đặt tên ở Thư viện › Kho họa tiết mới dùng được; bỏ khối là logo hay chữ của khách.")}</p>
                     <div className="row" style={{ gap: 8 }}>
                       <button type="button" className="btn primary" onClick={cutMotifs} disabled={!file || cutting || online !== true}>
                         {cutting ? <><span className="spin" aria-hidden="true" />{t("Đang cắt…")}</> : <><Icon n="upload" />{t("Cắt họa tiết từ bản đang làm")}</>}
                       </button>
                       <a className="btn" href="#thu-vien/kho"><Icon n="lib" />{t("Mở Kho họa tiết")}</a>
+                      <InfoTip text={t("Cắt các khối hoa văn trong bản đang làm vào Kho họa tiết. Khối mới phải đặt tên ở Thư viện › Kho họa tiết mới dùng được; bỏ khối là logo hay chữ của khách.")} />
                     </div>
                     <small className="muted" style={{ display: "block", marginTop: 6 }}>{rec.data.dat.verified ? t("Mẫu này đánh dấu đã dệt đạt ở xưởng.") : t("Mẫu này chưa đánh dấu đã dệt đạt.")}</small>
                   </div>
@@ -249,7 +248,7 @@ export default function DatItemView({ id }: { id: string }) {
               )}
 
               {step === 4 && <>
-                <h3 style={{ marginTop: 0 }}>{t("Cỡ từng mảnh")}</h3>
+                <h3 style={{ marginTop: 0 }}>{t("Cỡ từng mảnh")} <InfoTip text={t("Cm ước theo mật độ của hồ sơ máy {g} (số tạm, chờ đo miếng thử).", { g: rec.gauge })} /></h3>
                 {sizes.length === 0 ? (
                   <p className="muted">{t("Không tách được mảnh nào trong bản vẽ này.")}</p>
                 ) : (
@@ -262,7 +261,6 @@ export default function DatItemView({ id }: { id: string }) {
                     </tbody>
                   </table></div>
                 )}
-                <small className="muted" style={{ display: "block", marginTop: 6 }}>{t("Cm ước theo mật độ của hồ sơ máy {g} (số tạm, chờ đo miếng thử).", { g: rec.gauge })}</small>
                 {file ? <DatCheckList file={file} gauge={rec.gauge} project={rec.id} /> : fileWait}
               </>}
 
@@ -283,8 +281,8 @@ export default function DatItemView({ id }: { id: string }) {
                   <button type="button" className="btn primary" onClick={splitPieces} disabled={!file || splitting}>
                     {splitting ? <><span className="spin" aria-hidden="true" />{t("Đang tách từng mảnh…")}</> : <><Icon n="down" />{t("Tải bản đang làm, mỗi mảnh một file (.zip)")}</>}
                   </button>
+                  <InfoTip text={t("Máy không đọc file chứa nhiều mảnh. File .zip kèm ảnh tổng và bảng kê từng mảnh.")} />
                 </div>
-                <small className="muted" style={{ display: "block", marginTop: 6 }}>{t("Máy không đọc file chứa nhiều mảnh. File .zip kèm ảnh tổng và bảng kê từng mảnh.")}</small>
                 <div className="block warn" role="note" style={{ marginTop: 12 }}>
                   <Icon n="alert" />
                   <span>{t("Bản mới chưa dệt kiểm chứng: dệt thử một mảnh trước khi chạy hàng.")}</span>

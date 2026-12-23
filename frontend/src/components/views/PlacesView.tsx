@@ -123,7 +123,7 @@ export default function PlacesView() {
   return (
     <section className="view page">
       <SetTabs on="thu-muc" />
-      <header className="ph"><div><h1 tabIndex={-1}>{t("Thư mục và máy")}</h1><p>{t("Nơi lưu thư viện mẫu và máy dệt mặc định.")}</p></div></header>
+      <header className="ph"><div><h1 tabIndex={-1}>{t("Thư mục và máy")}</h1></div></header>
       {app.online === false && <div className="block warn" style={{ marginBottom: 20 }}><Icon n="alert" /><span>{t("Cần máy chủ KnitAI để xem và đổi thư mục thư viện.")}</span></div>}
       <StoragePanel />
       <div className="panel" style={{ marginTop: app.online === true ? 20 : 0 }}>

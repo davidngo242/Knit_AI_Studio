@@ -56,7 +56,6 @@ function Shell() {
   }, []);
 
   const studioActive = route === "studio" && parts[1] !== "dat" && !!app.doc;
-  const aiTask = app.ai?.tasks?.parse;
   const nav: [Route, string, string, string][] = [
     ["thu-vien", "lib", t("Thư viện mẫu"), t("Mẫu của xưởng")],
     ["tao-moi", "plus", t("Tạo mẫu mới"), route === "tao-moi" || app.wz.src || app.wz.step > 1 ? t("Đang ở bước {n}/4", { n: app.wz.step }) : t("4 bước, AI gợi ý")],
@@ -64,7 +63,6 @@ function Shell() {
     ["ao-3d", "shirt", t("Áo 3D"), t("Thử áo, kéo hoa văn")],
     ["xuat", "down", t("Xuất xưởng"), app.exportedAt ? t("Đã tạo gói lúc {t}", { t: app.exportedAt }) : t("Kiểm tra và tải gói")],
   ];
-  const aiSub = aiTask ? t(aiTask.label.split(" (")[0]) : t("Bộ luật tích hợp");
   // Dòng phụ chỉ hiện khi có việc đang làm (mẫu đang mở, bước đang dở, gói vừa tạo); lời giới thiệu nằm ở chú thích khi rê chuột.
   const live: Partial<Record<Route, boolean>> = { "tao-moi": route === "tao-moi" || !!app.wz.src || app.wz.step > 1, studio: !!app.doc, xuat: !!app.exportedAt };
   // Nhóm rail theo prototype: nhãn nhóm hiện trước mục đầu của nhóm.
@@ -92,10 +90,8 @@ function Shell() {
               <a href={"#" + r} title={sub} aria-current={navKey === r ? "page" : undefined}><Icon n={ic} /><span>{label}{live[r] && <small>{sub}</small>}</span></a>
             </Fragment>
           ))}
-          <div className="navgrp sep">{t("Cài đặt")}</div>
-          {SETTINGS.map(([r, ic, label]) => (
-            <a key={r} href={"#" + r} title={r === "cai-dat" ? aiSub : r === "thu-muc" ? "Weihuan · 7G/12G" : undefined} aria-current={navKey === r ? "page" : undefined}><Icon n={ic} /><span>{t(label)}</span></a>
-          ))}
+          <div className="navgrp sep" aria-hidden="true" />
+          <a href="#cai-dat" title={SETTINGS.map((s) => t(s[2])).join(" · ")} aria-current={SETTINGS.some((s) => s[0] === navKey) ? "page" : undefined}><Icon n="gear" /><span>{t("Cài đặt")}</span></a>
         </nav>
         <div className="rail-foot">
           <button className="ghost" onClick={() => openGuide()}><Icon n="book" />{t("Tài liệu kỹ thuật")}</button>

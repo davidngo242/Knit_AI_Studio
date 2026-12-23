@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import io
 import json
 import re
 import shutil
@@ -35,6 +36,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
+from PIL import Image
 
 from app.db import library_dir
 from app.search import Doc, HybridIndex, SearchConfig
@@ -164,18 +166,21 @@ def _seeds() -> list[dict]:
     return out
 
 
-def _thumb(rec: dict, max_side: int = 96, fabric: bool = False) -> str | None:
-    """``fabric``: vẽ ô theo tỉ lệ mũi (rộng 10 x cao 7, khoảng 1,43) như trên vải; dùng cho khối tự vẽ."""
+def _thumb(rec: dict, max_side: int = 480) -> str | None:
+    """Ảnh thẻ trong kho: mỗi mũi rộng 10 x cao 7 (khoảng 1,43) theo tỉ lệ mũi trên vải, như khung xem trước."""
     if not rec.get("cells"):
         return None
     w, h = rec["width"], rec["height"]
     reps_x, reps_y = max(1, min(3, 48 // max(1, w))), max(1, min(3, 48 // max(1, h)))
     tiled = np.tile(np.asarray(rec["cells"]), (reps_y, reps_x))
-    if fabric:
-        tiled = np.repeat(np.repeat(tiled, 7, axis=0), 10, axis=1)
-        return "data:image/png;base64," + base64.b64encode(mb.preview_png(tiled, rec["colors"], scale=1)).decode()
-    scale = max(1, min(8, max_side // max(tiled.shape)))
-    png = mb.preview_png(tiled, rec["colors"], scale=scale)
+    tiled = np.repeat(np.repeat(tiled, 7, axis=0), 10, axis=1)
+    png = mb.preview_png(tiled, rec["colors"], scale=1)
+    if max(tiled.shape) > max_side:  # khối lớn: thu mịn để trình duyệt không rơi mất hàng, cột mũi
+        im = Image.open(io.BytesIO(png))
+        im.thumbnail((max_side, max_side), Image.BOX)
+        buf = io.BytesIO()
+        im.save(buf, "PNG")
+        png = buf.getvalue()
     return "data:image/png;base64," + base64.b64encode(png).decode()
 
 
@@ -184,7 +189,7 @@ def public(rec: dict, *, with_cells: bool = False) -> dict:
             "tags", "colors", "count", "created", "updated")
     out = {k: rec.get(k) for k in keys}
     out["label_text"] = LABELS.get(rec.get("label", ""), "")
-    out["thumb"] = _thumb(rec, fabric=(rec.get("source") or {}).get("kind") == "draw")
+    out["thumb"] = _thumb(rec)
     if with_cells:
         out["cells"] = rec.get("cells")
     return out

@@ -1340,6 +1340,7 @@ export const EN: Record<string, string> = {
   "gặp {n} lần": "seen {n} times",
   "Sợi dài mặt sau ≤ {n} mũi": "Floats ≤ {n} stitches",
   "Sợi dài mặt sau tới {a} mũi, vượt {n}": "Longest float {a} stitches, over {n}",
+  "Hình quá cao cho {n} kim: đã giảm còn {w} kim để giữ tỉ lệ (tối đa 200 hàng)": "Too tall for {n} needles: reduced to {w} needles to keep proportions (max 200 rows)",
   "Lưu tên": "Save name",
   "Bỏ {name}": "Remove {name}",
   "Kho họa tiết": "Motif library",

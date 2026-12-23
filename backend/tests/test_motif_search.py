@@ -161,7 +161,12 @@ def test_from_image_wide_picture_and_row_cap():
     assert mb.from_image(wide, needles=30, gauge="12G").height == round(30 / 3 * 67 / 47)  # 14
     tall = np.full((120, 120, 3), 240, dtype=np.uint8)
     tall[30:90, 30:90] = (20, 20, 180)
-    assert mb.from_image(tall, needles=150, gauge="12G").height == mb.MAX_SIDE  # 214 → trần 200
+    b = mb.from_image(tall, needles=150, gauge="12G")  # 214 hàng > trần: giảm kim để giữ tỉ lệ
+    assert (b.width, b.height) == (140, mb.MAX_SIDE)
+    needle = np.full((600, 10, 3), 230, np.uint8)
+    needle[150:450, 2:8] = 20
+    with pytest.raises(ValueError, match="quá cao"):
+        mb.from_image(needle, needles=24, gauge="12G")
     assert mb.from_image(tall, needles=12, rows=12, gauge="12G").height == 12  # truyền rows thì giữ nguyên
 
 
@@ -402,3 +407,13 @@ def test_api_from_image_preview_errors():
     assert _from_image(plain.getvalue(), "/preview").status_code == 422
     assert _from_image(b"xx", "/preview").status_code == 400
     assert _from_image(_phone_jpeg(None), "/preview", needles=3).status_code == 422
+
+
+def test_thumb_draws_stitches_wider_than_tall():
+    rec = {"cells": [[0, 1], [1, 0]], "colors": ["#000000", "#ffffff"], "width": 2, "height": 2}
+    png = base64.b64decode(motifs._thumb(rec).split(",", 1)[1])
+    assert Image.open(io.BytesIO(png)).size == (6 * 10, 6 * 7)  # lặp 3x3, mũi 10 x 7
+    big = {"cells": np.zeros((200, 100), int).tolist(), "colors": ["#000000"], "width": 100, "height": 200}
+    png = base64.b64decode(motifs._thumb(big).split(",", 1)[1])
+    w, h = Image.open(io.BytesIO(png)).size
+    assert h == 480 and abs(w - 480 * 1000 / 1400) <= 1

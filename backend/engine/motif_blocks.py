@@ -274,7 +274,9 @@ def from_image(rgb: np.ndarray, *, needles: int, rows: int | None = None, n_colo
 
     ``rows`` defaults to the picture's aspect ratio times :func:`aspect` of the gauge (rows per
     needle for the same length of fabric), so the knitted motif keeps the picture's proportions;
-    still capped at ``MAX_SIDE``. The most common colour becomes index 0
+    when that would pass ``MAX_SIDE`` rows, ``needles`` is lowered instead (the returned ``width``
+    says how many were used), and a picture too tall even for 4 needles raises. An explicit ``rows``
+    is only capped. The most common colour becomes index 0
     (background). Raises ValueError when the picture gives a single colour (no motif left).
     Status: from a picture, never knitted.
     """
@@ -285,7 +287,13 @@ def from_image(rgb: np.ndarray, *, needles: int, rows: int | None = None, n_colo
         raise ValueError(f"Số màu phải từ 2 đến {MAX_COLORS}")
     h0, w0 = rgb.shape[:2]
     if rows is None:
-        rows = max(4, round(needles * h0 / max(1, w0) * aspect(gauge)))
+        per_needle = h0 / max(1, w0) * aspect(gauge)
+        if round(needles * per_needle) > MAX_SIDE:
+            needles = int(MAX_SIDE / per_needle)
+            if needles < 4:
+                raise ValueError(f"Hình quá cao so với bề ngang để giữ tỉ lệ trong {MAX_SIDE} hàng: "
+                                 "cắt bớt chiều cao của ảnh")
+        rows = max(4, round(needles * per_needle))
     rows = int(min(MAX_SIDE, max(4, rows)))
     grid, palette = _picture_cells(rgb, needles, rows, n_colors)
     grid = remove_small_clusters(grid, min_cluster) if min_cluster > 1 else grid

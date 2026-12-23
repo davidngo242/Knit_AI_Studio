@@ -141,6 +141,7 @@ export default function MotifUpload({ name0, gauge, onDone }: { name0: string; g
               {!pending && out?.err && <><span className="field-err" role="alert"><Icon n="alert" />{out.err}</span><button className="btn sm" onClick={() => setTries((n) => n + 1)}>{t("Thử lại")}</button></>}
               {pending && t("Đang tính lưới…")}
               {ready && <b>{t("{w} kim × {h} hàng · {n} màu", { w: ready.b.width, h: ready.b.height, n: ready.b.colors.length })}</b>}
+              {ready && ready.b.width < needles && <span className="pill warn">{t("Hình quá cao cho {n} kim: đã giảm còn {w} kim để giữ tỉ lệ (tối đa 200 hàng)", { n: needles, w: ready.b.width })}</span>}
               {ready && fl && <span className={"pill " + (fl.ok ? "ok" : "warn")}>{fl.ok ? t("Sợi dài mặt sau ≤ {n} mũi", { n: fl.limit }) : t("Sợi dài mặt sau tới {a} mũi, vượt {n}", { a: fl.max_float, n: fl.limit })}</span>}
               {ready && <span>{t("Chưa lưu. Hình vẽ theo tỉ lệ mũi {g} (mật độ tạm).", { g: gauge })}</span>}
             </figcaption>

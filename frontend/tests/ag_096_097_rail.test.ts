@@ -9,9 +9,9 @@ const THIS_DIR = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.resolve(THIS_DIR, "../src");
 const read = (rel: string) => fs.readFileSync(path.join(SRC, rel), "utf8");
 
-test("AG-096: active rail sub-line stays #fff and group badges are >= 11px, no wrap", () => {
+test("AG-096: active rail sub-line uses the full rail text colour and group badges are >= 11px, no wrap", () => {
   const css = read("app/globals.css");
-  assert.match(css, /\.nav a\[aria-current="page"\] small\{color:#fff\}/);
+  assert.match(css, /\.nav a\[aria-current="page"\] small\{color:var\(--rail-fg\)\}/); // rail sáng từ 24/12: chữ phụ của mục đang mở dùng màu chữ chính
   assert.doesNotMatch(css, /aria-current="page"\] small\{color:#d7e3ff\}/);
   assert.match(css, /\.navgrp\{display:flex;flex-wrap:nowrap;/);
   assert.match(css, /\.navgrp em\{flex:none;white-space:nowrap;[^}]*font-size:11px/);

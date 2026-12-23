@@ -99,6 +99,8 @@ Tách từ `ISSUES.md` ngày 22/12/2026, giữ nguyên nội dung. Chỉ tra c�
 | AG-100 | Bug | Trung bình | Đã sửa PR #266 (22/12): đặt mẫu con ở bước 1 thì sang Bố trí; dải Mẫu con chỉ hiện ở bước 1–2 | PR #266 (TEST-007): Kéo/bấm `"Mẫu con"` ở bước 1 (`Họa tiết`) không chuyển sang bước `2 Bố trí` (bước 2–5 vẫn khóa), dải `"Mẫu con"` vẫn hiện ở bước 3–4 Cơ bản |
 | AG-101 | Bug | Thấp | Đã sửa PR #263 (22/12): thêm khóa dịch; thông báo cũ tự ẩn khi đổi ngôn ngữ | PR #263/#266 (TEST-007): Chế độ English trong Studio sót nhãn công cụ `(V)` (`"Chọn, kéo, phóng hoa văn (V)"`), `"Chọn hoa văn"` và chuỗi `status` cũ đã lưu trong state |
 | AG-102 | Bug | Thấp | Đã sửa PR #264, #265 (22/12): mẫu dịch trong `dat.ts`, nhãn bản qua `datText` | PR #264/#265 (TEST-007): Chế độ English của `.DAT` thiếu regex `DatResizeError` trong `dat.ts`, lệch chuỗi `Vượt khổ máy (576 kim)` và chưa dịch `v.label` trong `#datVer`/bước 5 |
+| AG-103 | Đề xuất sửa | Thấp | Đã sửa (23/12): size trùng khổ size đứng trước được báo và không ra bản thứ hai | PR #264: nhảy size `.DAT` có thể ra hai size cùng khổ (chu kỳ rộng), không báo |
+| AG-104 | Đề xuất sửa | Thấp | Đã sửa (23/12): banner theo mức mục còn lại; English ghi “1 cell” | TEST-006: Xuất xưởng báo “còn mục vàng” khi chỉ có mục “Cần xác minh” (xám); bản English ghi “1 cells” |
 
 ---
 
@@ -2139,3 +2141,21 @@ Tách từ `ISSUES.md` ngày 22/12/2026, giữ nguyên nội dung. Chỉ tra c�
 - Bằng chứng: `grep` trên `dat.ts` và kết quả `TestClient` (mục 5, 6, 8 trong `docs/test-log/thu-studio-dat-2026-12-22.md`): `MAU4_PIECE2: 422 {"detail":"Mảnh còn màu package (mã từ 200), cần Dev. trong KnitPaint trước khi đổi khổ"}`, `w=300: 422 {"detail":"Khổ mới lệch 2 kim so với nguyên chu kỳ 4 kim: chọn 298 hoặc 302 kim"}`, `skipped: [{'size': 'L', 'reason': 'Vượt khổ máy (576 kim)'}, ...]`, `label='Khổ 302 kim (gốc 286, +4 chu kỳ)'`, `label='Size S · 270 kim (gốc M 286)'`.
 - Gợi ý giải pháp: Bổ sung các mẫu regex `DatResizeError`, lý do `Vượt khổ máy ({n} kim)` và nhãn `Khổ ... kim (...)` / `Size ... · ... kim (...)` vào `frontend/src/lib/i18n/dat.ts`, rồi bọc `datText(..., lang)` tại `DatResizePanel.tsx:64` và `DatItemView.tsx:194,275`.
 - Trạng thái: Đã sửa PR #264, #265 (22/12): mẫu dịch trong `dat.ts`, nhãn bản qua `datText`
+
+### AG-103 PR #264: nhảy size `.DAT` có thể ra hai size cùng khổ, không báo
+- Ngày giờ (giờ VN): 22/12/2026, Claude, thử trên trình duyệt với `.DAT` tự sinh
+- Loại: Đề xuất sửa
+- Mức độ: Thấp
+- Vị trí: `backend/engine/dat_resize.py` (`grade_plan`)
+- Cách tái hiện: mảnh 120 kim, chu kỳ 12 kim, size gốc M, ra S, L, XL.
+- Thực tế / Mong đợi: L và XL đều ra 132 kim (6% và 12% cùng làm tròn về 1 chu kỳ), thành hai bản giống nhau. Mong đợi: báo “trùng khổ size L”, như đã báo với size trùng khổ gốc.
+- Trạng thái: Đã sửa (23/12): size trùng khổ size đứng trước được báo và không ra bản thứ hai
+
+### AG-104 TEST-006: Xuất xưởng báo “còn mục vàng” khi chỉ có mục “Cần xác minh”; bản English ghi “1 cells”
+- Ngày giờ (giờ VN): 22/12/2026, Claude, `main` f940467
+- Loại: Đề xuất sửa
+- Mức độ: Thấp
+- Vị trí: `frontend/src/components/views/ExportView.tsx` (`warns` gộp cả `info`); thông báo “Mã điều khiển” trong `frontend/src/lib/knit/checks.ts` và bản dịch `frontend/src/lib/i18n`
+- Cách tái hiện: mẫu không còn cảnh báo vàng, mở `#xuat`; chấm một ô mã 243 rồi xem English.
+- Thực tế / Mong đợi: banner vàng “Tải được, nhưng còn mục vàng…” trong khi danh sách chỉ có một mục xám “Cần xác minh”; English “has 1 cells”. Mong đợi: chữ banner khớp mức mục còn lại; “1 cell”.
+- Trạng thái: Đã sửa (23/12): banner theo mức mục còn lại; English ghi “1 cell”

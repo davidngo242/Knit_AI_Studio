@@ -17,7 +17,8 @@ export function translate(lang: Lang, vi: string, vars?: Record<string, string |
     if (hit !== undefined) s = EN[vi] !== undefined ? hit : vi.slice(0, vi.indexOf(core)) + hit + vi.slice(vi.indexOf(core) + core.length);
   }
   if (vars) for (const [k, v] of Object.entries(vars)) s = s.split(`{${k}}`).join(String(v));
-  return s;
+  // AG-104: tiếng Anh số ít ("1 cells" -> "1 cell"); không đụng 21 hay 1.001 cells
+  return lang === "en" ? s.replace(/(?<![\w.,])1 cells\b/g, "1 cell") : s;
 }
 
 export type TFn = (vi: string, vars?: Record<string, string | number>) => string;

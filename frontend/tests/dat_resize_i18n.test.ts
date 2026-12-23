@@ -5,6 +5,7 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { datPieces, type DatItemInfo } from "@/lib/api";
+import { translate } from "@/lib/i18n";
 import { datText } from "@/lib/i18n/dat";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -22,6 +23,7 @@ test("AG-102: mọi DatResizeError trong engine có bản tiếng Anh", () => {
 
 test("AG-102: lý do bỏ qua size và nhãn bản tự sinh", () => {
   assert.equal(datText("Vượt khổ máy (576 kim)", "en"), "Wider than the machine (576 needles)");
+  assert.equal(datText("Trùng khổ size L", "en"), "Same width as size L");
   assert.equal(datText("Khổ 302 kim (gốc 286, +4 chu kỳ)", "en"), "302 needles wide (original 286, +4 repeats)");
   assert.equal(datText("Khổ 270 kim (gốc 286, -4 chu kỳ)", "en"), "270 needles wide (original 286, -4 repeats)");
   assert.equal(datText("Size XL · 322 kim (gốc M 286)", "en"), "Size XL · 322 needles (original M 286)");
@@ -35,4 +37,11 @@ test("bảng cỡ mảnh theo bản đang làm, bản cũ chưa có danh sách m
   assert.equal(datPieces(d, 0).length, 2);
   assert.equal(datPieces(d, 1).length, 2);
   assert.deepEqual(datPieces(d, 2).map((x) => x.width), [136]);
+});
+
+test("AG-104: tiếng Anh ghi số ít cho đúng 1 ô", () => {
+  const vi = "Lớp mũi có {n} ô mã 99 (xử lý links), đầu tiên ở hàng {row}, kim {needle}. Chưa kiểm trên máy xưởng.";
+  assert.match(translate("en", vi, { n: 1, row: 1, needle: 1 }), /has 1 cell with/);
+  assert.match(translate("en", vi, { n: 21, row: 1, needle: 1 }), /has 21 cells with/);
+  assert.equal(translate("en", "{n} cells", { n: "1.001" }), "1.001 cells");
 });

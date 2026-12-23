@@ -14,6 +14,7 @@ File này chỉ giữ mục còn mở; mục đã đóng nằm ở `ISSUES-da-do
 | AG-106 | Đề xuất sửa | Trung bình | Mới | Bỏ màn Dáng & nhảy size: thiếu nhảy size cho mẫu vẽ trong app theo số đo, so kim/hàng từng size |
 | AG-107 | Đề xuất sửa | Nghi vấn | Mới | Hoa văn nhiều màu phủ hàng bo: sợi dài có thể nằm trước mặt vải ở kim mã 2 |
 | AG-108 | Bug | Trung bình | Mới | Tự chèn mũi bắt sợi đè lên mũi sửa tay, file `.DAT` dệt mũi nền ở kim đó mà không báo |
+| AG-109 | Đề xuất sửa | Thấp | Mới | Mẫu Studio chèn mũi bắt sợi trước 23/12 giữ mã 11 ở hàng bo, nút Tự chèn không đổi lại |
 
 ---
 
@@ -166,4 +167,15 @@ File này chỉ giữ mục còn mở; mục đã đóng nằm ở `ISSUES-da-do
 - Thực tế / Mong đợi: mũi bắt sợi rơi đúng kim đó thì thay luôn mã 2, file dệt mã 1 ở cả sáu mũi, không báo. Mong đợi: kim vẫn dệt mã 2 (mũi bắt sợi khi đó là 12) hoặc mũi bắt sợi tránh sang kim bên.
 - Bằng chứng: chạy `autoTuck` rồi `write_piece` trên lưới 40 × 20, đọc lại file: lớp mũi là 11, mã dệt dưới mũi bắt sợi là 1.
 - Gợi ý giải pháp: lớp nền gửi khi xuất gồm cả mũi sửa tay không phải bắt sợi; `autoTuck` chọn 11 hay 12 theo lớp đó.
+- Trạng thái: Mới
+
+### AG-109 Mẫu Studio chèn mũi bắt sợi trước 23/12 giữ mã 11 ở hàng bo, nút Tự chèn không đổi lại
+- Ngày giờ (giờ VN): 23/12/2026 14:05, Claude, thấy khi chốt AG-023
+- Loại: Đề xuất sửa
+- Mức độ: Thấp (chỉ mẫu đã lưu có hoa văn phủ hàng bo; phiếu xuất đã cảnh báo)
+- Vị trí: `frontend/src/lib/knit/engine.ts` (`autoTuck`); `frontend/src/lib/knit/checks.ts` (`checkGrid`) chưa có luật mũi bắt sợi khác giường, luật này mới có ở máy chủ (`catch_on_other_bed` trong `backend/engine/dat_layers.py`)
+- Cách tái hiện: mở ở Studio một mẫu lưu trước 23/12 có mũi 11 trên kim mã 2 ở hàng bo, xem AI kiểm.
+- Thực tế / Mong đợi: mũi 11 cũ đã chia ngắn quãng sợi, nên không còn dòng sợi dài và nút Tự chèn không hiện; AI kiểm chỉ báo chung “Bo lệch n mũi”, đếm cả mũi đúng giường. Mong đợi: nêu số mũi sai giường và có nút đổi 11 thành 12.
+- Bằng chứng: chạy `autoTuck` trên ba mẫu thử có mũi cũ (12G bo gấu, 7G bo gấu, 12G bo viền): thêm 0 mũi, vẫn 60, 120, 10 mũi sai giường. `retuck` trên các hàng đó thì còn 0.
+- Gợi ý giải pháp: đưa luật này vào bộ luật kiểm chung (bước 1), kèm nút sửa. Trong lúc chờ: tô mã 12 ở Lớp mũi, chế độ Chuyên sâu; hoặc dời hoa văn, hàng bị đụng được chèn lại đúng mã.
 - Trạng thái: Mới

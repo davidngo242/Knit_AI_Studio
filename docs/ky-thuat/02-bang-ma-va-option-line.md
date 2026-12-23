@@ -73,7 +73,7 @@ Căn cứ (Help A-56 và mã trong `KnitPaint.zip`):
 
 **Chưa kiểm chứng:** mở trong KnitPaint, Auto Process, dệt. Dải thử sợi dài 12G của buổi 26–27/12 có 1.120 mũi mã 11, mũi nào cũng trên kim mã 1.
 
-**Trong app:** `autoTuck` chọn mã theo luật này. Mẫu Studio đã chèn mũi trước 23/12 giữ mã cũ tới khi chèn lại; lúc xuất, phiếu có dòng cảnh báo.
+**Trong app:** `autoTuck` chọn mã theo luật này. Mẫu Studio đã chèn mũi trước 23/12 vẫn giữ 11 ở hàng bo: nút Tự chèn mũi bắt sợi chỉ thêm mũi ở quãng còn dài, không đổi mũi đã có (AG-109). Lúc xuất, phiếu có dòng cảnh báo kèm số mũi; sửa bằng cách tô mã 12 ở Lớp mũi, chế độ Chuyên sâu.
 
 **Rủi ro còn lại** (suy luận từ bảng khai triển trên): ở hàng nhiều màu, sợi chạy qua kim mã 2 nằm trước mặt vải. KnitPaint giấu sợi bằng cặp chuyển 20 rồi 30, file `.DAT` của app chưa làm việc này (AG-107).
 

@@ -73,11 +73,11 @@ def _match(hit, rec: dict, gauge: str) -> BlockMatch:
 
 def _drop_unknown(intent: DesignIntent, rec: dict) -> None:
     names = {fold(a) for a in motifs.expand_aliases(rec["name"], rec.get("aliases", []))}
-    intent.unknown = [u for u in intent.unknown if fold(u) not in names]
+    intent.unknown = [u for u in intent.unknown if not any(f" {fold(u)} " in f" {n} " for n in names)]
 
 
-# Từ nối không bao giờ là chữ gõ sai của tên màu ("xanh trên" không phải "xanh biển")
-JOINERS = {"tren", "nen", "va", "voi", "cho", "mau", "background", "on", "with", "and"}
+# Từ nối không bao giờ là chữ gõ sai của tên màu ("xanh trên", "xanh, viền" không phải "xanh biển")
+JOINERS = {"tren", "nen", "vien", "va", "voi", "cho", "mau", "background", "on", "with", "and"}
 XANH_KINDS = {"la", "bien", "duong", "navy", "reu", "ngoc", "dam", "nhat"}
 PLANTS = {"cay", "thong", "rung"}
 

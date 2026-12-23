@@ -50,6 +50,7 @@ export default function LibraryView({ kho = false }: { kho?: boolean }) {
   const [del, setDel] = useState<ProjectSummary | null>(null);
   const [reload, setReload] = useState(0);
   const seeded = useRef(false);
+  const firstLook = useRef(true); // chưa có mẫu dệt đạt nào thì lần mở đầu cho xem tất cả, không để màn trống
   const { online, gauges, toast } = app;
 
   useEffect(() => {
@@ -66,6 +67,10 @@ export default function LibraryView({ kho = false }: { kho?: boolean }) {
             rows = await listProjects("", "all", sort, src);
             if (alive) toast(t("Đã nạp 6 mẫu ví dụ vào thư viện"));
           }
+        }
+        if (firstLook.current && alive) {
+          firstLook.current = false;
+          if (!rows.length && src === "ok") { setSrc("all"); return; }
         }
         if (alive) { setItems(rows); setErr(""); }
       } catch (e) {
@@ -202,7 +207,7 @@ export default function LibraryView({ kho = false }: { kho?: boolean }) {
                   <div className="acts">
                     <button className="btn sm primary" onClick={() => open(it, false)} disabled={busy === it.id}>{busy === it.id ? t("Đang mở…") : t("Mở")}</button>
                     {it.kind !== "dat" && <button className="btn sm" onClick={() => open(it, true)} disabled={busy === it.id}>{t("Biến tấu")}</button>}
-                    <button className="btn sm" aria-label={t("Xóa {name}", { name: it.name })} title={t("Xóa mẫu")} onClick={() => setDel(it)}><Icon n="trash" /></button>
+                    <button className="btn sm quiet" aria-label={t("Xóa {name}", { name: it.name })} title={t("Xóa mẫu")} onClick={() => setDel(it)}><Icon n="trash" /></button>
                   </div>
                 </div>
               </article>

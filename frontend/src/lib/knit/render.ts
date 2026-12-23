@@ -16,6 +16,23 @@ export function renderGrid(cv: HTMLCanvasElement, P: Project, g: GridResult, G: 
   }
 }
 
+/** Đường cổ đứt nét: mảnh 12G cắt cổ khi may nên lưới không khoét; viền trắng để thấy trên mọi màu sợi. */
+export function neckGuide(x: CanvasRenderingContext2D, P: Project, cw: number, rh: number, px: number) {
+  const neck = P.shape?.neck;
+  if (!neck?.length) return;
+  x.save(); x.lineCap = "round"; x.lineJoin = "round";
+  for (const [col, w, dash] of [["#fff", 3.6, []], ["#0b57d0", 1.8, [5, 4]]] as [string, number, number[]][]) {
+    x.strokeStyle = col; x.lineWidth = w * px; x.setLineDash(dash.map((d) => d * px));
+    x.beginPath();
+    // một nét liền: vai trái xuống đáy cổ rồi lên vai phải
+    const low = [...neck].sort((a, b) => a[0] - b[0]);
+    low.forEach((n, i) => (i ? x.lineTo(n[1] * cw, (n[0] + 0.5) * rh) : x.moveTo(n[1] * cw, n[0] * rh)));
+    low.reverse().forEach((n) => x.lineTo(n[2] * cw, (n[0] + 0.5) * rh));
+    x.stroke();
+  }
+  x.restore();
+}
+
 /** Mô phỏng vân vải giản lược: mặt phải chữ V, mặt trái gạch ngang, bắt sợi chấm sáng. */
 export function simTo(cv: HTMLCanvasElement, P: Project, g: GridResult, wpx: number, ratio: number) {
   const z = Math.max(2, wpx / P.W), rh = ((z * ratio) / 100) * 1.1;

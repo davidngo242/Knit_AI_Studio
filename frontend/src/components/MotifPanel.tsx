@@ -132,7 +132,7 @@ export default function MotifPanel({ P, G, k, online, sel, onSelect, change, rem
               <input type="checkbox" checked={marked.includes(x.id)} aria-label={t("Chọn {s} để gộp", { s: label(x.name) })} onChange={(e) => setMarked(e.target.checked ? [...marked, x.id] : marked.filter((y) => y !== x.id))} />
               <button className="osel" aria-pressed={x.id === sel?.id} onClick={() => onSelect(x.id === sel?.id ? null : x.id)}>
                 <Thumb mo={x} pal={P.pal} ratio={G.npc / G.rpc} />
-                <span><b>{label(x.name)}</b>{x.rep === "orig" && (x.inst?.length ?? 1) > 1 && <span className="muted"> ×{x.inst!.length}</span>}
+                <span><span><b>{label(x.name)}</b>{x.rep === "orig" && (x.inst?.length ?? 1) > 1 && <span className="muted"> ×{x.inst!.length}</span>}</span>
                   <small className="muted mono">{x.w}×{x.h} · {t(REP_N[x.rep])}{x.hidden ? " · " + t("ẩn") : ""}</small></span>
               </button>
               <button className="btn sm" onClick={() => toggleHide(x)} aria-label={(x.hidden ? t("Hiện") : t("Ẩn")) + " " + label(x.name)}>{x.hidden ? t("Hiện") : t("Ẩn")}</button>

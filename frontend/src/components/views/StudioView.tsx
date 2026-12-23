@@ -22,6 +22,7 @@ import { blankProject, editReq, lostCells, noDensity, refit } from "@/lib/knit/p
 import { densityOf, pinDiff, pinned } from "@/lib/knit/pins";
 import { simTo } from "@/lib/knit/render";
 import { defaultRatio, saveDoc } from "@/lib/knit/docio";
+import { StaleError } from "@/lib/knit/keep";
 import { type Area, type Lock, type Step, NO_LOCK, MAX_CODE, applyCommands, diffEdits, planCommands, toCanvas } from "@/lib/knit/commands";
 import { shiftLines } from "@/lib/knit/lines";
 import { originText, tvi, useLang } from "@/lib/i18n";
@@ -475,16 +476,21 @@ function Studio() {
     if (!app.online) { app.toast(t("Chưa kết nối máy chủ, chưa lưu được. Bấm Thử lại ở dải đỏ phía trên.")); return false; }
     setSaving(true);
     try {
-      const id = await saveDoc(doc, G);
-      app.updateDoc({ ...doc, serverId: id }, false);
+      let mine = doc, kept: Awaited<ReturnType<typeof saveDoc>>;
+      try { kept = await saveDoc(doc, now); } catch (e) {
+        if (!(e instanceof StaleError) || !window.confirm(t("Mẫu này đã được lưu ở nơi khác sau khi mở ở đây. Lưu bản đang mở thành một mẫu riêng? Bản kia giữ nguyên."))) throw e;
+        mine = { ...doc, serverId: null, status: "Nháp", P: { ...P, name: t("{name} (bản riêng)", { name: P.name.slice(0, 100) }) } };
+        kept = await saveDoc(mine, now);
+      }
+      if (mine === doc) app.updateDoc({ ...mine, ...kept }, false); else app.setDoc({ ...mine, ...kept });
       app.setDirty(false); app.setSavedAt(hhmm());
-      app.toast(t("Đã lưu “{name}” vào thư viện", { name: P.name }));
+      app.toast(t("Đã lưu “{name}” vào thư viện", { name: mine.P.name }));
       return true;
     } catch (e) {
       app.toast(errorText(e, t, t("Không lưu được")));
       return false;
     } finally { setSaving(false); }
-  }, [app, doc, G, P.name, t]);
+  }, [app, doc, now, P, t]);
   const { setSaver } = app;
   useEffect(() => { setSaver(save); return () => setSaver(null); }, [setSaver, save]);
 

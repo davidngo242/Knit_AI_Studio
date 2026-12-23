@@ -4,9 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import Icon from "../Icon";
 import { askNewWizard, freshWz, go, startNewWizard, useApp } from "../store";
 import { deleteProject, getProject, listProjects, type LibSource, type ProjectSummary, errorText } from "@/lib/api";
-import { docFromRecord, seedLibrary } from "@/lib/knit/docio";
+import { docFromRecord, openDoc, seedLibrary, settle } from "@/lib/knit/docio";
 import { claimProject } from "@/lib/knit/lock";
-import { copyGarment, garmentFromRecord, isSaved } from "@/lib/garment/kho";
+import { copyGarment, isSaved, openGarment } from "@/lib/garment/kho";
 import { LIB_SEEDS, PIECES, PRODUCTS, locatePiece, pieceOf } from "@/lib/knit/constants";
 import { useLang } from "@/lib/i18n";
 import MotifKho from "./MotifKho";
@@ -81,8 +81,10 @@ export default function LibraryView({ kho = false }: { kho?: boolean }) {
       if (app.garment && !isSaved(app.garment) && !window.confirm(t("Áo 3D đang mở chưa lưu vào thư viện. Mở mẫu khác?"))) return;
       setBusy(it.id);
       try {
-        const g = garmentFromRecord(await getProject(it.id));
+        const got = await openGarment(it.id, app.gauges);
         if (!vary && !(await claimProject(it.id, t))) return;
+        const { item: a, mark, note } = settle(got, (m) => window.confirm(m), t, it.name), g = mark ? { ...a, saved: undefined } : a;
+        if (note) toast(note);
         app.setGarment(vary ? copyGarment(g, t("{name} (biến tấu)", { name: g.name }).slice(0, 120)) : g);
         go("ao-3d");
       } catch (e) { toast(errorText(e, t, t("Không mở được mẫu"))); } finally { setBusy(null); }
@@ -96,8 +98,8 @@ export default function LibraryView({ kho = false }: { kho?: boolean }) {
     }
     setBusy(it.id);
     try {
-      const doc = docFromRecord(await getProject(it.id));
       if (vary) {
+        const doc = docFromRecord(await getProject(it.id));
         app.setWz(() => ({
           // Luồng 4 bước: chọn sẵn áo theo hình mảnh của mẫu gốc, vẫn đi từ bước 1 (áo, bộ mảnh); nguồn hoa văn đã điền sẵn.
           ...freshWz(), step: 1, src: "lib", libId: it.id, libName: it.name, libMotif: doc.P.motif ?? null, libP: doc.P,
@@ -106,8 +108,12 @@ export default function LibraryView({ kho = false }: { kho?: boolean }) {
         }));
         go("tao-moi/1");
       } else {
+        const got = await openDoc(it.id, app.gauges);
         if (!(await claimProject(it.id, t))) return;
+        const { item: doc, mark, note } = settle(got, (m) => window.confirm(m), t, it.name);
         app.setDoc(doc);
+        if (mark) app.setDirty(true);
+        if (note) toast(note);
         app.setSavedAt(fmtDate(it.updated, loc));
         go("studio");
       }

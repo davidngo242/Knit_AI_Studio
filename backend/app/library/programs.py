@@ -92,37 +92,83 @@ def _design(rec: dict) -> dict | None:
 
 def view(pid: str) -> dict:
     rec, program, saved = load(pid)
+    now = pg.digest(rec["data"])
     return {
         "kind": rec.get("kind") or "app", "saved": saved, "program": program,
         # app cũ đã ghi vào pattern.json sau lần lưu hồ sơ: người dùng chọn lấy bản nào
-        "pattern_changed": bool(saved and program["source"].get("hash") != pg.digest(rec["data"])),
+        "pattern_changed": bool(saved and program["source"].get("hash") != now),
+        "pattern_hash": now,  # để biết pattern.json có bị ghi ở nơi khác từ lúc mở không, kể cả khi chưa có hồ sơ
         "external_ai": bool(program) and pg.external_ai_allowed(program, rec.get("customer") or ""),
     }
 
 
-def save(pid: str, base_rev: int, *, version: int = 0, **change) -> dict:
-    """Ghi lần sửa kế tiếp. `base_rev`: số lần sửa của bản đang mở (0 = chưa có hồ sơ)."""
+def next_program(rec: dict, old: dict | None, *, version: int = 0, **change) -> dict:
+    """Hồ sơ sau lần lưu này, tính trong bộ nhớ, chưa ghi gì. `rec`: bản ghi mẫu sẽ nằm cạnh hồ sơ."""
+    kind = rec.get("kind") or "app"
+    if kind == dat_items.KIND and change.get("pieces"):
+        raise ProgramError("Mảnh của mẫu .DAT lấy từ bản vẽ, không gửi lưới lên")
+    if kind == dat_items.KIND or not (old or change.get("pieces")):
+        change["pieces"] = _own_pieces(rec, version)
+    if not old:
+        if not change["pieces"]:
+            raise ProgramError("Hồ sơ mới cần ít nhất một mảnh")
+        if change.get("design") is None:
+            change["design"] = _design(rec)
+    change["pins"] = {**({} if old else _preset_pins(rec["gauge"])), **(change.get("pins") or {})}
+    program = pg.merge(old, kind, **change)
+    program["source"] = {**program["source"], "kind": kind, "hash": pg.digest(rec["data"])}
+    return program
+
+
+def _log_save(folder: Path, program: dict, pieces: list[str]) -> None:
+    db.append_log(folder, {"event": "save", "rev": program["rev"], "pieces": pieces})
+
+
+def _with_record(rec: dict, record: dict, change: dict) -> dict:
+    """Bản ghi mẫu sau khi áp phần `record`; thiết kế của hồ sơ lấy từ dữ liệu mới nếu không gửi riêng."""
+    out = {**rec, **{k: v for k, v in record.items() if k in db.UPDATABLE}}
+    if "data" in record and change.get("design") is None:
+        change["design"] = _design(out)
+    return out
+
+
+def save(pid: str, base_rev: int, *, version: int = 0, record: dict | None = None, pattern_hash: str | None = None, **change) -> dict:
+    """Ghi lần sửa kế tiếp. `base_rev`: số lần sửa của bản đang mở (0 = chưa có hồ sơ). `record`: ghi luôn pattern.json trong cùng một
+    lượt, để không có lúc nào chỉ một trong hai file là bản mới. `pattern_hash`: dấu của pattern.json lúc mở."""
     with db.program_lock():
         rec, folder = _pattern(pid)
         old = _read(folder)
-        if base_rev != (old["rev"] if old else 0):
+        if base_rev != (old["rev"] if old else 0) or (pattern_hash and pattern_hash != pg.digest(rec["data"])):
             raise StaleProgram("Hồ sơ đã được lưu ở nơi khác sau khi mở. Mở lại mẫu rồi sửa tiếp")
-        kind = rec.get("kind") or "app"
-        if kind == dat_items.KIND and change.get("pieces"):
-            raise ProgramError("Mảnh của mẫu .DAT lấy từ bản vẽ, không gửi lưới lên")
-        if kind == dat_items.KIND or not (old or change.get("pieces")):
-            change["pieces"] = _own_pieces(rec, version)
-        if not old:
-            if not change["pieces"]:
-                raise ProgramError("Hồ sơ mới cần ít nhất một mảnh")
-            if change.get("design") is None:
-                change["design"] = _design(rec)
-        change["pins"] = {**({} if old else _preset_pins(rec["gauge"])), **(change.get("pins") or {})}
-        program = pg.merge(old, kind, **change)
-        program["source"] = {**program["source"], "kind": kind, "hash": pg.digest(rec["data"])}
+        if record:
+            rec = _with_record(rec, record, change)
+        program = next_program(rec, old, version=version, **change)
+        if record and db.update_project(pid, record) is None:
+            raise KeyError(pid)
         db.write_program(folder, program)
-        db.append_log(folder, {"event": "save", "rev": program["rev"], "pieces": [p["id"] for p in change["pieces"]]})
+        _log_save(folder, program, [p["id"] for p in change.get("pieces") or _own_pieces(rec, version)])
     return view(pid)
+
+
+def create(record: dict, **change) -> dict:
+    """Mẫu mới kèm hồ sơ: lưới sai khuôn thì không tạo gì. Trả thêm `id` của mẫu."""
+    program = next_program(record, None, **change)
+    text = json.dumps(program, ensure_ascii=False, separators=(",", ":"))
+    pid = db.create_project(record, {db.PROGRAM_FILE: text.encode()})["id"]
+    _log_save(_pattern(pid)[1], program, [p["id"] for p in program["pieces"]])
+    return {"id": pid, **view(pid)}
+
+
+def preview(pid: str | None, record: dict, **change) -> tuple[dict, dict]:
+    """Bản ghi và hồ sơ như thể vừa lưu, để kiểm trước. Không ghi gì."""
+    if pid is None:
+        return record, next_program(record, None, **change)
+    rec, folder = _pattern(pid)
+    old = _read(folder)
+    if old is not None and change.get("design") is None:
+        change["design"] = old["design"]
+    rec = _with_record(rec, record, change)
+    return rec, next_program(rec, old, **change)
 
 
 def exported(pid: str, files: dict[str, bytes], size: str, signs: list[tuple], at: float) -> None:
@@ -148,3 +194,15 @@ def read_log(pid: str) -> list[dict]:
     except FileNotFoundError:
         return []
     return [json.loads(x) for x in lines if x.strip()]
+
+
+def knitted(pid: str, sha: str, result: dict) -> list[dict]:
+    """Ghi kết quả dệt của một file `.DAT` đã xuất từ mẫu này. Nhật ký chỉ thêm dòng; ghi nhầm thì ghi dòng mới, dòng sau thay dòng trước."""
+    with db.program_lock():
+        _, folder = _pattern(pid)
+        made = next((e for e in reversed(read_log(pid)) if e.get("event") == "export" and sha in e["files"].values()), None)
+        if made is None:
+            raise ProgramError("File này chưa từng xuất từ mẫu đang chọn")
+        name = ", ".join(n.rsplit("/", 1)[-1] for n, h in made["files"].items() if h == sha)  # hai mảnh giống hệt nhau thì cùng một mã băm
+        db.append_log(folder, {"event": "knit", "rev": made["rev"], "size": made["size"], "file": name, "sha256": sha, **result})
+        return read_log(pid)

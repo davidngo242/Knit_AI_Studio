@@ -341,12 +341,18 @@ class LayerPiece:
     carriers: list[int]   # R3 of each colour index, 0 = none
 
 
+def carriers_of(program: dict, entry: dict) -> list[int]:
+    """R3 of each colour index, 0 = no carrier. Empty for a drawing."""
+    table = {y["id"]: y for y in program["yarns"]}
+    return list(entry.get("carriers") or [next(iter(table[i]["carriers"]), 0) for i in entry.get("yarns") or []])
+
+
 def layers_of(program: dict, entry: dict) -> LayerPiece:
     table = {y["id"]: y for y in program["yarns"]}
     yarns = [table[i] for i in entry["yarns"]]
     stitch = unpack(entry["stitch"])
     return LayerPiece(unpack(entry["color"]), stitch, unpack(entry["under"]) if entry.get("under") else stitch, yarns,
-                      list(entry.get("carriers") or [next(iter(y["carriers"]), 0) for y in yarns]))
+                      carriers_of(program, entry))
 
 
 def _finding(rule: str, message: str) -> Finding:

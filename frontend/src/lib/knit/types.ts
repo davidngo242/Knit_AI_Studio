@@ -117,7 +117,19 @@ export interface Settings {
   back?: BackStyle;
 }
 
-export interface Doc {
+/** Bản trong thư viện mà mẫu đang mở bắt nguồn từ đó (lib/knit/keep.ts); chỉ có nghĩa khi mẫu đã có mã lưu. */
+export interface Kept {
+  /** Số lần lưu của hồ sơ bài dệt lúc mở, 0 = chưa có hồ sơ. Thiếu = nháp của bản app cũ. */
+  rev?: number;
+  /** Dấu của pattern.json lúc mở, để không đè bản lưu ở nơi khác. */
+  hash?: string;
+  /** table: cò theo bảng sợi. old: mẫu cũ, cò = thứ tự màu + 1, chỉ đổi khi người dùng bấm. */
+  carriers?: "table" | "old";
+  /** Lưới app tính lại khác bản dệt đã lưu (app đổi cách tính): xuất vẫn theo bản đã lưu tới khi bấm Lưu. */
+  differs?: boolean;
+}
+
+export interface Doc extends Kept {
   P: Project;
   set: Settings;
   edits: Edit[];

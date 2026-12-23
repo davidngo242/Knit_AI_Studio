@@ -394,3 +394,99 @@ def test_external_ai_is_closed_for_customers_and_dat():
     assert pg.external_ai_allowed(p, "") and not pg.external_ai_allowed(p, "Khách A") and not pg.external_ai_allowed(pg.empty("dat"), "")
     p["share"]["external_ai"] = True
     assert pg.external_ai_allowed(p, "Khách A")
+
+
+# --------------------------------------------------------------------------- màn hình lưu cả mẫu lẫn hồ sơ (bước 3)
+
+RECORD = {"kind": "app", "name": "Áo thử", "gauge": "12G", "piece": "body", "wcm": 50, "hcm": 62, "needles": 30, "rows": 24}
+
+
+def create(ok=201, data=None, **program):
+    r = client.post("/api/programs", json={"record": {**RECORD, "data": data or {"v": 1, "n": 1}}, "program": {"pins": PINS, **program}})
+    assert r.status_code == ok, r.text[:400]
+    return r.json()
+
+
+def attempt(pid=None, name="Áo thử", size="M", ok=200, **program):
+    r = client.post("/api/programs/check", json={"project_id": pid, "name": name, "size": size, "program": {"pins": PINS, **program}})
+    assert r.status_code == ok, r.text[:400]
+    return r.json()
+
+
+def files_of(pid):
+    return {p.name: p.read_bytes() for p in db.project_folder(pid).iterdir() if p.is_file()}
+
+
+def test_a_new_pattern_is_stored_with_its_program_in_one_step():
+    v = create(pieces=[piece()], carriers="table")
+    assert v["saved"] and not v["pattern_changed"] and v["program"]["rev"] == 1
+    assert v["program"]["design"] == {"v": 1, "n": 1} == client.get(f"/api/projects/{v['id']}").json()["data"]
+    before = len(client.get("/api/projects").json())
+    create(ok=422, pieces=[piece(grid=[[9]])])
+    assert len(client.get("/api/projects").json()) == before, "hồ sơ sai khuôn thì không để lại mẫu dở"
+
+
+def test_pattern_and_program_are_written_together_or_not_at_all():
+    v = create(pieces=[piece()], carriers="table")
+    pid, seen = v["id"], v["pattern_hash"]
+    record = {"name": "Tên mới", "data": {"v": 1, "n": 2}}
+    v2 = save(pid, 1, record=record, pattern_hash=seen, pieces=[piece()])
+    assert v2["program"]["design"]["n"] == 2 and not v2["pattern_changed"] and v2["pattern_hash"] != seen
+    kept = files_of(pid)
+    save(pid, 1, ok=409, record={"data": {"v": 1, "n": 3}}, pieces=[piece()])                              # hồ sơ cũ hơn bản trên đĩa
+    save(pid, 2, ok=409, record={"data": {"v": 1, "n": 3}}, pattern_hash=seen, pieces=[piece()])            # app cũ ghi pattern.json sau khi mở
+    save(pid, 2, ok=422, record={"data": {"v": 1, "n": 3}}, pieces=[piece(grid=[[9]])])
+    assert files_of(pid) == kept
+
+
+def test_two_windows_on_an_old_pattern_do_not_overwrite_each_other():
+    pid = project("app", data={"v": 1, "n": 1})
+    seen = client.get(f"/api/projects/{pid}/program").json()["pattern_hash"]
+    client.put(f"/api/projects/{pid}", json={"data": {"v": 1, "n": 2}})
+    save(pid, 0, ok=409, record={"data": {"v": 1, "n": 9}}, pattern_hash=seen, pieces=[piece()])
+    assert client.get(f"/api/projects/{pid}").json()["data"]["n"] == 2 and not on_disk(pid).exists()
+
+
+def test_trying_writes_nothing_and_says_what_the_saved_check_will_say():
+    long = piece(grid=_float_grid())
+    alone = attempt(pieces=[long], carriers="table")
+    v = create(pieces=[piece()], carriers="table")
+    pid = v["id"]
+    kept = files_of(pid)
+    tried = attempt(pid, pieces=[long], carriers="table")
+    assert files_of(pid) == kept
+    assert alone["pieces"] == tried["pieces"] and tried["pieces"][0]["carriers"] == [5, 4]
+    save(pid, 1, record={"data": {"v": 1, "n": 2}}, pieces=[long])
+    assert list(check(pid, size="M").values()) == tried["pieces"]
+
+
+def test_trying_counts_a_stored_signature_until_the_piece_changes():
+    long = piece(grid=_float_grid())
+    pid = create(pieces=[long], carriers="table")["id"]
+    keys = [f["key"] for f in check(pid)["front"]["findings"] if f["level"] == "warning"]
+    export(pid, signs={"front": {"name": "Hùng", "reason": "Thử", "keys": keys}})
+    assert attempt(pid, pieces=[long])["pieces"][0]["signed"] == {"name": "Hùng", "reason": "Thử"}
+    assert attempt(pid, pieces=[piece(grid=_float_grid(15))])["pieces"][0]["signed"] is None
+
+
+def test_trying_an_old_pattern_keeps_its_carriers_until_the_table_is_asked_for():
+    pid = project("app")
+    assert attempt(pid, pieces=[piece()])["pieces"][0]["carriers"] == [1, 2]
+    assert attempt(pid, pieces=[piece()], carriers="table")["pieces"][0]["carriers"] == [5, 4]
+    five = attempt(pieces=[piece(palette=(RED, NAVY, CREAM, "#111111", "#222222"))], carriers="table")["pieces"][0]
+    assert five["carriers"][-1] == 0 and any(f["check"] == "yarn_carrier" for f in five["findings"])
+
+
+def test_a_knit_result_is_tied_to_a_file_that_was_exported():
+    pid = create(pieces=[piece()], carriers="table")["id"]
+    url = f"/api/projects/{pid}/program/log"
+    knit = {"sha256": "0" * 64, "ok": True, "date": "2026-12-27", "machine": "WSG122SV", "yarn": "NV-10", "washed_cm": [40.5, 61], "note": ""}
+    assert client.post(url, json=knit).status_code == 422                       # chưa xuất file này
+    export(pid)
+    before = client.get(url).json()
+    [(name, sha)] = before[-1]["files"].items()
+    for bad in ({"washed_cm": [0, 61]}, {"date": "mai"}, {"sha256": "x"}):
+        assert client.post(url, json={**knit, "sha256": sha, **bad}).status_code == 422
+    log = client.post(url, json={**knit, "sha256": sha}).json()
+    assert log[:-1] == before and {k: log[-1][k] for k in ("event", "file", "sha256", "ok", "washed_cm", "rev")} == {
+        "event": "knit", "file": name.split("/")[-1], "sha256": sha, "ok": True, "washed_cm": [40.5, 61.0], "rev": 1}

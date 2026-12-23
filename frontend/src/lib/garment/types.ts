@@ -1,5 +1,5 @@
 /* Cái áo là bản gốc: hoa văn vector đặt bằng cm. Lưới mũi của từng mảnh được tính ra theo size và cỡ kim. */
-import type { Edit, GaugeId, KitPart, Pins } from "@/lib/knit/types";
+import type { Edit, GaugeId, Kept, KitPart, Pins } from "@/lib/knit/types";
 
 export type Pt = [number, number];
 export type PieceKey = "front" | "back" | "sleeve";
@@ -37,7 +37,7 @@ export interface Item {
 /** Bộ mảnh: việc tính hình cho từng size, cùng kiểu với bộ mảnh của Studio. */
 export interface GarmentSpec { gauge: GaugeId; sizes: string[]; parts: KitPart[] }
 
-export interface Garment {
+export interface Garment extends Kept {
   v: 1;
   id: string;
   name: string;

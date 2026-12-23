@@ -2,10 +2,11 @@
 
 import { useMemo, useState } from "react";
 import Icon from "../Icon";
+import KnitLog from "../KnitLog";
 import SignBox from "../SignBox";
-import { useServerCheck } from "../useServerCheck";
+import { carriersFor, pickOf, useServerCheck, type ExportPlan } from "../useServerCheck";
 import { hhmm, startNewWizard, useApp, vn } from "../store";
-import { errorText, exportPackage } from "@/lib/api";
+import { errorText, exportPackage, exportProgram } from "@/lib/api";
 import { AUTO_TUCK_LABEL, BMP_INDEX_OFFSET, MACHINES, pieceOf } from "@/lib/knit/constants";
 import { autoTuck, computeGrid, fixTucks, hex2 } from "@/lib/knit/engine";
 import { overNote, say } from "@/lib/knit/handwork";
@@ -13,10 +14,12 @@ import { packageOfDoc } from "@/lib/knit/package";
 import { pinDiff, pinned } from "@/lib/knit/pins";
 import { simTo } from "@/lib/knit/render";
 import { saveDoc } from "@/lib/knit/docio";
+import { oldWay } from "@/lib/knit/keep";
+import { programOfDoc, sizeOfDoc } from "@/lib/knit/program";
 import { checkGrid } from "@/lib/knit/checks";
 import { originText, useLang } from "@/lib/i18n";
 import { datText } from "@/lib/i18n/dat";
-import { mustSign, redOf, signOf, yellowOf, type SignText } from "@/lib/knit/sign";
+import { mustSign, redOf, signOf, signsOf, toSign, yellowOf, type SignText } from "@/lib/knit/sign";
 
 const LBL = { ok: "Đạt", warn: "Vàng", err: "Đỏ", info: "Tin" } as const; // dịch khi hiển thị
 const clean = (s: string, n: number) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, n);
@@ -86,9 +89,15 @@ function StudioExportPanel({ doc, g }: { doc: ExportDoc; g: ExportGrid }) {
   const blockN = L.filter((c) => c.l === "err").length;
   /* Máy chủ kiểm trên đúng bản vẽ sẽ xuất: mục Vàng phải ký nhận mới tạo được gói. */
   const [sign, setSign] = useState<SignText>({ name: "", reason: "" });
-  const pieces = useMemo(() => [packageOfDoc({ P, set, yarn: [] }, g, now, { project_id: null, machine: MACHINES[0].id, mockup_png: null })], [P, set, g, now]);
-  const server = useServerCheck(pieces, app.online), found = server.out?.[0].findings;
-  const reds = redOf(found), yellows = yellowOf(found), unsigned = mustSign(found, sign);
+  const { edits, sedits, serverId, rev, carriers } = doc, clean = !app.dirty && !!rev;
+  const plan = useMemo<ExportPlan>(() => ({
+    stored: clean ? serverId : null, id: serverId, kind: "app", name: P.name, size: sizeOfDoc(P),
+    program: { ...programOfDoc({ P, set, edits, sedits, yarn: [] }, now, g), carriers: carriersFor({ carriers }, serverId) },
+    old: () => [packageOfDoc({ P, set, yarn: [] }, g, now, { project_id: null, machine: MACHINES[0].id, mockup_png: null })],
+  }), [P, set, edits, sedits, g, now, clean, serverId, carriers]);
+  const server = useServerCheck(plan, app.online), checked = server.out?.[0], found = checked?.findings;
+  const reds = redOf(found), yellows = yellowOf(found), open = toSign(server.out), unsigned = open.length > 0 && mustSign(found, sign);
+  const [wasOld] = useState(carriers === "old"); // mẫu cũ: cho đổi sang bảng sợi, và đổi lại khi chưa lưu
   const block = blockN > 0 || reds.length > 0;
   const infoN = L.filter((c) => c.l === "info").length;
   const nm = baseName(P.gauge, code, P.name);
@@ -112,14 +121,17 @@ function StudioExportPanel({ doc, g }: { doc: ExportDoc; g: ExportGrid }) {
     setErr(""); setBusy(true);
     try {
       if (!app.online) throw new Error(t("Chưa kết nối máy chủ KnitAI. Gói cần máy chủ để ghi BMP và kiểm lại giới hạn máy."));
-      const id = await saveDoc(doc, G); // lưu trước để thư viện có bản mới nhất
+      // Bản đang mở đúng là bản đã lưu thì xuất thẳng bản đó; không thì lưu trước
+      const kept = plan.stored && !oldWay() ? { serverId: plan.stored } : await saveDoc(doc, now), id = kept.serverId;
       const sim = document.createElement("canvas");
       simTo(sim, P, g, Math.min(1400, P.W * 6), doc.set.ratio);
-      const { blob, name } = await exportPackage({ ...packageOfDoc(doc, g, now, { project_id: id, yarn_type: yarnType.trim(), code: code.trim(), machine, mockup_png: sim.toDataURL("image/png") }), sign: signOf(found, sign) });
+      const o = { yarn_type: yarnType.trim(), code: code.trim(), machine, mockup_png: sim.toDataURL("image/png") };
+      const { blob, name } = oldWay() ? await exportPackage({ ...packageOfDoc(doc, g, now, { project_id: id, ...o }), sign: signOf(found, sign) })
+        : await exportProgram(id, { ...pickOf(plan), ...o, signs: signsOf(server.out, sign) });
       if (done) URL.revokeObjectURL(done.url);
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-      app.updateDoc({ ...doc, serverId: id, status: "Đã xuất" }, false);
+      app.updateDoc({ ...doc, ...kept, status: "Đã xuất" }, false);
       app.setDirty(false);
       const hm = hhmm(); app.setSavedAt(hm); app.setExportedAt(hm);
       setDone({ name, size: blob.size, url });
@@ -169,14 +181,16 @@ function StudioExportPanel({ doc, g }: { doc: ExportDoc; g: ExportGrid }) {
               <li><span title={`${nm}-luoi.json`}>{breakFileName(`${nm}-luoi.json`)}</span><span className="muted">{t("lưới + bảng màu để nạp lại")}</span></li>
             </ul>
             {(doc.set.back ?? "float") !== "float" && <p className="muted" style={{ margin: "10px 0 0", fontSize: 13 }}>{t("Kiểu mặt sau đang chọn chưa vẽ trong file .DAT, thợ phải dựng trong KnitPaint. Phiếu đếm sợi dài theo file.")}</p>}
-            <SignBox groups={[{ findings: yellows }]} value={sign} onChange={setSign} disabled={busy} />
+            {doc.differs && <div className="block warn" style={{ marginTop: 10 }}><Icon n="alert" /><span>{app.dirty ? t("Lưới app tính lại khác bản dệt đã lưu. Tạo gói sẽ lưu và xuất theo lưới mới.") : t("Lưới app tính lại khác bản dệt đã lưu. Gói theo bản đã lưu, không theo hình đang xem. Muốn theo lưới mới thì bấm Lưu ở Studio.")}</span></div>}
+            {checked?.signed && <div className="block ok" style={{ marginTop: 10 }}><Icon n="check" /><span>{t("{n} mục Vàng đã có chữ ký còn hiệu lực: {name}. Lý do: {reason}", { n: yellows.length, ...checked.signed })}</span></div>}
+            <SignBox groups={open.map((p) => ({ findings: p.findings }))} value={sign} onChange={setSign} disabled={busy} />
             <div style={{ marginTop: 12 }} role="status">
               {server.checking ? <p className="muted" style={{ margin: 0 }}><span className="spin" /> {t("Máy chủ đang kiểm file sẽ xuất…")}</p>
                 : reds.length ? <div className="block err" id="xBlockMsg"><Icon n="alert" /><span>{reds.map((f) => datText(f.message, lang)).join(" ")}</span></div>
                 : block ? <div className="block err" id="xBlockMsg"><Icon n="alert" /><span>{t("Còn {n} lỗi chặn, sửa xong mới tải được", { n: blockN })}</span></div>
                 : server.err ? <div className="block warn"><Icon n="alert" /><span>{datText(server.err, lang)}</span></div>
                 : unsigned ? <div className="block warn" id="xBlockMsg"><Icon n="alert" /><span>{t("Ghi tên và lý do cho {n} mục Vàng thì mới tạo được gói.", { n: yellows.length })}</span></div>
-                : yellows.length ? <div className="block ok"><Icon n="check" /><span>{t("Đã ký nhận {n} mục Vàng, tạo được gói.", { n: yellows.length })}</span></div>
+                : yellows.length && !checked?.signed ? <div className="block ok"><Icon n="check" /><span>{t("Đã ký nhận {n} mục Vàng, tạo được gói.", { n: yellows.length })}</span></div>
                 : infoN ? <div className="block info"><Icon n="info" /><span>{t("Tạo được gói. Đọc các mục Tin trước khi gửi thợ máy.")}</span></div>
                 : <div className="block ok"><Icon n="check" /><span>{t("Mọi mục đạt. Sẵn sàng gửi thợ máy.")}</span></div>}
             </div>
@@ -206,11 +220,13 @@ function StudioExportPanel({ doc, g }: { doc: ExportDoc; g: ExportGrid }) {
               {P.pal.slice(0, g.k).map((c, i) => {
                 const fg = hex2(c).reduce((a, b) => a + b, 0) > 400 ? "#14213a" : "#fff";
                 return (
-                  <tr key={i}><td className="mono">{i + BMP_INDEX_OFFSET}</td><td><span className="chip" style={{ background: c, color: fg, borderColor: "transparent" }}>{t(P.names[i])}</span></td><td className="mono">{i + 1}</td>
+                  <tr key={i}><td className="mono">{i + BMP_INDEX_OFFSET}</td><td><span className="chip" style={{ background: c, color: fg, borderColor: "transparent" }}>{t(P.names[i])}</span></td><td className="mono">{checked ? checked.carriers[i] || "–" : "…"}</td>
                     <td><input className="input yarn" value={doc.yarn[i] ?? ""} placeholder={t("VD: NV-10{i}", { i })} aria-label={t("Mã sợi cho màu {i}", { i: i + BMP_INDEX_OFFSET })} onChange={(e) => setYarn(i, e.target.value)} /></td></tr>
                 );
               })}
             </tbody></table></div>
+            {wasOld && !oldWay() && <label className="a3-ck" style={{ marginTop: 10 }}><input type="checkbox" checked={carriers === "table"} disabled={busy} onChange={(e) => app.updateDoc({ ...doc, carriers: e.target.checked ? "table" : "old" })} />{t("Đặt cò theo bảng sợi (nền 5, rồi 4, 3, 2). Bỏ trống thì mẫu cũ giữ cò như trước.")}</label>}
+            {doc.serverId && app.online && <KnitLog key={doc.serverId + (app.exportedAt ?? "")} id={doc.serverId} />}
           </div>
         </div>
     </div>

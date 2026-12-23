@@ -349,7 +349,9 @@ export interface Program { schema: number; rev: number; pins: Record<string, unk
 export interface ProgramView {
   kind: string; saved: boolean; /** null: mẫu chưa có hồ sơ, trình duyệt tính rồi gửi lên khi bấm Lưu. */ program: Program | null;
   /** Mẫu đã bị lưu bằng đường cũ sau lần lưu hồ sơ. */
-  pattern_changed: boolean; external_ai: boolean;
+  pattern_changed: boolean;
+  /** Dấu của pattern.json trên đĩa. */
+  pattern_hash: string; external_ai: boolean;
 }
 export interface ProgramPieceIn {
   id: string; kind: string; name: string; count: number; /** "" = mẫu không chia size. */ size: string;
@@ -359,18 +361,39 @@ export interface ProgramPieceIn {
 export interface ProgramPinsIn { gauge: GaugeId; density: [number, number]; float_limit: number; min: number; pending: boolean; machine?: string }
 /** Một chỗ sửa ở bản dệt: ai sửa, từ đề xuất nào, bám vào đâu. */
 export interface ProgramEdit { id?: string; piece: string; size?: string | null; by?: string; proposal?: string | null; anchor?: Record<string, unknown> | null; step: Record<string, unknown> }
-export interface ProgramIn {
-  /** Số lần sửa của bản đang mở, 0 = chưa có hồ sơ. Khác bản trên máy chủ thì báo 409. */
-  base_rev: number; pins?: ProgramPinsIn; design?: Record<string, unknown>; pieces?: ProgramPieceIn[]; drop?: string[]; ground?: string;
+export interface ProgramBody {
+  pins?: ProgramPinsIn; design?: Record<string, unknown>; pieces?: ProgramPieceIn[]; drop?: string[]; ground?: string;
   /** table: cò theo bảng sợi 5, 4, 3, 2 (mẫu mới phải gửi). old: thứ tự màu + 1. Thiếu: giữ cách đang dùng, hồ sơ mới thì old. */
   carriers?: "table" | "old"; edits?: ProgramEdit[]; dat_version?: number;
 }
+export interface ProgramIn extends ProgramBody {
+  /** Số lần sửa của bản đang mở, 0 = chưa có hồ sơ. Khác bản trên máy chủ thì báo 409. */
+  base_rev: number;
+  /** Dấu pattern.json lúc mở; khác bản trên máy chủ thì báo 409. */
+  pattern_hash?: string;
+  /** Ghi luôn pattern.json trong cùng một lượt. */
+  record?: Partial<ProjectIn>;
+}
 export interface ProgramPick { size?: string; pieces?: string[] }
-export interface CheckedProgramPiece extends CheckedPiece { id: string; /** Chữ ký đã lưu còn hiệu lực, khỏi ký lại. */ signed: { name: string; reason: string } | null }
+export interface CheckedProgramPiece extends CheckedPiece { id: string; /** Chữ ký đã lưu còn hiệu lực, khỏi ký lại. */ signed: { name: string; reason: string } | null; /** Cò (R3) của từng chỉ số màu, 0 = chưa có cò. */ carriers: number[] }
+export interface CheckedProgram { rev: number; size: string; pieces: CheckedProgramPiece[] }
 const programUrl = (id: string) => `/api/projects/${encodeURIComponent(id)}/program`;
 export const getProgram = (id: string) => req<ProgramView>(programUrl(id));
 export const saveProgram = (id: string, body: ProgramIn) => req<ProgramView>(programUrl(id), { method: "PUT", body: JSON.stringify(body) });
-export const checkProgram = (id: string, pick: ProgramPick = {}) => req<{ rev: number; size: string; pieces: CheckedProgramPiece[] }>(`${programUrl(id)}/check`, { method: "POST", body: JSON.stringify(pick) });
+export const checkProgram = (id: string, pick: ProgramPick = {}) => req<CheckedProgram>(`${programUrl(id)}/check`, { method: "POST", body: JSON.stringify(pick) });
+/** Mẫu mới vào thư viện kèm hồ sơ, trong một lượt. */
+export const createWithProgram = (record: ProjectIn, program: ProgramBody) => req<ProgramView & { id: string }>("/api/programs", { method: "POST", body: JSON.stringify({ record, program }) });
+/** Kiểm bản đang mở như thể vừa lưu: máy chủ không ghi gì. */
+export const tryProgram = (body: { project_id: string | null; kind: "app" | "garment"; name: string; size?: string; program: ProgramBody }) =>
+  req<CheckedProgram>("/api/programs/check", { method: "POST", body: JSON.stringify(body) });
+/** Một dòng nhật ký của mẫu (log.jsonl). `files`: tên file .DAT và mã băm. */
+export type ProgramLogLine =
+  | { event: "save"; at: number; rev: number; pieces: string[] }
+  | { event: "export"; at: number; rev: number; size: string; files: Record<string, string> }
+  | ({ event: "knit"; at: number; rev: number; size: string; file: string } & KnitResult);
+export interface KnitResult { sha256: string; ok: boolean; date: string; machine: string; yarn: string; washed_cm: [number, number] | null; note: string }
+export const getProgramLog = (id: string) => req<ProgramLogLine[]>(`${programUrl(id)}/log`);
+export const addKnit = (id: string, body: KnitResult) => req<ProgramLogLine[]>(`${programUrl(id)}/log`, { method: "POST", body: JSON.stringify(body) });
 /** Mọi mảnh trong một gói, mỗi mảnh một .DAT riêng. `signs` theo mã mảnh; thiếu thì máy chủ dùng chữ ký đã lưu. */
 export const exportProgram = (id: string, body: ProgramPick & { machine?: string; code?: string; yarn_type?: string; mockup_png?: string | null; signs?: Record<string, SignIn> }) =>
   fetchPackage(`${programUrl(id)}/export`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });

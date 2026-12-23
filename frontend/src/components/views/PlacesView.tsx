@@ -9,6 +9,7 @@ import { useApp } from "../store";
 import { errorText, getStorage, reindexStorage, setStorage, shapeDensity, type StorageInfo } from "@/lib/api";
 import type { GaugeId } from "@/lib/knit/types";
 import { useT } from "@/lib/i18n";
+import { oldWay, setOldWay } from "@/lib/knit/keep";
 
 function StoragePanel() {
   const app = useApp();
@@ -101,6 +102,21 @@ function SwatchPanel() {
   );
 }
 
+/** Đường lưu, xuất cũ: để lùi lại khi đường theo hồ sơ bài dệt có lỗi. */
+function OldWayPanel() {
+  const app = useApp();
+  const t = useT();
+  const [on, setOn] = useState(oldWay);
+  const flip = (v: boolean) => { try { setOldWay(v); setOn(v); } catch { app.toast(t("Trình duyệt không cho ghi lựa chọn này")); } };
+  return (
+    <div className="panel" style={{ marginTop: 20 }}>
+      <h2>{t("Đường lưu và xuất cũ")} <InfoTip text={t("App lưu và xuất theo hồ sơ bài dệt: một bảng sợi cho cả mẫu, đủ 5 mảnh áo, giữ chữ ký. Chỉ bật đường cũ khi đường này báo lỗi mà cần file gấp.")} /></h2>
+      <label className="a3-ck"><input type="checkbox" checked={on} onChange={(e) => flip(e.target.checked)} />{t("Dùng đường cũ trên trình duyệt này")}</label>
+      {on && <div className="block warn" style={{ marginTop: 10 }}><Icon n="alert" /><span>{t("Đang dùng đường cũ: cò trong file .DAT là thứ tự màu cộng 1, không theo bảng sợi. Hai tay áo chung một file. Chữ ký không được lưu.")}</span></div>}
+    </div>
+  );
+}
+
 export default function PlacesView() {
   const app = useApp();
   const t = useT();
@@ -120,6 +136,7 @@ export default function PlacesView() {
         </ul>
       </div>
       <SwatchPanel />
+      <OldWayPanel />
     </section>
   );
 }

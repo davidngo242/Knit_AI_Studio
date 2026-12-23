@@ -9,7 +9,7 @@ import KhoPanel from "../garment/KhoPanel";
 import PhotoPanel from "../garment/PhotoPanel";
 import { go, useApp, vn } from "../store";
 import { errorText, lockProject, unlockProject, type MotifBlock } from "@/lib/api";
-import { useT } from "@/lib/i18n";
+import { useLang, useT } from "@/lib/i18n";
 import { computeGrid } from "@/lib/knit/engine";
 import { handKey } from "@/lib/knit/handwork";
 import { noDensity } from "@/lib/knit/pieceShape";
@@ -20,6 +20,7 @@ import { keyOf } from "@/lib/garment/bridge";
 import { drawMotif, paintStitches } from "@/lib/garment/draw";
 import { BUILTIN, YARNS, cellsAt, centers, compose, fitOf, floats, freshGarment, gridKey, motifOf, newItem, ratios, strayHand, wales, type Grid } from "@/lib/garment/garment";
 import { collarDoc, inspect, pieceDoc, type Fabric } from "@/lib/garment/fabric";
+import { StaleError } from "@/lib/knit/keep";
 import { copyGarment, isSaved, motifFromBlock, saveGarment, type Taken } from "@/lib/garment/kho";
 import { densityAsk, hemOnly, isSynced, openPiece, sendPiece, sentNote, specOf, strayNote } from "@/lib/garment/link";
 import { KEYS, PIECE_NAME, loadSet, type PieceSet } from "@/lib/garment/pieces";
@@ -55,7 +56,7 @@ const inHit = (g: Grid, p: Point3) => g.hits.findLast((h) => Math.abs(p.x - h.x)
 let trail: { now: Garment; past: Garment[]; future: Garment[] } | null = null;
 
 export default function GarmentView() {
-  const t = useT();
+  const { t, lang } = useLang();
   const app = useApp();
   const { setGarment, gauges, online } = app;
   const [seed] = useState(freshGarment), own = app.garment;
@@ -88,7 +89,7 @@ export default function GarmentView() {
     const a = from.at(-1);
     if (!a) return;
     setFrom(from.slice(0, -1)); setTo((l) => [...l, g]);
-    setGarment(a.id === g.id ? { ...a, sid: g.sid, saved: g.saved } : a); // hoàn tác không làm mất chỗ đã lưu
+    setGarment(a.id === g.id ? { ...a, sid: g.sid, saved: g.saved, rev: g.rev, hash: g.hash, carriers: g.carriers, differs: g.differs } : a); // hoàn tác không làm mất chỗ đã lưu
   }, [g, setGarment]);
   const undo = useCallback(() => step(past, setPast, setFuture), [past, step]), redo = useCallback(() => step(future, setFuture, setPast), [future, step]);
   useEffect(() => {
@@ -168,11 +169,17 @@ export default function GarmentView() {
     return cv.toDataURL("image/png");
   };
   const save = async (asNew: boolean) => {
-    if (!set) return;
+    if (!set || !loaded) return;
     setBusy(true); setErr("");
     try {
-      const a = asNew ? copyGarment(g, g.name) : g;
-      setGarment(await saveGarment(a, set, shot(320, 240)));
+      await new Promise((r) => setTimeout(r, 30)); // cho nút kịp đổi trước khi tính đủ 5 mảnh
+      let a = asNew ? copyGarment(g, g.name) : g;
+      const put = (x: Garment) => saveGarment(x, set, loaded.spec, gauges[x.gauge], shot(320, 240), fresh && lang === "vi" ? checked!.parts : undefined);
+      try { setGarment(await put(a)); } catch (e) {
+        if (!(e instanceof StaleError) || !window.confirm(t("Mẫu này đã được lưu ở nơi khác sau khi mở ở đây. Lưu bản đang mở thành một mẫu riêng? Bản kia giữ nguyên."))) throw e;
+        a = copyGarment(g, t("{name} (bản riêng)", { name: g.name.slice(0, 100) }));
+        setGarment(await put(a));
+      }
       app.toast(t("Đã lưu “{name}” vào thư viện", { name: a.name || t("Áo 3D") }));
     } catch (e) { setErr(errorText(e, t, t("Không lưu được áo"))); }
     finally { setBusy(false); }
@@ -361,7 +368,7 @@ export default function GarmentView() {
         <div className="ph-act">
           <button className="btn" disabled={!past.length} onClick={undo} aria-label={t("Hoàn tác")} title={t("Hoàn tác")}><Icon n="undo" /></button>
           <button className="btn" disabled={!future.length} onClick={redo} aria-label={t("Làm lại")} title={t("Làm lại")}><Icon n="redo" /></button>
-          <button className="btn" disabled={!set || busy || saved || online !== true} title={g.name} onClick={() => save(false)}><Icon n="save" />{saved ? t("Đã lưu") : t("Lưu")}</button>
+          <button className="btn" disabled={!set || busy || (saved && !g.differs) || online !== true} title={g.name} onClick={() => save(false)}><Icon n="save" />{saved && !g.differs ? t("Đã lưu") : t("Lưu")}</button>
           <button className="btn" disabled={!fresh || busy} onClick={() => setExporting(true)}><Icon n="down" />{t("Xuất cả áo")}</button>
           <button className="btn primary" disabled={!set || busy} onClick={toStudio}><Icon n="pen" />{t("Sửa {p} ở Studio", { p: t(PIECE_NAME[piece]).toLowerCase() })}</button>
         </div>
@@ -391,7 +398,7 @@ export default function GarmentView() {
         <div className="panel a3-side">
           {seg(t("Bảng chỉnh"), [["motif", t("Hoa văn")], ["photo", t("Từ ảnh")], ["kho", t("Kho")], ["fit", t("Áo, người")]], side, setSide)}
           <div hidden={side !== "photo"}><PhotoPanel onRead={addPhoto} /></div>
-          {side === "kho" && <KhoPanel g={g} online={online} gauges={gauges} saved={saved} busy={busy || !set} onName={(name) => change((a) => ({ ...a, name }), false)} onSave={() => save(false)} onSaveAs={() => save(true)} onNew={renew} onOpen={replace} onTake={take} onBlock={block} />}
+          {side === "kho" && <KhoPanel g={g} online={online} gauges={gauges} saved={saved} busy={busy || !set} onName={(name) => change((a) => ({ ...a, name }), false)} onSave={() => save(false)} onSaveAs={() => save(true)} onNew={renew} onOpen={replace} onTake={take} onBlock={block} onNote={app.toast} />}
           {side === "motif" && <>
             <div>
               {!g.items.length && <p className="a3-s">{t("Chưa có hoa văn nào. Đọc từ ảnh hoặc thêm bên dưới.")}</p>}

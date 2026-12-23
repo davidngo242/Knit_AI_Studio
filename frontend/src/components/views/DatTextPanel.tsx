@@ -2,6 +2,7 @@
 
 /* Ghi chữ vào bản vẽ .DAT của một mẫu .DAT trong Thư viện (P4, UI-008). Chuyển từ Xuất xưởng sang Thư viện 21/12:
    file lấy từ kho (bản gốc hoặc bản đã lưu), kết quả lưu thành bản mới của mẫu, không ghi đè. */
+import InfoTip from "../InfoTip";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Icon from "../Icon";
 import SignBox from "../SignBox";
@@ -188,12 +189,12 @@ export default function DatTextPanel({ file, fileLabel, gauge, project, onSave }
     <div className="dat-wrap">
       <div className="panel dat-banner">
         <span className="pill warn">{t("Thử nghiệm, chưa dệt kiểm chứng")}</span>
-        <span className="muted">{t("Chỉ đổi các ô nét chữ theo mã mũi có sẵn trong bản vẽ; giữ nguyên header, palette và Option Line.")}</span>
+        <InfoTip text={t("Chỉ đổi các ô nét chữ theo mã mũi có sẵn trong bản vẽ; giữ nguyên header, palette và Option Line.")} />
       </div>
       {offline && (
         <div className="block err" role="alert">
           <Icon n="alert" />
-          <span>{t("Chưa kết nối máy chủ KnitAI nên chưa đọc và ghi được file .DAT. Bật backend rồi bấm Thử lại ở thanh trên cùng.")}</span>
+          <span>{t("Chưa kết nối máy chủ KnitAI nên chưa đọc và ghi được file .DAT. Mở lại KnitAI Studio trên máy này rồi bấm Thử lại ở thanh trên cùng.")}</span>
         </div>
       )}
 

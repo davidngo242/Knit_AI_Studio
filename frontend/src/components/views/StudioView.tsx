@@ -288,7 +288,7 @@ function Studio() {
       return;
     }
     const at = placements(mo, W, H);
-    const n = computeGrid(nP, set, edits, []).list.filter((f) => at.some(([r, c]) => f[0] >= r && f[0] < r + mo!.h && f[2] >= c && f[1] < c + mo!.w)).length;
+    const n = computeGrid(nP, set, edits, sedits).list.filter((f) => at.some(([r, c]) => f[0] >= r && f[0] < r + mo!.h && f[2] >= c && f[1] < c + mo!.w)).length;
     setStatus(say(n ? t("Hoa văn có {n} đoạn sợi dài, xem ở bước Kiểm tra", { n }) : t("Hoa văn không có sợi dài"), note));
   };
   /** Thay cả danh sách vật thể (gộp, tách, ẩn, đổi cách đặt) thành một bước hoàn tác; chèn lại mũi bắt sợi ở hàng bị đụng. */

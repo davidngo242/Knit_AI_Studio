@@ -458,7 +458,7 @@ export default function DatTextPanel({ file, fileLabel, gauge, project, onSave }
               </div>
 
               <div className="dat-warns-box">
-                <h3>{t("Cảnh báo từ engine ({n})", { n: rep.warnings.length })}</h3>
+                <h3>{t("Cảnh báo từ phần mềm ({n})", { n: rep.warnings.length })}</h3>
                 {rep.warnings.length > 0 ? (
                   <ul className="dat-warns">
                     {rep.warnings.map((w, idx) => (
@@ -466,7 +466,7 @@ export default function DatTextPanel({ file, fileLabel, gauge, project, onSave }
                     ))}
                   </ul>
                 ) : (
-                  <p className="muted" style={{ margin: 0, fontSize: 13 }}>{t("Không có cảnh báo từ engine.")}</p>
+                  <p className="muted" style={{ margin: 0, fontSize: 13 }}>{t("Không có cảnh báo từ phần mềm.")}</p>
                 )}
               </div>
 

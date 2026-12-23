@@ -24,10 +24,10 @@ export default function SegmentPanel({ wz, setWz, online }: {
       const st = await segStatus();
       if (!st.ready) { setNeed(st); return; }
       const r = await segmentImage(wz.imgFile!, wz.imgLabel || "anh.png");
-      if (!r.regions.length) setMsg(t("Không thấy áo, quần, mũ... trong ảnh. Engine sẽ dùng cả ảnh."));
+      if (!r.regions.length) setMsg(t("Không thấy áo, quần, mũ... trong ảnh. Phần mềm sẽ dùng cả ảnh."));
       setWz((w) => ({ ...w, seg: r, segPick: null, segImg: null }));
     } catch (e) {
-      setMsg((errorText(e, t, t("Không tách được vùng"))) + " " + t("Engine sẽ dùng cả ảnh như cũ."));
+      setMsg((errorText(e, t, t("Không tách được vùng"))) + " " + t("Phần mềm sẽ dùng cả ảnh như cũ."));
     } finally {
       setBusy("");
     }
@@ -64,7 +64,7 @@ export default function SegmentPanel({ wz, setWz, online }: {
         <div>
           <b>{t("Chỉ lấy một món đồ trong ảnh")}</b> <i className="aisrc" title={t("SegFormer clothes chạy trên máy chủ KnitAI, ảnh không ra Internet")}>{t("AI tách vùng")}</i>
           <p className="muted" style={{ fontSize: 13, margin: "2px 0 0" }}>
-            {t("Ảnh người mặc: AI tô viền áo, quần, mũ, váy, giày; bấm chọn một vùng để engine chỉ lấy màu và họa tiết của vùng đó.")}{" "}
+            {t("Ảnh người mặc: AI tô viền áo, quần, mũ, váy, giày; bấm chọn một vùng để phần mềm chỉ lấy màu và họa tiết của vùng đó.")}{" "}
             {t("Ảnh gửi tới máy chủ KnitAI của xưởng, không ra Internet.")}
           </p>
         </div>
@@ -72,10 +72,10 @@ export default function SegmentPanel({ wz, setWz, online }: {
           {busy === "seg" ? <><span className="spin" />{t("Đang tách…")}</> : <><Icon n="spark" />{seg ? t("Tách lại") : t("Tách vùng trang phục")}</>}
         </button>
       </div>
-      {online === false && <p className="muted" style={{ fontSize: 13 }}>{t("Cần kết nối máy chủ KnitAI để tách vùng. Engine sẽ dùng cả ảnh.")}</p>}
+      {online === false && <p className="muted" style={{ fontSize: 13 }}>{t("Cần kết nối máy chủ KnitAI để tách vùng. Phần mềm sẽ dùng cả ảnh.")}</p>}
       {need && (
         <div className="field-err" role="status" style={{ display: "block" }}>
-          {need.reason} {t("Engine sẽ dùng cả ảnh như cũ.")}
+          {need.reason} {t("Phần mềm sẽ dùng cả ảnh như cũ.")}
           {need.runtime && !need.model_present && (
             <div style={{ marginTop: 6 }}>
               <button className="btn sm" onClick={download} disabled={!!busy}>
@@ -111,7 +111,7 @@ export default function SegmentPanel({ wz, setWz, online }: {
               <div className="row" style={{ gap: 10, marginTop: 10, alignItems: "center" }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={wz.segImg.src} alt={t("Vùng đã chọn")} style={{ width: 96, borderRadius: 8, border: "1px solid var(--line)" }} />
-                <small className="muted">{t("Engine sẽ dựng lưới từ vùng này (giảm màu theo số cò của cỡ kim, khử nhiễu, kiểm sợi dài mặt sau).")}</small>
+                <small className="muted">{t("Phần mềm sẽ dựng lưới từ vùng này (giảm màu theo số cò của cỡ kim, khử nhiễu, kiểm sợi dài mặt sau).")}</small>
               </div>
             )}
             <small className="muted" style={{ display: "block", marginTop: 8 }}>{seg.note}</small>

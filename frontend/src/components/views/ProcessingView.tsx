@@ -12,11 +12,11 @@ import { defaultRatio } from "@/lib/knit/docio";
 import { pieceOf } from "@/lib/knit/constants";
 
 const STEPS: [string, string][] = [ // dịch khi hiển thị
-  ["Đọc nguồn và cắt theo hình mảnh", "Engine"],
-  ["Lấy mẫu lại theo mật độ kim × hàng (resample)", "Engine"],
-  ["Giảm màu theo giới hạn số màu (quantize)", "Engine"],
-  ["Làm sạch nhiễu (denoise)", "Engine"],
-  ["Kiểm sợi dài mặt sau, chèn mũi bắt sợi, dựng 3 phương án", "Engine + luật"],
+  ["Đọc nguồn và cắt theo hình mảnh", "Phần mềm"],
+  ["Vẽ lại hình theo số kim và số hàng", "Phần mềm"],
+  ["Gộp màu về đúng số màu sợi", "Phần mềm"],
+  ["Xóa chấm lẻ cho hình gọn", "Phần mềm"],
+  ["Kiểm mặt sau và dựng 3 phương án", "Phần mềm + luật"],
 ];
 
 export default function ProcessingView() {
@@ -37,7 +37,7 @@ export default function ProcessingView() {
     const fail = (e: unknown) => {
       setJob(null);
       // Mất kết nối không phải lỗi của ảnh: chỉ báo máy chủ, không khuyên đổi ảnh
-      const err = e instanceof ApiError && e.status === 0 ? errorText(e, t, "") : t("Engine không dựng được lưới từ nguồn này ({err}). Thử ảnh khác.", { err: errorText(e, t, String(e)) });
+      const err = e instanceof ApiError && e.status === 0 ? errorText(e, t, "") : t("Phần mềm không dựng được lưới từ nguồn này ({err}). Thử ảnh khác.", { err: errorText(e, t, String(e)) });
       setWz((w) => ({ ...w, err: { e4: err } }));
       go("tao-moi/4", true);
     };

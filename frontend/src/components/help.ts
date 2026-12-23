@@ -17,23 +17,23 @@ export const HELP: Record<Route, { t: string; p: string; c: string[]; ai: string
   },
   "dang-tao": {
     t: "AI đang dựng lưới",
-    p: "Cho thấy từng bước theo đúng thứ tự engine và ai làm bước nào.",
+    p: "Cho thấy từng bước theo đúng thứ tự phần mềm và ai làm bước nào.",
     c: ["Các bước có trạng thái chờ / đang chạy / xong.", "Nút hủy quay về bước 4, giữ nguyên đầu vào."],
-    ai: ["Bước dựng lưới (resample, quantize, denoise, kiểm sợi dài mặt sau) do engine tất định làm, không phải AI: cùng đầu vào luôn ra cùng lưới."],
+    ai: ["Bước dựng lưới (resample, quantize, denoise, kiểm sợi dài mặt sau) do phần mềm làm, không phải AI: cùng đầu vào luôn ra cùng lưới."],
     o: [],
   },
   "phuong-an": {
     t: "Chọn phương án",
     p: "AI không tự quyết thay người: đưa 3 phương án đánh đổi chi tiết ↔ dễ dệt, số liệu đếm thật trên lưới.",
     c: ["Mỗi thẻ: ảnh lưới, số màu, số chỗ sợi dài mặt sau, màu tối đa/hàng, lỗi mũi.", "Tạo lại đổi mức làm sạch."],
-    ai: ["Nhãn “AI khuyên dùng” chọn theo luật: ít lỗi nhất mà vẫn giữ nhiều màu nhất, lý do ghi ngay dưới thẻ.", "Mũi bắt sợi ở phương án B do engine chèn theo luật chia đều."],
+    ai: ["Nhãn “AI khuyên dùng” chọn theo luật: ít lỗi nhất mà vẫn giữ nhiều màu nhất, lý do ghi ngay dưới thẻ.", "Mũi bắt sợi ở phương án B do phần mềm chèn theo luật chia đều."],
     o: [],
   },
   studio: {
     t: "Studio",
     p: "Chỉnh lưới mũi. Cơ bản: AI tự kiểm, chỉnh màu/thanh trượt, kéo thả mẫu con. Chuyên sâu: sửa từng mũi bằng mã 0–255 như KnitPaint.",
     c: ["Thanh trên: trạng thái lưu, chế độ, 5 kiểu xem, thu phóng, Lưu, Xuất xưởng.", "Cột công cụ: bút, tô vùng, hút, kéo; hoàn tác/làm lại.", "Bảng phải: Chỉnh nhanh, Cấu hình, AI kiểm (Locate), Mũi."],
-    ai: ["Kiểm lỗi (sợi dài mặt sau, mũi bắt sợi liền nhau, số màu/hàng, bo) do engine làm sau mỗi lần sửa.", "Nút “AI giải thích” hỏi module AI vì sao lỗi và cách sửa; AI chỉ giải thích, không tự sửa lưới.", "“Tự chèn mũi bắt sợi” là luật chia đều của engine, không phải AI."],
+    ai: ["Kiểm lỗi (sợi dài mặt sau, mũi bắt sợi liền nhau, số màu/hàng, bo) do phần mềm làm sau mỗi lần sửa.", "Nút “AI giải thích” hỏi module AI vì sao lỗi và cách sửa; AI chỉ giải thích, không tự sửa lưới.", "“Tự chèn mũi bắt sợi” là luật chia đều của engine, không phải AI."],
     o: ["Bảng mã KnitPaint thật của xưởng.", "Ai được vào chế độ Chuyên sâu."],
   },
   "ao-3d": {

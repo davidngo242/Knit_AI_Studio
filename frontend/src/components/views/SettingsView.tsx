@@ -122,7 +122,7 @@ function ImagePanel({ part }: { part: "use" | "list" }) {
   if (part === "list") return data ? <div className="mods" style={{ marginTop: 12 }}>{data.modules.map((m) => <ModuleCard key={m.id} m={m} onChange={setData} ops={IMAGE_OPS} />)}</div> : null;
   return (
     <div className="panel" style={{ marginTop: 20 }}>
-      <h2>{t("Image AI: tạo hình từ mô tả")} <InfoTip text={t("Khe cắm riêng, không ảnh hưởng phần hiểu mô tả ở trên. Ảnh AI vẽ luôn đi qua engine lưới (giảm màu về số cò sợi, khử nhiễu, kiểm sợi dài mặt sau) rồi mới thành phương án. Không dùng thì 3 phương án là biến thể tự động của bộ luật.")} /></h2>
+      <h2>{t("Image AI: tạo hình từ mô tả")} <InfoTip text={t("Khe cắm riêng, không ảnh hưởng phần hiểu mô tả ở trên. Ảnh AI vẽ luôn đi qua bước dựng lưới (giảm màu về số cò sợi, khử nhiễu, kiểm sợi dài mặt sau) rồi mới thành phương án. Không dùng thì 3 phương án là biến thể tự động của bộ luật.")} /></h2>
       {err && <div className="block err"><Icon n="alert" /><span>{err}</span></div>}
       {data && (
         <>
@@ -175,7 +175,7 @@ export default function SettingsView() {
     <section className="view page">
       <SetTabs on="cai-dat" />
       <header className="ph"><div><h1 tabIndex={-1}>{t("Kết nối AI")}</h1>
-        <p>{t("Không kết nối gì thì app vẫn chạy bằng bộ luật tích hợp, miễn phí.")} <InfoTip text={t("AI chỉ hiểu mô tả và giải thích lỗi. Lưới mũi, kiểm lỗi và file BMP luôn do engine tất định làm.")} /></p></div></header>
+        <p>{t("Không kết nối gì thì app vẫn chạy bằng bộ luật tích hợp, miễn phí.")} <InfoTip text={t("AI chỉ hiểu mô tả và giải thích lỗi. Lưới mũi, kiểm lỗi và file BMP luôn do phần mềm làm.")} /></p></div></header>
       {online === false && <div className="block warn"><Icon n="alert" /><span>{t("Cần máy chủ KnitAI để xem và đổi kết nối AI.")}</span></div>}
       {err && <div className="block err"><Icon n="alert" /><span>{err}</span></div>}
       {online && !data && !err && <p className="muted" role="status" aria-busy="true"><span className="spin" /> {t("Đang tải…")}</p>}

@@ -1,4 +1,5 @@
 # Hình lấy từ kho biểu tượng mở, đã xem mắt từng hình ở 12G. Sinh lại lưới: python scripts/dash/page/gen_brain_icons.py --help
+# App (engine/motif_icons.py) và tab Bộ não AI dùng chung.
 # Mỗi dòng: ký tự | tên, tên khác (tiếng Việt rồi tiếng Anh) | 7 nếu ở 7G vẫn nhận ra hình
 # "!" trước tên: thắng hình dựng sẵn cùng tên trong backend/engine/pictograms.py. Tên trùng mà không có "!" thì gen báo lỗi.
 🤡|mặt hề, chú hề, clown|

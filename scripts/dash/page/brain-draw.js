@@ -3,7 +3,7 @@
    backend/app/ai/draw.py (thứ tự kho → model → hình dựng sẵn), API POST /api/motifs/draw và /api/motifs/draw/save.
    Danh sách hình dựng sẵn sinh từ backend/engine/pictograms.py: python scripts/dash/page/gen_brain_draw.py.
 
-   Kho biểu tượng: data/brain_icons.json (gen_brain_icons.py, hình Noto Emoji, OFL-1.1), nạp khi cần, không gọi model. Backend chưa có.
+   Kho biểu tượng: data/brain_icons.json (gen_brain_icons.py, hình Noto Emoji, OFL-1.1), nạp khi cần, không gọi model. Bản app: backend/engine/motif_icons.py.
 
    Dùng từ tab (brain.js): KnitDraw.drawFull(chữ gõ, {gauge, colors, useModel, preferModel, onStage}) → Promise<kết quả>.
    Model: Claude qua quyền "sample" của trang, chỉ gọi khi hình dựng sẵn không khớp trọn tên hoặc khi preferModel.
@@ -103,7 +103,7 @@
     return best ? {p: best[1], alias: best[2]} : null;
   }
 
-  /* ---------- 1b. Kho biểu tượng mở (luật thử, backend chưa có) ---------- */
+  /* ---------- 1b. Kho biểu tượng mở (bản JS của engine/motif_icons.py) ---------- */
   const ACCENT = /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/;
   const CUES = new Set(['con', 'hinh', 'tiet', 'van', 've', 'cai', 'chiec', 'mot']); // tên một chữ ("hổ", "pin") chỉ nhận khi đứng ngay sau các chữ này
   /* Chữ được phép đứng ngay sau tên hình. Chữ lạ ("con bò cạp", "con chuột túi") là tên khác, không nhận. */
@@ -355,7 +355,8 @@
   /* ---------- Vẽ: kho → model → hình dựng sẵn ---------- */
   async function drawFull(raw, opts) {
     const o = opts || {}; const gauge = PROFILE[o.gauge] ? o.gauge : '12G';
-    const rec = recognize(raw); const steps = []; const icon = await iconFor([raw, rec.subject, rec.core]);
+    const rec = recognize(raw); const steps = [];
+    const icon = await iconFor([raw, String(raw).normalize('NFC').toLowerCase().trim().replace(/^(?:(?:hình|con|cái|chiếc)\s+)+/, ''), rec.subject, rec.core]);
     if (icon && !(await iconFor([rec.subject, rec.core]))) rec.subject = rec.core = String(raw).normalize('NFC').toLowerCase().trim(); // chữ màu nằm trong tên ("hồng hạc")
     const bg = (rec.colors.find((c) => c.bg) || {}).hex; const fg = (rec.colors.find((c) => !c.bg) || {}).hex;
     const colors = (o.colors && o.colors.length ? o.colors.slice() : [bg || '#efe6d2', fg || '#1f3a5f']).concat(['#efe6d2', '#1f3a5f', '#b3362f']).slice(0, 3);

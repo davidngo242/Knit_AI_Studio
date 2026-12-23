@@ -1,4 +1,4 @@
-"""Sinh brain_icons.json (lưới 12G, 7G) từ brain_icons.txt và font biểu tượng Noto Emoji đơn sắc.
+"""Sinh backend/engine/icons/icons.json (lưới 12G, 7G) từ icons.txt và font biểu tượng Noto Emoji đơn sắc.
 
     npm pack @fontsource/noto-emoji && tar xf fontsource-noto-emoji-*.tgz   # ra thư mục package/
     python scripts/dash/page/gen_brain_icons.py package/files
@@ -26,7 +26,8 @@ from engine import motif_draw as md  # noqa: E402
 from engine import motif_shapes as ms  # noqa: E402
 from engine.motif_blocks import float_limit, float_report  # noqa: E402
 
-TXT, OUT = HERE / "brain_icons.txt", HERE / "brain_icons.json"
+ICONS = HERE.parents[2] / "backend" / "engine" / "icons"
+TXT, OUT = ICONS / "icons.txt", ICONS / "icons.json"
 EM = 480  # cỡ dựng hình, pixel
 SOLID = 0.27  # tỉ lệ mảng mực đặc từ mức này thì giữ nguyên nét vẽ, dưới mức này thì đổi thành bóng đặc
 CREDIT = "Hình: Noto Emoji (Google), giấy phép SIL OFL 1.1, đã đổi thành lưới mũi"

@@ -1322,6 +1322,7 @@ export const EN: Record<string, string> = {
   "Không vẽ được": "Could not draw",
   "Model đã vẽ": "Drawn by the model",
   "Hình dựng sẵn": "Built-in picture",
+  "Kho biểu tượng mở (Noto Emoji, OFL)": "Open symbol library (Noto Emoji, OFL)",
   "Đã tự sửa:": "Fixed automatically:",
   "Phỏng đoán, chưa duyệt: khóa xuất .DAT tới khi thợ duyệt. Duyệt xong mang nhãn “chưa dệt thử”.": "A guess, not approved: .DAT export stays locked until a knitter approves it. Once approved it is labelled “not knitted yet”.",
   "Xem trước lặp 3 × 2, khung đỏ là một khối.": "Preview repeated 3 × 2, the red frame is one block.",

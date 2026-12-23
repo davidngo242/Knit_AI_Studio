@@ -56,6 +56,9 @@ def patch(html: str) -> str:
     return html
 
 
+ICONS = HERE.parents[2] / "backend" / "engine" / "icons" / "icons.json"
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("index", type=Path, help="index.html hiện tại của trang (tải bằng read_file)")
@@ -66,9 +69,10 @@ def main() -> None:
     (out / "index.html").write_text(patch(a.index.read_text(encoding="utf-8")), encoding="utf-8")
     for n in ("brain.js", "brain_kb.js", "brain-draw.js", "brain.css"):
         shutil.copyfile(HERE / n, out / n)
-    for n in ("brain.json", "brain_motifs.json", "brain_kb.json", "brain_icons.json"):
+    for n in ("brain.json", "brain_motifs.json", "brain_kb.json"):
         json.loads((HERE / n).read_text(encoding="utf-8"))  # kiểm JSON hợp lệ trước khi đăng
         shutil.copyfile(HERE / n, out / "data" / n)
+    shutil.copyfile(ICONS, out / "data" / "brain_icons.json")
     names = ("index.html", "brain.js", "brain_kb.js", "brain-draw.js", "brain.css", "data/brain.json", "data/brain_motifs.json", "data/brain_kb.json", "data/brain_icons.json")
     files = [{"as": n, "path": str(out / n)} for n in names]
     (out / "publish.json").write_text(json.dumps(files, ensure_ascii=False, indent=1), encoding="utf-8")

@@ -820,7 +820,7 @@ export const EN: Record<string, string> = {
   "vẽ tay, scan": "hand-drawn, scanned",
   "xanh navy": "navy blue",
   "xanh rêu": "moss green",
-  "{k} màu, cò sợi 1–{k}": "{k} colours, carriers 1–{k}",
+  "{k} màu, {k} cò sợi": "{k} colours, {k} carriers",
   "{n} chỗ": "{n} places",
   "{n} chỗ hai mũi bắt sợi liền nhau, đầu tiên ở hàng {row}, kim {needle}. Dễ thủng vải.": "{n} places with two adjacent tuck stitches, the first at row {row}, needle {needle}. The fabric may tear.",
   "{n} cụm màu nhỏ hơn {min} mũi, đầu tiên ở hàng {row}, kim {needle}. Gộp vào màu xung quanh hoặc vẽ lại cho đủ lớn.": "{n} colour clusters smaller than {min} stitches, the first at row {row}, needle {needle}. Merge into the surrounding colour or redraw them larger.",

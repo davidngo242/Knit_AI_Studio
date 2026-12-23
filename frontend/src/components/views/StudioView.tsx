@@ -1079,7 +1079,7 @@ function Studio() {
                   <li><span className="k">{t("Khổ rộng")}</span><span className="v">{vn(P.wcm)} cm = {W} {t("kim")}</span></li>
                   <li><span className="k">{t("Số hàng")}</span><span className="v">{H} {t("hàng")} (~{vn(P.hcm)} cm) {G.pending && <i className="tmp">{t("số tạm, chờ xưởng")}</i>}</span></li>
                   <li><span className="k">{t("Bo")}</span><span className="v">{P.rib === "hem" ? t("Bo 1×1 gấu áo, {n} hàng", { n: P.ribN }) : t("Bo 1×1, 2 hàng trên và dưới")}</span></li>
-                  <li><span className="k">{t("Số màu và cò sợi")}</span><span className="v">{t("{k} màu, cò sợi 1–{k}", { k: g.k })}</span></li>
+                  <li><span className="k">{t("Số màu và cò sợi")}</span><span className="v">{t("{k} màu, {k} cò sợi", { k: g.k })}</span></li>
                   <li><span className="k">{t("Mật độ hàng")}</span><span className="v">{vn(G.rpc.toFixed(1))} {t("hàng/cm")} {G.pending && <i className="tmp">{t("số tạm, chờ xưởng")}</i>}</span></li>
                   {older && <li><span className="k">{t("Hồ sơ máy hiện tại")}</span><span className="v">{older.now}</span></li>}
                   <li><span className="k">{t("Nguồn")}</span><span className="v">{originText(P.origin, t)}</span></li>

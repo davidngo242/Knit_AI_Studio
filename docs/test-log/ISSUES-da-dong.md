@@ -103,6 +103,7 @@ Tách từ `ISSUES.md` ngày 22/12/2026, giữ nguyên nội dung. Chỉ tra c�
 | AG-103 | Đề xuất sửa | Thấp | Đã sửa (23/12): size trùng khổ size đứng trước được báo và không ra bản thứ hai | PR #264: nhảy size `.DAT` có thể ra hai size cùng khổ (chu kỳ rộng), không báo |
 | AG-104 | Đề xuất sửa | Thấp | Đã sửa (23/12): banner theo mức mục còn lại; English ghi “1 cell” | TEST-006: Xuất xưởng báo “còn mục vàng” khi chỉ có mục “Cần xác minh” (xám); bản English ghi “1 cells” |
 | AG-105 | Đề xuất sửa | Trung bình | Đã sửa (23/12): Studio bước 2 Bố trí › tab Mảnh có mục “Lịch tăng giảm mũi” (theo đoạn, từng hàng, chép bảng); không khôi phục màn Dáng & nhảy size | Bỏ màn Dáng & nhảy size: thiếu bảng lịch tăng giảm từng hàng của mảnh |
+| AG-110 | Bug | Trung bình | Đã sửa (23/12): hỏi Làm tiếp / Làm lại từ đầu trước khi bỏ bài dở | Bấm Tạo mẫu mới khi đang làm dở bài Tạo mẫu mới: mất số đo, tên, mô tả mà không hỏi |
 
 ---
 
@@ -2189,4 +2190,16 @@ Tách từ `ISSUES.md` ngày 22/12/2026, giữ nguyên nội dung. Chỉ tra c�
 - Cách tái hiện: Tạo mẫu mới bước 2 chỉ báo số kim × hàng và cảnh báo; Studio chỉ vẽ hình mảnh. Không nơi nào cho xem bảng từng đoạn (hàng, kim, tăng giảm) hay chép bảng thông số.
 - Thực tế / Mong đợi: David bỏ màn (22/12) nhưng phần này chưa có chỗ thay. Mong đợi: David chốt có cần không; nếu cần, đặt ở Studio mẫu vẽ (mục Mảnh) hoặc phiếu thông số ở Xuất xưởng.
 - Cách sửa (23/12/2026, David giao): Studio mẫu vẽ có hình mảnh tính từ số đo (`P.shape`), bước 2 Bố trí › tab Mảnh thêm mục gập “Lịch tăng giảm mũi” (`PiecePanel.tsx`). Mở mục thì gọi `POST /api/shaping/pieces` với đúng số đo và mật độ của mẫu (mật độ ghim ở `P.pins`), hiện hai kiểu: theo đoạn (bảng cũ của màn Tính dáng: đoạn, hàng, kim, thao tác) và từng hàng (hàng nào số kim đổi, đổi ở mép trái, mép phải hay ở giữa; `lib/schedule.ts`). Nút “Chép bảng thông số” chép bảng đang xem. Không khôi phục tab, route `#tinh-dang`. Mẫu `.DAT` nạp vào và mảnh không có `P.shape` không có mục này. Phiếu thông số ở Xuất xưởng chưa thêm bảng.
+- Trạng thái: Đã sửa (23/12)
+
+### AG-110 Bấm Tạo mẫu mới khi đang làm dở bài Tạo mẫu mới: mất số đo, tên, mô tả mà không hỏi
+- Ngày giờ (giờ VN): 23/12/2026 15:20, Claude, khi sửa prototype theo bản rà giao diện 22/12 (lỗi 4)
+- Loại: Bug
+- Mức độ: Trung bình (mất bài nhập dở, không mất file)
+- Vị trí: `frontend/src/components/views/LibraryView.tsx:131` (`newDesign`), `LibraryView.tsx:98` (Biến tấu), `StudioView.tsx:88`, `ExportView.tsx:55`: đều gọi `app.setWz(() => freshWz())` không hỏi; nháp tự lưu ở `useDrafts.ts` bị ghi đè ngay sau đó
+- Cách tái hiện: Tạo mẫu mới, nhập tên và số đo ở bước 2, sang Thư viện, bấm Tạo mẫu mới (hoặc Biến tấu một mẫu).
+- Thực tế / Mong đợi: bước 1 trống, tên và số đo mất. Mong đợi: có bài dở thì hỏi “Làm tiếp / Làm lại từ đầu / Ở lại”, như prototype (sửa 23/12, artifact VYExaB4Fjpc2n1FCCr6k9b, hàm `wzFresh`).
+- Bằng chứng: bản rà 22/12 (https://claude.ai/artifact/LYFdYMH6jAUnnpQf79Zny9, bảng “So với app thật”); đọc code ở `main` 4da3eb7. Chưa bấm thử trên app.
+- Gợi ý giải pháp: một hàm chung trong `store.tsx` dùng `wizardStarted(wz, freshWz())` để quyết định có hỏi; bốn chỗ trên gọi hàm đó.
+- Cách sửa (23/12/2026, David giao: “cái nào liên quan tới code thật thì sửa luôn”): `askNewWizard`, `startNewWizard` trong `frontend/src/components/store.tsx`. Bài Tạo mẫu mới còn dở (`wizardStarted`) thì hỏi “Làm tiếp mẫu này?”; không làm tiếp thì hỏi lần hai “Bỏ … và làm lại từ đầu?”, chỉ xóa khi đồng ý. Nút Tạo mẫu mới ở Thư viện, Studio trống, Xuất xưởng trống và nút Biến tấu đều đi qua hàm này. Test `frontend/tests/ag_110_new_wizard.test.ts`. Chưa bấm thử trên trình duyệt.
 - Trạng thái: Đã sửa (23/12)

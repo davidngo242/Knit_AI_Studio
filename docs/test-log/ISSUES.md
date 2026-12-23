@@ -14,7 +14,6 @@ File này chỉ giữ mục còn mở; mục đã đóng nằm ở `ISSUES-da-do
 | AG-107 | Đề xuất sửa | Nghi vấn | Mới | Hoa văn nhiều màu phủ hàng bo: sợi dài có thể nằm trước mặt vải ở kim mã 2 |
 | AG-108 | Bug | Trung bình | Mới | Tự chèn mũi bắt sợi đè lên mũi sửa tay, file `.DAT` dệt mũi nền ở kim đó mà không báo |
 | AG-109 | Đề xuất sửa | Thấp | Mới | Mẫu Studio chèn mũi bắt sợi trước 23/12 giữ mã 11 ở hàng bo, nút Tự chèn không đổi lại |
-| AG-110 | Bug | Trung bình | Mới | Bấm Tạo mẫu mới khi đang làm dở bài Tạo mẫu mới: mất số đo, tên, mô tả mà không hỏi |
 | AG-111 | Nghi vấn | Trung bình | Mới | Mã mũi 200 (và mã chưa có trong bảng): prototype chặn ở bước 4, app không báo ở bước Kiểm tra lẫn Xuất xưởng |
 
 ---
@@ -171,17 +170,6 @@ File này chỉ giữ mục còn mở; mục đã đóng nằm ở `ISSUES-da-do
 - Thực tế / Mong đợi: mũi 11 cũ đã chia ngắn quãng sợi, nên không còn dòng sợi dài và nút Tự chèn không hiện; AI kiểm chỉ báo chung “Bo lệch n mũi”, đếm cả mũi đúng giường. Mong đợi: nêu số mũi sai giường và có nút đổi 11 thành 12.
 - Bằng chứng: chạy `autoTuck` trên ba mẫu thử có mũi cũ (12G bo gấu, 7G bo gấu, 12G bo viền): thêm 0 mũi, vẫn 60, 120, 10 mũi sai giường. `retuck` trên các hàng đó thì còn 0.
 - Gợi ý giải pháp: đưa luật này vào bộ luật kiểm chung (bước 1), kèm nút sửa. Trong lúc chờ: tô mã 12 ở Lớp mũi, chế độ Chuyên sâu; hoặc dời hoa văn, hàng bị đụng được chèn lại đúng mã.
-- Trạng thái: Mới
-
-### AG-110 Bấm Tạo mẫu mới khi đang làm dở bài Tạo mẫu mới: mất số đo, tên, mô tả mà không hỏi
-- Ngày giờ (giờ VN): 23/12/2026 15:20, Claude, khi sửa prototype theo bản rà giao diện 22/12 (lỗi 4)
-- Loại: Bug
-- Mức độ: Trung bình (mất bài nhập dở, không mất file)
-- Vị trí: `frontend/src/components/views/LibraryView.tsx:131` (`newDesign`), `LibraryView.tsx:98` (Biến tấu), `StudioView.tsx:88`, `ExportView.tsx:55`: đều gọi `app.setWz(() => freshWz())` không hỏi; nháp tự lưu ở `useDrafts.ts` bị ghi đè ngay sau đó
-- Cách tái hiện: Tạo mẫu mới, nhập tên và số đo ở bước 2, sang Thư viện, bấm Tạo mẫu mới (hoặc Biến tấu một mẫu).
-- Thực tế / Mong đợi: bước 1 trống, tên và số đo mất. Mong đợi: có bài dở thì hỏi “Làm tiếp / Làm lại từ đầu / Ở lại”, như prototype (sửa 23/12, artifact VYExaB4Fjpc2n1FCCr6k9b, hàm `wzFresh`).
-- Bằng chứng: bản rà 22/12 (https://claude.ai/artifact/LYFdYMH6jAUnnpQf79Zny9, bảng “So với app thật”); đọc code ở `main` 4da3eb7. Chưa bấm thử trên app.
-- Gợi ý giải pháp: một hàm chung trong `store.tsx` dùng `wizardStarted(wz, freshWz())` để quyết định có hỏi; bốn chỗ trên gọi hàm đó.
 - Trạng thái: Mới
 
 ### AG-111 Mã mũi 200 (và mã chưa có trong bảng): prototype chặn ở bước 4, app không báo ở bước Kiểm tra lẫn Xuất xưởng

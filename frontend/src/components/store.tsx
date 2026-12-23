@@ -8,6 +8,8 @@ import type { BuildInput } from "@/lib/knit/engine";
 import type { Variant } from "@/lib/knit/variants";
 import type { Kit } from "@/lib/knit/kit";
 import { fillPins } from "@/lib/knit/pins";
+import { wizardStarted } from "@/lib/knit/drafts";
+import type { TFn } from "@/lib/i18n";
 import type { Doc, GaugeId, GaugeInfo, Motif, PieceId, Project } from "@/lib/knit/types";
 import type { Garment } from "@/lib/garment/types";
 import { useDrafts } from "./useDrafts";
@@ -80,6 +82,24 @@ export const freshWz = (): Wizard => ({
   libPrompt: "", aiPrompt: "", aiImg: null, aiImgLabel: "", product: "collar", part: "neck", piece: "polo", gauge: "12G", wcm: 40, hcm: 8, name: "", customer: "", nameTouched: false,
   aiFilled: [], kit: null, task: null, err: {},
 });
+
+/** AG-110: bấm Tạo mẫu mới hay Biến tấu khi bài Tạo mẫu mới còn dở thì hỏi trước, không xóa ngay.
+ *  "continue" = làm tiếp bài dở, "fresh" = làm lại từ đầu, "stay" = ở lại màn đang mở. */
+export function askNewWizard(wz: Wizard, confirm: (m: string) => boolean, t: TFn): "continue" | "fresh" | "stay" {
+  if (!wizardStarted(wz, freshWz())) return "fresh";
+  const name = wz.name.trim() ? " · “" + wz.name.trim() + "”" : "";
+  if (confirm(t("Mẫu mới đang làm dở (bước {n}/4{name}). Làm tiếp mẫu này?", { n: wz.step, name }))) return "continue";
+  return confirm(t("Bỏ mẫu mới đang làm dở và làm lại từ đầu? Số đo, tên và mô tả đã nhập sẽ mất.")) ? "fresh" : "stay";
+}
+
+/** Nút Tạo mẫu mới: hỏi theo askNewWizard rồi mở bước phù hợp. */
+export function startNewWizard(app: { wz: Wizard; setWz: (fn: (w: Wizard) => Wizard) => void }, t: TFn): void {
+  const a = askNewWizard(app.wz, (m) => window.confirm(m), t);
+  if (a === "stay") return;
+  if (a === "continue") { go("tao-moi/" + app.wz.step); return; }
+  app.setWz(() => freshWz());
+  go("tao-moi/1");
+}
 
 export type { Variant };
 /** Việc dựng lưới: đầu vào cho engine, kết quả và 3 phương án. */

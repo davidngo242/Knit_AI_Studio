@@ -6,7 +6,7 @@ import CommandsPanel from "../CommandsPanel";
 import MotifPanel from "../MotifPanel";
 import ParamField from "../ParamField";
 import PiecePanel from "../PiecePanel";
-import { freshWz, go, hhmm, useApp, vn } from "../store";
+import { go, hhmm, startNewWizard, useApp, vn } from "../store";
 import { aiExplain, type Advice, errorText, shapePieces, type ShapePieceOut, type ShapeReq } from "@/lib/api";
 import { AUTO_TUCK_LABEL, CODES, pieceOf, readableTextColor, stitchNameT } from "@/lib/knit/constants";
 import { floodFill, lineCells } from "@/lib/knit/paint";
@@ -85,7 +85,7 @@ function Empty() {
     <section className="view studio-view">
       <div className="empty"><span className="ring"><Icon n="pen" /></span><h1 tabIndex={-1} style={{ fontSize: 19 }}>{t("Chưa mở mẫu nào")}</h1>
         <p>{t("Studio cần một mẫu để sửa. Mở mẫu từ thư viện hoặc tạo mẫu mới.")}</p>
-        <div className="row" style={{ justifyContent: "center" }}><a className="btn" href="#thu-vien">{t("Mở từ thư viện")}</a><button className="btn primary" onClick={() => { app.setWz(() => freshWz()); go("tao-moi/1"); }}>{t("Tạo mẫu mới")}</button></div></div>
+        <div className="row" style={{ justifyContent: "center" }}><a className="btn" href="#thu-vien">{t("Mở từ thư viện")}</a><button className="btn primary" onClick={() => startNewWizard(app, t)}>{t("Tạo mẫu mới")}</button></div></div>
     </section>
   );
 }

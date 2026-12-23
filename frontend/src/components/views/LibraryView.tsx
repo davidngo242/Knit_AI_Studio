@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Icon from "../Icon";
-import { freshWz, go, useApp } from "../store";
+import { askNewWizard, freshWz, go, startNewWizard, useApp } from "../store";
 import { deleteProject, getProject, listProjects, type LibSource, type ProjectSummary, errorText } from "@/lib/api";
 import { docFromRecord, seedLibrary } from "@/lib/knit/docio";
 import { claimProject } from "@/lib/knit/lock";
@@ -89,6 +89,11 @@ export default function LibraryView({ kho = false }: { kho?: boolean }) {
       return;
     }
     if (app.dirty && !vary && !window.confirm(t("Mẫu đang mở có thay đổi chưa lưu. Bỏ thay đổi và mở mẫu khác?"))) return;
+    if (vary) {
+      const a = askNewWizard(app.wz, (m) => window.confirm(m), t); // AG-110: không xóa bài Tạo mẫu mới đang dở
+      if (a === "stay") return;
+      if (a === "continue") { go("tao-moi/" + app.wz.step); return; }
+    }
     setBusy(it.id);
     try {
       const doc = docFromRecord(await getProject(it.id));
@@ -128,7 +133,7 @@ export default function LibraryView({ kho = false }: { kho?: boolean }) {
     }
   };
 
-  const newDesign = () => { app.setWz(() => freshWz()); go("tao-moi/1"); };
+  const newDesign = () => startNewWizard(app, t);
   /* Nút chính: lọc về mẫu đã dệt đạt, đưa con trỏ tới nút Mở đầu tiên (prototype 22/12). */
   const editKnitted = () => {
     setView("mau"); setSrc("ok"); setGf("all"); setQ("");

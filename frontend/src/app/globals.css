@@ -405,6 +405,19 @@ table.loc tbody tr{cursor:pointer}table.loc tbody tr:hover{background:var(--acce
 .segimg polygon:hover{fill:rgba(37,99,235,.25)}
 .segimg polygon.on{fill:rgba(22,163,74,.28);stroke:#16a34a;stroke-width:3px}
 .sugg[aria-checked="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+/* Thêm họa tiết từ ảnh: khoanh vùng ảnh và lưới xem trước */
+.mu-file{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mu-view{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;max-width:720px;margin:10px 0}
+.mu-view figure{margin:0;min-width:0}
+.mu-view figcaption{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:6px;font-size:12.5px;color:var(--muted)}
+.mu-view figcaption b{color:var(--fg)}
+.mu-crop{position:relative;width:fit-content;max-width:100%;overflow:hidden;border-radius:8px;cursor:crosshair;touch-action:none;user-select:none}
+.mu-crop img{display:block;max-width:100%;max-height:240px}
+.mu-crop i{position:absolute;border:2px solid #fff;outline:1px solid #2563eb;box-shadow:0 0 0 9999px rgba(10,20,40,.5);pointer-events:none}
+.mu-grid{position:relative;height:240px;border-radius:8px;background:var(--surface-2);display:grid;place-items:center}
+.mu-grid img{display:block;width:100%;height:240px;object-fit:contain}
+.mu-grid[data-old="true"] img{opacity:.35}
+.mu-grid .spin{position:absolute}
 
 /* Tab Lệnh (4 lệnh KnitPaint) và bảng mã 0–255 */
 .codeinfo .codein{display:inline-flex;gap:6px;align-items:center;font-weight:600}

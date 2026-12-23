@@ -659,13 +659,21 @@ table.loc tbody tr{cursor:pointer}table.loc tbody tr:hover{background:var(--acce
 .a3{padding:20px 28px 40px;container-type:inline-size}
 .a3 .ph{margin-bottom:12px}.a3 .ph>div:first-child{flex:1 1 280px}
 .a3-grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) 340px}
-.a3-stage{position:relative;height:calc(100vh - 150px);min-height:460px;border-radius:14px;overflow:hidden;background:var(--surface-2)}
+.a3-stage{position:relative;height:calc(100vh - 150px);min-height:520px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(ellipse 75% 70% at 50% 42%,var(--surface),var(--surface-2) 100%)}
 .a3-stage>canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline-offset:-3px}
-.a3-views{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px}
+.a3-views{position:absolute;left:12px;top:12px;box-shadow:var(--shadow)}
+.a3 .seg.a3-views button{padding:8px 16px;min-height:40px}
+.a3-tools{position:absolute;right:12px;top:12px;display:grid;padding:4px;gap:2px;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:var(--shadow)}
+.a3-tools button{width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:9px;background:transparent;color:var(--fg)}
+.a3-tools button:hover:not(:disabled){background:var(--panel)}
+.a3-tools button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+.a3-tools hr{width:100%;margin:2px 0;border:0;border-top:1px solid var(--line)}
+.a3 .a3-picks{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);max-width:calc(100% - 24px);box-shadow:var(--shadow)}
+.a3 .seg.a3-picks button{flex:none;padding:8px 18px;white-space:nowrap}
 .a3-hint,.a3-wait{position:absolute;margin:0;pointer-events:none;color:var(--muted);font-size:13.5px}
-.a3-hint{left:12px;bottom:12px;max-width:calc(100% - 24px);padding:6px 10px;border-radius:10px;background:var(--surface)}
+.a3-hint{left:50%;bottom:68px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:6px 10px;border-radius:10px;background:var(--surface)}
 .a3-wait{left:50%;bottom:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:8px 14px;border-radius:10px;background:var(--surface);box-shadow:var(--shadow);text-align:center;font-weight:600;color:var(--fg)}
-.a3-scale{position:absolute;right:12px;bottom:12px;width:230px;padding:8px 10px;border-radius:10px;background:var(--surface);font-size:12.5px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px}
+.a3-scale{position:absolute;left:12px;top:64px;width:230px;padding:8px 10px;border-radius:10px;background:var(--surface);font-size:12.5px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px}
 .a3-scale i{flex:1 0 100%;height:10px;border-radius:5px;background:linear-gradient(90deg,#4f86c6,#f0e6c8 50%,#c8342b)}
 .a3-side{display:flex;flex-direction:column;gap:12px;height:calc(100vh - 150px);min-height:460px;padding:14px;overflow-y:auto}
 .a3-side .seg,.a3-flat .seg{display:flex;flex:none}
@@ -673,6 +681,11 @@ table.loc tbody tr{cursor:pointer}table.loc tbody tr:hover{background:var(--acce
 .a3-s{margin:0;font-size:13.5px;color:var(--muted)}
 .a3-f{display:grid;gap:6px}
 .a3-f>b{font-size:13.5px;font-weight:600}
+.a3-neck.on{margin:-8px;padding:8px;border-radius:10px;background:var(--accent-soft)}
+.a3-body{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0}
+.a3-body div{padding:6px 4px;border-radius:8px;background:var(--surface-2);text-align:center}
+.a3-body dt{font-size:12px;color:var(--muted)}.a3-body dd{margin:0;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.a3-item .a3-del{padding:5px 9px}
 .a3-yarns{display:flex;flex-wrap:wrap;gap:5px}
 .a3-yarns button{width:32px;height:32px;padding:0;border-radius:50%;border:2px solid var(--line)}
 .a3-yarns button[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:1px}

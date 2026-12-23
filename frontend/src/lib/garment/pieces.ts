@@ -3,12 +3,15 @@ import { shapeDefaults, shapeGrade, shapePieces, type ShapeMsg, type ShapePieceO
 import { densityOf } from "@/lib/knit/pins";
 import type { GaugeId, GaugeInfo, KitPart, PieceId, PieceShape } from "@/lib/knit/types";
 import type { ClothSet, FlatPiece } from "./cloth";
-import type { GarmentSpec, PieceKey } from "./types";
+import type { Garment, GarmentSpec, PieceKey } from "./types";
 
 export const KEYS: PieceKey[] = ["front", "back", "sleeve"];
 export const PIECE_NAME: Record<PieceKey, string> = { front: "Thân trước", back: "Thân sau", sleeve: "Tay" };
 const PIECE_ID: Record<PieceKey, PieceId> = { front: "body", back: "body", sleeve: "sleeve" };
-const COLLAR_CM = 5; // bo cổ dệt cao 5 cm, gập đôi còn 2,5 (số tạm)
+/** Bo cổ dệt cao gấp đôi rồi gập vào trong khi may; số ở đây là cao sau khi gập (số tạm). */
+export const NECK_CM = 2.5;
+export const NECKS = [2, 2.5, 3.5]; // cao hơn thì vòng cổ này quá rộng, bo không đứng được
+export const neckOf = (g: Pick<Garment, "neck" | "ground">) => ({ cm: g.neck?.cm ?? NECK_CM, color: g.neck?.color ?? g.ground });
 const COLLAR_EASE = 0.9; // bo cổ ngắn hơn vòng cổ 10% để ôm (số tạm)
 
 const SLEEVE_KEYS = ["sleeve_length", "cap_height", "upper_arm_width", "cuff_width", "cuff_height", "cap_top_width"];
@@ -59,15 +62,15 @@ export function regauge(spec: GarmentSpec, gauge: GaugeId): GarmentSpec {
   return { ...spec, gauge, parts: spec.parts.filter((p) => KEYS.some((k) => partOf(spec, k) === p)).map((p) => ({ ...p, gauge, reqs: p.reqs.map((r) => ({ ...r, preset_id: gauge, density: undefined, rules: undefined })) })) };
 }
 
-/** Tính ba mảnh và bo cổ của một size. `G` mang mật độ của áo (pinned): luôn gửi kèm, để máy chủ đổi preset thì hình mảnh không đổi. */
-export async function loadSet(spec: GarmentSpec, size: number, G: GaugeInfo): Promise<PieceSet> {
+/** Tính ba mảnh và bo cổ (cao `neck` cm sau khi gập) của một size. `G` mang mật độ của áo (pinned): luôn gửi kèm, để máy chủ đổi preset thì hình mảnh không đổi. */
+export async function loadSet(spec: GarmentSpec, size: number, G: GaugeInfo, neck = NECK_CM): Promise<PieceSet> {
   const own = densityOf(G), req = (k: PieceKey, i = size): ShapeReq => { const r = partOf(spec, k)!.reqs[i]; return { ...r, id: k, with_profile: true, density: r.density ?? own }; };
-  const items = KEYS.map((k) => req(k)), key = JSON.stringify([items, G.npc, G.rpc, G.minCluster]);
+  const items = KEYS.map((k) => req(k)), key = JSON.stringify([items, G.npc, G.rpc, G.minCluster, ...(neck === NECK_CM ? [] : [neck])]);
   return cached("p" + key, async () => {
     const d = await defaults(spec.gauge), res = await shapePieces(items), out = {} as PieceSet["out"];
     for (const k of KEYS) { const p = res.pieces[k]; if ("error" in p) throw new Error(p.error); out[k] = p; }
     const dens = items[0].density!, npc = dens.wales / 10, rpc = dens.courses / 10;
-    const neck = res.neck_opening_cm ?? 50, band = (await shapePieces([{ id: "neck", kind: "band", preset_id: spec.gauge, density: dens, width_cm: Math.round(neck * COLLAR_EASE * 10) / 10, height_cm: COLLAR_CM, with_profile: true }])).pieces.neck;
+    const open = res.neck_opening_cm ?? 50, band = (await shapePieces([{ id: "neck", kind: "band", preset_id: spec.gauge, density: dens, width_cm: Math.round(open * COLLAR_EASE * 10) / 10, height_cm: neck * 2, with_profile: true }])).pieces.neck;
     if ("error" in band) throw new Error(band.error);
     const meas = (i: number): Record<string, number> => {
       const sl = req("sleeve", i).measurements ?? {}, own = Object.fromEntries(SLEEVE_KEYS.filter((k) => sl[k] !== undefined).map((k) => [k, sl[k]]));

@@ -26,6 +26,10 @@ const P: Record<string, React.ReactNode> = {
   sel: <rect x="4" y="4" width="16" height="16" rx="1" strokeDasharray="3 3" />,
   shirt: <path d="M9 4c.8 1.6 5.2 1.6 6 0l5 3-2 4.5-2-.8V20H8v-9.3l-2 .8L4 7z" />,
   contrast: (<><circle cx="12" cy="12" r="8" /><path d="M12 4a8 8 0 010 16z" fill="currentColor" /></>),
+  person: (<><circle cx="12" cy="6" r="3" /><path d="M6 21v-5a6 6 0 0112 0v5" /></>),
+  turntable: (<><ellipse cx="12" cy="12" rx="9" ry="4" /><path d="M15 18.5l-3-2.6 3-2.4" /></>),
+  frame: <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />,
+  stretch: <path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4M12 5v14" />,
   panel: (<><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M15 4v16" /></>),
 };
 

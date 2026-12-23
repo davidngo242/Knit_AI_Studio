@@ -2,6 +2,7 @@ import { CODE_EN, GROUP_EN, OPTION_EN } from "../knit/stitchCodes";
 
 /* Từ điển tiếng Anh. Khóa là câu tiếng Việt gốc dùng trong t("..."). Tạo cho bản song ngữ Việt + Anh (phiếu c8). */
 export const EN: Record<string, string> = {
+  "Muốn AI vẽ hình mới theo mô tả?": "Want AI to draw a new picture from the description?",
   "Trạng thái": "Status",
   " (từ biến môi trường)": " (from an environment variable)",
   "Số đo {p} (cm)": "Measurements: {p} (cm)",

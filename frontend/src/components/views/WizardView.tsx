@@ -477,7 +477,6 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           {b.thumb && <img src={b.thumb} alt="" style={{ imageRendering: "pixelated", width: "100%" }} />}
                           <b>{b.name}</b>
-                          <span>{t(b.label_text)}</span>
                           {b.float_ok === false && <span className="pill warn">{t("Sợi dài mặt sau {a} mũi, vượt {n}", { a: b.max_float ?? 0, n: b.float_limit ?? 0 })}</span>}
                         </button>
                       ))}
@@ -506,7 +505,7 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
                     draw={(c) => { const im = wz.aiImg!; c.width = 480; c.height = Math.max(1, Math.round((480 * im.height) / im.width)); c.getContext("2d")!.drawImage(im, 0, 0, c.width, c.height); }} />
                 ) : null}
                 {online === true && imgAi && (imgAi.active === "none" ? (
-                  <div className="block info" style={{ marginTop: 10 }}><Icon n="info" /><span>{t("Cần kết nối Image AI để vẽ hình mới từ mô tả. Hiện tại 3 phương án là biến thể tự động của bộ luật.")} <a href="#cai-dat">{t("Mở Cài đặt")}</a></span></div>
+                  <p className="muted" style={{ marginTop: 10 }}>{t("Muốn AI vẽ hình mới theo mô tả?")} <a href="#cai-dat">{t("Mở Cài đặt")}</a> <InfoTip text={t("Cần kết nối Image AI để vẽ hình mới từ mô tả. Hiện tại 3 phương án là biến thể tự động của bộ luật.")} /></p>
                 ) : (
                   <div className="row" style={{ marginTop: 10 }}>
                     <button className="btn sm" onClick={genImage} disabled={genBusy || wz.aiPrompt.trim().length < 3}>

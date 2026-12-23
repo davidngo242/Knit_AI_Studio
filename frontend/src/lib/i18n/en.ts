@@ -1316,6 +1316,8 @@ export const EN: Record<string, string> = {
   "Chưa kết nối máy chủ KnitAI nên chưa đọc và ghi được file .DAT. Bật backend rồi bấm Thử lại ở thanh trên cùng.": "Not connected to the KnitAI server, so .DAT files cannot be read or written yet. Start the backend, then press Retry in the top bar.",
   "Bỏ file .DAT vừa ghi và nhập lại từ đầu?": "Discard the .DAT file you just wrote and start over?",
   "Bỏ mẫu mới đang nhập dở?": "Discard the new pattern you are entering?",
+  "Mẫu mới đang làm dở (bước {n}/4{name}). Làm tiếp mẫu này?": "A new pattern is unfinished (step {n}/4{name}). Continue with it?",
+  "Bỏ mẫu mới đang làm dở và làm lại từ đầu? Số đo, tên và mô tả đã nhập sẽ mất.": "Discard the unfinished new pattern and start over? The measurements, name and description you entered will be lost.",
   "Chưa kiểm chứng với file .dat thật.": "Not yet verified with a real .dat file.",
   "Theo KnitPaint, chờ bảng mã xưởng.": "Per KnitPaint, awaiting the workshop code table.",
   "Cần máy chủ KnitAI để tải số mặc định và tính dáng.": "The KnitAI server is needed to load defaults and compute shaping.",

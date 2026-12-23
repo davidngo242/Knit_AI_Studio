@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Icon from "../Icon";
-import { freshWz, go, hhmm, useApp, vn } from "../store";
+import { hhmm, startNewWizard, useApp, vn } from "../store";
 import { errorText, exportPackage } from "@/lib/api";
 import { AUTO_TUCK_LABEL, BMP_INDEX_OFFSET, MACHINES, pieceOf } from "@/lib/knit/constants";
 import { autoTuck, computeGrid, hex2 } from "@/lib/knit/engine";
@@ -52,7 +52,7 @@ export default function ExportView() {
           <p>{t("Mở một mẫu trong Studio trước, rồi quay lại đây để kiểm tra và tải gói cho thợ máy.")}</p>
           <div className="row" style={{ justifyContent: "center" }}>
             <a className="btn" href="#thu-vien">{t("Mở từ thư viện")}</a>
-            <button className="btn primary" onClick={() => { app.setWz(() => freshWz()); go("tao-moi/1"); }}>{t("Tạo mẫu mới")}</button>
+            <button className="btn primary" onClick={() => startNewWizard(app, t)}>{t("Tạo mẫu mới")}</button>
           </div>
         </div>
       ) : (

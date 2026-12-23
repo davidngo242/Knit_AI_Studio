@@ -10,7 +10,6 @@ File này chỉ giữ mục còn mở; mục đã đóng nằm ở `ISSUES-da-do
 | AG-019 | Tài liệu lệch code | Cao | Sửa một phần (R6, R7, R11 đã sửa ở PR #66; còn R3 chờ G0/xưởng; kiểm 14/12) | Nghĩa và dải giá trị các cột Option Line R3, R6, R7, R11 trong option-lines.json lệch Help SSG/SIG và pm.zip |
 | AG-020 | Tài liệu lệch code | Nghi vấn | Sửa một phần (PR #125: đã thêm R2, R4, R16, L20 và giá trị R5, R8, R9; các cột theo dòng máy chờ xưởng) | Các cột Option Line L1, L3, L4, L12–L14, R1/R2, R8, R10, R13, R15 lệch mô hình/dòng máy và thiếu R4, R16, L20 |
 | AG-021 | Tài liệu lệch code | Nghi vấn | Chờ G0/xưởng (KnitPaint xong ở G0 & PR #103; còn HQ-PDS/Raynen) | Bảng màu hiển thị stitch-codes.json và BMP xuất không khớp Table1.cot mặc định của KnitPaint |
-| AG-105 | Đề xuất sửa | Trung bình | Mới | Bỏ màn Dáng & nhảy size: thiếu bảng lịch tăng giảm từng hàng của mảnh |
 | AG-106 | Đề xuất sửa | Trung bình | Mới | Bỏ màn Dáng & nhảy size: thiếu nhảy size cho mẫu vẽ trong app theo số đo, so kim/hàng từng size |
 | AG-107 | Đề xuất sửa | Nghi vấn | Mới | Hoa văn nhiều màu phủ hàng bo: sợi dài có thể nằm trước mặt vải ở kim mã 2 |
 | AG-108 | Bug | Trung bình | Mới | Tự chèn mũi bắt sợi đè lên mũi sửa tay, file `.DAT` dệt mũi nền ở kim đó mà không báo |
@@ -128,15 +127,6 @@ File này chỉ giữ mục còn mở; mục đã đóng nằm ở `ISSUES-da-do
   - Khác nhau cả 10/10 mã nêu mẫu giữa `stitch-codes.json` (`0=#ffffff`, `1=#e5493a`...) và `02-bang-ma-va-option-line.md:58` (`0=#000000`, `1=#ff0000`...); mã `99` (`#7f0000`) chưa có trong `stitch-codes.json`.
 - Gợi ý giải pháp: Giữ nguyên màu UI dễ nhìn; sau khi thử nạp BMP ở G0 (N8), cân nhắc bổ sung tuỳ chọn xuất BMP theo `Table1.cot` nếu phần mềm CAD đọc theo RGB.
 - Trạng thái: Chờ G0/xưởng (KnitPaint xong ở G0 & PR #103; còn HQ-PDS/Raynen)
-
-### AG-105 Bỏ màn Dáng & nhảy size: thiếu bảng lịch tăng giảm từng hàng của mảnh
-- Ngày giờ (giờ VN): 22/12/2026, Claude, `main` 9f5c8b1
-- Loại: Đề xuất sửa
-- Mức độ: Trung bình
-- Vị trí: màn `#tinh-dang` đã gỡ (`ShapingView.tsx` còn trong repo, chưa xóa); API `POST /api/shaping/plan` còn, chưa có màn gọi
-- Cách tái hiện: Tạo mẫu mới bước 2 chỉ báo số kim × hàng và cảnh báo; Studio chỉ vẽ hình mảnh. Không nơi nào cho xem bảng từng đoạn (hàng, kim, tăng giảm) hay chép bảng thông số.
-- Thực tế / Mong đợi: David bỏ màn (22/12) nhưng phần này chưa có chỗ thay. Mong đợi: David chốt có cần không; nếu cần, đặt ở Studio mẫu vẽ (mục Mảnh) hoặc phiếu thông số ở Xuất xưởng.
-- Trạng thái: Mới
 
 ### AG-106 Bỏ màn Dáng & nhảy size: thiếu nhảy size cho mẫu vẽ trong app theo số đo
 - Ngày giờ (giờ VN): 22/12/2026, Claude, `main` 9f5c8b1

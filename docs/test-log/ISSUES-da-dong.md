@@ -102,6 +102,7 @@ Tách từ `ISSUES.md` ngày 22/12/2026, giữ nguyên nội dung. Chỉ tra c�
 | AG-102 | Bug | Thấp | Đã sửa PR #264, #265 (22/12): mẫu dịch trong `dat.ts`, nhãn bản qua `datText` | PR #264/#265 (TEST-007): Chế độ English của `.DAT` thiếu regex `DatResizeError` trong `dat.ts`, lệch chuỗi `Vượt khổ máy (576 kim)` và chưa dịch `v.label` trong `#datVer`/bước 5 |
 | AG-103 | Đề xuất sửa | Thấp | Đã sửa (23/12): size trùng khổ size đứng trước được báo và không ra bản thứ hai | PR #264: nhảy size `.DAT` có thể ra hai size cùng khổ (chu kỳ rộng), không báo |
 | AG-104 | Đề xuất sửa | Thấp | Đã sửa (23/12): banner theo mức mục còn lại; English ghi “1 cell” | TEST-006: Xuất xưởng báo “còn mục vàng” khi chỉ có mục “Cần xác minh” (xám); bản English ghi “1 cells” |
+| AG-105 | Đề xuất sửa | Trung bình | Đã sửa (23/12): Studio bước 2 Bố trí › tab Mảnh có mục “Lịch tăng giảm mũi” (theo đoạn, từng hàng, chép bảng); không khôi phục màn Dáng & nhảy size | Bỏ màn Dáng & nhảy size: thiếu bảng lịch tăng giảm từng hàng của mảnh |
 
 ---
 
@@ -2179,3 +2180,13 @@ Tách từ `ISSUES.md` ngày 22/12/2026, giữ nguyên nội dung. Chỉ tra c�
 - Cách tái hiện: mẫu không còn cảnh báo vàng, mở `#xuat`; chấm một ô mã 243 rồi xem English.
 - Thực tế / Mong đợi: banner vàng “Tải được, nhưng còn mục vàng…” trong khi danh sách chỉ có một mục xám “Cần xác minh”; English “has 1 cells”. Mong đợi: chữ banner khớp mức mục còn lại; “1 cell”.
 - Trạng thái: Đã sửa (23/12): banner theo mức mục còn lại; English ghi “1 cell”
+
+### AG-105 Bỏ màn Dáng & nhảy size: thiếu bảng lịch tăng giảm từng hàng của mảnh
+- Ngày giờ (giờ VN): 22/12/2026, Claude, `main` 9f5c8b1
+- Loại: Đề xuất sửa
+- Mức độ: Trung bình
+- Vị trí: màn `#tinh-dang` đã gỡ (`ShapingView.tsx` còn trong repo, chưa xóa); API `POST /api/shaping/plan` còn, chưa có màn gọi
+- Cách tái hiện: Tạo mẫu mới bước 2 chỉ báo số kim × hàng và cảnh báo; Studio chỉ vẽ hình mảnh. Không nơi nào cho xem bảng từng đoạn (hàng, kim, tăng giảm) hay chép bảng thông số.
+- Thực tế / Mong đợi: David bỏ màn (22/12) nhưng phần này chưa có chỗ thay. Mong đợi: David chốt có cần không; nếu cần, đặt ở Studio mẫu vẽ (mục Mảnh) hoặc phiếu thông số ở Xuất xưởng.
+- Cách sửa (23/12/2026, David giao): Studio mẫu vẽ có hình mảnh tính từ số đo (`P.shape`), bước 2 Bố trí › tab Mảnh thêm mục gập “Lịch tăng giảm mũi” (`PiecePanel.tsx`). Mở mục thì gọi `POST /api/shaping/pieces` với đúng số đo và mật độ của mẫu (mật độ ghim ở `P.pins`), hiện hai kiểu: theo đoạn (bảng cũ của màn Tính dáng: đoạn, hàng, kim, thao tác) và từng hàng (hàng nào số kim đổi, đổi ở mép trái, mép phải hay ở giữa; `lib/schedule.ts`). Nút “Chép bảng thông số” chép bảng đang xem. Không khôi phục tab, route `#tinh-dang`. Mẫu `.DAT` nạp vào và mảnh không có `P.shape` không có mục này. Phiếu thông số ở Xuất xưởng chưa thêm bảng.
+- Trạng thái: Đã sửa (23/12)

@@ -1,5 +1,6 @@
-/* Engine tất định chạy trên trình duyệt cho xem trước tức thì: ảnh → lưới mũi, kiểm float,
-   chèn mũi bắt sợi. Cùng thứ tự với engine Python: resample → quantize → denoise → float_check.
+/* Engine tất định chạy trên trình duyệt cho xem trước tức thì: dựng lưới mũi, khử chấm lẻ, kiểm float,
+   chèn mũi bắt sợi. Ảnh (tải lên, Image AI, vùng tách, biến tấu) do máy chủ tách màu (photoGrid.ts);
+   ở đây chỉ tách màu cho hình tự vẽ từ mô tả (drawDesign).
    Không có AI ở đây: cùng đầu vào luôn cho cùng kết quả. */
 import { NAMED, pieceOf } from "./constants";
 import { drawDesign } from "./design";
@@ -56,7 +57,8 @@ export function stitchBase(P: Pick<Project, "rib" | "ribN" | "H" | "W" | "mask">
 }
 
 export type Source =
-  | { kind: "image"; img: CanvasImageSource & { width: number; height: number }; label: string }
+  /** aspect: rộng/cao thật (cm/cm) khi điểm ảnh của nguồn không vuông, ví dụ mẫu thư viện vẽ 1 điểm mỗi mũi. */
+  | { kind: "image"; img: CanvasImageSource & { width: number; height: number }; label: string; aspect?: number }
   | { kind: "design"; spec: DesignSpec; label: string };
 
 export interface BuildInput {
@@ -66,21 +68,41 @@ export interface BuildInput {
   frame?: Pick<Project, "W" | "H" | "mask" | "ribN" | "inside">; shape?: PieceShape;
 }
 
-export function buildProject(o: BuildInput): Project {
-  const G = o.gauge, pc = pieceOf(o.piece);
-  const { W, H } = o.frame ?? gridSize(G, o.wcm, o.hcm);
+/** Lưới màu của mảnh: base là chỉ số trong pal, ô ngoài mảnh = 0. */
+export interface ColorGrid { base: number[][]; pal: RGB[] }
+
+/** Cỡ lưới và hình mảnh sẽ dựng: hình tính từ số đo nếu có, không thì hình gần đúng theo loại mảnh. */
+export function pieceFrame(o: Pick<BuildInput, "gauge" | "piece" | "wcm" | "hcm" | "frame">): Pick<Project, "W" | "H" | "mask"> {
+  if (o.frame) return o.frame;
+  const { W, H } = gridSize(o.gauge, o.wcm, o.hcm), shape = pieceOf(o.piece).shape;
+  return { W, H, mask: Array.from({ length: H }, (_, r) => Array.from({ length: W }, (_, c) => insideShape(shape, (c + 0.5) / W, (H - 1 - r) / (H - 1)))) };
+}
+
+/** Dựng dự án. Nguồn ảnh cần `colors` do máy chủ tách (photoGrid.ts); hình AI vẽ thì tách màu ngay trên trình duyệt. */
+export function buildProject(o: BuildInput, colors?: ColorGrid): Project {
+  const G = o.gauge, pc = pieceOf(o.piece), { W, H, mask } = pieceFrame(o);
+  const q = colors ?? designColors(o, W, H, mask);
+  const ribN = o.frame ? o.frame.ribN : pc.rib === "hem" ? Math.round(4 * G.rpc) : 2;
+  const base = { rib: pc.rib, ribN, H, W, mask };
+  const blk = o.src.kind === "design" ? o.src.spec.block : null;
+  return {
+    name: o.name, customer: o.customer, gauge: G.id, piece: pc.id, wcm: o.wcm, hcm: o.hcm, W, H,
+    base: q.base, rgb: q.pal, pal: q.pal.map(rgb2hex), names: q.pal.map(colorName), mask,
+    sbase: stitchBase(base), rib: pc.rib, ribN, inside: mask.flat().filter(Boolean).length,
+    origin: o.src.label, motif: o.src.kind === "design" ? o.src.spec.motif : undefined,
+    motifs: blk ? [fillFromBlock(blk, W, q.pal.length)] : [], shape: o.shape,
+  };
+}
+
+function designColors(o: BuildInput, W: number, H: number, mask: boolean[][]): ColorGrid {
+  if (o.src.kind !== "design") throw new Error("Nguồn ảnh phải qua máy chủ tách màu trước");
+  // Khối kho: nền trơn + hoa văn rải kín còn chỉnh được, không qua giảm màu (lưới khối đã là chỉ số màu sợi)
+  const blk = o.src.spec.block;
+  if (blk) return blockBase(blk.cells, W, H, o.src.spec.pal, o.maxColors);
   const cw = Math.max(W * 3, Math.min(1200, Math.round(o.wcm * 22)));
   const ch = Math.max(H * 3, Math.round((cw * o.hcm) / o.wcm));
   const src = mk(cw, ch);
-  const sx0 = src.getContext("2d")!;
-  if (o.src.kind === "image") {
-    const im = o.src.img, ar = cw / ch, iar = im.width / im.height;
-    let sw, sh, sx, sy;
-    if (iar > ar) { sh = im.height; sw = sh * ar; sx = (im.width - sw) / 2; sy = 0; }
-    else { sw = im.width; sh = sw / ar; sx = 0; sy = (im.height - sh) / 2; }
-    sx0.fillStyle = "#fff"; sx0.fillRect(0, 0, cw, ch);
-    sx0.drawImage(im, sx, sy, sw, sh, 0, 0, cw, ch);
-  } else drawDesign(src, { ...o.src.spec, wcm: o.wcm });
+  drawDesign(src, { ...o.src.spec, wcm: o.wcm });
 
   // resample: hạ dần ½ về lưới 3× rồi bỏ phiếu đa số mỗi ô, tránh màu lai ở mép
   const F = 3;
@@ -92,24 +114,7 @@ export function buildProject(o: BuildInput): Project {
   const sm = mk(W * F, H * F), smx = sm.getContext("2d", { willReadFrequently: true })!;
   smx.imageSmoothingQuality = "high"; smx.drawImage(cur, 0, 0, W * F, H * F);
   const data = smx.getImageData(0, 0, W * F, H * F).data;
-  const mask: boolean[][] = o.frame?.mask ?? [];
-  for (let r = 0; r < H && !o.frame; r++) {
-    const row: boolean[] = [];
-    for (let c = 0; c < W; c++) row.push(insideShape(pc.shape, (c + 0.5) / W, (H - 1 - r) / (H - 1)));
-    mask.push(row);
-  }
-  // Khối kho: nền trơn + hoa văn rải kín còn chỉnh được, không qua giảm màu (lưới khối đã là chỉ số màu sợi)
-  const blk = o.src.kind === "design" ? o.src.spec.block : null;
-  const q = blk ? blockBase(blk.cells, W, H, o.src.kind === "design" ? o.src.spec.pal : [], o.maxColors) : quantize(data, W, H, F, mask, o.maxColors);
-  const ribN = o.frame ? o.frame.ribN : pc.rib === "hem" ? Math.round(4 * G.rpc) : 2;
-  const base = { rib: pc.rib, ribN, H, W, mask };
-  return {
-    name: o.name, customer: o.customer, gauge: G.id, piece: pc.id, wcm: o.wcm, hcm: o.hcm, W, H,
-    base: q.base, rgb: q.pal, pal: q.pal.map(rgb2hex), names: q.pal.map(colorName), mask,
-    sbase: stitchBase(base), rib: pc.rib, ribN, inside: mask.flat().filter(Boolean).length,
-    origin: o.src.label, motif: o.src.kind === "design" ? o.src.spec.motif : undefined,
-    motifs: blk ? [fillFromBlock(blk, W, q.pal.length)] : [], shape: o.shape,
-  };
+  return quantize(data, W, H, F, mask, o.maxColors);
 }
 
 /** Nền trơn cho mẫu dựng từ khối kho; bảng màu cắt về số màu khối dùng, tối đa K màu. */

@@ -9,6 +9,7 @@ Luật file khách (17/12): `customer/` (pm.zip, G0.x) được commit (repo pri
 | Mã | Việc | Hiện trạng |
 |---|---|---|
 | AO-3D | Màn Áo 3D: mặc thử áo cổ tròn trên ma nơ canh, dùng chung dữ liệu với Studio (David 22/12) | `lib/garment/`, `GarmentView.tsx`; ma nơ canh nam, nữ S–XL; đọc hoa văn từ ảnh. Lưu và mở ở Thư viện (nhãn Vẽ 3D / Vẽ kỹ thuật), dùng kho họa tiết, tự chèn mũi bắt sợi, kiểm cả áo, xuất cả áo kèm bo cổ (`POST /api/export/garment`). Chi tiết: `docs/ky-thuat/17-ao-3d.md`. Còn: rải kín hoa văn, cò sợi thống nhất cả áo, ảnh áo thật, mật độ và độ co giãn đo từ vải, mở `.DAT` trong KnitPaint |
+| ANH-LUOI | Ảnh ra lưới bằng engine máy chủ (David 23/12) | `engine/color_vote.py`, `lib/knit/photoGrid.ts`: Tạo mẫu mới từ ảnh gọi `/api/grid/from-image`, không có máy chủ thì báo lỗi; hình tự vẽ từ mô tả vẫn dựng trên trình duyệt. Chi tiết `docs/ky-thuat/04` mục 1, 4. Còn: chưa thử ảnh áo len thật; hai màu cùng sắc sáng tối gần nhau trên ảnh chụp có thể bị nhập; kho họa tiết từ ảnh và đọc ảnh ở Áo 3D chưa đổi |
 | XUAT-DAT | Studio xuất `.DAT` đủ lớp màu và lớp mũi (22/12) | `engine/dat_layers.py`: mỗi màu một hàng vẽ, R3 = cò; phiếu đếm từ file đọc lại (`docs/ky-thuat/03-dinh-dang-file.md` mục 2.7). Còn: mở và Auto Process trong KnitPaint; mặt sau và Option Line khác R3 do thợ đặt; `autoTuck` luôn dùng mã 11 kể cả kim nền mã 2 (AG-023) |
 | NHAP | Tự lưu nháp Tạo mẫu mới và Studio (22/12) | IndexedDB trên trình duyệt: `lib/knit/drafts.ts`, `components/useDrafts.ts`. Không thay nút Lưu; không giữ lịch sử hoàn tác; hai tab cùng mở thì tab ghi sau thắng |
 | P1–P6 | Tuần 2: ghi và đọc `.DAT`, font 12G, ghi chữ bo cổ, kiểm trước khi lên máy, bộ file buổi xưởng | Đã merge (PR #169, #172, #173, #195, #199, `engine/workshop_pack.py`). Còn: chạy trên `.DAT` bo cổ cũ đã dệt đạt, mở trong KnitPaint, dệt |
@@ -28,7 +29,7 @@ Luật file khách (17/12): `customer/` (pm.zip, G0.x) được commit (repo pri
 | TACH-MANH | Mỗi mảnh một file `.DAT` | `engine/dat_split.py`, API `/api/dat/split`, nút ở Thư viện › Sửa .DAT có sẵn (22/12); ghi chữ và `workshop_pack` cũng chỉ ra một mảnh; gói BMP từ chối lưới có nhiều mảnh rời. 12 `.DAT` cũ ra 108 file, không mất ô. Còn: mở và Auto Process trong KnitPaint. Chi tiết `docs/ky-thuat/03-dinh-dang-file.md` mục 2.5 |
 | MANH-HV | Mảnh tự tính, hoa văn dễ chỉnh (David 22/12) | Số đo → hình thân, tay, cổ, bo thẳng vào Studio (`POST /api/shaping/pieces`, `pieceShape.ts`); 12G gập từng nấc theo 12 `.DAT` đã dệt đạt (`docs/ky-thuat/03` mục 2.3b); sửa lỗi tay hẹp một nửa. Hoa văn là vật thể (`motif.ts`): kéo dời, phóng thu, lặp, đổi màu, đổi size giữ chỗ. Còn: dệt thật cuối tuần xác minh; chưa có số thật 7G; mật độ và bảng size vẫn tạm. 22/12 khớp prototype nốt: Kho họa tiết lọc theo nguồn; Nhảy size có "Tùy chỉnh size" (nhập kim từng size, đúng nguyên chu kỳ, ra qua `/dat/resize`; mặc định vẫn là gợi ý); Kết nối AI chia 2 tab Đang dùng / Danh sách module (lọc Chữ, Hình). Prototype còn khác app: bảng module dạng bảng, "Mảnh AI nhận ra" khi nạp .DAT (chờ David chấm nhãn `piece_kinds`) |
 
-Test gần nhất: `pytest -q` 1096 pass, 2 skip, 1 xfail (23/12); G1-EVAL 20/20 hai vòng; bộ câu gõ tự do 20/20 + 4/4 (`docs/test-log/tu-do-eval.md`); frontend lint, 165 test, build pass (23/12).
+Test gần nhất: `pytest -q` 1112 pass, 2 skip, 1 xfail (23/12); G1-EVAL 20/20 hai vòng; bộ câu gõ tự do 20/20 + 4/4 (`docs/test-log/tu-do-eval.md`); frontend lint, 170 test, build pass (23/12).
 
 ## Việc tiếp theo
 
@@ -39,7 +40,7 @@ Test gần nhất: `pytest -q` 1096 pass, 2 skip, 1 xfail (23/12); G1-EVAL 20/20
 2. David: gom `.DAT` cũ có hoa văn hình (tuần lộc, cây thông, chữ Noel...), nạp ở Thư viện › Kho họa tiết › Cắt họa tiết từ .DAT cũ (hoặc `python -m app.library.motifs import-dat THƯ_MỤC --gauge 12G`), đặt tên từng khối.
 3. Máy xưởng: tải model ONNX (`scripts/rag/fetch_models.py`) để bật tìm theo nghĩa cho cả kho tri thức và kho họa tiết.
 4. Hồ sơ bài dệt và bộ luật kiểm (David duyệt 23/12), làm đúng thứ tự, mỗi bước một luồng: bước 0 ghim mật độ và ngưỡng vào mẫu đã lưu (merge trước 26/12); bước 1 một bộ luật ba mức; bước 2 hồ sơ `program.json` và bảng sợi, gồm một dự án đủ 5 mảnh áo; bước 3 Studio và Áo 3D lưu, xuất theo hồ sơ (bước 1–3 trước 10/01). Chưa merge bước 0 thì KHÔNG đổi mật độ trong `presets/machines.json`: áo đã lưu ở màn Áo 3D sẽ đổi lưới. Không thêm tính năng Áo 3D tới khi xong bước 3. Thiết kế, chỗ sửa trong code: https://claude.ai/artifact/BSqgqEcjGAh4oPCW8GAsXq (mục 6, 8).
-   Kế hoạch tới G1 còn lại (David duyệt 22/12): tuần 28/12 UI-013, chỉnh ngưỡng; tuần 04/01 màn cho nhân viên mẫu, UI-011. UI-012: phần kiểm lỗi vào bước 1, phần dựng lưới sau G1. Danh sách và tiêu chí: https://claude.ai/artifact/6a8GCwgxmTFHnxuYDnMrwS
+   Kế hoạch tới G1 còn lại (David duyệt 22/12): tuần 28/12 UI-013, chỉnh ngưỡng; tuần 04/01 màn cho nhân viên mẫu, UI-011. UI-012: phần kiểm lỗi vào bước 1, phần dựng lưới xong 23/12. Danh sách và tiêu chí: https://claude.ai/artifact/6a8GCwgxmTFHnxuYDnMrwS
 5. Chờ David duyệt: bản nháp bộ luật chung tầng tài khoản `docs/bo-luat-chung/` (16/12).
 6. Mọi tính năng Bộ não làm thử trước trên tab Bộ não AI của Dash Knit (David 20/12).
 

@@ -5,7 +5,7 @@ Bản 1.0, 07/12/2026 19:00 (giờ VN), theo mã nguồn trên `main` (`b933147`
 > **Ý chính**
 > - AI chỉ hiểu ý và tư vấn; lưới, kiểm lỗi, BMP luôn do engine tất định tạo ra.
 > - Engine Python chạy theo thứ tự cố định: về lưới (K2) → giảm màu (K3) → khử nhiễu (K6, K7) → ép số màu/hàng (K5) → kiểm float (K8) → xuất.
-> - Hiện có 2 engine: engine Python K2–K8 (API + pytest, Web UI chưa nối) và engine trên trình duyệt (`frontend/src/lib/knit/engine.ts`) mà Web UI đang dùng; nối UI sang `/api/grid/from-image` dự kiến tuần 3 (21–27/12/2026).
+> - Ảnh ra lưới do engine Python làm (`POST /api/grid/from-image`), Web UI đã gọi từ 23/12/2026. Engine trên trình duyệt (`frontend/src/lib/knit/engine.ts`) còn lo hình tự vẽ từ mô tả, khử chấm lẻ, kiểm sợi dài và sửa tay tức thời.
 > - Lỗi có 3 mức: Lỗi, Cảnh báo, Cần xác minh (vượt ngưỡng còn là số tạm).
 > - Mỗi mẫu là một thư mục file; SQLite chỉ là chỉ mục, hỏng thì dựng lại.
 > - Hết đóng băng tính năng từ 15/12/2026 (David gỡ c18). Tuần 15–18/12 chỉ làm việc phần mềm trong [kế hoạch tuần 2](../g0/ke-hoach-tuan-2-phan-mem-truoc-xuong.md); cuối tuần xuống xưởng.
@@ -22,12 +22,12 @@ Bản 1.0, 07/12/2026 19:00 (giờ VN), theo mã nguồn trên `main` (`b933147`
 
 Nguyên tắc: AI chỉ hiểu ý và tư vấn; lưới, kiểm lỗi, BMP luôn do engine tất định. Máy chủ kiểm lại giới hạn cứng trước khi ghi file; trình duyệt cũng kiểm (`frontend/src/lib/knit/checks.ts`) để phản hồi nhanh.
 
-**Hiện trạng: 2 engine** (David duyệt ghi nhận 09/12, AG-039; không đổi code trước G0):
+**Hiện trạng: 2 engine** (ranh giới từ 23/12/2026, UI-012; trước đó AG-039):
 
 | Engine | Ở đâu | Ai dùng | Cách làm |
 |---|---|---|---|
-| Engine Python K2–K8 | `backend/engine/`, gọi qua `POST /api/grid/from-image` (`app/api/grid.py`, `image_to_grid`) | API và `pytest`; `POST /api/ai/image/generate` cũng chạy `image_to_grid` nhưng Web UI chỉ lấy ảnh `image`, bỏ qua trường `engine` | Mục 3, 4: Bilateral + `INTER_AREA`, CIELAB K-Means++, CCA, lọc Mode, ép màu/hàng theo hàng |
-| Engine trình duyệt | `frontend/src/lib/knit/engine.ts` (`buildProject`, gọi từ `ProcessingView`) | **Web UI hiện tại** (ảnh tải lên, ảnh AI, mẫu sinh sẵn) | Canvas hạ dần ½ về lưới 3× rồi lấy màu đa số mỗi ô; gom màu theo khoảng cách RGB (histogram 4 bit/kênh); CCA `denoise` port đúng `denoise.remove_small_clusters` (tối đa 4 lượt, cụm nhỏ nhất trước; AG-011); **không** có Bilateral, CIELAB, lọc Mode (K7) hay ép màu/hàng (K5) theo từng hàng |
+| Engine Python K2–K8 | `backend/engine/`, gọi qua `POST /api/grid/from-image` (`app/api/grid.py`, `image_to_grid`) | **Tạo mẫu mới từ ảnh** (tải lên, Image AI, vùng tách, biến tấu mẫu thư viện) qua `lib/knit/photoGrid.ts`: gửi `rows`, `mask`, tắt K5–K7; mất kết nối thì báo lỗi, không tự lùi về engine trình duyệt. `POST /api/ai/image/generate` cũng chạy `image_to_grid` nhưng Web UI chỉ lấy ảnh `image` | Mục 3, 4 |
+| Engine trình duyệt | `frontend/src/lib/knit/engine.ts` | Hình tự vẽ từ mô tả (`drawDesign`); 3 phương án, Studio, kiểm sợi dài | Canvas hạ dần ½ về lưới 3× rồi lấy màu đa số mỗi ô; gom màu theo RGB; CCA `denoise` port đúng `denoise.remove_small_clusters` (AG-011) |
 
 **Bộ luật kiểm lỗi** (AG-011, Python `engine/locate.py` là chuẩn; cùng ca `tests/shared/knit_check_cases.json`, `denoise_cases.json`, so bằng `scripts/eval/compare_py_ts_checks.py`):
 
@@ -38,7 +38,7 @@ Nguyên tắc: AI chỉ hiểu ý và tư vấn; lưới, kiểm lỗi, BMP luô
 | Lưới rỗng | Engine trả `[]`, API chặn 422 (AG-008) | Lỗi chặn |
 | Lớp mũi `S`: tuck `11`/`12` liền nhau (`adjacent_tuck`), bo 1×1 lệch (`ribBad`) | Không (engine không nhận lớp mũi) | Chỉ ở TS |
 
-Web UI cũng chưa gọi `/api/grid/*`, `/api/subpatterns` (Studio dùng 5 mẫu dấu cứng `STAMPS`), `/api/library`, `/api/export/pack`, `/api/export/techsheet` (mục 10); màn Xuất xưởng chỉ gọi `POST /api/export/package` với lưới do trình duyệt dựng. Kết quả lưới trên giao diện vì vậy có thể khác kết quả API với cùng ảnh. Nối Web UI sang `/api/grid/from-image` để ảnh chụp thật dùng K2–K7 dự kiến làm **sau G0**.
+Web UI chưa gọi `/api/grid/check`, `/api/subpatterns` (Studio dùng 5 mẫu dấu cứng `STAMPS`), `/api/library`, `/api/export/pack`, `/api/export/techsheet` (mục 10); màn Xuất xưởng gọi `POST /api/export/package` với lưới do trình duyệt giữ.
 
 ## 2. Mô hình dữ liệu
 
@@ -56,8 +56,7 @@ Thứ tự thực thi thật của engine Python (`backend/app/api/grid.py`, `im
 
 | Bước | Module | Yêu cầu | Việc |
 |---|---|---|---|
-| 1 | `resample.py` | K2 | Bù tỷ lệ cỡ kim, đưa ảnh về lưới (thu sơ bộ, Bilateral, `INTER_AREA`) |
-| 2 | `quantize.py` | K3 | Giảm màu CIELAB (`quantize_lab`), rồi `merge_similar_colors` gộp màu gần nhau (ΔE mặc định 10; 0 = bỏ qua) |
+| 1, 2 | `color_vote.py` (`image_to_labels`) | K2, K3 | Bù tỷ lệ cỡ kim, giữ 4 × 4 điểm mỗi mũi, Bilateral, tách màu CIELAB, mỗi mũi lấy màu đa số; hai màu cách nhau dưới `merge_delta_e` (ΔE, mặc định 10) coi là một |
 | 3 | `denoise.py` | K6, K7 | Khử cụm nhỏ, lọc Mode giữ nét (bật/tắt bằng `denoise`, `smooth`) |
 | 4 | `quantize.py` | K5 | Ép số màu/hàng `enforce_row_color_limit` (bật/tắt bằng `enforce_row_limit`), rồi đánh số lại bảng màu |
 | 5 | `float_check.py`, `locate.py` | K8 | Quét float, gom lỗi có vị trí (`check_grid`) |
@@ -67,15 +66,15 @@ Thứ tự thực thi thật của engine Python (`backend/app/api/grid.py`, `im
 
 Module ngoài pipeline: `commands.py` (4 lệnh KnitPaint + kẻ nét), `subpatterns.py` (mẫu con), `shaping.py` (SH1), `preview.py` (ảnh xem trước nearest, không làm mịn).
 
-![Hình 4.1. Engine chạy thật trên một ảnh thử tự tạo (nền đỏ, hình ê-líp kem, sao navy, dải vàng, cộng nhiễu như ảnh chụp). Từ trái sang: ảnh vào; K2 về lưới 72 kim × 86 hàng (mật độ 7G tạm); K3 giảm còn 4 màu; K5 ép tối đa 3 màu/hàng rồi K6, K7 khử nhiễu, khung đỏ là các đoạn float dài hơn 4 kim do K8 báo (122 đoạn, phần lớn là sợi kem và navy trôi qua hình sao). Hình cho thấy vì sao ảnh nhiều mảng xen nhau cần kiểu mặt sau khác hoặc chỉnh mẫu. Hình dựng bằng `scripts/docs/build_ky_thuat_figures.py` theo thứ tự cũ (K5 trước K6, K7); API hiện chạy K5 sau cùng như bảng trên.](hinh/pipeline-engine.png)
+![Hình 4.1. Engine chạy thật trên một ảnh thử tự tạo (nền đỏ, hình ê-líp kem, sao navy, dải vàng, cộng nhiễu như ảnh chụp). Từ trái sang: ảnh vào; K2 về lưới 72 kim × 86 hàng (mật độ 7G tạm); K3 giảm còn 4 màu; K5 ép tối đa 3 màu/hàng rồi K6, K7 khử nhiễu, khung đỏ là các đoạn float dài hơn 4 kim do K8 báo (122 đoạn, phần lớn là sợi kem và navy trôi qua hình sao). Hình cho thấy vì sao ảnh nhiều mảng xen nhau cần kiểu mặt sau khác hoặc chỉnh mẫu. Hình dựng bằng `scripts/docs/build_ky_thuat_figures.py` theo cách cũ (K2, K3 kiểu 1 điểm/mũi; K5 trước K6, K7); API hiện chạy như bảng trên.](hinh/pipeline-engine.png)
 
 ## 4. Thuật toán
 
 | Mã | Cách làm (theo code) | Tham số | Trạng thái |
 |---|---|---|---|
 | K1 | Hồ sơ máy theo preset (mục 9). Kiểm khổ theo `usable_needles` nếu có, không thì `bed_needles`; lưới rộng hơn bị chặn khi xuất | file 01 mục 5 | Có; số liệu `pending_workshop` |
-| K2 | Ảnh lớn hơn `PRESHRINK` (4) × lưới đích thì thu sơ bộ bằng `cv2.resize(..., INTER_AREA)` về ≤ `4·rows × 4·needles`; rồi `cv2.bilateralFilter(d=5, sigmaColor=40, sigmaSpace=5)`; cuối cùng `cv2.resize(..., INTER_AREA)` về `rows × needles`. Số hàng từ số kim theo tỉ lệ mật độ (file 01 mục 1.3) | | Có, có test |
-| K3 | Đổi sang CIELAB (`cv2.COLOR_RGB2LAB`, không dùng OKLab), `KMeans(init="k-means++", n_init=4)`; bỏ cụm rỗng; **không dithering**; không có trọng số biên | K = 2–8 | Có |
+| K2 | `color_vote._to_sub`: kéo ảnh về `4·rows × 4·needles` (`INTER_AREA` khi thu, `INTER_LINEAR` khi phóng), `cv2.bilateralFilter(d=5, sigmaColor=30, sigmaSpace=3)`. Ảnh phẳng (≤ 16 màu) dùng `INTER_NEAREST`, không lọc, giữ đúng từng màu. Không gửi `rows` thì số hàng tính theo tỉ lệ mật độ (file 01 mục 1.3); có `rows` thì ảnh kéo vừa khít, nơi gọi tự cắt theo hình mảnh | | Có, có test |
+| K3 | `color_vote.image_to_labels`: CIELAB, `KMeans(init="k-means++", n_init=2)` ra 14 sắc độ; nhập các sắc độ của cùng màu khi ranh giới là chuyển dần (ánh sáng), không phải mép hình; bỏ màu lai ở mép (gần như không có lõi, giáp cả hai màu gốc); chọn tối đa K màu theo độ khác và diện tích, chỉ tính trong hình mảnh; hình có màu ngoài K không bị gán vào đúng màu bao quanh nó; mỗi mũi lấy màu chiếm nhiều điểm nhất. **Không dithering**. Giới hạn: hai màu cùng sắc, sáng tối gần nhau trên ảnh chụp không đều sáng có thể bị nhập làm một | K = 2–8 | Có, có test |
 | K4 | `map_to_yarn_palette`: gán màu gần nhất theo ΔE | | Có hàm, chưa nối API/UI (hoãn: xưởng không có bảng mã màu cố định) |
 | K5 | `colors_per_row`, `enforce_row_color_limit`: hàng vượt Krow thì gộp màu thừa về màu gần nhất. Trong `image_to_grid` chạy **sau** K6, K7 | Krow | Có |
 | K6 | CCA 4-lân cận tìm cụm cùng màu nhỏ hơn Amin, gộp vào màu bao quanh nhiều nhất | Amin 1–6 | Có |
@@ -144,7 +143,7 @@ Cột "Web UI gọi" đối chiếu `frontend/src/lib/api.ts` ngày 09/12 (AG-03
 
 | Nhóm | Đường dẫn | Web UI gọi |
 |---|---|---|
-| Lưới | `POST /api/grid/from-image`, `POST /api/grid/check` (nhận `back_style`) | Chưa (UI dựng lưới bằng engine trình duyệt, mục 1) |
+| Lưới | `POST /api/grid/from-image` (nhận thêm `rows`, `mask`), `POST /api/grid/check` (nhận `back_style`) | `from-image` (Tạo mẫu mới từ ảnh, 23/12); `check` chưa |
 | Xuất | `POST /api/export/package`, `/techsheet`, `/pack` | `package` (màn Xuất xưởng); `techsheet`, `pack` chưa |
 | Lệnh | `POST /api/commands/apply`, `/plan`; `GET /api/commands/tools` | `apply`, `plan` |
 | Máy | `GET /api/machines`, `GET /api/machines/{preset_id}` | `GET /api/machines` |

@@ -101,6 +101,20 @@ export function toGauge(m: MachinePreset): GaugeInfo {
   };
 }
 
+/* ---------------- Ảnh → lưới (engine máy chủ, K2-K3) ---------------- */
+/** `mask`: chuỗi 0/1 từ hàng trên cùng. Tắt khử nhiễu và ép màu mỗi hàng: 3 phương án tự làm hai việc này theo mức riêng. */
+export function gridFromImage(image: Blob, o: { gauge: GaugeId; needles: number; rows: number; mask: string; colors: number }, signal?: AbortSignal) {
+  const fd = new FormData();
+  fd.append("file", image, "nguon.png");
+  fd.append("preset_id", o.gauge);
+  fd.append("needles", String(o.needles));
+  fd.append("rows", String(o.rows));
+  fd.append("mask", o.mask);
+  fd.append("n_colors", String(o.colors));
+  for (const k of ["enforce_row_limit", "denoise", "smooth"]) fd.append(k, "false");
+  return req<{ needles: number; rows: number; palette: string[]; grid: number[][] }>("/api/grid/from-image", { method: "POST", body: fd, signal });
+}
+
 /* ---------------- AI ---------------- */
 export interface Understood { field: string; label: string; source: string }
 /** Một khối trong kho họa tiết hợp với câu mô tả (backend app/ai/intent.py BlockMatch). */

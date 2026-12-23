@@ -6,10 +6,11 @@ import io
 from typing import Literal
 
 import numpy as np
+from engine.color_vote import image_to_labels
 from engine.denoise import mode_filter_preserve_lines, remove_small_clusters
 from engine.locate import CheckLimits, check_grid, summarize
-from engine.quantize import enforce_row_color_limit, merge_similar_colors, quantize_lab
-from engine.resample import grid_size_for_image, resample_to_grid
+from engine.quantize import enforce_row_color_limit
+from engine.resample import grid_size_for_image
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from PIL import Image
 from pydantic import BaseModel, Field
@@ -20,6 +21,7 @@ router = APIRouter(prefix="/api", tags=["grid"])
 
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 MAX_NEEDLES = 1000
+MAX_ROWS = 2000
 MAX_GRID_CELLS = 400_000
 MAX_IMAGE_PIXELS = 40_000_000
 Image.MAX_IMAGE_PIXELS = MAX_IMAGE_PIXELS * 2  # PIL tự chặn bom giải nén ở 2× ngưỡng
@@ -41,24 +43,34 @@ def grid_from_image(
     file: UploadFile = File(...),
     preset_id: str = Form(...),
     needles: int = Form(..., ge=1, le=MAX_NEEDLES, description="Số kim (bề ngang lưới)"),
+    rows: int | None = Form(None, ge=1, le=MAX_ROWS, description="Số hàng; bỏ trống thì tính theo tỷ lệ ảnh"),
+    mask: str | None = Form(None, description="Hình mảnh: chuỗi 0/1 dài rows × needles, từ hàng trên cùng"),
     n_colors: int = Form(4, ge=1, le=16),
     merge_delta_e: float = Form(10.0, ge=0),
     enforce_row_limit: bool = Form(True),
     denoise: bool = Form(True),
     smooth: bool = Form(True, description="Mode filter 3×3 giữ nét liền (K7)"),
 ) -> dict:
-    """Ảnh → lưới màu theo cỡ kim. Số hàng tự tính theo tỷ lệ ảnh và tỷ lệ mũi của preset."""
+    """Ảnh → lưới màu theo cỡ kim. Không gửi rows thì số hàng tính theo tỷ lệ ảnh và tỷ lệ mũi của preset;
+    có rows thì ảnh được kéo vừa khít rows × needles (nơi gọi đã cắt ảnh theo hình mảnh)."""
     preset = _preset_or_404(preset_id)
     data = file.file.read(MAX_UPLOAD_BYTES + 1)  # def (threadpool) để không chặn event loop
     if len(data) > MAX_UPLOAD_BYTES:
         raise HTTPException(status_code=413, detail="Ảnh quá lớn (tối đa 10 MB)")
     if not data:
         raise HTTPException(status_code=400, detail="File rỗng")
-    return image_to_grid(data, preset, needles, n_colors, merge_delta_e, enforce_row_limit, denoise, smooth)
+    shape = None
+    if mask is not None:
+        if rows is None or len(mask) != rows * needles or set(mask) - {"0", "1"}:
+            raise HTTPException(status_code=422, detail="Hình mảnh không khớp số kim × số hàng")
+        shape = (np.frombuffer(mask.encode("ascii"), np.uint8) == ord("1")).reshape(rows, needles)
+    return image_to_grid(data, preset, needles, n_colors, merge_delta_e, enforce_row_limit, denoise, smooth,
+                         rows, shape)
 
 
 def image_to_grid(data: bytes, preset, needles: int, n_colors: int = 4, merge_delta_e: float = 10.0,
-                  enforce_row_limit: bool = True, denoise: bool = True, smooth: bool = True) -> dict:
+                  enforce_row_limit: bool = True, denoise: bool = True, smooth: bool = True,
+                  rows: int | None = None, mask: np.ndarray | None = None) -> dict:
     """Engine lưới cho mọi ảnh (ảnh tải lên, ảnh Image AI): giảm màu, khử nhiễu, ép cò sợi, kiểm float."""
     try:
         pil = Image.open(io.BytesIO(data))
@@ -79,14 +91,13 @@ def image_to_grid(data: bytes, preset, needles: int, n_colors: int = 4, merge_de
         raise HTTPException(status_code=400, detail="Không đọc được ảnh (hỏng hoặc sai định dạng)")
 
     d = preset.density_per_10cm
-    n, rows = grid_size_for_image(img.shape[1], img.shape[0], needles, d.wales, d.courses)
+    n = needles
+    if rows is None:
+        n, rows = grid_size_for_image(img.shape[1], img.shape[0], needles, d.wales, d.courses)
     if n * rows > MAX_GRID_CELLS:
         raise HTTPException(status_code=422, detail="Lưới quá lớn, giảm số kim")
 
-    small = resample_to_grid(img, n, rows)
-    grid, palette = quantize_lab(small, n_colors)
-    if merge_delta_e > 0:
-        grid, palette = merge_similar_colors(grid, palette, merge_delta_e)
+    grid, palette = image_to_labels(img, n, rows, n_colors, merge_delta_e, mask)
     limits = CheckLimits.from_preset(preset, check_width=True)
     # Khử nhiễu (K6, K7) trước, ép số màu/hàng (K5) sau cùng để không bị lọc làm vượt cò sợi.
     if denoise:

@@ -63,8 +63,8 @@ export function inspect(key: PartKey, doc: Doc, G: GaugeInfo, t: TFn = tvi): Fab
 const COUNT: Partial<Record<PartKey, number>> = { sleeve: 2 };
 const NAMES: Record<PartKey, string> = { front: "Thân trước", back: "Thân sau", sleeve: "Tay", collar: "Bo cổ" };
 /** Nội dung gói xuất của một mảnh, cùng khuôn với màn Xuất xưởng. Phiếu cho thợ luôn là tiếng Việt. */
-export function packageOf(f: Fabric, g: Garment, code: string, machine: string): PackageIn & { count: number } {
-  const { P, set, yarn } = f.doc, { calc } = f, k = calc.k, count = COUNT[f.key] ?? 1;
+export function packageOf(f: Fabric, g: Garment, code: string, machine: string, count = COUNT[f.key] ?? 1): PackageIn & { count: number } {
+  const { P, set, yarn } = f.doc, { calc } = f, k = calc.k;
   const uncut = P.shape?.neck?.some(([r, a, b]) => P.mask[r]?.[(a + b) >> 1]); // kiểu khối (12G) để nguyên cổ, chỉ có đường khoét
   const notes = [...(count > 1 ? [`Dệt ${count} chiếc.`] : []), ...(f.key === "collar" ? ["Bo cổ: bo 1×1 dệt phẳng, cỡ và cách ráp là số tạm, chờ xưởng."] : uncut ? ["Cổ chưa khoét trong file .DAT: khoét theo đường cổ của mảnh khi ráp (số tạm)."] : [])];
   return {

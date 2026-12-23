@@ -1,0 +1,5 @@
+{
+  "_doc": "Bảng sợi của hồ sơ bài dệt (David duyệt 23/12/2026, spec A5): cò gán cho màu theo thứ tự này, sợi nền trước. Chỉ áp cho mẫu có hồ sơ mới; mẫu cũ giữ cò = thứ tự màu + 1. Đọc bằng backend/engine/program.py.",
+  "colors": { "value": [5, 4, 3, 2], "pending_workshop": true, "source": "12 mẫu .DAT đã dệt đạt: cò 5 dùng nhiều nhất ở 101/107 mảnh; MAU 9 bốn màu dùng 5, 4, 3, 2. Chờ thợ trả lời x51, x52 trong Phiếu chốt" },
+  "reserved": { "value": [7, 8, 9], "pending_workshop": true, "source": "Sợi thải và sợi phụ: cò 8 có ở cả 107 mảnh cũ. Không tự gán cho màu" }
+}

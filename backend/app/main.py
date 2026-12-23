@@ -19,6 +19,7 @@ from app.api import (
     library,
     machines,
     motifs,
+    programs,
     projects,
     settings,
     shaping,
@@ -65,6 +66,7 @@ app.include_router(machines.router)
 app.include_router(grid.router)
 app.include_router(ai.router)
 app.include_router(projects.router)
+app.include_router(programs.router)
 app.include_router(export.router)
 app.include_router(library.router)
 app.include_router(subpatterns.router)

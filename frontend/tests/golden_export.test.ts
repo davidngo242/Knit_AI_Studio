@@ -10,6 +10,7 @@ import { compose, strayHand, gridKey, newItem } from "@/lib/garment/garment";
 import { garmentFromRecord, isSaved } from "@/lib/garment/kho";
 import { densityAsk, openPiece, sendPiece, sentNote, specOf } from "@/lib/garment/link";
 import { KEYS, loadSet } from "@/lib/garment/pieces";
+import { programOfGarment } from "@/lib/garment/program";
 import type { Garment } from "@/lib/garment/types";
 import { computeGrid } from "@/lib/knit/engine";
 import { docFromRecord } from "@/lib/knit/docio";
@@ -17,6 +18,7 @@ import { handCells } from "@/lib/knit/handwork";
 import { packageOfDoc } from "@/lib/knit/package";
 import { noDensity } from "@/lib/knit/pieceShape";
 import { OLD_PINS, pinned, pinsOf } from "@/lib/knit/pins";
+import { programOfDoc, unpackLayer } from "@/lib/knit/program";
 import type { Doc, GaugeId, GaugeInfo } from "@/lib/knit/types";
 
 type Gauges = Record<GaugeId, GaugeInfo>;
@@ -51,10 +53,11 @@ after(() => { globalThis.fetch = realFetch; });
 
 /* ---------- như app: mở mẫu rồi bấm xuất ---------- */
 const setOf = async (g: Garment, G: GaugeInfo) => { const spec = await specOf(g); return { spec, set: await loadSet(spec, Math.max(0, spec.sizes.indexOf(g.size)), pinned(G, g.pins)) }; };
-async function garmentPieces(g: Garment, gauges: Gauges): Promise<PackageIn[]> {
+async function fabrics(g: Garment, gauges: Gauges) {
   const G = gauges[g.gauge], { spec, set } = await setOf(g, G), collar = collarDoc(g, set, G, t);
-  return [...KEYS.map((k) => inspect(k, pieceDoc(g, k, spec, set, G, null, t), G)), inspect("collar", collar!, G)].map((f) => packageOf(f, g, "A1", "apex3"));
+  return [...KEYS.map((k) => inspect(k, pieceDoc(g, k, spec, set, G, null, t), G)), inspect("collar", collar!, G)];
 }
+const garmentPieces = async (g: Garment, gauges: Gauges): Promise<PackageIn[]> => (await fabrics(g, gauges)).map((f) => packageOf(f, g, "A1", "apex3"));
 const studioPiece = (doc: Doc, gauges: Gauges) => packageOfDoc(doc, computeGrid(doc.P, doc.set, doc.edits, doc.sedits), gauges[doc.P.gauge], { project_id: null, yarn_type: "Cotton", code: "A1", machine: "apex3", mockup_png: null });
 const exported = async (s: Sample, gauges: Gauges) => { server = gauges; return s.api === "garment" ? garmentPieces(garmentFromRecord(s.record), gauges) : [studioPiece(docFromRecord(s.record), gauges)]; };
 const sizeOf = (p: PackageIn) => `${p.grid[0].length} × ${p.grid.length}`;
@@ -115,4 +118,26 @@ test("Dời hoa văn trên áo: báo đúng số mũi sửa tay không còn dùn
   const res = await sendPiece(doc, moved, G, t);
   assert.equal(res.replaced, hand);
   assert.match(sentNote(res, t), /^20 mũi sửa tay cũ/);
+});
+
+test("Hồ sơ bài dệt của mẫu cũ: đúng lưới của gói xuất cũ, áo đủ 5 mảnh, mật độ theo mẫu", async () => {
+  server = trial;
+  const same = ["grid", "stitches", "base_stitches", "palette", "color_names", "yarn_codes", "back", "float_limit"] as const;
+  for (const n of NAMES) {
+    const s = sample(n), all = s.request.pieces ?? [s.request], g = s.api === "garment" ? garmentFromRecord(s.record) : null;
+    const body = g ? programOfGarment(g, await fabrics(g, trial), trial[g.gauge]) : programOfDoc(docFromRecord(s.record), trial[s.record.gauge as GaugeId]);
+    const want = g ? [0, 1, 2, 2, 3].map((i) => all[i]) : all, { wales, courses } = OLD_PINS[s.record.gauge as GaugeId]!;
+    if (g) assert.deepEqual(body.pieces!.map((p) => [p.id, p.name, p.count, p.size]), [["front", "Thân trước"], ["back", "Thân sau"], ["sleeve_l", "Tay trái"], ["sleeve_r", "Tay phải"], ["collar", "Bo cổ"]].map((x) => [...x, 1, g.size]));
+    assert.deepEqual(body.pins!.density, [wales, courses], n);
+    assert.equal(body.pieces!.length, want.length);
+    want.forEach((w, i) => { for (const k of same) assert.ok(JSON.stringify(body.pieces![i][k]) === JSON.stringify(w[k]), `${n}, ${w.piece}: ${k}`); });
+    assert.ok(body.pieces!.every((p) => !p.notes.some((x) => /^Dệt \d/.test(x))), "hai tay là hai mảnh, không ghi dệt 2 chiếc");
+    if (process.env.PROGRAM_OUT) fs.writeFileSync(`${process.env.PROGRAM_OUT}/${n}.json`, JSON.stringify({ record: s.record, body }));
+  }
+});
+
+test("Lớp lưới trong hồ sơ: trình duyệt đọc ra cùng lưới với máy chủ, file hỏng thì báo", () => {
+  const f = JSON.parse(raw("../program_layers.json").toString());
+  for (const c of f.cases) assert.deepEqual(unpackLayer(c.packed), c.grid);
+  for (const b of f.broken) assert.throws(() => unpackLayer(b));
 });

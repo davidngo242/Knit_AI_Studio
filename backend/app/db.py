@@ -5,6 +5,8 @@ Dữ liệu gốc là thư mục file, SQLite chỉ là chỉ mục:
     <thư mục thư viện>/
         <tên-mẫu>-<id>/
             pattern.json     lưới, bảng màu, thông số (dữ liệu gốc)
+            program.json     hồ sơ bài dệt (engine.program); mẫu cũ chưa có
+            log.jsonl        nhật ký hồ sơ: mỗi dòng một lần lưu hoặc xuất
             thumb.png        ảnh thu nhỏ
             exports/         gói .zip đã xuất (BMP, phiếu thông số...)
             .lock            khóa mẫu: máy nào đang mở
@@ -38,10 +40,13 @@ import uuid
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
+from typing import Any
 
 REPO_BACKEND = Path(__file__).resolve().parents[1]
 LEGACY_DB_PATH = REPO_BACKEND / "data" / "knitai.db"
 PATTERN_FILE = "pattern.json"
+PROGRAM_FILE = "program.json"
+LOG_FILE = "log.jsonl"
 THUMB_FILE = "thumb.png"
 LOCK_FILE = ".lock"
 TRASH_DIR = ".trash"
@@ -433,6 +438,30 @@ def save_export(pid: str, filename: str, content: bytes) -> Path | None:
     path = out / Path(filename).name
     path.write_bytes(content)
     return path
+
+
+# ---------- Hồ sơ bài dệt (program.json, log.jsonl) ----------
+
+def program_lock() -> threading.RLock:
+    """Giữ khi đọc rồi ghi hồ sơ, để hai lần lưu không đè nhau."""
+    return _write_lock
+
+
+def read_program(folder: Path) -> Any | None:
+    """Nội dung program.json; None nếu chưa có. File hỏng thì báo ValueError, không coi như chưa có (kẻo lần lưu sau ghi đè)."""
+    try:
+        return json.loads((folder / PROGRAM_FILE).read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return None
+
+
+def write_program(folder: Path, program: dict) -> None:
+    _atomic_write(folder / PROGRAM_FILE, json.dumps(program, ensure_ascii=False, separators=(",", ":")))
+
+
+def append_log(folder: Path, event: dict) -> None:
+    with (folder / LOG_FILE).open("a", encoding="utf-8") as f:
+        f.write(json.dumps({"at": time.time(), **event}, ensure_ascii=False, separators=(",", ":")) + "\n")
 
 
 # ---------- Khóa mẫu (cảnh báo mở ở máy khác) ----------

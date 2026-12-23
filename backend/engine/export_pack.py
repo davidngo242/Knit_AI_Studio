@@ -48,11 +48,14 @@ def build_package_sheet(
     origin: str = "",
     code_offset: int = 0,
     dat: dict | None = None,
+    carriers: list[int] | None = None,
 ) -> dict:
     """Sinh dữ liệu Tech Sheet (EX5): dòng máy, cỡ kim, mật độ, kim × hàng, bảng màu sợi, cảnh báo.
 
     ``dat``: số đếm đọc lại từ file .DAT của gói (file, lines, tucks, stitch_codes); khi có thì ``grid`` và
     ``float_count`` cũng phải là số đọc từ file đó.
+
+    ``carriers``: cò của từng màu theo bảng sợi của hồ sơ; thiếu thì cò = thứ tự màu + 1.
 
     ``grid`` dùng -1 cho ô ngoài hình mảnh. Số mũi mỗi màu đếm trên phần trong mảnh.
     """
@@ -66,7 +69,7 @@ def build_package_sheet(
             "bmp_code": i + code_offset,  # mã ghi trong BMP (G0: bắt đầu từ 1, 0 = ô trống)
             "hex": hx,
             "name": color_names[i] if i < len(color_names) else "",
-            "carrier": i + 1,
+            "carrier": (carriers[i] or "–") if carriers else i + 1,
             "yarn_code": yarn_codes[i] if i < len(yarn_codes) else "",
             "stitches": int((g == i).sum()),
         })

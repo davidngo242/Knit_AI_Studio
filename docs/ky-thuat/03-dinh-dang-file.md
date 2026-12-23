@@ -161,7 +161,7 @@ Một ô của bản vẽ chỉ chứa một mã mũi, không chứa màu. Lư�
 | Ô của màu đang vẽ | Mã mũi của lớp mũi (1, 2...) |
 | Ô của màu khác | 16 (miss), sợi đi sau |
 | Mũi bắt sợi 11/12 | Nằm ở hàng của sợi có quãng bỏ qua dài hơn ngưỡng; màu chính của kim đó giữ mũi nền. Kim mã 1 dùng 11, kim mã 2 dùng 12 (`02` mục 2.1) |
-| R3 | Chỉ số màu + 1 (màu 1 là 2...) |
+| R3 | Mẫu có hồ sơ theo bảng sợi: cò của sợi, nền 5 rồi 4, 3, 2 (mục 2.9). Mẫu cũ: chỉ số màu + 1 (màu đầu là 1) |
 | Cột Option Line khác | 0, thợ đặt |
 
 - **Bị từ chối:** mã 100–199, mã điều khiển từ 200 có trong bảng mã và mã dưới 100 ngoài bảng; hàng trống giữa mảnh; lưới có nhiều mảnh rời; lỗi đỏ của `dat_check`. Mã 2xx ngoài bảng là mục Vàng, ký nhận thì xuất được (AG-111). Mã 99 chỉ cảnh báo. Hàng trống ở đầu và cuối lưới bị cắt.
@@ -177,6 +177,27 @@ Một ô của bản vẽ chỉ chứa một mã mũi, không chứa màu. Lư�
 - **Chưa khóa ký:** đổi khổ, nhảy size, tách mảnh (bước Kiểm tra vẫn hiện mục Vàng); `/api/export/pack` (BMP cũ, màn hình không dùng).
 - Cách đo cũ giữ ở `backend/engine/old_checks.py` để đối chiếu; `tests/test_old_checks.py` chứng minh dòng vẽ của bản dùng chung giống bản cũ.
 - **Chưa kiểm chứng:** ngưỡng sợi dài (12G = 6, 7G = 4) và khe 13 kim là số tạm, chờ dải thử 26–27/12.
+
+### 2.9 Hồ sơ bài dệt `program.json` (23/12/2026)
+Nằm cạnh `pattern.json` trong thư mục mẫu, là bản gốc của bản dệt: từng mảnh × size, một bảng sợi cho cả mẫu. Khuôn và luật: `backend/engine/program.py`; đọc, lưu: `backend/app/library/programs.py`; API: `/api/projects/{id}/program`. Màn hình chưa dùng (bước 3).
+
+| Phần | Nội dung |
+|---|---|
+| `schema`, `rev` | Phiên bản khuôn (1) và số lần lưu. File có `schema` mới hơn app thì app từ chối đọc và không ghi đè |
+| `pins` | Cỡ kim, mật độ, ngưỡng đã dùng để tính lưới; `machine` (máy sẽ dệt), `codes` (bảng mã, hiện chỉ `knitpaint`) |
+| `yarns[]` | `id`, màu, tên, mã sợi, `carriers` (cò), `role` (nền, hoa văn, không còn dùng). Mã `id` giữ nguyên khi đổi màu, thêm bớt mảnh |
+| `pieces[]` | `id`, loại, tên, số chiếc, `sizes`: mỗi size một bản dệt. `form: layers` có lớp màu, lớp mũi, lớp mũi nền, `yarns` (sợi của từng chỉ số màu), mặt sau, ngưỡng, cm. `form: drawing` là mảnh của `.DAT` có sẵn: tên file, số mảnh, mã băm, không đổi sang lớp |
+| `params[]` | Cột lệnh máy theo khoảng hàng dệt: `col` (L1–L20, R1–R20), `rows` [đầu, cuối) đếm như lớp màu, `on` (`all`, `first`, `not_first`, `transfer`, mã sợi), `value` |
+| `edits[]` | Chỗ sửa ở bản dệt: `by`, `proposal`, `anchor`, `step`, `rev` |
+| `design`, `source`, `signs`, `open` | Thiết kế gốc; nơi đổi sang; chữ ký theo mảnh và size; câu hỏi chưa trả lời |
+| `locks`, `share.external_ai`, `structures`, `back`, `ends` | Giữ chỗ cho bước sau |
+
+- **Lớp lưới:** `{w, h, rows}`, hàng từ trên xuống, mỗi phần tử `[số hàng giống nhau, "giá trị*số kim,..."]`; -1 là ngoài mảnh.
+- **Phần chưa biết giữ nguyên khi lưu**, ở mọi cấp. **Phần chưa ghi được vào `.DAT` thì Đỏ** (`not_written`): `params`, `structures`, `ends`, khóa lạ, sợi có hai cò, bảng mã khác. Riêng mặt sau là Vàng.
+- **Bảng sợi:** `presets/yarn_carriers.json`: sợi nền cò 5, rồi 4, 3, 2 theo số mũi; để dành 7, 8, 9. Một sợi giữ một cò ở mọi mảnh. Sợi thứ năm chưa có cò nên Đỏ (`yarn_carrier`). Chỉ áp khi lưu với `carriers: table`; mẫu cũ giữ cách tính cò cũ nên `.DAT` ra giống từng byte (11 mẫu chuẩn). Quy ước cò chờ thợ xác nhận (x51–x53).
+- **Mở chỉ đọc.** Lưu mới ghi, không sửa `pattern.json`. Lưu gửi kèm số lần sửa đang mở (`base_rev`); nơi khác đã lưu thì báo 409. `pattern_changed` báo mẫu vừa bị lưu bằng đường cũ.
+- **Chữ ký** lưu theo mảnh và size, còn hiệu lực khi mục Vàng chưa đổi. Thiết kế đổi mà mảnh chưa tính lại thì Vàng (`design_drift`).
+- **Nhật ký** `log.jsonl`: mỗi lần lưu, xuất một dòng; lần xuất ghi mã băm từng `.DAT` để sau này gắn kết quả dệt đúng file.
 
 ## 3. `.PAK` (package base pattern)
 

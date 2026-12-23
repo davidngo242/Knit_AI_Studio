@@ -23,6 +23,7 @@ import json
 import re
 import time
 import zipfile
+from collections.abc import Sequence
 from dataclasses import asdict
 from typing import Literal
 from urllib.parse import quote
@@ -89,6 +90,7 @@ class PackageRequest(BaseModel):
     origin: str = Field("", max_length=300)
     mockup_png: str | None = Field(None, max_length=12_000_000, description="data:image/png;base64,…")
     sign: SignIn | None = Field(None, description="Ký nhận mục Vàng; còn mục Vàng chưa ký thì không xuất (409)")
+    carriers: list[int] | None = Field(None, max_length=256, description="Cò (R3) của từng màu theo bảng sợi của hồ sơ; thiếu = thứ tự màu + 1")
 
 
 def _validate(req: PackageRequest) -> tuple[np.ndarray, dict]:
@@ -106,6 +108,8 @@ def _validate(req: PackageRequest) -> tuple[np.ndarray, dict]:
     bad = [c for c in req.palette if not HEX.match(c)]
     if bad:
         raise HTTPException(422, f"Màu không hợp lệ: {bad[0]}")
+    if req.carriers is not None and len(req.carriers) != len(req.palette):
+        raise HTTPException(422, "Số cò không khớp số màu")
     max_n = preset.max_pattern_needles
     if max_n and width > max_n:
         what = "vùng kim dùng được" if preset.usable_needles else "khổ máy"
@@ -137,15 +141,21 @@ def _layer(name: str, rows: list[list[int]] | None, like: np.ndarray) -> np.ndar
     return a
 
 
-def _piece_file(req: PackageRequest, g: np.ndarray, base: str) -> PieceFile:
+def _piece_file(req: PackageRequest, g: np.ndarray, base: str, known: Sequence[Finding] = ()) -> PieceFile:
+    """`known`: điều hồ sơ bài dệt tự biết về mảnh (engine.program.problems), gộp vào kết quả kiểm của file."""
+    red = [f.message for f in known if f.level == rules.ERROR]
+    if red:
+        raise HTTPException(422, red[0])
     stitches = _layer("Lớp mũi", req.stitches, g)
     if stitches is None:
         stitches = np.where(g < 0, 0, 1)
     try:
-        return write_piece(g, stitches, load_limits(req.gauge), base=_layer("Lớp mũi nền", req.base_stitches, g),
-                           float_limit=req.float_limit, name=f"{base}.DAT")
+        out = write_piece(g, stitches, load_limits(req.gauge), base=_layer("Lớp mũi nền", req.base_stitches, g),
+                          float_limit=req.float_limit, name=f"{base}.DAT", carriers=req.carriers)
     except DatLayersError as exc:
         raise HTTPException(422, str(exc)) from exc
+    out.report.findings += known
+    return out
 
 
 def _file_warnings(req: PackageRequest, piece: PieceFile) -> list[str]:
@@ -213,8 +223,8 @@ table{{border-collapse:collapse;margin:8px 0}}th,td{{border:1px solid #c9d3e3;pa
 </html>"""
 
 
-def _package_files(req: PackageRequest) -> tuple[str, dict[str, bytes]]:
-    """Mọi file trong gói của một mảnh: tên gốc và {tên file: nội dung}."""
+def _package_files(req: PackageRequest, known: Sequence[Finding] = ()) -> tuple[str, dict[str, bytes], PieceFile]:
+    """Mọi file trong gói của một mảnh: tên gốc, {tên file: nội dung} và bản vẽ đã kiểm."""
     g, ctx = _validate(req)
     preset = ctx["preset"]
     k = len(req.palette)
@@ -229,7 +239,7 @@ def _package_files(req: PackageRequest) -> tuple[str, dict[str, bytes]]:
         raise HTTPException(422, f"Không ghi được BMP: {exc}") from exc
 
     base = export_basename(req.gauge, req.code, req.name)
-    piece = _piece_file(req, g, base)
+    piece = _piece_file(req, g, base, known)
     _require_sign(piece.report.yellow, req.sign)
     layers = piece.layers
     limit = req.float_limit or preset.float_max_stitches.value
@@ -247,7 +257,7 @@ def _package_files(req: PackageRequest) -> tuple[str, dict[str, bytes]]:
         gauge=req.gauge, grid=layers.colors, palette_hex=req.palette, color_names=req.color_names,
         yarn_codes=req.yarn_codes, wales_per_10cm=density.wales, courses_per_10cm=density.courses, pending=provisional,
         size_cm=(req.wcm, req.hcm) if req.wcm and req.hcm else None, float_limit=limit,
-        float_count=len(layers.floats(limit)), warnings=warnings, origin=req.origin, code_offset=prof.index_offset,
+        float_count=len(layers.floats(limit)), warnings=warnings, origin=req.origin, code_offset=prof.index_offset, carriers=req.carriers,
         dat={"file": f"{base}.DAT", "lines": layers.lines, "tucks": int(np.isin(layers.stitches, (11, 12)).sum()),
              "stitch_codes": {str(int(codes[i])): int(counts[i]) for i in order}},
     )
@@ -265,7 +275,7 @@ def _package_files(req: PackageRequest) -> tuple[str, dict[str, bytes]]:
         ensure_ascii=False, separators=(",", ":")).encode()
     if req.mockup_png:
         files[f"{base}-mockup.png"] = _png(req.mockup_png)
-    return base, files
+    return base, files, piece
 
 
 def _png(data_url: str) -> bytes:
@@ -299,20 +309,22 @@ def check_packages(req: CheckPackagesRequest) -> dict:
     """Kết quả kiểm quyết định của máy chủ cho từng mảnh, đo trên bản vẽ sẽ xuất; không ghi gì.
 
     `error` (Đỏ) phải sửa; `warning` (Vàng) phải sửa hoặc ký nhận bằng `key`; `info` (Tin) để biết."""
-    out = []
-    for p in req.pieces:
-        try:
-            g, _ = _validate(p)
-            findings = [asdict(f) for f in _piece_file(p, g, p.name).report.findings]
-        except HTTPException as exc:
-            findings = [{"level": rules.ERROR, "check": "export", "message": exc.detail, "piece": None, "key": ""}]
-        out.append({"piece": p.piece, "findings": findings})
-    return {"pieces": out}
+    return {"pieces": [{"piece": p.piece, "findings": [asdict(f) for f in _findings(p)]} for p in req.pieces]}
+
+
+def _findings(p: PackageRequest, known: Sequence[Finding] = ()) -> list[Finding]:
+    if any(f.level == rules.ERROR for f in known):
+        return list(known)
+    try:
+        g, _ = _validate(p)
+        return _piece_file(p, g, p.name, known).report.findings
+    except HTTPException as exc:
+        return [Finding(rules.ERROR, "export", exc.detail), *known]
 
 
 @router.post("/package")
 def export_package(req: PackageRequest) -> Response:
-    base, files = _package_files(req)
+    base, files, _ = _package_files(req)
     return _zip_response(base, files, req.project_id)
 
 
@@ -334,24 +346,31 @@ class GarmentPackageRequest(BaseModel):
 
 @router.post("/garment")
 def export_garment(req: GarmentPackageRequest) -> Response:
+    base, files, _ = _garment_files(req)
+    return _zip_response(base, files, req.project_id)
+
+
+def _garment_files(req: GarmentPackageRequest, known: Sequence[Sequence[Finding]] | None = None) -> tuple[str, dict[str, bytes], list[PieceFile]]:
     base = export_basename(req.gauge, req.code, f"{req.name} {req.size}")
     files: dict[str, bytes] = {}
+    made: list[PieceFile] = []
     rows = [f"{req.name} · size {req.size or '–'} · {req.gauge}", ""]
-    for p in req.pieces:
+    for i, p in enumerate(req.pieces):
         if p.gauge != req.gauge:
             raise HTTPException(422, f"{p.piece}: khác cỡ kim với áo")
         try:
-            name, part = _package_files(p)
+            name, part, piece = _package_files(p, known[i] if known else ())
         except HTTPException as exc:
             raise HTTPException(exc.status_code, f"{p.piece}: {exc.detail}") from exc
         if f"{name}/{name}.DAT" in files:
             raise HTTPException(422, f"Hai mảnh trùng tên file {name}")
         files.update({f"{name}/{k}": v for k, v in part.items()})
+        made.append(piece)
         rows.append(f"{p.piece}: dệt {p.count} chiếc, {len(p.grid[0])} kim x {len(p.grid)} hàng, file {name}/{name}.DAT")
     files["danh-sach-manh.txt"] = ("\ufeff" + "\r\n".join(rows) + "\r\n").encode()
     if req.mockup_png:
         files["ao-3d.png"] = _png(req.mockup_png)
-    return _zip_response(base, files, req.project_id)
+    return base, files, made
 
 
 # --- Phiếu thông số HTML/PDF và gói nhiều profile CAD ---

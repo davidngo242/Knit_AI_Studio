@@ -1,0 +1,60 @@
+/* Cái áo là bản gốc: hoa văn vector đặt bằng cm. Lưới mũi của từng mảnh được tính ra theo size và cỡ kim. */
+import type { Edit, GaugeId, KitPart } from "@/lib/knit/types";
+
+export type Pt = [number, number];
+export type PieceKey = "front" | "back" | "sleeve";
+export type Sex = "nu" | "nam";
+
+/** color "" = màu nền của áo (dùng cho chỗ xóa về nền trong phần sửa tay). */
+export interface VecLayer { color: string; loops: Pt[][] }
+/** Tâm ở giữa, cm, trục y hướng xuống. */
+export interface VecMotif {
+  id: string; name: string; w: number; h: number; layers: VecLayer[]; kind?: "photo" | "studio" | "patch" | "kho";
+  /** Hoa văn vẽ từng mũi ở Studio: mỗi ký tự một mũi (0 = trong suốt, k = lớp k, hệ 36). Có thì không dùng loops. */
+  rows?: string[];
+}
+
+export interface Item {
+  id: string;
+  /** Khóa trong `lib` của áo, hoặc mã hoa văn có sẵn. */
+  src: string;
+  /** one: đặt trên một mảnh (có thể nhiều bản, xem inst); band: lặp vòng quanh thân và hai tay. */
+  mode: "one" | "band";
+  piece: PieceKey;
+  /** one: x = lệch tâm mảnh, y = từ mép trên, tính theo cm ở size gốc. band: y = cách ngang nách. */
+  x: number; y: number;
+  scale: number;
+  gap: number;
+  /** Phóng theo áo khi đổi size. */
+  grow: boolean;
+  colors: string[];
+  /** Các bản giống nhau: độ lệch (cm) so với bản đầu. */
+  inst?: Pt[];
+  /** Mảnh đã tách khỏi vòng lặp vì sửa riêng ở Studio. */
+  off?: PieceKey[];
+}
+
+/** Bộ mảnh: việc tính hình cho từng size, cùng kiểu với bộ mảnh của Studio. */
+export interface GarmentSpec { gauge: GaugeId; sizes: string[]; parts: KitPart[] }
+
+export interface Garment {
+  v: 1;
+  id: string;
+  name: string;
+  size: string;
+  sex: Sex;
+  /** Size người mặc (S–XL). */
+  body: string;
+  gauge: GaugeId;
+  ground: string;
+  items: Item[];
+  lib: Record<string, VecMotif>;
+  /** Số đo lấy từ mẫu ở Studio; thiếu = bảng size mặc định của máy chủ. */
+  spec?: GarmentSpec;
+  /** Mũi riêng (bắt sợi...) đã đặt ở Studio, chỉ dùng lại khi lưới màu của mảnh còn y nguyên. */
+  stitch?: Partial<Record<PieceKey, { key: string; sedits: Edit[] }>>;
+  /** false = không tự chèn mũi đỡ sợi. */
+  tuck?: boolean;
+  /** Mã mẫu trong Thư viện, và dấu của bản đã lưu gần nhất (xem kho.ts). */
+  sid?: string; saved?: string;
+}

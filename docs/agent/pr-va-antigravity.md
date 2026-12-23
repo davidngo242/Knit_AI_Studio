@@ -10,7 +10,6 @@
 ## Phiếu Antigravity
 - Antigravity nhận việc bằng câu cố định "Đọc docs/tasks/START.md, làm phiếu <MÃ>."; luật của nó ở `docs/tasks/START.md`.
 - Phiếu phải chuẩn, có nguồn (file:dòng hoặc mục tài liệu), cấm thêu dệt. Việc đụng lõi `backend/engine/` không giao Antigravity, Claude tự làm.
-- Phiếu không ghi model đề xuất: Antigravity tự điều phối model (David 16/12).
 - Review PR `ag/*`: kiểm hết mọi mục của phiếu, pass toàn bộ mới merge.
 - Danh mục phiếu: `docs/tasks/agent/README.md`, `docs/tasks/ui/README.md`. Issue còn mở: `docs/test-log/ISSUES.md`; đã đóng: `docs/test-log/ISSUES-da-dong.md` (đóng mục nào thì chuyển cả dòng bảng và khối chi tiết sang đó trong cùng PR).
 
@@ -21,5 +20,6 @@
 - Antigravity chỉ nhận phiếu ở trạng thái "Giao" (`docs/tasks/START.md`).
 
 ## Brief giao luồng
+- Giao cả bài toán kèm cách chấm (test, số đo, ảnh đích), để luồng tự chọn cách làm. Đưa thẳng ảnh, bản vẽ, không tả lại bằng chữ.
 - Văn phong: ngắn, kết quả trước, không lời đệm, không ngữ cảnh cảm xúc.
 - Ghi: "tự chọn Graphify (cấu trúc, quan hệ code) hay grep (tìm chữ, `.md`/`.html`) tuỳ việc, không cần hỏi".

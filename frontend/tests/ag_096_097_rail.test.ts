@@ -17,11 +17,10 @@ test("AG-096: active rail sub-line stays #fff and group badges are >= 11px, no w
   assert.match(css, /\.navgrp em\{flex:none;white-space:nowrap;[^}]*font-size:11px/);
 });
 
-test("AG-096: short group-2 badge and short EN nav label", () => {
+test("Dáng & nhảy size screen is gone from rail, routes and bottom nav (David 22/12)", () => {
   const app = read("components/KnitApp.tsx");
-  assert.match(app, /"tinh-dang": \["Dáng & size", "từ tuần 3"\]/);
-  assert.equal(EN["từ tuần 3"], "from week 3");
-  assert.equal(EN["Dáng & nhảy size"], "Shape & grading");
+  assert.doesNotMatch(app, /tinh-dang|ShapingView/);
+  assert.doesNotMatch(read("components/store.tsx"), /tinh-dang/);
 });
 
 test("AG-096: machine card is out of the rail and short desktop screens get a compact rail", () => {
@@ -37,6 +36,6 @@ test("AG-097: narrow screens keep app bar inside the viewport and bottom nav use
   assert.match(css, /@media \(max-width:480px\)\{[^@]*\.appbar \.appbar-name\{position:absolute;[^}]*clip:rect\(0 0 0 0\)/);
   assert.match(css, /@media \(max-width:480px\)\{[^@]*\.appbar button \.i\{display:none\}/);
   const app = read("components/KnitApp.tsx");
-  assert.match(app, /"tinh-dang": t\("Nhảy size"\), xuat: t\("Xuất"\)/);
-  for (const k of ["Thư viện", "Tạo mới", "Nhảy size", "Xuất"]) assert.ok(EN[k], k);
+  assert.match(app, /"ao-3d": t\("Áo 3D"\), xuat: t\("Xuất"\)/);
+  for (const k of ["Thư viện", "Tạo mới", "Xuất"]) assert.ok(EN[k], k);
 });

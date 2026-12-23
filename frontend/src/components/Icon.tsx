@@ -24,6 +24,7 @@ const P: Record<string, React.ReactNode> = {
   redo: (<><path d="M15 14l5-5-5-5" /><path d="M20 9H10a6 6 0 000 12h3" /></>),
   move: <path d="M5 3l13 8-6 1.5L9 19z" />,
   sel: <rect x="4" y="4" width="16" height="16" rx="1" strokeDasharray="3 3" />,
+  shirt: <path d="M9 4c.8 1.6 5.2 1.6 6 0l5 3-2 4.5-2-.8V20H8v-9.3l-2 .8L4 7z" />,
   panel: (<><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M15 4v16" /></>),
 };
 

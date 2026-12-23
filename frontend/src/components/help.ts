@@ -13,14 +13,7 @@ export const HELP: Record<Route, { t: string; p: string; c: string[]; ai: string
     p: "Chọn áo trước, rồi mới tới hoa văn. Mỗi bước một quyết định; dùng mặc định thì 4 cú bấm là có lưới.",
     c: ["Bước 1: chọn áo và cỡ kim cho thân; cỡ khác thói quen của áo thì có cảnh báo.", "Bước 2: bộ mảnh gợi ý theo áo (bỏ tick mảnh không làm), số đo S/M/L/XL, chọn mảnh vẽ hoa văn trước; số kim × hàng tính ngay theo hồ sơ máy.", "Bước 3: chọn nguồn (ảnh / kho mẫu / mô tả).", "Bước 4: nạp ảnh, chọn mẫu gốc + câu biến tấu, hoặc gõ mô tả."],
     ai: ["Bộ mảnh và số đo theo size là gợi ý của bộ luật (số tạm, chờ bảng size của xưởng); sửa tay từng dòng được.", "AI đọc câu mô tả tiếng Việt và rút ra họa tiết, màu, chữ.", "Khung “AI hiểu là” cho thấy từng ý AI hiểu và module nào đã hiểu (bộ luật tích hợp hoặc module đã kết nối).", "Ý AI chưa hỗ trợ được báo lại, không đoán bừa."],
-    o: ["Mật độ hàng 7G/12G còn là số tạm (P1 câu 3).", "Số đo ở bước 2 chưa nối sang màn Tính dáng & nhảy size."],
-  },
-  "tinh-dang": {
-    t: "Tính dáng & nhảy size",
-    p: "Nhập số đo và mật độ, nhận số kim, số hàng, lịch tăng giảm và hình dáng từng mảnh; nhảy ra các size từ size gốc.",
-    c: ["Mật độ: lấy của preset (tạm) hoặc nhập từ miếng thử đã giặt.", "Số đo khổ phẳng (cm): ngực, dài, nách, vai, cổ, tay.", "Kết quả: hình dáng, bảng từng đoạn (hàng, kim, tăng giảm), cảnh báo.", "Nhảy size: bảng gia số mỗi size và so sánh kim/hàng."],
-    ai: ["Phần tính là toán tất định, không dùng AI."],
-    o: ["Mật độ là số tạm (phiếu x5/x6).", "Quy tắc giảm kim và gia số size là mặc định tạm, chờ bảng size và thói quen của xưởng."],
+    o: ["Mật độ hàng 7G/12G còn là số tạm (P1 câu 3).", "Lịch tăng giảm từng hàng và mật độ đo từ miếng thử chưa có màn riêng."],
   },
   "dang-tao": {
     t: "AI đang dựng lưới",
@@ -42,6 +35,13 @@ export const HELP: Record<Route, { t: string; p: string; c: string[]; ai: string
     c: ["Thanh trên: trạng thái lưu, chế độ, 5 kiểu xem, thu phóng, Lưu, Xuất xưởng.", "Cột công cụ: bút, tô vùng, hút, kéo; hoàn tác/làm lại.", "Bảng phải: Chỉnh nhanh, Cấu hình, AI kiểm (Locate), Mũi."],
     ai: ["Kiểm lỗi (sợi dài mặt sau, mũi bắt sợi liền nhau, số màu/hàng, bo) do engine làm sau mỗi lần sửa.", "Nút “AI giải thích” hỏi module AI vì sao lỗi và cách sửa; AI chỉ giải thích, không tự sửa lưới.", "“Tự chèn mũi bắt sợi” là luật chia đều của engine, không phải AI."],
     o: ["Bảng mã KnitPaint thật của xưởng.", "Ai được vào chế độ Chuyên sâu."],
+  },
+  "ao-3d": {
+    t: "Áo 3D",
+    p: "Cái áo là bản gốc: đặt hoa văn ngay trên áo đang mặc, máy tính ra lưới mũi của từng mảnh theo size và cỡ kim. Mảnh, màu, hoa văn dùng chung với Studio.",
+    c: ["Áo mặc trên ma nơ canh nam hoặc nữ size S–XL; kéo hoa văn để dời, kéo chỗ trống để xoay, xem độ căng.", "Mảnh phẳng và ô soi mũi: đúng lưới sẽ mở ở Studio.", "Từ ảnh: kéo 4 góc trên ảnh vải, nhập cỡ thật, ra hoa văn vector.", "Nút Sửa từng mũi ở Studio; ở Studio có nút Xem trên áo 3D để đưa phần đã sửa về áo.", "Kho: lưu áo thành mẫu (nhãn Vẽ 3D), mở lại, lấy hoa văn từ mẫu vẽ kỹ thuật hoặc kho họa tiết đặt lên áo.", "Kiểm cả áo: tự chèn mũi bắt sợi và chạy bộ kiểm của Studio cho ba mảnh và bo cổ; bấm một mục thì áo xoay tới đúng chỗ.", "Xuất cả áo: một gói .zip, mỗi mảnh một .DAT riêng, có cả bo cổ."],
+    ai: ["Đọc ảnh và may áo là thuật toán tất định, chạy trên máy này; ảnh không gửi đi đâu."],
+    o: ["Mới có áo cổ tròn tay dài.", "Độ rũ và độ căng là số giả định, chờ đo vải thật.", "Bắp tay, cổ, dài tay của ma nơ canh còn là ước lượng.", "Bo cổ chưa vẽ hoa văn được trên áo 3D."],
   },
   xuat: {
     t: "Xuất xưởng",

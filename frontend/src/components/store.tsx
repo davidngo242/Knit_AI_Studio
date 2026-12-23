@@ -8,9 +8,10 @@ import type { BuildInput } from "@/lib/knit/engine";
 import type { Variant } from "@/lib/knit/variants";
 import type { Kit } from "@/lib/knit/kit";
 import type { Doc, GaugeId, GaugeInfo, Motif, PieceId, Project } from "@/lib/knit/types";
+import type { Garment } from "@/lib/garment/types";
 import { useDrafts } from "./useDrafts";
 
-export const ROUTES = ["thu-vien", "tao-moi", "dang-tao", "phuong-an", "studio", "tinh-dang", "xuat", "cai-dat", "bang-size", "thu-muc"] as const;
+export const ROUTES = ["thu-vien", "tao-moi", "dang-tao", "phuong-an", "studio", "ao-3d", "xuat", "cai-dat", "bang-size", "thu-muc"] as const;
 export type Route = (typeof ROUTES)[number];
 
 function readHash(): string {
@@ -95,6 +96,9 @@ interface Ctx {
   setDoc: (d: Doc | null) => void;
   /** Cập nhật mẫu đang mở (sửa lưới, đổi thiết lập) và đánh dấu chưa lưu. */
   updateDoc: (d: Doc, dirty?: boolean) => void;
+  /** Áo 3D đang mở; null = chưa mở lần nào. */
+  garment: Garment | null;
+  setGarment: (g: Garment) => void;
   dirty: boolean;
   setDirty: (v: boolean) => void;
   savedAt: string | null;
@@ -129,6 +133,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [online, setOnline] = useState<boolean | null>(null);
   const [ai, setAi] = useState<AiStatus | null>(null);
   const [doc, setDocState] = useState<Doc | null>(null);
+  const [garment, setGarment] = useState<Garment | null>(null);
   const [dirty, setDirty] = useState(false);
   const [savedAt, setSavedAt] = useState<string | null>(null);
   const [exportedAt, setExportedAt] = useState<string | null>(null);
@@ -193,15 +198,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const restoreDoc = useCallback((d: Doc, dd: boolean) => { setDoc(d); setDirty(dd); }, [setDoc]);
-  const ready = useDrafts({ doc, dirty, wz, fresh: freshWz, restoreDoc, restoreWizard: setWzState, toast });
+  const ready = useDrafts({ doc, dirty, garment, wz, fresh: freshWz, restoreDoc, restoreWizard: setWzState, restoreGarment: setGarment, toast });
 
   const value = useMemo<Ctx>(() => ({
     ready, gauges, online, ai, refreshAi, recheck,
-    doc, setDoc, updateDoc,
+    doc, setDoc, updateDoc, garment, setGarment,
     dirty, setDirty, savedAt, setSavedAt, exportedAt, setExportedAt,
     wz, setWz: (fn) => setWzState((w) => fn(w)), job, setJob, toast, toastMsg, saveRef,
     setSaver: (fn) => { saveRef.current = fn; },
-  }), [ready, gauges, online, ai, refreshAi, recheck, doc, setDoc, updateDoc, dirty, savedAt, exportedAt, wz, job, toast, toastMsg]);
+  }), [ready, gauges, online, ai, refreshAi, recheck, doc, setDoc, updateDoc, garment, dirty, savedAt, exportedAt, wz, job, toast, toastMsg]);
   return <C.Provider value={value}>{children}</C.Provider>;
 }
 

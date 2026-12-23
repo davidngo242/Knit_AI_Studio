@@ -1,6 +1,6 @@
 # STATE: điểm vào cho phiên mới
 
-Cập nhật: 22/12/2026 (giờ VN), sau khi khớp code với prototype 22/12 (Thư viện, máy mặc định, chữ, Tạo mẫu mới; PR #260) và Studio xuất `.DAT` đủ lớp màu và lớp mũi (AG-098, UI-010), thêm màn Áo 3D. Phiên nào xong việc thì sửa file này (dưới 60 dòng, chỉ hiện trạng; lịch sử ở spec B4/P4 và git log).
+Cập nhật: 23/12/2026 (giờ VN): David duyệt hồ sơ bài dệt và bộ luật kiểm chung (spec A5, chưa code). Trước đó 22/12: khớp code với prototype 22/12 (Thư viện, máy mặc định, chữ, Tạo mẫu mới; PR #260) và Studio xuất `.DAT` đủ lớp màu và lớp mũi (AG-098, UI-010), thêm màn Áo 3D. Phiên nào xong việc thì sửa file này (dưới 60 dòng, chỉ hiện trạng; lịch sử ở spec B4/P4 và git log).
 
 Luật file khách (17/12): `customer/` (pm.zip, G0.x) được commit (repo private; đổi sang public phải gỡ trước); chỉ `customer/_out/` gitignore; Antigravity chỉ đọc; David tự `git add` file khách, Claude không tự thêm, không gửi lên dịch vụ AI online.
 
@@ -38,12 +38,14 @@ Test gần nhất: `pytest -q` 1095 pass, 2 skip, 1 xfail (22/12); G1-EVAL 20/20
    Mở một bản sửa mũi (bước 3 Cách dệt) trong KnitPaint: xem link giữa mã 1 và 2, Auto Process, rồi dệt một mảnh có vài mũi 1/2 đã đổi. File của hai việc này có sẵn (23/12, chưa mở KnitPaint) trong Drive "mẫu thử nhịp 3": `3-SUA-MUI-12G.DAT`, `4-XUAT-STUDIO-12G.DAT` (không có hàng gầy, không dệt).
 2. David: gom `.DAT` cũ có hoa văn hình (tuần lộc, cây thông, chữ Noel...), nạp ở Thư viện › Kho họa tiết › Cắt họa tiết từ .DAT cũ (hoặc `python -m app.library.motifs import-dat THƯ_MỤC --gauge 12G`), đặt tên từng khối.
 3. Máy xưởng: tải model ONNX (`scripts/rag/fetch_models.py`) để bật tìm theo nghĩa cho cả kho tri thức và kho họa tiết.
-4. Kế hoạch tới G1 (David duyệt 22/12): tuần 28/12 làm một dự án đủ 5 mảnh áo, UI-013, chỉnh ngưỡng; tuần 04/01 làm màn cho nhân viên mẫu, UI-011. UI-012 sau G1. Danh sách và tiêu chí: https://claude.ai/artifact/6a8GCwgxmTFHnxuYDnMrwS
+4. Hồ sơ bài dệt và bộ luật kiểm (David duyệt 23/12), làm đúng thứ tự, mỗi bước một luồng: bước 0 ghim mật độ và ngưỡng vào mẫu đã lưu (merge trước 26/12); bước 1 một bộ luật ba mức; bước 2 hồ sơ `program.json` và bảng sợi, gồm một dự án đủ 5 mảnh áo; bước 3 Studio và Áo 3D lưu, xuất theo hồ sơ (bước 1–3 trước 10/01). Chưa merge bước 0 thì KHÔNG đổi mật độ trong `presets/machines.json`: áo đã lưu ở màn Áo 3D sẽ đổi lưới. Không thêm tính năng Áo 3D tới khi xong bước 3. Thiết kế, chỗ sửa trong code: https://claude.ai/artifact/BSqgqEcjGAh4oPCW8GAsXq (mục 6, 8).
+   Kế hoạch tới G1 còn lại (David duyệt 22/12): tuần 28/12 UI-013, chỉnh ngưỡng; tuần 04/01 màn cho nhân viên mẫu, UI-011. UI-012: phần kiểm lỗi vào bước 1, phần dựng lưới sau G1. Danh sách và tiêu chí: https://claude.ai/artifact/6a8GCwgxmTFHnxuYDnMrwS
 5. Chờ David duyệt: bản nháp bộ luật chung tầng tài khoản `docs/bo-luat-chung/` (16/12).
 6. Mọi tính năng Bộ não làm thử trước trên tab Bộ não AI của Dash Knit (David 20/12).
 
 ## Quyết định gần nhất (đủ ở spec A5)
 
+- 23/12 12:20 (David): duyệt 7 mục hồ sơ bài dệt và bộ luật kiểm: bản gốc là bản dệt; một bảng sợi cả áo (cò 5, 4, 3, 2; để dành 7, 8, 9); sợi dài là mức Vàng, ký nhận được; mẫu cũ chỉ ghi khuôn mới khi bấm Lưu.
 - 22/12 (David): chỉnh chỉ dẫn theo Opus 5.6: test phần vừa sửa một lần, cả bộ một lần lúc cuối; lõi engine, ghi `.DAT`, bộ kiểm lỗi vẫn kiểm kỹ (`CLAUDE.md`).
 - 22/12 17:02 (David): Dash Knit là trang mở hằng ngày duy nhất. Tiến độ trên đó lấy từ spec B1–B4, P3: xong việc thì sửa các mục này cùng PR; `phases`, `tasks` trong `pm.json` và link trong `doclinks.json` sửa tay trên trang.
 - 22/12 (David): G1 = 2 mẫu cũ + 1 áo cổ tròn 12G may thành phẩm; người dùng chính là nhân viên làm mẫu; xưởng chỉ cuối tuần, phần mềm không chờ; prototype cập nhật gộp mỗi cuối tuần tới G1.

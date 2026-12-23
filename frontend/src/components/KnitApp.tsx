@@ -65,13 +65,13 @@ function Shell() {
   ];
   const aiSub = aiTask ? t(aiTask.label.split(" (")[0]) : t("Bộ luật tích hợp");
   // Nhóm rail theo prototype: nhãn nhóm hiện trước mục đầu của nhóm.
-  const groups: Partial<Record<Route, [string, string?]>> = {
-    "thu-vien": ["Thiết kế hoa văn", "MVP"],
-    xuat: ["Ra xưởng"],
+  const groups: Partial<Record<Route, string>> = {
+    "thu-vien": "Thiết kế hoa văn",
+    xuat: "Ra xưởng",
   };
   const grp = (r: Route, first: boolean) => {
     const g = groups[r];
-    return g ? <div className={"navgrp" + (first ? "" : " sep")}>{t(g[0])}{g[1] && <em>{t(g[1])}</em>}</div> : null;
+    return g ? <div className={"navgrp" + (first ? "" : " sep")}>{t(g)}</div> : null;
   };
   const help = HELP[route];
   // AG-097: nhãn ngắn cho thanh dưới 6 cột ở màn hẹp (nhãn dài gập 2–3 dòng, bị cắt đáy)
@@ -82,7 +82,7 @@ function Shell() {
   return (
     <div className="app">
       <aside className="rail" aria-label={t("Điều hướng chính")}>
-        <div className="brand"><BrandMark /><span><b>KnitAI Studio</b><small>{t("Bản dùng thử nội bộ")}</small></span></div>
+        <div className="brand"><BrandMark /><span><b>KnitAI Studio</b><small>{t("Thiết kế mẫu dệt kim")}</small></span></div>
         <nav className="nav" aria-label={t("Màn hình")}>
           {nav.map(([r, ic, label, sub], i) => (
             <Fragment key={r}>
@@ -103,7 +103,7 @@ function Shell() {
             <button className="btn sm" aria-pressed={lang === "vi"} onClick={() => setLang("vi")}>Tiếng Việt</button>
             <button className="btn sm" aria-pressed={lang === "en"} onClick={() => setLang("en")}>English</button>
           </div>
-          <button className="ghost" onClick={() => openGuide()}><Icon n="info" />{t("Tài liệu kỹ thuật")}</button>
+          <button className="ghost" onClick={() => openGuide()}><Icon n="lib" />{t("Tài liệu kỹ thuật")}</button>
           <button className="ghost" onClick={() => setHelpOpen((v) => !v)}><Icon n="info" />{t("Giải thích màn hình")}</button>
         </div>
       </aside>

@@ -6,7 +6,7 @@ import { ApiError, errorText } from "@/lib/api";
 import { useLang, type TFn } from "@/lib/i18n";
 import { freshWz, go, hhmm, useApp } from "../store";
 import { makeVariants, type Variant } from "@/lib/knit/variants";
-import { renderGrid } from "@/lib/knit/render";
+import { neckGuide, renderGrid } from "@/lib/knit/render";
 import { saveDoc, defaultRatio } from "@/lib/knit/docio";
 import { pieceOf } from "@/lib/knit/constants";
 import type { Doc, GaugeInfo, Project } from "@/lib/knit/types";
@@ -14,7 +14,11 @@ import type { Doc, GaugeInfo, Project } from "@/lib/knit/types";
 function Preview({ P, v, G }: { P: Project; v: Variant; G: GaugeInfo }) {
   const { t } = useLang();
   const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => { if (ref.current) renderGrid(ref.current, P, v.g, G, 420); }, [P, v, G]);
+  useEffect(() => {
+    const c = ref.current; if (!c) return;
+    renderGrid(c, P, v.g, G, 480);
+    neckGuide(c.getContext("2d")!, P, c.width / P.W, c.height / P.H, c.height / 200);
+  }, [P, v, G]);
   return <canvas ref={ref} aria-label={t("Xem trước phương án {id}", { id: v.id })} role="img" />;
 }
 

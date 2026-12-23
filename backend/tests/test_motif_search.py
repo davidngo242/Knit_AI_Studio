@@ -136,8 +136,32 @@ def test_from_image_two_colors():
     rgb[10:30, 10:30] = (180, 20, 20)
     b = mb.from_image(rgb, needles=10, n_colors=2)
     a = np.array(b.cells)
-    assert a.shape == (10, 10) and set(np.unique(a)) == {0, 1}
-    assert a[5, 5] == 1 and a[0, 0] == 0 and b.colors[0] != b.colors[1]
+    # Ảnh vuông, 12G: 10 kim cần round(10 * 67/47) = 14 hàng để hình dệt ra vẫn vuông.
+    assert a.shape == (14, 10) and (b.width, b.height) == (10, 14) and set(np.unique(a)) == {0, 1}
+    assert a[7, 5] == 1 and a[0, 0] == 0 and b.colors[0] != b.colors[1]
+
+
+@pytest.mark.parametrize("gauge, rows", [("7G", 34), ("12G", 34)])
+def test_from_image_rows_follow_gauge_density(gauge, rows):
+    """Số hàng = kim x (cao/rộng của ảnh) x (mật độ hàng / mật độ kim) của cỡ kim."""
+    rgb = np.full((60, 60, 3), 240, dtype=np.uint8)
+    rgb[15:45, 15:45] = (180, 20, 20)
+    b = mb.from_image(rgb, needles=24, n_colors=2, gauge=gauge)
+    assert mb.aspect(gauge) == pytest.approx({"7G": 40 / 28, "12G": 67 / 47}[gauge])
+    assert (b.width, b.height) == (24, rows) == (24, round(24 * mb.aspect(gauge)))
+    a = np.array(b.cells)
+    side = (a == 1).sum(axis=0).max() / (a == 1).sum(axis=1).max()  # hàng / kim của ô vuông giữa
+    assert side == pytest.approx(mb.aspect(gauge), abs=0.15)
+
+
+def test_from_image_wide_picture_and_row_cap():
+    wide = np.full((40, 120, 3), 240, dtype=np.uint8)
+    wide[10:30, 30:90] = (20, 20, 180)
+    assert mb.from_image(wide, needles=30, gauge="12G").height == round(30 / 3 * 67 / 47)  # 14
+    tall = np.full((120, 120, 3), 240, dtype=np.uint8)
+    tall[30:90, 30:90] = (20, 20, 180)
+    assert mb.from_image(tall, needles=150, gauge="12G").height == mb.MAX_SIDE  # 214 → trần 200
+    assert mb.from_image(tall, needles=12, rows=12, gauge="12G").height == 12  # truyền rows thì giữ nguyên
 
 
 def _disc(rgb, c, r, color):
@@ -152,7 +176,7 @@ def test_from_image_two_colors_keeps_outline_and_inner_details():
     top = rgb[:100]
     top[(top != 255).any(axis=2)] = (30, 95, 165)
     _disc(rgb, (140, 90), 16, (20, 20, 20))
-    b = mb.from_image(rgb, needles=24, n_colors=2)
+    b = mb.from_image(rgb, needles=24, rows=24, n_colors=2)  # lưới vuông để giữ tọa độ dò
     a = np.array(b.cells)
     assert b.n_colors == 2
     assert a[5, 12] == 1 and a[18, 12] == 1 and a[0, 0] == 0  # lưng và bụng cùng là hình
@@ -164,7 +188,7 @@ def test_from_image_pale_shape_and_blank_picture():
     _disc(rgb, (120, 120), 70, (226, 226, 228))
     rgb = np.clip(rgb + np.random.default_rng(0).integers(-2, 3, rgb.shape), 0, 255).astype(np.uint8)
     a = np.array(mb.from_image(rgb, needles=24, n_colors=2).cells)
-    assert a[12, 12] == 1 and a[0, 0] == 0
+    assert a.shape == (34, 24) and a[17, 12] == 1 and a[0, 0] == 0
     with pytest.raises(ValueError, match="một màu"):
         mb.from_image(np.full((40, 40, 3), 200, np.uint8), needles=12)
 

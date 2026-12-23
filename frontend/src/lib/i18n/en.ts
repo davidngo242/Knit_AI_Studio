@@ -1000,6 +1000,7 @@ export const EN: Record<string, string> = {
   "Đã cập nhật khóa màu": "Colour lock updated",
   "Đã chạy lệnh: đổi {n} ô, chèn/xóa {l} dòng, giữ nguyên {b} ô bị khóa": "Command done: {n} cells changed, {l} lines inserted/deleted, {b} locked cells kept",
   "Đã chạy lệnh: đổi {n} ô, giữ nguyên {b} ô bị khóa": "Command done: {n} cells changed, {b} locked cells kept",
+  "Đã xóa {n} hoa văn nằm trọn trong phần xóa": "{n} motifs inside the deleted lines were removed",
   "Chế độ Chuyên sâu: sửa trực tiếp từng mũi bằng mã 0–255 ở thanh dưới. Sửa sai có thể gây lỗi máy; engine kiểm lại sau mỗi lần sửa và khi xuất.": "Expert mode: edit single stitches with codes 0–255 in the bottom bar. Wrong edits can cause machine errors; the engine re-checks after each edit and on export.",
   "Nhập mã mũi 0–255": "Enter stitch code 0–255",
   "Theo quy ước KnitPaint (tạm, chờ bảng mã của xưởng). Mã chưa gán vẫn dùng được, xưởng quy ước ý nghĩa.": "Following KnitPaint convention (provisional, pending the workshop's code table). Unassigned codes can still be used; the workshop defines their meaning.",

@@ -5,7 +5,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getProject, lockProject } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import { packWizard, readDraft, removeDraft, unpackWizard, wizardStarted, writeDraft, type DraftKey, type GarmentDraft, type StudioDraft, type WizardDraft } from "@/lib/knit/drafts";
+import { oldGarment } from "@/lib/garment/kho";
 import type { Garment } from "@/lib/garment/types";
+import { oldProject } from "@/lib/knit/pins";
 import type { Doc } from "@/lib/knit/types";
 import type { Wizard } from "./store";
 
@@ -80,11 +82,11 @@ export function useDrafts({ doc, dirty, garment, wz, fresh, restoreDoc, restoreW
     once.current = true;
     void (async () => {
       const [w, s, a] = await within(Promise.all([readDraft<WizardDraft>("wizard"), readDraft<StudioDraft>("studio"), readDraft<GarmentDraft>("garment")]), LOAD_WAIT, [null, null, null]);
-      if (a) restoreGarment(a.garment);
+      if (a) restoreGarment(oldGarment(a.garment));
       let msg = "";
       if (w) restoreWizard(await within(unpackWizard(w, fresh()), LOAD_WAIT, fresh()));
       if (s) {
-        let d = s.doc;
+        let d: Doc = { ...s.doc, P: oldProject(s.doc.P) };
         const why = d.serverId ? await within(blocked(d.serverId, s.at), SERVER_WAIT, null) : null;
         if (why) d = { ...d, serverId: null, status: "Nháp" };
         restored.current = { doc: d, at: s.at };

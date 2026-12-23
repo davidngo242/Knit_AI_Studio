@@ -5,8 +5,8 @@ export type GaugeId = "7G" | "12G";
 export type PieceId = "polo" | "cuff" | "body" | "vest" | "uneck" | "vneck" | "front" | "back" | "sleeve" | "placket" | "hemband" | "scarf" | "free";
 export type Motif = "text" | "snow" | "diamond" | "stripe" | "check" | "heart" | "flower";
 export type RGB = [number, number, number];
-/** [hàng, kim, giá trị]: hàng 0 là hàng trên cùng trên màn hình. */
-export type Edit = [number, number, number];
+/** [hàng, kim, giá trị]: hàng 0 là hàng trên cùng trên màn hình. Số 1 thứ tư ở lớp mũi: mũi bắt sợi đặt tay (không có = máy chèn). */
+export type Edit = [number, number, number, 1?];
 
 export interface FloatLimit {
   value: number;
@@ -30,6 +30,10 @@ export interface GaugeInfo {
   pending: boolean;
   products: string[];
 }
+
+/** Số đã dùng để tính lưới của một mẫu: kim và hàng trên 10 cm, ngưỡng sợi dài mặt sau, cụm màu nhỏ nhất. pending = lúc đó là số tạm. */
+export interface Pin { wales: number; courses: number; fl: number; min: number; pending: boolean }
+export type Pins = Partial<Record<GaugeId, Pin>>;
 
 /** Khối hoa văn từ kho (lưới chỉ số màu, 0 = nền), lặp kín mảnh. */
 export interface BlockGrid { id: string; name: string; w: number; h: number; cells: number[][] }
@@ -95,6 +99,8 @@ export interface Project {
   /** Có sau lần Nhận diện họa tiết đầu tiên. */
   layers?: Layers;
   shape?: PieceShape;
+  /** Mật độ và ngưỡng của mẫu này (lib/knit/pins.ts). */
+  pins?: Pins;
   /** Cái áo 3D mà mảnh này được mở ra từ đó (bản lúc gửi), để đưa phần đã sửa về đúng áo. */
   garment?: Garment;
 }

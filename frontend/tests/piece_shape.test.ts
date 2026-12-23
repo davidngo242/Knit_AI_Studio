@@ -5,7 +5,7 @@ import { FALLBACK_GAUGES } from "@/lib/knit/constants";
 import { computeGrid } from "@/lib/knit/engine";
 import { freshKit, productOf } from "@/lib/knit/kit";
 import { fromBlock } from "@/lib/knit/motif";
-import { blankProject, editReq, kitParts, kitShape, maskOf, refit, shapeReq } from "@/lib/knit/pieceShape";
+import { blankProject, editReq, kitParts, kitShape, maskOf, noDensity, refit, shapeReq } from "@/lib/knit/pieceShape";
 
 const out = (W: number, H: number, cut: number): ShapePieceOut => ({
   piece: "body_front", label: "Thân trước", cast_on: W, total_rows: H, widest: W, stitches_total: W * H - 2 * cut, final_needles: 0, sections: [], messages: [],
@@ -47,6 +47,17 @@ test("Đổi size: hoa văn giữ chỗ so với tâm và mép trên, bo gấu t
   assert.deepEqual(refit(R.P, set, R.edits, R.sedits, out(20, 20, 3), G, shape).P.motifs, P.motifs);
 });
 
+test("Đổi size nhỏ hơn: đếm đúng số mũi sửa tay bị bỏ, mỗi ô một lần, mũi bắt sợi máy chèn không tính", () => {
+  const G = FALLBACK_GAUGES["7G"], shape = kitShape(kitParts(null, productOf("round"), "7G"), "front"), set = { colors: 2, clean: 0, fl: 4, ratio: 70 };
+  const P = blankProject({ name: "a", customer: "", gauge: G, piece: "body", rib: "hem", pal: ["#ffffff", "#b3262e"], out: out(26, 20, 3), shape, origin: "" });
+  // ô màu ở kim 0, 1 và 12; mũi tay ở kim 0 (trùng ô màu), 25; mũi bắt sợi máy chèn ở kim 24, đặt tay ở kim 23
+  const R = refit(P, set, [[6, 0, 1], [6, 1, 1], [6, 0, 0], [6, 12, 1]], [[6, 0, 2], [7, 25, 2], [7, 24, 11], [7, 23, 11, 1]], out(20, 20, 3), G, { ...shape, size: 0 });
+  assert.equal(R.dropped, 4);
+  assert.deepEqual([R.edits, R.sedits], [[[6, 9, 1]], []]);
+  const same = refit(P, set, [[6, 0, 1]], [[7, 23, 11, 1]], out(26, 20, 3), G, shape);
+  assert.deepEqual([same.dropped, same.sedits], [0, [[7, 23, 11, 1]]]);
+});
+
 test("Sửa số đo thân trước: số đo chung sang thân sau cùng size, sâu cổ và tay giữ nguyên", () => {
   const parts = kitParts(null, productOf("round"), "7G");
   const front = parts.find((p) => p.id === "front")!, req = front.reqs[1];
@@ -56,6 +67,13 @@ test("Sửa số đo thân trước: số đo chung sang thân sau cùng size, s
   assert.equal(of(next, "back")[1].measurements!.neck_depth_front, of(parts, "back")[1].measurements!.neck_depth_front);
   assert.deepEqual(of(next, "back")[2], of(parts, "back")[2]);
   assert.deepEqual(of(next, "sleeve"), of(parts, "sleeve"));
+});
+
+test("Tính lại theo hồ sơ máy: bỏ mật độ đo riêng ở mọi mảnh, mọi size, số đo giữ nguyên", () => {
+  const plain = kitParts(null, productOf("round"), "12G"), density = { wales: 80, courses: 114 };
+  const own = plain.map((p) => ({ ...p, reqs: p.reqs.map((r) => ({ ...r, density })) }));
+  assert.equal(JSON.stringify(noDensity(own)), JSON.stringify(plain));
+  assert.ok(own.every((p) => p.reqs.every((r) => r.density === density))); // không sửa bản đang mở, để hoàn tác được
 });
 
 test("Đổi sang size to: hoa văn nền lặp đều được nối tiếp, bo gấu màu riêng bám mép dưới", () => {

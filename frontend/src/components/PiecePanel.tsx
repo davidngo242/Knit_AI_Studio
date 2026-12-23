@@ -9,7 +9,11 @@ import type { PieceShape, Project } from "@/lib/knit/types";
 
 interface Props {
   P: Project; shape: PieceShape;
+  /** Mật độ, ngưỡng của mẫu khác hồ sơ máy hiện tại; null = không khác. */
+  older: { own: string; now: string } | null;
   refit: (req: ShapeReq) => Promise<void>;
+  /** Tính lại theo hồ sơ máy hiện tại. */
+  renew: (req: ShapeReq) => Promise<void>;
   toSize: (size: number) => Promise<void>;
   toPart: (part: string) => Promise<void>;
 }
@@ -17,7 +21,7 @@ interface Props {
 const valuesOf = (r: ShapeReq): Record<string, number> =>
   r.kind === "band" ? { width_cm: r.width_cm ?? 0, height_cm: r.height_cm ?? 0 } : r.measurements ?? {};
 
-export default function PiecePanel({ P, shape, refit, toSize, toPart }: Props) {
+export default function PiecePanel({ P, shape, older, refit, renew, toSize, toPart }: Props) {
   const { t, lang } = useLang();
   const part = shape.parts.find((p) => p.id === shape.part)!, req = part.reqs[shape.size];
   const [draft, setDraft] = useState<Record<string, string>>({});
@@ -41,6 +45,12 @@ export default function PiecePanel({ P, shape, refit, toSize, toPart }: Props) {
   return (
     <div className="rpane" role="tabpanel">
       <p style={{ margin: "0 0 14px", fontSize: 13.5 }}><b>{t(part.n)}</b> · {t("{w} kim × {h} hàng", { w: P.W, h: P.H })}</p>
+      {older && <section className="pgroup" aria-labelledby="pp-dens">
+        <h3 id="pp-dens">{t("Mật độ")}</h3>
+        <p className="phelp">{t("Mẫu này tính theo {own}. Hồ sơ máy hiện tại: {now}. Lưới giữ nguyên tới khi bấm tính lại.", older)}</p>
+        <button className="btn sm" disabled={busy} onClick={() => run(() => renew(req))}>{t("Tính lại theo số hiện tại")}</button>
+        <p className="phelp">{t("Tính lại thì hình mảnh giữ số đo cm, hoa văn giữ số mũi nên to nhỏ khác đi. Ctrl+Z để hoàn tác.")}</p>
+      </section>}
       {shape.sizes.length > 1 && <section className="pgroup" aria-labelledby="pp-size">
         <h3 id="pp-size">{t("Size")}</h3>
         <div className="seg" role="group" aria-label={t("Size")}>{shape.sizes.map((s, i) => <button key={s} aria-pressed={i === shape.size} disabled={busy} onClick={() => i !== shape.size && run(() => toSize(i))}>{s}</button>)}</div>

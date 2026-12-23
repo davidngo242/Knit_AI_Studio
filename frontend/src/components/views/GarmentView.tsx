@@ -11,14 +11,17 @@ import { go, useApp, vn } from "../store";
 import { errorText, lockProject, unlockProject, type MotifBlock } from "@/lib/api";
 import { useT } from "@/lib/i18n";
 import { computeGrid } from "@/lib/knit/engine";
+import { handKey } from "@/lib/knit/handwork";
+import { noDensity } from "@/lib/knit/pieceShape";
+import { fillPins, pinDiff, pinned, pinsOf } from "@/lib/knit/pins";
 import type { GaugeId } from "@/lib/knit/types";
 import { BODY_SIZES, makeBody } from "@/lib/garment/body";
 import { keyOf } from "@/lib/garment/bridge";
 import { drawMotif, paintStitches } from "@/lib/garment/draw";
-import { BUILTIN, YARNS, cellsAt, centers, compose, fitOf, floats, freshGarment, gridKey, motifOf, newItem, ratios, wales, type Grid } from "@/lib/garment/garment";
+import { BUILTIN, YARNS, cellsAt, centers, compose, fitOf, floats, freshGarment, gridKey, motifOf, newItem, ratios, strayHand, wales, type Grid } from "@/lib/garment/garment";
 import { collarDoc, inspect, pieceDoc, type Fabric } from "@/lib/garment/fabric";
 import { copyGarment, isSaved, motifFromBlock, saveGarment, type Taken } from "@/lib/garment/kho";
-import { isSynced, openPiece, sendPiece, specOf } from "@/lib/garment/link";
+import { densityAsk, hemOnly, isSynced, openPiece, sendPiece, sentNote, specOf, strayNote } from "@/lib/garment/link";
 import { KEYS, PIECE_NAME, loadSet, type PieceSet } from "@/lib/garment/pieces";
 import type { GarmentScene, Point3 } from "@/lib/garment/scene";
 import type { Garment, GarmentSpec, Item, PieceKey, Sex, VecMotif } from "@/lib/garment/types";
@@ -54,8 +57,9 @@ let trail: { now: Garment; past: Garment[]; future: Garment[] } | null = null;
 export default function GarmentView() {
   const t = useT();
   const app = useApp();
-  const [seed] = useState(freshGarment);
-  const g = app.garment ?? seed;
+  const { setGarment, gauges, online } = app;
+  const [seed] = useState(freshGarment), own = app.garment;
+  const g = useMemo(() => own ?? (online ? fillPins(seed, gauges) : seed), [own, seed, online, gauges]);
   const [past, setPast] = useState<Garment[]>(() => (!trail ? [] : trail.now === g ? trail.past : [...trail.past, trail.now]));
   const [future, setFuture] = useState<Garment[]>(() => (trail?.now === g ? trail.future : []));
   useEffect(() => { trail = { now: g, past, future }; }, [g, past, future]);
@@ -77,7 +81,6 @@ export default function GarmentView() {
   const pair = useRef<Record<GaugeId, HTMLCanvasElement | null>>({ "7G": null, "12G": null });
 
   /* ---------- áo và lịch sử ---------- */
-  const { setGarment, gauges, online } = app;
   const keep = () => { setPast((p) => [...p.slice(-59), g]); setFuture([]); };
   const change = (fn: (a: Garment) => Garment, save = true) => { if (save) keep(); setGarment(fn(g)); };
   const edit = (id: string, d: Partial<Item>, save = true) => change((a) => ({ ...a, items: a.items.map((i) => (i.id === id ? { ...i, ...d } : i)) }), save);
@@ -101,16 +104,16 @@ export default function GarmentView() {
   }, [undo, redo]);
 
   /* ---------- hình mảnh từ máy chủ ---------- */
-  const { spec, gauge, size } = g;
+  const { spec, gauge, size, pins } = g;
   useEffect(() => {
     if (online === false) return;
     let off = false;
-    const load = async (ga: GaugeId) => { const s = await specOf({ spec, gauge: ga }), i = s.sizes.indexOf(size); return { s, set: await loadSet(s, i < 0 ? 0 : i, gauges[ga]) }; };
+    const load = async (ga: GaugeId) => { const s = await specOf({ spec, gauge: ga }), i = s.sizes.indexOf(size); return { s, set: await loadSet(s, i < 0 ? 0 : i, pinned(gauges[ga], pins)) }; };
     Promise.all([load(gauge), load(gauge === "7G" ? "12G" : "7G")])
       .then(([a, b]) => { if (!off) { setLoaded({ spec: a.s, set: a.set, other: b.set, size }); setErr(""); } })
       .catch((e) => { if (!off) setErr(errorText(e, t, t("Không tính được hình mảnh"))); });
     return () => { off = true; };
-  }, [spec, gauge, size, gauges, online, t]);
+  }, [spec, gauge, size, pins, gauges, online, t]);
   const set = loaded?.set ?? null, sizes = loaded?.spec.sizes ?? [...BODY_SIZES];
   const grids = useMemo(() => (set ? (Object.fromEntries(KEYS.map((k) => [k, compose(g, k, set)])) as Record<PieceKey, Grid>) : null), [g, set]);
   const body = useMemo(() => makeBody(g.sex, g.body), [g.sex, g.body]);
@@ -120,7 +123,7 @@ export default function GarmentView() {
   useEffect(() => {
     if (!loaded || !grids || loaded.set.gauge !== g.gauge) return;
     let off = false;
-    const G = gauges[g.gauge], { set, spec } = loaded;
+    const G = gauges[g.gauge], { fl } = pinned(G, g.pins), { set, spec } = loaded;
     const run = async () => {
       const parts: Fabric[] = [], next = new Map<string, Fabric>();
       const once = async (sig: string, make: () => Fabric | null) => {
@@ -128,7 +131,10 @@ export default function GarmentView() {
         if (!f) { await new Promise((r) => setTimeout(r)); if (off) return; f = make(); }
         if (f) { next.set(sig, f); parts.push(f); }
       };
-      for (const k of KEYS) await once([k, set.key, gridKey(grids[k].g, grids[k].W), grids[k].pal.join(), g.tuck, g.stitch?.[k]?.key, t("Tay")].join("|"), () => inspect(k, pieceDoc(g, k, spec, set, G, null, t), G, t));
+      for (const k of KEYS) {
+        const at = gridKey(grids[k].g, grids[k].W);
+        await once([k, set.key, fl, at, grids[k].pal.join(), g.tuck, JSON.stringify(g.stitch?.[k]), t("Tay")].join("|"), () => ({ ...inspect(k, pieceDoc(g, k, spec, set, G, null, t), G, t), stray: strayHand(g, k, at) }));
+      }
       await once(["collar", set.key, g.ground, t("Tay")].join("|"), () => { const d = collarDoc(g, set, G, t); return d && inspect("collar", d, G, t); });
       if (off) return;
       memo.current = next; setChecked({ g, set, parts });
@@ -297,26 +303,33 @@ export default function GarmentView() {
   // Sau khi tải lại trang thì so lưới, để không báo nhầm mẫu chưa hề sửa
   const pending = useMemo(() => {
     if (!linked || isSynced(linked) || !set || linked.P.gauge !== set.gauge || linked.P.shape?.sizes[linked.P.shape.size] !== g.size) return !!linked && !isSynced(linked);
-    const key = keyOf(linked.P)!, gr = grids![key], m = computeGrid(linked.P, linked.set, linked.edits, linked.sedits).m;
-    return gr.W !== linked.P.W || gr.H !== linked.P.H || m.some((row, r) => row.some((v, c) => v >= 0 && r < gr.H - gr.hem && linked.P.pal[v].toLowerCase() !== gr.pal[gr.g[r * gr.W + c]]));
-  }, [linked, set, grids, g.size]);
+    const key = keyOf(linked.P)!, gr = grids![key], m = computeGrid(linked.P, linked.set, linked.edits, linked.sedits).m, kept = g.stitch?.[key];
+    return gr.W !== linked.P.W || gr.H !== linked.P.H || m.some((row, r) => row.some((v, c) => v >= 0 && r < gr.H - gr.hem && linked.P.pal[v].toLowerCase() !== gr.pal[gr.g[r * gr.W + c]]))
+      || handKey(linked.sedits) !== handKey(kept?.key === gridKey(gr.g, gr.W) ? kept.sedits : []);
+  }, [linked, set, grids, g.size, g.stitch]);
   const toStudio = async () => {
     if (app.dirty && app.doc && !isSynced(app.doc) && !window.confirm(t("Mẫu đang mở ở Studio có thay đổi chưa lưu. Bỏ thay đổi và mở mảnh này?"))) return;
+    const hem = app.doc ? hemOnly(app.doc) : 0;
+    if (hem && !window.confirm(t("Mẫu đang mở ở Studio có {n} mũi hoa văn ở bo gấu mà áo 3D không giữ. Mở lại từ áo thì mất phần đó. Vẫn mở?", { n: hem }))) return;
     setBusy(true);
     try {
-      const d = await openPiece(g, piece, gauges[g.gauge], app.doc, t);
+      const { doc: d, stray } = await openPiece(g, piece, gauges[g.gauge], app.doc, t);
       if (!app.garment) setGarment(g);
       app.setDoc(d); app.setDirty(true); app.setSavedAt(null);
+      if (stray) app.toast(strayNote(stray, t));
       go("studio");
     } catch (e) { setErr(errorText(e, t, t("Không tính được hình mảnh"))); }
     finally { setBusy(false); }
   };
   const pull = async () => {
     if (!linked) return;
+    const G = gauges[linked.P.gauge], ask = densityAsk(linked, g, G, t);
+    if (ask && !window.confirm(ask)) return;
     setBusy(true);
     try {
-      const res = await sendPiece(linked, g, gauges[linked.P.gauge], t);
+      const res = await sendPiece(linked, g, G, t), note = sentNote(res, t);
       keep(); setGarment(res.garment); setPiece(res.key); app.updateDoc(res.doc, app.dirty);
+      if (note) app.toast(note);
     } catch (e) { setErr(errorText(e, t, t("Không đưa được mảnh lên áo"))); }
     finally { setBusy(false); }
   };
@@ -330,6 +343,11 @@ export default function GarmentView() {
     change((a) => ({ ...a, items: [...a.items, it] }));
     setSel(it.id);
   };
+
+  /* ---------- mật độ của áo khác hồ sơ máy hiện tại ---------- */
+  const now = gauges[g.gauge], older = online && set?.gauge === g.gauge ? pinDiff({ ...pinned(now, g.pins), npc: set.npc, rpc: set.rpc }, now, t) : null;
+  const renumber = () => change((a) => ({ ...a, pins: pinsOf(gauges), spec: a.spec && { ...a.spec, parts: noDensity(a.spec.parts) } }));
+  const dropStray = (k: PieceKey) => change((a) => ({ ...a, stitch: { ...a.stitch, [k]: undefined } }));
 
   const out = set?.out[piece], b = body.size, ease = set ? set.m.chest_width * 2 - b.chest : 0;
   const seg = <K extends string>(label: string, list: [K, string][], cur: K, pick: (k: K) => void) => (
@@ -351,6 +369,8 @@ export default function GarmentView() {
       {online === false && !set && <div className="block warn" role="status"><Icon n="alert" /><span>{t("Cần máy chủ KnitAI để tính hình mảnh của áo.")}</span></div>}
       {err && <div className="block err" role="alert"><Icon n="alert" /><span>{err}</span></div>}
       {linked && pending && <div className="block info" role="status"><Icon n="info" /><span style={{ flex: 1 }}>{t("“{n}” đang mở ở Studio có thể đã sửa mà chưa đưa lên áo.", { n: linked.P.name })}</span><button className="btn sm" disabled={busy} onClick={pull}>{t("Đưa lên áo")}</button></div>}
+
+      {older && <div className="block info" role="status"><Icon n="info" /><span style={{ flex: 1 }}>{t("Mẫu này tính theo {own}. Hồ sơ máy hiện tại: {now}. Lưới giữ nguyên tới khi bấm tính lại.", older)}</span><button className="btn sm" disabled={busy} onClick={renumber}>{t("Tính lại theo số hiện tại")}</button></div>}
 
       {exporting && set && loaded && checked && <ExportGarment g={g} set={set} spec={loaded.spec} parts={checked.parts} shot={shot} onSaved={setGarment} onClose={() => setExporting(false)} />}
 
@@ -420,7 +440,7 @@ export default function GarmentView() {
             <div><dt>{t("Độ rộng")}</dt><dd className={ease < 2 ? "w" : "o"}>{ease < 0 ? t("chật, vải phải giãn") : ease < 2 ? t("ôm sát") : t("dư {n} cm", { n: ease.toFixed(0) })}</dd></div>
             <div><dt>{t("Màu nhiều nhất trong một hàng")}</dt><dd className={sums.colors > gauges[g.gauge].colorsDefault ? "w" : undefined}>{sums.colors}</dd></div>
           </dl>}
-          {set && <CheckPanel parts={checked?.parts ?? null} fresh={fresh} tuck={g.tuck !== false} onTuck={(on) => change((a) => ({ ...a, tuck: on }))} onGo={goSpot} />}
+          {set && <CheckPanel parts={checked?.parts ?? null} fresh={fresh} tuck={g.tuck !== false} onTuck={(on) => change((a) => ({ ...a, tuck: on }))} onGo={goSpot} onDrop={dropStray} />}
         </div>
 
         <div className="panel a3-flat">

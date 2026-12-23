@@ -53,6 +53,14 @@ OUTSIDE_RGB = (255, 255, 255)
 MACHINES = {"hq_pds": "Hengqiang HQ-PDS", "apex3": "KnitPaint → .000 (Weihuan WSG122SV, Jinhao GD-H122S)", "raynen": "Raynen KnitCAD"}
 
 
+class PieceDensity(BaseModel):
+    """Mật độ đã dùng để tính lưới của mẫu (ghi trong mẫu), chỉ để in lên phiếu."""
+
+    wales: float = Field(gt=0, le=200, description="Kim / 10 cm")
+    courses: float = Field(gt=0, le=300, description="Hàng / 10 cm")
+    pending: bool = Field(True, description="Số tạm, chưa đo ở xưởng")
+
+
 class PackageRequest(BaseModel):
     project_id: str | None = None
     name: str = Field(min_length=1, max_length=120)
@@ -64,6 +72,7 @@ class PackageRequest(BaseModel):
     machine: Literal["hq_pds", "apex3", "raynen"] = "apex3"  # máy xưởng nạp qua KnitPaint (David 22/12)
     wcm: float | None = Field(None, gt=0)
     hcm: float | None = Field(None, gt=0)
+    density: PieceDensity | None = Field(None, description="Mật độ riêng của mẫu; thiếu = mật độ của preset")
     grid: list[list[int]] = Field(min_length=1, description="grid[hàng][kim], hàng 0 ở trên; -1 = ngoài mảnh")
     stitches: list[list[int]] | None = Field(None, description="Lớp mũi cùng khổ với grid (mã KnitPaint); thiếu = mã 1 mọi ô")
     base_stitches: list[list[int]] | None = Field(None, description="Lớp mũi trước khi thêm mũi bắt sợi")
@@ -216,13 +225,14 @@ def _package_files(req: PackageRequest) -> tuple[str, dict[str, bytes]]:
 
     created = time.strftime("%H:%M %d/%m/%Y")
     warnings = list(req.warnings) + _file_warnings(req, piece)
-    if preset.pending_workshop:
+    density = req.density or preset.density_per_10cm
+    provisional = req.density.pending if req.density else preset.pending_workshop
+    if preset.pending_workshop or provisional:
         warnings.append("Mật độ, ngưỡng sợi dài mặt sau và số cò là số tạm, chờ xưởng xác nhận (P1).")
     sheet = build_package_sheet(
         name=req.name, customer=req.customer, yarn_type=req.yarn_type, piece=req.piece, machine=MACHINES[req.machine],
         gauge=req.gauge, grid=layers.colors, palette_hex=req.palette, color_names=req.color_names,
-        yarn_codes=req.yarn_codes, wales_per_10cm=preset.density_per_10cm.wales,
-        courses_per_10cm=preset.density_per_10cm.courses, pending=preset.pending_workshop,
+        yarn_codes=req.yarn_codes, wales_per_10cm=density.wales, courses_per_10cm=density.courses, pending=provisional,
         size_cm=(req.wcm, req.hcm) if req.wcm and req.hcm else None, float_limit=limit,
         float_count=len(layers.floats(limit)), warnings=warnings, origin=req.origin, code_offset=prof.index_offset,
         dat={"file": f"{base}.DAT", "lines": layers.lines, "tucks": int(np.isin(layers.stitches, (11, 12)).sum()),

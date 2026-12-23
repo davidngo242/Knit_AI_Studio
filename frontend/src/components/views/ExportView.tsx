@@ -6,6 +6,9 @@ import { freshWz, go, hhmm, useApp, vn } from "../store";
 import { errorText, exportPackage } from "@/lib/api";
 import { AUTO_TUCK_LABEL, BMP_INDEX_OFFSET, MACHINES, pieceOf } from "@/lib/knit/constants";
 import { autoTuck, computeGrid, hex2 } from "@/lib/knit/engine";
+import { overNote, say } from "@/lib/knit/handwork";
+import { packageOfDoc } from "@/lib/knit/package";
+import { pinDiff, pinned } from "@/lib/knit/pins";
 import { simTo } from "@/lib/knit/render";
 import { saveDoc } from "@/lib/knit/docio";
 import { checkGrid } from "@/lib/knit/checks";
@@ -72,21 +75,19 @@ function StudioExportPanel({ doc, g }: { doc: ExportDoc; g: ExportGrid }) {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<{ name: string; size: number; url: string } | null>(null);
   const [err, setErr] = useState("");
-  const P = doc.P, G = app.gauges[P.gauge];
-  // Bản tiếng Việt gửi kèm phiếu cho thợ máy; bản theo ngôn ngữ đang chọn để hiển thị
-  const rawVi = checkGrid(P, g, doc.set, G, false, 0);
-  const keep = rawVi.map((c) => c.t !== "Hình mảnh");
-  const L = checkGrid(P, g, doc.set, G, false, 0, t).filter((_, i) => keep[i]);
-  const warnsVi = rawVi.filter((_, i) => keep[i]).filter((c) => c.l === "warn" || c.l === "info");
+  const P = doc.P, now = app.gauges[P.gauge], G = pinned(now, P.pins), older = pinDiff(G, now, t); // kiểm theo hồ sơ máy hiện tại, mật độ theo mẫu
+  // Bản theo ngôn ngữ đang chọn để hiển thị; bản tiếng Việt cho phiếu do packageOfDoc soạn
+  const keep = checkGrid(P, g, doc.set, now, false, 0).map((c) => c.t !== "Hình mảnh");
+  const L = checkGrid(P, g, doc.set, now, false, 0, t).filter((_, i) => keep[i]);
   const blockN = L.filter((c) => c.l === "err").length;
   const block = blockN > 0;
   const warnN = L.filter((c) => c.l === "warn").length, infoN = L.filter((c) => c.l === "info").length;
   const nm = baseName(P.gauge, code, P.name);
 
   const fixTuck = () => {
-    const add = autoTuck(P, doc.set, doc.edits, doc.sedits);
-    app.updateDoc({ ...doc, sedits: [...doc.sedits, ...add] });
-    app.toast(add.length ? t("Engine đã chèn {n} mũi bắt sợi, danh sách đã cập nhật", { n: add.length }) : t("Không chèn được thêm mũi bắt sợi"));
+    const add = autoTuck(P, doc.set, doc.edits, doc.sedits), sedits = [...doc.sedits, ...add];
+    app.updateDoc({ ...doc, sedits });
+    app.toast(add.length ? say(t("Engine đã chèn {n} mũi bắt sợi, danh sách đã cập nhật", { n: add.length }), overNote(doc.sedits, sedits, t)) : t("Không chèn được thêm mũi bắt sợi"));
   };
   const setYarn = (i: number, v: string) => {
     const y = doc.yarn.slice(); y[i] = v.slice(0, 40);
@@ -100,13 +101,7 @@ function StudioExportPanel({ doc, g }: { doc: ExportDoc; g: ExportGrid }) {
       const id = await saveDoc(doc, G); // lưu trước để thư viện có bản mới nhất
       const sim = document.createElement("canvas");
       simTo(sim, P, g, Math.min(1400, P.W * 6), doc.set.ratio);
-      const k = g.k;
-      const { blob, name } = await exportPackage({
-        project_id: id, name: P.name, customer: P.customer, yarn_type: yarnType.trim(), code: code.trim(), piece: pieceOf(P.piece).n, gauge: P.gauge, machine,
-        wcm: P.wcm, hcm: P.hcm, grid: g.m, stitches: g.S, base_stitches: P.sbase, back: doc.set.back ?? "float", palette: P.pal.slice(0, k), color_names: P.names.slice(0, k),
-        yarn_codes: Array.from({ length: k }, (_, i) => doc.yarn[i] ?? ""), float_limit: doc.set.fl, float_count: g.list.length,
-        warnings: warnsVi.map((w) => `${w.t}: ${w.d}`).slice(0, 20), origin: P.origin.slice(0, 300), mockup_png: sim.toDataURL("image/png"),
-      });
+      const { blob, name } = await exportPackage(packageOfDoc(doc, g, now, { project_id: id, yarn_type: yarnType.trim(), code: code.trim(), machine, mockup_png: sim.toDataURL("image/png") }));
       if (done) URL.revokeObjectURL(done.url);
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
@@ -182,7 +177,7 @@ function StudioExportPanel({ doc, g }: { doc: ExportDoc; g: ExportGrid }) {
           <div className="panel"><h2>{t("Phiếu thông số")}</h2>
             <div className="tw"><table><tbody>
               {([["Mẫu", P.name], ["Khách hàng", P.customer || "–"], ["Hình mảnh", `${t(pieceOf(P.piece).n)} · ${num(P.wcm)}×${num(P.hcm)} cm`], ["Máy / cỡ kim", `${t(MACHINES.find((m) => m.id === machine)?.label ?? "")} · ${P.gauge}`],
-                ["Mật độ", t("~{a} kim/cm × {b} hàng/cm", { a: num(G.npc.toFixed(2)), b: num(G.rpc.toFixed(2)) }) + (G.pending ? " " + t("(tạm)") : "")], ["Lưới", t("{w} kim × {h} hàng", { w: P.W, h: P.H })], ["Sợi dài mặt sau còn lại", t("{n} đoạn > {m} mũi", { n: g.list.length, m: doc.set.fl })], ["Nguồn", originText(P.origin, t)]] as [string, string][])
+                ["Mật độ", t("~{a} kim/cm × {b} hàng/cm", { a: num(G.npc.toFixed(2)), b: num(G.rpc.toFixed(2)) }) + (G.pending ? " " + t("(tạm)") : "") + (older ? ". " + t("Hồ sơ máy hiện tại: {now}", older) : "")], ["Lưới", t("{w} kim × {h} hàng", { w: P.W, h: P.H })], ["Sợi dài mặt sau còn lại", t("{n} đoạn > {m} mũi", { n: g.list.length, m: doc.set.fl })], ["Nguồn", originText(P.origin, t)]] as [string, string][])
                 .map(([k, v]) => <tr key={k}><th>{t(k)}</th><td>{v}</td></tr>)}
             </tbody></table></div>
             <div className="sec" style={{ marginTop: 16 }}>{t("Bảng màu sợi (gõ mã sợi của kho)")}</div>

@@ -47,6 +47,8 @@ export interface Garment extends Kept {
   body: string;
   gauge: GaugeId;
   ground: string;
+  /** Bo cổ: cao sau khi gập đôi (cm), màu sợi. Thiếu = bo cổ thấp, cùng màu nền. */
+  neck?: { cm?: number; color?: string };
   items: Item[];
   lib: Record<string, VecMotif>;
   /** Số đo lấy từ mẫu ở Studio; thiếu = bảng size mặc định của máy chủ. */

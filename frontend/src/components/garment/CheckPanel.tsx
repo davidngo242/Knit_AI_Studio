@@ -1,7 +1,8 @@
 "use client";
 
 /* Kiểm cả áo: cùng bộ kiểm với Studio, chạy cho ba mảnh và bo cổ. Bấm một lỗi thì áo xoay tới đúng chỗ. */
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import Icon from "../Icon";
 import { useT } from "@/lib/i18n";
 import type { Fabric, Finding, PartKey } from "@/lib/garment/fabric";
 import { PIECE_NAME } from "@/lib/garment/pieces";
@@ -10,8 +11,9 @@ import type { PieceKey } from "@/lib/garment/types";
 export const partName = (k: PartKey) => (k === "collar" ? "Bo cổ" : PIECE_NAME[k]);
 const RANK = { err: 0, warn: 1, info: 2, ok: 3 } as const;
 
-export default function CheckPanel({ parts, fresh, tuck, onTuck, onGo, onDrop }: { parts: Fabric[] | null; fresh: boolean; tuck: boolean; onTuck: (on: boolean) => void; onGo: (piece: PieceKey, r: number, c: number) => void; onDrop: (piece: PieceKey) => void }) {
+export default function CheckPanel({ parts, fresh, tuck, onTuck, onGo, onDrop, children }: { /** Số đo xem thêm. */ children?: ReactNode; parts: Fabric[] | null; fresh: boolean; tuck: boolean; onTuck: (on: boolean) => void; onGo: (piece: PieceKey, r: number, c: number) => void; onDrop: (piece: PieceKey) => void }) {
   const t = useT();
+  const [open, setOpen] = useState<boolean | null>(null); // null = tự mở khi có mục cần xem
   const [last, setLast] = useState<{ id: string; i: number } | null>(null);
   const all = (parts ?? []).flatMap((p) => p.found.map((f) => ({ f, key: p.key }))).sort((a, b) => RANK[a.f.l] - RANK[b.f.l]);
   const stray = (parts ?? []).filter((p) => p.stray);
@@ -21,11 +23,13 @@ export default function CheckPanel({ parts, fresh, tuck, onTuck, onGo, onDrop }:
     setLast({ id, i }); onGo(key, ...f.at[i]);
   };
   return (
-    <section className="a3-f" aria-label={t("Kiểm cả áo")} aria-busy={!fresh}>
-      <div className="row" style={{ justifyContent: "space-between", gap: 8 }}>
-        <b style={{ fontSize: 13.5 }}>{t("Kiểm cả áo")}</b>
+    <details className="a3-check" open={open ?? bad + look > 0} aria-busy={!fresh}>
+      <summary onClick={(e) => { e.preventDefault(); setOpen(!(open ?? bad + look > 0)); }}>
+        <b>{t("Kiểm cả áo")}</b>
         <span className={"pill " + (!fresh || !parts ? "info" : bad ? "err" : look ? "warn" : "ok")} role="status">{!fresh || !parts ? t("Đang kiểm…") : bad ? t("{n} mục Đỏ", { n: bad }) : look ? t("{n} mục Vàng", { n: look }) : t("Đạt")}</span>
-      </div>
+        <Icon n="next" />
+      </summary>
+      {children}
       <label className="a3-ck"><input type="checkbox" checked={tuck} onChange={(e) => onTuck(e.target.checked)} />{t("Tự chèn mũi bắt sợi mặt sau")}{tucks > 0 && <span className="muted">({t("{n} mũi", { n: tucks })})</span>}</label>
       {!!stray.length && <ul className="a3-finds">{stray.map((p) => (
         <li key={p.key}><div className="row0 warn"><b>{t("{p}: {n} mũi sửa tay không dùng được", { p: t(partName(p.key)), n: p.stray! })}</b>
@@ -38,6 +42,6 @@ export default function CheckPanel({ parts, fresh, tuck, onTuck, onGo, onDrop }:
           ? <button type="button" className={f.l} onClick={() => go(key, f, id)}>{body}<small className="muted">{last?.id === id ? t("Chỗ {i} / {n}, bấm để tới chỗ kế", { i: last.i % f.at.length + 1, n: f.at.length }) : t("Bấm để xem trên áo")}</small></button>
           : <div className={"row0 " + f.l}>{body}</div>}</li>;
       })}</ul>}
-    </section>
+    </details>
   );
 }

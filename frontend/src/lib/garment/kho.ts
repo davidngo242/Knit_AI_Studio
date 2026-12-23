@@ -10,7 +10,7 @@ import { keyOf } from "./bridge";
 import { fabricsOf, type Fabric } from "./fabric";
 import { newId, packRows } from "./garment";
 import { specOf } from "./link";
-import { loadSet, type PieceSet } from "./pieces";
+import { loadSet, neckOf, type PieceSet } from "./pieces";
 import { PARTS, programOfGarment } from "./program";
 import type { Garment, GarmentSpec, PieceKey, VecMotif } from "./types";
 
@@ -70,7 +70,7 @@ export const openGarment = (id: string, gauges: Record<GaugeId, GaugeInfo>) =>
 /** Tính các mảnh của áo ở size đang lưu, không cần màn 3D. */
 export async function fabricsAt(g: Garment, now: GaugeInfo): Promise<Fabric[]> {
   const spec = await specOf(g);
-  return fabricsOf(g, await loadSet(spec, Math.max(0, spec.sizes.indexOf(g.size)), pinned(now, g.pins)), spec, now);
+  return fabricsOf(g, await loadSet(spec, Math.max(0, spec.sizes.indexOf(g.size)), pinned(now, g.pins), neckOf(g).cm), spec, now);
 }
 
 /** Khối kho họa tiết (0 = nền), giữ đúng từng mũi ở cỡ kim đang chọn. */

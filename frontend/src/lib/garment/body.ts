@@ -1,76 +1,142 @@
-/* Ma nơ canh nam, nữ size S–XL. Đơn vị cm, y hướng lên, y = 0 ở đỉnh vai.
+/* Ma nơ canh nam, nữ size S–XL. Đơn vị cm, y hướng lên, y = 0 ở chân cổ (điểm vai trong).
    Nguồn số đo và phần nào còn ước lượng: docs/ky-thuat/17-ao-3d.md mục 2. */
 import type { Sex } from "./types";
 
 export const BODY_SIZES = ["S", "M", "L", "XL"] as const;
-export interface BodySize { height: number; chest: number; waist: number; hip: number; shoulder: number; neck: number; arm: number; wrist: number; armLen: number }
+/** back = từ đốt cổ 7 xuống eo; neck = vòng chân cổ. */
+export interface BodySize { height: number; chest: number; waist: number; hip: number; back: number; shoulder: number; neck: number; arm: number; wrist: number; armLen: number }
 
-const row = (height: number, chest: number, waist: number, hip: number, shoulder: number, neck: number, arm: number, wrist: number, armLen: number): BodySize => ({ height, chest, waist, hip, shoulder, neck, arm, wrist, armLen });
-/* Cao, ngực, mông: giữa khoảng của bảng size Canifa. Eo: ngực trừ 18 (nữ) hoặc 12 (nam) như bảng MUJI Việt Nam và Shopee.
-   Vai: bảng áo thun nữ Canifa, bảng áo nam Shopee. Cổ, bắp tay, cổ tay, dài tay: ước lượng, chờ đo người thật. */
+const row = (height: number, chest: number, waist: number, hip: number, back: number, shoulder: number, neck: number, arm: number, wrist: number, armLen: number): BodySize => ({ height, chest, waist, hip, back, shoulder, neck, arm, wrist, armLen });
+/* Cao, ngực, mông: giữa khoảng của bảng size Canifa. Eo, dài lưng, vai, cổ, bắp tay, dài tay: tính từ bảng kích thước cơ thể của
+   TCVN 5782:2009 (phụ lục 4, 5) theo chiều cao và vòng ngực đó; ngực trên 90 (nữ), 94 (nam) là kéo dài ra ngoài bảng. Cổ tay: ước lượng. */
 export const BODIES: Record<Sex, Record<string, BodySize>> = {
   nu: {
-    S: row(153, 80.5, 62.5, 89, 35, 32, 26, 14.8, 49), M: row(159, 84.5, 66.5, 92, 36, 33.5, 27.5, 15.2, 50.5),
-    L: row(162.5, 91, 73, 96, 37, 35, 29, 15.7, 51.5), XL: row(164, 96.5, 78.5, 100, 39, 36.5, 31, 16.2, 52),
+    S: row(153, 80.5, 66, 89, 38.7, 38.3, 33.5, 24, 14.8, 50.3), M: row(159, 84.5, 69, 92, 40, 39.2, 35.3, 25.4, 15.2, 52.3),
+    L: row(162.5, 91, 73, 96, 41, 40.3, 36.7, 27, 15.7, 53.5), XL: row(164, 96.5, 76.5, 100, 41.7, 41.1, 37.5, 28.1, 16.2, 54),
   },
   nam: {
-    S: row(165, 86, 74, 87, 41, 36, 28.5, 16.4, 54), M: row(171, 91, 79, 92, 43.5, 37.5, 30, 17, 55.5),
-    L: row(173, 96, 84, 97, 45.5, 39, 31.5, 17.5, 56.5), XL: row(175, 101, 89, 102, 47.5, 40.5, 33.5, 18, 57),
+    S: row(165, 86, 75, 87, 42.2, 42.9, 38.6, 26, 16.4, 55.6), M: row(171, 91, 80.5, 92, 43.2, 44.1, 40.7, 27.3, 17, 57.7),
+    L: row(173, 96, 86.5, 97, 43.5, 45.5, 42.3, 28.6, 17.5, 58.3), XL: row(175, 101, 93, 102, 43.8, 46.8, 43.8, 30, 18, 59),
   },
 };
 
-type Ring = [y: number, a: number, b: number, z: number];
-/* Dáng của size M: [y, nửa rộng, nửa sâu, tâm z]; cỡ từng vòng được chỉnh lại cho khớp số đo ở trên. */
-const SHAPE: Record<Sex, { ref: number; rings: Ring[]; chest: number; waist: number; hip: number }> = {
-  nu: { ref: 159, chest: -19, waist: -38, hip: -57, rings: [[13, 5.2, 5.9, .9], [8, 5.3, 5.7, .6], [4, 5.8, 5.9, .2], [1, 7, 6.4, -.2], [-1.5, 10.5, 7, -.5], [-4, 14.4, 7.8, -.6], [-7, 16.6, 8.7, -.4], [-12, 16.8, 10.2, .1], [-19, 16, 11.9, .7], [-28, 14.6, 10.6, .4], [-38, 13.2, 9.3, 0], [-47, 14.8, 10.2, -.3], [-57, 17, 11.6, -.6], [-66, 16.9, 11.5, -.4], [-74, 15.6, 11, 0]] },
-  nam: { ref: 171, chest: -20, waist: -42, hip: -61, rings: [[13, 6, 6.6, 1], [8, 6.2, 6.4, .6], [4, 7.4, 6.8, .1], [1, 9.8, 7.4, -.3], [-1.5, 14, 8.1, -.6], [-4, 17.4, 9, -.6], [-7, 18.9, 10, -.4], [-12, 18.6, 11, 0], [-20, 17.4, 11.3, .3], [-30, 16, 10.8, .3], [-42, 14.8, 10.2, .1], [-51, 15.2, 10.4, -.2], [-61, 16.1, 11, -.5], [-70, 16, 11, -.3], [-78, 15, 10.4, 0]] },
+/** Khối nổi trên thân: hướng (độ, 0 = trước ngực, đối xứng hai bên), độ cao, bề rộng theo hướng và theo y, nổi bao nhiêu cm. */
+type Bump = [deg: number, y: number, sd: number, sy: number, h: number];
+/** Vòng thân: nửa rộng, sâu trước, sâu sau, tâm z, độ vuông (2 = elip). */
+type Ring = [y: number, a: number, f: number, b: number, z: number, n: number];
+/* Dáng size M. Các vòng cổ, ngực, eo, mông được phóng cho đúng số đo ở trên; eo dời theo số dài lưng. */
+const SHAPE: Record<Sex, { ref: number; chest: number; waist: number; hip: number; rings: Ring[]; bumps: Bump[] }> = {
+  nu: {
+    ref: 159, chest: -25, waist: -39.5, hip: -59,
+    rings: [
+      [10, 4.5, 4.7, 4.9, 2.6, 2], [6, 4.5, 4.7, 5, 1.9, 2], [3, 5.2, 5.2, 5.6, .9, 2], [1, 6.2, 5.6, 6.2, 0, 2], [0, 7.4, 5.8, 6.6, -.4, 2], [-1.4, 10.6, 6.1, 7.2, -.9, 2.1], [-2.8, 13.8, 6.5, 7.9, -1.2, 2.2],
+      [-4.4, 16.2, 7, 8.6, -1.3, 2.3], [-7, 17.2, 7.8, 9.4, -1.2, 2.4], [-12, 16.2, 8.9, 9.8, -.7, 2.4], [-18, 14.6, 9.7, 9.5, -.2, 2.3], [-25, 13.7, 9.8, 8.8, .1, 2.25], [-32, 12.6, 9.3, 7.9, .3, 2.2],
+      [-39.5, 11.8, 8.8, 7.4, .2, 2.15], [-48, 14.3, 9.7, 8.9, -.2, 2.2], [-59, 16.6, 9.4, 10.2, -.6, 2.3], [-67, 16.4, 9, 9.9, -.6, 2.3], [-76, 15.4, 8.8, 9, -.3, 2.3],
+    ],
+    bumps: [[37, -25.5, 17, 4.6, 3.3], [30, -58, 24, 7, 0], [152, -58, 22, 7, 1.7], [146, -14, 20, 6, .7], [180, -34, 14, 12, -.6]],
+  },
+  nam: {
+    ref: 171, chest: -23.5, waist: -42.5, hip: -62,
+    rings: [
+      [10, 5.5, 5.7, 5.7, 2.4, 2], [6, 5.5, 5.6, 5.9, 1.8, 2], [3, 6.3, 6.1, 6.6, .8, 2], [1, 7.4, 6.5, 7.2, 0, 2], [0, 8.8, 6.7, 7.6, -.4, 2], [-1.4, 12, 7, 8.2, -.9, 2.1], [-2.8, 15.4, 7.4, 8.9, -1.2, 2.2],
+      [-4.6, 18.3, 8, 9.6, -1.3, 2.35], [-7.5, 19.4, 8.9, 10.4, -1.2, 2.45], [-13, 18.4, 10, 10.7, -.8, 2.5], [-23.5, 16.4, 10.4, 10.2, -.2, 2.45], [-33, 14.8, 10, 9.2, .1, 2.35],
+      [-42.5, 13.9, 9.9, 8.6, .2, 2.25], [-51, 14.9, 10.2, 9.2, 0, 2.3], [-62, 16.2, 9.8, 10.2, -.4, 2.4], [-70, 16.2, 9.4, 10, -.4, 2.4], [-79, 15.4, 9.2, 9.2, -.2, 2.35],
+    ],
+    bumps: [[34, -20, 22, 5.5, 1.2], [152, -61, 22, 7, 1.4], [142, -15, 20, 7, .9], [180, -34, 14, 13, -.8]],
+  },
 };
 
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-/** Chu vi elip (Ramanujan). */
-export function ellipse(a: number, b: number) {
-  const h = ((a - b) / (a + b)) ** 2;
-  return Math.PI * (a + b) * (1 + (3 * h) / (10 + Math.sqrt(4 - 3 * h)));
-}
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t, clamp = (v: number) => Math.min(1, Math.max(0, v)), TAU = Math.PI * 2;
+const NA = 96, STEP = .5; // bảng bán kính: 96 hướng, mỗi nửa cm một vòng
 
-export interface Arm { s: number; a: number[]; d: number[]; r: [number, number][]; len: number }
+export interface Arm { s: number; a: number[]; d: number[]; r: [number, number][]; len: number; /** Từ vai tới cổ tay. */ wrist: number }
 export interface Body {
-  sex: Sex; size: BodySize; arms: Arm[]; top: number; bottom: number; chestY: number;
-  at: (y: number) => Ring; rad: (m: Arm, t: number) => number;
+  sex: Sex; size: BodySize; arms: Arm[]; top: number; bottom: number; chestY: number; waistY: number; hipY: number;
+  /** Khung chữ nhật của vòng thân: [y, nửa rộng, nửa sâu, tâm z]. */
+  at: (y: number) => [number, number, number, number]; rad: (m: Arm, t: number) => number;
+  /** Điểm trên mặt thân ở độ cao y, hướng a (rad, 0 = trước ngực); `out` = nhô ra thêm bao nhiêu cm. */
+  skin: (y: number, a: number, out?: number) => [number, number, number];
   /** Khoảng cách có dấu gần đúng tới mặt thân (âm = nằm trong người). */
   F: (x: number, y: number, z: number) => number;
+  /** Số đo vòng như thước dây: căng qua chỗ lõm. */
   girth: (y: number) => number;
 }
 
+/** Chu vi bao lồi của một vòng bán kính. */
+function tape(r: ArrayLike<number>, o = 0): number {
+  const p = Array.from({ length: NA }, (_, i) => [Math.sin((i / NA) * TAU) * r[o + i], Math.cos((i / NA) * TAU) * r[o + i]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const half = (l: number[][]) => { const h: number[][] = []; for (const q of l) { while (h.length > 1 && (h[h.length - 1][0] - h[h.length - 2][0]) * (q[1] - h[h.length - 2][1]) - (h[h.length - 1][1] - h[h.length - 2][1]) * (q[0] - h[h.length - 2][0]) <= 0) h.pop(); h.push(q); } return h; };
+  const h = [...half(p).slice(0, -1), ...half(p.reverse()).slice(0, -1)];
+  return h.reduce((s, q, i) => { const n = h[(i + 1) % h.length]; return s + Math.hypot(q[0] - n[0], q[1] - n[1]); }, 0);
+}
+
 export function makeBody(sex: Sex, sizeName: string): Body {
-  const S = SHAPE[sex], size = BODIES[sex][sizeName] ?? BODIES[sex].M, l = size.height / S.ref, tilt = (27 * Math.PI) / 180;
-  const ringAt = (y: number) => S.rings.find((r) => r[0] === y)!, fit = (y: number, girth: number) => girth / ellipse(ringAt(y)[1], ringAt(y)[2]);
-  const fn = fit(8, size.neck), fc = fit(S.chest, size.chest), fw = fit(S.waist, size.waist), fh = fit(S.hip, size.hip);
-  const fs = size.shoulder / BODIES[sex].M.shoulder; // vai: chỉ bề ngang
-  const marks: [number, number, number][] = [[13, fn, fn], [4, fn, fn], [-4, fs, (fn + fc) / 2], [-7, fs, (fn + fc) / 2], [S.chest, fc, fc], [S.waist, fw, fw], [S.hip, fh, fh], [-90, fh, fh]];
-  const k = (y: number, j: 1 | 2) => { let i = 0; while (i + 2 < marks.length && marks[i + 1][0] > y) i++; const p = marks[i], q = marks[i + 1]; return lerp(p[j], q[j], Math.min(1, Math.max(0, (p[0] - y) / (p[0] - q[0])))); };
-  const st = S.rings.map(([y, a, b, z]): Ring => [y * l, a * k(y, 1), b * k(y, 2), z]);
-  const top = st[0][0], bottom = st[st.length - 1][0];
-  const at = (y: number): Ring => {
+  const S = SHAPE[sex], size = BODIES[sex][sizeName] ?? BODIES[sex].M, l = size.height / S.ref;
+  const top = S.rings[0][0] * l, bottom = S.rings[S.rings.length - 1][0] * l, chestY = S.chest * l, waistY = S.waist * (size.back / BODIES[sex].M.back), hipY = S.hip * l;
+  const real = (y: number) => (y === S.waist ? waistY : y > S.waist ? (y > S.chest ? y * l : lerp(chestY, waistY, (y - S.chest) / (S.waist - S.chest))) : y > S.hip ? lerp(waistY, hipY, (y - S.waist) / (S.hip - S.waist)) : y * l);
+  const st = S.rings.map((r): Ring => [real(r[0]), r[1], r[2], r[3], r[4], r[5]]), bumps = S.bumps.map(([d, y, sd, sy, h]) => [(d * Math.PI) / 180, real(y), (sd * Math.PI) / 180, sy * l, h]);
+  const smooth = (y: number): Ring => {
     if (y >= top) return st[0];
     if (y <= bottom) return st[st.length - 1];
     let i = 0;
     while (st[i + 1][0] > y) i++;
-    const p = st[Math.max(0, i - 1)], a = st[i], b = st[i + 1], q = st[Math.min(st.length - 1, i + 2)], t = (y - a[0]) / (b[0] - a[0]);
-    const cr = (j: number) => 0.5 * (2 * a[j] + (b[j] - p[j]) * t + (2 * p[j] - 5 * a[j] + 4 * b[j] - q[j]) * t * t + (3 * a[j] - p[j] - 3 * b[j] + q[j]) * t ** 3);
-    return [y, cr(1), cr(2), cr(3)];
+    const p = st[Math.max(0, i - 1)], a = st[i], b = st[i + 1], q = st[Math.min(st.length - 1, i + 2)], h = b[0] - a[0], t = (y - a[0]) / h;
+    const cr = (j: number) => { // Hermite, độ dốc theo khoảng cách thật giữa các vòng
+      const ma = ((b[j] - p[j]) / (b[0] - p[0])) * h, mb = ((q[j] - a[j]) / (q[0] - a[0])) * h, t2 = t * t, t3 = t2 * t;
+      return (2 * t3 - 3 * t2 + 1) * a[j] + (t3 - 2 * t2 + t) * ma + (3 * t2 - 2 * t3) * b[j] + (t3 - t2) * mb;
+    };
+    return [y, cr(1), cr(2), cr(3), cr(4), cr(5)];
   };
-  const ua = size.arm / 6.2832, wr = size.wrist / 6.2832, L = size.armLen, x0 = size.shoulder / 2 - (sex === "nam" ? 3 : 2);
+  const radii = (y: number) => {
+    const [, a, f, b, , n] = smooth(y);
+    return Float64Array.from({ length: NA }, (_, i) => {
+      const w = (i / NA) * TAU, s = Math.abs(Math.sin(w)), c = Math.cos(w), u = Math.min(w, TAU - w);
+      let r = ((s / a) ** n + (Math.abs(c) / (c > 0 ? f : b)) ** n) ** (-1 / n);
+      for (const [d, by, sd, sy, h] of bumps) r += h * Math.exp(-(((u - d) / sd) ** 2 + ((y - by) / sy) ** 2) / 2);
+      return r;
+    });
+  };
+  const fit = (y: number, girth: number) => girth / tape(radii(y));
+  const kn = fit(2 * l, size.neck), kc = fit(chestY, size.chest), kw = fit(waistY, size.waist), kh = fit(hipY, size.hip), ks = size.shoulder / BODIES[sex].M.shoulder;
+  const marks: [number, number, number][] = [[top, kn, kn], [.5 * l, kn, kn], [-4 * l, ks, (kn + kc) / 2], [-9 * l, ks, kc], [chestY, kc, kc], [waistY, kw, kw], [hipY, kh, kh], [bottom, kh, kh]];
+  const k = (y: number, j: 1 | 2) => { let i = 0; while (i + 2 < marks.length && marks[i + 1][0] > y) i++; const p = marks[i], q = marks[i + 1], t = clamp((p[0] - y) / (p[0] - q[0])); return lerp(p[j], q[j], t * t * (3 - 2 * t)); };
+
+  // bảng bán kính, để va chạm với vải chạy nhanh
+  const NY = Math.ceil((top - bottom) / STEP) + 1, R = new Float32Array(NY * NA), zc = new Float32Array(NY), box: [number, number][] = [];
+  for (let i = 0; i < NY; i++) {
+    const y = Math.min(top, bottom + i * STEP), r = radii(y), kx = k(y, 1), kz = k(y, 2);
+    zc[i] = smooth(y)[4];
+    let mx = 0, mz = 0;
+    for (let j = 0; j < NA; j++) { // phóng ngang và sâu khác nhau thì hướng cũng lệch: lấy bán kính của elip đã phóng
+      const w = (j / NA) * TAU, s = Math.sin(w), c = Math.cos(w), v = Math.atan2(s / kx, c / kz), q = (((v + TAU) % TAU) / TAU) * NA, a = Math.floor(q) % NA;
+      const rr = lerp(r[a], r[(a + 1) % NA], q - Math.floor(q)) / Math.hypot(s / kx, c / kz);
+      R[i * NA + j] = rr; mx = Math.max(mx, Math.abs(s) * rr); mz = Math.max(mz, Math.abs(c) * rr);
+    }
+    box.push([mx, mz]);
+  }
+  const line = (y: number) => { const q = Math.min(NY - 1.001, Math.max(0, (y - bottom) / STEP)), i = Math.floor(q); return [i, q - i]; };
+  const radius = (y: number, a: number) => {
+    const [i, t] = line(y), q = (((a % TAU) + TAU) % TAU) / TAU * NA, j = Math.floor(q) % NA, e = (j + 1) % NA, u = q - Math.floor(q), o = i * NA;
+    return lerp(lerp(R[o + j], R[o + e], u), lerp(R[o + NA + j], R[o + NA + e], u), t);
+  };
+  const mid = (y: number) => { const [i, t] = line(y); return lerp(zc[i], zc[i + 1], t); };
+
+  const tilt = (24 * Math.PI) / 180, ua = size.arm / TAU, wr = size.wrist / TAU, L = size.armLen, r0 = ua * (sex === "nam" ? 1.26 : 1.18), x0 = size.shoulder / 2 - r0 + .9;
   const arms = [1, -1].map((s): Arm => {
-    const d = [Math.sin(tilt) * s, -Math.cos(tilt), 0.06], n = Math.hypot(...d);
-    return { s, a: [x0 * s, -7 * l, -0.4], d: d.map((v) => v / n), len: L + 14, r: [[0, ua * 1.2], [L * .25, ua], [L * .5, ua * .84], [L * .75, ua * .74], [L, wr], [L + 4, wr * 1.12], [L + 9, wr * 1.18], [L + 14, wr * .8]] };
+    const d = [Math.sin(tilt) * s, -Math.cos(tilt), .07], n = Math.hypot(...d);
+    return { s, a: [x0 * s, -3.6 * l - r0, -1], d: d.map((v) => v / n), len: L + 8, wrist: L, r: [[0, r0], [L * .1, ua * 1.17], [L * .22, ua * 1.04], [L * .34, ua], [L * .46, ua * .88], [L * .53, ua * .86], [L * .62, ua * .9], [L * .76, ua * .76], [L * .9, wr * 1.06], [L, wr], [L + 8, wr]] };
   });
   const rad = (m: Arm, t: number) => {
     const r = m.r;
     if (t <= 0) return r[0][1];
-    for (let i = 0; i + 1 < r.length; i++) if (t <= r[i + 1][0]) return lerp(r[i][1], r[i + 1][1], (t - r[i][0]) / (r[i + 1][0] - r[i][0]));
+    for (let i = 0; i + 1 < r.length; i++) if (t <= r[i + 1][0]) { const u = (t - r[i][0]) / (r[i + 1][0] - r[i][0]); return lerp(r[i][1], r[i + 1][1], u * u * (3 - 2 * u)); }
     return r[r.length - 1][1];
   };
-  const F = (x: number, y: number, z: number) => { const s = at(y); return (Math.hypot(x / s[1], (z - s[3]) / s[2]) - 1) * Math.min(s[1], s[2]); };
-  return { sex, size, arms, top, bottom, chestY: S.chest * l, at, rad, F, girth: (y) => { const [, a, b] = at(y); return ellipse(a, b); } };
+  return {
+    sex, size, arms, top, bottom, chestY, waistY, hipY, rad,
+    at: (y) => { const [i, t] = line(y); return [y, lerp(box[i][0], box[i + 1][0], t), lerp(box[i][1], box[i + 1][1], t), mid(y)]; },
+    skin: (y, a, out = 0) => { const r = radius(y, a) + out; return [Math.sin(a) * r, y, Math.cos(a) * r + mid(y)]; },
+    F: (x, y, z) => { const c = z - mid(y); return Math.hypot(x, c) - radius(y, Math.atan2(x, c)); },
+    girth: (y) => { const [i, t] = line(y); return tape(R, (t > .5 ? i + 1 : i) * NA); },
+  };
 }

@@ -8,9 +8,10 @@ import type { Doc, GaugeId } from "@/lib/knit/types";
 import { BODIES, BODY_SIZES, makeBody } from "@/lib/garment/body";
 import { fromStudio, keyOf, toStudio } from "@/lib/garment/bridge";
 import { buildCloth, report, stepCloth } from "@/lib/garment/cloth";
-import { BUILTIN, compose, floats, freshGarment, newItem, rasterize } from "@/lib/garment/garment";
+import { BUILTIN, compose, floats, freeBand, freshGarment, newItem, rasterize } from "@/lib/garment/garment";
 import { readPhoto } from "@/lib/garment/photo";
 import { KEYS, clothSet, type PieceSet } from "@/lib/garment/pieces";
+import { refine, wholeBody } from "@/lib/garment/surface";
 import type { Garment, GarmentSpec, PieceKey, Sex } from "@/lib/garment/types";
 
 /* Hình mảnh thật do máy chủ trả về (cổ tròn, số đo mặc định, size M và XL). */
@@ -95,6 +96,7 @@ test("Ma nơ canh nam và nữ đúng vòng ngực, eo, mông của bảng size"
     assert.ok(Math.abs(b.girth(b.chestY) - q.chest) < .5, `${sex} ${s} ngực`);
     assert.ok(Math.abs(low - q.waist) < 1, `${sex} ${s} eo ${low}`);
     assert.ok(Math.abs(Math.max(...g.slice(g.indexOf(low))) - q.hip) < 1.5, `${sex} ${s} mông`);
+    assert.ok(Math.abs(b.girth(2) - q.neck) < 1, `${sex} ${s} cổ ${b.girth(2)}`);
   }
 });
 
@@ -106,6 +108,32 @@ test("Mặc áo: vải nằm ngoài người, đường may khép, không nổ",
     assert.ok(S.X.every(Number.isFinite), tag);
     assert.ok(q.gap < 1.2 && q.pen > -1.2 && q.p95 < .5, tag);
   }
+});
+
+test("Lưới để vẽ mịn hơn nhưng đi qua đúng các điểm mô phỏng; người liền khối nằm sát khối va chạm", () => {
+  const b = makeBody("nu", "M"), S = buildCloth(clothSet(FX.sets["12GM"]), b);
+  for (const p of S.panels) {
+    const f = refine(p), nc = (p.nc - 1) * 3 + 1;
+    for (let k = 0; k < f.n; k++) {
+      let w = 0, l = 0;
+      for (let i = f.start[k]; i < f.start[k + 1]; i++) { w += f.w[i]; l += f.l[i]; }
+      assert.ok(Math.abs(w - 1) < 1e-4 && Math.abs(l - 1) < 1e-4, p.id);
+    }
+    for (let i = 0; i < p.nr; i++) for (let j = 0; j < p.nc; j++) if (p.used[i * p.nc + j]) {
+      const k = i * 3 * nc + j * 3, own = Array.from({ length: f.start[k + 1] - f.start[k] }, (_, q) => f.start[k] + q).find((q) => f.node[q] === p.at(i, j))!;
+      assert.ok(Math.abs(f.w[own] - 1) < 1e-4, p.id);
+    }
+  }
+  const m = wholeBody(b);
+  let far = 0;
+  for (let i = 0; i < m.pos.length; i += 3) if (m.pos[i + 1] < b.waistY && Math.abs(m.pos[i]) < 8) far = Math.max(far, Math.abs(b.F(m.pos[i], m.pos[i + 1], m.pos[i + 2])));
+  assert.ok(m.faces.length > 1000 && far < .3, String(far));
+});
+
+test("Hoa văn vòng mới nằm vào chỗ trống, không đè hình đang có", () => {
+  const set = FX.sets["12GM"], g = freshGarment(), m = BUILTIN.find((q) => q.id === "thong")!, y = freeBand(g, m, 1, set);
+  const old = compose(g, "front", set).hits, it = newItem("thong", { mode: "band", y }), h = compose({ ...g, items: [it] }, "front", set).hits[0];
+  assert.ok(old.length && old.every((q) => Math.abs(q.y - h.y) >= (q.h + h.h) / 2));
 });
 
 test("Đọc ảnh chụp nghiêng, ánh sáng lệch: hình ra khớp bản gốc trên 90%", () => {

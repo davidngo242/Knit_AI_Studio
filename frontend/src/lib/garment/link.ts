@@ -6,7 +6,7 @@ import type { Doc, GaugeInfo } from "@/lib/knit/types";
 import { fromStudio, keyOf, type Import } from "./bridge";
 import { pieceDoc } from "./fabric";
 import { gridKey, paintMotifs, strayHand } from "./garment";
-import { defaultSpec, loadSet, regauge, specOfShape } from "./pieces";
+import { defaultSpec, loadSet, neckOf, regauge, specOfShape } from "./pieces";
 import type { Garment, GarmentSpec, PieceKey } from "./types";
 
 type T = (s: string) => string;
@@ -19,7 +19,7 @@ export const specOf = async (g: Pick<Garment, "spec" | "gauge">): Promise<Garmen
 
 /** Mở một mảnh của áo thành mẫu Studio. stray = số mũi sửa tay cất trong áo không khớp lưới nên không mở theo. */
 export async function openPiece(g: Garment, key: PieceKey, G: GaugeInfo, prev: Doc | null, t: T): Promise<{ doc: Doc; stray: number }> {
-  const spec = await specOf(g), set = await loadSet(spec, Math.max(0, spec.sizes.indexOf(g.size)), pinned(G, g.pins)), doc = pieceDoc(g, key, spec, set, G, prev, t);
+  const spec = await specOf(g), set = await loadSet(spec, Math.max(0, spec.sizes.indexOf(g.size)), pinned(G, g.pins), neckOf(g).cm), doc = pieceDoc(g, key, spec, set, G, prev, t);
   synced.set(doc, 0);
   return { doc, stray: strayHand(g, key, gridKey(paintMotifs(set.out[key], doc.P.motifs!), doc.P.W)) };
 }

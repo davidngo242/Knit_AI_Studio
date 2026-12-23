@@ -1,0 +1,93 @@
+/* Vật liệu len: mỗi mũi một ô ảnh (màu + loại mũi), hình mũi phải chữ V, mũi trái gợn ngang tính ngay trên card đồ họa,
+   nên phóng gần tới đâu cũng nét và đúng số kim, số hàng của mảnh. Chỉ để nhìn, không ảnh hưởng lưới dệt. */
+import * as T from "three";
+import { hex2 } from "@/lib/knit/engine";
+import { isPurl, type Swatch } from "./draw";
+
+export interface Yarn { mat: T.MeshStandardMaterial; /** Nạp lưới mới của mảnh. */ load: (gr: Swatch) => void; plain: (on: boolean) => void; dispose: () => void }
+
+const HEAD = /* glsl */`
+varying vec2 vSt; uniform sampler2D uCells; uniform vec2 uSize; uniform float uPlain;
+vec2 kSlope; float kNear;
+vec4 cellAt(vec2 c) { return textureLod(uCells, (clamp(floor(c), vec2(0.), uSize - 1.) + .5) / uSize, 0.); }
+`;
+const COLOR = /* glsl */`
+{
+  vec2 st = vSt;
+  float px = max(length(dFdx(st)), length(dFdy(st)));          // số mũi trên một điểm ảnh
+  kNear = 1. - smoothstep(.16, .42, px);
+  float ribs = 1. - smoothstep(.75, 1.2, px), u = fract(st.x), side = u < .5 ? -1. : 1.;
+  bool inside = !gl_FrontFacing;
+  float own = cellAt(st).a, h, ao; vec4 cell;
+  bool purl = inside ? own > .75 : own < .75;                  // mặt trong áo thấy mặt kia của mũi
+  if (purl) {
+    float w = st.y + .17 * cos(6.2832 * st.x), f = fract(w) - .5;
+    cell = cellAt(vec2(st.x, w));
+    h = sqrt(max(0., 1. - pow(f / .46, 2.)));
+    kSlope = vec2(.35 * sin(6.2832 * st.x), f * 2.1);
+    ao = mix(.5, 1., h) * (1. + .05 * sin(40. * st.x + 9. * w));
+  } else {
+    float a = abs(u - .5), w = st.y - 1.25 * a + .31, f = fract(w) - .5, d = (a - .25) / .27;
+    cell = cellAt(vec2(st.x, w));
+    h = sqrt(max(0., 1. - d * d)) * (1. - .55 * smoothstep(.3, .5, abs(f)));
+    kSlope = vec2(d * side * 1.05, f * .55);
+    ao = mix(.42, 1.05, pow(h, .7)) * (1. + .07 * sin(26. * (f + d * .32 * side)));
+  }
+  // bo: gân mặt phải nổi, rãnh mặt trái chìm
+  float L = cellAt(st - vec2(1., 0.)).a, R = cellAt(st + vec2(1., 0.)).a, groove = 1.;
+  if (own < .75) { if (max(L, R) > .75) groove = .46; }
+  else { float e = (L < .75 ? smoothstep(.5, 0., u) : 0.) - (R < .75 ? smoothstep(.5, 1., u) : 0.); kSlope.x -= e * .9; groove = 1. - .22 * abs(e); }
+  if (inside) groove = 1.;
+  vec4 mean = texture2D(uCells, st / uSize);
+  vec3 col = mix(cell.rgb, mean.rgb, smoothstep(.45, .95, px));
+  col = mix(col, vec3(.93), uPlain);
+  diffuseColor.rgb *= col * mix(.93, ao, kNear) * mix(.8, groove, ribs) / .93 * (inside ? .72 : 1.);
+  if (own > .75 && L > .75 && R > .75) diffuseColor.rgb *= mix(1.08, 1., ribs);
+  // nhìn xa, gân bo nhỏ hơn điểm ảnh: gộp 2, 4, 8 gân làm một cho mắt vẫn thấy là bo
+  float lod = log2(max(px * 2., 1.)), n0 = floor(lod), w0 = 3.14159 * st.x / exp2(n0);
+  float wave = mix(cos(w0), cos(w0 * .5), smoothstep(.35, .65, lod - n0));
+  diffuseColor.rgb *= 1. + .15 * wave * (1. - ribs) * smoothstep(.97, .85, mean.a) * (1. - uPlain);
+}
+#include <color_fragment>
+`;
+const NORMAL = /* glsl */`
+#include <normal_fragment_maps>
+{
+  vec3 p = -vViewPosition, p1 = dFdx(p), p2 = dFdy(p); vec2 s1 = dFdx(vSt), s2 = dFdy(vSt);
+  float k = s1.x * s2.y - s2.x * s1.y;
+  if (abs(k) > 1e-9) {
+    vec3 X = normalize((p1 * s2.y - p2 * s1.y) * sign(k)), Y = normalize((p2 * s1.x - p1 * s2.x) * sign(k));
+    normal = normalize(normal + (X * kSlope.x + Y * kSlope.y) * .62 * kNear);
+  }
+}
+`;
+const FUZZ = /* glsl */`
+{ float rim = 1. - saturate(dot(normalize(vNormal) * (gl_FrontFacing ? 1. : -1.), normalize(vViewPosition))); outgoingLight += diffuseColor.rgb * pow(rim, 2.5) * .32; } // xơ len hắt sáng ở rìa
+#include <opaque_fragment>
+`;
+
+export function makeYarn(maxAniso: number): Yarn {
+  const uCells = { value: null as T.DataTexture | null }, uSize = { value: new T.Vector2(1, 1) }, uPlain = { value: 0 };
+  const mat = new T.MeshStandardMaterial({ roughness: .96, side: T.DoubleSide, vertexColors: true });
+  mat.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, { uCells, uSize, uPlain });
+    s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vSt; uniform vec2 uSize;").replace("#include <uv_vertex>", "#include <uv_vertex>\nvSt = uv * uSize;");
+    s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\n" + HEAD).replace("#include <color_fragment>", COLOR).replace("#include <normal_fragment_maps>", NORMAL).replace("#include <opaque_fragment>", FUZZ);
+  };
+  return {
+    mat,
+    load(gr) {
+      const { W, H } = gr, d = new Uint8Array(W * H * 4), pal = gr.pal.map(hex2);
+      for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) { // hàng 0 của lưới ở trên, của ảnh ở dưới
+        const v = gr.g[r * W + c], p = pal[v === 255 ? 0 : v], o = ((H - 1 - r) * W + c) * 4;
+        d[o] = p[0]; d[o + 1] = p[1]; d[o + 2] = p[2]; d[o + 3] = isPurl(gr, r, c) ? 128 : 255;
+      }
+      uCells.value?.dispose();
+      const t = (uCells.value = new T.DataTexture(d, W, H, T.RGBAFormat));
+      t.colorSpace = T.SRGBColorSpace; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.anisotropy = maxAniso; t.needsUpdate = true;
+      uSize.value.set(W, H);
+    },
+    plain(on) { uPlain.value = on ? 1 : 0; },
+    dispose() { uCells.value?.dispose(); mat.dispose(); },
+  };
+}

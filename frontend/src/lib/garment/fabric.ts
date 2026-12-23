@@ -9,7 +9,7 @@ import { tvi, type TFn } from "@/lib/i18n";
 import type { PackageIn } from "@/lib/api";
 import type { Doc, GaugeInfo, GridResult } from "@/lib/knit/types";
 import { toStudio } from "./bridge";
-import { KEYS, type PieceSet } from "./pieces";
+import { KEYS, neckOf, type PieceSet } from "./pieces";
 import type { Garment, GarmentSpec, PieceKey } from "./types";
 
 export type PartKey = PieceKey | "collar";
@@ -28,11 +28,11 @@ export function pieceDoc(g: Garment, key: PieceKey, spec: GarmentSpec, set: Piec
   return g.tuck === false ? d : { ...d, sedits: [...d.sedits, ...autoTuck(d.P, d.set, d.edits, d.sedits)] };
 }
 
-/** Bo cổ: dải bo 1×1 một màu nền, dệt rời rồi ráp. */
+/** Bo cổ: dải bo 1×1 một màu, dệt rời rồi ráp. */
 export function collarDoc(g: Garment, set: PieceSet, now: GaugeInfo, t: (s: string) => string): Doc | null {
   const out = set.collar.out, G = pinned(now, g.pins);
   if (!out) return null;
-  const { shape, ...P } = blankProject({ name: `${g.name} · ${t("Bo cổ")} · ${g.size}`.slice(0, 120), customer: "", gauge: G, piece: "polo", rib: "hem", pal: [g.ground], out, shape: { part: "neck", size: 0, sizes: [g.size], parts: [] }, origin: "Áo 3D" });
+  const { shape, ...P } = blankProject({ name: `${g.name} · ${t("Bo cổ")} · ${g.size}`.slice(0, 120), customer: "", gauge: G, piece: "polo", rib: "hem", pal: [neckOf(g).color], out, shape: { part: "neck", size: 0, sizes: [g.size], parts: [] }, origin: "Áo 3D" });
   void shape;
   P.ribN = P.H; P.sbase = stitchBase(P);
   return { P, set: { colors: 1, clean: 0, fl: G.fl, ratio: defaultRatio(G) }, edits: [], sedits: [], yarn: [], serverId: null, status: "Nháp", tags: [] };

@@ -2,15 +2,19 @@
 import * as T from "three";
 import type { Body } from "./body";
 import { buildCloth, stepCloth, strain, type Panel, type Sim } from "./cloth";
-import { paintStitches } from "./draw";
-import { gridKey, type Grid } from "./garment";
+import type { Swatch } from "./draw";
+import { gridKey } from "./garment";
 import { clothSet, type PieceSet } from "./pieces";
+import { refine, wholeBody, type Fine } from "./surface";
 import type { PieceKey } from "./types";
+import { makeYarn, type Yarn } from "./yarn";
 
+const HOME = { a: -14, e: 4, d: 196, y: -34 }; // góc nhìn lúc mở
 const SETTLE = 230; // số bước mô phỏng tới khi áo nằm yên
-type TexId = PieceKey | "collar";
+export type TexId = PieceKey | "collar";
 const texOf = (p: Panel): TexId => (p.id === "sleeveL" || p.id === "sleeveR" ? "sleeve" : p.id);
 
+export type TapeId = "neck" | "chest" | "waist" | "hip";
 export interface Point3 { piece: PieceKey; /** cm từ mép trái, từ hàng trên cùng */ x: number; y: number }
 
 export class GarmentScene {
@@ -18,19 +22,24 @@ export class GarmentScene {
   private scene = new T.Scene();
   private cam = new T.PerspectiveCamera(30, 1, 10, 900);
   private floor: T.Mesh;
-  private orbit = { a: -14, e: 4, d: 212, to: -14 };
-  private look = new T.Vector3(0, -32, 0);
-  private tex = {} as Record<TexId, T.CanvasTexture>;
-  private cvs = {} as Record<TexId, HTMLCanvasElement>;
+  private orbit = { a: HOME.a, e: HOME.e, d: HOME.d, to: HOME.a, dto: HOME.d };
+  private look = new T.Vector3(0, HOME.y, 0);
+  private lookTo = HOME.y;
+  private auto = false;
+  private yarn = {} as Record<TexId, Yarn>;
   private keys: Partial<Record<TexId, string>> = {};
-  private wear: { p: Panel; id: TexId; mesh: T.Mesh<T.BufferGeometry, T.MeshStandardMaterial> }[] = [];
-  private zip: { v: number[]; mesh: T.Mesh<T.BufferGeometry, T.MeshStandardMaterial> } | null = null;
+  private wear: { p: Panel; f: Fine; id: TexId; mesh: T.Mesh<T.BufferGeometry, T.MeshStandardMaterial> }[] = [];
+  private zip: { /** [mảnh, điểm mịn] */ v: [number, number][]; mesh: T.Mesh<T.BufferGeometry, T.MeshStandardMaterial> } | null = null;
   private doll: T.Group | null = null;
+  private tapes: T.Group | null = null;
+  private bare: { labels: Record<TapeId, string> } | null = null;
+  private body: Body | null = null;
   private sim: Sim | null = null;
   private set: PieceSet | null = null;
   private left = 0;
   private need = true;
   private heat = false;
+  private hot = false;
   private ground = "#888888";
   private raf = 0;
   private ray = new T.Raycaster();
@@ -41,55 +50,63 @@ export class GarmentScene {
     this.ren = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
     this.ren.shadowMap.enabled = true;
     this.ren.toneMapping = T.NoToneMapping;
-    this.scene.add(new T.HemisphereLight("#ffffff", "#b5aca4", 2));
-    const key = new T.DirectionalLight("#fff4e6", 2.1);
-    key.position.set(-70, 80, 130); key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
-    Object.assign(key.shadow.camera, { left: -70, right: 70, top: 60, bottom: -110, near: 10, far: 420 });
+    this.scene.add(new T.HemisphereLight("#ffffff", "#cfc6bd", 1.75));
+    const key = new T.DirectionalLight("#fff3e2", 2.3);
+    key.position.set(-85, 75, 120); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 5;
+    Object.assign(key.shadow.camera, { left: -75, right: 75, top: 60, bottom: -110, near: 10, far: 420 });
     key.shadow.bias = -.0006; key.shadow.normalBias = .6;
-    const back = new T.DirectionalLight("#f4f1ff", 1);
-    back.position.set(80, 40, -120);
+    const back = new T.DirectionalLight("#eef0ff", 1.3), side = new T.DirectionalLight("#f3f6ff", .55);
+    back.position.set(80, 50, -120); side.position.set(120, 10, 70);
     this.floor = new T.Mesh(new T.CircleGeometry(60, 64), new T.ShadowMaterial({ opacity: .16 }));
     this.floor.rotation.x = -Math.PI / 2; this.floor.receiveShadow = true;
     this.pin = new T.Mesh(new T.RingGeometry(1.7, 2.4, 40), new T.MeshBasicMaterial({ color: "#2159c9", side: T.DoubleSide, depthTest: false, transparent: true }));
     this.pin.renderOrder = 9; this.pin.visible = false;
-    this.scene.add(key, back, this.floor, this.pin);
-    for (const id of ["front", "back", "sleeve", "collar"] as TexId[]) {
-      const cv = (this.cvs[id] = document.createElement("canvas")), t = (this.tex[id] = new T.CanvasTexture(cv));
-      t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
-    }
+    this.scene.add(key, back, side, this.floor, this.pin);
+    for (const id of ["front", "back", "sleeve", "collar"] as TexId[]) this.yarn[id] = makeYarn(this.ren.capabilities.getMaxAnisotropy());
     this.raf = requestAnimationFrame(this.frame);
   }
 
   dispose() {
     cancelAnimationFrame(this.raf);
     this.scene.traverse((o) => { if (o instanceof T.Mesh) { o.geometry.dispose(); (o.material as T.Material).dispose(); } });
-    Object.values(this.tex).forEach((t) => t.dispose());
+    Object.values(this.yarn).forEach((t) => t.dispose());
     this.ren.dispose();
   }
 
   /** Mặc áo mới lên người: may lại và thả cho vải rơi. */
   dress(set: PieceSet, body: Body) {
-    this.set = set;
+    this.set = set; this.body = body;
     const sim = (this.sim = buildCloth(clothSet(set), body));
     if (this.doll) this.drop(this.doll);
+    if (this.tapes) this.drop(this.tapes);
+    this.scene.add((this.tapes = this.measure(body)));
     this.scene.add((this.doll = this.mannequin(body)));
     for (const w of this.wear) this.drop(w.mesh);
     if (this.zip) this.drop(this.zip.mesh);
     this.wear = sim.panels.map((p) => {
-      const id = texOf(p), geo = new T.BufferGeometry(), n = p.nr * p.nc;
+      const id = texOf(p), geo = new T.BufferGeometry(), f = refine(p), n = f.n;
       geo.setAttribute("position", new T.BufferAttribute(new Float32Array(n * 3), 3));
       geo.setAttribute("normal", new T.BufferAttribute(new Float32Array(n * 3), 3));
-      geo.setAttribute("uv", new T.Float32BufferAttribute(p.uv, 2));
+      geo.setAttribute("uv", new T.Float32BufferAttribute(f.uv, 2));
       geo.setAttribute("color", new T.BufferAttribute(new Float32Array(n * 3).fill(1), 3));
-      geo.setIndex(p.faces);
-      const mesh = new T.Mesh(geo, new T.MeshStandardMaterial({ map: this.tex[id], roughness: 1, side: T.DoubleSide }));
+      geo.setIndex(f.faces);
+      const mesh = new T.Mesh(geo, this.yarn[id].mat);
       mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false;
       this.scene.add(mesh);
-      return { p, id, mesh };
+      return { p, f, id, mesh };
     });
-    const v: number[] = [], f: number[] = []; // dải khép đường may giữa hai mép có số điểm khác nhau
-    for (const [A, a, B, b] of sim.zips) {
-      const o = v.length;
+    const v: [number, number][] = [], f: number[] = []; // dải khép đường may giữa hai mép có số điểm khác nhau
+    const fine = (e: number[], t: number[]): [[number, number][], number[]] => { // mép theo lưới mịn, vị trí chia đều giữa hai điểm mô phỏng
+      const at = (n: number) => this.wear.findIndex(({ p }) => n >= p.base && n < p.base + p.nr * p.nc), V: [number, number][] = [], s: number[] = [];
+      e.forEach((n, i) => {
+        const k = at(n), F = this.wear[k].f, run = i ? F.between(e[i - 1], n) : null;
+        if (run) run.slice(1).forEach((q, j) => { V.push([k, q]); s.push(t[i - 1] + ((t[i] - t[i - 1]) * (j + 1)) / (run.length - 1)); });
+        else { V.push([k, F.between(n, n)![0]]); s.push(t[i]); }
+      });
+      return [V, s];
+    };
+    for (const [ea, ta, eb, tb] of sim.zips) {
+      const o = v.length, [A, a] = fine(ea, ta), [B, b] = fine(eb, tb);
       v.push(...A, ...B);
       let i = 0, j = 0;
       while (i < A.length - 1 || j < B.length - 1) {
@@ -108,25 +125,21 @@ export class GarmentScene {
     this.keys = {};
     this.left = SETTLE;
     this.onReady(false);
+    if (this.bare) { for (const w of this.wear) w.mesh.visible = false; this.zip.mesh.visible = false; }
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches ? SETTLE : 70;
     for (let i = 0; i < calm; i++, this.left--) stepCloth(sim);
     this.sync();
   }
 
   /** Vẽ lại vải; mảnh nào không đổi thì bỏ qua. */
-  paint(grids: Record<PieceKey, Grid>, ground: string) {
+  paint(all: Record<TexId, Swatch>, ground: string) {
     if (!this.set) return;
     this.ground = ground;
-    const cell: [number, number] = this.set.npc < 3.5 ? [10, 7] : this.set.npc < 6 ? [6, 4] : [4, 3], { w, h: full } = this.set.collar, h = Math.max(1, Math.round(full / 2));
-    const all: Record<TexId, Parameters<typeof paintStitches>[1]> = { ...grids, collar: { W: w, H: h, hem: h, pal: [ground], g: new Uint8Array(w * h) } };
     for (const id of Object.keys(all) as TexId[]) {
-      const gr = all[id], key = gridKey(gr.g, gr.W) + gr.pal.join();
+      const gr = all[id], key = gridKey(gr.g, gr.W) + gr.pal.join() + gr.hem + (gr.st ? gridKey(gr.st.flat(), gr.W) : "");
       if (this.keys[id] === key) continue;
       this.keys[id] = key;
-      const cv = this.cvs[id], size = cv.width * 1e5 + cv.height;
-      paintStitches(cv, gr, ...cell);
-      if (cv.width * 1e5 + cv.height !== size) this.tex[id].dispose(); // đổi cỡ ảnh: cấp lại bộ nhớ
-      this.tex[id].needsUpdate = true;
+      this.yarn[id].load(gr);
     }
     this.zip?.mesh.material.color.set(ground).multiplyScalar(.7);
     this.need = true;
@@ -140,14 +153,38 @@ export class GarmentScene {
     this.orbit.e = Math.max(-25, Math.min(55, this.orbit.e + de));
     this.need = true;
   }
-  zoom(k: number) { this.orbit.d = Math.max(80, Math.min(300, this.orbit.d * k)); this.need = true; }
+  /** Phóng; `y` = độ cao trên áo (cm) muốn nhìn vào khi lại gần. */
+  zoom(k: number, y?: number) {
+    this.orbit.dto = Math.max(45, Math.min(280, this.orbit.dto * k));
+    if (this.orbit.dto >= HOME.d) this.lookTo = HOME.y; else if (y !== undefined && k < 1) this.lookTo += (y - this.lookTo) * Math.min(1, (1 - k) * 2.2);
+    this.need = true;
+  }
+  /** Độ cao (cm) của điểm trên trục áo dưới con trỏ. */
+  heightAt(clientY: number) { const b = this.canvas.getBoundingClientRect(); return this.look.y + (.5 - (clientY - b.top) / b.height) * 2 * Math.tan(Math.PI / 12) * this.orbit.d; }
+  /** Về góc nhìn lúc mở. */
+  home() { this.turn(HOME.a); this.orbit.e = HOME.e; this.orbit.dto = HOME.d; this.lookTo = HOME.y; this.need = true; }
+  /** Xoay tới một mảnh; bo cổ thì lại gần. */
+  show(id: TexId) {
+    this.turn({ front: 0, back: 180, sleeve: 68, collar: 0 }[id]);
+    this.orbit.dto = id === "collar" ? 92 : HOME.d; this.lookTo = id === "collar" ? -5 : HOME.y; this.orbit.e = id === "collar" ? 14 : HOME.e;
+    this.need = true;
+  }
+  setAuto(on: boolean) { this.auto = on; this.need = true; }
+  /** Cởi áo để xem người và các vòng đo; null = mặc lại. */
+  setBare(labels: Record<TapeId, string> | null) {
+    this.bare = labels && { labels };
+    if (this.body) { if (this.doll) this.drop(this.doll); this.scene.add((this.doll = this.mannequin(this.body))); if (this.tapes) this.drop(this.tapes); this.scene.add((this.tapes = this.measure(this.body))); }
+    for (const w of this.wear) w.mesh.visible = !labels;
+    if (this.zip) this.zip.mesh.visible = !labels;
+    this.need = true;
+  }
   redraw() { this.need = true; }
 
   /** Xoay áo tới một chỗ trên vải và khoanh lại; null = bỏ khoanh. */
   focus(p: Point3 | null) {
     this.spot = p;
     const n = this.place();
-    if (n) { this.turn((Math.atan2(n[0], n[2]) * 180) / Math.PI); this.orbit.e = 4; }
+    if (n) { this.turn((Math.atan2(n[0], n[2]) * 180) / Math.PI); this.orbit.e = 4; this.orbit.dto = Math.min(this.orbit.dto, 110); this.lookTo = this.pin.position.y; }
     this.need = true;
   }
   private place(): number[] | null {
@@ -168,58 +205,107 @@ export class GarmentScene {
     const cv = document.createElement("canvas"), x = cv.getContext("2d")!, o = { ...this.orbit }, pin = this.pin.visible;
     cv.width = w; cv.height = h;
     this.pin.visible = false;
-    Object.assign(this.orbit, { a: -14, e: 4, d: 190, to: -14 });
+    const y = this.look.y, bare = this.bare;
+    if (bare) this.setBare(null);
+    Object.assign(this.orbit, { a: HOME.a, e: HOME.e, d: 180, to: HOME.a }); this.look.y = HOME.y;
     this.render(w, h, 1);
     x.fillStyle = back; x.fillRect(0, 0, w, h); x.drawImage(this.canvas, 0, 0, w, h);
-    Object.assign(this.orbit, o); this.pin.visible = pin; this.need = true;
+    if (bare) this.setBare(bare.labels);
+    this.look.y = y; Object.assign(this.orbit, o); this.pin.visible = pin; this.need = true;
     return cv.toDataURL("image/png");
   }
 
-  /** Điểm trên vải dưới con trỏ. */
-  pick(clientX: number, clientY: number): Point3 | null {
-    if (!this.set) return null;
+  private hit(clientX: number, clientY: number) {
+    if (!this.set || this.bare) return null;
     const b = this.canvas.getBoundingClientRect();
     this.ray.setFromCamera(new T.Vector2(((clientX - b.left) / b.width) * 2 - 1, 1 - ((clientY - b.top) / b.height) * 2), this.cam);
     const h = this.ray.intersectObjects(this.wear.map((w) => w.mesh))[0], w = this.wear.find((q) => q.mesh === h?.object);
-    if (!h?.uv || !w || w.id === "collar") return null;
-    const o = this.set.out[w.id];
-    return { piece: w.id, x: (h.uv.x * o.widest) / this.set.npc, y: ((1 - h.uv.y) * o.total_rows) / this.set.rpc };
+    return h?.uv && w ? { id: w.id, uv: h.uv } : null;
+  }
+  /** Mảnh nào dưới con trỏ. */
+  over(clientX: number, clientY: number): TexId | null { return this.hit(clientX, clientY)?.id ?? null; }
+  /** Điểm trên vải dưới con trỏ (bo cổ không đặt hoa văn nên không tính). */
+  pick(clientX: number, clientY: number): Point3 | null {
+    const h = this.hit(clientX, clientY);
+    if (!h || h.id === "collar") return null;
+    const o = this.set!.out[h.id];
+    return { piece: h.id, x: (h.uv.x * o.widest) / this.set!.npc, y: ((1 - h.uv.y) * o.total_rows) / this.set!.rpc };
   }
 
   private drop(o: T.Object3D) {
     this.scene.remove(o);
-    o.traverse((q) => { if (q instanceof T.Mesh) { q.geometry.dispose(); (q.material as T.Material).dispose(); } });
+    o.traverse((q) => {
+      if (q instanceof T.Mesh) { q.geometry.dispose(); if (!Object.values(this.yarn).some((y) => y.mat === q.material)) (q.material as T.Material).dispose(); }
+      if (q instanceof T.Sprite) { q.material.map?.dispose(); q.material.dispose(); }
+    });
+  }
+
+  /** Bốn vòng thước dây trên người, kèm nhãn số đo. */
+  private measure(m: Body): T.Group {
+    const g = new T.Group();
+    g.visible = !!this.bare;
+    if (!this.bare) return g;
+    const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#2159c9", onAccent = getComputedStyle(document.documentElement).getPropertyValue("--accent-fg").trim() || "#fff";
+    const at: Record<TapeId, number> = { neck: 1.5, chest: m.chestY, waist: m.waistY, hip: m.hipY };
+    for (const id of Object.keys(at) as TapeId[]) {
+      const pts = Array.from({ length: 72 }, (_, i) => new T.Vector3(...m.skin(at[id], (i / 72) * Math.PI * 2, .25)));
+      g.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts, true), 144, .3, 8, true), new T.MeshBasicMaterial({ color: accent })));
+      const cv = document.createElement("canvas"), x = cv.getContext("2d")!, font = `600 44px ${getComputedStyle(document.body).fontFamily}`;
+      x.font = font;
+      const w = Math.ceil(x.measureText(this.bare.labels[id]).width) + 44;
+      cv.width = w; cv.height = 72;
+      x.fillStyle = accent; x.beginPath(); x.roundRect(0, 0, w, 72, 20); x.fill();
+      x.fillStyle = onAccent; x.font = font; x.textBaseline = "middle"; x.fillText(this.bare.labels[id], 22, 38);
+      const map = new T.CanvasTexture(cv); map.colorSpace = T.SRGBColorSpace;
+      const tag = new T.Sprite(new T.SpriteMaterial({ map, depthTest: false }));
+      tag.scale.set((w / 72) * 4.2, 4.2, 1); tag.position.set(0, at[id] + (id === "neck" ? -4 : 4), 18); tag.renderOrder = 8;
+      g.add(tag);
+    }
+    return g;
   }
 
   private mannequin(m: Body): T.Group { // dựng từ đúng khối dùng để va chạm
-    const g = new T.Group(), skin = new T.MeshStandardMaterial({ color: "#efe7db", roughness: .95, side: T.DoubleSide }), wood = new T.MeshStandardMaterial({ color: "#6d4a36", roughness: .6 });
-    const loft = (rings: ((a: number) => number[])[], seg = 48) => {
+    const g = new T.Group(), skin = new T.MeshStandardMaterial({ color: "#f1e9de", roughness: .82 }), wood = new T.MeshStandardMaterial({ color: "#7a5540", roughness: .5 }), metal = new T.MeshStandardMaterial({ color: "#b9b4ae", roughness: .35, metalness: .6 });
+    const loft = (rings: ((a: number) => number[])[], seg = 72) => {
       const v: number[] = [], f: number[] = [];
-      rings.forEach((r, i) => { for (let j = 0; j <= seg; j++) { v.push(...r((j / seg) * 6.28319)); if (i && j < seg) { const p = i * (seg + 1) + j, q = p - seg - 1; f.push(q, p, q + 1, q + 1, p, p + 1); } } });
+      rings.forEach((r, i) => { for (let j = 0; j < seg; j++) { v.push(...r((j / seg) * Math.PI * 2)); if (i) { const p = i * seg + j, q = p - seg, n = (j + 1) % seg; f.push(q, i * seg - seg + n, p, i * seg - seg + n, i * seg + n, p); } } });
       const b = new T.BufferGeometry();
       b.setAttribute("position", new T.Float32BufferAttribute(v, 3)); b.setIndex(f); b.computeVertexNormals();
       return b;
     };
     const add = (b: T.BufferGeometry, mt: T.Material = skin) => { const q = new T.Mesh(b, mt); q.castShadow = q.receiveShadow = true; g.add(q); return q; };
-    add(loft(Array.from({ length: 71 }, (_, i) => { const s = m.at(m.bottom + ((m.top - m.bottom) * i) / 70); return (a: number) => [Math.sin(a) * s[1], s[0], Math.cos(a) * s[2] + s[3]]; })));
-    const top = m.at(m.top), cap = add(new T.SphereGeometry(1, 32, 16), wood);
-    cap.scale.set(top[1], 2, top[2]); cap.position.set(0, m.top, top[3]);
+    const N = 150, ys = Array.from({ length: N + 1 }, (_, i) => m.bottom + ((m.top - m.bottom) * i) / N);
+    const bare = !!this.bare, hide = (y: number) => (bare ? 0 : -.9 * Math.min(1, Math.max(0, (1 - y) / 4))); // mặc áo: phần dưới vải thu vào một chút để không lộ da giữa hai mũi
+    if (bare) {
+      const s = wholeBody(m), b = new T.BufferGeometry();
+      b.setAttribute("position", new T.BufferAttribute(s.pos, 3)); b.setAttribute("normal", new T.BufferAttribute(s.nrm, 3)); b.setIndex(s.faces);
+      add(b);
+    } else add(loft([(a) => m.skin(m.bottom - .6, a, -1.4), (a) => m.skin(m.bottom - .4, a, -.4), ...ys.map((y) => (a: number) => m.skin(y, a, hide(y)))], 120));
+    for (const [y, r0, h] of [[m.top, .15, 1.1], [m.bottom - 1.4, -.9, 1]] as const) add(loft([(a) => { const p = m.skin(y, a, -9); return [p[0], y, p[2]]; }, (a) => { const p = m.skin(y, a, r0); return [p[0], y, p[2]]; }, (a) => { const p = m.skin(y, a, r0); return [p[0], y + h * .7, p[2]]; }, (a) => { const p = m.skin(y, a, r0 - .5); return [p[0], y + h, p[2]]; }, (a) => { const p = m.skin(y, a, -9); return [p[0] * .01, y + h, p[2]]; }]), wood);
     for (const A of m.arms) {
-      const d = new T.Vector3(...A.d), o = new T.Vector3(...A.a), u = new T.Vector3(0, 0, 1).cross(d).normalize(), w = d.clone().cross(u);
-      add(loft(Array.from({ length: 27 }, (_, i) => {
-        const t = i / 26, round = (k: number) => Math.sqrt(Math.max(0, 1 - Math.max(0, k) ** 2)), r = m.rad(A, t * A.len) * round((t - .95) / .05) * round((.07 - t) / .07);
-        return (a: number) => o.clone().addScaledVector(d, t * A.len - 3).addScaledVector(u, Math.cos(a) * r).addScaledVector(w, Math.sin(a) * r).toArray();
-      }), 24));
+      const d = new T.Vector3(...A.d), o = new T.Vector3(...A.a), fwd = new T.Vector3(0, 0, 1).addScaledVector(d, -d.z).normalize(), out = d.clone().cross(fwd);
+      const tube = (list: [t: number, rf: number, ro: number, f?: number][]) => loft(list.map(([t, rf, ro, f = 0]) => (a: number) => o.clone().addScaledVector(d, t).addScaledVector(fwd, Math.cos(a) * rf + f).addScaledVector(out, Math.sin(a) * ro).toArray()), 40);
+      const r0 = m.rad(A, 0) - .6, W = A.wrist, wr = m.rad(A, W), arm: [number, number, number, number?][] = [];
+      if (!bare) for (let i = 0; i <= 14; i++) { const q = (i / 14) * Math.PI / 2; arm.push([-Math.cos(q) * r0 * .8, Math.max(.01, Math.sin(q) * r0), Math.max(.01, Math.sin(q) * r0)]); } // đầu vai tròn
+      for (let i = bare ? 57 : 1; i <= 60; i++) { const t = (W * i) / 60, k = Math.max(0, (i - 40) / 20), r = m.rad(A, t) - (bare ? .08 * (60 - i) : .6 * Math.min(1, (60 - i) / 12)); arm.push([t, r * (1 + .1 * k), r * (1 - .14 * k)]); } // cổ tay hơi dẹt
+      const h = wr / 2.42; // bàn tay khép, dẹt, ngón hơi thon
+      for (const [t, f, w, z] of [[2, 2.75, 1.9, 0], [4.5, 3.5, 1.75, .15], [7.5, 4, 1.6, .25], [9.5, 3.95, 1.45, .25], [12, 3.6, 1.25, .1], [14.5, 3.05, 1.05, -.1], [16.4, 2.2, .8, -.3], [17.3, 1.1, .45, -.4], [17.5, .01, .01, -.4]]) arm.push([W + t * h, f * h, w * h, z * h]);
+      add(tube(arm));
+      add(tube([[W + 2 * h, .01, .01, 1.2 * h], [W + 3 * h, 1.3 * h, 1.3 * h, 1.7 * h], [W + 5 * h, 1.2 * h, 1.15 * h, 2.8 * h], [W + 7 * h, .95 * h, .9 * h, 3.8 * h], [W + 8.6 * h, .72 * h, .7 * h, 4.3 * h], [W + 9.5 * h, .35 * h, .35 * h, 4.45 * h], [W + 9.7 * h, .01, .01, 4.45 * h]]));
     }
-    add(new T.CylinderGeometry(1.3, 1.3, 14, 20), wood).position.y = m.bottom - 4;
-    add(new T.CylinderGeometry(15, 16, 2, 48), wood).position.y = m.bottom - 11;
+    const pole = add(new T.CylinderGeometry(1.1, 1.1, 12, 24), metal); pole.position.y = m.bottom - 6;
+    const foot = add(new T.CylinderGeometry(15, 16, 1.6, 64), wood); foot.position.y = m.bottom - 11.2;
     this.floor.position.y = m.bottom - 12;
     return g;
   }
 
   /** Chép vị trí vải từ mô phỏng sang hình, khép kín đường may (chỉ khi vẽ). */
   private sync() {
-    const sim = this.sim!, X = Float32Array.from(sim.X), nrm = new Float32Array(X.length);
+    const sim = this.sim!, X = Float32Array.from(sim.X), nrm = new Float32Array(X.length), co = sim.panels.find((p) => p.id === "collar");
+    if (co) for (let n = 0, m = co.nc - 1; n < 5; n++) for (let i = 1; i < co.nr; i++) { // bo cổ: vuốt tròn các góc gãy
+      const row = Array.from({ length: m }, (_, j) => co.at(i, j) * 3), was = row.map((o) => [X[o], X[o + 1], X[o + 2]]);
+      row.forEach((o, j) => { const a = was[(j + m - 1) % m], b = was[(j + 1) % m]; for (let q = 0; q < 3; q++) X[o + q] = was[j][q] * .5 + (a[q] + b[q]) * .25; });
+    }
     for (const l of sim.links) for (let q = 0; q < 3; q++) {
       const a = l[0] * 3 + q, b = l[1] * 3 + q;
       if (l.length === 2) X[a] = X[b] = (X[a] + X[b]) / 2; else X[a] = X[b] * (1 - l[3]) + X[l[2] * 3 + q] * l[3];
@@ -231,24 +317,30 @@ export class GarmentScene {
     }
     for (const l of sim.links) if (l.length === 2) for (let q = 0; q < 3; q++) nrm[l[0] * 3 + q] = nrm[l[1] * 3 + q] = nrm[l[0] * 3 + q] + nrm[l[1] * 3 + q];
     const st = this.heat ? strain(sim) : null, lo = [.31, .53, .78], md = [.94, .9, .78], hi = [.78, .2, .17];
-    const copy = (geo: T.BufferGeometry, i: number, n: number) => {
-      const L = Math.hypot(nrm[n * 3], nrm[n * 3 + 1], nrm[n * 3 + 2]) || 1, P = geo.attributes.position.array, N = geo.attributes.normal.array;
-      for (let q = 0; q < 3; q++) { P[i * 3 + q] = X[n * 3 + q]; N[i * 3 + q] = nrm[n * 3 + q] / L; }
-    };
+    for (let i = 0; i < nrm.length; i += 3) { const L = Math.hypot(nrm[i], nrm[i + 1], nrm[i + 2]) || 1; nrm[i] /= L; nrm[i + 1] /= L; nrm[i + 2] /= L; }
     const done = (geo: T.BufferGeometry) => { geo.attributes.position.needsUpdate = geo.attributes.normal.needsUpdate = true; };
-    for (const { p, id, mesh } of this.wear) {
-      const geo = mesh.geometry, n = p.nr * p.nc;
-      for (let i = 0; i < n; i++) copy(geo, i, p.base + i);
+    for (const { f, id, mesh } of this.wear) {
+      const geo = mesh.geometry, n = f.n, P = geo.attributes.position.array, N = geo.attributes.normal.array, { start, node, w } = f;
+      for (let i = 0; i < n; i++) {
+        let x = 0, y = 0, z = 0, a = 0, b = 0, c = 0;
+        for (let k = start[i]; k < start[i + 1]; k++) { const o = node[k] * 3, g = w[k]; x += X[o] * g; y += X[o + 1] * g; z += X[o + 2] * g; a += nrm[o] * g; b += nrm[o + 1] * g; c += nrm[o + 2] * g; }
+        const L = Math.hypot(a, b, c) || 1, o = i * 3;
+        P[o] = x; P[o + 1] = y; P[o + 2] = z; N[o] = a / L; N[o + 1] = b / L; N[o + 2] = c / L;
+      }
       done(geo);
       if (st) {
         const C = geo.attributes.color.array;
-        for (let i = 0; i < n; i++) { const t = Math.min(1, Math.max(0, st[p.base + i] / .3)), a = t < .5 ? lo : md, b = t < .5 ? md : hi, k = t < .5 ? t * 2 : t * 2 - 1; for (let q = 0; q < 3; q++) C[i * 3 + q] = (a[q] + (b[q] - a[q]) * k) ** 2.2; }
+        for (let i = 0; i < n; i++) { let s = 0; for (let k = start[i]; k < start[i + 1]; k++) s += st[node[k]] * f.l[k]; const t = Math.min(1, Math.max(0, s / .3)), a = t < .5 ? lo : md, b = t < .5 ? md : hi, k = t < .5 ? t * 2 : t * 2 - 1; for (let q = 0; q < 3; q++) C[i * 3 + q] = (a[q] + (b[q] - a[q]) * k) ** 2.2; }
         geo.attributes.color.needsUpdate = true;
       }
-      if (mesh.material.vertexColors !== this.heat) { mesh.material.vertexColors = this.heat; mesh.material.map = this.heat ? null : this.tex[id]; mesh.material.needsUpdate = true; }
+      else if (geo.attributes.color.array[0] !== 1 || this.hot) { geo.attributes.color.array.fill(1); geo.attributes.color.needsUpdate = true; }
+      this.yarn[id].plain(this.heat);
       geo.computeBoundingSphere(); // để bắt điểm khi kéo
     }
-    if (this.zip) { const z = this.zip; z.v.forEach((n, i) => copy(z.mesh.geometry, i, n)); done(z.mesh.geometry); z.mesh.material.color.set(this.ground).multiplyScalar(.7); }
+    this.hot = this.heat;
+    if (this.zip) { const z = this.zip, to = z.mesh.geometry.attributes;
+      z.v.forEach(([k, n], i) => { const from = this.wear[k].mesh.geometry.attributes; for (let q = 0; q < 3; q++) { to.position.array[i * 3 + q] = from.position.array[n * 3 + q]; to.normal.array[i * 3 + q] = from.normal.array[n * 3 + q]; } });
+      done(z.mesh.geometry); z.mesh.material.color.set(this.ground).multiplyScalar(.7); }
     this.place();
     this.need = true;
   }
@@ -262,6 +354,10 @@ export class GarmentScene {
     }
     const o = this.orbit, da = o.to - o.a;
     if (Math.abs(da) > .05) { o.a += da * .18; this.need = true; }
+    const dd = o.dto - o.d, dy = this.lookTo - this.look.y;
+    if (Math.abs(dd) > .05) { o.d += dd * .2; this.need = true; }
+    if (Math.abs(dy) > .02) { this.look.y += dy * .2; this.need = true; }
+    if (this.auto) { o.to += .35; this.need = true; }
     if (!this.need) return;
     this.need = false;
     const w = this.canvas.clientWidth, h = this.canvas.clientHeight;
@@ -272,7 +368,7 @@ export class GarmentScene {
     const o = this.orbit, a = (o.a * Math.PI) / 180, e = (o.e * Math.PI) / 180;
     this.ren.setPixelRatio(ratio); this.ren.setSize(w, h, false);
     this.cam.aspect = w / h; this.cam.updateProjectionMatrix();
-    const d = o.d * Math.max(1, .92 / this.cam.aspect), L = this.look;
+    const d = o.d * Math.max(1, .86 / this.cam.aspect), L = this.look;
     this.cam.position.set(L.x + Math.sin(a) * Math.cos(e) * d, L.y + Math.sin(e) * d, L.z + Math.cos(a) * Math.cos(e) * d);
     this.cam.lookAt(L);
     this.ren.render(this.scene, this.cam);

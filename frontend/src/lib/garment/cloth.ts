@@ -36,9 +36,10 @@ function rowsOf(h: number, stops: number[], rpc: number, cm: number) {
 
 export function buildCloth(set: ClothSet, m: Body): Sim {
   const { npc, rpc } = set, cw = 1 / npc, ch = 1 / rpc, panels: Panel[] = [], P: number[] = [], C: number[][] = [], links: number[][] = [], zips: Zip[] = [];
+  const pull = (row: number, hem: number) => { if (!hem) return 1; const t = Math.min(1, Math.max(0, (row - hem) / rpc / 5)); return .9 + .1 * t * (2 - t); }; // bo thắt lại, phần trên nới dần ra trong 5 cm
   const mesh = (id: PanelId, rows: number[], cols: number, fn: (row: number, j: number, i: number) => number, opt: { w: number; h: number; hem?: number; skip?: (i: number, j: number) => boolean }): Panel => { // fn(row, j) → số kim (thực)
     const base = P.length / 3, nr = rows.length, nc = cols + 1, rest: number[] = [], uv: number[] = [], used = new Uint8Array(nr * nc), faces: number[] = [];
-    rows.forEach((row, i) => { for (let j = 0; j < nc; j++) { const c = fn(row, j, i); rest.push((opt.w / 2 + (c - opt.w / 2) * (row < (opt.hem || 0) ? .86 : 1)) * cw, row * ch); uv.push(c / opt.w, row / opt.h); P.push(0, 0, 0); } });
+    rows.forEach((row, i) => { for (let j = 0; j < nc; j++) { const c = fn(row, j, i); rest.push((opt.w / 2 + (c - opt.w / 2) * pull(row, opt.hem || 0)) * cw, row * ch); uv.push(c / opt.w, row / opt.h); P.push(0, 0, 0); } });
     for (let i = 0; i + 1 < nr; i++) for (let j = 0; j + 1 < nc; j++) if (!opt.skip || !opt.skip(i, j)) {
       const a = i * nc + j; faces.push(a, a + 1, a + nc + 1, a, a + nc + 1, a + nc); used[a] = used[a + 1] = used[a + nc] = used[a + nc + 1] = 1;
     }
@@ -92,7 +93,7 @@ export function buildCloth(set: ClothSet, m: Body): Sim {
   for (const arm of m.arms) {
     const p = mesh(arm.s > 0 ? 'sleeveL' : 'sleeveR', sr, nS, (row, j) => { const [L, R] = ss(row); return lerp(L, R, j / nS); }, { w: sl.w, h: sl.h, hem: sl.hem });
     p.face = () => true; cons(p);
-    const s = arm.s, d = arm.d, o3 = [Math.cos(27 * Math.PI / 180) * s, Math.sin(27 * Math.PI / 180), 0], full = sl.w * cw, tip = [arm.a[0] - d[0] * 3, arm.a[1] - d[1] * 3, arm.a[2]];
+    const s = arm.s, d = arm.d, tl = Math.hypot(d[0], d[1]), o3 = [-d[1] / tl * s, d[0] / tl * s, 0], full = sl.w * cw, tip = [arm.a[0] - d[0] * 3, arm.a[1] - d[1] * 3, arm.a[2]];
     for (let i = 0; i < p.nr; i++) for (let j = 0; j <= nS; j++) {
       const k = i * p.nc + j, wr = p.rest[(i * p.nc + nS) * 2] - p.rest[i * p.nc * 2], u = p.rest[k * 2] - (p.rest[i * p.nc * 2] + wr / 2), W = i <= il ? wr : full, ax = (sl.h - sr[i]) * ch, r = Math.max(W / 6.283, m.rad(arm, ax) + .8), ph = u / W * 6.283, x = (p.base + k) * 3;
       const cz = Math.sin(ph) * r * -s;

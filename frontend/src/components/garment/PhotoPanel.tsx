@@ -2,7 +2,8 @@
 
 /* Đọc hoa văn từ ảnh vải: kéo 4 góc, nhập cỡ thật, ra hoa văn vector. Ảnh chỉ xử lý trên máy này. */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useT } from "@/lib/i18n";
+import { vn } from "../store";
+import { useLang } from "@/lib/i18n";
 import { hex2 } from "@/lib/knit/engine";
 import { YARNS, newId } from "@/lib/garment/garment";
 import { lab, readPhoto } from "@/lib/garment/photo";
@@ -23,7 +24,7 @@ function nearYarn(h: string): string {
 }
 
 export default function PhotoPanel({ onRead }: { onRead: (m: VecMotif, ground: string) => void }) {
-  const t = useT();
+  const { t, lang } = useLang(), cm = (v: number) => (lang === "vi" ? vn(v.toFixed(1)) : v.toFixed(1));
   const cv = useRef<HTMLCanvasElement>(null), grab = useRef(-1);
   const [photo, setPhoto] = useState<{ cv: HTMLCanvasElement; name: string } | null>(null);
   const [quad, setQuad] = useState<Pt[]>([]);
@@ -67,7 +68,7 @@ export default function PhotoPanel({ onRead }: { onRead: (m: VecMotif, ground: s
     if (!m) { setMsg(t("Không tách được hoa văn khỏi nền. Kéo khung sát hoa văn hơn, hoặc chọn ảnh rõ màu hơn.")); return; }
     const ground = nearYarn(m.ground);
     onRead({ id: newId("a"), name, w: m.w, h: m.h, kind: "photo", layers: m.layers.map((l) => { const y = nearYarn(l.color); return { ...l, color: y === ground ? l.color : y }; }) }, ground);
-    setMsg(t("Đọc được {n} màu trên nền, hình {w} × {h} cm. Màu đã đổi về sợi gần nhất.", { n: m.layers.length, w: m.w.toFixed(1), h: m.h.toFixed(1) }));
+    setMsg(t("Đọc được {n} màu trên nền, hình {w} × {h} cm. Màu đã đổi về sợi gần nhất.", { n: m.layers.length, w: cm(m.w), h: cm(m.h) }));
   };
   const at = (e: React.PointerEvent): Pt => { const c = cv.current!, b = c.getBoundingClientRect(); return [((e.clientX - b.left) / b.width) * c.width, ((e.clientY - b.top) / b.height) * c.height]; };
 

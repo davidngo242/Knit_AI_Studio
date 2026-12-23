@@ -3,36 +3,51 @@ import { hex2 } from "@/lib/knit/engine";
 import { unpackRows, type Grid } from "./garment";
 import type { VecMotif } from "./types";
 
-export type Swatch = Pick<Grid, "W" | "H" | "g" | "pal" | "hem">;
-const shade = new Map<string, Float32Array>();
-function vee(cw: number, ch: number) { // độ sáng trong một mũi trơn hình chữ V
-  const k = `${cw}x${ch}`, hit = shade.get(k);
+/** st: mã mũi từng ô (lớp mũi của Studio). Thiếu thì phần bo là 1×1, còn lại mặt phải. */
+export type Swatch = Pick<Grid, "W" | "H" | "g" | "pal" | "hem"> & { st?: number[][] | null };
+const PURL = new Set([2, 12, 30, 52]);
+/** Mũi nhìn từ mặt phải áo là mũi trái (gợn ngang). */
+export const isPurl = (gr: Swatch, r: number, c: number): boolean => { const v = gr.st?.[r]?.[c]; return v ? PURL.has(v) : gr.H - r <= gr.hem && c % 2 === 1; };
+
+interface Shape { /** Điểm ảnh thuộc mũi của hàng nào: -1 trên, 0, 1 dưới. */ dy: Int8Array; lum: Float32Array }
+const shapes = new Map<string, Shape>();
+/** Hình một mũi: mũi phải là hai nhánh chữ V lồng vào hàng trên, mũi trái là vòng gợn ngang. */
+function shapeOf(cw: number, ch: number, purl: boolean): Shape {
+  const k = `${cw}x${ch}${purl}`, hit = shapes.get(k);
   if (hit) return hit;
-  const a = new Float32Array(cw * ch);
+  const dy = new Int8Array(cw * ch), lum = new Float32Array(cw * ch), N = 3; // lấy mẫu 3×3 cho mịn
   for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
-    const u = (x + .5) / cw, v = (y + .5) / ch, l = Math.min(Math.abs(u - .25 - .16 * (v - .5)), Math.abs(u - .75 + .16 * (v - .5)));
-    a[y * cw + x] = Math.min(1.08, Math.max(.6, 1.16 - l * 2.1));
+    let l = 0;
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const u = (x + (i + .5) / N) / cw, v = (y + (j + .5) / N) / ch;
+      if (purl) { const f = (((v - .15 * Math.cos(u * 6.2832)) % 1) + 1) % 1 - .5; l += .42 + .46 * Math.sqrt(Math.max(0, 1 - (f / .47) ** 2)); continue; }
+      const a = Math.abs(u - .5), w = v + 1.1 * a - .28, f = w - Math.floor(w) - .5, d = (a - .25) / .28;
+      l += .5 + .6 * Math.sqrt(Math.max(0, 1 - d * d)) * (1 - .4 * Math.max(0, Math.abs(f) - .3) / .2);
+    }
+    lum[y * cw + x] = l / (N * N);
+    if (!purl && ch > 3) dy[y * cw + x] = Math.floor((y + .5) / ch + 1.1 * Math.abs((x + .5) / cw - .5) - .28);
   }
-  shade.set(k, a);
-  return a;
+  const s = { dy, lum };
+  shapes.set(k, s);
+  return s;
 }
 /** cw×ch điểm ảnh một mũi; vùng [r0, c0] cỡ rows×cols. fill: màu ngoài mảnh (0 = nền, -1 = trong suốt). */
 export function paintStitches(cv: HTMLCanvasElement, gr: Swatch, cw: number, ch: number, o: { r0?: number; c0?: number; rows?: number; cols?: number; fill?: number } = {}) {
   const { r0 = 0, c0 = 0, rows = gr.H, cols = gr.W, fill = 0 } = o, x = cv.getContext("2d");
   if (!x) return;
   cv.width = cols * cw; cv.height = rows * ch;
-  const im = x.createImageData(cv.width, cv.height), d = new Uint32Array(im.data.buffer), v = vee(cw, ch), n = cw * ch;
+  const im = x.createImageData(cv.width, cv.height), d = new Uint32Array(im.data.buffer), n = cw * ch, sh = [shapeOf(cw, ch, false), shapeOf(cw, ch, true)];
   const lut = gr.pal.map((h) => {
-    const p = hex2(h), t = new Uint32Array(n * 2); // nửa sau: mũi mặt trái của bo
-    for (let i = 0; i < n * 2; i++) { const k = v[i % n] * (i < n ? 1 : .68), q = p.map((c) => Math.min(255, c * k)); t[i] = ((255 << 24) | (q[2] << 16) | (q[1] << 8) | q[0]) >>> 0; }
-    return t;
+    const p = hex2(h);
+    return sh.map(({ lum }) => Uint32Array.from({ length: n }, (_, i) => { const q = p.map((c) => Math.min(255, c * lum[i])); return ((255 << 24) | (q[2] << 16) | (q[1] << 8) | q[0]) >>> 0; }));
   });
+  const at = (R: number, Q: number) => (R < 0 || Q < 0 || R >= gr.H || Q >= gr.W ? 255 : gr.g[R * gr.W + Q]);
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
     const R = r + r0, Q = c + c0;
-    let g = R < 0 || Q < 0 || R >= gr.H || Q >= gr.W ? 255 : gr.g[R * gr.W + Q];
+    let g = at(R, Q);
     if (g === 255) { if (fill < 0) continue; g = fill; }
-    const t = lut[g], off = gr.hem && gr.H - R <= gr.hem && Q % 4 > 1 ? n : 0;
-    for (let y = 0; y < ch; y++) { let p = (r * ch + y) * cv.width + c * cw; for (let i = 0; i < cw; i++) d[p++] = t[off + y * cw + i]; }
+    const p = isPurl(gr, R, Q) ? 1 : 0, { dy } = sh[p], up = at(R - 1, Q), dn = at(R + 1, Q), near = [up === 255 ? g : up, g, dn === 255 ? g : dn];
+    for (let y = 0; y < ch; y++) { let q = (r * ch + y) * cv.width + c * cw; for (let i = 0; i < cw; i++) { const k = y * cw + i; d[q++] = lut[near[dy[k] + 1]][p][k]; } }
   }
   x.putImageData(im, 0, 0);
 }

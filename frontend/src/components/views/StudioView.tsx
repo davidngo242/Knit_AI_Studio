@@ -22,7 +22,8 @@ import { blankProject, editReq, lostCells, noDensity, refit } from "@/lib/knit/p
 import { densityOf, pinDiff, pinned } from "@/lib/knit/pins";
 import { simTo } from "@/lib/knit/render";
 import { defaultRatio, saveDoc } from "@/lib/knit/docio";
-import { type Area, type Lock, type Step, NO_LOCK, MAX_CODE, applyCommands, bake, diffEdits, planCommands, toCanvas } from "@/lib/knit/commands";
+import { type Area, type Lock, type Step, NO_LOCK, MAX_CODE, applyCommands, diffEdits, planCommands, toCanvas } from "@/lib/knit/commands";
+import { shiftLines } from "@/lib/knit/lines";
 import { originText, tvi, useLang } from "@/lib/i18n";
 import { checkGrid, rowNo, type Issue, type Level } from "@/lib/knit/checks";
 import { GuideHint, openGuide } from "@/components/Guide";
@@ -238,17 +239,20 @@ function Studio() {
     const isLine = (r: { op: string }) => r.op === "insert" || r.op === "delete";
     const changed = res.reports.filter((r) => !isLine(r)).reduce((a, r) => a + r.changed, 0), blocked = res.reports.reduce((a, r) => a + r.blocked, 0);
     const lines = res.reports.filter(isLine).reduce((a, r) => a + r.changed, 0);
-    if (res.rows === H && res.cols === W) {
+    let lost = 0;
+    if (!lines) {
       const d = diffEdits(P, g, res.canvas); pushBoth(d.e, byHand(d.s));
     } else {
-      pushSnap(bake(P, set, res.canvas));
+      const { lost: n, ...next } = shiftLines(P, set, g, doc.edits, doc.sedits, steps, res.reports, res.canvas);
+      lost = n; pushSnap(next);
       setSelA(null); setBaseArea(null); setMoSel(null);
     }
     const msg = res.reports.every((r) => r.op === "mask")
       ? t("Đã cập nhật khóa màu")
       : lines ? t("Đã chạy lệnh: đổi {n} ô, chèn/xóa {l} dòng, giữ nguyên {b} ô bị khóa", { n: changed, l: lines, b: blocked })
         : t("Đã chạy lệnh: đổi {n} ô, giữ nguyên {b} ô bị khóa", { n: changed, b: blocked });
-    setStatus(msg); app.toast(msg);
+    const all = say(msg, lost ? t("Đã xóa {n} hoa văn nằm trọn trong phần xóa", { n: lost }) : "");
+    setStatus(all); app.toast(all);
     const note = res.reports.find((r) => r.note);
     if (note) app.toast(note.note);
     return true;

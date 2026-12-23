@@ -13,11 +13,13 @@ import { floodFill, lineCells } from "@/lib/knit/paint";
 import { CODE_GROUPS, CODE_MAP, OPTION_LINES, isUnverified } from "@/lib/knit/stitchCodes";
 import { stitchSymbol } from "@/lib/knit/stitchSymbol";
 import { autoTuck, colorName, computeGrid, hex2, isRibRow, retuck } from "@/lib/knit/engine";
+import { byHand, gone, handCells, overNote, say } from "@/lib/knit/handwork";
 import { MOTIF_MIN, absorbEdits, eachCell, figureIn, fromBlock, groundOf, hitPlace, lift, moveInst, newMotifId, pickFigure, placements, resize, rowsOf, withAnchor } from "@/lib/knit/motif";
 import { detectMotifs, plainHem } from "@/lib/knit/layout";
 import { keyOf as wearKey } from "@/lib/garment/bridge";
-import { openPiece, sendPiece } from "@/lib/garment/link";
-import { blankProject, editReq, lostCells, refit } from "@/lib/knit/pieceShape";
+import { densityAsk, openPiece, sendPiece, sentNote, strayNote } from "@/lib/garment/link";
+import { blankProject, editReq, lostCells, noDensity, refit } from "@/lib/knit/pieceShape";
+import { densityOf, pinDiff, pinned } from "@/lib/knit/pins";
 import { simTo } from "@/lib/knit/render";
 import { defaultRatio, saveDoc } from "@/lib/knit/docio";
 import { type Area, type Lock, type Step, NO_LOCK, MAX_CODE, applyCommands, bake, diffEdits, planCommands, toCanvas } from "@/lib/knit/commands";
@@ -26,7 +28,7 @@ import { checkGrid, rowNo, type Issue, type Level } from "@/lib/knit/checks";
 import { GuideHint, openGuide } from "@/components/Guide";
 import Coach, { replayCoach } from "@/components/Coach";
 import { useTheme } from "@/lib/theme";
-import { BACK_STYLES, type BackStyle, type Doc, type Edit, type GridResult, type PlacedMotif, type Project } from "@/lib/knit/types";
+import { BACK_STYLES, type BackStyle, type Doc, type Edit, type GaugeInfo, type GridResult, type PlacedMotif, type Project } from "@/lib/knit/types";
 
 const CELL = 8;
 /* Thu phóng chỉ tác động lên lưới. z = số px cho một kim; 100% = 5 px. Các mức cố định để bấm −/+ ra số tròn. */
@@ -104,7 +106,10 @@ function Studio() {
   const { t, lang } = useLang();
   const { shown: themeShown } = useTheme();
   const doc = app.doc!;
-  const P = doc.P, W = P.W, H = P.H, G = app.gauges[P.gauge];
+  // G: mật độ và ngưỡng của mẫu, để đổi cm ra mũi. now: hồ sơ máy hiện tại, để kiểm lỗi và làm mức mặc định.
+  const P = doc.P, W = P.W, H = P.H, now = app.gauges[P.gauge], G = useMemo(() => pinned(now, P.pins), [now, P.pins]);
+  const measured = P.shape?.parts.find((p) => p.id === P.shape!.part)?.reqs[P.shape.size].density;  // số đo riêng ở màn Tính dáng thắng số ghi theo mẫu
+  const older = pinDiff(measured ? { ...G, npc: measured.wales / 10, rpc: measured.courses / 10 } : G, now, t);
   const [cbg, setCbgS] = useState<"grey" | "dark">(() => { try { return localStorage.getItem("knitai.canvasBg") === "dark" ? "dark" : "grey"; } catch { return "grey"; } });
   const setCbg = (v: "grey" | "dark") => { setCbgS(v); try { localStorage.setItem("knitai.canvasBg", v); } catch { /* bỏ qua: không lưu được thì chỉ mất ghi nhớ */ } };
   const [keysOpen, setKeysOpen] = useState(false);
@@ -165,7 +170,7 @@ function Studio() {
   const hideId = ghost?.id ?? null;
   const g: GridResult = useMemo(() => computeGrid(hideId ? { ...P, motifs: P.motifs?.filter((m) => m.id !== hideId) } : P, set, doc.edits, doc.sedits), [P, set, doc.edits, doc.sedits, hideId]);
   const moCur: PlacedMotif | null = ghost ?? P.motifs?.find((m) => m.id === moSel) ?? null;
-  const items = useMemo(() => checkGrid(P, g, set, G, mode === "expert", doc.edits.length + doc.sedits.length, t), [P, g, set, G, mode, doc.edits.length, doc.sedits.length, t]);
+  const items = useMemo(() => checkGrid(P, g, set, now, mode === "expert", doc.edits.length + doc.sedits.length, t), [P, g, set, now, mode, doc.edits.length, doc.sedits.length, t]);
   const rowH = (z * set.ratio) / 100;
   const ch = Math.max(2, Math.round((CELL * set.ratio) / 100));
   const layerS = view === "stitch";
@@ -188,7 +193,7 @@ function Studio() {
     app.updateDoc({ ...doc, ...next });
   };
   const restore = (sn: Snap) => { setSelA(null); setGhost(null); setHover(null); app.updateDoc({ ...doc, ...sn }); };
-  const undo = () => { endStrokeRef.current(); undoStep(); syncHist(); };
+  const undo = () => { endStrokeRef.current(); undoStep(); syncHist(); setStatus(""); };  // câu "đã bỏ n mũi" không còn đúng nữa
   const undoStep = () => {
     const h = hist.current.pop(); if (!h) return;
     if (h.k === "snap") { redoS.current.push({ k: "snap", items: [], prev: h.prev, next: h.next }); restore(h.prev!); return; }
@@ -217,7 +222,12 @@ function Studio() {
   const applyTuck = () => {
     const add = autoTuck(P, set, doc.edits, doc.sedits);
     push("s", add);
-    app.toast(add.length ? t("Engine đã chèn {n} mũi bắt sợi", { n: add.length }) : t("Không chèn được thêm mũi bắt sợi"));
+    app.toast(add.length ? say(t("Engine đã chèn {n} mũi bắt sợi", { n: add.length }), overNote(doc.sedits, [...doc.sedits, ...add], t)) : t("Không chèn được thêm mũi bắt sợi"));
+  };
+  /** Chèn lại mũi bắt sợi ở các hàng bị đụng; note = câu báo nếu đè lên mũi sửa tay. */
+  const reknit = (nP: Project, edits: Edit[], rows: Set<number>) => {
+    const sedits = retuck(nP, set, edits, doc.sedits, rows);
+    return { sedits, note: overNote(doc.sedits, sedits, t) };
   };
 
   /* ---------- 4 lệnh KnitPaint (engine ở backend) ---------- */
@@ -229,7 +239,7 @@ function Studio() {
     const changed = res.reports.filter((r) => !isLine(r)).reduce((a, r) => a + r.changed, 0), blocked = res.reports.reduce((a, r) => a + r.blocked, 0);
     const lines = res.reports.filter(isLine).reduce((a, r) => a + r.changed, 0);
     if (res.rows === H && res.cols === W) {
-      const d = diffEdits(P, g, res.canvas); pushBoth(d.e, d.s);
+      const d = diffEdits(P, g, res.canvas); pushBoth(d.e, byHand(d.s));
     } else {
       pushSnap(bake(P, set, res.canvas));
       setSelA(null); setBaseArea(null); setMoSel(null);
@@ -246,27 +256,29 @@ function Studio() {
   const planFn = (text: string) => planCommands(text, toCanvas(P, g), P, G, g.k, selA, lock);
 
   /* ---------- hoa văn đặt trên mảnh ---------- */
-  /** Ghi hoa văn mới (null = bỏ). Ô sửa tay trong khung cũ đi theo; mũi bắt sợi ở hàng bị đụng được chèn lại. */
+  /** Ghi hoa văn mới (null = bỏ). Ô sửa tay trong khung cũ đi theo (chỉ đổi màu thì nằm yên tại chỗ); mũi bắt sợi ở hàng bị đụng được chèn lại. */
   const putMotif = (next: PlacedMotif | null, id = next?.id) => {
-    const old = P.motifs?.find((m) => m.id === id) ?? null;
+    const old = P.motifs?.find((m) => m.id === id) ?? null, recolored = !!old && !!next && next.colors.some((v, i) => v !== old.colors[i]);
     let edits = doc.edits, mo = next;
-    if (old) {
+    if (old && !recolored) {
       const a = absorbEdits(old, edits, groundOf(g));
       edits = a.edits;
-      if (mo && a.mo !== old) {
-        const recolored = mo.colors.some((v, i) => v !== old.colors[i]);
-        mo = recolored ? mo : { ...mo, cells: a.mo.cells, colors: a.mo.colors, flipX: !!mo.flipX !== !!old.flipX, flipY: !!mo.flipY !== !!old.flipY };
-      }
+      if (mo && a.mo !== old) mo = { ...mo, cells: a.mo.cells, colors: a.mo.colors, flipX: !!mo.flipX !== !!old.flipX, flipY: !!mo.flipY !== !!old.flipY };
     }
     const motifs = mo ? (old ? P.motifs!.map((m) => (m.id === id ? mo! : m)) : [...(P.motifs ?? []), mo]) : (P.motifs ?? []).filter((m) => m.id !== id);
     const nP: Project = { ...P, motifs }, rows = new Set<number>();
     for (const m of [old, mo]) if (m) rowsOf(m, P).forEach((r) => rows.add(r));
-    pushSnap({ P: nP, set, edits, sedits: retuck(nP, set, edits, doc.sedits, rows) });
+    const { sedits, note } = reknit(nP, edits, rows);
+    pushSnap({ P: nP, set, edits, sedits });
     setMoSel(mo?.id ?? null);
-    if (!mo) { setStatus(t("Đã bỏ hoa văn")); return; }
+    if (!mo) {
+      const cut = gone(handCells(doc.edits, []), handCells(edits, []));
+      setStatus(say(cut ? t("Đã bỏ hoa văn, kèm {n} mũi sửa tay trong khung", { n: cut }) : t("Đã bỏ hoa văn"), note));
+      return;
+    }
     const at = placements(mo, W, H);
     const n = computeGrid(nP, set, edits, []).list.filter((f) => at.some(([r, c]) => f[0] >= r && f[0] < r + mo!.h && f[2] >= c && f[1] < c + mo!.w)).length;
-    setStatus(n ? t("Hoa văn có {n} đoạn sợi dài, xem ở AI kiểm", { n }) : t("Hoa văn không có sợi dài"));
+    setStatus(say(n ? t("Hoa văn có {n} đoạn sợi dài, xem ở AI kiểm", { n }) : t("Hoa văn không có sợi dài"), note));
   };
   /** Thay cả danh sách vật thể (gộp, tách, ẩn, đổi cách đặt) thành một bước hoàn tác; chèn lại mũi bắt sợi ở hàng bị đụng. */
   const setMotifs = (list: PlacedMotif[], msg: string, selId: string | null = moSel) => {
@@ -277,25 +289,28 @@ function Studio() {
       old.delete(m.id);
     }
     for (const o of old.values()) rowsOf(o, P).forEach((r) => rows.add(r));
-    pushSnap({ P: nP, set, edits: doc.edits, sedits: retuck(nP, set, doc.edits, doc.sedits, rows) });
+    const { sedits, note } = reknit(nP, doc.edits, rows), text = say(msg, note);
+    pushSnap({ P: nP, set, edits: doc.edits, sedits });
     setMoSel(selId && list.some((m) => m.id === selId) ? selId : null);
-    setStatus(msg); app.toast(msg);
+    setStatus(text); app.toast(text);
   };
   /** Nhận diện (lại) mọi họa tiết trên lưới đang thấy. Lưới nhìn thấy giữ nguyên, trừ vài mũi ở mép các bản của nhóm ×N (`evened`). */
   const detectAll = () => {
     const r = detectMotifs(P, g, computeGrid({ ...P, motifs: [] }, set, [], []));
     const ev = r.P.layers?.evened ?? 0, rows = new Set<number>();
     if (ev) for (const m of r.P.motifs ?? []) if ((m.inst?.length ?? 0) > 1) rowsOf(m, r.P).forEach((y) => rows.add(y));
-    pushSnap({ P: r.P, set, edits: r.edits, sedits: retuck(r.P, set, r.edits, doc.sedits, rows) });
+    const { sedits, note } = reknit(r.P, r.edits, rows);
+    pushSnap({ P: r.P, set, edits: r.edits, sedits });
     setMoSel(r.P.motifs?.[0]?.id ?? null); toMove(); setTab("motif");
-    const msg = t("AI đã nhận diện {n} họa tiết", { n: r.P.motifs?.length ?? 0 }) + (ev ? ". " + t("Đã chỉnh {n} mũi ở mép cho các bản giống nhau", { n: ev }) : "");
+    const msg = say(t("AI đã nhận diện {n} họa tiết", { n: r.P.motifs?.length ?? 0 }), ev ? t("Đã chỉnh {n} mũi ở mép cho các bản giống nhau", { n: ev }) : "", note);
     setStatus(msg); app.toast(msg);
   };
   /** Bỏ phần hình của ảnh nằm trong bo gấu, một bước hoàn tác. */
   const cleanHem = () => {
     const r = plainHem(P, g.m, doc.edits), rows = new Set(Array.from({ length: P.ribN }, (_, i) => H - 1 - i));
-    pushSnap({ P: r.P, set, edits: r.edits, sedits: retuck(r.P, set, r.edits, doc.sedits, rows) });
-    const msg = t("Đã làm trơn bo gấu. Ctrl+Z để hoàn tác.");
+    const { sedits, note } = reknit(r.P, r.edits, rows), cut = gone(handCells(doc.edits, []), handCells(r.edits, []));
+    pushSnap({ P: r.P, set, edits: r.edits, sedits });
+    const msg = say(cut ? t("Đã bỏ {n} mũi sửa tay ở bo gấu", { n: cut }) : "", note, t("Đã làm trơn bo gấu. Ctrl+Z để hoàn tác."));
     setStatus(msg); app.toast(msg);
   };
   const liftCells = (cells: [number, number][], ground: number): PlacedMotif | null => {
@@ -379,58 +394,75 @@ function Studio() {
   };
 
   /* ---------- đổi hình mảnh theo số đo ---------- */
-  const shapeOne = async (req: ShapeReq): Promise<ShapePieceOut> => {
+  const shapeOne = async (req: ShapeReq, to: GaugeInfo): Promise<ShapePieceOut> => {
     if (!app.online) throw new Error(t("Cần máy chủ KnitAI để tính lại mảnh."));
-    const res = (await shapePieces([{ ...req, with_profile: true }])).pieces[req.id];
+    const res = (await shapePieces([{ ...req, with_profile: true, density: req.density ?? densityOf(to) }])).pieces[req.id];
     if ("error" in res) throw new Error(res.error);
     const bad = res.messages.find((m) => m.level === "error");
     if (bad) throw new Error(t(bad.msg, bad.params));
     return res;
   };
-  const refitPiece = async (req: ShapeReq) => {
-    const sh = P.shape!, out = await shapeOne(req);
-    const parts = editReq(sh.parts, sh.part, sh.size, req);
-    const next = refit(P, set, doc.edits, doc.sedits, out, G, { ...sh, parts });
+  /** Tính lại hình mảnh theo mật độ của mẫu. `renew`: theo hồ sơ máy hiện tại, cả các mảnh và size khác trong bộ. */
+  const refitPiece = async (req: ShapeReq, renew = false) => {
+    const sh = P.shape!, to = renew ? now : G, own = editReq(sh.parts, sh.part, sh.size, req), parts = renew ? noDensity(own) : own;
+    const out = await shapeOne(parts.find((p) => p.id === sh.part)!.reqs[sh.size], to);
+    const { dropped, ...next } = refit(P, set, doc.edits, doc.sedits, out, to, { ...sh, parts });
     const lost = lostCells(P, next.P, set);
-    pushSnap({ ...next, set }); setSelA(null); setBaseArea(null);
-    app.toast(lost ? t("Đã tính lại mảnh: {w} kim × {h} hàng. {n} mũi hoa văn nằm ngoài hình mới.", { w: next.P.W, h: next.P.H, n: lost }) : t("Đã tính lại mảnh: {w} kim × {h} hàng", { w: next.P.W, h: next.P.H }));
+    // Mục nào đang để mức mặc định của mẫu thì theo mức mặc định mới
+    const nset = { ...set, fl: set.fl === G.fl ? to.fl : set.fl, ratio: set.ratio === defaultRatio(G) ? defaultRatio(to) : set.ratio };
+    pushSnap({ ...next, set: nset }); setSelA(null); setBaseArea(null);
+    const msg = say(
+      t("Đã tính lại mảnh: {w} kim × {h} hàng", { w: next.P.W, h: next.P.H }), lost ? t("{n} mũi hoa văn nằm ngoài hình mới", { n: lost }) : "",
+      dropped ? t("Đã bỏ {n} mũi sửa tay nằm ngoài hình mới, Ctrl+Z để lấy lại", { n: dropped }) : "",
+    );
+    setStatus(msg); app.toast(msg);
   };
-  /** Mở bản khác (size khác, mảnh khác) thành mẫu riêng; bản đang mở phải lưu xong trước. */
-  const openCopy = async (make: () => Promise<Pick<Doc, "P" | "set" | "edits" | "sedits">>) => {
-    const next = await make();
+  /** Mở bản khác (size khác, mảnh khác) thành mẫu riêng; bản đang mở phải lưu xong trước. `make` trả null = người dùng thôi. */
+  const openCopy = async (make: () => Promise<(Snap & { note?: string }) | null>) => {
+    const got = await make();
+    if (!got) return;
+    const { note, ...next } = got;
     if ((app.dirty || !doc.serverId) && !(await save())) throw new Error(t("Chưa lưu được bản đang mở nên chưa chuyển."));
     app.setDoc({ ...doc, ...next, serverId: null, status: "Nháp" });
     app.setDirty(true); app.setSavedAt(null);
+    if (note) app.toast(note);
   };
   const baseName = P.shape ? P.name.replace(new RegExp(` · (${P.shape.sizes.join("|")})$`), "") : P.name;
   const toSize = (i: number) => openCopy(async () => {
     const sh = P.shape!, part = sh.parts.find((p) => p.id === sh.part)!;
-    const next = refit(P, set, doc.edits, doc.sedits, await shapeOne(part.reqs[i]), G, { ...sh, size: i });
+    const { dropped, ...next } = refit(P, set, doc.edits, doc.sedits, await shapeOne(part.reqs[i], G), G, { ...sh, size: i });
+    if (dropped && !window.confirm(t("{n} mũi sửa tay nằm ngoài hình size {s} nên bản size {s} không có các mũi đó. Bản size {o} vẫn giữ đủ. Tiếp tục?", { n: dropped, s: sh.sizes[i], o: sh.sizes[sh.size] }))) return null;
     return { ...next, P: { ...next.P, name: `${baseName} · ${sh.sizes[i]}`.slice(0, 120) }, set };
   });
   /** Đưa mảnh đang vẽ lên áo 3D rồi mở màn đó. */
   const on3D = async () => {
     const same = P.garment && app.garment?.id === P.garment.id;
     if (!same && app.garment?.items.length && !window.confirm(t("Áo 3D đang mở là áo khác. Thay bằng áo có mảnh này?"))) return;
+    const ask = densityAsk(doc, app.garment, now, t);
+    if (ask && !window.confirm(ask)) return;
     try {
-      const res = await sendPiece(doc, app.garment, app.gauges[P.gauge], t);
+      const res = await sendPiece(doc, app.garment, now, t), note = sentNote(res, t);
       app.setGarment(res.garment); app.updateDoc(res.doc, app.dirty);
-      if (res.lost) app.toast(t("Hoa văn ở bo gấu ({n} mũi) không hiện trên áo 3D, vẫn còn ở Studio.", { n: res.lost }));
+      if (note) app.toast(note);
       go("ao-3d");
     } catch (e) { app.toast(errorText(e, t, t("Không đưa được mảnh lên áo"))); }
   };
   const toPart = (id: string) => openCopy(async () => {
-    const sh = P.shape!, part = sh.parts.find((p) => p.id === id)!, G2 = app.gauges[part.gauge], kind = part.reqs[sh.size].kind;
+    const sh = P.shape!, part = sh.parts.find((p) => p.id === id)!, now2 = app.gauges[part.gauge], G2 = pinned(now2, P.pins), kind = part.reqs[sh.size].kind;
     // Mảnh của áo 3D: đưa phần đang sửa về áo rồi mở mảnh kia kèm hoa văn của áo
     if (P.garment && wearKey(P) && kind !== "band" && !part.reqs[sh.size].half) {
-      const { garment } = await sendPiece(doc, app.garment, app.gauges[P.gauge], t);
-      app.setGarment(garment);
-      return openPiece(garment, kind, G2, null, t);
+      const ask = densityAsk(doc, app.garment, now, t);
+      if (ask && !window.confirm(ask)) return null;
+      const res = await sendPiece(doc, app.garment, now, t);
+      app.setGarment(res.garment);
+      const open = await openPiece(res.garment, kind, now2, null, t);
+      return { ...open.doc, note: say(sentNote(res, t), strayNote(open.stray, t)) };
     }
     const nP = blankProject({
       name: `${baseName.split(" · ")[0]} · ${t(part.n)}${sh.sizes.length < 2 ? "" : " · " + sh.sizes[sh.size]}`.slice(0, 120), customer: P.customer, gauge: G2, piece: part.piece, rib: pieceOf(part.piece).rib,
-      pal: P.pal.slice(0, g.k), out: await shapeOne(part.reqs[sh.size]), shape: { ...sh, part: id }, origin: P.origin,
+      pal: P.pal.slice(0, g.k), out: await shapeOne(part.reqs[sh.size], G2), shape: { ...sh, part: id }, origin: P.origin,
     });
+    nP.pins = { ...P.pins, ...nP.pins };
     return { P: nP, set: { ...set, fl: G2.fl, ratio: defaultRatio(G2) }, edits: [], sedits: [] };
   });
 
@@ -676,11 +708,11 @@ function Studio() {
     // Không dừng im lặng: chạm giới hạn thì báo số ô đã tô
     if (r.capped) setStatus(t("Tô vùng dừng ở {n} ô (giới hạn mỗi lần tô). Bấm tô tiếp vào phần còn lại.", { n: r.edits.length }));
     else if (r.edits.length) setStatus(t("Đã tô {n} ô.", { n: r.edits.length }));
-    return r.edits;
+    return layerS ? byHand(r.edits) : r.edits;
   };
   /* Bút: nối các ô giữa hai lần rê (rê nhanh không hở nét), cả nét vào một bước hoàn tác. */
   const strokeTo = (k: "e" | "s", cells: [number, number][]) => {
-    const v = k === "s" ? pen : paint, add = cells.filter(inb).map((q): Edit => [q[0], q[1], v]);
+    const drawn = cells.filter(inb).map((q): Edit => [q[0], q[1], k === "s" ? pen : paint]), add = k === "s" ? byHand(drawn) : drawn;
     if (!add.length) return;
     let st = stroke.current;
     if (!st || st.k !== k) {
@@ -790,7 +822,7 @@ function Studio() {
     const out: [Fix, string][] = [];
     if (it.act === "apply") out.push(["tuck", t(AUTO_TUCK_LABEL)]);
     if (it.kind === "row_colors" && set.colors > fewColors) out.push(["colors", t("Gộp về {n} màu", { n: fewColors })]);
-    if (it.kind === "small_cluster" && set.clean < G.minCluster && G.minCluster <= 8) out.push(["specks", t("Xóa chấm lẻ")]);
+    if (it.kind === "small_cluster" && set.clean < now.minCluster && now.minCluster <= 8) out.push(["specks", t("Xóa chấm lẻ")]);
     if (spotOf(it)) out.push(["view", t("Xem trên lưới")]);
     return out;
   };
@@ -798,7 +830,7 @@ function Studio() {
     const at = spotOf(it);
     if (fix === "tuck") applyTuck();
     else if (fix === "colors") { setSet("colors", fewColors); app.toast(t("Đã gộp màu. Muốn trả lại thì chỉnh Số màu sợi ở bước Họa tiết.")); }
-    else if (fix === "specks") { setSet("clean", G.minCluster); app.toast(t("Đã xóa chấm lẻ. Muốn trả lại thì chỉnh Xóa chấm lẻ ở bước Họa tiết.")); }
+    else if (fix === "specks") { setSet("clean", now.minCluster); app.toast(t("Đã xóa chấm lẻ. Muốn trả lại thì chỉnh Xóa chấm lẻ ở bước Họa tiết.")); }
     else if (at) jump(at[0], at[1]);
   };
   const locRows: [Level, number, number, string][] = [
@@ -986,7 +1018,7 @@ function Studio() {
                 duplicate={dupMotif} center={() => moCur && putMotif(withAnchor(moCur, moCur.r, Math.floor((W - moCur.w) / 2)))} add={addMotif} addColor={addColor}
                 detect={detectAll} cleanHem={cleanHem} setList={setMotifs} />
             )}
-            {tab === "piece" && P.shape && <PiecePanel key={P.shape.part + P.shape.size} P={P} shape={P.shape} refit={refitPiece} toSize={toSize} toPart={toPart} />}
+            {tab === "piece" && P.shape && <PiecePanel key={P.shape.part + P.shape.size} P={P} shape={P.shape} older={older} refit={refitPiece} renew={(req) => refitPiece(req, true)} toSize={toSize} toPart={toPart} />}
             {tab === "quick" && (
               <div className="rpane" role="tabpanel">
                 <section className="pgroup" aria-labelledby="pg-color">
@@ -1003,8 +1035,8 @@ function Studio() {
                     <select id="sBack" className="pselect" value={set.back ?? "float"} onChange={(e) => setSet("back", e.target.value as BackStyle)}>{BACK_STYLES.map(([k, l]) => <option key={k} value={k}>{t(l)}</option>)}</select>
                     <p className="phelp">{set.back === "bag" ? t("Mặt sau đặc, không kiểm sợi dài mặt sau.") : t("Mắt chim và thang tạm dùng cùng ngưỡng sợi dài mặt sau, chờ thợ xác nhận.")}</p>
                   </div>
-                  <ParamField id="sFloat" label={t("Sợi dài mặt sau tối đa")} value={set.fl} min={3} max={9} def={G.fl} unit={t("mũi")} extra={<GuideHint id="float" />}
-                    help={t("Sợi trôi mặt sau dài hơn N mũi thì báo. Mặc định {gauge}: {fl} (khoảng {a}–{b}, số tạm).", { gauge: P.gauge, fl: G.fl, a: G.flRange[0], b: G.flRange[1] })} onChange={(v) => setSet("fl", v)} />
+                  <ParamField id="sFloat" label={t("Sợi dài mặt sau tối đa")} value={set.fl} min={3} max={9} def={now.fl} unit={t("mũi")} extra={<GuideHint id="float" />}
+                    help={t("Sợi trôi mặt sau dài hơn N mũi thì báo. Mặc định {gauge}: {fl} (khoảng {a}–{b}, số tạm).", { gauge: P.gauge, fl: now.fl, a: now.flRange[0], b: now.flRange[1] })} onChange={(v) => setSet("fl", v)} />
                 </section>
                 <section className="pgroup" aria-labelledby="pg-cell">
                   <h3 id="pg-cell">{t("Tỷ lệ ô lưới")}</h3>
@@ -1024,7 +1056,8 @@ function Studio() {
                   <li><span className="k">{t("Số hàng")}</span><span className="v">{H} {t("hàng")} (~{vn(P.hcm)} cm) {G.pending && <i className="tmp">{t("số tạm, chờ xưởng")}</i>}</span></li>
                   <li><span className="k">{t("Bo")}</span><span className="v">{P.rib === "hem" ? t("Bo 1×1 gấu áo, {n} hàng", { n: P.ribN }) : t("Bo 1×1, 2 hàng trên và dưới")}</span></li>
                   <li><span className="k">{t("Số màu và cò sợi")}</span><span className="v">{t("{k} màu, cò sợi 1–{k}", { k: g.k })}</span></li>
-                  <li><span className="k">{t("Mật độ hàng")}</span><span className="v">{vn(G.rpc.toFixed(1))} {t("hàng/cm")} <i className="tmp">{t("số tạm, chờ xưởng")}</i></span></li>
+                  <li><span className="k">{t("Mật độ hàng")}</span><span className="v">{vn(G.rpc.toFixed(1))} {t("hàng/cm")} {G.pending && <i className="tmp">{t("số tạm, chờ xưởng")}</i>}</span></li>
+                  {older && <li><span className="k">{t("Hồ sơ máy hiện tại")}</span><span className="v">{older.now}</span></li>}
                   <li><span className="k">{t("Nguồn")}</span><span className="v">{originText(P.origin, t)}</span></li>
                 </ul>
                 <details style={{ marginTop: 12, fontSize: 13 }}><summary style={{ cursor: "pointer", fontWeight: 600, minHeight: 32 }}>{t("Nâng cao (dành cho thợ máy)")}</summary>

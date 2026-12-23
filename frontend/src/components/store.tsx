@@ -7,6 +7,7 @@ import { FALLBACK_GAUGES } from "@/lib/knit/constants";
 import type { BuildInput } from "@/lib/knit/engine";
 import type { Variant } from "@/lib/knit/variants";
 import type { Kit } from "@/lib/knit/kit";
+import { fillPins } from "@/lib/knit/pins";
 import type { Doc, GaugeId, GaugeInfo, Motif, PieceId, Project } from "@/lib/knit/types";
 import type { Garment } from "@/lib/garment/types";
 import { useDrafts } from "./useDrafts";
@@ -133,7 +134,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [online, setOnline] = useState<boolean | null>(null);
   const [ai, setAi] = useState<AiStatus | null>(null);
   const [doc, setDocState] = useState<Doc | null>(null);
-  const [garment, setGarment] = useState<Garment | null>(null);
+  const [rawGarment, setGarment] = useState<Garment | null>(null);
+  // Áo chưa ghi đủ mật độ cho cả hai cỡ kim thì mang số hiện tại; chờ có hồ sơ máy của máy chủ mới ghi
+  const garment = useMemo(() => (rawGarment && online ? fillPins(rawGarment, gauges) : rawGarment), [rawGarment, online, gauges]);
   const [dirty, setDirty] = useState(false);
   const [savedAt, setSavedAt] = useState<string | null>(null);
   const [exportedAt, setExportedAt] = useState<string | null>(null);

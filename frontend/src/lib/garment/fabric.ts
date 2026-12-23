@@ -2,7 +2,9 @@
 import { checkGrid, type Issue } from "@/lib/knit/checks";
 import { autoTuck, computeGrid, findSmallClusters, stitchBase } from "@/lib/knit/engine";
 import { defaultRatio } from "@/lib/knit/docio";
+import { sheetDensity } from "@/lib/knit/package";
 import { blankProject } from "@/lib/knit/pieceShape";
+import { pinned } from "@/lib/knit/pins";
 import { tvi, type TFn } from "@/lib/i18n";
 import type { PackageIn } from "@/lib/api";
 import type { Doc, GaugeInfo, GridResult } from "@/lib/knit/types";
@@ -12,7 +14,13 @@ import type { Garment, GarmentSpec, PieceKey } from "./types";
 
 export type PartKey = PieceKey | "collar";
 export interface Finding extends Issue { /** Các chỗ [hàng, kim] trên lưới, hàng 0 trên cùng. */ at: [number, number][] }
-export interface Fabric { key: PartKey; doc: Doc; calc: GridResult; /** Mũi đỡ sợi đang có trên mảnh. */ tucks: number; found: Finding[] }
+export interface Fabric {
+  key: PartKey; doc: Doc; calc: GridResult; found: Finding[]; density: PackageIn["density"];
+  /** Mũi đỡ sợi đang có trên mảnh. */
+  tucks: number;
+  /** Mũi sửa tay ở Studio không khớp lưới hiện tại nên không có trên mảnh (chỉ báo trên màn hình). */
+  stray?: number;
+}
 
 /** Mảnh dưới dạng mẫu Studio, đã chèn mũi đỡ sợi nếu áo bật tự chèn. */
 export function pieceDoc(g: Garment, key: PieceKey, spec: GarmentSpec, set: PieceSet, G: GaugeInfo, prev: Doc | null, t: (s: string) => string): Doc {
@@ -21,8 +29,8 @@ export function pieceDoc(g: Garment, key: PieceKey, spec: GarmentSpec, set: Piec
 }
 
 /** Bo cổ: dải bo 1×1 một màu nền, dệt rời rồi ráp. */
-export function collarDoc(g: Garment, set: PieceSet, G: GaugeInfo, t: (s: string) => string): Doc | null {
-  const out = set.collar.out;
+export function collarDoc(g: Garment, set: PieceSet, now: GaugeInfo, t: (s: string) => string): Doc | null {
+  const out = set.collar.out, G = pinned(now, g.pins);
   if (!out) return null;
   const { shape, ...P } = blankProject({ name: `${g.name} · ${t("Bo cổ")} · ${g.size}`.slice(0, 120), customer: "", gauge: G, piece: "polo", rib: "hem", pal: [g.ground], out, shape: { part: "neck", size: 0, sizes: [g.size], parts: [] }, origin: "Áo 3D" });
   void shape;
@@ -43,12 +51,13 @@ function placesOf(i: Issue, doc: Doc, c: GridResult, G: GaugeInfo): [number, num
   }
 }
 
+/** Kiểm bằng hồ sơ máy hiện tại (`G`), dù mảnh tính theo mật độ riêng của áo. */
 export function inspect(key: PartKey, doc: Doc, G: GaugeInfo, t: TFn = tvi): Fabric {
   const calc = computeGrid(doc.P, doc.set, doc.edits, doc.sedits);
   const found = checkGrid(doc.P, calc, doc.set, G, false, 0, t).filter((i) => i.l !== "ok" && i.kind !== "bmp_untested").map((i) => ({ ...i, at: placesOf(i, doc, calc, G) }));
   let tucks = 0;
   for (const row of calc.S) for (const v of row) if (v === 11 || v === 12) tucks++;
-  return { key, doc, calc, tucks, found };
+  return { key, doc, calc, tucks, found, density: sheetDensity(doc.P, G) };
 }
 
 const COUNT: Partial<Record<PartKey, number>> = { sleeve: 2 };
@@ -59,7 +68,7 @@ export function packageOf(f: Fabric, g: Garment, code: string, machine: string):
   const uncut = P.shape?.neck?.some(([r, a, b]) => P.mask[r]?.[(a + b) >> 1]); // kiểu khối (12G) để nguyên cổ, chỉ có đường khoét
   const notes = [...(count > 1 ? [`Dệt ${count} chiếc.`] : []), ...(f.key === "collar" ? ["Bo cổ: bo 1×1 dệt phẳng, cỡ và cách ráp là số tạm, chờ xưởng."] : uncut ? ["Cổ chưa khoét trong file .DAT: khoét theo đường cổ của mảnh khi ráp (số tạm)."] : [])];
   return {
-    project_id: null, name: `${g.name.trim().slice(0, 22) || "Áo 3D"} ${g.size} ${NAMES[f.key]}`, customer: P.customer, yarn_type: "", code, piece: NAMES[f.key], gauge: P.gauge, machine, count,
+    project_id: null, name: `${g.name.trim().slice(0, 22) || "Áo 3D"} ${g.size} ${NAMES[f.key]}`, customer: P.customer, yarn_type: "", code, piece: NAMES[f.key], gauge: P.gauge, density: f.density, machine, count,
     wcm: P.wcm, hcm: P.hcm, grid: calc.m, stitches: calc.S, base_stitches: P.sbase, back: set.back ?? "float", palette: P.pal.slice(0, k), color_names: P.names.slice(0, k),
     yarn_codes: Array.from({ length: k }, (_, i) => yarn[i] ?? ""), float_limit: set.fl, float_count: calc.list.length,
     warnings: [...notes, ...f.found.map((w) => `${w.t}: ${w.d}`)].slice(0, 20), origin: `Áo 3D · size ${g.size}`, mockup_png: null,

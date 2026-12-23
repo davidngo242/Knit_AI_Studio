@@ -685,6 +685,7 @@ table.loc tbody tr{cursor:pointer}table.loc tbody tr:hover{background:var(--acce
 .a3-finds button,.a3-finds .row0{width:100%;display:grid;gap:3px;padding:8px 10px;text-align:left;border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:8px;background:var(--surface);font-size:13px;line-height:1.35}
 .a3-finds .err{border-left-color:var(--err)}.a3-finds .info{border-left-color:var(--accent)}
 .a3-finds button:hover{border-color:var(--accent)}
+.a3-finds .row0 .btn{display:inline-flex;width:auto;justify-self:start;margin-top:3px;border-left:1px solid var(--line)}
 .a3-parts{display:grid;gap:6px;margin:0 0 14px;padding:0;list-style:none;font-size:14px}
 .modal .a3-parts~.field{margin-bottom:12px}
 .a3-parts li{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:6px}

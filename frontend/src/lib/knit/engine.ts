@@ -5,6 +5,7 @@
 import { NAMED, pieceOf } from "./constants";
 import { drawDesign } from "./design";
 import { eachCell, fillFromBlock } from "./motif";
+import { pinOf } from "./pins";
 import type { DesignSpec, Edit, GaugeInfo, GridResult, PieceShape, Project, RGB, Settings } from "./types";
 
 export const hex2 = (h: string): RGB => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
@@ -90,7 +91,7 @@ export function buildProject(o: BuildInput, colors?: ColorGrid): Project {
     base: q.base, rgb: q.pal, pal: q.pal.map(rgb2hex), names: q.pal.map(colorName), mask,
     sbase: stitchBase(base), rib: pc.rib, ribN, inside: mask.flat().filter(Boolean).length,
     origin: o.src.label, motif: o.src.kind === "design" ? o.src.spec.motif : undefined,
-    motifs: blk ? [fillFromBlock(blk, W, q.pal.length)] : [], shape: o.shape,
+    motifs: blk ? [fillFromBlock(blk, W, q.pal.length)] : [], shape: o.shape, pins: pinOf(G),
   };
 }
 
@@ -311,10 +312,11 @@ export function autoTuck(P: Project, set: Settings, edits: Edit[], sedits: Edit[
   return add;
 }
 
-/** Sau khi dời hoa văn: bỏ mũi bắt sợi cũ ở các hàng bị đụng rồi chèn lại theo hình mới. Hàng chưa từng chèn thì để nguyên. */
+/** Sau khi dời hoa văn: bỏ mũi bắt sợi máy đã chèn ở các hàng bị đụng rồi chèn lại theo hình mới. Hàng chưa từng chèn và mũi đặt tay thì để nguyên. */
 export function retuck(P: Project, set: Settings, edits: Edit[], sedits: Edit[], rows: Set<number>): Edit[] {
-  if (!sedits.some((e) => isTuck(e[2]) && rows.has(e[0]))) return sedits;
-  const kept = sedits.filter((e) => !(isTuck(e[2]) && rows.has(e[0])));
+  const auto = (e: Edit) => isTuck(e[2]) && !e[3] && rows.has(e[0]);
+  if (!sedits.some(auto)) return sedits;
+  const kept = sedits.filter((e) => !auto(e));
   return [...kept, ...autoTuck(P, set, edits, kept).filter((e) => rows.has(e[0]))];
 }
 

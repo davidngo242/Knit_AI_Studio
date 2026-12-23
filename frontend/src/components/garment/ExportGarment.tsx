@@ -20,7 +20,7 @@ export default function ExportGarment({ g, set, spec, parts, shot, onSaved, onCl
   const [machine, setMachine] = useState<string>(MACHINES[0].id);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
-  const bad = parts.filter((p) => p.found.some((f) => f.l === "err"));
+  const bad = parts.filter((p) => p.found.some((f) => f.l === "err")), stray = parts.filter((p) => p.stray);
 
   const build = async () => {
     setBusy(true); setErr("");
@@ -52,6 +52,7 @@ export default function ExportGarment({ g, set, spec, parts, shot, onSaved, onCl
         <div className="field"><label htmlFor="a3code">{t("Mã bài (không bắt buộc)")}</label><input id="a3code" className="input" autoFocus maxLength={20} value={code} onChange={(e) => setCode(e.target.value)} /></div>
         <div className="field"><label htmlFor="a3mc">{t("Phần mềm máy")}</label><select id="a3mc" className="input" value={machine} onChange={(e) => setMachine(e.target.value)}>{MACHINES.map((m) => <option key={m.id} value={m.id}>{t(m.label)}</option>)}</select></div>
         <div className="block info" style={{ margin: "10px 0" }}><Icon n="info" /><span>{t("Mật độ, đường cong cổ và bo cổ là số tạm. Mở từng .DAT trong KnitPaint, dệt thử một mảnh trước.")}</span></div>
+        {stray.length > 0 && <div className="block warn" role="status"><Icon n="alert" /><span>{t("Gói không có {l}: lưới đã đổi nên mũi sửa ở Studio không còn đúng chỗ.", { l: stray.map((p) => t("{n} mũi sửa tay của {p}", { n: p.stray!, p: t(partName(p.key)).toLowerCase() })).join(", ") })}</span></div>}
         {bad.length > 0 && <div className="block err" role="alert"><Icon n="alert" /><span>{t("Còn lỗi đỏ ở {l}. Sửa xong mới xuất được.", { l: bad.map((p) => t(partName(p.key))).join(", ") })}</span></div>}
         {online === false && <div className="block warn"><Icon n="alert" /><span>{t("Chưa kết nối máy chủ KnitAI. Gói cần máy chủ để ghi BMP và kiểm lại giới hạn máy.")}</span></div>}
         {err && <div className="block err" role="alert"><Icon n="alert" /><span>{err}</span></div>}

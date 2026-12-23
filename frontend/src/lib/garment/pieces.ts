@@ -1,5 +1,6 @@
 /* Hình mảnh của áo 3D: lấy từ máy chủ (engine/shaping.py) như Studio, nên hai bên luôn cùng số kim, số hàng. */
 import { shapeDefaults, shapeGrade, shapePieces, type ShapeMsg, type ShapePieceOut, type ShapeReq } from "@/lib/api";
+import { densityOf } from "@/lib/knit/pins";
 import type { GaugeId, GaugeInfo, KitPart, PieceId, PieceShape } from "@/lib/knit/types";
 import type { ClothSet, FlatPiece } from "./cloth";
 import type { GarmentSpec, PieceKey } from "./types";
@@ -58,14 +59,14 @@ export function regauge(spec: GarmentSpec, gauge: GaugeId): GarmentSpec {
   return { ...spec, gauge, parts: spec.parts.filter((p) => KEYS.some((k) => partOf(spec, k) === p)).map((p) => ({ ...p, gauge, reqs: p.reqs.map((r) => ({ ...r, preset_id: gauge, density: undefined, rules: undefined })) })) };
 }
 
-/** Tính ba mảnh và bo cổ của một size. */
+/** Tính ba mảnh và bo cổ của một size. `G` mang mật độ của áo (pinned): luôn gửi kèm, để máy chủ đổi preset thì hình mảnh không đổi. */
 export async function loadSet(spec: GarmentSpec, size: number, G: GaugeInfo): Promise<PieceSet> {
-  const req = (k: PieceKey, i = size): ShapeReq => ({ ...partOf(spec, k)!.reqs[i], id: k, with_profile: true });
+  const own = densityOf(G), req = (k: PieceKey, i = size): ShapeReq => { const r = partOf(spec, k)!.reqs[i]; return { ...r, id: k, with_profile: true, density: r.density ?? own }; };
   const items = KEYS.map((k) => req(k)), key = JSON.stringify([items, G.npc, G.rpc, G.minCluster]);
   return cached("p" + key, async () => {
     const d = await defaults(spec.gauge), res = await shapePieces(items), out = {} as PieceSet["out"];
     for (const k of KEYS) { const p = res.pieces[k]; if ("error" in p) throw new Error(p.error); out[k] = p; }
-    const dens = items[0].density, npc = dens ? dens.wales / 10 : G.npc, rpc = dens ? dens.courses / 10 : G.rpc;
+    const dens = items[0].density!, npc = dens.wales / 10, rpc = dens.courses / 10;
     const neck = res.neck_opening_cm ?? 50, band = (await shapePieces([{ id: "neck", kind: "band", preset_id: spec.gauge, density: dens, width_cm: Math.round(neck * COLLAR_EASE * 10) / 10, height_cm: COLLAR_CM, with_profile: true }])).pieces.neck;
     if ("error" in band) throw new Error(band.error);
     const meas = (i: number): Record<string, number> => {

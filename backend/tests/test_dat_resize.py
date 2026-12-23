@@ -125,8 +125,22 @@ def test_api_repeat_resize_and_grade_write_new_versions():
     r = client.post(f"/api/projects/{pid}/dat/grade", json={"base": "M", "sizes": ["S", "L", "XL"]})
     assert r.status_code == 201, r.text
     body = r.json()
-    assert [m["size"] for m in body["made"]] == ["S", "L", "XL"]
-    assert len(body["project"]["data"]["dat"]["versions"]) == 4
+    assert [m["size"] for m in body["made"]] == ["S", "L"]
+    assert body["skipped"] == [{"size": "XL", "reason": "Trùng khổ size L"}]  # AG-103: chu kỳ 12, 12% cũng chỉ thêm 1 chu kỳ
+    assert len(body["project"]["data"]["dat"]["versions"]) == 3
+
+
+def test_api_grade_skips_size_with_same_width_as_one_just_made():
+    """AG-103: chu kỳ rộng làm L và XL cùng làm tròn về một khổ: chỉ ra một bản và báo."""
+    pid = client.post("/api/projects/import-dat", data={"gauge": "12G"},
+                      files={"file": ("BO-CO.DAT", dat_io.write_dat(sheet(jacquard(w=132, period=12))), "application/octet-stream")}).json()["id"]
+    rows = {s["size"]: s for s in client.get(f"/api/projects/{pid}/dat/repeat").json()["sizes"]}
+    assert rows["L"]["width"] == rows["XL"]["width"] != rows["M"]["width"]
+    body = client.post(f"/api/projects/{pid}/dat/grade", json={"base": "M", "sizes": ["L", "XL"]}).json()
+    assert [m["size"] for m in body["made"]] == ["L"]
+    assert body["skipped"] == [{"size": "XL", "reason": "Trùng khổ size L"}]
+    alone = client.post(f"/api/projects/{pid}/dat/grade", json={"base": "M", "sizes": ["XL"]}).json()
+    assert [m["size"] for m in alone["made"]] == ["XL"]
 
 
 @pytest.mark.parametrize("anchor", ["center", "left", "right"])

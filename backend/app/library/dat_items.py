@@ -203,7 +203,7 @@ def resize_version(pid: str, version: int, piece: int, width: int, anchor: str =
 
 
 def grade_versions(pid: str, version: int, piece: int, base: str, wanted: list[str], table: str | None = None) -> dict:
-    """Mỗi size đã chọn ra một bản mới. Size trùng khổ gốc hoặc vượt khổ máy thì bỏ qua và báo."""
+    """Mỗi size đã chọn ra một bản mới. Size trùng khổ gốc, trùng khổ size vừa ra hoặc vượt khổ máy thì bỏ qua và báo."""
     rec, _ = _item(pid)
     data, _ = dat_file(pid, version)
     maxn = _max_needles(rec)
@@ -219,6 +219,10 @@ def grade_versions(pid: str, version: int, piece: int, base: str, wanted: list[s
             continue
         if row["same_as_base"] or row["too_wide"]:
             skipped.append({"size": s, "reason": "Trùng khổ gốc (chênh dưới 1 chu kỳ)" if row["same_as_base"] else f"Vượt khổ máy ({maxn} kim)"})
+            continue
+        twin = next((m["size"] for m in made if m["width"] == row["width"]), None)
+        if twin:
+            skipped.append({"size": s, "reason": f"Trùng khổ size {twin}"})
             continue
         try:
             out, res = dat_resize.resize_bytes(data, piece, row["width"], "center", maxn)

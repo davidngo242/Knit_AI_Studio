@@ -85,6 +85,7 @@ const RULES: [RegExp, string][] = ([
   ["Khung mảnh sau khi đổi khổ không khớp \\(Option Line lệch\\): không ghi", "The piece frame does not match after the change (Option Line shifted): nothing was saved"],
   [`Bản sau khi đổi khổ có khung hỏng: ${ANY}`, "The resized drawing has a broken frame: $1"],
   ["Trùng khổ gốc \\(chênh dưới 1 chu kỳ\\)", "Same as original (less than one repeat apart)"],
+  ["Trùng khổ size (S|M|L|XL)", "Same width as size $1"],
   [`Vượt khổ máy \\(${N} kim\\)`, "Wider than the machine ($1 needles)"],
   [`Khổ ${N} kim \\(gốc ${N}, ([+-]?\\d+) chu kỳ\\)`, "$1 needles wide (original $2, $3 repeats)"],
   [`Size (S|M|L|XL) · ${N} kim \\(gốc (S|M|L|XL) ${N}\\)`, "Size $1 · $2 needles (original $3 $4)"],

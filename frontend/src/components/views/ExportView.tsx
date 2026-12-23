@@ -80,7 +80,7 @@ function StudioExportPanel({ doc, g }: { doc: ExportDoc; g: ExportGrid }) {
   const warnsVi = rawVi.filter((_, i) => keep[i]).filter((c) => c.l === "warn" || c.l === "info");
   const blockN = L.filter((c) => c.l === "err").length;
   const block = blockN > 0;
-  const warns = L.filter((c) => c.l === "warn" || c.l === "info");
+  const warnN = L.filter((c) => c.l === "warn").length, infoN = L.filter((c) => c.l === "info").length;
   const nm = baseName(P.gauge, code, P.name);
 
   const fixTuck = () => {
@@ -161,7 +161,8 @@ function StudioExportPanel({ doc, g }: { doc: ExportDoc; g: ExportGrid }) {
             {(doc.set.back ?? "float") !== "float" && <p className="muted" style={{ margin: "10px 0 0", fontSize: 13 }}>{t("Kiểu mặt sau đang chọn chưa vẽ trong file .DAT, thợ phải dựng trong KnitPaint. Phiếu đếm sợi dài theo file.")}</p>}
             <div style={{ marginTop: 12 }}>
               {block ? <div className="block err" id="xBlockMsg"><Icon n="alert" /><span>{t("Còn {n} lỗi chặn, sửa xong mới tải được", { n: blockN })}</span></div>
-                : warns.length ? <div className="block warn"><Icon n="alert" /><span>{t("Tải được, nhưng còn mục vàng nên xem lại trước khi gửi thợ máy.")}</span></div>
+                : warnN ? <div className="block warn"><Icon n="alert" /><span>{t("Tải được, nhưng còn mục vàng nên xem lại trước khi gửi thợ máy.")}</span></div>
+                : infoN ? <div className="block info"><Icon n="info" /><span>{t("Tải được, nhưng còn mục “Cần xác minh”: hỏi thợ máy trước khi dệt.")}</span></div>
                 : <div className="block ok"><Icon n="check" /><span>{t("Mọi mục đạt. Sẵn sàng gửi thợ máy.")}</span></div>}
             </div>
             {err && <div className="block err" style={{ marginTop: 10 }} role="alert"><Icon n="alert" /><span>{err}</span></div>}

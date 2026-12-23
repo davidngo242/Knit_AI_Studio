@@ -70,21 +70,31 @@ export default function DatResizePanel({ rec, version, mode, onSaved }: Props) {
     if (width < 2 * p) return t("Tối thiểu {n} kim", { n: 2 * p });
     return "";
   };
+  // AG-103: tỉ lệ sát nhau làm tròn về cùng số chu kỳ thì hai size giống hệt nhau, size sau phải được báo
+  const widthOf = (r: { size: SizeId; width: number }) => (custom ? cw[r.size] ?? r.width : r.width);
+  const twinOf = (size: SizeId) => {
+    const rows = out?.sizes ?? [], i = rows.findIndex((r) => r.size === size), wv = i < 0 ? w0 : widthOf(rows[i]);
+    return wv === w0 ? undefined : rows.slice(0, i).find((r) => !r.base && widthOf(r) === wv && !(custom ? customErr(wv) : r.too_wide))?.size;
+  };
+  const twinPill = (size: SizeId) => <span className="pill warn">{t("Trùng khổ size {s}", { s: size })}</span>;
   const doGrade = async () => {
     const sizes = SIZES.filter((s) => s !== base && on[s]);
     if (!sizes.length) return;
     setBusy(true); setDone(null);
     try {
       if (custom) {
-        const made: string[] = [], skipped: string[] = [];
+        const made: string[] = [], skipped: string[] = [], madeAt = new Map<number, SizeId>();
         let last: DatItemRecord | null = null;
         for (const s of sizes) {
           const width = cw[s] ?? out?.sizes.find((r) => r.size === s)?.width ?? w0;
           const bad = customErr(width);
           if (bad) { skipped.push(`${s}: ${bad}`); continue; }
           if (width === w0) { skipped.push(`${s}: ${t("Trùng khổ gốc")}`); continue; }
+          const twin = madeAt.get(width);
+          if (twin) { skipped.push(`${s}: ${t("Trùng khổ size {s}", { s: twin })}`); continue; }
           const r = await datResize(rec.id, { version, piece, width, anchor: "center" });
           last = r.project;
+          madeAt.set(width, s);
           made.push(`${s} · ${width} ${t("kim")} · ` + (r.project.data.dat.versions.at(-1)?.file.split("/").pop() ?? "") + (r.result.moved ? " · " + t(MOVED) : ""));
         }
         setDone([...made, ...skipped]);
@@ -153,9 +163,10 @@ export default function DatResizePanel({ rec, version, mode, onSaved }: Props) {
               <td className="mono">{custom && !r.base
                 ? <input className="input mono" type="number" step={p || 1} min={2 * p} style={{ width: 90, minHeight: 32 }} aria-label={t("Kim size {s}", { s: r.size })} value={cw[r.size] ?? r.width} onChange={(e) => { setCw({ ...cw, [r.size]: Number(e.target.value) }); setDone(null); }} />
                 : r.width}</td>
-              <td>{custom && !r.base ? (() => { const wv = cw[r.size] ?? r.width, bad = customErr(wv); return bad ? <span className="pill err">{bad}</span> : wv === w0 ? <span className="pill warn">{t("Trùng khổ gốc")}</span> : <span className="mono">{(wv > w0 ? "+" : "") + (wv - w0) / p} {t("chu kỳ")}</span>; })() : r.base ? "–" : r.too_wide ? <span className="pill err">{t("Vượt khổ {m} kim", { m: maxN ?? 0 })}</span> : r.same_as_base ? <span className="pill warn">{t("Trùng khổ gốc")}</span> : <span className="mono">{(r.repeats > 0 ? "+" : "") + r.repeats} {t("chu kỳ")}</span>}</td>
+              <td>{custom && !r.base ? (() => { const wv = cw[r.size] ?? r.width, bad = customErr(wv); return bad ? <span className="pill err">{bad}</span> : wv === w0 ? <span className="pill warn">{t("Trùng khổ gốc")}</span> : twinOf(r.size) ? twinPill(twinOf(r.size)!) : <span className="mono">{(wv > w0 ? "+" : "") + (wv - w0) / p} {t("chu kỳ")}</span>; })() : r.base ? "–" : r.too_wide ? <span className="pill err">{t("Vượt khổ {m} kim", { m: maxN ?? 0 })}</span> : r.same_as_base ? <span className="pill warn">{t("Trùng khổ gốc")}</span> : twinOf(r.size) ? twinPill(twinOf(r.size)!) : <span className="mono">{(r.repeats > 0 ? "+" : "") + r.repeats} {t("chu kỳ")}</span>}</td>
             </tr>))}</tbody>
         </table></div>
+        {out.sizes.some((r) => !r.base && twinOf(r.size)) && <p className="muted" style={{ fontSize: 12.5, margin: "6px 0 0" }}>{t("Size trùng khổ nhau ra hai bản giống hệt: khi chọn cả hai, app chỉ ra bản của size đứng trước.")}</p>}
         <div className="row" style={{ marginTop: 8, gap: 6 }}>
           <button className="btn sm" aria-pressed={custom} onClick={() => { setCustom(!custom); setDone(null); }}>{t("Tùy chỉnh size")}</button>
           {(custom || Object.keys(cw).length > 0) && <button className="btn sm" onClick={() => { setCw({}); setCustom(false); setDone(null); }}>{t("Về gợi ý")}</button>}

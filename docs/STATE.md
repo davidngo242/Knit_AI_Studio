@@ -33,7 +33,7 @@ Test gần nhất: `pytest -q` 1095 pass, 2 skip, 1 xfail (22/12); G1-EVAL 20/20
 ## Việc tiếp theo
 
 1. Buổi xưởng 26–27/12: 12 `.DAT` cũ đều đã dệt đạt (David 22/12). Bộ file bo cổ dựng từ `MAU 3` mảnh 15, chữ `KIM 12G`; mở trong KnitPaint, Auto Process, đủ 7 điều kiện "Sẵn sàng dệt" rồi dệt và họp duyệt G0.
-   Dệt thêm miếng đo mật độ 12G (134 kim × 269 hàng, dựng từ tay `MAU 10`; `docs/g0/mieng-do-mat-do-12g.md`), rồi thay mật độ tạm 47 × 67 của preset `12G` bằng số đo sau giặt.
+   Dệt thêm miếng đo mật độ 12G (134 kim × 269 hàng, dựng từ tay `MAU 10`; `docs/g0/mieng-do-mat-do-12g.md`), rồi thay mật độ tạm 47 × 67 của preset `12G` bằng số đo sau giặt. David 22/12: thường 8 kim/cm (12G), 4 kim/cm (7G), lệch xa preset (`docs/ky-thuat/01` mục 3).
    Mở thử một `.DAT` do Studio xuất trong KnitPaint, chạy Auto Process.
    Mở một bản sửa mũi (bước 3 Cách dệt) trong KnitPaint: xem link giữa mã 1 và 2, Auto Process, rồi dệt một mảnh có vài mũi 1/2 đã đổi.
 2. David: gom `.DAT` cũ có hoa văn hình (tuần lộc, cây thông, chữ Noel...), nạp ở Thư viện › Kho họa tiết › Cắt họa tiết từ .DAT cũ (hoặc `python -m app.library.motifs import-dat THƯ_MỤC --gauge 12G`), đặt tên từng khối.

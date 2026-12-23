@@ -4,10 +4,11 @@ import * as T from "three";
 import { hex2 } from "@/lib/knit/engine";
 import { isPurl, type Swatch } from "./draw";
 
-export interface Yarn { mat: T.MeshStandardMaterial; /** Nạp lưới mới của mảnh. */ load: (gr: Swatch) => void; plain: (on: boolean) => void; dispose: () => void }
+export type Box = [number, number, number, number];
+export interface Yarn { mat: T.MeshStandardMaterial; /** Nạp lưới mới của mảnh. */ load: (gr: Swatch) => void; plain: (on: boolean) => void; /** Khung đứt quanh một vùng [trái, dưới, phải, trên] tính bằng mũi; null = bỏ. */ frame: (box: Box | null) => void; dispose: () => void }
 
 const HEAD = /* glsl */`
-varying vec2 vSt; uniform sampler2D uCells; uniform vec2 uSize; uniform float uPlain;
+varying vec2 vSt; uniform sampler2D uCells; uniform vec2 uSize; uniform float uPlain; uniform vec4 uBox;
 vec2 kSlope; float kNear;
 vec4 cellAt(vec2 c) { return textureLod(uCells, (clamp(floor(c), vec2(0.), uSize - 1.) + .5) / uSize, 0.); }
 `;
@@ -63,14 +64,20 @@ const NORMAL = /* glsl */`
 `;
 const FUZZ = /* glsl */`
 { float rim = 1. - saturate(dot(normalize(vNormal) * (gl_FrontFacing ? 1. : -1.), normalize(vViewPosition))); outgoingLight += diffuseColor.rgb * pow(rim, 2.5) * .32; } // xơ len hắt sáng ở rìa
+if (uBox.z > uBox.x) { // khung vùng đang chọn: nét đứt trắng trên viền tối, luôn dày khoảng 2 điểm ảnh
+  vec2 w = max(fwidth(vSt), vec2(1e-4)), a = (vSt - uBox.xy) / w, b = (uBox.zw - vSt) / w;
+  float d = min(min(a.x, a.y), min(b.x, b.y)), on = step(.4, fract((vSt.x + vSt.y) / 5.));
+  if (d > -1.5 && d < 2.5) outgoingLight = mix(vec3(.04), vec3(1.), on * step(-.4, d) * step(d, 1.7));
+  else if (d >= 2.5) outgoingLight = mix(outgoingLight, vec3(1.), .03);
+}
 #include <opaque_fragment>
 `;
 
 export function makeYarn(maxAniso: number): Yarn {
-  const uCells = { value: null as T.DataTexture | null }, uSize = { value: new T.Vector2(1, 1) }, uPlain = { value: 0 };
+  const uCells = { value: null as T.DataTexture | null }, uSize = { value: new T.Vector2(1, 1) }, uPlain = { value: 0 }, uBox = { value: new T.Vector4() };
   const mat = new T.MeshStandardMaterial({ roughness: .96, side: T.DoubleSide, vertexColors: true });
   mat.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uCells, uSize, uPlain });
+    Object.assign(s.uniforms, { uCells, uSize, uPlain, uBox });
     s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vSt; uniform vec2 uSize;").replace("#include <uv_vertex>", "#include <uv_vertex>\nvSt = uv * uSize;");
     s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\n" + HEAD).replace("#include <color_fragment>", COLOR).replace("#include <normal_fragment_maps>", NORMAL).replace("#include <opaque_fragment>", FUZZ);
   };
@@ -88,6 +95,7 @@ export function makeYarn(maxAniso: number): Yarn {
       uSize.value.set(W, H);
     },
     plain(on) { uPlain.value = on ? 1 : 0; },
+    frame(box) { uBox.value.set(...(box ?? ([0, 0, 0, 0] as Box))); },
     dispose() { uCells.value?.dispose(); mat.dispose(); },
   };
 }

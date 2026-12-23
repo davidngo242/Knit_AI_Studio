@@ -80,7 +80,6 @@ export default function KhoPanel({ g, online, gauges, saved, busy, onName, onSav
       </div>
       {g.sid && online && <KnitLog key={g.sid} id={g.sid} size={g.size} />}
       <div className="seg" role="group" aria-label={t("Chọn nguồn mẫu")}>{SRCS.map(([k, name]) => <button key={k} type="button" aria-pressed={src === k} onClick={() => { setSrc(k); setErr(""); }}>{t(name)}</button>)}</div>
-      <p className="a3-s">{src === "garment" ? t("Bấm một áo để mở ra vẽ tiếp.") : src === "app" ? t("Bấm một mẫu vẽ ở Studio để đặt hoa văn của mẫu đó lên áo.") : t("Bấm một họa tiết để đặt lên áo, giữ đúng từng mũi.")}</p>
       <input className="input" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Tìm theo tên")} aria-label={t("Tìm trong kho")} />
       {online === false && <p className="a3-s">{t("Thư viện cần máy chủ KnitAI")}</p>}
       {err && <div className="block err" role="alert"><Icon n="alert" /><span style={{ flex: 1 }}>{err}</span><button className="btn sm" onClick={() => setReload((x) => x + 1)}>{t("Thử lại")}</button></div>}

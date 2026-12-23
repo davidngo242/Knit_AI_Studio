@@ -7,17 +7,26 @@ import { gridKey } from "./garment";
 import { clothSet, type PieceSet } from "./pieces";
 import { refine, wholeBody, type Fine } from "./surface";
 import type { PieceKey } from "./types";
-import { makeYarn, type Yarn } from "./yarn";
+import { makeYarn, type Box, type Yarn } from "./yarn";
 
 const HOME = { a: -14, e: 4, d: 196, y: -34 }; // góc nhìn lúc mở
 const SETTLE = 230; // số bước mô phỏng tới khi áo nằm yên
 export type TexId = PieceKey | "collar";
 const texOf = (p: Panel): TexId => (p.id === "sleeveL" || p.id === "sleeveR" ? "sleeve" : p.id);
 
-export type TapeId = "neck" | "chest" | "waist" | "hip";
+export type TapeId = "neck" | "chest" | "waist" | "hip" | "shoulder" | "arm" | "sleeve";
+const GIRTHS: TapeId[] = ["neck", "chest", "waist", "hip"];
 export interface Point3 { piece: PieceKey; /** cm từ mép trái, từ hàng trên cùng */ x: number; y: number }
 
+/** Trình duyệt vẽ 3D bằng bộ xử lý thường (không có card đồ họa dùng được). */
+function softwareGL(): boolean {
+  const gl = document.createElement("canvas").getContext("webgl2"), x = gl?.getExtension("WEBGL_debug_renderer_info"), n = gl && x ? String(gl.getParameter(x.UNMASKED_RENDERER_WEBGL)) : "";
+  gl?.getExtension("WEBGL_lose_context")?.loseContext();
+  return /swiftshader|llvmpipe|softpipe|basic render|software/i.test(n);
+}
+
 export class GarmentScene {
+  private weak = softwareGL();
   private ren: T.WebGLRenderer;
   private scene = new T.Scene();
   private cam = new T.PerspectiveCamera(30, 1, 10, 900);
@@ -32,27 +41,36 @@ export class GarmentScene {
   private zip: { /** [mảnh, điểm mịn] */ v: [number, number][]; mesh: T.Mesh<T.BufferGeometry, T.MeshStandardMaterial> } | null = null;
   private doll: T.Group | null = null;
   private tapes: T.Group | null = null;
-  private bare: { labels: Record<TapeId, string> } | null = null;
+  private bare: { labels: Record<TapeId, string>; focus: TapeId | null } | null = null;
   private body: Body | null = null;
   private sim: Sim | null = null;
   private set: PieceSet | null = null;
   private left = 0;
+  private next: { set: PieceSet; body: Body; sim: Sim; left: number } | null = null;
   private need = true;
   private heat = false;
   private hot = false;
   private ground = "#888888";
   private raf = 0;
+  /** Độ nét lúc đang chuyển động: tự hạ khi máy vẽ không kịp, đứng yên thì vẽ lại nét đủ. */
+  private quick = this.weak ? 1 : 9;
+  private last = 0;
+  private tick = 0;
+  private slow = 0;
+  private size = [0, 0, 0];
+  private still = 0;
   private ray = new T.Raycaster();
   private pin: T.Mesh;
   private spot: Point3 | null = null;
+  private boxes: Partial<Record<TexId, Box>> = {};
 
   constructor(private canvas: HTMLCanvasElement, private onReady: (ready: boolean) => void) {
-    this.ren = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
-    this.ren.shadowMap.enabled = true;
+    this.ren = new T.WebGLRenderer({ canvas, antialias: !this.weak, alpha: true });
+    this.ren.shadowMap.enabled = true; this.ren.shadowMap.autoUpdate = false; // bóng chỉ vẽ lại khi vải hoặc người đổi, xoay thì dùng lại
     this.ren.toneMapping = T.NoToneMapping;
     this.scene.add(new T.HemisphereLight("#ffffff", "#cfc6bd", 1.75));
     const key = new T.DirectionalLight("#fff3e2", 2.3);
-    key.position.set(-85, 75, 120); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 5;
+    key.position.set(-85, 75, 120); key.castShadow = true; key.shadow.mapSize.setScalar(this.weak ? 1024 : 2048); key.shadow.radius = 5;
     Object.assign(key.shadow.camera, { left: -75, right: 75, top: 60, bottom: -110, near: 10, far: 420 });
     key.shadow.bias = -.0006; key.shadow.normalBias = .6;
     const back = new T.DirectionalLight("#eef0ff", 1.3), side = new T.DirectionalLight("#f3f6ff", .55);
@@ -75,8 +93,13 @@ export class GarmentScene {
 
   /** Mặc áo mới lên người: may lại và thả cho vải rơi. */
   dress(set: PieceSet, body: Body) {
-    this.set = set; this.body = body;
-    const sim = (this.sim = buildCloth(clothSet(set), body));
+    this.next = { set, body, sim: buildCloth(clothSet(set), body), left: matchMedia("(prefers-reduced-motion: reduce)").matches ? SETTLE : 70 };
+    if (!this.doll) { this.body = body; this.scene.add((this.doll = this.mannequin(body))); }
+    this.onReady(false); this.need = true;
+  }
+  /** Áo mới đã qua đoạn đầu còn rối: thay cho áo đang hiện. */
+  private swap({ set, body, sim, start }: { set: PieceSet; body: Body; sim: Sim; start: number }) {
+    this.set = set; this.body = body; this.sim = sim;
     if (this.doll) this.drop(this.doll);
     if (this.tapes) this.drop(this.tapes);
     this.scene.add((this.tapes = this.measure(body)));
@@ -122,18 +145,14 @@ export class GarmentScene {
     this.zip = { v, mesh: new T.Mesh(zg, new T.MeshStandardMaterial({ roughness: 1, side: T.DoubleSide })) };
     this.zip.mesh.frustumCulled = false;
     this.scene.add(this.zip.mesh);
-    this.keys = {};
-    this.left = SETTLE;
-    this.onReady(false);
+    this.left = SETTLE - start;
     if (this.bare) { for (const w of this.wear) w.mesh.visible = false; this.zip.mesh.visible = false; }
-    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches ? SETTLE : 70;
-    for (let i = 0; i < calm; i++, this.left--) stepCloth(sim);
     this.sync();
+    if (this.left <= 0) this.onReady(true);
   }
 
   /** Vẽ lại vải; mảnh nào không đổi thì bỏ qua. */
   paint(all: Record<TexId, Swatch>, ground: string) {
-    if (!this.set) return;
     this.ground = ground;
     for (const id of Object.keys(all) as TexId[]) {
       const gr = all[id], key = gridKey(gr.g, gr.W) + gr.pal.join() + gr.hem + (gr.st ? gridKey(gr.st.flat(), gr.W) : "");
@@ -170,11 +189,19 @@ export class GarmentScene {
     this.need = true;
   }
   setAuto(on: boolean) { this.auto = on; this.need = true; }
-  /** Cởi áo để xem người và các vòng đo; null = mặc lại. */
-  setBare(labels: Record<TapeId, string> | null) {
-    this.bare = labels && { labels };
-    if (this.body) { if (this.doll) this.drop(this.doll); this.scene.add((this.doll = this.mannequin(this.body))); if (this.tapes) this.drop(this.tapes); this.scene.add((this.tapes = this.measure(this.body))); }
+  /** Đóng khung vùng đang chọn trên từng mảnh. */
+  mark(boxes: Partial<Record<TexId, Box>>) {
+    this.boxes = boxes;
+    for (const id of Object.keys(this.yarn) as TexId[]) this.yarn[id].frame(boxes[id] ?? null);
+    this.need = true;
+  }
+  /** Cởi áo để xem người và các vòng đo; null = mặc lại. `focus` = số đo đang bấm, chỉ hiện nhãn của nó. */
+  setBare(labels: Record<TapeId, string> | null, focus: TapeId | null = null) {
+    const same = !!this.bare === !!labels;
+    this.bare = labels && { labels, focus };
+    if (this.body) { if (!same) { if (this.doll) this.drop(this.doll); this.scene.add((this.doll = this.mannequin(this.body))); } if (this.tapes) this.drop(this.tapes); this.scene.add((this.tapes = this.measure(this.body))); }
     for (const w of this.wear) w.mesh.visible = !labels;
+    this.ren.shadowMap.needsUpdate = true;
     if (this.zip) this.zip.mesh.visible = !labels;
     this.need = true;
   }
@@ -205,12 +232,14 @@ export class GarmentScene {
     const cv = document.createElement("canvas"), x = cv.getContext("2d")!, o = { ...this.orbit }, pin = this.pin.visible;
     cv.width = w; cv.height = h;
     this.pin.visible = false;
-    const y = this.look.y, bare = this.bare;
+    const y = this.look.y, bare = this.bare, boxes = this.boxes;
     if (bare) this.setBare(null);
+    this.mark({});
     Object.assign(this.orbit, { a: HOME.a, e: HOME.e, d: 180, to: HOME.a }); this.look.y = HOME.y;
     this.render(w, h, 1);
     x.fillStyle = back; x.fillRect(0, 0, w, h); x.drawImage(this.canvas, 0, 0, w, h);
-    if (bare) this.setBare(bare.labels);
+    if (bare) this.setBare(bare.labels, bare.focus);
+    this.mark(boxes);
     this.look.y = y; Object.assign(this.orbit, o); this.pin.visible = pin; this.need = true;
     return cv.toDataURL("image/png");
   }
@@ -240,16 +269,27 @@ export class GarmentScene {
     });
   }
 
-  /** Bốn vòng thước dây trên người, kèm nhãn số đo. */
+  /** Thước dây trên người, kèm nhãn số đo. */
   private measure(m: Body): T.Group {
     const g = new T.Group();
     g.visible = !!this.bare;
     if (!this.bare) return g;
     const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#2159c9", onAccent = getComputedStyle(document.documentElement).getPropertyValue("--accent-fg").trim() || "#fff";
-    const at: Record<TapeId, number> = { neck: 1.5, chest: m.chestY, waist: m.waistY, hip: m.hipY };
-    for (const id of Object.keys(at) as TapeId[]) {
-      const pts = Array.from({ length: 72 }, (_, i) => new T.Vector3(...m.skin(at[id], (i / 72) * Math.PI * 2, .25)));
-      g.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts, true), 144, .3, 8, true), new T.MeshBasicMaterial({ color: accent })));
+    const focus = this.bare.focus, A = m.arms[0], V = (p: number[]) => new T.Vector3(p[0], p[1], p[2]);
+    const ring = (y: number) => Array.from({ length: 72 }, (_, i) => V(m.skin(y, (i / 72) * Math.PI * 2, .25)));
+    const axis = V(A.d), base = V(A.a), side = new T.Vector3(-A.d[1], A.d[0], 0).normalize(), fwd = axis.clone().cross(side).normalize(), on = (t: number, a: number, out: number) => base.clone().addScaledVector(axis, t).addScaledVector(side, Math.cos(a) * (m.rad(A, t) + out)).addScaledVector(fwd, Math.sin(a) * (m.rad(A, t) + out));
+    const upper = A.wrist * .3, half = m.size.shoulder / 2;
+    const line: Record<TapeId, () => [T.Vector3[], boolean, T.Vector3]> = {
+      neck: () => [ring(1.5), true, new T.Vector3(0, -2.5, 18)], chest: () => [ring(m.chestY), true, new T.Vector3(0, m.chestY + 4, 18)],
+      waist: () => [ring(m.waistY), true, new T.Vector3(0, m.waistY + 4, 18)], hip: () => [ring(m.hipY), true, new T.Vector3(0, m.hipY + 4, 18)],
+      shoulder: () => [Array.from({ length: 49 }, (_, i) => V(m.skin(-5.5, ((i / 24) - 1) * Math.PI * .5, 1.1))).filter((p) => Math.abs(p.x) <= half), false, new T.Vector3(0, -10, 18)],
+      arm: () => [Array.from({ length: 40 }, (_, i) => on(upper, (i / 40) * Math.PI * 2, .4)), true, on(upper, 0, 9)],
+      sleeve: () => [[base.clone().addScaledVector(side, m.rad(A, 0) * .7).addScaledVector(axis, -m.rad(A, 0) * .75), ...Array.from({ length: 20 }, (_, i) => on((A.wrist * i) / 19, 0, .5))], false, on(A.wrist * .55, 0, 9)],
+    };
+    for (const id of focus && !GIRTHS.includes(focus) ? [...GIRTHS, focus] : GIRTHS) {
+      const [pts, loop, spot] = line[id](), dim = focus !== null && focus !== id;
+      g.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts, loop), 144, dim ? .14 : focus ? .48 : .3, 8, loop), new T.MeshBasicMaterial({ color: dim ? "#a59c90" : accent })));
+      if (dim) continue;
       const cv = document.createElement("canvas"), x = cv.getContext("2d")!, font = `600 44px ${getComputedStyle(document.body).fontFamily}`;
       x.font = font;
       const w = Math.ceil(x.measureText(this.bare.labels[id]).width) + 44;
@@ -258,7 +298,7 @@ export class GarmentScene {
       x.fillStyle = onAccent; x.font = font; x.textBaseline = "middle"; x.fillText(this.bare.labels[id], 22, 38);
       const map = new T.CanvasTexture(cv); map.colorSpace = T.SRGBColorSpace;
       const tag = new T.Sprite(new T.SpriteMaterial({ map, depthTest: false }));
-      tag.scale.set((w / 72) * 4.2, 4.2, 1); tag.position.set(0, at[id] + (id === "neck" ? -4 : 4), 18); tag.renderOrder = 8;
+      tag.scale.set((w / 72) * 4.2, 4.2, 1); tag.position.copy(spot); tag.renderOrder = 8;
       g.add(tag);
     }
     return g;
@@ -342,31 +382,50 @@ export class GarmentScene {
       z.v.forEach(([k, n], i) => { const from = this.wear[k].mesh.geometry.attributes; for (let q = 0; q < 3; q++) { to.position.array[i * 3 + q] = from.position.array[n * 3 + q]; to.normal.array[i * 3 + q] = from.normal.array[n * 3 + q]; } });
       done(z.mesh.geometry); z.mesh.material.color.set(this.ground).multiplyScalar(.7); }
     this.place();
+    if (!this.weak || this.left <= 0) this.ren.shadowMap.needsUpdate = true;
     this.need = true;
   }
 
   private frame = () => {
     this.raf = requestAnimationFrame(this.frame);
-    if (this.sim && this.left > 0) {
-      for (let i = 0; i < 3 && this.left > 0; i++, this.left--) stepCloth(this.sim);
+    const t0 = performance.now(), dt = Math.min(.1, (t0 - this.tick) / 1000), ease = 1 - Math.exp(-13 * dt), budget = Math.min(60, Math.max(9, dt * 700)); // máy chậm vẫn xoay, phóng đúng tốc độ
+    this.tick = t0;
+    if (this.next) { // tính áo mới từng chút một, màn hình không đứng
+      const n = this.next;
+      while (n.left > 0 && performance.now() - t0 < 12) { stepCloth(n.sim); n.left--; }
+      if (n.left <= 0) { this.next = null; const calm = matchMedia("(prefers-reduced-motion: reduce)").matches ? SETTLE : 70; this.swap({ ...n, start: calm }); }
+    } else if (this.sim && this.left > 0) {
+      for (let i = 0; i < 40 && this.left > 0 && (i < 3 || performance.now() - t0 < budget); i++, this.left--) stepCloth(this.sim);
       this.sync();
       if (this.left === 0) this.onReady(true);
     }
     const o = this.orbit, da = o.to - o.a;
-    if (Math.abs(da) > .05) { o.a += da * .18; this.need = true; }
+    if (Math.abs(da) > .05) { o.a += da * ease; this.need = true; }
     const dd = o.dto - o.d, dy = this.lookTo - this.look.y;
-    if (Math.abs(dd) > .05) { o.d += dd * .2; this.need = true; }
-    if (Math.abs(dy) > .02) { this.look.y += dy * .2; this.need = true; }
-    if (this.auto) { o.to += .35; this.need = true; }
-    if (!this.need) return;
+    if (Math.abs(dd) > .05) { o.d += dd * ease; this.need = true; }
+    if (Math.abs(dy) > .02) { this.look.y += dy * ease; this.need = true; }
+    if (this.auto) { o.to += 21 * dt; this.need = true; }
+    const w = this.canvas.clientWidth, h = this.canvas.clientHeight, full = this.weak ? Math.max(1.5, Math.min(2, devicePixelRatio)) : Math.min(2, devicePixelRatio), now = performance.now();
+    if (!w || !h) return;
+    if (!this.need) {
+      if (this.still && now - this.still > 160) { this.still = 0; this.render(w, h, full); }
+      this.last = 0;
+      return;
+    }
     this.need = false;
-    const w = this.canvas.clientWidth, h = this.canvas.clientHeight;
-    if (w && h) this.render(w, h, Math.min(2, devicePixelRatio));
+    if (this.last) { // trung bình trượt thời gian một khung; quá 30 ms thì bớt điểm ảnh
+      this.slow = this.slow * .8 + (now - this.last) * .2;
+      if (this.slow > 30 && this.quick > .6) { this.quick = Math.max(.6, Math.min(full, this.quick) * .75); this.slow = 16; }
+    }
+    this.last = now;
+    const ratio = Math.min(full, this.quick);
+    this.render(w, h, ratio);
+    this.still = ratio < full ? now : 0;
   };
 
   private render(w: number, h: number, ratio: number) {
     const o = this.orbit, a = (o.a * Math.PI) / 180, e = (o.e * Math.PI) / 180;
-    this.ren.setPixelRatio(ratio); this.ren.setSize(w, h, false);
+    if (this.size[0] !== w || this.size[1] !== h || this.size[2] !== ratio) { this.size = [w, h, ratio]; this.ren.setPixelRatio(ratio); this.ren.setSize(w, h, false); }
     this.cam.aspect = w / h; this.cam.updateProjectionMatrix();
     const d = o.d * Math.max(1, .86 / this.cam.aspect), L = this.look;
     this.cam.position.set(L.x + Math.sin(a) * Math.cos(e) * d, L.y + Math.sin(e) * d, L.z + Math.cos(a) * Math.cos(e) * d);

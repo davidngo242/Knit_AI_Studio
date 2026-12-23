@@ -717,9 +717,17 @@ table.loc tbody tr{cursor:pointer}table.loc tbody tr:hover{background:var(--acce
 .a3 .a3-views button[aria-pressed="true"],.a3 .a3-picks button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);box-shadow:none}
 .a3 .seg.a3-views button{padding:8px 16px;min-height:40px}
 .a3-tools{position:absolute;right:12px;top:12px;display:grid;padding:4px;gap:2px;border:1px solid var(--line);border-radius:var(--r-l);background:var(--surface);box-shadow:var(--shadow)}
-.a3-tools button{width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:var(--r-m);background:transparent;color:var(--fg)}
-.a3-tools button:hover:not(:disabled,[aria-pressed="true"]){background:var(--panel)}
+.a3-tools button,.a3-bar button{position:relative;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:var(--r-m);background:transparent;color:var(--fg)}
+.a3-bar button:hover:not(:disabled),.a3-tools button:hover:not(:disabled,[aria-pressed="true"]){background:var(--panel)}
 .a3-tools button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+.a3 [data-tip]:hover::after,.a3 [data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;z-index:3;padding:5px 9px;border-radius:var(--r-s);background:var(--fg);color:var(--surface);font-size:var(--t-xs);font-weight:500;white-space:nowrap;pointer-events:none}
+.a3-tools [data-tip]::after{right:calc(100% + 10px);top:50%;transform:translateY(-50%)}
+.a3-bar [data-tip]::after{left:50%;bottom:calc(100% + 10px);transform:translateX(-50%)}
+.a3-bar{position:absolute;left:50%;bottom:72px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:4px;border:1px solid var(--line);border-radius:var(--r-l);background:var(--surface);box-shadow:var(--shadow)}
+.a3-bar .a3-ic{width:32px;height:32px;margin:0 6px 0 4px;border-radius:var(--r-s)}
+.a3-bar hr{align-self:stretch;margin:6px 4px;border:0;border-left:1px solid var(--line)}
+.a3-hand{position:absolute;left:0;top:0;margin:0;padding:5px 9px;border-radius:var(--r-s);background:var(--fg);color:var(--surface);font-size:var(--t-xs);font-weight:500;pointer-events:none;white-space:nowrap}
+.a3-lib button{cursor:grab}
 .a3-tools hr{width:100%;margin:2px 0;border:0;border-top:1px solid var(--line)}
 .a3 .a3-picks{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);max-width:calc(100% - 24px);box-shadow:var(--shadow)}
 .a3 .seg.a3-picks button{flex:none;padding:8px 18px;white-space:nowrap}
@@ -731,14 +739,15 @@ table.loc tbody tr{cursor:pointer}table.loc tbody tr:hover{background:var(--acce
 .a3-side{display:flex;flex-direction:column;gap:12px;height:calc(100vh - 150px);min-height:460px;padding:14px;overflow-y:auto}
 .a3-side .seg,.a3-flat .seg{display:flex;flex:none}
 .a3 .seg button{flex:1;padding:8px 6px}
-.a3-side .seg[role="tablist"]{flex-wrap:nowrap;gap:0;justify-content:space-between}.a3 .seg[role="tablist"] button{flex:none;padding:8px 2px;white-space:nowrap}
+.a3-side .seg[role="tablist"]{position:sticky;top:-14px;z-index:2;margin-top:-14px;padding-top:6px;background:var(--surface);flex-wrap:nowrap;gap:0;justify-content:space-between}.a3 .seg[role="tablist"] button{flex:none;padding:8px 2px;white-space:nowrap}
 .a3-s{margin:0;font-size:var(--t-sm);color:var(--muted)}
 .a3-f{display:grid;gap:6px}
 .a3-f>b{font-size:var(--t-sm);font-weight:600}
 .a3-neck.on{margin:-8px;padding:8px;border-radius:var(--r-m);background:var(--accent-soft)}
-.a3-body{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0}
-.a3-body div{padding:6px 4px;border-radius:var(--r-m);background:var(--surface-2);text-align:center}
-.a3-body dt{font-size:var(--t-xs);color:var(--muted)}.a3-body dd{margin:0;font-size:var(--t-md);font-weight:600;font-variant-numeric:tabular-nums}
+.a3-body{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.a3-body>*{display:grid;gap:2px;padding:7px 4px;border:1px solid transparent;border-radius:var(--r-m);background:var(--surface-2);text-align:center;color:var(--fg)}
+.a3-body span{font-size:var(--t-xs);color:var(--muted)}.a3-body b{font-size:var(--t-md);font-weight:600;font-variant-numeric:tabular-nums}
+.a3-body button:hover{border-color:var(--line-strong)}.a3-body button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}.a3-body button[aria-pressed="true"] span{color:inherit}
 .a3-item .a3-del{padding:5px 9px}
 .a3-yarns{display:flex;flex-wrap:wrap;gap:5px}
 .a3-yarns button{width:32px;height:32px;padding:0;border-radius:50%;border:2px solid var(--line)}

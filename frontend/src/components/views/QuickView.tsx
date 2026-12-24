@@ -46,7 +46,7 @@ function Flow({ q, g, setQ, want }: { q: Quick; /** Áo kèm mật độ của h
   const up = useCallback((fn: (q: Quick) => Quick) => setQ((o) => o && fn(o)), [setQ]);
   const wear = (fn: (g: Garment) => Garment) => up((o) => ({ ...o, g: fn(o.g) }));
   const kind = kindOf(g), neck = neckOf(g), pic = pictureOf(g);
-  const autoName = [t("Áo {k}", { k: t(neckStyle(kind).name).toLowerCase() }), pic && t(pic.m.name).toLowerCase()].filter(Boolean).join(", ");
+  const autoName = [t("Áo {k}", { k: t(neckStyle(kind).name).replace(/^./, (c) => c.toLowerCase()) }), pic && t(pic.m.name).toLowerCase()].filter(Boolean).join(", ");
 
   /* ---------- giữ bản đang làm dở ---------- */
   const gone = useRef(false);

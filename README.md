@@ -1,6 +1,6 @@
 # KnitAI Studio
 
-Web app AI hỗ trợ thiết kế và tiền chế bản mẫu máy dệt kim phẳng vi tính. MVP tập trung 2 cỡ kim **7G** và **12G**, xuất ảnh lưới `.bmp` không nén để nạp vào Shima Seiki APEX3, Hengqiang HQ-PDS và Raynen KnitCAD, kèm mô phỏng sợi len và phiếu thông số (Tech Sheet).
+Web app AI hỗ trợ thiết kế và tiền chế bản mẫu máy dệt kim phẳng vi tính. MVP tập trung 2 cỡ kim **7G** và **12G**, xuất `.DAT` cho KnitPaint và ảnh lưới `.bmp` không nén để nạp vào Shima Seiki APEX3, Hengqiang HQ-PDS và Raynen KnitCAD, kèm mô phỏng sợi len, mặc thử áo 3D và phiếu thông số (Tech Sheet).
 
 ## Cấu trúc
 

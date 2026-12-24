@@ -73,7 +73,7 @@ Sổ tay Hengqiang có quy tắc riêng cho intarsia: cò sợi phải chạy xa
 ## File và bảng mã {#file}
 
 - `.dat`: file thiết kế của KnitPaint (đời cũ). `.000`: file chương trình nạp máy, đầu file ghi "SHIMA SEIKI KNICAD". Chuỗi `.SEQ` nối các `.000` của một đơn (thân, tay…). [[xuong]]
-- Hiện KnitAI xuất BMP. Xuất `.dat` để mở trong KnitPaint là hướng đang cân nhắc, hoãn quyết tới sau khi thử nạp file ở xưởng (cổng G0); chưa có bộ ghi `.dat`. KnitAI **không tự biên dịch `.000`**. [[tam]]
+- KnitAI xuất BMP và `.dat` (mỗi mảnh một file) để mở trong KnitPaint. KnitPaint xưởng đã mở đúng file `.dat` ghi thử (12/12); file xuất từ app chưa chạy Auto Process và chưa dệt. KnitAI **không tự biên dịch `.000`**. [[tam]]
 - BMP xuất ra không nén, 8-bit có bảng màu, 1 pixel = 1 mũi, mã bắt đầu từ 1 (mã 0 là ô trống), 256 màu RGB riêng biệt và không dùng mã từ 100 trở lên. Đã nạp thử thành công vào **SDS-ONE Paint → KnitPaint A-51 (SES122S)** ngày 09/12 (khi Send chọn **Type Intarsia** để giữ nguyên mã); **HQ-PDS và Raynen chưa nạp thử**, và mã màu vẫn có thể bị CAD hiểu thành lệnh mũi nên cần nạp thử một mẫu trước khi chạy hàng. [[tam]]
 - Bảng mã mũi KnitPaint 0–255: đã đối chiếu với Help KnitPaint và 12 file `.DAT` 12G thật của xưởng (07/12). Loại máy chọn trong KnitPaint ở xưởng đã xác nhận là **SES122S** (SES 2 cam, Gauge 12, Bed Length 120, bản A-51); vẫn còn thiếu dữ liệu 7G và cặp `.DAT`/`.000` mẫu mới do thợ vẽ nên mã nâng cao và cột tùy chọn chưa thử trên máy. [[tam]]
 - Hengqiang tự gán cò sợi theo mã màu khi không chỉ định: 231→1, 233→3, 235→5, 237→7, 241→9, 243→11, 245→13, 247→15; 211→1, 213→3, 215→5. Chỉ đúng nếu bo mạch máy thật là Hengqiang. Bo Weihuan chưa có bảng này. [[hang]]
@@ -81,9 +81,9 @@ Sổ tay Hengqiang có quy tắc riêng cho intarsia: cò sợi phải chạy xa
 
 ## Từ thiết kế đến máy {#quy-trinh}
 
-Luồng ở xưởng: bản vẽ KnitPaint → KnitPaint (Auto, Execute, mô phỏng, Knitting Assist) → `.000` từng chi tiết → `.SEQ` ghép chi tiết → nạp máy Weihuan. Phần `.000` và `.SEQ` thấy trên ảnh máy; cổng nạp (USB, mạng, đĩa) chưa có ảnh xác nhận. [[xuong]] Bước đưa BMP 8-bit (mã từ 1) qua SDS-ONE Paint → Send to KnitPaint (Intarsia) → Save `.DAT` đã thử được ngày 09/12; phần chưa thử là đọc `.DAT` tự ghi và xuất tiếp `.000` ra máy dệt thật. [[tam]]
+Luồng ở xưởng: bản vẽ KnitPaint → KnitPaint (Auto, Execute, mô phỏng, Knitting Assist) → `.000` từng chi tiết → `.SEQ` ghép chi tiết → nạp máy Weihuan. Phần `.000` và `.SEQ` thấy trên ảnh máy; cổng nạp (USB, mạng, đĩa) chưa có ảnh xác nhận. [[xuong]] Bước đưa BMP 8-bit (mã từ 1) qua SDS-ONE Paint → Send to KnitPaint (Intarsia) → Save `.DAT` đã thử được ngày 09/12; KnitPaint cũng đã mở đúng `.DAT` do KnitAI ghi (12/12); phần chưa thử là xuất tiếp `.000` và dệt trên máy thật. [[tam]]
 
-Lỗi hay gặp, KnitAI báo ở tab "AI kiểm":
+Lỗi hay gặp, KnitAI báo ở bước "Kiểm tra" của Studio:
 
 - Float quá dài.
 - Quá nhiều màu trên một hàng so với giới hạn màu/hàng của hồ sơ máy (mặc định 3, tối đa 4).
@@ -91,7 +91,7 @@ Lỗi hay gặp, KnitAI báo ở tab "AI kiểm":
 - Hai mũi bắt sợi liền nhau, dễ thủng vải.
 - Lưới rộng hơn khổ máy.
 
-Cụm 1–2 mũi lẻ được dọn bằng thanh "Độ sạch nhiễu" chứ tab này không báo riêng. Kéo sợi quá xa (quãng cò sợi intarsia) và nét chữ mảnh bị đứt do lọc nhiễu: KnitAI chưa kiểm.
+Cụm 1–2 mũi lẻ được dọn bằng thanh "Xóa chấm lẻ" ở bước Họa tiết. Kéo sợi quá xa (quãng cò sợi intarsia) và nét chữ mảnh bị đứt do lọc nhiễu: KnitAI chưa kiểm.
 
 Điểm cơ khí cần canh:
 
@@ -105,7 +105,7 @@ Cụm 1–2 mũi lẻ được dọn bằng thanh "Độ sạch nhiễu" chứ t
 |---|---|---|
 | Float tối đa | 7G: 3–5, 12G: 5–7 mũi, theo kiểu mặt sau | [[tam]] |
 | Số màu tối đa mỗi hàng | 2–4 (mặc định 3) | [[tam]] |
-| Cụm nhiễu nhỏ nhất | hồ sơ máy 1–6 mũi (7G = 3, 12G = 2); thanh "Độ sạch nhiễu" trong Studio chạy 0–8, 0 = tắt | [[tam]] |
+| Cụm nhiễu nhỏ nhất | hồ sơ máy 1–6 mũi (7G = 3, 12G = 2); thanh "Xóa chấm lẻ" trong Studio chạy 0–8, 0 = tắt | [[tam]] |
 | Số màu sau khi giảm | engine 2–8; thanh "Số màu sợi" trong Studio tối đa 4 | [[tam]] |
 | Số kim giường 7G / 12G | 336 / 576 | [[tam]] |
 | Vùng kim Weihuan | 85–394 (310 kim) trên ảnh máy; cách hiểu chưa hỏi thợ, chưa khai báo trong hồ sơ máy | [[tam]] |

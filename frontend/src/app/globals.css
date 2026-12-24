@@ -773,7 +773,7 @@ table.loc tbody tr{cursor:pointer}table.loc tbody tr:hover{background:var(--acce
 .a3{padding:20px 28px 40px;container-type:inline-size}
 .a3 .ph{margin-bottom:12px}.a3 .ph>div:first-child{flex:1 1 280px}
 .a3-grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) 340px}
-.a3-stage{position:relative;height:calc(100vh - 150px);min-height:520px;border-radius:var(--r-l);overflow:hidden;border:1px solid var(--line);background:radial-gradient(ellipse 75% 70% at 50% 42%,var(--surface),var(--surface-2) 100%)}
+.a3-stage{position:relative;height:calc(100vh - 150px);min-height:520px;border-radius:var(--r-l);overflow:hidden;border:1px solid var(--line);background:radial-gradient(ellipse 62% 56% at 46% 38%,color-mix(in srgb,var(--surface) 82%,transparent),transparent),linear-gradient(color-mix(in srgb,var(--surface-2) 78%,var(--line)) 60%,var(--surface-2) 84%)}
 .a3-stage>canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline-offset:-3px}
 .a3-views{position:absolute;left:12px;top:12px;box-shadow:var(--shadow)}
 .a3 .seg.a3-views,.a3 .seg.a3-picks{padding:4px;border:1px solid var(--line);border-radius:var(--r-l);background:var(--surface)}

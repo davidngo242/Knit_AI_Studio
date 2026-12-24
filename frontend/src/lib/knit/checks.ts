@@ -12,6 +12,8 @@ export interface Issue {
   server?: boolean;
   /** Tên luật trong presets/check_rules.json, để ghép với kết quả của máy chủ (serverIssues.ts). */
   rule?: keyof typeof RULE_LEVELS;
+  /** Tên luật của máy chủ, với mục chỉ máy chủ thấy. */
+  check?: string;
   /** Các chỗ [hàng, kim] trên lưới, hàng 0 trên cùng. */
   at?: [number, number][];
   kind?: IssueKind; params?: { count?: number; value?: number; limit?: number; row?: number; needle?: number };

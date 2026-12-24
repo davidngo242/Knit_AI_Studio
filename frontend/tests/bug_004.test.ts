@@ -49,9 +49,6 @@ test("BUG-004: mã chưa gán và mã ngoài phạm vi trả về null", () => {
   }
 });
 
-test("BUG-004: chuỗi chú giải ký hiệu lớp mũi đã có bản dịch tiếng Anh", () => {
-  const key =
-    "Ký hiệu lớp mũi: V dệt phải · — dệt trái · · bỏ mũi · U bắt sợi · ←/→ dịch mũi · ◇ chuyển mũi thuần · × vặn thừng (tạm 20/30)";
-  assert.equal(typeof EN[key], "string");
-  assert.ok(EN[key].length > 0);
+test("BUG-004: chú thích mũi (hình và tên từng mũi) đã có bản dịch tiếng Anh", () => {
+  for (const key of ["Mũi trong mẫu", ...CODE_LIST.map((c) => c.vi)]) assert.ok(EN[key]?.length, key);
 });

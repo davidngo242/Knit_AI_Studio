@@ -3,11 +3,12 @@ import type { IssueKind } from "@/lib/api";
 import { tvi, type TFn } from "@/lib/i18n";
 import { CODES, pieceOf } from "./constants";
 import { findSmallClusters } from "./engine";
+import { neckCutsOf, type NeckCut } from "./neckCut";
 import type { GaugeInfo, GridResult, Project, Settings } from "./types";
 
 export type Level = "ok" | "warn" | "err" | "info";
 export interface Issue {
-  l: Level; t: string; d: string; act?: "apply" | "loc" | "adj" | "bed";
+  l: Level; t: string; d: string; act?: "apply" | "loc" | "adj" | "bed" | "neck";
   /** Máy chủ tự đo mục này trên file và ghi lên phiếu: màn hình chỉ báo sớm, không gửi kèm gói. */
   server?: boolean;
   /** Tên luật trong presets/check_rules.json, để ghép với kết quả của máy chủ (serverIssues.ts). */
@@ -22,11 +23,17 @@ export interface Issue {
 /** Bản chép mức của presets/check_rules.json cho các mục màn hình báo sớm (tests/rules.test.ts so hai bên).
  *  Đỏ = err: phải sửa. Vàng = warn: sửa hoặc ký nhận lúc xuất. Tin = info. Máy chủ quyết định khi xuất. */
 export const RULE_LEVELS = {
-  bed_width: "err", codes: "err", codes_unknown: "err", codes_package: "warn", row_colors: "err", float: "warn", float_front: "warn", tuck_adjacent: "warn", tuck_bed: "warn",
+  bed_width: "err", codes: "err", codes_unknown: "err", codes_package: "warn", row_colors: "err", float: "warn", float_front: "warn", tuck_adjacent: "warn", tuck_bed: "warn", neck_cut: "warn",
   row_colors_many: "info", small_cluster: "info",
 } as const satisfies Record<string, Level>;
 
 export const rowNo = (P: Project, r: number) => P.H - r;
+
+/** Câu báo hình bị đường cổ cắt, dùng chung cho Studio và Áo 3D. */
+export function neckText(cuts: NeckCut[], t: TFn): string {
+  const names = cuts.map((c) => `“${t(c.name)}”`).join(", "), n = cuts.reduce((s, c) => s + c.stitches, 0);
+  return cuts.some((c) => c.down) ? t("Đường cổ cắt vào hình {names}, mất {n} mũi. Dời hình xuống dưới cổ.", { names, n }) : t("Đường cổ cắt vào hình {names}, mất {n} mũi. Dưới cổ không đủ chỗ: thu nhỏ hình rồi dời xuống.", { names, n });
+}
 
 /** `t` mặc định là tiếng Việt (văn bản gửi máy chủ / phiếu); màn hình truyền t của ngôn ngữ đang chọn. */
 export function checkGrid(P: Project, g: GridResult, set: Settings, G: GaugeInfo, expert: boolean, edited: number, t: TFn = tvi): Issue[] {
@@ -63,6 +70,8 @@ export function checkGrid(P: Project, g: GridResult, set: Settings, G: GaugeInfo
   // AG-108: automatic tucks that covered a hand stitch before the insertion followed the stitch layer
   if (g.lost.length) L.push({ l: "info", act: "bed", at: spots(g.lost), t: t("Mũi sửa tay bị đè"), d: t("{n} mũi bắt sợi máy chèn đè lên mũi sửa tay, đầu tiên ở hàng {row}, kim {needle}. Bấm Đặt lại đúng giường để lấy lại mũi sửa tay.", first(g.lost)), params: { row: rowNo(P, g.lost[0][0]), needle: g.lost[0][1] + 1 } });
   if (g.front.length) L.push({ l: RULE_LEVELS.float_front, rule: "float_front", server: true, at: spots(g.front), t: t("Sợi lộ mặt phải"), d: t("{n} chỗ sợi màu khác đi qua trước kim mã 2 (hoa văn nhiều màu trên hàng bo), đầu tiên ở hàng {row}, kim {needle}. Sợi có thể lộ ra mặt phải vải.", first(g.front)), params: { row: rowNo(P, g.front[0][0]), needle: g.front[0][1] + 1 } });
+  const cuts = neckCutsOf(P);
+  if (cuts.length) L.push({ l: RULE_LEVELS.neck_cut, rule: "neck_cut", at: cuts.flatMap((c) => c.at), ...(cuts.some((c) => c.down) && { act: "neck" as const }), t: t("Cổ cắt mất hình"), d: neckText(cuts, t) });
   // AG-098: control codes and codes without a name never leave the app; 99 is untested. AG-111 (David 23/12): a 2xx outside the table is yellow.
   const ctl: [number, number, number][] = [], links: typeof ctl = [], unknown: typeof ctl = [], pack: typeof ctl = [];
   g.S.forEach((row, r) => row.forEach((v, c) => {

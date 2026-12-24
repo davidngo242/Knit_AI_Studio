@@ -26,7 +26,7 @@ export default function GarmentMenu({ g, online, gauges, saved, busy, onName, on
   const run = (fn: () => void) => () => { setOpen(false); fn(); };
   return (
     <div className="a3-menu" ref={box}>
-      <button ref={btn} type="button" className="btn" aria-expanded={open} aria-haspopup="dialog" title={g.name} onClick={() => setOpen(!open)}><Icon n="shirt" /><span>{g.name || t("Áo 3D")}</span><Icon n="next" size={14} /></button>
+      <button ref={btn} type="button" className="btn" aria-expanded={open} aria-haspopup="dialog" title={g.name} onClick={() => setOpen(!open)}><Icon n="shirt" /><span>{g.name && g.name !== "Áo 3D" ? g.name : t("Áo 3D")}</span><Icon n="next" size={14} /></button>
       {open && <div className="a3-pop" role="dialog" aria-label={t("Áo đang làm")}>
         <div className="field"><label htmlFor="a3n0">{t("Tên áo")}</label><input id="a3n0" className="input" maxLength={120} value={g.name} onChange={(e) => onName(e.target.value)} /></div>
         <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>

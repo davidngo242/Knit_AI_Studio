@@ -14,6 +14,7 @@
     "float_front": "warning",
     "tuck_adjacent": "warning",
     "tuck_bed": "warning",
+    "neck_cut": "warning",
     "gap": "warning",
     "k11": "warning",
     "max_carrier": "warning",

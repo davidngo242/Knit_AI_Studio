@@ -57,7 +57,7 @@ MAX_SIDE = 4000
 # Keys this version writes into the .DAT or shows on the sheet. Anything else in these places changes the fabric in a way
 # this version does not know, so it is red at export (rule 2 of the design, section 6).
 _ENTRY = {"form", "design_hash", "color", "stitch", "under", "yarns", "carriers", "float", "cm", "notes", "params", "structures",
-          "back", "ends", "file", "piece", "sha256"}
+          "back", "ends", "file", "piece", "sha256", "neck_cut"}
 _PIECE = {"id", "kind", "name", "count", "sizes"}
 _YARN = {"id", "color", "name", "code", "role", "carriers"}
 # Parts of the editor data that change no stitch: a renamed or resized view is not a drift
@@ -275,6 +275,8 @@ def layer_entry(program: dict, p: dict, design: str | None) -> dict:
         ids.append(_yarn_for(program["yarns"], c, "".join(at("color_names", i)), "".join(at("yarn_codes", i)), next(iter(at("yarn_ids", i)), None), ids))
     out = {"form": LAYERS, "design_hash": p.get("design_hash") or design, "color": pack(color), "stitch": pack(stitch), "yarns": ids,
            "float": p.get("float_limit"), "cm": p.get("cm"), "notes": list(p.get("notes") or []), "back": p.get("back")}
+    if p.get("neck_cut"):
+        out["neck_cut"] = [dict(x) for x in p["neck_cut"]]
     if not np.array_equal(under, stitch):
         out["under"] = pack(under)
     return out
@@ -308,6 +310,7 @@ def merge(old: dict | None, kind: str, *, pins: dict, pieces: Sequence[dict], de
             entry.update(form=DRAWING, **p["drawing"])
             continue
         entry.pop("under", None)
+        entry.pop("neck_cut", None)
         entry.update(layer_entry(out, p, now))
         if p.get("params") is not None:
             entry["params"] = validate_params(p["params"], entry["color"]["h"], {y["id"] for y in out["yarns"]})
@@ -390,6 +393,9 @@ def problems(program: dict, piece: str, size: str) -> list[Finding]:
             missing("Kiểu mặt sau bản này chưa biết")
         elif BACKS[back]:
             out.append(_finding("back_not_drawn", f"Mặt sau {BACKS[back]} chưa vẽ trong file .DAT, thợ phải dựng trong KnitPaint"))
+        if cut := e.get("neck_cut"):
+            names = ", ".join(f"“{x['name']}”" for x in cut)
+            out.append(_finding("neck_cut", f"Đường cổ cắt vào hình {names}, mất {sum(x['stitches'] for x in cut)} mũi"))
         if program.get("design") is not None and e.get("design_hash") != design_hash(program["design"]):
             out.append(_finding("design_drift", f"Thiết kế đã đổi sau khi tính mảnh này (bản {str(e.get('design_hash'))[:6]}): tính lại, hoặc ký để xuất bản dệt đang lưu"))
     if strange:

@@ -14,7 +14,8 @@ import { readDraft, removeDraft, writeDraft } from "@/lib/knit/drafts";
 import { StaleError } from "@/lib/knit/keep";
 import { fillPins, pinned } from "@/lib/knit/pins";
 import { BODY_SIZES } from "@/lib/garment/body";
-import { BUILTIN, fitOf } from "@/lib/garment/garment";
+import { neckText } from "@/lib/knit/checks";
+import { BUILTIN, dropBelowNeck, fitOf, neckLoss } from "@/lib/garment/garment";
 import { collarDoc, inspect, pieceDoc } from "@/lib/garment/fabric";
 import { copyGarment, isSaved, saveGarment } from "@/lib/garment/kho";
 import { isSynced, openWorn, specOf } from "@/lib/garment/link";
@@ -124,6 +125,7 @@ function Flow({ q, g, setQ, want }: { q: Quick; /** Áo kèm mật độ của h
   const verdict = found?.g === g ? found : null;
   const move = useCallback((d: Partial<Item>) => up((o) => ({ ...o, g: { ...o.g, items: o.g.items.map((i) => ({ ...i, ...d })) } })), [up]);
   const small = useMemo(() => { if (!set || !pic || pic.m.kind !== "photo") return null; const f = fitOf(pic.m, pic.it.scale, set); return f.ok ? null : f; }, [set, pic]);
+  const cuts = useMemo(() => (set ? neckLoss(g, set) : []), [g, set]);
   const widest = pic ? Math.max(1, 34 / pic.m.w, pic.it.scale) : 1, least = pic ? Math.min(3 / pic.m.w, pic.it.scale) : 0;
 
   /* ---------- lưu, mở chỗ khác ---------- */
@@ -234,6 +236,7 @@ function Flow({ q, g, setQ, want }: { q: Quick; /** Áo kèm mật độ của h
               </div></div>
               <label className="a3-f"><b>{t("Cỡ hình: rộng {n} cm", { n: num(pic.m.w * pic.it.scale) })}</b><input type="range" min={least} max={widest} step={.01} value={pic.it.scale} onChange={(e) => move({ scale: Number(e.target.value) })} /></label>
               {small && <div className="block warn"><Icon n="alert" /><span style={{ flex: 1 }}>{small.need ? t("Hình hơi nhỏ nên nét chưa rõ.") : t("Ảnh nhiều chi tiết quá nên nét chưa rõ. Chọn ảnh đơn giản hơn.")}</span>{!!small.need && <button className="btn sm" onClick={() => move({ scale: small.need })}>{t("Phóng lên")}</button>}</div>}
+              {set && cuts.length > 0 && <div className="block warn" role="status"><Icon n="alert" /><span style={{ flex: 1 }}>{neckText(cuts, t)}</span>{cuts.some((c) => c.down) && <button className="btn sm" onClick={() => wear((a) => dropBelowNeck(a, set))}>{t("Dời xuống")}</button>}</div>}
               <button className="btn sm" style={{ justifySelf: "start" }} onClick={() => wear((a) => place(a, pic.m, pic.it.colors, pic.it.mode))}><Icon n="undo" />{t("Đặt lại chỗ ban đầu")}</button>
             </>}
             <div className="field"><label htmlFor="qkName">{t("Tên áo")}</label><input id="qkName" className="input" maxLength={120} value={g.name} placeholder={autoName} onChange={(e) => wear((a) => ({ ...a, name: e.target.value }))} /></div>

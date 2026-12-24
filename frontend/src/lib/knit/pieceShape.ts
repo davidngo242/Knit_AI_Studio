@@ -248,7 +248,8 @@ function latticeOf(P: Project, ground: number, top: number): [number, number][] 
   return out.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
 }
 
-function commonest(P: Project): number {
+/** Màu nền của mẫu: màu nhiều mũi nhất ở lớp nền. */
+export function commonest(P: Project): number {
   const n: number[] = [];
   P.base.forEach((row, r) => row.forEach((v, c) => { if (P.mask[r][c]) n[v] = (n[v] ?? 0) + 1; }));
   let b = 0;

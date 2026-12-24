@@ -12,6 +12,7 @@ export const DAT_CHECK_LABELS: Record<string, string> = {
   row_colors_many: "Số màu mỗi hàng",
   float: "Sợi dài mặt sau",
   float_front: "Sợi lộ mặt phải",
+  neck_cut: "Cổ cắt mất hình",
   gap: "Sợi qua khe trống",
   k11: "Kéo sợi giữa hai vùng (K11)",
   tuck_adjacent: "Mũi bắt sợi liền nhau",

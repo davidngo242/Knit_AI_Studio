@@ -37,6 +37,10 @@ Luật file khách (17/12): `customer/` (pm.zip, G0.x) được commit (repo pri
 
 Test gần nhất: `pytest -q` 1270 pass, 2 skip, 1 xfail (24/12); G1-EVAL 20/20 hai vòng; bộ câu gõ tự do 20/20 + 4/4 (`docs/test-log/tu-do-eval.md`); frontend lint, 250 test, build pass (24/12).
 
+## Dọn tài liệu (24/12)
+
+Spec A1, A3, B1, B2, B4, hướng dẫn trong app, `ky-thuat/04` và README đã khớp app (bản 2.82). Chờ David duyệt: ngừng cập nhật prototype; danh sách xóa, gộp ở artifact, thư mục chung, Drive và `docs/` (luồng "Dọn tài liệu cũ, cập nhật prototype"). Chưa xóa gì.
+
 ## Việc tiếp theo
 
 1. Buổi xưởng 26–27/12: 12 `.DAT` cũ đều đã dệt đạt (David 22/12). Bộ file bo cổ dựng từ `MAU 3` mảnh 15, chữ `KIM 12G`; mở trong KnitPaint, Auto Process, đủ 7 điều kiện "Sẵn sàng dệt" rồi dệt và họp duyệt G0.

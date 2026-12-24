@@ -2217,9 +2217,10 @@ export const EN: Record<string, string> = {
   // Thư viện: thẻ giới thiệu
   "Thẻ giới thiệu": "Presentation card",
   "Thẻ giới thiệu {name}": "Presentation card for {name}",
+  "Tải ảnh giới thiệu": "Download presentation image",
+  "Tải ảnh giới thiệu {name}": "Download a presentation image of {name}",
   "Đang dựng thẻ…": "Making the card…",
   "Tải ảnh": "Download image",
-  "Gửi khách": "Share",
   "Không làm được thẻ trên máy này.": "This computer could not make the card.",
   "Hình và số đo thiết kế dựng trên KnitAI Studio. Áo dệt thật có thể khác đôi chút.": "Picture and design measurements made in KnitAI Studio. The knitted garment may differ slightly.",
   "Dài áo": "Body length",

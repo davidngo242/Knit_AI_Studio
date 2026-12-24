@@ -158,7 +158,7 @@ export default function LibraryView({ kho = false, ao = false }: { kho?: boolean
   };
 
   const newDesign = () => startNewWizard(app, t);
-  const shareBtn = (rows: ProjectSummary[], name: string) => <button className="btn sm quiet" aria-label={t("Thẻ giới thiệu {name}", { name })} title={t("Thẻ giới thiệu")} onClick={() => setShare({ rows, name })}>{t("Gửi khách")}</button>;
+  const shareBtn = (rows: ProjectSummary[], name: string) => <button className="btn sm quiet" aria-label={t("Tải ảnh giới thiệu {name}", { name })} title={t("Tải ảnh giới thiệu")} onClick={() => setShare({ rows, name })}>{t("Tải ảnh")}</button>;
   /* Nút chính: lọc về mẫu đã dệt đạt, đưa con trỏ tới nút Mở đầu tiên (prototype 22/12). */
   const editKnitted = () => {
     setView("mau"); setSrc("ok"); setGf("all"); setQ("");

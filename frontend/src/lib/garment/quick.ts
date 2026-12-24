@@ -1,4 +1,4 @@
-/* Đường làm áo nhanh cho người mới (#bat-dau): chọn áo, chọn hình, đổi màu, xem trên người mẫu.
+/* Đường làm áo nhanh cho người mới (#ao-3d/nhanh): chọn áo, chọn hình, đổi màu, xem trên người mẫu.
    Kết quả là một áo 3D bình thường, nên mở tiếp được ở Áo 3D và Studio. Ở đây chỉ có phần tính, không có giao diện. */
 import { aiParse, drawMotif, getMotif, textCells, type DesignIntent, type DrawResult } from "@/lib/api";
 import { denoise } from "@/lib/knit/engine";

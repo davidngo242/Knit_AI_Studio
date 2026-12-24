@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Icon from "../Icon";
 import InfoTip from "../InfoTip";
-import { MotifIcon, Yarns } from "../garment/bits";
+import { AoWay, MotifIcon, Yarns } from "../garment/bits";
 import CheckPanel, { partName } from "../garment/CheckPanel";
 import ExportGarment from "../garment/ExportGarment";
 import KhoPanel from "../garment/KhoPanel";
@@ -463,7 +463,7 @@ export default function GarmentView() {
   return (
     <section className="view a3">
       <div className="ph">
-        <div><h1 tabIndex={-1}>{t("Áo 3D")} <span className="pill warn">{t("Thử nghiệm")}</span></h1></div>
+        <div className="ao-head"><h1 tabIndex={-1}>{t("Áo 3D")} <span className="pill warn">{t("Thử nghiệm")}</span></h1><AoWay way="detail" onPick={() => go("ao-3d/nhanh")} /></div>
         <div className="ph-act">
           <button className="btn" disabled={!past.length} onClick={undo} aria-label={t("Hoàn tác")} title={t("Hoàn tác")}><Icon n="undo" /></button>
           <button className="btn" disabled={!future.length} onClick={redo} aria-label={t("Làm lại")} title={t("Làm lại")}><Icon n="redo" /></button>

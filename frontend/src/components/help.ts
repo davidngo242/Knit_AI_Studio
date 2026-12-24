@@ -8,13 +8,6 @@ export const HELP: Record<Route, { t: string; p: string; c: string[]; ai: string
     ai: ["Không có AI ở màn này."],
     o: ["Quyền xem theo khách hàng (để bản sau).", "Sửa cỡ và nhảy size thẳng trên .DAT là việc v1.5."],
   },
-  "bat-dau": {
-    t: "Làm áo nhanh",
-    p: "Đường có dẫn cho người mở app lần đầu: bốn màn, mỗi màn một việc, làm ra một chiếc áo hoàn chỉnh.",
-    c: ["Chọn áo: kiểu cổ, người mặc, size.", "Chọn hình: hình có sẵn, tả bằng lời, hoặc từ ảnh.", "Đổi màu: bấm một bảng màu, hoặc đổi riêng màu áo, màu hình, màu cổ.", "Mặc thử: xoay áo, kéo hình, đổi cỡ, đặt một hình hay vòng quanh, rồi Lưu.", "Áo đã lưu nằm ở Thư viện (nhãn Vẽ 3D), mở tiếp được ở Áo 3D và Studio."],
-    ai: ["Bộ luật đọc câu mô tả và vẽ hình; từ chưa hiểu thì báo lại, không đoán.", "Hình Bộ não vẽ được đưa vào kho họa tiết khi bấm Lưu áo, nhãn chưa dệt thử."],
-    o: ["Mới có áo chui đầu tay dài, 12G.", "Mỗi áo một hình; thêm hình ở Áo 3D."],
-  },
   "tao-moi": {
     t: "Tạo mẫu mới (4 bước)",
     p: "Chọn áo trước, rồi mới tới hoa văn. Mỗi bước một quyết định; dùng mặc định thì 4 cú bấm là có lưới.",
@@ -78,4 +71,13 @@ export const HELP: Record<Route, { t: string; p: string; c: string[]; ai: string
     ai: ["Khóa API chỉ lưu ở máy chủ của xưởng, không gửi về trình duyệt.", "Module ngoài lỗi hoặc hết giờ thì tự quay về bộ luật và ghi lý do."],
     o: ["Có dùng dịch vụ trả phí hay không là quyết định của xưởng."],
   },
+};
+
+/** Áo 3D, cách Từng bước. */
+export const QUICK_HELP: (typeof HELP)[Route] = {
+  t: "Áo 3D: từng bước",
+  p: "Đường có dẫn cho người mở app lần đầu: bốn màn, mỗi màn một việc, làm ra một chiếc áo hoàn chỉnh.",
+  c: ["Chọn áo: kiểu cổ, người mặc, size.", "Chọn hình: hình có sẵn, tả bằng lời, hoặc từ ảnh.", "Đổi màu: bấm một bảng màu, hoặc đổi riêng màu áo, màu hình, màu cổ.", "Mặc thử: xoay áo, kéo hình, đổi cỡ, đặt một hình hay vòng quanh, rồi Lưu.", "Áo đã lưu nằm ở Thư viện (nhãn Vẽ 3D), sửa tiếp được ở Chi tiết và Studio."],
+  ai: ["Bộ luật đọc câu mô tả và vẽ hình; từ chưa hiểu thì báo lại, không đoán.", "Hình Bộ não vẽ được đưa vào kho họa tiết khi bấm Lưu áo, nhãn chưa dệt thử."],
+  o: ["Mới có áo chui đầu tay dài, 12G.", "Mỗi áo một hình; thêm hình ở Chi tiết."],
 };

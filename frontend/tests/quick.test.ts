@@ -70,3 +70,10 @@ test("Dọn mũi lẻ và lề của hình máy vẽ, không sửa lưới gốc
 test("Kiểu cổ nào cũng có hình chọn cho áo nữ và áo nam", () => {
   for (const sex of ["nu", "nam"]) for (const s of NECK_STYLES) assert.ok(fs.existsSync(new URL(`../public/ao/${sex}-${s.kind}.webp`, import.meta.url)), sex + s.kind);
 });
+
+test("Từng bước nằm trong tab Áo 3D, không có mục riêng ở thanh bên", () => {
+  const read = (f: string) => fs.readFileSync(new URL("../src/components/" + f, import.meta.url), "utf8");
+  assert.doesNotMatch(read("store.tsx") + read("KnitApp.tsx"), /bat-dau/);
+  assert.match(read("KnitApp.tsx"), /quick \? <QuickView stepParam=\{parts\[2\]\} \/> : <GarmentView \/>/);
+  for (const v of ["QuickView", "GarmentView"]) assert.match(read(`views/${v}.tsx`), /<AoWay way=/);
+});

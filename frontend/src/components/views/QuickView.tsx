@@ -1,10 +1,10 @@
 "use client";
 
-/* Làm áo nhanh (#bat-dau/<bước>): đường có dẫn cho người mở app lần đầu. Mỗi màn một việc, một nút Tiếp.
-   Cỡ kim, mật độ, mũi bắt sợi máy tự chọn. Áo làm ra là áo 3D bình thường, chỉnh sâu ở Áo 3D hoặc Studio. */
+/* Áo 3D, cách Từng bước (#ao-3d/nhanh/<bước>): đường có dẫn cho người mở app lần đầu. Mỗi màn một việc, một nút Tiếp.
+   Cỡ kim, mật độ, mũi bắt sợi máy tự chọn. Áo làm ra là áo 3D bình thường, chỉnh sâu ở Chi tiết hoặc Studio. */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Icon from "../Icon";
-import { MotifIcon, Yarns } from "../garment/bits";
+import { AoWay, MotifIcon, Yarns } from "../garment/bits";
 import PhotoPanel from "../garment/PhotoPanel";
 import QuickStage, { type Shot } from "../garment/QuickStage";
 import { go, useApp, vn } from "../store";
@@ -143,20 +143,27 @@ function Flow({ q, g, setQ, want }: { q: Quick; /** Áo kèm mật độ của h
   };
   const again = () => {
     if (!saved && quickStarted(q) && !window.confirm(t("Bỏ áo đang làm và bắt đầu lại?"))) return;
-    setQ(freshQuick()); setText(""); setSaid(""); setFrom("pick"); go("bat-dau/1");
+    setQ(freshQuick()); setText(""); setSaid(""); setFrom("pick"); go("ao-3d/nhanh/1");
   };
-  /** Giao áo đã lưu cho Áo 3D hoặc Studio; từ đó áo chỉ còn sửa ở một nơi. */
-  const hand = async (to: "ao-3d" | "studio") => {
-    if (app.garment && app.garment.id !== g.id && !isSaved(app.garment) && !window.confirm(t("Áo 3D đang mở chưa lưu vào thư viện. Mở mẫu khác?"))) return;
+  /** Giao áo cho Chi tiết hoặc Studio; từ đó áo chỉ còn sửa ở một nơi. */
+  const hand = async (to: "ao-3d" | "studio", sure = false) => {
+    if (!sure && app.garment && app.garment.id !== g.id && !isSaved(app.garment) && !window.confirm(t("Áo 3D đang mở chưa lưu vào thư viện. Mở mẫu khác?"))) return;
     if (to === "studio" && app.dirty && app.doc && !isSynced(app.doc) && !window.confirm(t("Mẫu đang mở ở Studio có thay đổi chưa lưu. Bỏ thay đổi và mở mảnh này?"))) return;
     setBusy(true);
     try {
       if (to === "studio") { const { doc } = await openPiece(g, "front", gauges[g.gauge], null, t); app.setDoc(doc); app.setDirty(true); app.setSavedAt(null); }
-      app.setGarment(g); gone.current = true; await removeDraft("quick"); go(to);
+      app.setGarment(g.name.trim() ? g : { ...g, name: autoName }); gone.current = true; await removeDraft("quick"); go(to);
     } catch (e) { setErr(errorText(e, t, t("Không mở được mẫu"))); setBusy(false); }
   };
 
-  const goStep = (n: number) => go("bat-dau/" + n);
+  /** Sang Chi tiết thì mang theo áo đang làm. Ở đó còn áo chưa lưu mà không muốn thay thì mở áo đó, bài này vẫn giữ. */
+  const toDetail = () => {
+    const open = app.garment;
+    if (!q.src || (open && open.id !== g.id && !isSaved(open) && !window.confirm(t("Ở Chi tiết đang có áo chưa lưu. Thay bằng áo này? Bấm Hủy để giữ cả hai.")))) go("ao-3d");
+    else void hand("ao-3d", true);
+  };
+
+  const goStep = (n: number) => go("ao-3d/nhanh/" + n);
   const seg = <K extends string>(label: string, list: [K, string][], cur: K, on: (k: K) => void) => <div className="seg" role="group" aria-label={label}>{list.map(([k, n]) => <button key={k} type="button" aria-pressed={cur === k} onClick={() => on(k)}>{n}</button>)}</div>;
   const tile = (src: string, m: VecMotif, name: string, unsaved?: Unsaved) => <button key={src} type="button" className="qk-tile" aria-pressed={q.src === src} disabled={!set} onClick={() => pick(src, m, unsaved)}><MotifIcon m={m} colors={q.ink} ground={g.ground} /><span>{name}</span></button>;
   const ready = step === 1 || (step === 2 ? !!q.src && !busy : true);
@@ -164,7 +171,7 @@ function Flow({ q, g, setQ, want }: { q: Quick; /** Áo kèm mật độ của h
   return (
     <section className={"view page qk qk-" + step}>
       <header className="ph">
-        <div><h1 tabIndex={-1}>{t(["Chọn áo muốn làm", "Chọn hình đặt lên áo", "Chọn màu", saved ? "Áo đã xong" : "Mặc thử và lưu"][step - 1])}</h1></div>
+        <div className="ao-head"><h1 tabIndex={-1}>{t(["Chọn áo muốn làm", "Chọn hình đặt lên áo", "Chọn màu", saved ? "Áo đã xong" : "Mặc thử và lưu"][step - 1])}</h1><AoWay way="quick" busy={busy} onPick={toDetail} /></div>
         <ol className="stepper" aria-label={t("Các bước")}>
           {STEPS.map(([n, name]) => <li key={n} className={n < step ? "done" : undefined} aria-current={n === step ? "step" : undefined}>
             {n < step ? <button type="button" onClick={() => goStep(n)}><span className="n"><Icon n="check" size={14} /></span>{t(name)}</button> : <><span className="n">{n}</span>{t(name)}</>}
@@ -233,11 +240,11 @@ function Flow({ q, g, setQ, want }: { q: Quick; /** Áo kèm mật độ của h
           {step === 4 && saved && <div className="qk-done">
             <p className="block ok" role="status"><Icon n="check" /><span>{t("Đã lưu “{name}” vào thư viện", { name: g.name })}</span></p>
             <button className="btn" onClick={() => go("thu-vien/ao")}><Icon n="lib" />{t("Xem trong thư viện")}</button>
-            <button className="btn" disabled={busy} onClick={() => hand("ao-3d")}><Icon n="shirt" />{t("Thêm hình, xuất file ở Áo 3D")}</button>
+            <button className="btn" disabled={busy} onClick={() => hand("ao-3d")}><Icon n="shirt" />{t("Thêm hình, xuất cả áo")}</button>
             <button className="btn" disabled={busy} onClick={() => hand("studio")}><Icon n="pen" />{t("Sửa từng mũi ở Studio")}</button>
           </div>}
           {step === 4 && <p className="qk-check" role="status">{!verdict ? <><span className="spin" />{t("Đang kiểm xem dệt được không…")}</>
-            : verdict.err ? <><span className="pill err">{t("Chưa dệt được")}</span>{t("Còn {n} lỗi. Lưu rồi mở Áo 3D để xem chỗ cần sửa.", { n: verdict.err })}</>
+            : verdict.err ? <><span className="pill err">{t("Chưa dệt được")}</span>{t("Còn {n} lỗi. Bấm Chi tiết để xem chỗ cần sửa.", { n: verdict.err })}</>
             : verdict.warn ? <><span className="pill warn">{t("Thợ cần xem")}</span>{t("{n} chỗ cần thợ xem trước khi dệt.", { n: verdict.warn })}</>
             : <><span className="pill ok">{t("Đạt kiểm tra")}</span></>}</p>}
         </div>

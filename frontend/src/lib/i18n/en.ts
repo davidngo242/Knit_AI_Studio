@@ -2210,4 +2210,14 @@ export const EN: Record<string, string> = {
   "Từ {a} đến {b} cm": "{a} to {b} cm",
   "Cổ tay": "Wrist",
   "Dài lưng": "Back length",
+  // Thư viện: thẻ giới thiệu
+  "Thẻ giới thiệu": "Presentation card",
+  "Thẻ giới thiệu {name}": "Presentation card for {name}",
+  "Đang dựng thẻ…": "Making the card…",
+  "Tải ảnh": "Download image",
+  "Gửi khách": "Share",
+  "Không làm được thẻ trên máy này.": "This computer could not make the card.",
+  "Hình và số đo thiết kế dựng trên KnitAI Studio. Áo dệt thật có thể khác đôi chút.": "Picture and design measurements made in KnitAI Studio. The knitted garment may differ slightly.",
+  "Dài áo": "Body length",
+  "Ngang ngực (đo phẳng)": "Chest width (flat)",
 };

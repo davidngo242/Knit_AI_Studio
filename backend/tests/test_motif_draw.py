@@ -52,13 +52,23 @@ def test_pictograms_cover_common_subjects():
     assert md.find_pictogram("ô vuông") is None  # "ô" một chữ không khớp cái ô (dễ nhầm caro)
 
 
-@pytest.mark.parametrize("word,pid", [("con rồng", "rong"), ("rồng", "rong"), ("con rong", "rong"), ("chim công", "cong"),
-                                      ("đại bàng", "daibang"), ("con ong", "ong"), ("con tôm", "tom"), ("dragon", "rong")])
+@pytest.mark.parametrize("word,pid", [("con rồng", "rong"), ("rồng", "rong"), ("con rong", "rong"), ("đại bàng", "daibang"), ("con ong", "ong"), ("con tôm", "tom"), ("dragon", "rong")])
 def test_new_animals_are_drawn_offline(word, pid):
     assert md.find_pictogram(word).id == pid
     for gauge in ("7G", "12G"):
-        r = draw.draw(word, gauge=gauge, use_model=False)
+        r = draw.draw(word, gauge=gauge, use_model=False, large=True)
         assert r["via"] == "dung_san" and r["ok"] and not r["notes"], (word, gauge, r)
+
+
+@pytest.mark.parametrize("word", ["con rồng", "con ong", "con tôm"])
+def test_fine_animals_are_not_offered_on_the_small_7g_size(word):
+    r = draw.draw(word, gauge="7G", use_model=False)
+    assert r["via"] is None and "12G" in r["message"]
+    assert draw.draw(word, gauge="12G", use_model=False)["via"] == "dung_san"
+
+
+def test_peacock_is_not_built_in():
+    assert md.find_pictogram("con công") is None
 
 
 @pytest.mark.parametrize("phrase", ["áo rộng", "ông già noel", "đường cong"])

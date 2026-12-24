@@ -104,7 +104,9 @@ def _load() -> list[Pictogram]:
 
 PICTOGRAMS = _load()
 # Từ gọi ngắn, bỏ dấu thì trùng từ hay gặp: câu có dấu phải gõ đúng dấu mới khớp.
-SAME_ACCENTS = frozenset({"rồng", "công", "ong", "tôm"})
+SAME_ACCENTS = frozenset({"rồng", "ong", "tôm"})
+# Khổ 14 kim (7G hình nhỏ) không nhận ra được: chỉ vẽ từ khổ 24 kim.
+FINE_ONLY = frozenset({"rong", "ong", "tom"})
 
 
 def find_pictogram(subject: str) -> Pictogram | None:

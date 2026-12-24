@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import type { ShapePieceOut } from "@/lib/api";
 import { FALLBACK_GAUGES } from "@/lib/knit/constants";
-import { computeGrid } from "@/lib/knit/engine";
+import { autoTuck, computeGrid } from "@/lib/knit/engine";
 import { freshKit, productOf } from "@/lib/knit/kit";
 import { fromBlock } from "@/lib/knit/motif";
 import { blankProject, editReq, kitParts, kitShape, maskOf, noDensity, refit, shapeReq } from "@/lib/knit/pieceShape";
@@ -84,4 +84,35 @@ test("Đổi sang size to: hoa văn nền lặp đều được nối tiếp, bo
   const R = refit(P, { colors: 3, clean: 0, fl: 4, ratio: 70 }, [[46, 0, 1]], [], out(48, 58, 0), G, shape);
   assert.deepEqual(R.edits, [[56, 4, 1]]);
   for (let r = 0; r < 58; r++) if (r < 40 || r >= 52) for (let c = 0; c < 48; c++) assert.equal(R.P.base[r][c], at(r, c - 4, 58), `${r},${c}`);
+});
+
+/** Thân có hoa văn lặp thưa phủ cả hàng bo, đã bấm Tự chèn: không còn sợi dài nào. */
+function tucked(rib: "hem" | "edge" = "hem") {
+  const G = FALLBACK_GAUGES["7G"], shape = kitShape(kitParts(null, productOf("round"), "7G"), "front"), set = { colors: 2, clean: 0, fl: 4, ratio: 70 };
+  const P = blankProject({ name: "a", customer: "", gauge: G, piece: "body", rib, pal: ["#ffffff", "#b3262e"], out: out(60, 48, 3), shape, origin: "" });
+  P.base = P.base.map((row, r) => row.map((_, c) => ((r + 2) % 12 < 3 && c % 20 < 3 ? 1 : 0)));
+  const sedits = autoTuck(P, set, [], []);
+  assert.ok(sedits.length && !computeGrid(P, set, [], sedits).list.length);
+  return { G, shape, set, P, sedits };
+}
+
+test("Đổi size: mẫu đã tự chèn mũi bắt sợi thì size mới cũng không còn sợi dài, đúng giường", () => {
+  for (const rib of ["hem", "edge"] as const) {
+    const { G, shape, set, P, sedits } = tucked(rib);
+    for (const [w, h] of [[82, 58], [74, 48], [50, 40]]) {  // 82, 50: dời lẻ kim, hàng bo 1×1 đổi giường
+      const R = refit(P, set, [], sedits, out(w, h, 3), G, { ...shape, size: 2 }), g = computeGrid(R.P, set, [], R.sedits);
+      assert.deepEqual([g.list.length, g.bed.length, g.adj.length], [0, 0, 0], `${rib} ${w}×${h}`);
+    }
+  }
+});
+
+test("Đổi size: mũi bắt sợi đặt tay giữ nguyên; mẫu chưa tự chèn thì không tự thêm; hình không đổi thì mũi không đổi", () => {
+  const { G, shape, set, P, sedits } = tucked(), hand: [number, number, number, 1] = [5, 30, 11, 1];
+  const R = refit(P, set, [], [hand, ...sedits], out(80, 48, 3), G, shape);
+  assert.deepEqual(R.sedits.filter((e) => e[3]), [[5, 40, 11, 1]]);
+  assert.equal(R.dropped, 0);
+  assert.deepEqual(refit(P, set, [], [hand], out(80, 48, 3), G, shape).sedits, [[5, 40, 11, 1]]);
+  assert.deepEqual(refit(P, set, [], sedits, out(60, 48, 3), G, shape).sedits, sedits);
+  // kiểu mặt sau bag không đếm sợi dài: giữ mũi đã chèn, chỉ dời theo hình
+  assert.equal(refit(P, { ...set, back: "bag" }, [], sedits, out(80, 48, 3), G, shape).sedits.length, sedits.length);
 });

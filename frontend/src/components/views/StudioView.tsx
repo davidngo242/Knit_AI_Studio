@@ -8,6 +8,7 @@ import MotifPanel from "../MotifPanel";
 import ParamField from "../ParamField";
 import PiecePanel from "../PiecePanel";
 import { go, hhmm, startNewWizard, useApp, vn } from "../store";
+import { planOfDoc, useServerCheck } from "../useServerCheck";
 import { aiExplain, type Advice, errorText, shapePieces, type ShapePieceOut, type ShapeReq } from "@/lib/api";
 import { AUTO_TUCK_LABEL, CODES, pieceOf, readableTextColor, stitchNameT } from "@/lib/knit/constants";
 import { floodFill, lineCells } from "@/lib/knit/paint";
@@ -28,6 +29,7 @@ import { type Area, type Lock, type Step, NO_LOCK, MAX_CODE, applyCommands, diff
 import { shiftLines } from "@/lib/knit/lines";
 import { originText, tvi, useLang } from "@/lib/i18n";
 import { checkGrid, rowNo, type Issue, type Level } from "@/lib/knit/checks";
+import { mergeServer } from "@/lib/knit/serverIssues";
 import { GuideHint, openGuide } from "@/components/Guide";
 import Coach, { replayCoach } from "@/components/Coach";
 import { shownTheme, useTheme } from "@/lib/theme";
@@ -178,7 +180,12 @@ function Studio() {
   const hideId = ghost?.id ?? null;
   const g: GridResult = useMemo(() => computeGrid(hideId ? { ...P, motifs: P.motifs?.filter((m) => m.id !== hideId) } : P, set, doc.edits, doc.sedits), [P, set, doc.edits, doc.sedits, hideId]);
   const moCur: PlacedMotif | null = ghost ?? P.motifs?.find((m) => m.id === moSel) ?? null;
-  const items = useMemo(() => checkGrid(P, g, set, now, mode === "expert", doc.edits.length + doc.sedits.length, t), [P, g, set, now, mode, doc.edits.length, doc.sedits.length, t]);
+  /* Bước Kiểm tra hỏi máy chủ trên đúng file sẽ xuất, như Xuất xưởng: khe cổ, kéo cò chỉ đo được trên file. */
+  const { edits, sedits, serverId, carriers } = doc, clean = !app.dirty && !!doc.rev, asking = tab === "ai" && !hideId && !!app.online;
+  const plan = useMemo(() => (asking ? planOfDoc({ P, set, edits, sedits, serverId, carriers }, g, now, clean) : null), [asking, P, set, edits, sedits, serverId, carriers, g, now, clean]);
+  const server = useServerCheck(plan, app.online, 300), checked = server.out?.[0], found = checked?.findings;
+  const early = useMemo(() => checkGrid(P, g, set, now, mode === "expert", doc.edits.length + doc.sedits.length, t), [P, g, set, now, mode, doc.edits.length, doc.sedits.length, t]);
+  const items = useMemo(() => (found ? mergeServer(early, found, t, lang) : early), [early, found, t, lang]);
   const rowH = (z * set.ratio) / 100;
   const ch = Math.max(2, Math.round((CELL * set.ratio) / 100));
   const layerS = view === "stitch";
@@ -417,10 +424,10 @@ function Studio() {
   const refitPiece = async (req: ShapeReq, renew = false) => {
     const sh = P.shape!, to = renew ? now : G, own = editReq(sh.parts, sh.part, sh.size, req), parts = renew ? noDensity(own) : own;
     const out = await shapeOne(parts.find((p) => p.id === sh.part)!.reqs[sh.size], to);
-    const { dropped, ...next } = refit(P, set, doc.edits, doc.sedits, out, to, { ...sh, parts });
-    const lost = lostCells(P, next.P, set);
     // Mục nào đang để mức mặc định của mẫu thì theo mức mặc định mới
     const nset = { ...set, fl: set.fl === G.fl ? to.fl : set.fl, ratio: set.ratio === defaultRatio(G) ? defaultRatio(to) : set.ratio };
+    const { dropped, ...next } = refit(P, nset, doc.edits, doc.sedits, out, to, { ...sh, parts });
+    const lost = lostCells(P, next.P, set);
     pushSnap({ ...next, set: nset }); setSelA(null); setBaseArea(null);
     const msg = say(
       t("Đã tính lại mảnh: {w} kim × {h} hàng", { w: next.P.W, h: next.P.H }), lost ? t("{n} mũi hoa văn nằm ngoài hình mới", { n: lost }) : "",
@@ -857,7 +864,8 @@ function Studio() {
     ...g.front.map((f) => ["warn", f[0], f[1], t("Sợi lộ mặt phải")] as [Level, number, number, string]),
   ];
   const onLoc = (e: React.SyntheticEvent<HTMLElement>) => jump(Number(e.currentTarget.dataset.r), Number(e.currentTarget.dataset.c));
-  const aiHead = cnt.err ? t("Cần sửa {n} lỗi", { n: cnt.err }) : cnt.warn ? t("Còn {n} mục Vàng, sửa hoặc ký nhận khi xuất", { n: cnt.warn }) : t("Lưới đạt, sang Xuất xưởng");
+  const aiHead = cnt.err ? t("Cần sửa {n} lỗi", { n: cnt.err }) : server.checking ? t("Máy chủ đang kiểm file sẽ xuất…") : server.err ? t("Máy chủ chưa kiểm được mẫu")
+    : cnt.warn && checked?.signed ? t("{n} mục Vàng đã ký nhận, sang Xuất xưởng", { n: cnt.warn }) : cnt.warn ? t("Còn {n} mục Vàng, sửa hoặc ký nhận khi xuất", { n: cnt.warn }) : found ? t("Lưới đạt, sang Xuất xưởng") : t("Mới kiểm trên lưới, chưa kiểm file xuất");
 
   /* ---------- thuộc tính ô đang rê ---------- */
   const prop: [string, string][] = (() => {
@@ -1099,7 +1107,7 @@ function Studio() {
             {tab === "ai" && (
               <div className="rpane" role="tabpanel"><div aria-live="polite">
                 <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
-                  <div><div style={{ fontSize: 19, fontWeight: 600, color: cnt.err ? "var(--err)" : cnt.warn ? "var(--warn)" : "var(--ok)" }}>{aiHead}</div></div>
+                  <div><div style={{ fontSize: 19, fontWeight: 600, color: cnt.err ? "var(--err)" : server.checking ? "var(--muted)" : cnt.warn || server.err ? "var(--warn)" : found ? "var(--ok)" : "var(--muted)" }}>{aiHead}</div></div>
                 </div>
                 <div className="segbar" aria-hidden="true">{([["e", cnt.err], ["w", cnt.warn], ["v", cnt.info], ["o", cnt.ok]] as const).filter((s) => s[1]).map((s) => <i key={s[0]} className={s[0]} style={{ flex: s[1] }} />)}</div>
                 <div className="fchips" role="group" aria-label={t("Lọc kết quả")}>

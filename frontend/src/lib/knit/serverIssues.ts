@@ -18,7 +18,7 @@ export function mergeServer(local: Issue[], found: DatCheckFinding[], t: TFn, la
   const red = kept.some((i) => i.l === "err");
   const extra = real.filter((f) => !kept.some((i) => i.rule === f.check && i.l === lv(f)) && !(f.check === "export" && red)).map((f): Issue => {
     const at = PLACE.exec(f.message);
-    return { l: lv(f), t: t(datCheckLabel(f.check)), d: datText(f.message, lang), ...(at ? { params: { row: Number(at[1]), needle: Number(at[2]) } } : {}) };
+    return { l: lv(f), check: f.check, t: t(datCheckLabel(f.check)), d: datText(f.message, lang), ...(at ? { params: { row: Number(at[1]), needle: Number(at[2]) } } : {}) };
   });
   return [...extra, ...kept];
 }

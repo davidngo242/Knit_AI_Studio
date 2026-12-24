@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Icon from "../Icon";
 import InfoTip from "../InfoTip";
+import CheckReview, { type ReviewItem, type Tone } from "../CheckReview";
+import CodePalette, { StitchLegend } from "../CodePalette";
 import CommandsPanel from "../CommandsPanel";
 import MotifPanel from "../MotifPanel";
 import ParamField from "../ParamField";
@@ -10,9 +12,9 @@ import PiecePanel from "../PiecePanel";
 import { go, hhmm, startNewWizard, useApp, vn } from "../store";
 import { planOfDoc, useServerCheck } from "../useServerCheck";
 import { aiExplain, type Advice, errorText, shapePieces, type ShapePieceOut, type ShapeReq } from "@/lib/api";
-import { AUTO_TUCK_LABEL, CODES, pieceOf, readableTextColor, stitchNameT } from "@/lib/knit/constants";
+import { AUTO_TUCK_LABEL, CODES, pieceOf, stitchNameT } from "@/lib/knit/constants";
 import { floodFill, lineCells } from "@/lib/knit/paint";
-import { CODE_GROUPS, CODE_MAP, OPTION_LINES, isUnverified } from "@/lib/knit/stitchCodes";
+import { OPTION_LINES } from "@/lib/knit/stitchCodes";
 import { stitchSymbol } from "@/lib/knit/stitchSymbol";
 import { autoTuck, colorName, computeGrid, fixTucks, hex2, isRibRow, retuck } from "@/lib/knit/engine";
 import { byHand, gone, handCells, overNote, say } from "@/lib/knit/handwork";
@@ -25,11 +27,12 @@ import { densityOf, pinDiff, pinned } from "@/lib/knit/pins";
 import { neckGuide, simTo } from "@/lib/knit/render";
 import { defaultRatio, saveDoc } from "@/lib/knit/docio";
 import { StaleError } from "@/lib/knit/keep";
-import { type Area, type Lock, type Step, NO_LOCK, MAX_CODE, applyCommands, diffEdits, planCommands, toCanvas } from "@/lib/knit/commands";
+import { type Area, type Lock, type Step, NO_LOCK, applyCommands, diffEdits, planCommands, toCanvas } from "@/lib/knit/commands";
 import { shiftLines } from "@/lib/knit/lines";
 import { originText, tvi, useLang } from "@/lib/i18n";
 import { checkGrid, rowNo, type Issue, type Level } from "@/lib/knit/checks";
 import { mergeServer } from "@/lib/knit/serverIssues";
+import { regionsOf, spotsOf } from "@/lib/knit/spots";
 import { GuideHint, openGuide } from "@/components/Guide";
 import Coach, { replayCoach } from "@/components/Coach";
 import { shownTheme, useTheme } from "@/lib/theme";
@@ -51,7 +54,7 @@ const SSTEPS: { n: SStep; t: string; sub: string; tabs: Tab[]; tools: Tool[]; xt
   { n: 1, t: "Họa tiết", sub: "Đổi màu, vẽ thêm lên lưới", tabs: ["quick", "motif"], tools: ["pen", "bucket", "pick", "hand", "stamp"] },
   { n: 2, t: "Bố trí", sub: "Thêm hoa văn, đặt chỗ, chỉnh to nhỏ", tabs: ["motif", "piece"], tools: ["move", "hand", "stamp"] },
   { n: 3, t: "Cách dệt", sub: "Thông số đã điền sẵn", tabs: ["cfg", "prop", "cmd"], tools: ["hand", "pick"], xtools: ["pen", "bucket", "sel"] },
-  { n: 4, t: "Kiểm tra", sub: "Kết quả kiểm", tabs: ["ai", "prop"], tools: ["hand", "pick"] },
+  { n: 4, t: "Kiểm tra", sub: "Kết quả kiểm", tabs: ["ai", "prop"], tools: ["hand"], xtools: ["pick"] },
   { n: 5, t: "Xuất xưởng", sub: "Kiểm lần cuối và tải gói cho xưởng", tabs: [], tools: [] },
 ];
 /* Cơ bản: bỏ bảng dành cho thợ (từng mũi, lệnh) và bảng Hoa văn ở bước 1 (đã có ở bước 2), để mỗi bước chỉ còn một việc. */
@@ -60,7 +63,6 @@ const toolsOf = (n: SStep, md: Mode): Tool[] => { const st = SSTEPS[n - 1]; retu
 const TN: Record<Tool, string> = { move: "Chọn hoa văn", pen: "Bút chấm", bucket: "Tô vùng", pick: "Hút màu/mũi", hand: "Kéo khung nhìn", stamp: "Mẫu con", sel: "Chọn vùng" };
 /* tên ngắn dưới biểu tượng công cụ */
 const TS: Record<Tool, string> = { move: "Chọn", pen: "Vẽ", bucket: "Tô", pick: "Lấy màu", hand: "Kéo", stamp: "Mẫu", sel: "Vùng" };
-const LAB: Record<Level, string> = { ok: "Đạt", warn: "Vàng", err: "Đỏ", info: "Tin" };
 const VIEWS: [View, string][] = [["grid", "Lưới màu"], ["wool", "Vân sợi"], ["stitch", "Lớp mũi"], ["float", "Sợi dài"], ["split", "Song song"]];
 type Snap = Pick<Doc, "P" | "set" | "edits" | "sedits">;
 /* k: e = màu, s = mũi, b = cả hai (n màu + ns mũi), snap = lệnh đổi kích thước (lưu trạng thái trước/sau) */
@@ -129,7 +131,7 @@ function Studio() {
   const [z, setZ] = useState(5);
   const [paint, setPaint] = useState(Math.min(1, P.pal.length - 1));
   const [pen, setPen] = useState(1);
-  const [codeGroup, setCodeGroup] = useState<string>("all");
+  const [codeGroup, setCodeGroup] = useState<string>("handy");
   const stepKey = keyOf(P);
   const [sstep, setSstepS] = useState<SStep>(() => STEP_MEM.get(stepKey)?.[0] ?? 1);
   const [smax, setSmax] = useState<SStep>(() => STEP_MEM.get(stepKey)?.[1] ?? 1);
@@ -142,8 +144,9 @@ function Studio() {
   };
   const [rclosed, setRclosed] = useState(false);
   const [drag, setDrag] = useState(false); // đang kéo một mẫu con: vùng thả sáng lên
-  const [aiFilter, setAiFilter] = useState<Level | "all">("all");
-  const [aiSel, setAiSel] = useState(0);
+  /* Bước Kiểm tra: mục đang mở (undefined = mở sẵn mục đầu cần xem, null = người dùng đã đóng) và vùng đang xem của mục đó. */
+  const [openKey, setOpenKey] = useState<string | null | undefined>(undefined);
+  const [regAt, setRegAt] = useState(0);
   const [hover, setHover] = useState<[number, number] | null>(null);
   // Thông báo lưu kèm ngôn ngữ lúc báo: đổi Việt/Anh thì câu cũ tự ẩn thay vì hiện sai ngôn ngữ (AG-101)
   const [said, setSaid] = useState({ lang, text: "" });
@@ -184,8 +187,21 @@ function Studio() {
   const { edits, sedits, serverId, carriers } = doc, clean = !app.dirty && !!doc.rev, asking = tab === "ai" && !hideId && !!app.online;
   const plan = useMemo(() => (asking ? planOfDoc({ P, set, edits, sedits, serverId, carriers }, g, now, clean) : null), [asking, P, set, edits, sedits, serverId, carriers, g, now, clean]);
   const server = useServerCheck(plan, app.online, 300), checked = server.out?.[0], found = checked?.findings;
-  const early = useMemo(() => checkGrid(P, g, set, now, mode === "expert", doc.edits.length + doc.sedits.length, t), [P, g, set, now, mode, doc.edits.length, doc.sedits.length, t]);
+  const edited = doc.edits.length + doc.sedits.length;
+  const early = useMemo(() => checkGrid(P, g, set, now, mode === "expert", edited, t), [P, g, set, now, mode, edited, t]);
   const items = useMemo(() => (found ? mergeServer(early, found, t, lang) : early), [early, found, t, lang]);
+  const review = useMemo(() => {
+    // Đỏ trước, rồi Vàng; cùng mức thì mục có nút tự sửa lên đầu
+    const seen = new Map<string, number>(), lv: Record<Level, number> = { err: 0, warn: 2, info: 4, ok: 6 }, rank = (it: Issue) => lv[it.l] + (it.act === "apply" || it.act === "bed" ? 0 : 1);
+    return items.map((it): ReviewItem => {
+      const k = it.l + (it.rule ?? it.check ?? it.kind ?? it.t), n = seen.get(k) ?? 0;
+      seen.set(k, n + 1);
+      return { key: n ? k + n : k, it };
+    }).sort((a, b) => rank(a.it) - rank(b.it));
+  }, [items]);
+  const opened = openKey === null ? undefined : review.find((x) => x.key === openKey) ?? review.find((x) => x.it.l === "err" || x.it.l === "warn");
+  const openIt = opened?.it, spots = useMemo(() => (asking && openIt ? spotsOf(openIt, g, P) : []), [asking, openIt, g, P]);
+  const regions = useMemo(() => regionsOf(spots), [spots]), regNow = Math.min(regAt, Math.max(0, regions.length - 1)), region = regions[regNow];
   const rowH = (z * set.ratio) / 100;
   const ch = Math.max(2, Math.round((CELL * set.ratio) / 100));
   const layerS = view === "stitch";
@@ -605,6 +621,18 @@ function Studio() {
       x.fillStyle = col + "22"; x.fillRect(a[1] * CELL, a[0] * ch, (a[3] - a[1] + 1) * CELL, (a[2] - a[0] + 1) * ch); x.restore();
     }
     neckGuide(x, P, CELL, ch, CELL / z);  // dẫn để đặt hoa văn
+    if (spots.length) {
+      const px = CELL / z, py = ch / rowH;  // nét khung giữ nguyên cỡ trên màn hình ở mọi mức phóng
+      // Vùng đang xem tô đậm, vùng khác tô nhạt để vẫn thấy hoa văn
+      for (const [r, a, b] of spots) {
+        const on = region && r >= region.r0 && r <= region.r1 && a >= region.c0 && b <= region.c1;
+        x.fillStyle = on ? "rgba(255,205,0,.85)" : "rgba(255,205,0,.32)"; x.fillRect(a * CELL, r * ch, (b - a + 1) * CELL, ch);
+      }
+      if (region) {
+        const X = region.c0 * CELL - 3 * px, Y = region.r0 * ch - 3 * py, w = (region.c1 - region.c0 + 1) * CELL + 6 * px, h = (region.r1 - region.r0 + 1) * ch + 6 * py;
+        for (const [col, n] of [["#fff", 5], ["#1b1917", 2.5]] as const) { x.strokeStyle = col; x.lineWidth = n * px; x.strokeRect(X, Y, w, h); }
+      }
+    }
     if (ghost) eachCell(ghost, P, (r, c, v) => { x.fillStyle = P.pal[Math.min(v, P.pal.length - 1)]; x.fillRect(c * CELL, r * ch, CELL, ch); });
     if (tool === "move") {
       const box = (r: number, c: number, h: number, w: number, dash: number[]) => {
@@ -639,7 +667,7 @@ function Studio() {
     x.strokeStyle = "#fff"; x.lineWidth = 3; x.strokeRect(c * CELL + 1, r * ch + 1, CELL - 2, ch - 2);
     x.strokeStyle = "#0b57d0"; x.lineWidth = 1.5; x.strokeRect(c * CELL + 1, r * ch + 1, CELL - 2, ch - 2);
     x.fillStyle = "rgba(11,87,208,.12)"; x.fillRect(0, r * ch, o.width, ch);
-  }, [hover, ch, rowH, g, view, z, lock, selA, baseArea, mode, P, H, W, tool, ghost, moCur, band]);
+  }, [hover, ch, rowH, g, view, z, lock, selA, baseArea, mode, P, H, W, tool, ghost, moCur, band, spots, region]);
 
   /* thu phóng quanh một điểm (con trỏ chuột) để ô đang nhìn không chạy mất */
   const zoomAnchor = useRef<{ ax: number; ay: number; cx: number; cy: number } | null>(null);
@@ -773,10 +801,14 @@ function Studio() {
       else { setPaint(g.m[p[0]][p[1]]); setStatus(t("Đã hút: {name}", { name: t(P.names[g.m[p[0]][p[1]]]) })); }
     }
   };
-  const jump = (r: number, c: number) => {
+  const centerOn = (r: number, c: number) => {
     const s = sc.current; if (!s) return;
     const off = mode === "expert" ? 78 : 44;
     s.scrollLeft = Math.max(0, off + c * z - s.clientWidth / 2); s.scrollTop = Math.max(0, 24 + r * rowH - s.clientHeight / 2);
+  };
+  const goRegion = (i: number) => { const q = regions[i]; if (q) { setRegAt(i); centerOn((q.r0 + q.r1) / 2, (q.c0 + q.c1) / 2); } };
+  const jump = (r: number, c: number) => {
+    centerOn(r, c);
     if (flash.current) clearInterval(flash.current);
     let n = 0; setHover([r, c]);
     flash.current = setInterval(() => { n++; setHover(n % 2 ? null : [r, c]); if (n > 5) { clearInterval(flash.current!); setHover([r, c]); } }, 180);
@@ -819,12 +851,9 @@ function Studio() {
     return () => { window.removeEventListener("keydown", h); window.removeEventListener("pointerup", up); };
   }, []);
 
-  /* ---------- AI kiểm ---------- */
+  /* ---------- kết quả kiểm ---------- */
   const cnt = { err: 0, warn: 0, info: 0, ok: 0 };
   items.forEach((i) => cnt[i.l]++);
-  const vis = items.filter((i) => aiFilter === "all" || i.l === aiFilter);
-  const sel: Issue | undefined = vis[Math.min(aiSel, Math.max(0, vis.length - 1))];
-  const advKey = sel ? sel.t + JSON.stringify(sel.params ?? {}) : "";
   const explain = async (it: Issue) => {
     if (!it.kind) return;
     const key = it.t + JSON.stringify(it.params ?? {});
@@ -832,11 +861,9 @@ function Studio() {
     try { setAdvice({ key, a: await aiExplain({ kind: it.kind, gauge: P.gauge, ...it.params }) }); }
     catch (e) { setAdvice({ key, a: null, err: errorText(e, t, t("Không hỏi được AI")) }); }
   };
-  /* Nút sửa ngay trên dòng lỗi (prototype 21/12): việc engine làm được thì làm, còn lại nhảy tới chỗ lỗi trên lưới.
+  /* Nút sửa ngay trên dòng lỗi (prototype 21/12): việc engine làm được thì làm, còn lại đưa tới bước sửa được. Xem từng vùng trên lưới nằm ở CheckReview.
      Trả về mã việc; runFix làm khi bấm. */
-  type Fix = "tuck" | "bed" | "colors" | "specks" | "view";
-  const spotOf = (it: Issue): [number, number] | null =>
-    it.act === "adj" && g.adj.length ? [g.adj[0][0], g.adj[0][1]] : it.params?.row && it.params.needle ? [H - it.params.row, it.params.needle - 1] : null;
+  type Fix = "tuck" | "bed" | "colors" | "specks" | "place";
   const fewColors = Math.max(2, G.colorsDefault);
   const fixesOf = (it: Issue): [Fix, string][] => {
     if (it.l === "ok") return [];
@@ -845,16 +872,15 @@ function Studio() {
     if (it.act === "bed") out.push(["bed", t("Đặt lại đúng giường")]);
     if (it.kind === "row_colors" && set.colors > fewColors) out.push(["colors", t("Gộp về {n} màu", { n: fewColors })]);
     if (it.kind === "small_cluster" && set.clean < now.minCluster && now.minCluster <= 8) out.push(["specks", t("Xóa chấm lẻ")]);
-    if (spotOf(it)) out.push(["view", t("Xem trên lưới")]);
+    if (it.rule === "float_front") out.push(["place", t("Sang bước Bố trí")]);
     return out;
   };
-  const runFix = (fix: Fix, it: Issue) => {
-    const at = spotOf(it);
+  const runFix = (fix: Fix) => {
     if (fix === "tuck") applyTuck();
     else if (fix === "bed") { const add = fixTucks(g, doc.sedits); push("s", add); app.toast(t("Đã đặt lại {n} mũi bắt sợi", { n: add.length })); }
     else if (fix === "colors") { setSet("colors", fewColors); app.toast(t("Đã gộp màu. Muốn trả lại thì chỉnh Số màu sợi ở bước Họa tiết.")); }
     else if (fix === "specks") { setSet("clean", now.minCluster); app.toast(t("Đã xóa chấm lẻ. Muốn trả lại thì chỉnh Xóa chấm lẻ ở bước Họa tiết.")); }
-    else if (at) jump(at[0], at[1]);
+    else goStep(2);
   };
   const locRows: [Level, number, number, string][] = [
     ...g.adj.map((a) => ["warn", a[0], a[1], t("Hai mũi bắt sợi liền nhau")] as [Level, number, number, string]),
@@ -864,8 +890,15 @@ function Studio() {
     ...g.front.map((f) => ["warn", f[0], f[1], t("Sợi lộ mặt phải")] as [Level, number, number, string]),
   ];
   const onLoc = (e: React.SyntheticEvent<HTMLElement>) => jump(Number(e.currentTarget.dataset.r), Number(e.currentTarget.dataset.c));
-  const aiHead = cnt.err ? t("Cần sửa {n} lỗi", { n: cnt.err }) : server.checking ? t("Máy chủ đang kiểm file sẽ xuất…") : server.err ? t("Máy chủ chưa kiểm được mẫu")
-    : cnt.warn && checked?.signed ? t("{n} mục Vàng đã ký nhận, sang Xuất xưởng", { n: cnt.warn }) : cnt.warn ? t("Còn {n} mục Vàng, sửa hoặc ký nhận khi xuất", { n: cnt.warn }) : found ? t("Lưới đạt, sang Xuất xưởng") : t("Mới kiểm trên lưới, chưa kiểm file xuất");
+  const verdict: [Tone, string, string] = cnt.err ? ["err", t("Còn {n} điểm phải sửa", { n: cnt.err }), t("Sửa xong mới xuất được file cho xưởng.")]
+    : server.checking ? ["wait", t("Đang kiểm mẫu…"), t("Phần mềm đang đọc thử đúng file sẽ gửi xưởng.")]
+    : server.err ? ["warn", t("Chưa kiểm được file xuất"), t("Máy chủ chưa trả lời. Kết quả bên dưới mới kiểm trên lưới.")]
+    : cnt.warn && checked?.signed ? ["ok", t("Đã ký nhận, xuất được"), t("{n} điểm Vàng đã có người chấp nhận.", { n: cnt.warn })]
+    : cnt.warn ? ["warn", t("Nên xem lại {n} điểm", { n: cnt.warn }), t("Đây là các mục Vàng. Muốn giữ nguyên thì ký nhận ở bước Xuất xưởng.")]
+    : found ? ["ok", t("Mẫu sẵn sàng xuất"), t("Phần mềm không thấy lỗi nào.")]
+    : ["warn", t("Mới kiểm trên lưới"), t("Kết nối máy chủ để kiểm đúng file sẽ gửi xưởng.")];
+  const editStitch = mode === "expert" && stepTools(sstep).includes("pen");
+  const usedCodes = useMemo(() => [...new Set(g.S.flatMap((row, r) => row.filter((_, c) => P.mask[r][c])))].sort((a, b) => a - b), [g, P]);
 
   /* ---------- thuộc tính ô đang rê ---------- */
   const prop: [string, string][] = (() => {
@@ -948,12 +981,7 @@ function Studio() {
               <button className="zfit" title={t("Vừa khung nhìn")} onClick={fit}>{t("Vừa màn")}</button>
             </div>
             </div>
-            {mode === "expert" && <div className="banner">{t("Chế độ Chuyên sâu: sửa trực tiếp từng mũi bằng mã 0–255 ở thanh dưới. Sửa sai có thể gây lỗi máy; phần mềm kiểm lại sau mỗi lần sửa và khi xuất.")}</div>}
-            {view === "stitch" && (
-              <div style={{ padding: "4px 16px", fontSize: 12, color: "var(--muted)", background: "var(--surface)", borderBottom: "1px solid var(--line)" }}>
-                {t("Ký hiệu lớp mũi: V dệt phải · — dệt trái · · bỏ mũi · U bắt sợi · ←/→ dịch mũi · ◇ chuyển mũi thuần · × vặn thừng (tạm 20/30)")}
-              </div>
-            )}
+            {editStitch && <div className="banner">{t("Chế độ Chuyên sâu: sửa trực tiếp từng mũi bằng mã 0–255 ở thanh dưới. Sửa sai có thể gây lỗi máy; phần mềm kiểm lại sau mỗi lần sửa và khi xuất.")}</div>}
             <div className={"cad-split" + (view === "split" ? " on" : "")}>
             <div className="scroller" ref={sc} data-canvas={cbg}>
               <div className="gridwrap">
@@ -1000,11 +1028,16 @@ function Studio() {
             </div>
             </div>
             <div className="cad-pal">
-              <div className="pal-group" role="group" aria-label={t("Bảng màu sợi")}><span className="pal-label">{t("Màu sợi")}</span>
+              {sstep === 4 ? (
+                <div className="pal-group legend"><span className="pal-label">{t("Màu sợi")}</span>
+                  {P.pal.slice(0, g.k).map((c, i) => <span key={i} className="lg"><i className="stsw" style={{ background: c }} aria-hidden="true" />{t(P.names[i])}</span>)}
+                </div>
+              ) : <div className="pal-group" role="group" aria-label={t("Bảng màu sợi")}><span className="pal-label">{t("Màu sợi")}</span>
                 {P.pal.slice(0, g.k).map((c, i) => (
                   <button key={i} className="sw2" aria-pressed={i === paint} title={`${t("Cò {n}", { n: i + 1 })} · ${t(P.names[i])}`} onClick={() => { setPaint(i); if (view === "stitch") setView("grid"); }}><i style={{ background: c }} />{i} {t(P.names[i])}</button>
                 ))}
-              </div>
+              </div>}
+              {view === "stitch" && !editStitch && <StitchLegend codes={usedCodes} />}
               {mode === "basic" ? stepTools(sstep).includes("stamp") && (
                 <div className="pal-group" role="group" aria-label={t("Mẫu con")}><span className="pal-label">{t("Kéo vào lưới")}</span>
                   {Object.entries(STAMPS).map(([id, s]) => (
@@ -1013,34 +1046,12 @@ function Studio() {
                       onClick={() => { setTool("stamp"); setStamp(id); setStatus(t("Mẫu con: {name} (bấm vào lưới để đặt)", { name: t(s[0]) })); }}><i className="grip" aria-hidden="true" />{t(s[0])}</button>
                   ))}
                 </div>
-              ) : (
-                <div className="pal-group" role="group" aria-label={t("Mã màu lệnh mũi")}><span className="pal-label">{t("Mã mũi")}</span>
-                  <div className="codecol">
-                  <div className="codegroups" role="group" aria-label={t("Nhóm mã")}>
-                    {[["all", "Tất cả"], ...CODE_GROUPS.map((g) => [g.id, g.vi]), ["free", "Chưa gán"]].map(([id, label]) => (
-                      <button key={id} aria-pressed={codeGroup === id} onClick={() => setCodeGroup(id)}>{t(label)}</button>
-                    ))}
-                  </div>
-                  <div className="codegrid">
-                    {Array.from({ length: MAX_CODE + 1 }, (_, k) => {
-                      const def = CODES[k], cd = CODE_MAP[k];
-                      if (codeGroup === "free" ? !!cd : codeGroup !== "all" && cd?.group !== codeGroup) return null;
-                      return <button key={k} className="code" style={def ? { background: def[1], color: readableTextColor(def[1]) } : { background: "transparent" }} data-free={!def || undefined} aria-pressed={k === pen} title={`${k} · ${stitchNameT(k, t)}`} aria-label={t("Mã {k}: {name}", { k, name: stitchNameT(k, t) })}
-                        onClick={() => { setPen(k); if (view !== "stitch") setView("stitch"); }}>{k}</button>;
-                    })}
-                  </div>
-                  </div>
-                  <div className="codeinfo"><label className="codein">{t("Mã")} <input type="number" min={0} max={MAX_CODE} value={pen} aria-label={t("Nhập mã mũi 0–255")} onChange={(e) => { const v = Math.round(+e.target.value); if (v >= 0 && v <= MAX_CODE) { setPen(v); if (view !== "stitch") setView("stitch"); } }} /></label>
-                    <b>{stitchNameT(pen, t)}{isUnverified(pen) && <i className="tmp">{t("chưa kiểm chứng")}</i>}</b>
-                    {CODE_MAP[pen] && <span>{t("Nhóm")}: {t(CODE_GROUPS.find((g) => g.id === CODE_MAP[pen].group)?.vi ?? "")}{CODE_MAP[pen].note ? ` · ${t(CODE_MAP[pen].note!)}` : ""}</span>}
-                    <span title={isUnverified(pen) ? t("Chưa kiểm chứng với file .dat thật. Xưởng quy ước ý nghĩa cuối cùng.") : t("Theo quy ước KnitPaint (tạm, chờ bảng mã của xưởng). Mã chưa gán vẫn dùng được, xưởng quy ước ý nghĩa.")}>{isUnverified(pen) ? t("Chưa kiểm chứng với file .dat thật.") : t("Theo KnitPaint, chờ bảng mã xưởng.")}</span></div>
-                </div>
-              )}
+              ) : editStitch && <CodePalette pen={pen} onPen={(k) => { setPen(k); if (view !== "stitch") setView("stitch"); }} group={codeGroup} onGroup={setCodeGroup} used={usedCodes} />}
             </div>
           </div>
           <aside className="cad-right" aria-label={t("Bảng thuộc tính")}>
-            {tabsOf(sstep, mode, !!P.shape).length < 2 ? <h2 className="rhead">{t(SSTEPS[sstep - 1].sub)}</h2> : <div className="rtabs" role="tablist">
-              {([["motif", "Hoa văn"], ...(P.shape ? [["piece", "Mảnh"]] : []), ["quick", "Chỉnh nhanh"], ["cfg", "Cấu hình"], ["ai", "AI kiểm"], ["prop", "Mũi"], ...(mode === "expert" ? [["cmd", "Lệnh"]] : [])] as [Tab, string][]).filter(([tb]) => SSTEPS[sstep - 1].tabs.includes(tb)).filter(([tb]) => tabsOf(sstep, mode, !!P.shape).includes(tb)).map(([tb, l]) => (
+            {tabsOf(sstep, mode, !!P.shape).length < 2 ? sstep !== 4 && <h2 className="rhead">{t(SSTEPS[sstep - 1].sub)}</h2> : <div className="rtabs" role="tablist">
+              {([["motif", "Hoa văn"], ...(P.shape ? [["piece", "Mảnh"]] : []), ["quick", "Chỉnh nhanh"], ["cfg", "Cấu hình"], ["ai", "Kết quả kiểm"], ["prop", "Soi mũi"], ...(mode === "expert" ? [["cmd", "Lệnh"]] : [])] as [Tab, string][]).filter(([tb]) => SSTEPS[sstep - 1].tabs.includes(tb)).filter(([tb]) => tabsOf(sstep, mode, !!P.shape).includes(tb)).map(([tb, l]) => (
                 <button key={tb} role="tab" aria-selected={tab === tb} onClick={() => setTab(tb)}>{t(l)}{tb === "ai" && cnt.err + cnt.warn > 0 && <span className={"tabn " + (cnt.err ? "err" : "warn")} aria-label={t("{n} mục cần xem", { n: cnt.err + cnt.warn })}>{cnt.err + cnt.warn}</span>}</button>
               ))}
             </div>}
@@ -1075,7 +1086,7 @@ function Studio() {
                   <ParamField id="sRatio" label={t("Tỷ lệ ô ngang/dọc")} value={set.ratio} min={50} max={130} scale={100} def={defaultRatio(G)}
                     help={t("Theo mật độ kim/hàng; chỉnh khi ảnh bị dẹt/phình sau khi dệt thử.")} onChange={(v) => setSet("ratio", v)} />
                 </section>
-                <button className="btn" style={{ width: "100%" }} onClick={() => { setAiFilter("all"); setAiSel(0); goStep(4, true); app.toast(t("Phần mềm đã kiểm lại {n} hàng", { n: H })); }}>{t("Kiểm mũi lại")}</button>
+                <button className="btn" style={{ width: "100%" }} onClick={() => { setOpenKey(undefined); setRegAt(0); goStep(4, true); app.toast(t("Phần mềm đã kiểm lại {n} hàng", { n: H })); }}>{t("Kiểm mũi lại")}</button>
                 </details>
               </div>
             )}
@@ -1105,56 +1116,37 @@ function Studio() {
               </div>
             )}
             {tab === "ai" && (
-              <div className="rpane" role="tabpanel"><div aria-live="polite">
-                <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
-                  <div><div style={{ fontSize: 19, fontWeight: 600, color: cnt.err ? "var(--err)" : server.checking ? "var(--muted)" : cnt.warn || server.err ? "var(--warn)" : found ? "var(--ok)" : "var(--muted)" }}>{aiHead}</div></div>
-                </div>
-                <div className="segbar" aria-hidden="true">{([["e", cnt.err], ["w", cnt.warn], ["v", cnt.info], ["o", cnt.ok]] as const).filter((s) => s[1]).map((s) => <i key={s[0]} className={s[0]} style={{ flex: s[1] }} />)}</div>
-                <div className="fchips" role="group" aria-label={t("Lọc kết quả")}>
-                  {([["all", "Tất cả", items.length], ["err", "Đỏ", cnt.err], ["warn", "Vàng", cnt.warn], ["info", "Tin", cnt.info], ["ok", "Đạt", cnt.ok]] as const).filter((f) => f[0] === "all" || f[2]).map((f) => (
-                    <button key={f[0]} className="fchip" aria-pressed={aiFilter === f[0]} onClick={() => { setAiFilter(f[0]); setAiSel(0); }}>{t(f[1])} <b>{f[2]}</b></button>
-                  ))}
-                </div>
-                <ul className="ailist" aria-label={t("Kết quả kiểm")}>
-                  {vis.map((it, ix) => (
-                    <li key={it.t + ix} aria-current={it === sel ? "true" : undefined} tabIndex={0} onClick={() => setAiSel(ix)} onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); setAiSel(ix); } }}>
-                      <span className={"pill " + it.l}>{t(LAB[it.l])}</span><span>{it.t}</span>
-                      <span className="row" style={{ gap: 6 }}>{fixesOf(it).map(([fix, label]) => <button key={fix} type="button" className="btn sm" onClick={(e) => { e.stopPropagation(); setAiSel(ix); runFix(fix, it); }}>{fix === "tuck" ? <>{t(AUTO_TUCK_LABEL)}</> : label}</button>)}</span>
-                    </li>
-                  ))}
-                </ul>
-                <div className="detail">
-                  {!sel ? t("Không có mục nào ở bộ lọc này.") : (
-                    <>
-                      <h4>{t(LAB[sel.l])} · {sel.t}</h4><p>{sel.d}</p>
-                      <div className="row">
-                        {(sel.kind === "float" || sel.kind === "bed_width") && <button className="btn" onClick={() => openGuide(sel.kind === "float" ? "float" : "may")}><Icon n="info" />{t("Đọc hướng dẫn")}</button>}
-                        {sel.kind && sel.l !== "ok" && <button className="btn" onClick={() => explain(sel)}><Icon n="spark" />{t("AI giải thích")}</button>}
-                      </div>
-                      {advice && advice.key === advKey && (
-                        <div className="advice">
-                          {!advice.a && !advice.err && <span className="muted"><span className="spin" /> {t("AI đang soạn lời giải thích…")}</span>}
-                          {advice.err && <span style={{ color: "var(--err)" }}>{advice.err}</span>}
-                          {advice.a && <>
-                            <b>{t("Vì sao:")}</b> {advice.a.why}
-                            <ul>{advice.a.fix.map((f) => <li key={f}>{f}</li>)}</ul>
-                            {advice.a.machine_note && <p style={{ margin: "6px 0 0" }}><b>{t("Ghi chú máy:")}</b> {advice.a.machine_note}</p>}
-                            <small>{t("Giải thích bởi {name}.", { name: advice.a.provider_label })}{advice.a.fallback_reason ? " " + advice.a.fallback_reason : ""} {t("AI chỉ giải thích, không tự sửa lưới.")}</small>
-                          </>}
-                        </div>
-                      )}
-                    </>
-                  )}
-                </div>
-                {(locRows.length > 0 || mode === "expert") && <><h4 style={{ margin: "16px 0 6px", fontSize: 14 }}>{t("Chỗ cần xem trên lưới")} <span className="chip" style={{ padding: "0 7px" }}>{locRows.length}</span></h4>
-                <div className="tw" style={{ maxHeight: 240, overflow: "auto" }}><table className="loc"><thead><tr><th>{t("Mức")}</th><th>{t("Hàng")}</th><th>{t("Kim")}</th><th>{t("Nội dung")}</th></tr></thead><tbody>
-                  {locRows.length ? locRows.slice(0, 60).map((r, i) => (
-                    <tr key={i} tabIndex={0} data-r={r[1]} data-c={r[2]} onClick={onLoc} onKeyDown={(e) => { if (e.key === "Enter") onLoc(e); }}>
-                      <td><span className={"pill " + r[0]}>{t(LAB[r[0]])}</span></td><td className="mono">{rowNo(P, r[1])}</td><td className="mono">{r[2] + 1}</td><td>{r[3]}</td>
-                    </tr>
-                  )) : <tr><td colSpan={4} className="muted">{t("Không có vị trí lỗi.")}</td></tr>}
-                </tbody></table></div></>}
-              </div></div>
+              <CheckReview tone={verdict[0]} title={verdict[1]} sub={verdict[2]} items={review.filter((x) => edited || x.it.t !== t("Sửa tay"))}
+                open={opened?.key ?? null} setOpen={(k) => { setOpenKey(k); setRegAt(0); }} regions={regions} at={regNow} goTo={goRegion} rowNo={(r) => rowNo(P, r)}
+                actions={(it) => <>
+                  {fixesOf(it).map(([fix, label], i) => <button key={fix} type="button" className={"btn sm" + (i ? "" : " primary")} onClick={() => runFix(fix)}>{fix === "tuck" ? <>{t(AUTO_TUCK_LABEL)}</> : label}</button>)}
+                  {it.kind && <button type="button" className="btn sm" onClick={() => explain(it)}><Icon n="spark" />{t("AI giải thích")}</button>}
+                  {(it.kind === "float" || it.kind === "bed_width") && <button type="button" className="btn sm quiet" onClick={() => openGuide(it.kind === "float" ? "float" : "may")}>{t("Đọc hướng dẫn")}</button>}
+                </>}
+                more={(it) => advice?.key === it.t + JSON.stringify(it.params ?? {}) && (
+                  <div className="advice">
+                    {!advice.a && !advice.err && <span className="muted"><span className="spin" /> {t("AI đang soạn lời giải thích…")}</span>}
+                    {advice.err && <span style={{ color: "var(--err)" }}>{advice.err}</span>}
+                    {advice.a && <>
+                      <b>{t("Vì sao:")}</b> {advice.a.why}
+                      <ul>{advice.a.fix.map((f) => <li key={f}>{f}</li>)}</ul>
+                      {advice.a.machine_note && <p style={{ margin: "6px 0 0" }}><b>{t("Ghi chú máy:")}</b> {advice.a.machine_note}</p>}
+                      <small>{t("Giải thích bởi {name}.", { name: advice.a.provider_label })}{advice.a.fallback_reason ? " " + advice.a.fallback_reason : ""} {t("AI chỉ giải thích, không tự sửa lưới.")}</small>
+                    </>}
+                  </div>
+                )}
+                table={mode === "expert" && locRows.length > 0 && (
+                  <details className="rvmore"><summary>{t("Bảng từng vị trí ({n})", { n: locRows.length })}</summary>
+                    <div className="tw" style={{ maxHeight: 240, overflow: "auto" }}><table className="loc"><thead><tr><th>{t("Hàng")}</th><th>{t("Kim")}</th><th>{t("Nội dung")}</th></tr></thead><tbody>
+                      {locRows.slice(0, 60).map((r, i) => (
+                        <tr key={i} tabIndex={0} data-r={r[1]} data-c={r[2]} onClick={onLoc} onKeyDown={(e) => { if (e.key === "Enter") onLoc(e); }}>
+                          <td className="mono">{rowNo(P, r[1])}</td><td className="mono">{r[2] + 1}</td><td>{r[3]}</td>
+                        </tr>
+                      ))}
+                    </tbody></table></div>
+                    {locRows.length > 60 && <p className="muted" style={{ margin: "6px 0 0", fontSize: 12 }}>{t("Bảng ghi 60 vị trí đầu.")}</p>}
+                  </details>
+                )} />
             )}
             {tab === "cmd" && mode === "expert" && (
               <CommandsPanel P={P} g={g} G={G} lock={lock} setLock={setLock} sel={selA} setSel={setSelA} baseArea={baseArea} setBaseArea={setBaseArea} run={runCommands} plan={planFn} />

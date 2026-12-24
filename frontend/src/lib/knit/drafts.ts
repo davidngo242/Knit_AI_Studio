@@ -1,10 +1,11 @@
 /* Nháp tự lưu trên trình duyệt của máy này (IndexedDB): bài ở Tạo mẫu mới, mẫu Studio chưa vào thư viện và áo 3D đang mở.
    Không thay nút Lưu: thư viện trên máy chủ chỉ đổi khi người dùng bấm Lưu. */
 import type { Wizard } from "@/components/store";
+import type { Quick } from "@/lib/garment/quick";
 import type { Garment } from "@/lib/garment/types";
 import type { Doc } from "./types";
 
-export type DraftKey = "wizard" | "studio" | "garment";
+export type DraftKey = "wizard" | "studio" | "garment" | "quick";
 export interface StudioDraft { v: 1; at: number; doc: Doc; dirty: boolean }
 export interface GarmentDraft { v: 1; garment: Garment }
 type ImageKey = "img" | "segImg" | "aiImg";
@@ -76,5 +77,5 @@ async function run<T>(mode: IDBTransactionMode, op: (s: IDBObjectStore) => IDBRe
 
 export const readDraft = <T extends { v: 1 }>(key: DraftKey): Promise<T | null> =>
   run("readonly", (s) => s.get(key)).then((d) => ((d as T | undefined)?.v === 1 ? (d as T) : null)).catch(() => null);
-export const writeDraft = (key: DraftKey, value: StudioDraft | WizardDraft | GarmentDraft) => run("readwrite", (s) => s.put(value, key));
+export const writeDraft = (key: DraftKey, value: StudioDraft | WizardDraft | GarmentDraft | Quick) => run("readwrite", (s) => s.put(value, key));
 export const removeDraft = (key: DraftKey) => run("readwrite", (s) => s.delete(key)).catch(() => undefined);

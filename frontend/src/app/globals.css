@@ -931,3 +931,35 @@ select.input.sm{width:auto}
 .rail-set .lang{flex:none}.rail-set .lang+.lang{flex:1}
 .rail-foot .lang .btn .i{width:16px;height:16px}
 .rail-set .lang:first-child .btn{width:32px}
+
+.ao-head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}.ao-way{flex:none;flex-wrap:nowrap}.ao-way button{white-space:nowrap}
+/* ---------- Áo 3D, cách Từng bước: bốn màn, mỗi màn một việc. Khung vừa một màn hình để nút Tiếp luôn thấy ---------- */
+.qk{height:100%;display:flex;flex-direction:column;padding-bottom:0;container-type:inline-size}
+.qk .ph{flex:none;margin-bottom:16px}.qk .stepper{margin:0}
+.qk>.block{flex:none;margin-bottom:12px}
+.qk-foot{flex:none;display:flex;gap:8px;align-items:center;padding:14px 0 16px}
+.qk-foot .btn{min-height:46px;padding-inline:20px}.qk-foot .btn.primary{min-width:148px}
+.qk-opts{flex:none;display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}.qk-opts .seg button{min-width:52px}
+.qk-shirts{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:max-content;gap:12px;overflow:auto;padding:2px}
+.qk-shirts button{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:0;padding:12px 0 18px;border:1px solid var(--line);border-radius:var(--r-l);background:var(--surface);color:var(--fg);transition:border-color .15s}
+.qk-shirts img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}
+.qk-shirts b{font-size:var(--t-lg);font-weight:600}
+.qk-shirts button:hover,.qk-tile:hover:not(:disabled),.qk-ways button:hover{border-color:var(--line-strong)}
+.qk-shirts button[aria-pressed="true"],.qk-tile[aria-pressed="true"],.qk-ways button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--accent-soft)}
+.qk-grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 392px;gap:16px}
+.a3-stage.qk-stage{height:100%;min-height:0}
+.qk-side{display:flex;flex-direction:column;gap:16px;overflow-y:auto;padding:16px}
+.qk-side>*{flex:none}
+.qk-side .seg[role="tablist"]{display:flex;flex-wrap:nowrap;justify-content:space-between}.qk-side .seg[role="tablist"] button{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.qk-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.qk-tile{display:grid;justify-items:center;align-content:start;gap:6px;padding:6px 4px 8px;border:1px solid var(--line);border-radius:var(--r-m);background:var(--surface);color:var(--fg);font-size:var(--t-xs);line-height:1.25}
+.qk-tile .a3-ic{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:var(--r-s)}
+.qk-tile>span{display:block}.qk-tile>span::first-letter{text-transform:uppercase}
+.qk-pals{grid-template-columns:repeat(6,minmax(0,1fr))}.qk-pals .qk-tile{padding:4px}
+.qk-say{display:grid;gap:12px}.qk-say .btn{justify-self:start}
+.qk-ways{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qk-ways button{display:grid;justify-items:center;gap:6px;padding:10px;border:1px solid var(--line);border-radius:var(--r-m);background:var(--surface);color:var(--fg);font-size:var(--t-sm)}
+.qk-ways svg{width:84px;height:62px}.qk-ways .b{fill:var(--surface-2);stroke:var(--muted);stroke-width:1.5;stroke-linejoin:round}.qk-ways .c{fill:var(--accent)}
+.qk-done{display:grid;gap:10px}.qk-done .btn{justify-content:flex-start;min-height:46px}.qk-done .block{margin:0 0 4px}
+.qk-check{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0;font-size:var(--t-sm);color:var(--muted)}
+@container (max-width:860px){.qk-grid{grid-template-columns:minmax(0,1fr);overflow:auto}.a3-stage.qk-stage{height:56vh;min-height:340px}.qk-side{overflow:visible}.qk-shirts{grid-template-columns:repeat(2,minmax(0,1fr))}.qk-shirts img{height:200px;object-fit:contain;flex:none}}

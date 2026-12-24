@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Icon from "../Icon";
 import InfoTip from "../InfoTip";
+import { AoWay, MotifIcon, Yarns } from "../garment/bits";
 import CheckPanel, { partName } from "../garment/CheckPanel";
 import ExportGarment from "../garment/ExportGarment";
 import KhoPanel from "../garment/KhoPanel";
@@ -19,8 +20,8 @@ import { fillPins, pinDiff, pinned, pinsOf } from "@/lib/knit/pins";
 import type { BackStyle, GaugeId } from "@/lib/knit/types";
 import { BODY_SIZES, makeBody } from "@/lib/garment/body";
 import { keyOf } from "@/lib/garment/bridge";
-import { drawMotif, paintBack, paintStitches } from "@/lib/garment/draw";
-import { BUILTIN, GAP, YARNS, cellsAt, centers, compose, fitOf, floats, freeBand, freshGarment, gridKey, motifOf, newItem, ratios, strayHand, wales, type Grid } from "@/lib/garment/garment";
+import { paintBack, paintStitches } from "@/lib/garment/draw";
+import { BUILTIN, GAP, cellsAt, centers, compose, fitOf, floats, freeBand, freshGarment, gridKey, motifOf, newItem, ratios, strayHand, wales, type Grid } from "@/lib/garment/garment";
 import { collarDoc, inspect, pieceDoc, type Fabric, type PartKey } from "@/lib/garment/fabric";
 import { StaleError } from "@/lib/knit/keep";
 import { copyGarment, isSaved, motifFromBlock, saveGarment, type Taken } from "@/lib/garment/kho";
@@ -37,15 +38,6 @@ const DRAG = "text/x-a3-motif"; // hoa văn đang kéo từ bảng bên sang áo
 type Side = "motif" | "photo" | "kho" | "fit";
 const TABS: [Side, string][] = [["motif", "Hoa văn"], ["photo", "Từ ảnh"], ["kho", "Kho"], ["fit", "Áo, người"]];
 
-function MotifIcon({ m, colors, ground }: { m: VecMotif; colors: string[]; ground: string }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => { if (ref.current) drawMotif(ref.current, m, colors, ground); }, [m, colors, ground]);
-  return <canvas ref={ref} className="a3-ic" aria-hidden="true" />;
-}
-function Yarns({ label, value, onPick }: { label: string; value: string; onPick: (c: string) => void }) {
-  const t = useT(), list = YARNS.some(([h]) => h === value) || !value ? YARNS : [[value, "Màu đang dùng"] as [string, string], ...YARNS];
-  return <div className="a3-yarns" role="group" aria-label={label}>{list.map(([h, n]) => <button key={h} type="button" title={t(n)} aria-label={t(n)} aria-pressed={h === value} style={{ background: h }} onClick={() => onPick(h)} />)}</div>;
-}
 /** Hoa văn từ ảnh: báo khi quá nhỏ cho cỡ kim, và phóng tới cỡ đủ nét. */
 function Fit({ it, m, set, onGrow }: { it: Item; m: VecMotif; set: PieceSet | null; onGrow: (scale: number) => void }) {
   const t = useT();
@@ -471,7 +463,7 @@ export default function GarmentView() {
   return (
     <section className="view a3">
       <div className="ph">
-        <div><h1 tabIndex={-1}>{t("Áo 3D")} <span className="pill warn">{t("Thử nghiệm")}</span></h1></div>
+        <div className="ao-head"><h1 tabIndex={-1}>{t("Áo 3D")} <span className="pill warn">{t("Thử nghiệm")}</span></h1><AoWay way="detail" onPick={() => go("ao-3d/nhanh")} /></div>
         <div className="ph-act">
           <button className="btn" disabled={!past.length} onClick={undo} aria-label={t("Hoàn tác")} title={t("Hoàn tác")}><Icon n="undo" /></button>
           <button className="btn" disabled={!future.length} onClick={redo} aria-label={t("Làm lại")} title={t("Làm lại")}><Icon n="redo" /></button>

@@ -8,7 +8,7 @@ function BrandMark() {
   // eslint-disable-next-line @next/next/no-img-element
   return <span className="mark"><img src="/brand/knitai-mark.png" alt="" /></span>;
 }
-import { AppProvider, useApp, useHashRoute, type Route } from "./store";
+import { AppProvider, go, useApp, useHashRoute, type Route } from "./store";
 import LibraryView from "./views/LibraryView";
 import DatItemView from "./views/DatItemView";
 import WizardView from "./views/WizardView";
@@ -16,12 +16,13 @@ import ProcessingView from "./views/ProcessingView";
 import VariantsView from "./views/VariantsView";
 import StudioView from "./views/StudioView";
 import GarmentView from "./views/GarmentView";
+import QuickView from "./views/QuickView";
 import ExportView from "./views/ExportView";
 import SettingsView from "./views/SettingsView";
 import SizeTableView from "./views/SizeTableView";
 import PlacesView from "./views/PlacesView";
 import { SETTINGS } from "./SetTabs";
-import { HELP } from "./help";
+import { HELP, QUICK_HELP } from "./help";
 import Guide, { openGuide } from "./Guide";
 import { API_URL } from "@/lib/api";
 import { LangProvider, useLang } from "@/lib/i18n";
@@ -34,6 +35,18 @@ const TITLES: Record<Route, string> = {
 const THEMES: [Theme, string][] = [["auto", "Theo máy"], ["light", "Sáng"], ["dark", "Tối"]];
 const THEME_ICON: Record<Theme, string> = { auto: "screen", light: "sun", dark: "moon" };
 const NAVMAP: Partial<Record<Route, Route>> = { "dang-tao": "tao-moi", "phuong-an": "tao-moi" };
+
+const AO_WAY = "knitai.ao3d";
+const garmentHome = () => { try { return window.localStorage.getItem(AO_WAY) === "chi-tiet" ? "ao-3d" : "ao-3d/nhanh"; } catch { return "ao-3d/nhanh"; } };
+
+/** Lần đầu mở app trên máy này (chưa có gì dở): vào thẳng Áo 3D, cách Từng bước. */
+function firstOpen(): boolean {
+  try {
+    const k = "knitai.opened", first = !window.localStorage.getItem(k);
+    window.localStorage.setItem(k, "1");
+    return first && !window.location.hash;
+  } catch { return false; }
+}
 
 function Shell() {
   const { route, parts } = useHashRoute();
@@ -55,6 +68,18 @@ function Shell() {
     return () => window.removeEventListener("keydown", h);
   }, []);
 
+  const landed = useRef(false), empty = !app.doc && !app.garment;
+  useEffect(() => {
+    if (!app.ready || landed.current) return;
+    landed.current = true;
+    if (firstOpen() && empty) go("ao-3d/nhanh/1", true);
+  }, [app.ready, empty]);
+
+  // Áo 3D có hai cách làm; bấm mục Áo 3D thì về cách dùng lần trước, lần đầu là Từng bước.
+  const quick = route === "ao-3d" && parts[1] === "nhanh";
+  useEffect(() => { if (route === "ao-3d") try { window.localStorage.setItem(AO_WAY, quick ? "nhanh" : "chi-tiet"); } catch { /* trình duyệt chặn lưu */ } }, [route, quick]);
+  const toGarment = (e: React.MouseEvent) => { e.preventDefault(); if (route !== "ao-3d") go(garmentHome()); };
+
   const studioActive = route === "studio" && parts[1] !== "dat" && !!app.doc;
   const nav: [Route, string, string, string][] = [
     ["thu-vien", "lib", t("Thư viện mẫu"), t("Mẫu của xưởng")],
@@ -73,7 +98,7 @@ function Shell() {
     const g = groups[r];
     return g ? <div className={"navgrp" + (first ? "" : " sep")}>{t(g)}</div> : null;
   };
-  const help = HELP[route];
+  const help = quick ? QUICK_HELP : HELP[route];
   // AG-097: nhãn ngắn cho thanh dưới 6 cột ở màn hẹp (nhãn dài gập 2–3 dòng, bị cắt đáy)
   const bnavLabel: Record<string, string> = {
     "thu-vien": t("Thư viện"), "tao-moi": t("Tạo mới"), studio: "Studio", "ao-3d": t("Áo 3D"), xuat: t("Xuất"),
@@ -87,7 +112,7 @@ function Shell() {
           {nav.map(([r, ic, label, sub], i) => (
             <Fragment key={r}>
               {grp(r, i === 0)}
-              <a href={"#" + r} title={sub} aria-current={navKey === r ? "page" : undefined}><Icon n={ic} /><span>{label}{live[r] && <small>{sub}</small>}</span></a>
+              <a href={"#" + r} onClick={r === "ao-3d" ? toGarment : undefined} title={sub} aria-current={navKey === r ? "page" : undefined}><Icon n={ic} /><span>{label}{live[r] && <small>{sub}</small>}</span></a>
             </Fragment>
           ))}
           <div className="navgrp sep" aria-hidden="true" />
@@ -126,12 +151,12 @@ function Shell() {
           </div>
         )}
         {app.ready && <>
-          {route === "thu-vien" && (parts[1] === "dat" && parts[2] ? <DatItemView key={parts[2]} id={decodeURIComponent(parts[2])} /> : <LibraryView key={parts[1] ?? ""} kho={parts[1] === "kho"} />)}
+          {route === "thu-vien" && (parts[1] === "dat" && parts[2] ? <DatItemView key={parts[2]} id={decodeURIComponent(parts[2])} /> : <LibraryView key={parts[1] ?? ""} kho={parts[1] === "kho"} ao={parts[1] === "ao"} />)}
           {route === "tao-moi" && <WizardView stepParam={parts[1]} />}
           {route === "dang-tao" && <ProcessingView />}
           {route === "phuong-an" && <VariantsView />}
           {route === "studio" && (parts[1] === "dat" && parts[2] ? <DatItemView key={parts[2]} id={decodeURIComponent(parts[2])} /> : <StudioView />)}
-          {route === "ao-3d" && <GarmentView />}
+          {route === "ao-3d" && (quick ? <QuickView stepParam={parts[2]} /> : <GarmentView />)}
           {route === "xuat" && <ExportView />}
           {route === "cai-dat" && <SettingsView />}
           {route === "bang-size" && <SizeTableView />}
@@ -141,7 +166,7 @@ function Shell() {
 
       <nav className="bnav" aria-label={t("Màn hình")}>
         {nav.map(([r, ic, label]) => (
-          <a key={r} href={"#" + r} aria-current={navKey === r ? "page" : undefined} title={label}><Icon n={ic} /><span>{bnavLabel[r] ?? label}</span></a>
+          <a key={r} href={"#" + r} onClick={r === "ao-3d" ? toGarment : undefined} aria-current={navKey === r ? "page" : undefined} title={label}><Icon n={ic} /><span>{bnavLabel[r] ?? label}</span></a>
         ))}
       </nav>
 

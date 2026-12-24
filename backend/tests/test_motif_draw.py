@@ -52,6 +52,20 @@ def test_pictograms_cover_common_subjects():
     assert md.find_pictogram("ô vuông") is None  # "ô" một chữ không khớp cái ô (dễ nhầm caro)
 
 
+@pytest.mark.parametrize("word,pid", [("con rồng", "rong"), ("rồng", "rong"), ("con rong", "rong"), ("chim công", "cong"),
+                                      ("đại bàng", "daibang"), ("con ong", "ong"), ("con tôm", "tom"), ("dragon", "rong")])
+def test_new_animals_are_drawn_offline(word, pid):
+    assert md.find_pictogram(word).id == pid
+    for gauge in ("7G", "12G"):
+        r = draw.draw(word, gauge=gauge, use_model=False)
+        assert r["via"] == "dung_san" and r["ok"] and not r["notes"], (word, gauge, r)
+
+
+@pytest.mark.parametrize("phrase", ["áo rộng", "ông già noel", "đường cong"])
+def test_short_animal_names_need_their_accents(phrase):
+    assert md.find_pictogram(phrase) is None
+
+
 def test_tie_down_breaks_long_floats_on_wrapped_row():
     row = np.array([[1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1]])  # nền trôi 0, sợi 1 trôi 11 (và qua mối nối)
     out, n = md.tie_down(row, 4)

@@ -27,6 +27,7 @@ export interface GaugeInfo {
   maxColors: number; // giới hạn cứng màu/hàng (số cò)
   colorsDefault: number;
   minCluster: number;
+  yarnNm?: [number, number, string][]; // chi số sợi Nm gợi ý: từ, đến, nguồn
   pending: boolean;
   products: string[];
 }

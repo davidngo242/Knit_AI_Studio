@@ -38,6 +38,11 @@
       ],
       "products": ["Áo len dày", "Khăn quàng", "Mũ len", "Mảnh thân Jacquard"],
       "yarn_types": ["Len lông cừu dày", "Acrylic to", "Chenille"],
+      "yarn_count_nm": {
+        "ranges": [{ "from": 4.5, "to": 7, "by": "Stoll" }, { "from": 10, "to": 17, "by": "Abtex" }],
+        "pending_workshop": true,
+        "source": "Stoll 223788_01 (nfc.stoll.com) và Abtex (abtexintl.net/yarn-count-for-knitting-gauge). Hai nguồn khác nhau nên chỉ ở mức Tin, chờ sợi thật của xưởng"
+      },
       "density_per_10cm": {
         "wales": 28,
         "courses": 40,
@@ -113,6 +118,11 @@
       ],
       "products": ["Áo dệt kim mỏng", "Bo cổ polo sọc/chữ/logo", "Bo tay"],
       "yarn_types": ["Cotton chải kỹ", "Visco", "Rayon", "Polyester mảnh", "Len mỏng"],
+      "yarn_count_nm": {
+        "ranges": [{ "from": 10, "to": 18, "by": "Stoll" }, { "from": 18, "to": 30, "by": "Abtex" }],
+        "pending_workshop": true,
+        "source": "Stoll 223788_01 (nfc.stoll.com) và Abtex (abtexintl.net/yarn-count-for-knitting-gauge). Hai nguồn khác nhau nên chỉ ở mức Tin, chờ sợi thật của xưởng"
+      },
       "density_per_10cm": {
         "wales": 47,
         "courses": 67,

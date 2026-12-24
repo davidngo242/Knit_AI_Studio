@@ -2,7 +2,7 @@
 import type { TFn } from "@/lib/i18n";
 import { listProjects, type ProjectSummary } from "@/lib/api";
 import { openDoc, settle } from "@/lib/knit/docio";
-import { computeGrid } from "@/lib/knit/engine";
+import { computeGrid, isTuck } from "@/lib/knit/engine";
 import { say } from "@/lib/knit/handwork";
 import { kitOf, kitQuery, kitTags, savedParts } from "@/lib/knit/kitSet";
 import { pinDiff, pinned } from "@/lib/knit/pins";
@@ -63,6 +63,8 @@ export function sameFace(a: Doc, b: Doc, whole = false): boolean {
   }
   return true;
 }
+/** Bỏ mũi bắt sợi máy tự chèn: dựng lại từ áo thì máy chèn thêm ở sợi dài của nét vẽ tay, không phải bản vẽ khác đi. */
+const noAutoTuck = (d: Doc): Doc => ({ ...d, sedits: d.sedits.filter((e) => !isTuck(e[2]) || e[3]) });
 /** Mảnh chưa sửa gì kể từ lúc mở từ áo. */
 const plainPiece = (d: Doc, now: GaugeInfo, t: T, whole = false): Promise<boolean> => openPiece(d.P.garment!, wornKey(d.P)!, now, null, t).then((o) => sameFace(d, o.doc, whole), () => false);
 /** Màu nhiều mũi nhất của dải bo, và số mũi khác màu đó. */
@@ -82,7 +84,7 @@ export async function openWorn(g: Garment, key: PartKey, gauges: Record<GaugeId,
   if (!row) return { ...made, doc: tag(made.doc, { ...made.doc, tags: kitTags(made.doc.tags, ref) }), garment: g, row, dirty: true, note: "" };
   const { item: was, mark, note } = settle(await openDoc(row.id, gauges), confirm, t, row.name);
   const kept: Worn = { doc: was, garment: g, stray: 0, row, dirty: mark, note };
-  if (sameFace(was, made.doc)) return kept;
+  if (sameFace(was, made.doc) || sameFace(noAutoTuck(was), noAutoTuck(made.doc))) return kept;
   const plain = !!was.P.garment && await plainPiece(was, now, t);
   if (!plain && !live) { // áo chưa có phần sửa riêng của mảnh này: đưa lên luôn
     const sent = await sendWorn(was, g, now, t).catch(() => null);

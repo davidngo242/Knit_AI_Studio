@@ -269,6 +269,7 @@ export const EN: Record<string, string> = {
   "Thu gọn: chỉ mảnh vẽ trước, size gốc": "Collapse: first piece only, base size",
   "Tô vùng dừng ở {n} ô (giới hạn mỗi lần tô). Bấm tô tiếp vào phần còn lại.": "Fill stopped at {n} cells (limit per fill). Click again on the rest to keep filling.",
   "Xem tất cả mẫu": "View all patterns",
+  "Tất cả mẫu": "All patterns", "Xem các mảnh": "View pieces", "Xem các mảnh của {name}": "View the pieces of {name}",
   "Xem đủ {n} mảnh, size S–XL ({c} ô)": "Show all {n} pieces, sizes S–XL ({c} cells)",
   "{p} 12G: bấm Tiếp tục để xem bộ mảnh": "{p} 12G: press Continue to see the pieces",
   "Áo cổ tròn 12G": "12G crew-neck sweater",

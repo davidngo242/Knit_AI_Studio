@@ -30,6 +30,27 @@ export function savedParts(rows: ProjectSummary[], kit: string, size: number): M
   return out;
 }
 
+/** Một ô ở Thư viện: một mẫu, hoặc các mảnh đã lưu của cùng một áo (kit khác null). */
+export interface Shelf { kit: string | null; rows: ProjectSummary[] }
+const PART_ORDER = ["body", "front", "back", "sleeve"];
+/** Gom theo nhãn áo, giữ thứ tự danh sách (áo đứng ở chỗ mảnh đầu tiên gặp). Chỉ đổi cách hiện, không đụng mẫu đã lưu. */
+export function shelve(rows: ProjectSummary[]): Shelf[] {
+  const out: Shelf[] = [], by = new Map<string, Shelf>();
+  for (const row of rows) {
+    const kit = (row.kind ?? "app") === "app" ? kitOf(row.tags)?.kit : undefined, had = kit ? by.get(kit) : undefined;
+    if (had) { had.rows.push(row); continue; }
+    const s: Shelf = { kit: kit ?? null, rows: [row] };
+    if (kit) by.set(kit, s);
+    out.push(s);
+  }
+  const rank = (row: ProjectSummary) => { const r = kitOf(row.tags)!, i = PART_ORDER.indexOf(r.part); return (i < 0 ? PART_ORDER.length : i) * 100 + r.size; };
+  for (const s of out) {
+    if (s.rows.length < 2) s.kit = null; // áo mới có một mảnh: hiện như mẫu thường
+    else s.rows.sort((a, b) => rank(a) - rank(b));
+  }
+  return out;
+}
+
 export const isBand = (part: KitPart, size: number): boolean => part.reqs[size].kind === "band";
 /** Mảnh đang mở ở mẫu này. */
 export const openPart = (sh: PieceShape): KitPart => sh.parts.find((p) => p.id === sh.part)!;

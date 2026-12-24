@@ -167,6 +167,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
 .card .thumb{transition:transform .25s ease-out}
 .card:hover .thumbbtn .thumb{transform:scale(1.03)}
 .card .thumbbtn{border:0;padding:0;background:var(--thumb);display:block;width:100%}
+.card.kit .thumbbtn{box-shadow:6px -6px 0 -1px var(--line)} /* nhiều mảnh của một áo xếp chồng */
 .thumb{display:block;width:100%;height:264px;padding:26px 22px;object-fit:contain;background:var(--thumb);border-radius:var(--r-l)}
 .card .body{padding:12px 2px 0;display:flex;flex-direction:column;gap:6px;font-size:13px;flex:1}
 .card .body b{font-size:15px;font-weight:600}

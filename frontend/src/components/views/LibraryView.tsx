@@ -5,7 +5,7 @@ import Icon from "../Icon";
 import { askNewWizard, freshWz, go, startNewWizard, useApp } from "../store";
 import { deleteProject, getProject, listProjects, type LibSource, type ProjectSummary, errorText } from "@/lib/api";
 import { docFromRecord, openDoc, seedLibrary, settle } from "@/lib/knit/docio";
-import { isKitTag } from "@/lib/knit/kitSet";
+import { isKitTag, kitOf, shelve } from "@/lib/knit/kitSet";
 import { claimProject } from "@/lib/knit/lock";
 import { copyGarment, isSaved, openGarment } from "@/lib/garment/kho";
 import { LIB_SEEDS, PIECES, PRODUCTS, locatePiece, pieceOf } from "@/lib/knit/constants";
@@ -51,6 +51,7 @@ export default function LibraryView({ kho = false, ao = false }: { kho?: boolean
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [del, setDel] = useState<ProjectSummary | null>(null);
+  const [openKit, setOpenKit] = useState<string | null>(null); // đang xem các mảnh của một áo
   const [reload, setReload] = useState(0);
   const seeded = useRef(false);
   const firstLook = useRef(true); // chưa có mẫu dệt đạt nào thì lần mở đầu cho xem tất cả, không để màn trống
@@ -74,6 +75,12 @@ export default function LibraryView({ kho = false, ao = false }: { kho?: boolean
         if (firstLook.current && alive) {
           firstLook.current = false;
           if (!rows.length && src === "ok") { setSrc("all"); return; }
+        }
+        // Lọc hay tìm trúng một mảnh thì vẫn đưa đủ các mảnh của áo đó
+        const kits = new Set(rows.flatMap((r) => kitOf(r.tags)?.kit ?? []));
+        if (kits.size && (q.trim() || gf !== "all")) {
+          const hit = new Set(rows.map((r) => r.id));
+          rows = (await listProjects("", "all", sort, src)).filter((r) => hit.has(r.id) || kits.has(kitOf(r.tags)?.kit ?? ""));
         }
         if (alive) { setItems(rows); setErr(""); }
       } catch (e) {
@@ -155,6 +162,10 @@ export default function LibraryView({ kho = false, ao = false }: { kho?: boolean
     toast(t("Chọn một mẫu đã dệt đạt rồi bấm Mở"));
   };
   const filtered = !!q.trim() || gf !== "all" || src !== "all";
+  const shelves = shelve(items ?? []);
+  const inKit = openKit ? (items ?? []).filter((r) => kitOf(r.tags)?.kit === openKit) : [];
+  const cards = inKit.length ? shelve(inKit).flatMap((s) => s.rows.map((r) => ({ kit: null, rows: [r] }))) : shelves;
+  const kitName = (rows: ProjectSummary[]) => rows[0].name.split(" · ")[0];
 
   return (
     <section className="view page">
@@ -194,9 +205,34 @@ export default function LibraryView({ kho = false, ao = false }: { kho?: boolean
 
       {items && (
         <>
-          <p className="muted" style={{ fontSize: 13, margin: "0 0 10px" }}>{items.length ? (filtered ? t("{n} mẫu khớp bộ lọc", { n: items.length }) : t("{n} mẫu", { n: items.length })) : ""}</p>
+          {inKit.length ? (
+            <div className="row" style={{ margin: "0 0 10px", alignItems: "center" }}>
+              <button type="button" className="btn sm" onClick={() => setOpenKit(null)}>← {t("Tất cả mẫu")}</button>
+              <b>{kitName(shelve(inKit)[0].rows)}</b><span className="muted" style={{ fontSize: 13 }}>{t("{n} mảnh", { n: inKit.length })}</span>
+            </div>
+          ) : <p className="muted" style={{ fontSize: 13, margin: "0 0 10px" }}>{cards.length ? (filtered ? t("{n} mẫu khớp bộ lọc", { n: cards.length }) : t("{n} mẫu", { n: cards.length })) : ""}</p>}
           <div className="lib">
-            {items.map((it) => (
+            {cards.map(({ kit, rows }) => {
+              const it = rows[0];
+              if (kit) {
+                const name = kitName(rows), see = () => setOpenKit(kit);
+                const gaugesIn = [...new Set(rows.map((r) => r.gauge))].join(" + ");
+                return (
+                  <article className="card kit" key={"bo:" + kit}>
+                    <button className="thumbbtn" aria-label={t("Xem các mảnh của {name}", { name })} onClick={see}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img className="thumb" src={it.thumb} alt="" />
+                    </button>
+                    <div className="body">
+                      <div className="card-h"><b>{name}</b><span className={"pill " + (rows.every((r) => r.status === "Đã xuất") ? "ok" : "info")}>{rows.every((r) => r.status === "Đã xuất") ? t("Đã xuất") : t("Nháp")}</span></div>
+                      <span className="meta one" title={it.customer || undefined}>{it.customer ? it.customer + " · " : ""}{t("{n} mảnh", { n: rows.length })}</span>
+                      <span className="meta">{gaugesIn} · {fmtDate(Math.max(...rows.map((r) => r.updated)), loc)}</span>
+                      <div className="acts"><button className="btn sm primary" onClick={see}>{t("Xem các mảnh")}</button></div>
+                    </div>
+                  </article>
+                );
+              }
+              return (
               <article className="card" key={it.id}>
                 <button className="thumbbtn" aria-label={it.kind === "garment" ? t("Mở {name} ở Áo 3D", { name: it.name }) : t("Mở {name} trong Studio", { name: it.name })} onClick={() => open(it, false)} disabled={busy === it.id}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -214,7 +250,8 @@ export default function LibraryView({ kho = false, ao = false }: { kho?: boolean
                   </div>
                 </div>
               </article>
-            ))}
+              );
+            })}
           </div>
           {!items.length && (
             <div className="empty"><span className="ring"><Icon n="search" /></span><h2>{t("Không có mẫu khớp")}</h2>

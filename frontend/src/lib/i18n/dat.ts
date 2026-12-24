@@ -71,6 +71,11 @@ const RULES: [RegExp, string][] = ([
   [`Cò kéo sợi qua khe trống từ ${N} kim trở lên \\(K11, ngưỡng sổ tay Hengqiang\\)`, "A carrier pulls yarn across an open gap of $1 needles or more (K11, Hengqiang manual limit)"],
   ["Hai mũi bắt sợi liền nhau, dễ thủng vải", "Two tucks side by side, the fabric may get holes"],
   ["Mũi bắt sợi khác giường với vòng của kim, phải chuyển mũi thêm \\(kim mã 1 dùng 11, kim mã 2 dùng 12\\)", "The tuck is on another bed than the needle's loop and needs an extra transfer (code 1 needles use 11, code 2 needles use 12)"],
+  [`Giảm kim cách nhau dưới ${N} hàng, mép dễ bị rút ngắn`, "Decreases less than $1 rows apart, the edge may pull short"],
+  [`Giảm kim cách nhau dưới ${N} hàng, mép dễ bị rút ngắn, có chỗ giảm ${N} kim một lần \\(nên tối đa ${N}\\)`, "Decreases less than $1 rows apart, the edge may pull short; some take $2 needles at once (at most $3 advised)"],
+  [`Bo 2×2 rộng ${N} kim, không chia hết cho 4 nên hai mép lệch gân: đổi thành ${N} hoặc ${N} kim`, "The 2×2 rib is $1 needles wide, not a multiple of 4, so its edges do not match: change it to $2 or $3 needles"],
+  [`Bo 2×1 rộng ${N} kim, không phải bội của 3 cộng 2 nên hai mép lệch gân: đổi thành ${N} hoặc ${N} kim`, "The 2×1 rib is $1 needles wide, not a multiple of 3 plus 2, so its edges do not match: change it to $2 or $3 needles"],
+  [`Chi số sợi tham khảo cho máy (\\d+G), Nm: ${ANY}\\. Hai nguồn khác nhau, dệt miếng thử trước`, "Yarn count for the $1 machine, Nm: $2. The two sources differ, so knit a swatch first"],
   [`Đường cổ cắt vào hình ${ANY}, mất ${N} mũi`, "The neckline cuts into $1: $2 stitches lost"],
   // Bộ xuất .DAT (backend/engine/dat_layers.py)
   [`Lớp mũi có mã ${ANY} chưa có trong bảng mã, chưa xuất được\\. Đổi các mũi này trong Studio`, "The stitch layer has codes $1 that are not in the code table, so it cannot be exported. Change these stitches in Studio"],

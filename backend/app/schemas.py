@@ -66,6 +66,22 @@ class UsableNeedles(BaseModel):
         return self.last - self.first + 1
 
 
+class YarnCountRange(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    from_: float = Field(alias="from", gt=0)
+    to: float = Field(gt=0)
+    by: str
+
+
+class YarnCount(BaseModel):
+    """Chi số sợi (Nm) nguồn ngoài gợi ý cho cỡ kim, mỗi nguồn một khoảng. Chỉ để nhắc."""
+
+    ranges: list[YarnCountRange]
+    pending_workshop: bool = True
+    source: str = ""
+
+
 class MachinePreset(BaseModel):
     id: str
     label: str
@@ -74,6 +90,7 @@ class MachinePreset(BaseModel):
     needle_pitch_mm: float = Field(gt=0)
     products: list[str] = []
     yarn_types: list[str] = []
+    yarn_count_nm: YarnCount | None = None
     density_per_10cm: Density
     bed_needles: RangedValue | None = None
     usable_needles: UsableNeedles | None = None

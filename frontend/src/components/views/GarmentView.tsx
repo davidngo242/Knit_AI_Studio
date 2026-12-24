@@ -9,6 +9,7 @@ import CheckPanel, { partName, tally } from "../garment/CheckPanel";
 import ExportGarment from "../garment/ExportGarment";
 import GarmentMenu from "../garment/GarmentMenu";
 import KhoPanel from "../garment/KhoPanel";
+import PalettePicker from "../garment/PalettePicker";
 import PersonPanel from "../garment/PersonPanel";
 import PhotoPanel from "../garment/PhotoPanel";
 import { BackPicker, NeckPicker } from "../garment/StylePanel";
@@ -27,6 +28,7 @@ import { paintBack, paintStitches } from "@/lib/garment/draw";
 import { GAP, cellsAt, centers, compose, dropBelowNeck, fitOf, floats, freeBand, freshGarment, gridKey, motifOf, neckLoss, newItem, ratios, strayHand, wales, type Grid } from "@/lib/garment/garment";
 import { collarDoc, inspect, pieceDoc, type Fabric, type PartKey } from "@/lib/garment/fabric";
 import { StaleError } from "@/lib/knit/keep";
+import { applyPalette } from "@/lib/garment/palettes";
 import { copyGarment, isSaved, motifFromBlock, saveGarment, type Taken } from "@/lib/garment/kho";
 import { densityAsk, hemOnly, isSynced, openWorn, sendPiece, sentNote, specOf, strayNote } from "@/lib/garment/link";
 import { claimProject } from "@/lib/knit/lock";
@@ -477,7 +479,7 @@ export default function GarmentView() {
   return (
     <section className="view a3">
       <div className="ph">
-        <div className="ao-head"><h1 tabIndex={-1}>{t("Áo 3D")} <span className="pill warn">{t("Thử nghiệm")}</span></h1><AoWay way="detail" onPick={() => go("ao-3d/nhanh")} />
+        <div className="ao-head"><h1 tabIndex={-1}>{t("Áo 3D")}</h1><AoWay way="detail" onPick={() => go("ao-3d/nhanh")} />
           <GarmentMenu g={g} online={online} gauges={gauges} saved={saved} busy={busy || !set} onName={(name) => change((a) => ({ ...a, name }), false)} onSaveAs={() => save(true)} onNew={renew} onOpen={replace} onNote={app.toast} /></div>
         <div className="ph-act">
           <button className="btn" disabled={!past.length} onClick={undo} aria-label={t("Hoàn tác")} title={t("Hoàn tác")}><Icon n="undo" /></button>
@@ -540,6 +542,7 @@ export default function GarmentView() {
           <div className="a3-tabs" role="tablist" aria-label={t("Bảng chỉnh")}>{TABS.map(([k, n, icon]) => <button key={k} type="button" role="tab" aria-selected={side === k} onClick={() => setSide(k)}><Icon n={icon} />{t(n)}
             {k === "knit" && fresh && sum.bad + sum.look > 0 && <em className={sum.bad ? "err" : "warn"} aria-label={sum.bad ? t("{n} mục Đỏ", { n: sum.bad }) : t("{n} mục Vàng", { n: sum.look })}>{sum.bad || sum.look}</em>}</button>)}</div>
           {side === "shirt" && <>
+            <div className="a3-f"><b>{t("Bộ phối màu")}</b><PalettePicker g={g} onPick={(p) => change((a) => applyPalette(a, p))} /></div>
             <div className="a3-f"><b>{t("Màu áo")}</b><Yarns label={t("Màu áo")} value={g.ground} onPick={(ground) => change((a) => ({ ...a, ground }))} /></div>
             <div className="a3-f"><b>{t("Kiểu cổ")} <InfoTip text={t("Bo cổ dệt rời, bo 1×1, rồi may vào cổ. Độ sâu cổ và cỡ bo là số tạm, chờ xưởng.")} /></b><NeckPicker value={neck.kind} onPick={pickNeck} />
               {cuts.length > 0 && <div className="block warn" role="status"><Icon n="alert" /><span style={{ flex: 1 }}>{neckText(cuts, t)}</span>{cuts.some((c) => c.down) && <button type="button" className="btn sm" onClick={fixNeck}>{t("Dời xuống")}</button>}</div>}</div>

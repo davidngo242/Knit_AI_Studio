@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
-import { BUILTIN } from "@/lib/garment/garment";
+import { BUILTIN, freshGarment, motifOf, newItem } from "@/lib/garment/garment";
 import { motifFromBlock } from "@/lib/garment/kho";
 import { NECK_STYLES } from "@/lib/garment/pieces";
-import { dye, freshQuick, PALETTES, pictureOf, place, type Quick, quickStarted, reach, recolor, saidColors, tidy, withNeckKind } from "@/lib/garment/quick";
+import { applyPalette, PALETTES, wearing } from "@/lib/garment/palettes";
+import { colorsOf, freshQuick, pictureOf, place, type Quick, quickStarted, reach, recolor, saidColors, tidy, wearPalette, withNeckKind } from "@/lib/garment/quick";
 
 const motif = (id: string) => BUILTIN.find((m) => m.id === id)!;
 const withMotif = (id: string): Quick => { const q = freshQuick(); return { ...q, src: id, g: place(q.g, motif(id), q.ink) }; };
@@ -45,9 +46,31 @@ test("Đổi màu trùng màu bên kia thì hai màu đổi chỗ, hình không 
     assert.equal(next.g.ground, ink);
     assert.equal(pictureOf(next.g)!.it.colors[0], ground);
   }
-  for (const [name, a, b] of PALETTES) {
-    const c = dye(q, a, b);
-    assert.notEqual(c.g.ground, pictureOf(c.g)!.it.colors[0], name);
+});
+
+test("Bộ phối màu đổi cả áo, bo cổ, hoa văn trong một lần; lùi lại được", () => {
+  const q = withMotif("tim");
+  for (const p of PALETTES) {
+    const c = wearPalette(q, p);
+    assert.deepEqual([c.g.ground, c.g.neck?.color ?? c.g.ground, pictureOf(c.g)!.it.colors[0], c.ink[0]], [p.ground, p.neck, p.ink[0], p.ink[0]], p.name);
+    assert.equal(wearing(c.g), p);
+    assert.equal(new Set([p.ground, ...p.ink]).size, 4, p.name);
+    const back = colorsOf({ ...c, g: { ...c.g, items: [{ ...c.g.items[0], y: 33 }] } }, q);
+    assert.deepEqual([back.g.ground, back.g.neck?.color, back.ink, back.g.items[0].colors, back.g.items[0].y], [q.g.ground, undefined, q.ink, q.g.items[0].colors, 33]);
+  }
+  assert.equal(wearing(q.g), undefined);
+});
+
+test("Bộ phối màu: hình cùng màu vẫn cùng màu, màu khác nhau không bị gộp, chỗ xóa về nền giữ nguyên", () => {
+  const colors = ["#111111", "#222222", "#333333", "#444444", "#555555", "#8e2430", ""], a = freshGarment();
+  const many = { id: "nhieu", name: "x", w: 7, h: 1, rows: ["1234567"], layers: colors.map((color) => ({ color, loops: [] })) };
+  const g = { ...a, lib: { nhieu: many }, items: [...a.items, newItem("nhieu")] };
+  for (const p of PALETTES) {
+    const n = applyPalette(g, p), got = n.items[2].colors;
+    assert.equal(new Set(n.items.slice(0, 2).flatMap((i) => i.colors)).size, new Set(a.items.flatMap((i) => motifOf(a, i.src)!.layers.map((l) => l.color))).size);
+    assert.equal(new Set(got.slice(0, 5)).size, 5);
+    assert.ok(!got.slice(0, 5).includes(p.ground));
+    assert.deepEqual(got.slice(5), [p.ground, ""]);
   }
 });
 

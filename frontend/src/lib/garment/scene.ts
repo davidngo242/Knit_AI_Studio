@@ -48,6 +48,7 @@ export class GarmentScene {
   private left = 0;
   private next: { set: PieceSet; body: Body; sim: Sim; left: number } | null = null;
   private need = true;
+  private flip = false;
   private heat = false;
   private hot = false;
   private ground = "#888888";
@@ -155,7 +156,7 @@ export class GarmentScene {
   paint(all: Record<TexId, Swatch>, ground: string) {
     this.ground = ground;
     for (const id of Object.keys(all) as TexId[]) {
-      const gr = all[id], key = gridKey(gr.g, gr.W) + gr.pal.join() + gr.hem + (gr.st ? gridKey(gr.st.flat(), gr.W) : "");
+      const gr = all[id], key = gridKey(gr.g, gr.W) + gr.pal.join() + gr.hem + (gr.st ? gridKey(gr.st.flat(), gr.W) : "") + (gr.back ?? "");
       if (this.keys[id] === key) continue;
       this.keys[id] = key;
       this.yarn[id].load(gr);
@@ -164,6 +165,8 @@ export class GarmentScene {
     this.need = true;
   }
 
+  /** Lộn trái áo để xem mặt trong vải. */
+  setInside(on: boolean) { this.flip = on; for (const y of Object.values(this.yarn)) y.inside(on); this.mark(this.boxes); }
   setHeat(on: boolean) { this.heat = on; if (this.sim) this.sync(); }
   turn(angle: number) { this.orbit.to = angle + Math.round((this.orbit.a - angle) / 360) * 360; this.need = true; }
   spin(da: number, de: number, soft = false) {
@@ -180,6 +183,8 @@ export class GarmentScene {
   }
   /** Độ cao (cm) của điểm trên trục áo dưới con trỏ. */
   heightAt(clientY: number) { const b = this.canvas.getBoundingClientRect(); return this.look.y + (.5 - (clientY - b.top) / b.height) * 2 * Math.tan(Math.PI / 12) * this.orbit.d; }
+  /** Lại gần đủ để thấy từng mũi, ở độ cao `y` (cm từ vai xuống). */
+  near(y: number) { this.orbit.dto = Math.min(this.orbit.dto, 78); this.lookTo = -y; this.need = true; }
   /** Về góc nhìn lúc mở. */
   home() { this.turn(HOME.a); this.orbit.e = HOME.e; this.orbit.dto = HOME.d; this.lookTo = HOME.y; this.need = true; }
   /** Xoay tới một mảnh; bo cổ thì lại gần. */
@@ -192,7 +197,10 @@ export class GarmentScene {
   /** Đóng khung vùng đang chọn trên từng mảnh. */
   mark(boxes: Partial<Record<TexId, Box>>) {
     this.boxes = boxes;
-    for (const id of Object.keys(this.yarn) as TexId[]) this.yarn[id].frame(boxes[id] ?? null);
+    for (const id of Object.keys(this.yarn) as TexId[]) {
+      const b = boxes[id], o = this.flip && b && id !== "collar" && this.set?.out[id];
+      this.yarn[id].frame(b ? (o ? [o.widest - b[2], b[1], o.widest - b[0], b[3]] : b) : null);
+    }
     this.need = true;
   }
   /** Cởi áo để xem người và các vòng đo; null = mặc lại. `focus` = số đo đang bấm, chỉ hiện nhãn của nó. */
@@ -218,7 +226,7 @@ export class GarmentScene {
     const p = this.spot, w = p && this.wear.find((q) => q.id === p.piece);
     this.pin.visible = !!w;
     if (!p || !w || !this.set) return null;
-    const o = this.set.out[p.piece], u = (p.x * this.set.npc) / o.widest, v = 1 - (p.y * this.set.rpc) / o.total_rows, { uv, position, normal } = w.mesh.geometry.attributes;
+    const o = this.set.out[p.piece], u0 = (p.x * this.set.npc) / o.widest, u = this.flip ? 1 - u0 : u0, v = 1 - (p.y * this.set.rpc) / o.total_rows, { uv, position, normal } = w.mesh.geometry.attributes;
     let k = 0, best = 1e9;
     for (let i = 0; i < uv.count; i++) { const d = (uv.getX(i) - u) ** 2 + (uv.getY(i) - v) ** 2; if (d < best) { best = d; k = i; } }
     const N = [normal.getX(k), normal.getY(k), normal.getZ(k)], X = [position.getX(k), position.getY(k), position.getZ(k)];
@@ -232,13 +240,15 @@ export class GarmentScene {
     const cv = document.createElement("canvas"), x = cv.getContext("2d")!, o = { ...this.orbit }, pin = this.pin.visible;
     cv.width = w; cv.height = h;
     this.pin.visible = false;
-    const y = this.look.y, bare = this.bare, boxes = this.boxes;
+    const y = this.look.y, bare = this.bare, boxes = this.boxes, flip = this.flip;
+    if (flip) this.setInside(false);
     if (bare) this.setBare(null);
     this.mark({});
     Object.assign(this.orbit, { a: HOME.a, e: HOME.e, d: 180, to: HOME.a }); this.look.y = HOME.y;
     this.render(w, h, 1);
     x.fillStyle = back; x.fillRect(0, 0, w, h); x.drawImage(this.canvas, 0, 0, w, h);
     if (bare) this.setBare(bare.labels, bare.focus);
+    if (flip) this.setInside(true);
     this.mark(boxes);
     this.look.y = y; Object.assign(this.orbit, o); this.pin.visible = pin; this.need = true;
     return cv.toDataURL("image/png");
@@ -249,6 +259,7 @@ export class GarmentScene {
     const b = this.canvas.getBoundingClientRect();
     this.ray.setFromCamera(new T.Vector2(((clientX - b.left) / b.width) * 2 - 1, 1 - ((clientY - b.top) / b.height) * 2), this.cam);
     const h = this.ray.intersectObjects(this.wear.map((w) => w.mesh))[0], w = this.wear.find((q) => q.mesh === h?.object);
+    if (h?.uv && this.flip) h.uv.x = 1 - h.uv.x;
     return h?.uv && w ? { id: w.id, uv: h.uv } : null;
   }
   /** Mảnh nào dưới con trỏ. */
@@ -344,14 +355,14 @@ export class GarmentScene {
     const sim = this.sim!, X = Float32Array.from(sim.X), nrm = new Float32Array(X.length), co = sim.panels.find((p) => p.id === "collar");
     if (co) for (let n = 0, m = co.nc - 1; n < 5; n++) for (let i = 1; i < co.nr; i++) { // bo cổ: vuốt tròn các góc gãy
       const row = Array.from({ length: m }, (_, j) => co.at(i, j) * 3), was = row.map((o) => [X[o], X[o + 1], X[o + 2]]);
-      row.forEach((o, j) => { const a = was[(j + m - 1) % m], b = was[(j + 1) % m]; for (let q = 0; q < 3; q++) X[o + q] = was[j][q] * .5 + (a[q] + b[q]) * .25; });
+      row.forEach((o, j) => { if (co.mitre !== undefined && Math.abs(j - co.mitre - .5) < 3) return; const a = was[(j + m - 1) % m], b = was[(j + 1) % m]; for (let q = 0; q < 3; q++) X[o + q] = was[j][q] * .5 + (a[q] + b[q]) * .25; });
     }
     for (const l of sim.links) for (let q = 0; q < 3; q++) {
       const a = l[0] * 3 + q, b = l[1] * 3 + q;
       if (l.length === 2) X[a] = X[b] = (X[a] + X[b]) / 2; else X[a] = X[b] * (1 - l[3]) + X[l[2] * 3 + q] * l[3];
     }
     for (const { p } of this.wear) for (let k = 0; k < p.faces.length; k += 3) {
-      const [a, b, c] = [0, 1, 2].map((q) => (p.base + p.faces[k + q]) * 3), ux = X[b] - X[a], uy = X[b + 1] - X[a + 1], uz = X[b + 2] - X[a + 2], vx = X[c] - X[a], vy = X[c + 1] - X[a + 1], vz = X[c + 2] - X[a + 2];
+      const [a, b, c] = (p.fold && p.faces[k] >= p.fold * p.nc ? [0, 2, 1] : [0, 1, 2]).map((q) => (p.base + p.faces[k + q]) * 3), ux = X[b] - X[a], uy = X[b + 1] - X[a + 1], uz = X[b + 2] - X[a + 2], vx = X[c] - X[a], vy = X[c + 1] - X[a + 1], vz = X[c + 2] - X[a + 2];
       const N = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
       for (const o of [a, b, c]) for (let q = 0; q < 3; q++) nrm[o + q] += N[q];
     }

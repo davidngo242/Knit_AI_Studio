@@ -39,7 +39,7 @@ export function refine(p: Panel, K = 3): Fine {
       uv.push(U, V);
       for (const [k, [a, b]] of sum) { node.push(p.base + k); w.push(a); l.push(b); }
       start[r * NC + c + 1] = node.length;
-      if (r < NR - 1 && c < NC - 1 && has(i, j)) { const o = r * NC + c; faces.push(o, o + 1, o + NC + 1, o, o + NC + 1, o + NC); }
+      if (r < NR - 1 && c < NC - 1 && has(i, j)) { const o = r * NC + c; if (p.fold && i >= p.fold) faces.push(o, o + NC + 1, o + 1, o, o + NC, o + NC + 1); else faces.push(o, o + 1, o + NC + 1, o, o + NC + 1, o + NC); }
     }
   }
   const between = (a: number, b: number) => {

@@ -6,7 +6,7 @@ import type { Doc, GaugeInfo } from "@/lib/knit/types";
 import { fromStudio, keyOf, type Import } from "./bridge";
 import { pieceDoc } from "./fabric";
 import { gridKey, paintMotifs, strayHand } from "./garment";
-import { defaultSpec, loadSet, neckOf, regauge, specOfShape } from "./pieces";
+import { defaultSpec, loadSet, neckOf, regauge, specOfShape, withNeck } from "./pieces";
 import type { Garment, GarmentSpec, PieceKey } from "./types";
 
 type T = (s: string) => string;
@@ -15,11 +15,11 @@ const synced = new WeakMap<Doc, number>();
 export const isSynced = (d: Doc) => synced.has(d);
 export const hemOnly = (d: Doc) => synced.get(d) ?? 0;
 
-export const specOf = async (g: Pick<Garment, "spec" | "gauge">): Promise<GarmentSpec> => (g.spec ? regauge(g.spec, g.gauge) : defaultSpec(g.gauge));
+export const specOf = async (g: Pick<Garment, "spec" | "gauge" | "neck">): Promise<GarmentSpec> => withNeck(g.spec ? regauge(g.spec, g.gauge) : await defaultSpec(g.gauge), g.neck?.kind);
 
 /** Mở một mảnh của áo thành mẫu Studio. stray = số mũi sửa tay cất trong áo không khớp lưới nên không mở theo. */
 export async function openPiece(g: Garment, key: PieceKey, G: GaugeInfo, prev: Doc | null, t: T): Promise<{ doc: Doc; stray: number }> {
-  const spec = await specOf(g), set = await loadSet(spec, Math.max(0, spec.sizes.indexOf(g.size)), pinned(G, g.pins), neckOf(g).cm), doc = pieceDoc(g, key, spec, set, G, prev, t);
+  const spec = await specOf(g), neck = neckOf(g), set = await loadSet(spec, Math.max(0, spec.sizes.indexOf(g.size)), pinned(G, g.pins), neck.cm, neck.kind), doc = pieceDoc(g, key, spec, set, G, prev, t);
   synced.set(doc, 0);
   return { doc, stray: strayHand(g, key, gridKey(paintMotifs(set.out[key], doc.P.motifs!), doc.P.W)) };
 }
@@ -30,13 +30,17 @@ export function densityAsk({ P }: Doc, into: Garment | null, G: GaugeInfo, t: TF
   return d && t("Mảnh này tính theo {own}, áo đang mở theo {now}. Đưa lên thì cả áo đổi theo mảnh này. Tiếp tục?", d);
 }
 
+const plainNeck = (g: Garment) => { if (g.neck?.kind) g.neck = { ...g.neck, kind: undefined }; };
 /** Đưa mảnh đang mở lên áo. Trả thêm mẫu đã ghi nhớ thuộc áo nào. */
 export async function sendPiece(doc: Doc, into: Garment | null, G: GaugeInfo, t: T): Promise<Import & { doc: Doc }> {
   const { P } = doc, spec = specOfShape(P.shape!)!, set = await loadSet(spec, P.shape!.size, pinned(G, P.pins)), o = set.out[keyOf(P)!];
   if (o.widest !== P.W || o.total_rows !== P.H) throw new Error(t("Hình mảnh không còn khớp số đo hiện tại. Vào thẻ Mảnh, bấm tính lại rồi thử lại."));
   const res = fromStudio(doc, set, into, t);
-  // Số đo vẫn là bảng mặc định thì không ghim vào áo
-  if (JSON.stringify(res.garment.spec?.parts) === JSON.stringify((await defaultSpec(P.gauge)).parts)) res.garment.spec = undefined;
+  // Số đo vẫn như lúc áo gửi sang (bảng mặc định hoặc số riêng, cộng kiểu cổ) thì áo giữ nguyên cách ghi cũ
+  const was = P.garment, now = JSON.stringify(spec.parts), same = async (g: Pick<Garment, "spec" | "neck">) => JSON.stringify((await specOf({ ...g, gauge: P.gauge })).parts) === now;
+  if (was?.neck?.kind && await same(was)) Object.assign(res.garment, { spec: was.spec, neck: { ...res.garment.neck, kind: was.neck.kind } });
+  else if (await same({})) { res.garment.spec = undefined; plainNeck(res.garment); }
+  else plainNeck(res.garment); // số đo đã sửa ở Studio: kiểu cổ theo số đo đó
   // Mẫu vẽ từ Studio: nhớ áo, chưa có hoa văn nào "đã gửi" để so
   const d: Doc = P.garment ? { ...doc } : { ...doc, P: { ...P, garment: { ...res.garment, items: [], stitch: undefined } } };
   synced.set(d, res.lost);

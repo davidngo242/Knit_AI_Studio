@@ -34,6 +34,7 @@ const P: Record<string, React.ReactNode> = {
   person: (<><circle cx="12" cy="6" r="3" /><path d="M6 21v-5a6 6 0 0112 0v5" /></>),
   turntable: (<><ellipse cx="12" cy="12" rx="9" ry="4" /><path d="M15 18.5l-3-2.6 3-2.4" /></>),
   frame: <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />,
+  inside: (<><path d="M8 4L3 7l2 5 2-1v9h10v-9l2 1 2-5-5-3" /><path d="M8 4c1 4 7 4 8 0M9.5 13h5M9.5 16h5" /></>),
   stretch: <path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4M12 5v14" />,
   sun: (<><circle cx="12" cy="12" r="4" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4" /></>),
   moon: <path d="M19.5 14.5A8 8 0 019.5 4.5a8 8 0 1010 10z" />,

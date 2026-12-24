@@ -96,7 +96,7 @@ test("Gói xuất: đủ lớp màu, lớp mũi, tay dệt 2 chiếc; bo cổ l�
 
 test("Bo cổ: áo cũ giữ cỡ và màu nền; đổi màu thì chỉ mảnh bo cổ đổi; lưu và mở lại còn nguyên", () => {
   const g = freshGarment(), n = { ...g, neck: { cm: 3.5, color: "#ede4d0" } };
-  assert.deepEqual(neckOf(g), { cm: NECK_CM, color: g.ground });
+  assert.deepEqual(neckOf(g), { kind: "round", cm: NECK_CM, color: g.ground });
   const out = { ...FX.sets["12GM"].out.front, widest: 40, total_rows: 6, hem_rows: 0, neck_line: [], profile: Array.from({ length: 6 }, () => [[0, 40]]) } as unknown as PieceSet["out"]["front"];
   const set = { ...FX.sets["12GM"], collar: { w: 40, h: 6, out } };
   assert.equal(collarDoc(g, set, G["12G"], t)!.P.pal[0], g.ground);

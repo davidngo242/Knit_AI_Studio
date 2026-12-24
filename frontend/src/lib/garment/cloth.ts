@@ -1,20 +1,23 @@
 /* May năm mảnh và cho mặc lên ma nơ canh: lưới khối lượng, ràng buộc khoảng cách (PBD), va chạm với thân người.
    Đơn vị cm, y hướng lên, y = 0 ở đỉnh vai. Chỉ để nhìn dáng: độ co giãn là số giả định, chưa đo vải thật. */
 import type { Body } from "./body";
+import type { NeckKind } from "./types";
 
 /** Mảnh phẳng: hàng đếm từ dưới lên; span[r] = [kim trái, kim phải]; nl = đường cổ [hàng, trái, phải]. */
 export interface FlatPiece { w: number; h: number; hem: number; span: [number, number][]; nl: number[][] }
-export interface ClothSet { npc: number; rpc: number; sloped: boolean; m: Record<string, number>; front: FlatPiece; back: FlatPiece; sleeve: FlatPiece; collar: { w: number; h: number } }
+export interface ClothSet { npc: number; rpc: number; sloped: boolean; m: Record<string, number>; front: FlatPiece; back: FlatPiece; sleeve: FlatPiece; collar: { w: number; h: number; kind?: NeckKind } }
 export type PanelId = "front" | "back" | "sleeveL" | "sleeveR" | "collar";
 export interface Panel {
   id: PanelId; base: number; nr: number; nc: number; rows: number[]; rest: number[]; uv: number[]; faces: number[]; used: Uint8Array; i0: number;
+  /** Bo cổ tim: cột bên trái đường ghép góc. Cổ lọ: từ hàng này là lớp gập ra ngoài. */
+  mitre?: number; fold?: number;
   face: (i: number, j: number) => boolean; at: (i: number, j: number) => number;
 }
 /** Dải khép đường may giữa hai mép có số điểm khác nhau: [điểm A, vị trí 0–1, điểm B, vị trí 0–1]. */
 export type Zip = [number[], number[], number[], number[]];
 export interface Sim {
   X: Float32Array; Q: Float32Array; n: number; ca: Int32Array; cr: Float32Array; kind: Uint8Array; links: number[][]; zips: Zip[]; panels: Panel[];
-  live: Uint8Array; sleeveOf: Int8Array; seam: { cap: number; hole: number }; m: Body; t: number;
+  live: Uint8Array; sleeveOf: Int8Array; /** Lớp ngoài của cổ lọ: [điểm ngoài, điểm trong], luôn nằm ngay ngoài lớp trong. */ over: number[][]; seam: { cap: number; hole: number }; m: Body; t: number;
 }
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -61,7 +64,8 @@ export function buildCloth(set: ClothSet, m: Body): Sim {
   const slope = set.sloped ? Math.round(set.m.shoulder_slope * rpc) : 0, nf = f.nl[0][0], nb = b.nl[0][0];
   const rows = rowsOf(f.h, [f.hem, a0, nf, nb, f.h - slope], rpc, 2);
   const bodyPanel = (id: PanelId, pc: FlatPiece) => {
-    const sp = smoothSpan(pc, rpc), n0 = pc.nl[0][0], nl = (r: number) => { if (r <= n0) return [pc.nl[0][1], pc.nl[0][2]]; const k = Math.min(pc.nl.length - 1, Math.round(r - n0)); return [pc.nl[k][1], pc.nl[k][2]]; };
+    const sp = smoothSpan(pc, rpc), n0 = pc.nl[0][0], [n1, n2] = [pc.nl[0][1], pc.nl[0][2]], thin = (n2 - n1) * cw < 3; // đáy cổ tim gần như một điểm: bên dưới cho cột lưới xòe dần ra
+    const nl = (r: number) => { if (r <= n0) { const e = thin ? Math.min(1, (n0 - r) * ch / 10) * pc.w * .1 : 0; return [n1 - e, n2 + e]; } const k = Math.min(pc.nl.length - 1, Math.round(r - n0)); return [pc.nl[k][1], pc.nl[k][2]]; };
     const i0 = rows.findIndex(r => Math.abs(r - n0) < .01), skip = (i: number, j: number) => i >= i0 && j >= nA && j < nA + nB;
     const p = mesh(id, rows, nA * 2 + nB, (row, j) => {
       const [L, R] = sp(row); let [h0, h1] = nl(row); h0 = Math.max(h0, L + 1); h1 = Math.min(h1, R - 1);
@@ -108,25 +112,35 @@ export function buildCloth(set: ClothSet, m: Body): Sim {
   // bo cổ
   const loop: number[] = []; const neck = (p: Panel) => { for (let i = top; i > p.i0; i--) loop.push(p.at(i, nA)); for (let j = nA; j <= nA + nB; j++) loop.push(p.at(p.i0, j)); for (let i = p.i0 + 1; i < top; i++) loop.push(p.at(i, nA + nB)); };
   neck(F); loop.push(F.at(top, nA + nB)); neck(B); // F trái→phải, B phải→trái
-  const nC = 60, colW = set.collar.w, co = mesh('collar', rowsOf(set.collar.h / 2, [], rpc, .9), nC, (row, j) => colW * j / nC, { w: colW, h: set.collar.h / 2 });
-  co.face = () => true; cons(co, .35, .9, .2, .15);
   const pos = loop.map(n => [P[n * 3], P[n * 3 + 1], P[n * 3 + 2]]); const cum = [0];
   loop.push(loop[0]); pos.push(pos[0]);
   const flat = (n: number): [Panel, number, number] => { const p = n < B.base ? F : B, k = (n - p.base) * 2; return [p, p.rest[k], p.rest[k + 1]]; };
   for (let i = 1; i < pos.length; i++) { const a = flat(loop[i - 1]), b = flat(loop[i]); cum.push(cum[i - 1] + (a[0] === b[0] ? Math.max(.01, Math.hypot(a[1] - b[1], a[2] - b[2])) : .01)); }
+  const cut = set.collar.kind, tall = set.collar.h / 2, turtle = cut === 'turtle', colW = set.collar.w, J = 60, round = cum[cum.length - 1];
+  // Cổ tim: hai đầu dải gặp nhau theo đường ghép góc ở giữa trước, mỗi bên bớt `cut` kim theo độ cao
+  const tip = cut === 'v' ? cum[loop.indexOf(F.at(F.i0, nA + nB / 2))] / round : 0, jm = Math.round(tip * J), nC = tip ? J + 1 : J;
+  const s = (j: number) => !tip ? j / J : j <= jm ? tip * j / jm : tip + (1 - tip) * (j - jm - 1) / (J - jm);
+  const q0 = f.nl[Math.min(f.nl.length - 1, Math.round(8 * rpc))], steep = tip ? 8 / Math.max(1, (q0[2] - q0[1]) * cw / 2) : 0, near = tip ? Math.min(.6 * tip * colW, steep * tall * ch * npc * 1.7) : 1;
+  const needle = (row: number, j: number) => { const c = s(j) * colW; if (!tip) return c; const d = Math.abs(c - tip * colW), k = Math.max(0, 1 - d / near) * steep * row * ch * npc; return c + (j <= jm ? -k : k); };
+  const up = rowsOf(tall, [], rpc, .9), crows = turtle ? [...up, ...up.slice(1, -1).reverse().map(r => 2 * tall - r)] : up, split = (_: number, j: number) => tip > 0 && j === jm;
+  const co = mesh('collar', crows, nC, needle, { w: colW, h: turtle ? 2 * tall : tall, skip: split });
+  co.face = (i, j) => !split(i, j) && i < up.length - 1; cons(co, .35, .9, ...(cut === 'mock' || turtle ? [.5, .9] : [.2, .15])); co.face = (i, j) => !split(i, j); // lớp gập ngoài đi theo lớp trong nên không cần ràng buộc
+  if (tip) co.mitre = jm;
+  const over: number[][] = [];
+  if (turtle) { co.fold = up.length - 1; for (let i = up.length; i < co.nr; i++) for (let j = 0; j <= nC; j++) over.push([co.at(i, j), co.at(co.nr - i, j)]); }
   for (let j = 0; j <= nC; j++) {
-    const t = j / nC * cum[cum.length - 1]; let k = 0; while (k + 2 < cum.length && cum[k + 1] < t) k++;
+    const t = s(j) * cum[cum.length - 1]; let k = 0; while (k + 2 < cum.length && cum[k + 1] < t) k++;
     const w = (t - cum[k]) / (cum[k + 1] - cum[k]); links.push([co.at(0, j), loop[k], loop[k + 1], w]);
-    for (let i = 0; i < co.nr; i++) for (let q = 0; q < 3; q++) P[co.at(i, j) * 3 + q] = lerp(pos[k][q], pos[k + 1][q], w) * (q === 1 ? 1 : 1 - i * .02) + (q === 1 ? i * .9 : 0);
+    for (let i = 0; i < co.nr; i++) for (let q = 0; q < 3; q++) P[co.at(i, j) * 3 + q] = lerp(pos[k][q], pos[k + 1][q], w) * (q === 1 ? 1 : 1 - Math.min(i, turtle ? up.length : i) * .02) + (q === 1 ? Math.min(i, turtle ? co.nr - i : i) * .9 : 0);
   }
-  for (let i = 1; i < co.nr; i++) links.push([co.at(i, 0), co.at(i, nC)]);
-  zips.push([Array.from({ length: nC + 1 }, (_, j) => co.at(0, j)), Array.from({ length: nC + 1 }, (_, j) => j / nC), loop, cum.map(v => v / cum[cum.length - 1])]);
+  for (let i = 1; i < co.nr; i++) { links.push([co.at(i, 0), co.at(i, nC)]); if (tip) links.push([co.at(i, jm), co.at(i, jm + 1)]); }
+  zips.push([Array.from({ length: nC + 1 }, (_, j) => co.at(0, j)), Array.from({ length: nC + 1 }, (_, j) => s(j)), loop, cum.map(v => v / cum[cum.length - 1])]);
 
   // ràng buộc theo mảng phẳng cho nhanh
   const n = P.length / 3, X = Float32Array.from(P), Q = Float32Array.from(P), ca = Int32Array.from(C.flatMap(c => [c[0], c[1]])), cr = Float32Array.from(C.flatMap(c => [c[2], c[3]])), kind = Uint8Array.from(C.map(c => c[4]));
   const live = new Uint8Array(n); for (const p of panels) p.used.forEach((u, i) => { live[p.base + i] = u; });
   const sleeveOf = new Int8Array(n).fill(-1); panels.forEach(p => { if (p.id === 'sleeveL') sleeveOf.fill(0, p.base, p.base + p.nr * p.nc); if (p.id === 'sleeveR') sleeveOf.fill(1, p.base, p.base + p.nr * p.nc); });
-  return { X, Q, n, ca, cr, kind, links, zips, panels, live, sleeveOf, seam, m, t: 0 };
+  return { X, Q, n, ca, cr, kind, links, zips, panels, live, sleeveOf, over, seam, m, t: 0 };
 }
 
 function collide(S: Sim) {
@@ -163,7 +177,12 @@ export function stepCloth(S: Sim, iters = 12) {
     }
     if (it % 4 === 3) collide(S);
   }
-  collide(S); S.t++;
+  collide(S);
+  for (const [a, b] of S.over) { // lớp gập ngoài của cổ lọ đi theo lớp trong, cách 8 mm
+    const o = a * 3, i = b * 3, z = S.m.at(X[i + 1])[3], r = Math.hypot(X[i], X[i + 2] - z) || 1, k = 1 + .8 / r;
+    Q[o] = X[o] = X[i] * k; Q[o + 1] = X[o + 1] = X[i + 1]; Q[o + 2] = X[o + 2] = z + (X[i + 2] - z) * k;
+  }
+  S.t++;
   let mv = 0; for (let i = 0; i < n * 3; i++) mv += Math.abs(X[i] - Q[i]); return mv / n;
 }
 /** Độ giãn ngang tại từng điểm (0 = đúng khổ đo trên vải phẳng). */

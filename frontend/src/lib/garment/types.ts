@@ -1,9 +1,11 @@
 /* Cái áo là bản gốc: hoa văn vector đặt bằng cm. Lưới mũi của từng mảnh được tính ra theo size và cỡ kim. */
-import type { Edit, GaugeId, Kept, KitPart, Pins } from "@/lib/knit/types";
+import type { BackStyle, Edit, GaugeId, Kept, KitPart, Pins } from "@/lib/knit/types";
 
 export type Pt = [number, number];
 export type PieceKey = "front" | "back" | "sleeve";
 export type Sex = "nu" | "nam";
+/** Cổ tròn, cổ tim, cổ chữ U, cổ cao ôm sát, cổ lọ gập ra ngoài. */
+export type NeckKind = "round" | "v" | "u" | "mock" | "turtle";
 
 /** color "" = màu nền của áo (dùng cho chỗ xóa về nền trong phần sửa tay). */
 export interface VecLayer { color: string; loops: Pt[][] }
@@ -47,8 +49,10 @@ export interface Garment extends Kept {
   body: string;
   gauge: GaugeId;
   ground: string;
-  /** Bo cổ: cao sau khi gập đôi (cm), màu sợi. Thiếu = bo cổ thấp, cùng màu nền. */
-  neck?: { cm?: number; color?: string };
+  /** Bo cổ: cao nhìn thấy (cm), màu sợi. Thiếu = bo cổ thấp, cùng màu nền. `kind` thiếu = kiểu cổ sẵn có của số đo. */
+  neck?: { cm?: number; color?: string; kind?: NeckKind };
+  /** Kiểu mặt sau của cả áo; thiếu = sợi nổi. Chỉ để xem và ghi phiếu: file .DAT vẫn vẽ sợi nổi. */
+  back?: BackStyle;
   items: Item[];
   lib: Record<string, VecMotif>;
   /** Số đo lấy từ mẫu ở Studio; thiếu = bảng size mặc định của máy chủ. */

@@ -260,10 +260,11 @@ class Drawn:
         return asdict(self)
 
 
-def repair(cells, gauge: str | None = "12G", n_colors: int = 2) -> Drawn:
+def repair(cells, gauge: str | None = "12G", n_colors: int = 2, size: str | None = None) -> Drawn:
     """Lưới thô (model hoặc hình dựng sẵn) thành khối lặp qua bộ kiểm, kèm danh sách đã sửa gì.
 
     ``n_colors`` 2 (mặc định): sợi phụ thành lỗ nền (mắt, đốm), mỗi hàng chỉ 2 sợi nên ít mũi đỡ.
+    ``size``: khổ hình theo cỡ kim khác ("12G" cho hình lớn trên thân 7G); ngưỡng kiểm vẫn theo ``gauge``.
     3: giữ sợi phụ; sợi phụ trôi qua nền thì cũng phải chấm đỡ ra nền.
     """
     fixes: list[str] = []
@@ -271,7 +272,7 @@ def repair(cells, gauge: str | None = "12G", n_colors: int = 2) -> Drawn:
     if n_colors <= 2 and (a == 2).any():
         a = np.where(a == 2, 0, a)
         fixes.append("Sợi phụ thành lỗ nền (khối 2 màu)")
-    a, note = fit(a, gauge)
+    a, note = fit(a, size or gauge)
     if note:
         fixes.append(note)
     a, n = clean_specks(a)

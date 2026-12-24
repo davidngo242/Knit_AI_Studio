@@ -158,9 +158,13 @@ def _drawn_block(drawn: md.Drawn, colors: list[str], gauge: str) -> dict:
 
 
 def draw(text: str, *, gauge: str = "12G", colors: list[str] | None = None, n_colors: int = 2,
-         use_model: bool = True, prefer_model: bool = False) -> dict:
-    """Vẽ chủ thể trong ``text`` (chưa lưu vào kho). Xem docstring của module."""
+         use_model: bool = True, prefer_model: bool = False, large: bool = False) -> dict:
+    """Vẽ chủ thể trong ``text`` (chưa lưu vào kho). Xem docstring của module.
+
+    ``large``: thân 7G vẽ hình khổ 24 kim như 12G (khoảng 9 cm) cho dễ nhận, dùng được cả hình chỉ rõ ở 12G;
+    mũi đỡ sợi và bộ kiểm vẫn theo ngưỡng 7G."""
     gauge = gauge if gauge in md.SIZE else "12G"
+    size = "12G" if large else gauge
     subject, core = subject_of(text)
     bare = re.sub(r"^(?:(?:hình|con|cái|chiếc)\s+)+", "", unicodedata.normalize("NFC", text or "").strip().lower())
     icon = motif_icons.lookup(text, bare, subject, core)  # "con hồng hạc" tra "hồng hạc" trước khi mất chữ màu
@@ -186,17 +190,17 @@ def draw(text: str, *, gauge: str = "12G", colors: list[str] | None = None, n_co
     cells, via, provider, meta = None, None, None, {}
     hit = md.match_pictogram(subject) or md.match_pictogram(core)
     full = hit is not None and hit[1] in (fold(subject), fold(core))
-    symbol = icon.grid(gauge) if icon else None
+    symbol = icon.grid(size) if icon else None
     if icon and symbol is None:
         notes.append(f"Hình \"{icon.name}\" trong kho biểu tượng chỉ rõ ở 12G")
     if symbol is not None and not prefer_model:
         cells, via, meta = symbol, "bieu_tuong", {"name_vi": icon.name}
     elif full and not prefer_model:  # hình dựng sẵn khớp trọn: chắc, chạy không cần mạng, không tốn lượt model
-        cells, via, meta = hit[0].grid(gauge), "dung_san", {"name_vi": hit[0].name}
+        cells, via, meta = hit[0].grid(size), "dung_san", {"name_vi": hit[0].name}
     pid = _model_provider() if use_model else None
     if cells is None and pid:
         try:
-            cells, meta = _from_model(pid, subject, gauge)
+            cells, meta = _from_model(pid, subject, size)
         except providers.ProviderError as e:
             meta = {"error": str(e)}
         if meta.get("refused"):
@@ -210,7 +214,7 @@ def draw(text: str, *, gauge: str = "12G", colors: list[str] | None = None, n_co
     if cells is None and symbol is not None:
         cells, via, meta = symbol, "bieu_tuong", {"name_vi": icon.name}
     if cells is None and hit is not None:
-        cells, via = hit[0].grid(gauge), "dung_san"
+        cells, via = hit[0].grid(size), "dung_san"
         if full:
             meta = {"name_vi": hit[0].name}
         else:  # "cá voi" chỉ khớp "cá": vẽ tạm, không lấy tên hình làm từ gọi
@@ -224,7 +228,7 @@ def draw(text: str, *, gauge: str = "12G", colors: list[str] | None = None, n_co
               ("Chưa vẽ được \"" + subject + "\". Thử gõ khác đi hoặc tải ảnh lên.")
         return _result(subject, core, gauge, None, provider=pid, message=msg, notes=notes)
 
-    drawn = md.repair(cells, gauge, n_colors)
+    drawn = md.repair(cells, gauge, n_colors, size)
     aliases = [a for a in dict.fromkeys([subject, core, meta.get("name_vi", ""), meta.get("name_en", "")]) if a]
     return _result(subject, core, gauge, via, provider=provider, label=DRAFT_LABEL,
                    label_text=motifs.LABELS[DRAFT_LABEL], aliases=aliases, notes=notes,

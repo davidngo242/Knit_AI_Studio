@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field
 from app.ai import draw as drawing
 from app.api.grid import MAX_IMAGE_PIXELS
 from app.library import motifs
+from engine import pixel_font, text_block
 
 router = APIRouter(prefix="/api/motifs", tags=["motifs"])
 
@@ -74,13 +75,14 @@ class DrawRequest(BaseModel):
     n_colors: int = Field(2, ge=2, le=3)
     use_model: bool = True
     prefer_model: bool = Field(False, description="hỏi model trước cả hình dựng sẵn (nút Vẽ lại)")
+    large: bool = Field(False, description="mảnh rộng: hình khổ 24 kim kể cả ở 7G")
 
 
 @router.post("/draw")
 def motif_draw(body: DrawRequest) -> dict:
     """Bộ não tự vẽ chủ thể kho chưa có (chưa lưu). Bản vẽ mang nhãn phỏng đoán, khóa xuất .DAT."""
     return drawing.draw(body.text, gauge=body.gauge, colors=body.colors, n_colors=body.n_colors,
-                        use_model=body.use_model, prefer_model=body.prefer_model)
+                        use_model=body.use_model, prefer_model=body.prefer_model, large=body.large)
 
 
 class DrawSave(BaseModel):
@@ -101,6 +103,22 @@ def motif_draw_save(body: DrawSave) -> dict:
     except ValueError as e:
         raise HTTPException(422, str(e)) from e
     return motifs.public(rec, with_cells=True)
+
+
+class TextRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=40)
+    gauge: str = Field("12G", pattern="^(7G|12G)$")
+    max_needles: int = Field(ge=8, le=2000, description="số kim của mảnh")
+    max_rows: int = Field(ge=6, le=4000, description="số hàng của mảnh, không tính bo")
+
+
+@router.post("/text")
+def motif_text(body: TextRequest) -> dict:
+    """Chữ thành lưới mũi vừa mảnh (chưa dệt thử). Không ghi vào kho."""
+    try:
+        return text_block.build(body.text, gauge=body.gauge, max_needles=body.max_needles, max_rows=body.max_rows)
+    except pixel_font.FontError as e:
+        raise HTTPException(422, str(e)) from e
 
 
 @router.get("/{bid}")

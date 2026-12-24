@@ -4,10 +4,11 @@ import type { DesignIntent } from "@/lib/api";
 import Icon from "../Icon";
 import InfoTip from "../InfoTip";
 import { useLang } from "@/lib/i18n";
+import { MOTN } from "@/lib/knit/constants";
 import { sourceOf } from "./useIntent";
 
 /** Khung “AI hiểu là”: từng ý AI rút ra, ai hiểu (luật hay module), từ chưa hiểu, lý do quay về luật. */
-export default function IntentPanel({ intent, loading, empty, extra, hide = [] }: { intent: DesignIntent | null; loading: boolean; empty: string; extra?: React.ReactNode; hide?: string[] }) {
+export default function IntentPanel({ intent, loading, empty, extra, hide = [], drawn }: { intent: DesignIntent | null; loading: boolean; empty: string; extra?: React.ReactNode; hide?: string[]; /** hình kho chưa có nhưng Bộ não đã vẽ được */ drawn?: string }) {
   const { t } = useLang();
   if (!intent && !loading) return <div className="understood"><span className="muted">{empty}</span></div>;
   if (!intent) return <div className="understood"><span className="spin" aria-hidden="true" /><span className="muted">{t("AI đang đọc mô tả…")}</span></div>;
@@ -23,7 +24,10 @@ export default function IntentPanel({ intent, loading, empty, extra, hide = [] }
           const s = sourceOf(u.source, t);
           return <span key={u.field + i} className={"chip" + (s.ext ? " fill" : "")} title={s.title}>{t(u.label)}{s.ext && <i className="aisrc">{s.tag}</i>}</span>;
         })}
-        {intent.unknown.map((w) => <span key={w} className="chip warn" title={t("AI chưa hỗ trợ ý này, không đoán bừa")}>{t("Chưa hiểu: {w}", { w })}</span>)}
+        {!intent.understood.some((u) => u.field === "motif" || u.field === "text") && !intent.missing?.length && !intent.blocks?.length && !hide.includes("motif") && intent.provider !== "local"
+          && <span className="chip warn">{t("Chưa thấy họa tiết trong câu, tạm vẽ {m}", { m: t(MOTN[intent.motif]) })}</span>}
+        {drawn && <span className="chip">{drawn}</span>}
+        {intent.unknown.filter((w) => w !== drawn).map((w) => <span key={w} className="chip warn" title={t("AI chưa hỗ trợ ý này, không đoán bừa")}>{t("Chưa hiểu: {w}", { w })}</span>)}
       </div>
       {!sure && <div className="ailine">
         <Icon n="spark" />

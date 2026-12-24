@@ -257,6 +257,98 @@ def test_freeform_parse(text, check):
     assert check(r), r.model_dump(include={"motif", "block_id", "colors", "color_names", "piece", "missing"})
 
 
+@pytest.mark.parametrize("text, said, colors", [
+    ("chữ TET 2027 vàng nền đỏ", "TET 2027", ["#b3362f", "#d9a441"]),
+    ("TET 2027 vàng nền đỏ", "TET 2027", ["#b3362f", "#d9a441"]),
+    ("chu tet 2027 vang nen do", "TET 2027", ["#b3362f", "#d9a441"]),
+    ("chữ TẾT 2027 màu vàng trên nền màu đỏ", "TẾT 2027", ["#b3362f", "#d9a441"]),
+    ("CHỮ TẾT VÀNG NỀN ĐỎ", "TẾT", ["#b3362f", "#d9a441"]),
+    ("chữ vàng TET 2027 nền đỏ", "TET 2027", ["#b3362f", "#d9a441"]),
+    ("chữ Hồng Hà trắng nền đỏ", "HỒNG HÀ", ["#b3362f", "#f6f5ef"]),
+    ("chữ “HỒNG” xanh lá nền trắng", "HỒNG", ["#f6f5ef", "#2f6b3a"]),
+    ("chữ chúc mừng năm mới vàng nền đỏ", "CHÚC MỪNG NĂM MỚI", ["#b3362f", "#d9a441"]),
+    ("chữ ABC vàng", "ABC", ["#1f3a5f", "#d9a441"]),
+    ("logo KNIT nền đỏ", "KNIT", ["#b3362f", "#efe6d2"]),
+])
+def test_text_and_its_colours(text, said, colors):
+    r = service.parse(text)
+    assert (r.motif, r.text, r.colors[:2]) == ("text", said, colors)
+    assert r.motif_found and r.block_id is None and not r.unknown and not r.missing
+
+
+@pytest.mark.parametrize("text", ["áo cổ chữ V sọc đỏ", "áo POLO sọc", "áo NOEL đỏ trắng", "hình MÈO đen nền trắng", "chữ thập đỏ", "sọc 12G"])
+def test_not_text(text):
+    assert service.parse(text).text is None
+
+
+def test_text_without_content_is_asked_not_invented():
+    r = service.parse("chữ đỏ nền trắng")
+    assert r.text is None and r.unknown == ["nội dung chữ"] and r.confidence != "cao"
+
+
+def test_text_wins_and_other_motif_is_reported():
+    for text, name in (("chữ NOEL và cây thông đỏ", "cây thông"), ("chữ LOVE và trái tim đỏ nền trắng", "trái tim")):
+        r = service.parse(text)
+        assert r.text and r.block_id is None and r.unknown == [name]
+
+
+@pytest.mark.parametrize("text, subject, colors", [
+    ("con mèo đen nền trắng", "mèo", ["#f6f5ef", "#1d1d1f"]),
+    ("con mèo đen", "mèo", ["#efe6d2", "#1d1d1f"]),
+    ("con mèo trắng trên áo đỏ", "mèo", ["#b3362f", "#f6f5ef"]),
+    ("con voi xám nền trắng", "con voi", ["#f6f5ef", "#8a8f98"]),   # "với" bỏ dấu cũng là "voi"
+    ("voi xám nền trắng", "voi", ["#f6f5ef", "#8a8f98"]),
+    ("gà vàng nền đỏ", "gà", ["#b3362f", "#d9a441"]),
+    ("cat black on white background", "cat", ["#f6f5ef", "#1d1d1f"]),
+    ("con dê vàng nền đỏ", "con dê", ["#b3362f", "#d9a441"]),
+])
+def test_animals_are_named_and_drawable(text, subject, colors):
+    r = service.parse(text)
+    assert r.missing == [subject] and r.colors[:2] == colors
+    d = client.post("/api/motifs/draw", json={"text": subject, "colors": colors, "use_model": False}).json()
+    assert d["ok"] and d["block"]["colors"] == colors and not d["notes"]
+
+
+def test_large_figure_on_7g_piece():
+    def ask(name, **kw):
+        return client.post("/api/motifs/draw", json={"text": name, "gauge": "7G", "use_model": False, **kw}).json()
+    small, big = ask("con mèo"), ask("con mèo", large=True)
+    assert big["block"]["width"] > small["block"]["width"] and big["ok"]
+    assert big["block"]["float"]["limit"] == mb.float_limit("7G")
+    assert ask("con hổ")["block"] is None and ask("con hổ", large=True)["ok"]  # hình chỉ rõ ở khổ 24 kim
+
+
+@pytest.mark.parametrize("text", ["lam cho toi cai ao dep", "làm cho tôi cái áo đẹp", "trai tim voi soc trang"])
+def test_common_words_are_not_animals(text):
+    assert service.parse(text).missing == []
+
+
+def test_single_colour_after_figure_is_the_figure():
+    assert service.parse("trái tim đỏ").colors[:2] == ["#efe6d2", "#b3362f"]
+    assert service.parse("trái tim nền đỏ").colors[:2] == ["#b3362f", "#efe6d2"]
+    assert service.parse("sọc đỏ").colors[0] == "#b3362f"
+
+
+def test_star_and_tree_seeds_are_readable_and_small_ones_stay():
+    for bid in ("seed-ngoi-sao", "seed-cay-thong"):
+        rec = motifs.get(bid)
+        assert rec["width"] >= 15 and all(f["ok"] for f in rec["float"].values())
+        assert motifs.get(bid + "-nho")["width"] == 7
+
+
+def test_api_text_fits_piece():
+    def ask(**kw):
+        return client.post("/api/motifs/text", json={"text": "TẾT 2027", "max_needles": 188, "max_rows": 50, **kw})
+    r = ask().json()
+    assert r["dropped"] == "" and r["width"] <= 188 and r["height"] <= 50 and {v for row in r["cells"] for v in row} == {0, 1}
+    big = ask(max_needles=235, max_rows=340).json()
+    assert big["width"] > r["width"]
+    assert ask(text="A&B!").json()["dropped"] == "&!"
+    assert ask(text="&&").status_code == 422
+    long = ask(text="CHÚC MỪNG NĂM MỚI", max_needles=40, max_rows=20)
+    assert long.status_code == 422 and "dài quá khổ" in long.json()["detail"]
+
+
 def test_q07_reindeer_missing_then_found_after_naming(tmp_path):
     r = service.parse("áo sát nách 7G hình tuần lộc đỏ kem")
     assert "tuần lộc" in r.unknown and "tuần lộc" in r.missing and not r.motif_found  # G1 Q07 giữ nguyên

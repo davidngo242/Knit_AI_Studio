@@ -36,7 +36,8 @@ export interface Pin { wales: number; courses: number; fl: number; min: number; 
 export type Pins = Partial<Record<GaugeId, Pin>>;
 
 /** Khối hoa văn từ kho (lưới chỉ số màu, 0 = nền), lặp kín mảnh. */
-export interface BlockGrid { id: string; name: string; w: number; h: number; cells: number[][] }
+/** `once`: đặt một lần giữa mảnh (chữ), không rải kín. */
+export interface BlockGrid { id: string; name: string; w: number; h: number; cells: number[][]; once?: boolean }
 
 /** Hoa văn đặt trên mảnh, còn chỉnh được. `cells`: 0 = trong suốt, v ≥ 1 lấy màu sợi colors[v]. (r, c) là góc trên trái, tính theo mũi. */
 export interface PlacedMotif {

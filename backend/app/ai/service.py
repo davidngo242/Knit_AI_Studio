@@ -126,10 +126,40 @@ def _icon_subject(text: str, base: DesignIntent) -> DesignIntent:
     return freeform._confidence(out)
 
 
+FIGURES = ("heart", "flower", "snow")
+DARK, LIGHT = ("xanh navy", "#1f3a5f"), ("kem", "#efe6d2")
+
+
+def _figure_colour(text: str, it: DesignIntent) -> DesignIntent:
+    """Nói đúng một màu. Đứng ngay sau tên hình hay chữ ("con rùa đỏ", "chữ ABC vàng") thì là màu hình, nền tự chọn cho nổi;
+    còn lại là màu nền ("logo KNIT nền đỏ"), màu hình tự chọn cho nổi."""
+    hexv = it.colors[0]
+    if len(it.color_names) != 1 or COLOR_HEX.get(it.color_names[0]) != hexv or not (it.text or it.missing or it.block_id or it.motif in FIGURES):
+        return it
+    said = next((u.source for f in ("text", "motif") for u in it.understood if u.field == f), "")
+    subject = freeform.fold(it.text or (it.missing[0] if it.missing else said))
+    after = freeform.fold(text).partition(subject)[2].removeprefix(" mau").strip() if subject else ""
+    r, g, b = (int(hexv[i:i + 2], 16) for i in (1, 3, 5))
+    other = DARK if 0.299 * r + 0.587 * g + 0.114 * b > 150 else LIGHT
+    out = it.model_copy(deep=True)
+    is_figure = any(f"{after} ".startswith(freeform.fold(w) + " ") for w, _, h in rules.COLOR_WORDS if h == hexv) \
+        or after.startswith("xanh") and it.color_names[0].startswith("Xanh")
+    out.colors = [*((other[1], hexv) if is_figure else (hexv, other[1])), *(c for c in it.colors[1:] if c != other[1])][:4]
+    for u in out.understood:
+        if u.field == "colors" and u.label.startswith("Màu:"):
+            u.label += f", {'nền' if is_figure else 'hình'} {other[0]} (tự chọn)"
+    return out
+
+
 def parse(text: str, base_motif: str | None = None, provider: str | None = None) -> DesignIntent:
     base = freeform.enrich(text, rules.parse(text, base_motif), base_motif)
-    if base_motif is None and not base.text:
-        base = _icon_subject(text, base)
+    if base_motif is None:
+        if base.motif == "text" and not base.text and not base.block_id:
+            base.unknown.append("nội dung chữ")
+            base = freeform._confidence(base)
+        elif not base.text:
+            base = _icon_subject(text, base)
+        base = _figure_colour(text, base)
     pid = provider or providers.load_config()["tasks"]["parse"]
     if pid == "rules":
         return base

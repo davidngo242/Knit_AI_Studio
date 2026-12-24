@@ -4,35 +4,40 @@
 import { useState, type ReactNode } from "react";
 import Icon from "../Icon";
 import { useT } from "@/lib/i18n";
+import InfoTip from "../InfoTip";
 import type { Fabric, Finding, PartKey } from "@/lib/garment/fabric";
 import { PIECE_NAME } from "@/lib/garment/pieces";
 import type { PieceKey } from "@/lib/garment/types";
+import { causesOf, tally, type Cause } from "@/lib/garment/verdict";
+import { PLAIN_AWAY } from "@/lib/knit/plain";
 
 export const partName = (k: PartKey) => (k === "collar" ? "Bo cổ" : PIECE_NAME[k]);
-const RANK = { err: 0, warn: 1, info: 2, ok: 3 } as const;
-
-/** Số mục Đỏ, Vàng của cả áo; mũi sửa tay không dùng được cũng tính là Vàng. */
-export const tally = (parts: Fabric[] | null) => {
-  const found = (parts ?? []).flatMap((p) => p.found);
-  return { bad: found.filter((f) => f.l === "err").length, look: found.filter((f) => f.l === "warn").length + (parts ?? []).filter((p) => p.stray).length };
-};
-
-export default function CheckPanel({ parts, fresh, tuck, onTuck, onGo, onDrop, onNeck, children }: { /** Số đo xem thêm. */ children?: ReactNode; parts: Fabric[] | null; fresh: boolean; tuck: boolean; onTuck: (on: boolean) => void; onGo: (piece: PieceKey, r: number, c: number) => void; onDrop: (piece: PieceKey) => void; /** Dời hình bị cổ cắt xuống dưới cổ. */ onNeck: () => void }) {
+export default function CheckPanel({ parts, fresh, unknown, tuck, onTuck, onGo, onDrop, onNeck, children }: { /** Số đo xem thêm. */ children?: ReactNode; parts: Fabric[] | null; /** Đã có kết quả của máy chủ cho đúng áo đang xem. */ fresh: boolean; /** Máy chủ không kiểm được: không được ghi Đạt. */ unknown: boolean; tuck: boolean; onTuck: (on: boolean) => void; onGo: (piece: PieceKey, r: number, c: number) => void; onDrop: (piece: PieceKey) => void; /** Dời hình bị cổ cắt xuống dưới cổ. */ onNeck: () => void }) {
   const t = useT();
   const [open, setOpen] = useState<boolean | null>(null); // null = tự mở khi có mục cần xem
   const [last, setLast] = useState<{ id: string; i: number } | null>(null);
-  const all = (parts ?? []).flatMap((p) => p.found.map((f) => ({ f, key: p.key }))).sort((a, b) => RANK[a.f.l] - RANK[b.f.l]);
+  const all = causesOf(parts ?? []);
   const stray = (parts ?? []).filter((p) => p.stray);
   const { bad, look } = tally(parts), tucks = (parts ?? []).reduce((s, p) => s + p.tucks * (p.key === "sleeve" ? 2 : 1), 0);
   const go = (key: PieceKey, f: Finding, id: string) => {
     const i = last?.id === id ? (last.i + 1) % f.at.length : 0;
     setLast({ id, i }); onGo(key, ...f.at[i]);
   };
+  const where = (id: string, n: number) => (last?.id === id ? t("Chỗ {i} / {n}, bấm để tới chỗ kế", { i: last.i % n + 1, n }) : t("Bấm để xem trên áo"));
+  const line = (c: Cause) => {
+    const said = c.at.map(({ key, f }) => `${t(partName(key))}: ${f.d}`), plain = PLAIN_AWAY[c.rule], same = c.at.every(({ f }) => f.d === c.at[0].f.d);
+    const head = <b>{c.t}: {c.at.map(({ key }) => t(partName(key))).join(", ")}</b>;
+    return <div className={"row0 " + c.l}>{head}
+      {plain ? <span>{t(plain)} <InfoTip text={said.join(" ")} /></span> : same ? <span>{c.at[0].f.d}</span> : said.map((s) => <span key={s}>{s}</span>)}
+      {c.at.some(({ key, f }) => key !== "collar" && f.at.length) && <div className="a3-where">{c.at.map(({ key, f }) => key !== "collar" && f.at.length > 0 && (
+        <button key={key} type="button" className="btn sm" title={where(c.id + key, f.at.length)} onClick={() => go(key, f, c.id + key)}><Icon n="search" size={14} />{t(partName(key))}{last?.id === c.id + key && f.at.length > 1 && ` ${last.i % f.at.length + 1}/${f.at.length}`}</button>))}</div>}
+    </div>;
+  };
   return (
     <details className="a3-check" open={open ?? bad + look > 0} aria-busy={!fresh}>
       <summary onClick={(e) => { e.preventDefault(); setOpen(!(open ?? bad + look > 0)); }}>
         <b>{t("Kiểm cả áo")}</b>
-        <span className={"pill " + (!fresh || !parts ? "info" : bad ? "err" : look ? "warn" : "ok")} role="status">{!fresh || !parts ? t("Đang kiểm…") : bad ? t("{n} mục Đỏ", { n: bad }) : look ? t("{n} mục Vàng", { n: look }) : t("Đạt")}</span>
+        <span className={"pill " + (!fresh || !parts ? "info" : bad ? "err" : look || unknown ? "warn" : "ok")} role="status">{!fresh || !parts ? t("Đang kiểm…") : bad ? t("{n} mục Đỏ", { n: bad }) : look ? t("{n} mục Vàng", { n: look }) : unknown ? t("Chưa kiểm") : t("Đạt")}</span>
         <Icon n="next" />
       </summary>
       {children}
@@ -42,12 +47,7 @@ export default function CheckPanel({ parts, fresh, tuck, onTuck, onGo, onDrop, o
           <span>{t("Lưới của mảnh đã đổi (hoa văn, size, cỡ kim hoặc mật độ) nên mũi sửa ở Studio không còn đúng chỗ. File xuất không có các mũi này. Hoàn tác để lấy lại, hoặc mở mảnh ở Studio để sửa lại.")}</span>
           <button type="button" className="btn sm" onClick={() => onDrop(p.key as PieceKey)}>{t("Bỏ hẳn")}</button></div></li>
       ))}</ul>}
-      {!!all.length && <ul className="a3-finds">{all.map(({ f, key }) => {
-        const id = key + f.t, body = <><b>{t(partName(key))}: {f.t}</b><span>{f.d}</span></>;
-        return <li key={id}>{key !== "collar" && f.at.length
-          ? <button type="button" className={f.l} onClick={() => go(key, f, id)}>{body}<small className="muted">{last?.id === id ? t("Chỗ {i} / {n}, bấm để tới chỗ kế", { i: last.i % f.at.length + 1, n: f.at.length }) : t("Bấm để xem trên áo")}</small></button>
-          : <div className={"row0 " + f.l}>{body}</div>}{f.act === "neck" && <button type="button" className="btn sm a3-fix" onClick={onNeck}>{t("Dời hình xuống dưới cổ")}</button>}</li>;
-      })}</ul>}
+      {!!all.length && <ul className="a3-finds">{all.map((c) => <li key={c.id}>{line(c)}{c.at.some(({ f }) => f.act === "neck") && <button type="button" className="btn sm a3-fix" onClick={onNeck}>{t("Dời hình xuống dưới cổ")}</button>}</li>)}</ul>}
     </details>
   );
 }

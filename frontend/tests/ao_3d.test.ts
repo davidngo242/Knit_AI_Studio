@@ -9,6 +9,7 @@ import { parsePeople } from "@/lib/garment/people";
 import { BODIES, BODY_SIZES, LIMITS, makeBody, nearSize, personSize, sizeOf } from "@/lib/garment/body";
 import { fromStudio, keyOf, toStudio } from "@/lib/garment/bridge";
 import { buildCloth, report, stepCloth } from "@/lib/garment/cloth";
+import { foldsOf, raise, shade } from "@/lib/garment/folds";
 import { BUILTIN, compose, floats, freeBand, freshGarment, newItem, rasterize } from "@/lib/garment/garment";
 import { readPhoto } from "@/lib/garment/photo";
 import { KEYS, clothSet, type PieceSet } from "@/lib/garment/pieces";
@@ -162,6 +163,30 @@ test("Lưới để vẽ mịn hơn nhưng đi qua đúng các điểm mô phỏ
   let far = 0;
   for (let i = 0; i < m.pos.length; i += 3) if (m.pos[i + 1] < b.waistY && Math.abs(m.pos[i]) < 8) far = Math.max(far, Math.abs(b.F(m.pos[i], m.pos[i + 1], m.pos[i + 2])));
   assert.ok(m.faces.length > 1000 && far < .3, String(far));
+});
+
+test("Nếp gấp chỉ để nhìn: chỉ nhô ra ngoài, bo và đường may vẫn phẳng, bụng tay liền nếp, mô phỏng không đổi", () => {
+  for (const key of ["12GM", "7GXL"]) {
+    const set = clothSet(FX.sets[key]), S = buildCloth(set, makeBody("nu", "M"));
+    for (let i = 0; i < 60; i++) stepCloth(S);
+    const before = S.X.slice();
+    for (const p of S.panels) {
+      const f = refine(p), sleeve = p.id === "sleeveL" || p.id === "sleeveR", hemCm = (sleeve ? set.sleeve.hem : set.front.hem) / set.rpc;
+      const { h, deep, nc } = foldsOf(p, f, S, { hemCm, pit: 40 }), top = Math.max(...h), tag = key + p.id;
+      assert.ok(h.every((v) => Number.isFinite(v) && v >= 0) && top < 2 && deep.every((v) => v >= 0 && v <= 1), tag);
+      assert.equal(top > .2, p.id !== "collar", tag);
+      const at = (k: number) => { let x = 0, y = 0; for (let q = f.start[k]; q < f.start[k + 1]; q++) { const o = f.node[q] - p.base; x += p.rest[o * 2] * f.l[q]; y += p.rest[o * 2 + 1] * f.l[q]; } return [x, y]; };
+      for (let k = 0; k < f.n; k++) if (at(k)[1] <= hemCm) assert.equal(h[k], 0, tag);
+      if (sleeve) for (let i = 0; i < f.n / nc; i++) if (at(i * nc)[1] < set.sleeve.h / set.rpc * .5) assert.ok(Math.abs(h[i * nc] - h[i * nc + nc - 1]) < .02, `${tag} hàng ${i}`);
+      const P = new Float32Array(f.n * 3), N = new Float32Array(f.n * 3), lit = new Float32Array(f.n * 3);
+      for (let k = 0; k < f.n; k++) { const [x, y] = at(k); P.set([x, y, 30], k * 3); N.set([0, 0, 1], k * 3); }
+      raise(P, N, { h, deep, nc });
+      for (let k = 0; k < f.n; k++) assert.ok(Math.abs(P[k * 3 + 2] - 30 - h[k]) < 1e-4 && N[k * 3 + 2] > 0 && Math.abs(Math.hypot(N[k * 3], N[k * 3 + 1], N[k * 3 + 2]) - 1) < 1e-4, tag);
+      shade(P, N, { h, deep, nc }, S.m, -1, lit);
+      assert.ok(lit.every((v) => v > 0 && v <= 1), tag);
+    }
+    assert.deepEqual(S.X, before);
+  }
 });
 
 test("Hoa văn vòng mới nằm vào chỗ trống, không đè hình đang có", () => {

@@ -730,6 +730,8 @@ table.loc tbody tr{cursor:pointer}table.loc tbody tr:hover{background:var(--acce
   .rail-foot .lang .btn{min-height:34px}
   .rail .ghost{min-height:32px}
 }
+/* Điện thoại: thanh trên của Studio cao, giữ chiều cao tối thiểu cho lưới để bảng màu không đè lên; màn cuộn dọc */
+@media(max-width:600px){.cad{height:auto;min-height:100%}.cad-body{min-height:560px}}
 /* AG-097: màn hẹp (390 px): nút trên .appbar không tràn mép phải (tràn sinh thanh cuộn ngang che đáy nhãn .bnav) */
 @media (max-width:480px){
   .appbar{gap:6px;padding:8px 10px}

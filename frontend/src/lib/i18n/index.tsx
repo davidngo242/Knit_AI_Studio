@@ -41,6 +41,7 @@ export function originText(origin: string, t: TFn): string {
   if (lib !== null) return t("Biến tấu từ: {s}", { s: lib });
   const ai = one("AI vẽ: “", "”");
   if (ai !== null) return t("AI vẽ: “{s}”", { s: ai });
+  if (origin === "Áo 3D") return t(origin);
   return origin;
 }
 

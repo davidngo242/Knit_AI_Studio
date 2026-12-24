@@ -236,9 +236,9 @@ export default function MotifPanel({ P, G, k, online, sel, onSelect, change, rem
             {lib === null && !err && <p className="muted"><span className="spin" /> {t("Đang tải kho họa tiết…")}</p>}
             <div className="mo-lib">
               {found.map((b) => (
-                <button key={b.id} disabled={busy !== null} title={`${b.name} · ${b.width}×${b.height}`} onClick={() => pick(b)}>
+                <button key={b.id} disabled={busy !== null} title={`${t(b.name)} · ${b.width}×${b.height}`} onClick={() => pick(b)}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={b.thumb!} alt="" /><span>{b.name}</span>
+                  <img src={b.thumb!} alt="" /><span>{t(b.name)}</span>
                 </button>
               ))}
             </div>

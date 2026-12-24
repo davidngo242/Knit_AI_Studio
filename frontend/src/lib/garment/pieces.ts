@@ -37,6 +37,15 @@ export async function withNeck(spec: GarmentSpec, kind: NeckKind | undefined): P
   const parts = spec.parts.map((p) => (["front", "back"].includes(p.reqs[0]?.kind) ? { ...p, reqs: p.reqs.map((r) => ({ ...r, ...(r.kind === "front" ? { neck } : {}), measurements: { ...r.measurements, ...cut({ ...d.measurements, ...r.measurements }) } })) } : p));
   return { ...spec, parts };
 }
+/** Mã mảnh bo cổ của áo 3D trong bộ mảnh ở Studio. */
+export const COLLAR = "collar";
+/** Bộ mảnh cho Studio: thêm bo cổ (cỡ theo vòng cổ từng size) sau các mảnh của áo. `at` = bộ của size đang mở; size khác tính lỗi thì tạm lấy cỡ của nó. */
+export async function withCollar(spec: GarmentSpec, at: PieceSet, G: GaugeInfo, neck: { cm: number; kind: NeckKind }): Promise<GarmentSpec> {
+  if (spec.parts.some((p) => p.piece === "polo")) return spec; // bộ mảnh vẽ từ Studio đã có bo cổ riêng
+  const sets = await Promise.all(spec.sizes.map((_, i) => loadSet(spec, i, G, neck.cm, neck.kind).catch(() => at)));
+  const reqs = sets.map((s, i): ShapeReq => ({ id: `${COLLAR}.${i}`, kind: "band", preset_id: spec.gauge, ...s.collar.cm }));
+  return { ...spec, parts: [...spec.parts, { id: COLLAR, n: "Bo cổ", piece: "polo", gauge: spec.gauge, reqs }] };
+}
 const COLLAR_EASE = 0.9; // bo cổ ngắn hơn vòng cổ 10% để ôm (số tạm)
 
 const SLEEVE_KEYS = ["sleeve_length", "cap_height", "upper_arm_width", "cuff_width", "cuff_height", "cap_top_width"];
@@ -50,7 +59,7 @@ export interface PieceSet {
   m: Record<string, number>; base: Record<string, number>;
   sloped: boolean;
   out: Record<PieceKey, ShapePieceOut>;
-  collar: { w: number; h: number; /** Kiểu cổ. */ kind?: NeckKind; /** Hình bo cổ đủ để xuất file. */ out?: ShapePieceOut };
+  collar: { w: number; h: number; /** Kiểu cổ. */ kind?: NeckKind; /** Hình bo cổ đủ để xuất file. */ out?: ShapePieceOut; /** Khổ dải bo gửi máy chủ tính. */ cm?: { width_cm: number; height_cm: number } };
   notes: ShapeMsg[];
 }
 
@@ -58,9 +67,10 @@ export const partOf = (spec: Pick<GarmentSpec, "parts">, key: PieceKey) => spec.
 
 /** Bộ mảnh của mẫu ở Studio dùng may áo được khi có đủ thân trước (nguyên), thân sau và tay, cùng cỡ kim. */
 export function specOfShape(sh: Pick<PieceShape, "parts" | "sizes">): GarmentSpec | null {
+  const parts = sh.parts.filter((p) => p.id !== COLLAR); // bo cổ tính ra từ vòng cổ, không phải số đo của áo
   const ps = KEYS.map((k) => partOf(sh, k));
   if (ps.some((p) => !p || p.gauge !== ps[0]!.gauge)) return null;
-  return { gauge: ps[0]!.gauge, sizes: sh.sizes, parts: sh.parts };
+  return { gauge: ps[0]!.gauge, sizes: sh.sizes, parts };
 }
 
 /** Size gốc của bộ: M nếu có, không thì size giữa. */
@@ -95,14 +105,14 @@ export async function loadSet(spec: GarmentSpec, size: number, G: GaugeInfo, nec
     const d = await defaults(spec.gauge), res = await shapePieces(items), out = {} as PieceSet["out"];
     for (const k of KEYS) { const p = res.pieces[k]; if ("error" in p) throw new Error(p.error); out[k] = p; }
     const dens = items[0].density!, npc = dens.wales / 10, rpc = dens.courses / 10;
-    const open = res.neck_opening_cm ?? 50, band = (await shapePieces([{ id: "neck", kind: "band", preset_id: spec.gauge, density: dens, width_cm: Math.round(open * COLLAR_EASE * 10) / 10, height_cm: neck * 2, with_profile: true }])).pieces.neck;
+    const cm = { width_cm: Math.round((res.neck_opening_cm ?? 50) * COLLAR_EASE * 10) / 10, height_cm: neck * 2 }, band = (await shapePieces([{ id: "neck", kind: "band", preset_id: spec.gauge, density: dens, ...cm, with_profile: true }])).pieces.neck;
     if ("error" in band) throw new Error(band.error);
     const meas = (i: number): Record<string, number> => {
       const sl = req("sleeve", i).measurements ?? {}, own = Object.fromEntries(SLEEVE_KEYS.filter((k) => sl[k] !== undefined).map((k) => [k, sl[k]]));
       return { ...d.measurements, ...req("front", i).measurements, ...own };
     };
     const style = items[0].rules?.style ?? d.rules.style;
-    return { key, gauge: spec.gauge, npc, rpc, min: G.minCluster, m: meas(size), base: meas(baseIndex(spec.sizes)), sloped: style !== "block", out, collar: { w: band.widest, h: band.total_rows, out: band, ...(kind === "round" ? {} : { kind }) }, notes: [...res.checks, ...KEYS.flatMap((k) => out[k].messages)].filter((x) => x.level !== "info") };
+    return { key, gauge: spec.gauge, npc, rpc, min: G.minCluster, m: meas(size), base: meas(baseIndex(spec.sizes)), sloped: style !== "block", out, collar: { w: band.widest, h: band.total_rows, out: band, cm, ...(kind === "round" ? {} : { kind }) }, notes: [...res.checks, ...KEYS.flatMap((k) => out[k].messages)].filter((x) => x.level !== "info") };
   });
 }
 

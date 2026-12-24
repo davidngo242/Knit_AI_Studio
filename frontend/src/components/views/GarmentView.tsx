@@ -16,7 +16,7 @@ import { go, useApp, vn } from "../store";
 import { errorText, lockProject, unlockProject, type MotifBlock } from "@/lib/api";
 import { useLang, useT } from "@/lib/i18n";
 import { computeGrid } from "@/lib/knit/engine";
-import { handKey } from "@/lib/knit/handwork";
+import { handKey, say } from "@/lib/knit/handwork";
 import { noDensity } from "@/lib/knit/pieceShape";
 import { fillPins, pinDiff, pinned, pinsOf } from "@/lib/knit/pins";
 import type { BackStyle, GaugeId } from "@/lib/knit/types";
@@ -27,7 +27,8 @@ import { GAP, cellsAt, centers, compose, fitOf, floats, freeBand, freshGarment, 
 import { collarDoc, inspect, pieceDoc, type Fabric, type PartKey } from "@/lib/garment/fabric";
 import { StaleError } from "@/lib/knit/keep";
 import { copyGarment, isSaved, motifFromBlock, saveGarment, type Taken } from "@/lib/garment/kho";
-import { densityAsk, hemOnly, isSynced, openPiece, sendPiece, sentNote, specOf, strayNote } from "@/lib/garment/link";
+import { densityAsk, hemOnly, isSynced, openWorn, sendPiece, sentNote, specOf, strayNote } from "@/lib/garment/link";
+import { claimProject } from "@/lib/knit/lock";
 import { KEYS, PIECE_NAME, loadSet, neckOf, neckStyle, ownNeck, type PieceSet } from "@/lib/garment/pieces";
 import type { GarmentScene, Point3, TapeId } from "@/lib/garment/scene";
 import type { Box } from "@/lib/garment/yarn";
@@ -420,10 +421,12 @@ export default function GarmentView() {
     if (hem && !window.confirm(t("Mẫu đang mở ở Studio có {n} mũi hoa văn ở bo gấu mà áo 3D không giữ. Mở lại từ áo thì mất phần đó. Vẫn mở?", { n: hem }))) return;
     setBusy(true);
     try {
-      const { doc: d, stray } = await openPiece(g, piece, gauges[g.gauge], app.doc, t);
+      const prev = app.doc, d = await openWorn(g, part, gauges, prev, true, t, (m) => window.confirm(m));
+      if (d.row && d.row.id !== prev?.serverId && !(await claimProject(d.row.id, t))) return;
       if (!app.garment) setGarment(g);
-      app.setDoc(d); app.setDirty(true); app.setSavedAt(null);
-      if (stray) app.toast(strayNote(stray, t));
+      app.setDoc(d.doc); app.setDirty(d.dirty); app.setSavedAt(null);
+      const note = say(d.note, strayNote(d.stray, t));
+      if (note) app.toast(note);
       go("studio");
     } catch (e) { setErr(errorText(e, t, t("Không tính được hình mảnh"))); }
     finally { setBusy(false); }
@@ -474,7 +477,7 @@ export default function GarmentView() {
         <div className="ph-act">
           <button className="btn" disabled={!past.length} onClick={undo} aria-label={t("Hoàn tác")} title={t("Hoàn tác")}><Icon n="undo" /></button>
           <button className="btn" disabled={!future.length} onClick={redo} aria-label={t("Làm lại")} title={t("Làm lại")}><Icon n="redo" /></button>
-          <button className="btn" disabled={!set || busy || part === "collar"} title={part === "collar" ? t("Bo cổ là dải bo một màu: đổi cao cổ và màu ở bảng bên phải") : undefined} onClick={toStudio}><Icon n="pen" />{t("Sửa {p} ở Studio", { p: t(partName(part)).toLowerCase() })}</button>
+          <button className="btn" disabled={!set || busy} onClick={toStudio}><Icon n="pen" />{t("Sửa {p} ở Studio", { p: t(partName(part)).toLowerCase() })}</button>
           <button className="btn" disabled={!set || busy || (saved && !g.differs) || online !== true} title={g.name} onClick={() => save(false)}><Icon n="save" />{saved && !g.differs ? t("Đã lưu") : t("Lưu")}</button>
           <button className="btn primary" disabled={!fresh || busy} onClick={() => setExporting(true)}><Icon n="down" />{t("Xuất cả áo")}</button>
         </div>

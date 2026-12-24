@@ -13,7 +13,8 @@ import PieceRail, { sourceFor } from "../PieceRail";
 import { go, hhmm, startNewWizard, useApp, vn } from "../store";
 import { planOfDoc, useServerCheck } from "../useServerCheck";
 import { aiExplain, type Advice, errorText, listProjects, shapePieces, updateProject, type ShapePieceOut, type ProjectSummary, type ShapeReq } from "@/lib/api";
-import type { PieceKey } from "@/lib/garment/types";
+import type { PartKey } from "@/lib/garment/fabric";
+import { isSaved } from "@/lib/garment/kho";
 import { AUTO_TUCK_LABEL, CODES, pieceOf, stitchNameT } from "@/lib/knit/constants";
 import { floodFill, lineCells } from "@/lib/knit/paint";
 import { OPTION_LINES } from "@/lib/knit/stitchCodes";
@@ -22,9 +23,8 @@ import { autoTuck, colorName, computeGrid, fixTucks, hex2, isRibRow, retuck } fr
 import { byHand, gone, handCells, overNote, say } from "@/lib/knit/handwork";
 import { MOTIF_MIN, absorbEdits, eachCell, figureIn, fromBlock, groundOf, hitPlace, lift, moveInst, newMotifId, pickFigure, placements, resize, rowsOf, withAnchor } from "@/lib/knit/motif";
 import { detectMotifs, plainHem } from "@/lib/knit/layout";
-import { keyOf as wearKey } from "@/lib/garment/bridge";
-import { densityAsk, openPiece, sendPiece, sentNote, strayNote } from "@/lib/garment/link";
-import { isBand, kitOf, kitQuery, kitTags, newKitId, newPiece, noKit, savedParts } from "@/lib/knit/kitSet";
+import { densityAsk, hemOnly, isSynced, kitId, openWorn, sendWorn, strayNote, wornKey, wornPart } from "@/lib/garment/link";
+import { kitOf, kitQuery, kitTags, newKitId, newPiece, noKit, savedParts } from "@/lib/knit/kitSet";
 import { claimProject } from "@/lib/knit/lock";
 import { editReq, lostCells, noDensity, refit } from "@/lib/knit/pieceShape";
 import { densityOf, pinDiff, pinned } from "@/lib/knit/pins";
@@ -40,7 +40,7 @@ import { regionsOf, spotsOf } from "@/lib/knit/spots";
 import { GuideHint, openGuide } from "@/components/Guide";
 import Coach, { replayCoach } from "@/components/Coach";
 import { shownTheme, useTheme } from "@/lib/theme";
-import { BACK_STYLES, type BackStyle, type Doc, type Edit, type GaugeInfo, type GridResult, type KitPart, type PlacedMotif, type Project } from "@/lib/knit/types";
+import { BACK_STYLES, type BackStyle, type Doc, type Edit, type GaugeInfo, type GridResult, type PlacedMotif, type Project } from "@/lib/knit/types";
 
 const CELL = 8;
 /* Thu phóng chỉ tác động lên lưới. z = số px cho một kim; 100% = 5 px. Các mức cố định để bấm −/+ ra số tròn. */
@@ -484,9 +484,9 @@ function Studio() {
     const ask = densityAsk(doc, app.garment, now, t);
     if (ask && !window.confirm(ask)) return;
     try {
-      const res = await sendPiece(doc, app.garment, now, t), note = sentNote(res, t);
+      const res = await sendWorn(doc, app.garment, now, t);
       app.setGarment(res.garment); app.updateDoc(res.doc, app.dirty);
-      if (note) app.toast(note);
+      if (res.note) app.toast(res.note);
       go("ao-3d");
     } catch (e) { app.toast(errorText(e, t, t("Không đưa được mảnh lên áo"))); }
   };
@@ -515,22 +515,36 @@ function Studio() {
   useEffect(() => { setSaver(save); return () => setSaver(null); }, [setSaver, save]);
 
   /* ---------- chuyển mảnh ---------- */
-  /** Mảnh của áo 3D: đưa phần đang sửa về áo rồi mở mảnh kia kèm hoa văn của áo. */
-  const wearPart = (part: KitPart, tags?: string[]) => openCopy(async () => {
-    const ask = densityAsk(doc, app.garment, now, t);
-    if (ask && !window.confirm(ask)) return null;
-    const res = await sendPiece(doc, app.garment, now, t);
-    app.setGarment(res.garment);
-    const open = await openPiece(res.garment, part.reqs[P.shape!.size].kind as PieceKey, app.gauges[part.gauge], null, t);
-    return { ...open.doc, tags: tags ?? doc.tags, note: say(sentNote(res, t), strayNote(open.stray, t)) };
-  });
+  /** Mảnh của áo 3D: đưa phần đang sửa về áo rồi mở mảnh kia kèm hoa văn của áo. Chỉ xem, chưa sửa thì không lưu thêm mẫu. */
+  const wearTo = async (key: PartKey) => {
+    const own = P.garment!, live = app.garment?.id === own.id, here = wornKey(P);
+    if (!live && app.garment?.items.length && !isSaved(app.garment) && !window.confirm(t("Áo 3D đang mở là áo khác. Thay bằng áo có mảnh này?"))) return;
+    const ask = here && !(live && isSynced(doc)) && densityAsk(doc, app.garment, now, t);
+    if (ask && !window.confirm(ask)) return;
+    const base = live ? app.garment! : own, sent = here && !(live && isSynced(doc)) ? await sendWorn(doc, base, now, t) : { garment: base, note: "" }; // chưa sửa gì thì áo giữ nguyên
+    const sh = P.shape!, tags = kitTags(doc.tags, { kit: kitId(sent.garment, doc), part: sh.part, size: sh.size });
+    const open = await openWorn(sent.garment, key, app.gauges, { ...doc, tags }, live, t, (m) => window.confirm(m));
+    if (app.dirty && (doc.serverId || !isSynced(doc) || hemOnly(doc))) { if (!(await saveAs({ ...doc, tags }))) return; }
+    else if (doc.serverId && !kitOf(doc.tags)) await updateProject(doc.serverId, { tags });
+    if (open.row && !(await claimProject(open.row.id, t))) return;
+    app.setGarment(open.garment);
+    show(open.doc, open.dirty, open.row, say(sent.note, open.note, strayNote(open.stray, t)));
+  };
+  /** Mở mẫu khác của cùng áo, đứng nguyên ở bước đang làm. */
+  const show = (next: Doc, dirty: boolean, row: ProjectSummary | null | undefined, note: string) => {
+    STEP_MEM.set(keyOf(next.P), [sstep, smax]); LOOK_MEM.set(keyOf(next.P), [mode, view]);
+    app.setDoc(next); app.setDirty(dirty);
+    app.setSavedAt(row ? new Date(row.updated * 1000).toLocaleDateString(lang === "en" ? "en-GB" : "vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }) : null);
+    if (note) app.toast(note);
+  };
   const [swap, setSwap] = useState<string | null>(null);
   /** Chuyển sang mảnh khác của áo: đã lưu thì mở bản đó, chưa có thì dựng mới. Mảnh đang mở được lưu trước. */
   const toPart = async (id: string) => {
-    const sh = P.shape!, part = sh.parts.find((p) => p.id === id)!, ref = kitOf(doc.tags), kit = ref?.kit ?? newKitId();
+    const sh = P.shape!, part = sh.parts.find((p) => p.id === id)!, worn = P.garment && wornPart(part, sh.size);
+    if (worn) { await wearTo(worn); return; }
+    const ref = kitOf(doc.tags), kit = ref?.kit ?? P.garment?.id ?? newKitId();
     const at = (p: string) => ({ kit, part: p, size: sh.size });
     const saved = ref ? savedParts(await listProjects(kitQuery(kit)), kit, sh.size) : new Map<string, ProjectSummary>(), row = saved.get(id);
-    if (!row && P.garment && wearKey(P) && !isBand(part, sh.size) && !part.reqs[sh.size].half) { await wearPart(part, ref ? kitTags(doc.tags, at(id)) : undefined); return; }
     let next: Doc, mark = false, note = "";
     if (row) {
       ({ item: next, mark, note } = settle(await openDoc(row.id, app.gauges), (m) => window.confirm(m), t, row.name));
@@ -539,16 +553,14 @@ function Studio() {
       const name = `${baseName.split(" · ")[0]} · ${t(part.n)}${sh.sizes.length < 2 ? "" : " · " + sh.sizes[sh.size]}`.slice(0, 120);
       const made = newPiece({ ...src, k: src === doc ? g.k : computeGrid(src.P, src.set, src.edits, src.sedits).k }, part, await shapeOne(part.reqs[sh.size], G2), G2, name);
       next = { ...made, yarn: src.yarn, carriers: src.carriers, serverId: null, status: "Nháp", tags: kitTags(doc.tags, at(id)) };
+      if (P.garment) made.P.garment = P.garment; // để từ bo, nẹp còn quay lại được các mảnh của áo
       FRESH.add(made.P);
     }
     const tags = kitTags(doc.tags, at(sh.part));
     if (app.dirty || (!doc.serverId && !FRESH.has(P))) { if (!(await saveAs({ ...doc, tags }))) return; }
     else if (doc.serverId && !ref) await updateProject(doc.serverId, { tags });  // chỉ ghi nhãn áo, không đụng bản vẽ và bản dệt đã lưu
     if (row && !(await claimProject(row.id, t))) return;
-    STEP_MEM.set(keyOf(next.P), [sstep, smax]); LOOK_MEM.set(keyOf(next.P), [mode, view]);
-    app.setDoc(next); app.setDirty(mark);
-    app.setSavedAt(row ? new Date(row.updated * 1000).toLocaleDateString(lang === "en" ? "en-GB" : "vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }) : null);
-    if (note) app.toast(note);
+    show(next, mark, row, note);
   };
   const pickPart = async (id: string) => {
     setSwap(id);
@@ -956,7 +968,7 @@ function Studio() {
           <div className="cad-act">
             <span className={"pill " + (g.list.length ? "warn" : "ok")}>{g.list.length ? t("{n} chỗ sợi dài mặt sau", { n: g.list.length }) : t("Mặt sau ổn")}</span>
             <button className="btn sm" onClick={save} disabled={saving}><Icon n="save" />{saving ? t("Đang lưu…") : t("Lưu")}</button>
-            {wearKey(P) && <button className="btn sm" onClick={on3D} disabled={saving}><Icon n="shirt" />{t("Xem trên áo 3D")}</button>}
+            {wornKey(P) && <button className="btn sm" onClick={on3D} disabled={saving}><Icon n="shirt" />{t("Xem trên áo 3D")}</button>}
             <a className="btn sm" href="#xuat">{t("Xuất xưởng")}<Icon n="next" /></a>
           </div>
         </div>

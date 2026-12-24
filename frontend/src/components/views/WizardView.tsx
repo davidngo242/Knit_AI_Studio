@@ -6,7 +6,7 @@ import InfoTip from "../InfoTip";
 import PieceFigure, { type Dim } from "../PieceFigure";
 import { tvi, useLang, type TFn } from "@/lib/i18n";
 import { freshWz, go, useApp, vn, type Wizard, type WzTask } from "../store";
-import { getMotif, getProject, imageAi, imageGenerate, listProjects, shapePieces, type DesignIntent, type ImageAi, type ProjectSummary, type ShapePieceOut, type ShapeSet, errorText } from "@/lib/api";
+import { getMotif, getProject, imageAi, imageGenerate, listProjects, textCells, shapePieces, type DesignIntent, type ImageAi, type ProjectSummary, type ShapePieceOut, type ShapeSet, ApiError, errorText } from "@/lib/api";
 import { MOTN, PALN, PRODUCTS, SAMPLES, pieceOf } from "@/lib/knit/constants";
 import { BASE_SIZE, SIZES, activePart, freshKit, gaugeOf, measOf, measValue, productOf, visibleParts, type Kit } from "@/lib/knit/kit";
 import { drawDesign } from "@/lib/knit/design";
@@ -80,6 +80,9 @@ function defaultName(w: Wizard, libIntent: DesignIntent | null, aiIntent: Design
   else if (aiIntent) what = t(MOTN[aiIntent.motif]) + (aiIntent.text ? " " + aiIntent.text : "");
   return `${t(pc.n)} · ${what}`.slice(0, 120);
 }
+
+/** Mất kết nối thì chữ vẽ bằng nét phác: chữ và viền cùng màu hình, không lấy màu người dùng không nói. */
+const flatText = (it: DesignIntent) => (it.motif === "text" && it.color_names.length ? [it.colors[0], it.colors[1], it.colors[1], it.colors[0]] : it.colors);
 
 /** Hình mảnh đã tính, vẽ đúng tỷ lệ vải. */
 function ShapeIcon({ out, G }: { out: ShapePieceOut; G: GaugeInfo }) {
@@ -157,6 +160,38 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
     }).catch(() => { /* khối không còn trong kho: dùng họa tiết bộ luật */ });
     return () => { alive = false; };
   }, [blockId, grids, online]);
+  // Hình Bộ não vẽ sẵn, chưa duyệt: chỉ để xem trước, duyệt rồi mới dựng mẫu
+  const [draft, setDraft] = useState<BlockGrid | null>(null);
+  // Chữ trong câu: máy chủ dựng lưới vừa mảnh đang vẽ
+  const saidText = wz.src === "ai" && !blockId ? ai.intent?.text ?? null : null;
+  const room = actShape ? { w: actShape.widest, h: actShape.total_rows } : act ? (({ W, H }) => ({ w: W, h: H }))(gridSize(G, act.wcm, act.hcm)) : null;
+  const textRows = room && act ? (pieceOf(act.pt.piece).rib === "hem" ? room.h - Math.round(4 * G.rpc) : room.h - 4) : 0;
+  const textKey = saidText && room ? [saidText, pg, room.w, textRows].join("|") : "";
+  const [textRes, setTextRes] = useState<{ key: string; grid: BlockGrid | null; err: string; dropped: string } | null>(null);
+  useEffect(() => {
+    if (!textKey || online !== true) return;
+    let alive = true;
+    const [text, gauge, w, h] = textKey.split("|");
+    textCells({ text, gauge: gauge as GaugeId, max_needles: Math.max(8, +w), max_rows: Math.max(6, +h) })
+      .then((r) => { if (alive) setTextRes({ key: textKey, err: "", dropped: r.dropped, grid: { id: "text", name: r.text, w: r.width, h: r.height, cells: r.cells, once: true } }); })
+      .catch((e) => { if (alive) setTextRes({ key: textKey, grid: null, dropped: "", err: e instanceof ApiError && e.status === 422 ? e.message : "" }); });
+    return () => { alive = false; };
+  }, [textKey, online]);
+  const textNow = textKey && textRes?.key === textKey ? textRes : null;
+  const useGrid = blockGrid ?? textNow?.grid ?? null;
+  const nothingYet = online === true && !!ai.intent && !useGrid && !draft && (ai.intent.motif === "text" ? !ai.intent.text : !ai.intent.motif_found && !!ai.intent.missing?.length);
+  /* Chưa có hình hay chữ để vẽ thì dừng ở đây, không tự thay bằng họa tiết khác. */
+  const aiError = () => {
+    if (wz.aiImg || online !== true) return "";
+    if (ai.loading || (blockId && !blockGrid) || (textKey && !textNow)) return t("AI đang đọc mô tả, chờ một chút rồi bấm lại.");
+    if (textNow?.err) return textNow.err;
+    const it = ai.intent;
+    if (!it || blockGrid) return "";
+    if (it.motif === "text" && !it.text) return t("Chưa có nội dung chữ. Gõ thêm, ví dụ: chữ “TET 2027” vàng nền đỏ.");
+    if (!it.motif_found && it.missing?.length) return draft ? t("Bấm “Duyệt, dùng hình này” để dùng hình {w}, hoặc chọn họa tiết khác.", { w: it.missing[0] })
+      : t("Kho chưa có hình {w}. Thêm từ ảnh hoặc mô tả họa tiết khác.", { w: it.missing[0] });
+    return "";
+  };
   const [imgAi, setImgAi] = useState<ImageAi | null>(null);
   const [genBusy, setGenBusy] = useState(false);
 
@@ -285,7 +320,7 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
       return goStep(3);
     }
     if (step === 3) { if (!wz.src) return setErr("e3", t("Chọn một cách bắt đầu.")); return goStep(4); }
-    const e = srcError(wz, t);
+    const e = srcError(wz, t) || (wz.src === "ai" ? aiError() : "");
     if (e) return setErr("e4", e);
     startJob({ ...wz, name, kit, part: act!.pt.id, piece: act!.pt.piece, wcm: act!.wcm, hcm: act!.hcm });
   };
@@ -331,7 +366,7 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
       aiNote = t("Hình do {name} vẽ từ mô tả, đã qua bước dựng lưới (giảm màu, khử nhiễu, kiểm sợi dài mặt sau).", { name: w.aiImgLabel });
     } else {
       const it = ai.intent ?? localParse(w.aiPrompt);
-      src = { kind: "design", label: tvi("AI vẽ: “{s}”", { s: w.aiPrompt.trim() }), spec: { motif: it.motif, pal: it.colors, text: it.text, block: blockGrid } };
+      src = { kind: "design", label: tvi("AI vẽ: “{s}”", { s: w.aiPrompt.trim() }), spec: { motif: it.motif, pal: useGrid ? it.colors : flatText(it), text: it.text, block: useGrid } };
       aiNote = t("{prov} hiểu: {items}.", { prov: t(it.provider_label), items: it.understood.map((u) => t(u.label)).join(", ") });
       const bm = blockGrid && it.blocks?.find((b) => b.id === blockGrid.id);
       if (blockGrid) aiNote += " " + t("Họa tiết lặp từ kho: “{name}” ({label}).", { name: blockGrid.name, label: t(bm?.label_text || "kho họa tiết") });
@@ -465,7 +500,7 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
                 <textarea className="input" id="aiPrompt" maxLength={500} placeholder={t("Ví dụ: {s}", { s: t("sọc ngang xanh navy viền vàng") })} value={wz.aiPrompt}
                   onChange={(e) => { const v = e.target.value; setWz((w) => ({ ...w, aiPrompt: v, aiImg: null, aiImgLabel: "", blockPick: undefined, err: {} })); }} />
                 <div className="chips">{["bông tuyết đỏ trắng kiểu Noel", "họa tiết thoi xanh navy", "sọc ngang tông biển", "chữ “AN PHAT” trên nền navy", "caro nâu đất"].map((s) => <button key={s} className="sugg" lang="vi" title={t(s)} onClick={() => setWz((w) => ({ ...w, aiPrompt: s, aiImg: null, aiImgLabel: "", blockPick: undefined, err: {} }))}>{s}</button>)}</div>
-                <IntentPanel intent={ai.intent} loading={ai.loading} empty={t("Gõ mô tả hoặc bấm một gợi ý để xem AI hiểu thế nào.")} hide={["piece", "gauge", "size"]} />
+                <IntentPanel intent={ai.intent} loading={ai.loading} empty={t("Gõ mô tả hoặc bấm một gợi ý để xem AI hiểu thế nào.")} hide={["piece", "gauge", "size"]} drawn={draft ? ai.intent?.missing?.[0] : undefined} />
                 {!!ai.intent?.blocks?.length && !wz.aiImg && (
                   <div style={{ marginTop: 8 }}>
                     <span className="muted" style={{ fontSize: 13 }}>{t("Họa tiết trong kho:")}</span>
@@ -483,22 +518,23 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
                     </div>
                   </div>
                 )}
-                {!!ai.intent?.missing?.length && online === true && !wz.aiImg && (
+                {textNow && (textNow.err || textNow.dropped) && <p className="field-err" role="status"><Icon n="info" />{textNow.err || t("Chưa có mẫu chữ cho: {c}. Đã bỏ khỏi hình.", { c: textNow.dropped })}</p>}
+                {!!ai.intent?.missing?.length && !blockGrid && online === true && !wz.aiImg && (
                   <div className="block warn" style={{ marginTop: 8, display: "block" }}>
-                    <span><Icon n="info" /> {t("Kho họa tiết chưa có: {w}. Để Bộ não tự vẽ, chọn họa tiết khác, hoặc thêm vào kho từ ảnh.", { w: ai.intent.missing.join(", ") })}</span>
-                    <MotifDraw key={"d" + ai.intent.missing[0]} text={ai.intent.missing[0]} gauge={pg} colors={ai.intent.colors.slice(0, 2)}
-                      onDone={(b) => { setWz((w) => ({ ...w, blockPick: b.id })); setMotifRev((n) => n + 1); app.toast(t("Đã thêm “{name}” vào kho họa tiết", { name: b.name })); }} />
+                    <span><Icon n="info" /> {t("Kho họa tiết chưa có: {w}. Duyệt hình Bộ não vẽ, hoặc thêm vào kho từ ảnh.", { w: ai.intent.missing.join(", ") })}</span>
+                    <MotifDraw key={["d", ai.intent.missing[0], pg, (room?.w ?? 0) >= 60, ...ai.intent.colors.slice(0, 2)].join("|")} text={ai.intent.missing[0]} gauge={pg} colors={ai.intent.colors.slice(0, 2)} large={(room?.w ?? 0) >= 60} onDraft={setDraft}
+                      onDone={(b) => { setWz((w) => ({ ...w, blockPick: b.id, err: {} })); setMotifRev((n) => n + 1); app.toast(t("Đã thêm “{name}” vào kho họa tiết", { name: b.name })); }} />
                     <MotifUpload key={ai.intent.missing[0]} name0={ai.intent.missing[0]} gauge={pg}
-                      onDone={(b) => { setWz((w) => ({ ...w, blockPick: b.id })); setMotifRev((n) => n + 1); app.toast(t("Đã thêm “{name}” vào kho họa tiết", { name: b.name })); }} />
+                      onDone={(b) => { setWz((w) => ({ ...w, blockPick: b.id, err: {} })); setMotifRev((n) => n + 1); app.toast(t("Đã thêm “{name}” vào kho họa tiết", { name: b.name })); }} />
                     <a className="btn sm" href="#thu-vien/kho" style={{ marginTop: 8 }}><Icon n="lib" />{t("Mở Kho họa tiết")}</a>
                   </div>
                 )}
               </div>
               <div className="field">
                 <label>{t("Xem nhanh")} <InfoTip text={wz.aiImg ? t("Hình do {name} vẽ. Lưới mũi thật do phần mềm dựng ở bước sau (giảm màu về số cò, khử nhiễu, kiểm sợi dài mặt sau).", { name: wz.aiImgLabel }) : t("Ảnh phác để kiểm tra ý. Lưới mũi thật do phần mềm dựng ở bước sau.")} /></label>
-                {ai.intent ? (
-                  <Canvas key={ai.intent.motif + ai.intent.colors.join() + ai.intent.text + (blockGrid?.id ?? "")} style={{ width: "100%", height: "auto", borderRadius: 10, background: "var(--surface-2)" }} label={t("Ảnh phác hoa văn")}
-                    draw={(c) => { c.width = 480; c.height = 260; drawDesign(c, { wcm: 40, motif: ai.intent!.motif, pal: ai.intent!.colors, text: ai.intent!.text, block: blockGrid }); }} />
+                {ai.intent && nothingYet ? <div role="img" aria-label={t("Chưa có hình")} style={{ width: "100%", aspectRatio: "480/260", borderRadius: 10, background: ai.intent.colors[0] }} /> : ai.intent ? (
+                  <Canvas key={ai.intent.motif + ai.intent.colors.join() + ai.intent.text + ((useGrid ?? draft)?.id ?? "") + (useGrid?.w ?? 0)} style={{ width: "100%", height: "auto", borderRadius: 10, background: "var(--surface-2)" }} label={t("Ảnh phác hoa văn")}
+                    draw={(c) => { c.width = 480; c.height = 260; drawDesign(c, { wcm: 40, motif: ai.intent!.motif, pal: useGrid ?? draft ? ai.intent!.colors : flatText(ai.intent!), text: ai.intent!.text, block: useGrid ?? draft }); }} />
                 ) : <div style={{ width: "100%", aspectRatio: "480/260", borderRadius: 10, background: "var(--surface-2)" }} />}
                 {wz.aiImg ? (
                   <Canvas key={wz.aiImg.src.length} style={{ width: "100%", height: "auto", borderRadius: 10, marginTop: 8 }} label={t("Hình do {name} vẽ", { name: wz.aiImgLabel })}

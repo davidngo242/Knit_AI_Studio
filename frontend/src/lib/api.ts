@@ -197,8 +197,11 @@ export interface DrawResult {
     fixes?: string[]; checks?: { ok: boolean; items: DrawCheck[] } }) | null;
 }
 /** Bộ não tự vẽ chủ thể kho chưa có (chưa lưu; nhãn phỏng đoán, khóa xuất .DAT). */
-export const drawMotif = (body: { text: string; gauge: GaugeId; colors?: string[]; prefer_model?: boolean }) =>
+export const drawMotif = (body: { text: string; gauge: GaugeId; colors?: string[]; prefer_model?: boolean; use_model?: boolean; large?: boolean }) =>
   req<DrawResult>("/api/motifs/draw", { method: "POST", body: JSON.stringify(body) });
+/** Chữ thành lưới mũi vừa mảnh (nét to nhất còn chừa lề). `dropped`: ký tự font chưa có, đã bỏ. */
+export const textCells = (body: { text: string; gauge: GaugeId; max_needles: number; max_rows: number }) =>
+  req<{ text: string; cells: number[][]; width: number; height: number; lines: string[]; dropped: string }>("/api/motifs/text", { method: "POST", body: JSON.stringify(body) });
 /** Thợ duyệt bản vẽ: máy chủ kiểm lại rồi đưa vào kho (nhãn chưa dệt thử). */
 export const saveDrawnMotif = (body: { name: string; aliases: string[]; cells: number[][]; colors: string[]; gauge: GaugeId; via: string }) =>
   req<MotifBlock>("/api/motifs/draw/save", { method: "POST", body: JSON.stringify(body) });

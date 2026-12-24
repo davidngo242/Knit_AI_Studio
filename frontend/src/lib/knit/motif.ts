@@ -92,6 +92,13 @@ export function fromBlock(b: { id?: string; name: string; cells: number[][] }, n
 export const fillFromBlock = (b: { id?: string; name: string; cells: number[][] }, W: number, nColors: number): PlacedMotif =>
   fromBlock(b, nColors, { r: 0, c: Math.floor((W - b.cells[0].length) / 2) }, "fill");
 
+/** Khối đặt một lần (chữ): giữa phần trên bo; mảnh cao như thân áo thì đặt cao hơn giữa một chút, ngang ngực. */
+export function onceFromBlock(b: { name: string; cells: number[][] }, P: Piece, nColors: number): PlacedMotif {
+  const w = b.cells[0].length, h = b.cells.length, usable = P.rib === "hem" ? P.H - P.ribN : P.H;
+  const mid = Math.round((usable - h) * (P.rib === "hem" ? 0.42 : 0.5));
+  return fromBlock(b, nColors, { r: Math.max(0, mid), c: Math.floor((P.W - w) / 2) });
+}
+
 /** Màu nền: màu nhiều mũi nhất đang thấy trên lưới. */
 export function groundOf(g: GridResult): number {
   const n: number[] = [];

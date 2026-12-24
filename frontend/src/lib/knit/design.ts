@@ -4,6 +4,7 @@ import type { DesignSpec } from "./types";
 export function drawDesign(cv: HTMLCanvasElement, spec: DesignSpec) {
   const x = cv.getContext("2d")!, w = cv.width, h = cv.height, P = spec.pal, u = w / (spec.wcm || 40);
   x.fillStyle = P[0]; x.fillRect(0, 0, w, h);
+  if (spec.block?.once) { drawOnce(x, w, h, spec.block.cells, P); return; }
   if (spec.block) { drawBlock(x, w, h, spec.block.cells, P); return; }
   const grid = (step: number, fn: (cx: number, cy: number, row: number) => void) => {
     for (let yy = step / 2, row = 0; yy < h + step; yy += step, row++)
@@ -94,6 +95,17 @@ export function drawDesign(cv: HTMLCanvasElement, spec: DesignSpec) {
     for (let i = 0; i < d.length; i += 4) { const n = (rnd() - 0.5) * 30; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
     x.putImageData(id, 0, 0);
   }
+}
+
+/** Chữ đặt một lần giữa khung, mỗi mũi rộng 10 cao 7 như trên vải. */
+function drawOnce(x: CanvasRenderingContext2D, w: number, h: number, cells: number[][], pal: string[]) {
+  const bw = cells[0]?.length ?? 1, bh = cells.length || 1, s = Math.min((w * 0.86) / bw, (h * 0.8) / (bh * 0.7)), sy = s * 0.7;
+  const x0 = (w - bw * s) / 2, y0 = (h - bh * sy) / 2;
+  cells.forEach((row, r) => row.forEach((v, c) => {
+    if (!v) return;
+    x.fillStyle = pal[Math.min(v, pal.length - 1)];
+    x.fillRect(Math.floor(x0 + c * s), Math.floor(y0 + r * sy), Math.ceil(s) + 1, Math.ceil(sy) + 1);
+  }));
 }
 
 /** Khối kho lặp kín khung, mỗi mũi một ô vuông (xem trước; lưới thật do engine lặp theo kim, hàng). */

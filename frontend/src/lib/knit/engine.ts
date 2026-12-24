@@ -4,7 +4,7 @@
    Không có AI ở đây: cùng đầu vào luôn cho cùng kết quả. */
 import { NAMED, pieceOf } from "./constants";
 import { drawDesign } from "./design";
-import { eachCell, fillFromBlock } from "./motif";
+import { eachCell, fillFromBlock, onceFromBlock } from "./motif";
 import { pinOf } from "./pins";
 import type { DesignSpec, Edit, GaugeInfo, GridResult, PieceShape, Project, RGB, Settings } from "./types";
 
@@ -95,7 +95,7 @@ export function buildProject(o: BuildInput, colors?: ColorGrid): Project {
     base: q.base, rgb: q.pal, pal: q.pal.map(rgb2hex), names: q.pal.map(colorName), mask,
     sbase: stitchBase(base), rib: pc.rib, ribN, inside: mask.flat().filter(Boolean).length,
     origin: o.src.label, motif: o.src.kind === "design" ? o.src.spec.motif : undefined,
-    motifs: blk ? [fillFromBlock(blk, W, q.pal.length)] : [], shape: o.shape, pins: pinOf(G),
+    motifs: blk ? [blk.once ? onceFromBlock(blk, base, q.pal.length) : fillFromBlock(blk, W, q.pal.length)] : [], shape: o.shape, pins: pinOf(G),
   };
 }
 

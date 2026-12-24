@@ -26,6 +26,7 @@ from app.library import motifs
 from app.search.text import fold_words as fold
 from app.search.text import folded_tokens as tokens
 from app.search.text import phrase_score
+from engine import motif_draw, motif_icons
 from engine.motif_blocks import float_limit
 
 AUTO = 0.75        # khớp từ gọi từ mức này: chọn luôn
@@ -45,8 +46,8 @@ GENERIC = ["hoa văn", "họa tiết", "hoạ tiết", "hình", "mẫu", "kiểu
 
 def _residual(text: str, intent: DesignIntent) -> str:
     """Câu sau khi bỏ phần bộ luật đã hiểu (dạng đã bỏ dấu, tách từ bằng khoảng trắng)."""
-    s = unicodedata.normalize("NFC", text).lower()
-    s = re.sub(r"[\"“”'‘’«»].*?[\"“”'‘’«»]", " ", s)            # chữ trong ngoặc
+    s = _plain(text, intent).lower()
+    s = re.sub(r"(?<!\w)với(?!\w)", " ", s)  # "với" bỏ dấu trùng "voi": bỏ trước khi bỏ dấu
     s = re.sub(r"\d+(?:[.,]\d+)?\s*[x×*]\s*\d+(?:[.,]\d+)?\s*(?:cm)?", " ", s)  # kích thước
     s = re.sub(r"\b(?:7|12)\s*g\b|\bkim\s*(?:7|12)\b|\b\d+\b", " ", s)
     words = [w for w, *_ in rules.COLOR_WORDS] + [w for w, _ in rules.PALETTE_WORDS] + \
@@ -54,11 +55,20 @@ def _residual(text: str, intent: DesignIntent) -> str:
     if intent.motif_found:
         words += [w for w, m in rules.MOTIF_WORDS if m == intent.motif]
     folded = " " + fold(s) + " "
-    for w in sorted(words + GENERIC, key=len, reverse=True):
+    for w in sorted(words + [g for g in GENERIC if g != "với"], key=len, reverse=True):
         fw = fold(w)
         if fw:
             folded = re.sub(rf"(?<= ){re.escape(fw)}(?= )", " ", folded)
     return " ".join(folded.split())
+
+
+def _plain(text: str, intent: DesignIntent) -> str:
+    """Câu không còn phần chữ cần dệt."""
+    s = unicodedata.normalize("NFC", text)
+    if rules.find_text(s):
+        return rules.without_text(s)
+    span = rules.caps_text(s) if intent.text else None
+    return rules.blank(s, *span) if span else s
 
 
 def _match(hit, rec: dict, gauge: str) -> BlockMatch:
@@ -118,7 +128,7 @@ def _fix_colors(res_tokens: list[str], intent: DesignIntent) -> None:
             continue
         if any(f[0] < span[1] and span[0] < f[0] + len(f[1].split()) for f in found):
             continue  # chồng lên màu đã nhận ("xanh navy" và "navy")
-        is_bg = span[0] > 0 and res_tokens[span[0] - 1] in ("nen", "background")
+        is_bg = rules.is_ground(" ".join(res_tokens[:span[0]]) + " ") or res_tokens[span[1]:span[1] + 1] == ["background"]
         typo = typo or (" (sửa lỗi gõ)" if s < 1.0 else "")
         found.append((span[0], " ".join(res_tokens[span[0]:span[1]]), name, hexv, is_bg))
     if xanh := _bare_xanh(res_tokens, intent, found):
@@ -161,7 +171,15 @@ def enrich(text: str, intent: DesignIntent, base_motif: str | None = None) -> De
     res_tokens = tokens(residual)
     gauge = out.gauge or "12G"
     _fix_piece(res_tokens, out)
-    _fix_colors(tokens(re.sub(r"[\"“”'‘’«»].*?[\"“”'‘’«»]", " ", text)), out)
+    _fix_colors(tokens(re.sub(r"(?<!\w)trăng(?!\w)", " ", _plain(text, out), flags=re.I)), out)  # "mặt trăng" không phải màu trắng
+    if out.text:  # đã chọn chữ: hình nói kèm thì báo chưa làm được, không thay mất chữ
+        names = [r["name"] for h, r in motifs.search(residual, k=3, min_score=AUTO, semantic=False) if h.via == "phrase"] if res_tokens else []
+        rest = rules._Text(_plain(text, out))
+        names += [w for w, m in rules.MOTIF_WORDS if m != "text" and w != "hoa" and rest.find(w)]
+        for name in names:
+            if not any(fold(u) in fold(name) or fold(name) in fold(u) for u in out.unknown):
+                out.unknown.append(name)
+        return _confidence(out)
     if base_motif is not None or not res_tokens:
         return _confidence(out)
 
@@ -212,7 +230,30 @@ def enrich(text: str, intent: DesignIntent, base_motif: str | None = None) -> De
         left = _after_cue(text, set(res_tokens))
         if left:
             out.missing.append(left)
+    if not out.motif_found and not out.missing and (lone := _known_name(text)):
+        out.missing.append(lone)
     return _confidence(out)
+
+
+def _known_name(text: str) -> str:
+    """Tên hình Bộ não vẽ được mà câu không có từ báo ("voi xám nền trắng", "cat on white background")."""
+    s = unicodedata.normalize("NFC", text).lower()
+    accented = bool(rules.VN_MARKS.search(s))
+    words = re.findall(r"[^\W_]+", s)
+    skip = {w for g in GENERIC for w in g.split()} | {w for p, _ in rules.PIECE_WORDS for w in p.split()} | {"len"}
+    skip = skip if accented else {fold(w) for w in skip}
+    names = {a.lower() for p in motif_draw.PICTOGRAMS for a in p.aliases}
+    folded = {fold(a) for a in names}
+    for n in range(min(4, len(words)), 0, -1):
+        for i in range(len(words) - n + 1):
+            part = " ".join(words[i:i + n])
+            if n == 1 and (len(part) < 2 or part in skip or any(part == w for w, *_ in rules.COLOR_WORDS)):
+                continue
+            if n == 1 and not accented and i > 0 and part not in names:
+                continue  # câu không dấu: một chữ giữa câu dễ nhầm ("cho", "ca", "bo")
+            if part in names or not accented and part in folded or motif_icons.lookup(part):
+                return part
+    return ""
 
 
 CUES = ("hinh", "con", "hoa tiet", "hoa van", "in", "motif", "theo kieu")

@@ -2226,4 +2226,11 @@ export const EN: Record<string, string> = {
   "Hình và số đo thiết kế dựng trên KnitAI Studio. Áo dệt thật có thể khác đôi chút.": "Picture and design measurements made in KnitAI Studio. The knitted garment may differ slightly.",
   "Dài áo": "Body length",
   "Ngang ngực (đo phẳng)": "Chest width (flat)",
+  "Chọn một áo để bắt đầu": "Pick a sweater to start",
+  "Tự chọn từ đầu": "Build from scratch",
+  "Bông tuyết chàm": "Indigo snowflake",
+  "Trái tim nền kem": "Heart on cream",
+  "Quả trám xanh thông": "Pine green diamonds",
+  "Sao tám cánh đỏ mận": "Plum eight-point star",
+  "Tuần lộc đỏ": "Red reindeer",
 };

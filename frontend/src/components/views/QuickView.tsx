@@ -7,6 +7,7 @@ import Icon from "../Icon";
 import { AoWay, MotifIcon, Yarns } from "../garment/bits";
 import PhotoPanel from "../garment/PhotoPanel";
 import QuickStage, { type Shot } from "../garment/QuickStage";
+import SampleRack from "../library/SampleRack";
 import { go, useApp, vn } from "../store";
 import { errorText, saveDrawnMotif } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
@@ -146,7 +147,7 @@ function Flow({ q, g, setQ, want }: { q: Quick; /** Áo kèm mật độ của h
   };
   const again = () => {
     if (!saved && quickStarted(q) && !window.confirm(t("Bỏ áo đang làm và bắt đầu lại?"))) return;
-    setQ(freshQuick()); setText(""); setSaid(""); setFrom("pick"); go("ao-3d/nhanh/1");
+    setQ(freshQuick()); setScratch(false); setText(""); setSaid(""); setFrom("pick"); go("ao-3d/nhanh/1");
   };
   /** Giao áo cho Chi tiết hoặc Studio; từ đó áo chỉ còn sửa ở một nơi. */
   const hand = async (to: "ao-3d" | "studio", sure = false) => {
@@ -167,6 +168,9 @@ function Flow({ q, g, setQ, want }: { q: Quick; /** Áo kèm mật độ của h
   };
 
   const goStep = (n: number) => go("ao-3d/nhanh/" + n);
+  // Màn mở đầu: chưa làm gì thì bày áo mẫu; bấm một áo là sang đổi màu ngay.
+  const [scratch, setScratch] = useState(false);
+  if (step === 1 && !scratch && !quickStarted(q)) return <SampleRack way={<AoWay way="quick" busy={busy} onPick={toDetail} />} onPick={(x) => { setQ(x); goStep(x.step); }} onScratch={() => setScratch(true)} />;
   const seg = <K extends string>(label: string, list: [K, string][], cur: K, on: (k: K) => void) => <div className="seg" role="group" aria-label={label}>{list.map(([k, n]) => <button key={k} type="button" aria-pressed={cur === k} onClick={() => on(k)}>{n}</button>)}</div>;
   const tile = (src: string, m: VecMotif, name: string, unsaved?: Unsaved) => <button key={src} type="button" className="qk-tile" aria-pressed={q.src === src} disabled={!set} onClick={() => pick(src, m, unsaved)}><MotifIcon m={m} colors={q.ink} ground={g.ground} /><span>{name}</span></button>;
   const ready = step === 1 || (step === 2 ? !!q.src && !busy : true);

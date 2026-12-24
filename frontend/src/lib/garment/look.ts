@@ -114,16 +114,17 @@ async function run<T>(mode: IDBTransactionMode, op: (s: IDBObjectStore) => IDBRe
 export const lookKey = (rows: ProjectSummary[]) => (rows.length > 1 ? "kit:" + kitOf(rows[0].tags)!.kit : rows[0].id);
 export const lookStamp = (rows: ProjectSummary[]) => [LOOK_V, rows.length, Math.max(...rows.map((r) => r.updated))].join(":");
 
-export async function keptLook(rows: ProjectSummary[]): Promise<Kept | null> {
-  const key = lookKey(rows), stamp = lookStamp(rows);
+export async function keptAt(key: string, stamp: string): Promise<Kept | null> {
   const had = mem.get(key) ?? ((await run("readonly", (s) => s.get(key)).catch(() => undefined)) as Kept | undefined);
   if (had?.stamp !== stamp) return null;
   mem.set(key, had);
   return had;
 }
-export function keepLook(rows: ProjectSummary[], url: string | null, own: boolean): Kept {
-  const key = lookKey(rows), kept = { stamp: lookStamp(rows), url, own };
+export function keepAt(key: string, stamp: string, url: string | null, own: boolean): Kept {
+  const kept = { stamp, url, own };
   mem.set(key, kept);
   void run("readwrite", (s) => s.put(kept, key)).catch(() => undefined);
   return kept;
 }
+export const keptLook = (rows: ProjectSummary[]) => keptAt(lookKey(rows), lookStamp(rows));
+export const keepLook = (rows: ProjectSummary[], url: string | null, own: boolean) => keepAt(lookKey(rows), lookStamp(rows), url, own);

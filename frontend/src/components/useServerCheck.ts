@@ -45,8 +45,8 @@ async function ask(p: ExportPlan): Promise<CheckedProgramPiece[]> {
   return (await (p.stored ? checkProgram(p.stored, pickOf(p)) : tryProgram({ project_id: p.id, kind: p.kind, name: p.name.trim().slice(0, 120) || "KnitAI", size: p.size || ONE_SIZE, program: p.program }))).pieces;
 }
 
-/** Kết quả kiểm quyết định của máy chủ cho đúng các mảnh sắp xuất. `plan` phải giữ nguyên tham chiếu khi mẫu không đổi; null = chưa cần kiểm. `wait`: chờ ngừng sửa bấy nhiêu ms rồi mới hỏi. */
 export interface ServerCheck { checking: boolean; out: CheckedProgramPiece[] | null; err: string }
+/** Kết quả kiểm quyết định của máy chủ cho đúng các mảnh sắp xuất. `plan` phải giữ nguyên tham chiếu khi mẫu không đổi; null = chưa cần kiểm. `wait`: chờ ngừng sửa bấy nhiêu ms rồi mới hỏi. */
 export function useServerCheck(plan: ExportPlan | null, online: boolean | null, wait = 0): ServerCheck {
   const t = useT();
   const [res, setRes] = useState<{ plan: ExportPlan; out: CheckedProgramPiece[] | null; err: string } | null>(null);

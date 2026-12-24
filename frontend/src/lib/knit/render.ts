@@ -56,8 +56,8 @@ export function simTo(cv: HTMLCanvasElement, P: Project, g: GridResult, wpx: num
   }
 }
 
-export function thumbDataUrl(P: Project, g: GridResult, G: GaugeInfo) {
+export function thumbDataUrl(P: Project, g: GridResult, G: GaugeInfo, maxPx = 320) {
   const c = document.createElement("canvas");
-  renderGrid(c, P, g, G, 320);
+  renderGrid(c, P, g, G, maxPx);
   return c.toDataURL("image/png");
 }

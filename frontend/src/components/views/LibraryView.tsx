@@ -5,6 +5,7 @@ import Icon from "../Icon";
 import { askNewWizard, freshWz, go, startNewWizard, useApp } from "../store";
 import { deleteProject, getProject, listProjects, type LibSource, type ProjectSummary, errorText } from "@/lib/api";
 import { docFromRecord, openDoc, seedLibrary, settle } from "@/lib/knit/docio";
+import { isKitTag } from "@/lib/knit/kitSet";
 import { claimProject } from "@/lib/knit/lock";
 import { copyGarment, isSaved, openGarment } from "@/lib/garment/kho";
 import { LIB_SEEDS, PIECES, PRODUCTS, locatePiece, pieceOf } from "@/lib/knit/constants";
@@ -22,6 +23,8 @@ const SYSTEM_TAGS = new Set<string>([
   ...PIECES.map((p) => p.n),
   ...LIB_SEEDS.flatMap((s) => s.t),
 ]);
+
+const shownTag = (tag: string) => !SYSTEM_TAGS.has(tag) && !isKitTag(tag);
 
 /** Nguồn mẫu trong danh sách: đã dệt đạt (mặc định, David 22/12: đường chính là sửa từ mẫu đã dệt đạt),
  *  tất cả, vẽ 3D (màn Áo 3D), vẽ kỹ thuật (Studio), .DAT có sẵn tải lên (David 21/12). */
@@ -203,7 +206,7 @@ export default function LibraryView({ kho = false, ao = false }: { kho?: boolean
                   <div className="card-h"><b>{it.name}</b>{it.kind === "dat" ? (it.verified ? <span className="pill ok">{t("Đã dệt đạt")}</span> : <span className="pill warn">{t("Chưa dệt thử")}</span>) : <span className={"pill " + (it.status === "Đã xuất" ? "ok" : "info")}>{it.status === "Đã xuất" ? t("Đã xuất") : t("Nháp")}</span>}</div>
                   <span className="meta one" title={it.customer || undefined}>{it.customer ? it.customer + " · " : ""}{it.kind === "dat" ? t("mảnh lớn nhất") : it.kind === "garment" ? t("Cả áo") : t(pieceOf(it.piece).n)}</span>
                   <span className="meta">{it.gauge} · <span className="mono">{it.needles}×{it.rows}</span> · {fmtDate(it.updated, loc)}</span>
-                  {(it.kind === "dat" || it.tags.some((tg) => !SYSTEM_TAGS.has(tg))) && <span className="tags">{it.kind === "dat" && <span className="chip">.DAT</span>}{it.tags.filter((tg) => !SYSTEM_TAGS.has(tg) && tg !== ".DAT").map((tg) => <span className="chip" key={tg}>{tg}</span>)}</span>}
+                  {(it.kind === "dat" || it.tags.some((tg) => shownTag(tg))) && <span className="tags">{it.kind === "dat" && <span className="chip">.DAT</span>}{it.tags.filter((tg) => shownTag(tg) && tg !== ".DAT").map((tg) => <span className="chip" key={tg}>{tg}</span>)}</span>}
                   <div className="acts">
                     <button className="btn sm primary" onClick={() => open(it, false)} disabled={busy === it.id}>{busy === it.id ? t("Đang mở…") : t("Mở")}</button>
                     {it.kind !== "dat" && <button className="btn sm" onClick={() => open(it, true)} disabled={busy === it.id}>{t("Biến tấu")}</button>}

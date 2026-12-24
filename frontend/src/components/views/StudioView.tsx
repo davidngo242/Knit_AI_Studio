@@ -9,9 +9,11 @@ import CommandsPanel from "../CommandsPanel";
 import MotifPanel from "../MotifPanel";
 import ParamField from "../ParamField";
 import PiecePanel from "../PiecePanel";
+import PieceRail, { sourceFor } from "../PieceRail";
 import { go, hhmm, startNewWizard, useApp, vn } from "../store";
 import { planOfDoc, useServerCheck } from "../useServerCheck";
-import { aiExplain, type Advice, errorText, shapePieces, type ShapePieceOut, type ShapeReq } from "@/lib/api";
+import { aiExplain, type Advice, errorText, listProjects, shapePieces, updateProject, type ShapePieceOut, type ProjectSummary, type ShapeReq } from "@/lib/api";
+import type { PieceKey } from "@/lib/garment/types";
 import { AUTO_TUCK_LABEL, CODES, pieceOf, stitchNameT } from "@/lib/knit/constants";
 import { floodFill, lineCells } from "@/lib/knit/paint";
 import { OPTION_LINES } from "@/lib/knit/stitchCodes";
@@ -22,10 +24,12 @@ import { MOTIF_MIN, absorbEdits, eachCell, figureIn, fromBlock, groundOf, hitPla
 import { detectMotifs, plainHem } from "@/lib/knit/layout";
 import { keyOf as wearKey } from "@/lib/garment/bridge";
 import { densityAsk, openPiece, sendPiece, sentNote, strayNote } from "@/lib/garment/link";
-import { blankProject, editReq, lostCells, noDensity, refit } from "@/lib/knit/pieceShape";
+import { isBand, kitOf, kitQuery, kitTags, newKitId, newPiece, noKit, savedParts } from "@/lib/knit/kitSet";
+import { claimProject } from "@/lib/knit/lock";
+import { editReq, lostCells, noDensity, refit } from "@/lib/knit/pieceShape";
 import { densityOf, pinDiff, pinned } from "@/lib/knit/pins";
 import { neckGuide, simTo } from "@/lib/knit/render";
-import { defaultRatio, saveDoc } from "@/lib/knit/docio";
+import { defaultRatio, openDoc, saveDoc, settle } from "@/lib/knit/docio";
 import { StaleError } from "@/lib/knit/keep";
 import { type Area, type Lock, type Step, NO_LOCK, applyCommands, diffEdits, planCommands, toCanvas } from "@/lib/knit/commands";
 import { shiftLines } from "@/lib/knit/lines";
@@ -36,7 +40,7 @@ import { regionsOf, spotsOf } from "@/lib/knit/spots";
 import { GuideHint, openGuide } from "@/components/Guide";
 import Coach, { replayCoach } from "@/components/Coach";
 import { shownTheme, useTheme } from "@/lib/theme";
-import { BACK_STYLES, type BackStyle, type Doc, type Edit, type GaugeInfo, type GridResult, type PlacedMotif, type Project } from "@/lib/knit/types";
+import { BACK_STYLES, type BackStyle, type Doc, type Edit, type GaugeInfo, type GridResult, type KitPart, type PlacedMotif, type Project } from "@/lib/knit/types";
 
 const CELL = 8;
 /* Thu phóng chỉ tác động lên lưới. z = số px cho một kim; 100% = 5 px. Các mức cố định để bấm −/+ ra số tròn. */
@@ -87,6 +91,10 @@ function keyOf(P: Project) { let k = KEYS.get(P); if (k === undefined) { k = ++k
 
 /* Bước đang đứng và bước xa nhất của từng mẫu: sang Xuất xưởng rồi quay lại thì không khóa lại từ đầu. */
 const STEP_MEM = new Map<number, [SStep, SStep]>();
+/* Chuyển mảnh thì giữ chế độ và kiểu xem đang dùng. */
+const LOOK_MEM = new Map<number, [Mode, View]>();
+/* Mảnh vừa dựng, người dùng chưa đụng tới: rời đi thì không cần lưu, mở lại dựng được y vậy. */
+const FRESH = new WeakSet<Project>();
 
 function Empty() {
   const app = useApp();
@@ -124,8 +132,8 @@ function Studio() {
   const [cbg, setCbgS] = useState<"grey" | "dark">(() => { try { const v = localStorage.getItem("knitai.canvasBg"); return v ? (v === "dark" ? "dark" : "grey") : shownTheme() === "dark" ? "dark" : "grey"; } catch { return "grey"; } });
   const setCbg = (v: "grey" | "dark") => { setCbgS(v); try { localStorage.setItem("knitai.canvasBg", v); } catch { /* bỏ qua: không lưu được thì chỉ mất ghi nhớ */ } };
   const [keysOpen, setKeysOpen] = useState(false);
-  const [mode, setModeS] = useState<Mode>("basic");
-  const [view, setView] = useState<View>("grid");
+  const [mode, setModeS] = useState<Mode>(() => LOOK_MEM.get(keyOf(P))?.[0] ?? "basic");
+  const [view, setView] = useState<View>(() => LOOK_MEM.get(keyOf(P))?.[1] ?? "grid");
   const [tool, setTool] = useState<Tool>(() => SSTEPS[(STEP_MEM.get(keyOf(P))?.[0] ?? 1) - 1].tools[0]);
   const [stamp, setStamp] = useState<string | null>(null);
   const [z, setZ] = useState(5);
@@ -452,7 +460,7 @@ function Studio() {
     setStatus(msg); app.toast(msg);
   };
   /** Mở bản khác (size khác, mảnh khác) thành mẫu riêng; bản đang mở phải lưu xong trước. `make` trả null = người dùng thôi. */
-  const openCopy = async (make: () => Promise<(Snap & { note?: string }) | null>) => {
+  const openCopy = async (make: () => Promise<(Snap & { note?: string; tags?: string[] }) | null>) => {
     const got = await make();
     if (!got) return;
     const { note, ...next } = got;
@@ -466,7 +474,8 @@ function Studio() {
     const sh = P.shape!, part = sh.parts.find((p) => p.id === sh.part)!;
     const { dropped, ...next } = refit(P, set, doc.edits, doc.sedits, await shapeOne(part.reqs[i], G), G, { ...sh, size: i });
     if (dropped && !window.confirm(t("{n} mũi sửa tay nằm ngoài hình size {s} nên bản size {s} không có các mũi đó. Bản size {o} vẫn giữ đủ. Tiếp tục?", { n: dropped, s: sh.sizes[i], o: sh.sizes[sh.size] }))) return null;
-    return { ...next, P: { ...next.P, name: `${baseName} · ${sh.sizes[i]}`.slice(0, 120) }, set };
+    const ref = kitOf(doc.tags);
+    return { ...next, P: { ...next.P, name: `${baseName} · ${sh.sizes[i]}`.slice(0, 120) }, set, ...(ref && { tags: kitTags(doc.tags, { ...ref, size: i }) }) };
   });
   /** Đưa mảnh đang vẽ lên áo 3D rồi mở màn đó. */
   const on3D = async () => {
@@ -481,34 +490,15 @@ function Studio() {
       go("ao-3d");
     } catch (e) { app.toast(errorText(e, t, t("Không đưa được mảnh lên áo"))); }
   };
-  const toPart = (id: string) => openCopy(async () => {
-    const sh = P.shape!, part = sh.parts.find((p) => p.id === id)!, now2 = app.gauges[part.gauge], G2 = pinned(now2, P.pins), kind = part.reqs[sh.size].kind;
-    // Mảnh của áo 3D: đưa phần đang sửa về áo rồi mở mảnh kia kèm hoa văn của áo
-    if (P.garment && wearKey(P) && kind !== "band" && !part.reqs[sh.size].half) {
-      const ask = densityAsk(doc, app.garment, now, t);
-      if (ask && !window.confirm(ask)) return null;
-      const res = await sendPiece(doc, app.garment, now, t);
-      app.setGarment(res.garment);
-      const open = await openPiece(res.garment, kind, now2, null, t);
-      return { ...open.doc, note: say(sentNote(res, t), strayNote(open.stray, t)) };
-    }
-    const nP = blankProject({
-      name: `${baseName.split(" · ")[0]} · ${t(part.n)}${sh.sizes.length < 2 ? "" : " · " + sh.sizes[sh.size]}`.slice(0, 120), customer: P.customer, gauge: G2, piece: part.piece, rib: pieceOf(part.piece).rib,
-      pal: P.pal.slice(0, g.k), out: await shapeOne(part.reqs[sh.size], G2), shape: { ...sh, part: id }, origin: P.origin,
-    });
-    nP.pins = { ...P.pins, ...nP.pins };
-    return { P: nP, set: { ...set, fl: G2.fl, ratio: defaultRatio(G2) }, edits: [], sedits: [] };
-  });
-
   /* ---------- lưu ---------- */
-  const save = useCallback(async () => {
+  const saveAs = useCallback(async (doc: Doc) => {
     if (!app.online) { app.toast(t("Chưa kết nối máy chủ, chưa lưu được. Bấm Thử lại ở dải đỏ phía trên.")); return false; }
     setSaving(true);
     try {
       let mine = doc, kept: Awaited<ReturnType<typeof saveDoc>>;
       try { kept = await saveDoc(doc, now); } catch (e) {
         if (!(e instanceof StaleError) || !window.confirm(t("Mẫu này đã được lưu ở nơi khác sau khi mở ở đây. Lưu bản đang mở thành một mẫu riêng? Bản kia giữ nguyên."))) throw e;
-        mine = { ...doc, serverId: null, status: "Nháp", P: { ...P, name: t("{name} (bản riêng)", { name: P.name.slice(0, 100) }) } };
+        mine = { ...doc, serverId: null, status: "Nháp", tags: noKit(doc.tags), P: { ...P, name: t("{name} (bản riêng)", { name: P.name.slice(0, 100) }) } };
         kept = await saveDoc(mine, now);
       }
       if (mine === doc) app.updateDoc({ ...mine, ...kept }, false); else app.setDoc({ ...mine, ...kept });
@@ -519,9 +509,51 @@ function Studio() {
       app.toast(errorText(e, t, t("Không lưu được")));
       return false;
     } finally { setSaving(false); }
-  }, [app, doc, now, P, t]);
+  }, [app, now, P, t]);
+  const save = useCallback(() => saveAs(doc), [saveAs, doc]);
   const { setSaver } = app;
   useEffect(() => { setSaver(save); return () => setSaver(null); }, [setSaver, save]);
+
+  /* ---------- chuyển mảnh ---------- */
+  /** Mảnh của áo 3D: đưa phần đang sửa về áo rồi mở mảnh kia kèm hoa văn của áo. */
+  const wearPart = (part: KitPart, tags?: string[]) => openCopy(async () => {
+    const ask = densityAsk(doc, app.garment, now, t);
+    if (ask && !window.confirm(ask)) return null;
+    const res = await sendPiece(doc, app.garment, now, t);
+    app.setGarment(res.garment);
+    const open = await openPiece(res.garment, part.reqs[P.shape!.size].kind as PieceKey, app.gauges[part.gauge], null, t);
+    return { ...open.doc, tags: tags ?? doc.tags, note: say(sentNote(res, t), strayNote(open.stray, t)) };
+  });
+  const [swap, setSwap] = useState<string | null>(null);
+  /** Chuyển sang mảnh khác của áo: đã lưu thì mở bản đó, chưa có thì dựng mới. Mảnh đang mở được lưu trước. */
+  const toPart = async (id: string) => {
+    const sh = P.shape!, part = sh.parts.find((p) => p.id === id)!, ref = kitOf(doc.tags), kit = ref?.kit ?? newKitId();
+    const at = (p: string) => ({ kit, part: p, size: sh.size });
+    const saved = ref ? savedParts(await listProjects(kitQuery(kit)), kit, sh.size) : new Map<string, ProjectSummary>(), row = saved.get(id);
+    if (!row && P.garment && wearKey(P) && !isBand(part, sh.size) && !part.reqs[sh.size].half) { await wearPart(part, ref ? kitTags(doc.tags, at(id)) : undefined); return; }
+    let next: Doc, mark = false, note = "";
+    if (row) {
+      ({ item: next, mark, note } = settle(await openDoc(row.id, app.gauges), (m) => window.confirm(m), t, row.name));
+    } else {
+      const src = await sourceFor(doc, saved), G2 = pinned(app.gauges[part.gauge], P.pins);
+      const name = `${baseName.split(" · ")[0]} · ${t(part.n)}${sh.sizes.length < 2 ? "" : " · " + sh.sizes[sh.size]}`.slice(0, 120);
+      const made = newPiece({ ...src, k: src === doc ? g.k : computeGrid(src.P, src.set, src.edits, src.sedits).k }, part, await shapeOne(part.reqs[sh.size], G2), G2, name);
+      next = { ...made, yarn: src.yarn, carriers: src.carriers, serverId: null, status: "Nháp", tags: kitTags(doc.tags, at(id)) };
+      FRESH.add(made.P);
+    }
+    const tags = kitTags(doc.tags, at(sh.part));
+    if (app.dirty || (!doc.serverId && !FRESH.has(P))) { if (!(await saveAs({ ...doc, tags }))) return; }
+    else if (doc.serverId && !ref) await updateProject(doc.serverId, { tags });  // chỉ ghi nhãn áo, không đụng bản vẽ và bản dệt đã lưu
+    if (row && !(await claimProject(row.id, t))) return;
+    STEP_MEM.set(keyOf(next.P), [sstep, smax]); LOOK_MEM.set(keyOf(next.P), [mode, view]);
+    app.setDoc(next); app.setDirty(mark);
+    app.setSavedAt(row ? new Date(row.updated * 1000).toLocaleDateString(lang === "en" ? "en-GB" : "vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }) : null);
+    if (note) app.toast(note);
+  };
+  const pickPart = async (id: string) => {
+    setSwap(id);
+    try { await toPart(id); } catch (e) { app.toast(errorText(e, t, t("Không mở được mảnh"))); } finally { setSwap(null); }
+  };
 
   /* ---------- vẽ ---------- */
   useEffect(() => {
@@ -983,6 +1015,7 @@ function Studio() {
             </div>
             {editStitch && <div className="banner">{t("Chế độ Chuyên sâu: sửa trực tiếp từng mũi bằng mã 0–255 ở thanh dưới. Sửa sai có thể gây lỗi máy; phần mềm kiểm lại sau mỗi lần sửa và khi xuất.")}</div>}
             <div className={"cad-split" + (view === "split" ? " on" : "")}>
+            {P.shape && P.shape.parts.length > 1 && <PieceRail doc={doc} shape={P.shape} g={g} G={G} busy={swap} onPick={(id) => void pickPart(id)} />}
             <div className="scroller" ref={sc} data-canvas={cbg}>
               <div className="gridwrap">
                 <div className="corner" title={t("Hàng") + " ↑ " + t("Kim") + " →"}><span>{t("Hàng")} ↑<br />{t("Kim")} →</span></div>
@@ -1060,7 +1093,7 @@ function Studio() {
                 duplicate={dupMotif} center={() => moCur && putMotif(withAnchor(moCur, moCur.r, Math.floor((W - moCur.w) / 2)))} add={addMotif} addColor={addColor}
                 detect={detectAll} cleanHem={cleanHem} setList={setMotifs} />
             )}
-            {tab === "piece" && P.shape && <PiecePanel key={P.shape.part + P.shape.size} P={P} shape={P.shape} older={older} refit={refitPiece} renew={(req) => refitPiece(req, true)} toSize={toSize} toPart={toPart} />}
+            {tab === "piece" && P.shape && <PiecePanel key={P.shape.part + P.shape.size} P={P} shape={P.shape} older={older} refit={refitPiece} renew={(req) => refitPiece(req, true)} toSize={toSize} />}
             {tab === "quick" && (
               <div className="rpane" role="tabpanel">
                 <section className="pgroup" aria-labelledby="pg-color">

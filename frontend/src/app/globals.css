@@ -926,10 +926,21 @@ select.input.sm{width:auto}
 .cad-pal{flex:none}
 .scroller{min-height:120px;min-width:0}
 .cad-split{flex:1;min-height:0;display:flex}
+/* Các mảnh của áo: cột ảnh nhỏ bên trái lưới */
+.prail{flex:none;width:104px;padding:4px 8px;display:flex;flex-direction:column;gap:2px;overflow:auto;border-right:1px solid var(--line);background:var(--surface)}
+.prail button{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;border:1px solid transparent;border-radius:var(--r-m);background:none;color:var(--muted);font-size:var(--t-xs);line-height:1.25;font-weight:500;text-align:center}
+.prail button:hover:not(:disabled){background:var(--surface-2);color:var(--fg)}
+.prail button[aria-current]{border-color:var(--accent);background:var(--accent-soft);color:var(--fg)}
+.prail .pic{position:relative;display:grid;place-items:center;width:100%;height:50px}
+.prail img{max-width:100%;max-height:50px;object-fit:contain}
+.prail svg{fill:none;stroke:currentColor;stroke-width:2}.prail .pic>svg{width:40px;height:40px}
+.prail .new img{opacity:.55}.prail .new:hover img{opacity:1}
+.prail .pic i{position:absolute;right:4px;bottom:0;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--ok-soft);color:var(--ok)}
+.prail .spin{position:absolute}
 .simpane{flex:1;min-width:0;max-height:none;border-top:0;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:8px;padding:10px 16px;overflow:hidden}
 .simpane canvas{flex:1;min-height:0;width:100%;object-fit:contain}
 .simpane>.muted{order:2;margin:0!important}
-@media(max-width:900px){.cad-split{flex-direction:column}.simpane{border-left:0;border-top:1px solid var(--line)}}
+@media(max-width:900px){.cad-split{flex-direction:column}.prail{width:auto;flex-direction:row;border-right:0;border-bottom:1px solid var(--line)}.prail button{width:88px}.simpane{border-left:0;border-top:1px solid var(--line)}}
 /* Khối trong khối: chỉ một lớp viền ngoài cùng */
 .panel .panel{border:0;border-top:1px solid var(--line);border-radius:0;padding:16px 0 0}
 .panel .panel:first-child,.panel .seg[role="tablist"]+.panel,.panel .seg[role="tablist"]+* .panel:first-child{border-top:0;padding-top:4px}

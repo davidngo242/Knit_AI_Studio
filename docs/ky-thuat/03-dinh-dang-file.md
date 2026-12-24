@@ -177,6 +177,12 @@ Một ô của bản vẽ chỉ chứa một mã mũi, không chứa màu. Lư�
 - **Mẫu đã dệt đạt:** mục Vàng có sẵn hạ xuống Tin, chỉ phần mới sửa phải ký. 12 `.DAT` của `pm.zip` (107 mảnh, 12G): 0 Đỏ, không phải ký gì.
 - **Chưa khóa ký:** đổi khổ, nhảy size, tách mảnh (bước Kiểm tra vẫn hiện mục Vàng); `/api/export/pack` (BMP cũ, màn hình không dùng).
 - **Cổ cắt mất hình (`neck_cut`, 24/12):** màn hình tính từ vị trí hoa văn (`frontend/src/lib/knit/neckCut.ts`) vì lưới không còn dấu của hình, gửi kèm mảnh trong hồ sơ (`neck_cut`: tên hình, số mũi mất); máy chủ báo Vàng, phải ký. Mẫu lưu trước đó chưa có mục này: màn hình vẫn báo, máy chủ bắt ký từ lần lưu sau. `.DAT` có sẵn không bị xét.
+- **Ba luật từ nguồn ngoài (24/12), chỉ đo trên file app tạo:** [Nguồn ngoài]
+  - `narrow_fast` (Vàng): một mép giảm kim tiếp khi chưa đủ 4 hàng, theo cả hai mép cổ. Căn cứ: Power và Almond, máy 10G (eprints.whiterose.ac.uk/141682): cách từ 4 hàng mép đạt 98% số tính, 2–3 hàng 83–86%, tối đa 2 kim một lần. Từ 7 kim một nấc coi là chiết mũi, không đo; một nấc 3–6 kim ngay trước lần giảm 1–2 kim đầu tiên (gập đầu nách) cũng không tính.
+  - `rib_multiple` (Vàng): bo 2×2 cả khổ mảnh, cao từ 4 hàng, số kim phải chia hết cho 4; dư 2 vẫn nhận khi cả hai mép là trọn một gân mặt phải. Bo 2×1: chia 3 dư 2. Căn cứ: Stoll 253496_07, `16` luật T-05. Nẹp cổ V theo Stoll chia 3 dư 1: app không biết nẹp nào là cổ V nên vẫn báo, ký nhận được. App hiện chỉ tự vẽ bo 1×1, nên luật này gặp ở mẫu sửa mũi tay.
+  - `yarn_count` (Tin): khoảng chi số sợi theo cỡ kim, dữ liệu `yarn_count_nm` ở `presets/machines.json`. Stoll 223788_01 và Abtex ghi khác nhau nên chỉ để nhắc; app chưa có ô nhập chi số sợi nên chưa so được.
+  - Bản vẽ `.DAT` của xưởng không đo ba luật này: đầu mảnh là sợi thải, có khung nối hai tấm, nên mép bản vẽ không phải mép mảnh.
+  - Áo 7G mặc định (giảm dần) có mục Vàng ở cổ và mũ tay (2 kim mỗi 2 hàng); áo 12G mặc định (gập từng nấc) không có. Chưa kiểm chứng bằng dệt.
 - Cách đo cũ giữ ở `backend/engine/old_checks.py` để đối chiếu; `tests/test_old_checks.py` chứng minh dòng vẽ của bản dùng chung giống bản cũ.
 - **Chưa kiểm chứng:** ngưỡng sợi dài (12G = 6, 7G = 4) và khe 13 kim là số tạm, chờ dải thử 26–27/12.
 

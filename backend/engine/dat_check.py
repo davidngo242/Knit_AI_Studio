@@ -24,12 +24,18 @@ gap            warning  one yarn crosses more open needles than the workshop dra
 k11            warning  the same crossing >= 30 needles: the carrier drags the yarn that far (K11)
 tuck_adjacent  warning  two tucks side by side
 tuck_bed       warning  a tuck on the bed opposite to the loop of its needle (AG-109)
+narrow_fast    warning  an edge loses needles less than 4 rows after the last time: it pulls short
+rib_multiple   warning  needles of a 2×2 rib in fours, of a 2×1 rib in threes + 2
+yarn_count     info     yarn counts that machine makers name for the gauge
 =============  =======  ====================================================================
+
+The last three are for files of the app only (``layered``): a workshop drawing starts with waste rows and may hold
+two panels in one frame, so its edges are not the edges of the piece.
 
 R3 is an index of a carrier combination (1-127, docs/ky-thuat/02 s4), not a carrier number, so the
 check counts the different values in a piece; a value above MaxCarrier is only reported as info.
 
-The last six are measured along every yarn with :mod:`engine.passes`. What the source drawing already has
+The six from float to tuck_bed are measured along every yarn with :mod:`engine.passes`. What the source drawing already has
 drops to info when that drawing was knitted OK (``good``): only new findings need a signature.
 
 CLI (exit code 1 when a file has a red finding or cannot be read)::
@@ -44,6 +50,7 @@ import argparse
 import json
 import sys
 from dataclasses import asdict, dataclass, field, replace
+from functools import cache
 from pathlib import Path
 
 import numpy as np
@@ -310,6 +317,44 @@ def _check_yarns(img: DatImage, piece: Piece, limits: Limits, known: set[tuple],
     return out
 
 
+def _check_shape(rows: list[passes.Course], piece: Piece, bottom_row: int) -> list[Finding]:
+    """Decreases that follow too fast, and a rib whose needles do not come out even."""
+    out = []
+    min_rows, max_needles, bindoff = rules.narrowing()
+    if fast := passes.narrowings(rows, min_rows, max_needles, bindoff):
+        first, most = fast[0], max(s.length for s in fast)
+        out.append(Finding(rules.level("narrow_fast"), "narrow_fast", f"Giảm kim cách nhau dưới {min_rows} hàng, mép dễ bị rút ngắn"
+                           f"{f', có chỗ giảm {most} kim một lần (nên tối đa {max_needles})' if most > max_needles else ''}: "
+                           f"{len(fast)} chỗ trên {len({s.course for s in fast})} hàng, ở hàng {first.course + 1 + bottom_row}, "
+                           f"kim {first.x + 1}", piece.index))
+    rib = passes.rib_band(rows)
+    if rib and rib.kind == "2×2" and rib.needles % 4 and not (rib.needles % 4 == 2 and rib.face_ends):
+        low = rib.needles // 4 * 4
+        out.append(Finding(rules.level("rib_multiple"), "rib_multiple", f"Bo 2×2 rộng {rib.needles} kim, không chia hết cho 4 nên hai mép "
+                           f"lệch gân: đổi thành {low} hoặc {low + 4} kim", piece.index))
+    elif rib and rib.kind == "2×1" and rib.needles % 3 != 2:
+        low = (rib.needles - 2) // 3 * 3 + 2
+        out.append(Finding(rules.level("rib_multiple"), "rib_multiple", f"Bo 2×1 rộng {rib.needles} kim, không phải bội của 3 cộng 2 nên "
+                           f"hai mép lệch gân: đổi thành {low} hoặc {low + 3} kim", piece.index))
+    return out
+
+
+@cache
+def _yarn_counts(gauge: str) -> str:
+    """Yarn counts (Nm) that outside sources give for the gauge, in words; empty when none does."""
+    preset = next((p for p in json.loads(PRESETS.read_text(encoding="utf-8"))["presets"] if p["id"] == gauge), {})
+    ranges = preset.get("yarn_count_nm", {}).get("ranges", [])
+    return ", ".join(f"{r['from']:g} đến {r['to']:g} ({r['by']})".replace(".", ",") for r in ranges)
+
+
+def _check_yarn_count(limits: Limits) -> list[Finding]:
+    said = _yarn_counts(limits.gauge)
+    if not said:
+        return []
+    return [Finding(rules.level("yarn_count"), "yarn_count", f"Chi số sợi tham khảo cho máy {limits.gauge}, Nm: {said}. "
+                    "Hai nguồn khác nhau, dệt miếng thử trước")]
+
+
 def _check_bed(img: DatImage, piece: Piece, limits: Limits, knitted: frozenset[int] = frozenset()) -> list[Finding]:
     bed = piece.bed(img.cells)
     return [*(_check_max_carrier(img, piece, limits) if piece.option_line else []),
@@ -369,6 +414,10 @@ def check_dat(img: DatImage, limits: Limits, source: DatImage | None = None, *, 
         seen = {f.message for f in _check_bed(good, old, limits)} if old else set()
         known = {s.place for s in _spots(good, old, limits, layered)[1]} if old else set()
         rep.findings += _settled(_check_bed(img, p, limits, knitted), seen) + _check_yarns(img, p, limits, known, layered, bottom_row)
+        if layered:
+            rep.findings += _check_shape(passes.courses(passes.from_drawing(img, p), one_loop=True), p, bottom_row)
+    if layered:
+        rep.findings += _check_yarn_count(limits)
     if source is not None:
         try:
             rep.findings += _check_source(img, source, rep.pieces)

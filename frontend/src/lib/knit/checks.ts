@@ -24,7 +24,7 @@ export interface Issue {
  *  Đỏ = err: phải sửa. Vàng = warn: sửa hoặc ký nhận lúc xuất. Tin = info. Máy chủ quyết định khi xuất. */
 export const RULE_LEVELS = {
   bed_width: "err", codes: "err", codes_unknown: "err", codes_package: "warn", row_colors: "err", float: "warn", float_front: "warn", tuck_adjacent: "warn", tuck_bed: "warn", neck_cut: "warn",
-  row_colors_many: "info", small_cluster: "info",
+  row_colors_many: "info", yarn_count: "info", small_cluster: "info",
 } as const satisfies Record<string, Level>;
 
 export const rowNo = (P: Project, r: number) => P.H - r;
@@ -88,6 +88,7 @@ export function checkGrid(P: Project, g: GridResult, set: Settings, G: GaugeInfo
     const s = small.reduce((a, b) => (b.row < a.row || (b.row === a.row && b.needle < a.needle) ? b : a));
     L.push({ l: RULE_LEVELS.small_cluster, rule: "small_cluster", t: t("Ô lẻ / cụm nhỏ"), d: t("{n} cụm màu nhỏ hơn {min} mũi, đầu tiên ở hàng {row}, kim {needle}. Gộp vào màu xung quanh hoặc vẽ lại cho đủ lớn.", { n: small.length, min: G.minCluster, row: rowNo(P, s.row), needle: s.needle + 1 }), kind: "small_cluster", params: { count: small.length, limit: G.minCluster, row: rowNo(P, s.row), needle: s.needle + 1 } });
   }
+  if (G.yarnNm?.length) L.push({ l: RULE_LEVELS.yarn_count, rule: "yarn_count", server: true, t: t("Chi số sợi"), d: t("Máy {gauge}: Nm {said}. Hai nguồn khác nhau, dệt miếng thử trước.", { gauge: P.gauge, said: G.yarnNm.map(([a, b, by]) => `${a}–${b} (${by})`).join(", ") }) });
   L.push({ l: "info", t: t("Định dạng BMP với phần mềm máy"), d: t("APEX3 / KnitPaint đã nạp thử được (G0 09/12). HQ-PDS và Raynen chưa nạp thử. Nên nạp thử 1 mẫu trước khi chạy hàng."), kind: "bmp_untested" });
   if (expert) L.push({ l: "info", t: t("Sửa tay"), d: t("Đã sửa tay {n} mũi/ô. Engine kiểm lại khi xuất.", { n: edited }) });
   return L;

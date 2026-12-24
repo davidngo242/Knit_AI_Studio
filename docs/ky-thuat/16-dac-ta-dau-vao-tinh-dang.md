@@ -101,8 +101,8 @@ Luật kiểm cho tính dáng (mỗi luật có nguồn; cột "SH1" cho biết 
 | T-02 | Đủ hàng để giảm với nhịp đã chọn; không đủ thì cảnh báo | `10`, logic | có |
 | T-03 | Số kim ≤ vùng kim dùng được của máy | `01` (K1) | có (`machine_checks`) |
 | T-04 | Nhịp tăng/giảm ở hàng chẵn (hai bên đối xứng, carriage đi về) | `14` mục 2 (Curve 1, 3 chỉ dùng hàng chẵn), `11` (C knitting hàng chẵn) | có (`even_rows`) |
-| T-05 | Số kim bo là bội của kiểu rib và khớp thân | `13`, `15` | **chưa** |
-| T-06 | Vùng giảm liên tục: ít nhất 1 lần giảm mỗi 2 hàng nếu chọn giảm liên tục (tránh thủng) | `15` mục 4 (quy tắc mũ tay phẳng WG; áp cho mảnh rời cần xưởng xác nhận) | **chưa** |
+| T-05 | Số kim bo là bội của kiểu rib và khớp thân | `13`, `15` | một phần: kiểm bội số khi xuất (`rib_multiple`, `03` mục 2.8); chưa kiểm khớp thân |
+| T-06 | Vùng giảm liên tục: ít nhất 1 lần giảm mỗi 2 hàng nếu chọn giảm liên tục (tránh thủng) | `15` mục 4 (quy tắc mũ tay phẳng WG; áp cho mảnh rời cần xưởng xác nhận). Ngược với `narrow_fast` (`03` mục 2.8: cách từ 4 hàng, nguồn đo mảnh rời 10G) | **chưa** |
 | T-07 | Raglan: số hàng giảm thân = số hàng giảm tay; số kim giảm thân và tay khớp đường may | Suy luận từ `13` | **chưa** |
 | T-08 | Rộng cổ của thân sau so với thân trước: SH1 dùng chung `neck_width`; KnitPaint Set in B yêu cầu thân sau = thân trước + 2 đến 8 kim | `13` mục 2 (luật WG; với mảnh rời cần xưởng xác nhận có chênh hay không) | **chưa** |
 | T-09 | Bảng size đơn điệu (mục 6.2) | Đề xuất | **chưa** |

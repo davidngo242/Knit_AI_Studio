@@ -54,6 +54,13 @@ def carrier_drag() -> tuple[int, int]:
     return int(t["value"]), int(t["long"])
 
 
+def narrowing() -> tuple[int, int, int]:
+    """Rows wanted between two decreases of an edge, the most needles of one decrease, and the needles from which a step
+    is a bind-off."""
+    t = _table()["narrowing"]
+    return int(t["min_rows"]), int(t["max_needles"]), int(t["bindoff_needles"])
+
+
 def finding_key(rule: str, message: str, piece: int | None = None) -> str:
     """Name of one yellow finding. The message holds its counts and sizes, so any change gives another key."""
     return f"{rule}-{hashlib.sha1(f'{piece}|{message}'.encode()).hexdigest()[:10]}"

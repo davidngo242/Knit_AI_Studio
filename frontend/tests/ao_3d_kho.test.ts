@@ -104,3 +104,12 @@ test("Bo cổ: áo cũ giữ cỡ và màu nền; đổi màu thì chỉ mảnh 
   for (const k of KEYS) assert.equal(hexes(n, k), hexes(g, k));
   assert.notEqual(markOf(n), markOf(g));
 });
+
+test("Bảng bên Áo 3D: màu áo, kiểu cổ, size cùng tab Kiểu áo; cách dệt và người mặc tách riêng (David 24/12)", async () => {
+  const { readFileSync } = await import("node:fs");
+  const src = readFileSync(new URL("../src/components/views/GarmentView.tsx", import.meta.url), "utf8");
+  const tab = (k: string) => src.split(`{side === "${k}" && <>`)[1].split("\n          </>}")[0];
+  for (const s of ['t("Màu áo")', "<NeckPicker", 't("Màu bo cổ")', 't("Size áo")']) assert.ok(tab("shirt").includes(s), s);
+  for (const s of ['t("Cỡ kim")', "<BackPicker", "<CheckPanel"]) assert.ok(tab("knit").includes(s), s);
+  assert.ok(!tab("motif").includes('t("Màu áo")'));
+});

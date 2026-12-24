@@ -31,6 +31,8 @@ const P: Record<string, React.ReactNode> = {
   adown: <path d="M12 5v14M6 13l6 6 6-6" />,
   aleft: <path d="M19 12H5M11 6l-6 6 6 6" />,
   aright: <path d="M5 12h14M13 6l6 6-6 6" />,
+  motif: <path d="M12 3l4 4.5-4 4.5-4-4.5zM12 12l4 4.5-4 4.5-4-4.5zM3 12l2.5-2.8L8 12l-2.5 2.8zM16 12l2.5-2.8L21 12l-2.5 2.8z" />,
+  knit: <path d="M4 4l4 5 4-5 4 5 4-5M4 10l4 5 4-5 4 5 4-5M4 16l4 5 4-5 4 5 4-5" />,
   person: (<><circle cx="12" cy="6" r="3" /><path d="M6 21v-5a6 6 0 0112 0v5" /></>),
   turntable: (<><ellipse cx="12" cy="12" rx="9" ry="4" /><path d="M15 18.5l-3-2.6 3-2.4" /></>),
   frame: <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />,

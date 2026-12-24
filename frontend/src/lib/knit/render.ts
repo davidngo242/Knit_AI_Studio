@@ -16,22 +16,30 @@ export function renderGrid(cv: HTMLCanvasElement, P: Project, g: GridResult, G: 
   }
 }
 
-/** Đường cổ đứt nét: mảnh 12G cắt cổ khi may nên lưới không khoét; viền trắng để thấy trên mọi màu sợi.
- *  `veil` (xem vân sợi): phủ màu nền lên phần sẽ cắt bỏ và kẻ như phấn may, nhìn ra ngay dáng cổ. */
-export function neckGuide(x: CanvasRenderingContext2D, P: Project, cw: number, rh: number, px: number, veil?: string) {
+/** Đường cổ: một nét liền, vai trái xuống đáy cổ rồi lên vai phải. */
+function neckPath(x: CanvasRenderingContext2D, neck: number[][], cw: number, rh: number) {
+  x.beginPath();
+  const low = [...neck].sort((a, b) => a[0] - b[0]);
+  low.forEach((n, i) => (i ? x.lineTo(n[1] * cw, (n[0] + 0.5) * rh) : x.moveTo(n[1] * cw, n[0] * rh)));
+  low.reverse().forEach((n) => x.lineTo(n[2] * cw, (n[0] + 0.5) * rh));
+}
+/** Khoét lỗ cổ trên hình vải để thấy nền phía sau; lưới mũi không đổi. */
+export function neckCut(x: CanvasRenderingContext2D, P: Project, cw: number, rh: number) {
+  const neck = P.shape?.neck;
+  if (!neck?.length) return;
+  const top = neck.reduce((a, b) => (b[0] < a[0] ? b : a));
+  x.save(); x.globalCompositeOperation = "destination-out";
+  neckPath(x, neck, cw, rh); x.lineTo(top[2] * cw, top[0] * rh); x.closePath(); x.fill();
+  x.restore();
+}
+/** Đường cổ đứt nét: mảnh 12G cắt cổ khi may nên lưới không khoét; viền trắng để thấy trên mọi màu sợi. */
+export function neckGuide(x: CanvasRenderingContext2D, P: Project, cw: number, rh: number, px: number) {
   const neck = P.shape?.neck;
   if (!neck?.length) return;
   x.save(); x.lineCap = "round"; x.lineJoin = "round";
-  const line = () => { // một nét liền: vai trái xuống đáy cổ rồi lên vai phải
-    x.beginPath();
-    const low = [...neck].sort((a, b) => a[0] - b[0]);
-    low.forEach((n, i) => (i ? x.lineTo(n[1] * cw, (n[0] + 0.5) * rh) : x.moveTo(n[1] * cw, n[0] * rh)));
-    low.reverse().forEach((n) => x.lineTo(n[2] * cw, (n[0] + 0.5) * rh));
-  };
-  if (veil) { const top = neck.reduce((a, b) => (b[0] < a[0] ? b : a)); line(); x.lineTo(top[2] * cw, top[0] * rh); x.closePath(); x.fillStyle = veil; x.globalAlpha = 0.86; x.fill(); x.globalAlpha = 1; }
-  for (const [col, w, dash] of (veil ? [["rgba(27,25,23,.55)", 3, []], ["#fff", 1.4, [6, 4]]] : [["#fff", 3.6, []], ["#0b57d0", 1.8, [5, 4]]]) as [string, number, number[]][]) {
+  for (const [col, w, dash] of [["#fff", 3.6, []], ["#0b57d0", 1.8, [5, 4]]] as [string, number, number[]][]) {
     x.strokeStyle = col; x.lineWidth = w * px; x.setLineDash(dash.map((d) => d * px));
-    line(); x.stroke();
+    neckPath(x, neck, cw, rh); x.stroke();
   }
   x.restore();
 }

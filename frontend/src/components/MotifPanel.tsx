@@ -18,7 +18,7 @@ interface Props {
   P: Project; G: GaugeInfo; k: number; online: boolean | null;
   sel: PlacedMotif | null; onSelect: (id: string | null) => void;
   change: (next: PlacedMotif) => void; remove: () => void; duplicate: () => void; center: () => void;
-  add: (b: { name: string; cells: number[][] }) => void; addColor: (hex: string) => void;
+  add: (b: { name: string; cells: number[][] }) => void;
   /** Nhận diện (lại) mọi họa tiết trên lưới đang thấy. */
   detect: () => void;
   /** Làm trơn bo gấu (bỏ phần hình của ảnh nằm trong bo). */
@@ -44,10 +44,9 @@ function Thumb({ mo, pal, bg, ratio }: { mo: PlacedMotif; pal: string[]; bg: str
   return <canvas ref={ref} className="othumb" style={{ background: bg }} aria-hidden="true" />;
 }
 
-export default function MotifPanel({ P, G, k, online, sel, onSelect, change, remove, duplicate, center, add, addColor, detect, cleanHem, setList }: Props) {
+export default function MotifPanel({ P, G, k, online, sel, onSelect, change, remove, duplicate, center, add, detect, cleanHem, setList }: Props) {
   const { t, lang } = useLang();
   const [lockRatio, setLockRatio] = useState(true);
-  const [color, setColor] = useState("#b3262e");
   const [marked, setMarked] = useState<string[]>([]);
   const [note, setNote] = useState("");
   const [gap, setGap] = useState<Gap | null>(null); // đoạn đang sáng trên hình cỡ và khoảng cách
@@ -69,6 +68,8 @@ export default function MotifPanel({ P, G, k, online, sel, onSelect, change, rem
   const list = P.motifs ?? [], L = P.layers;
   const picked = marked.filter((id) => list.some((x) => x.id === id));
   const clash = clashes(P), hem = L ? onHem(P) : [], hemPix = !!L && hemDrawn(P);
+  /** Mảnh chỉ có một họa tiết và đang chỉnh chính nó: danh sách không nói thêm gì, chỉ hiện phần chỉnh. */
+  const solo = !!sel && !L && list.length === 1;
   const byId = (id: string) => list.find((x) => x.id === id);
   const colN = (v: number) => t(P.names[v] ?? "") || t("màu {n}", { n: v });
   const adv = sel ? adviceFor(P, sel) : null;
@@ -100,15 +101,15 @@ export default function MotifPanel({ P, G, k, online, sel, onSelect, change, rem
 
   return (
     <div className="rpane" role="tabpanel">
-      <section className="pgroup" aria-labelledby="mo-layers">
-        <div className="row" style={{ justifyContent: "space-between", gap: 6, marginBottom: 6 }}>
+      <section className="pgroup" aria-label={t("Họa tiết trên mảnh")}>
+        {!solo && <div className="row" style={{ justifyContent: "space-between", gap: 6, marginBottom: 6 }}>
           <h3 id="mo-layers" style={{ margin: 0 }}>{t("Họa tiết trên mảnh")}{L && <> <InfoTip text={<>{t("Tách được {n} họa tiết · nền {c}", { n: list.length, c: colN(L.bg) })}{L.bands.length ? " · " + t("{n} dải sọc", { n: L.bands.length }) : ""}{L.kept ? " · " + t("{n} đốm lẻ giữ trên nền", { n: L.kept }) : ""}{L.left ? " · " + t("{n} nhóm nhỏ ngoài danh sách, giữ trên nền", { n: L.left }) : ""}</>} /></>}</h3>
           <button className={"btn sm" + (L || list.length ? "" : " primary")} onClick={() => { setMarked([]); setNote(""); detect(); }} title={t("Tách lưới thành bo, nền, sọc và từng họa tiết. Gộp hoặc tách khi AI nhận sai.")}>{L ? t("Nhận diện lại") : t("Tách họa tiết để chỉnh")}</button>
-        </div>
-                {list.length > 0 && <div className="olist" role="list">
+        </div>}
+        {!solo && list.length > 0 && <div className="olist" role="list">
           {list.map((x) => (
             <div key={x.id} role="listitem" className={"orow" + (x.id === sel?.id ? " on" : "") + (x.hidden ? " off" : "")}>
-              <input type="checkbox" checked={marked.includes(x.id)} aria-label={t("Chọn {s} để gộp", { s: label(x.name) })} onChange={(e) => setMarked(e.target.checked ? [...marked, x.id] : marked.filter((y) => y !== x.id))} />
+              {list.length > 1 && <input type="checkbox" checked={marked.includes(x.id)} aria-label={t("Chọn {s} để gộp", { s: label(x.name) })} onChange={(e) => setMarked(e.target.checked ? [...marked, x.id] : marked.filter((y) => y !== x.id))} />}
               <button className="osel" aria-pressed={x.id === sel?.id} onClick={() => onSelect(x.id === sel?.id ? null : x.id)}>
                 <Thumb mo={x} pal={P.pal} bg={P.pal[L?.bg ?? 0]} ratio={G.npc / G.rpc} />
                 <span><span><b>{label(x.name)}</b>{x.rep === "orig" && (x.inst?.length ?? 1) > 1 && <span className="muted"> ×{x.inst!.length}</span>}</span>
@@ -141,21 +142,13 @@ export default function MotifPanel({ P, G, k, online, sel, onSelect, change, rem
       </section>
       {sel && (
         <>
-          <section className="pgroup" aria-labelledby="mo-sel">
+          <section className="pgroup mo-sel" aria-labelledby="mo-sel">
             <div className="row" style={{ justifyContent: "space-between", marginBottom: 8 }}>
               <h3 id="mo-sel" style={{ margin: 0, fontSize: 15 }}>{label(sel.name)}{sel.rep === "orig" && (sel.inst?.length ?? 1) > 1 ? ` ×${sel.inst!.length}` : ""}</h3>
               <button className="btn sm" onClick={() => onSelect(null)}>{t("Xong")}</button>
             </div>
-            <div className="picks" role="group" aria-label={t("Cách đặt")}>
-              {REPS.map(([id, n]) => (
-                <button key={id} type="button" aria-pressed={sel.rep === id} title={adv && id === adv.rep ? t("AI gợi ý") + ": " + t(adv.text) : undefined} onClick={() => pickRep(id)}>
-                  <RepIcon rep={id} /><span>{t(n)}</span>{adv && id === adv.rep && <i className="ai" aria-label={t("AI gợi ý")}><Icon n="spark" /></i>}
-                </button>
-              ))}
-            </div>
-            {adv && (sel.rep !== adv.rep || adv.at) && <button className="btn sm" style={{ marginTop: 8 }} title={t(adv.text)} onClick={useAdvice}><Icon n="spark" />{t("Dùng gợi ý")}: {t(REP_N[adv.rep])}</button>}
-            <div className="pfield" style={{ marginTop: 10 }}>
-              <label htmlFor="moSc" style={{ fontSize: 13, fontWeight: 600 }}>{t("Cỡ")} <output className="mono">{scale}%</output></label>
+            <div className="pfield" style={{ marginTop: 4 }}>
+              <label htmlFor="moSc" style={{ fontSize: 13, fontWeight: 600 }}>{t("Cỡ")} <output>{scale}%</output> <small className="muted" style={{ fontWeight: 400 }}>{cm(sel.w / G.npc)} × {cm(sel.h / G.rpc)} cm</small></label>
               <input id="moSc" type="range" min={50} max={200} step={10} value={Math.max(50, Math.min(200, scale))} style={{ width: "100%" }}
                 onChange={(e) => { const f = +e.target.value / 100, sw = sel.cells[0]?.length || sel.w, sh = sel.cells.length || sel.h; change(resize(sel, sw * f, sh * f, { center: true })); }} />
             </div>
@@ -165,28 +158,20 @@ export default function MotifPanel({ P, G, k, online, sel, onSelect, change, rem
                 {quickSpots(P).map(([n, cx, cy]) => <button key={n} type="button" title={t(n)} onClick={() => { const at = placeAt(P, sel, cx, P.rib === "edge" ? undefined : cy); change(withAnchor(sel, at.r, at.c)); }}><SpotIcon cx={cx} cy={cy} flat={P.rib === "edge"} /><span>{t(n)}</span></button>)}
               </div>
             </div>}
-          </section>
-          <section className="pgroup" aria-labelledby="mo-act">
-            <h3 id="mo-act">{t("Chỉnh")}</h3>
-            <div className="mo-acts">
-              <button className="btn sm" onClick={center}>{t("Giữa mảnh")}</button>
-              <button className="btn sm" onClick={duplicate}>{t("Nhân đôi")}</button>
-              <button className="btn sm" aria-pressed={!!sel.flipX} onClick={() => change({ ...sel, flipX: !sel.flipX })}>{t("Lật ngang")}</button>
-              <button className="btn sm" aria-pressed={!!sel.flipY} onClick={() => change({ ...sel, flipY: !sel.flipY })}>{t("Lật dọc")}</button>
-              <button className="btn sm" onClick={() => change(resize(sel, sel.w * 0.8, sel.h * 0.8, { center: true, keep: true }))}><Icon n="minus" />{t("Nhỏ hơn")}</button>
-              <button className="btn sm" onClick={() => change(resize(sel, sel.w * 1.25, sel.h * 1.25, { center: true, keep: true }))}><Icon n="plus" />{t("To hơn")}</button>
+            <div className="pfield" style={{ marginTop: 10 }}>
+            <span style={{ fontSize: 13, fontWeight: 600 }}>{t("Kiểu lặp")}</span>
+            <div className="picks" role="group" aria-label={t("Cách đặt")}>
+              {REPS.map(([id, n]) => (
+                <button key={id} type="button" aria-pressed={sel.rep === id} title={adv && id === adv.rep ? t("AI gợi ý") + ": " + t(adv.text) : undefined} onClick={() => pickRep(id)}>
+                  <RepIcon rep={id} /><span>{t(n)}</span>{adv && id === adv.rep && <i className="ai" aria-label={t("AI gợi ý")}><Icon n="spark" /></i>}
+                </button>
+              ))}
             </div>
-          </section>
-          <section className="pgroup" aria-labelledby="mo-size">
-            <h3 id="mo-size">{repeats ? t("Cỡ và khoảng cách") : t("Cỡ")} <small className="muted" style={{ fontWeight: 400 }}>{cm(sel.w / G.npc)} × {cm(sel.h / G.rpc)} cm</small></h3>
-            <GapFigure on={gap} row={sel.rep === "row" || sel.rep === "fill"} col={sel.rep === "col" || sel.rep === "fill"} stagger={sel.rep === "fill" && !!sel.stagger} label={t("Hình cỡ và khoảng cách")} />
-            <div style={{ display: "grid", gap: 8 }}>
-              <div {...lit("w")}><ParamField id="moW" label={t("Rộng")} value={sel.w} min={MOTIF_MIN} max={Math.min(MOTIF_MAX, Math.max(P.W, sel.w))} unit={t("mũi")} onChange={(v) => change(resize(sel, v, lockRatio ? (sel.h * v) / sel.w : sel.h, { center: true }))} /></div>
-              <div {...lit("h")}><ParamField id="moH" label={t("Cao")} value={sel.h} min={MOTIF_MIN} max={Math.min(MOTIF_MAX, Math.max(P.H, sel.h))} unit={t("hàng")} onChange={(v) => change(resize(sel, lockRatio ? (sel.w * v) / sel.h : sel.w, v, { center: true }))} /></div>
-              <label style={{ fontSize: 13 }}><input type="checkbox" checked={lockRatio} onChange={(e) => setLockRatio(e.target.checked)} /> {t("Giữ tỷ lệ")}</label>
+            {adv && (sel.rep !== adv.rep || adv.at) && <button className="btn sm" style={{ marginTop: 8 }} title={t(adv.text)} onClick={useAdvice}><Icon n="spark" />{t("Dùng gợi ý")}: {t(REP_N[adv.rep])}</button>}
+            {repeats && <div style={{ display: "grid", gap: 8, marginTop: 8 }}>
               {(sel.rep === "row" || sel.rep === "fill") && <div {...lit("gx")}><ParamField id="moGx" label={t("Cách ngang")} value={sel.gx} min={0} max={60} unit={t("mũi")} onChange={(v) => change({ ...sel, gx: v })} /></div>}
               {(sel.rep === "col" || sel.rep === "fill") && <div {...lit("gy")}><ParamField id="moGy" label={t("Cách dọc")} value={sel.gy} min={0} max={60} unit={t("hàng")} onChange={(v) => change({ ...sel, gy: v })} /></div>}
-              {sel.rep === "fill" && <label style={{ fontSize: 13 }}><input type="checkbox" checked={!!sel.stagger} onChange={(e) => change({ ...sel, stagger: e.target.checked })} /> {t("Xếp so le")}</label>}
+            </div>}
             </div>
           </section>
           <section className="pgroup" aria-labelledby="mo-col">
@@ -198,12 +183,23 @@ export default function MotifPanel({ P, G, k, online, sel, onSelect, change, rem
                 ))}
               </div>
             ))}
-            {k < G.maxColors && <div className="row" style={{ gap: 8 }}>
-              <input type="color" value={color} aria-label={t("Màu sợi mới")} onChange={(e) => setColor(e.target.value)} />
-              <button className="btn sm" onClick={() => addColor(color)}><Icon n="plus" />{t("Thêm màu sợi")}</button>
-            </div>}
           </section>
-          <button className="btn sm" onClick={remove}><Icon n="trash" />{t("Bỏ hoa văn này")}</button>
+          <details className="more mo-more"><summary>{t("Chỉnh thêm")}</summary>
+            <div className="mo-acts">
+              <button className="btn sm" onClick={duplicate}>{t("Nhân đôi")}</button>
+              <button className="btn sm" onClick={center}>{t("Giữa mảnh")}</button>
+              <button className="btn sm" aria-pressed={!!sel.flipX} onClick={() => change({ ...sel, flipX: !sel.flipX })}>{t("Lật ngang")}</button>
+              <button className="btn sm" aria-pressed={!!sel.flipY} onClick={() => change({ ...sel, flipY: !sel.flipY })}>{t("Lật dọc")}</button>
+            </div>
+            <GapFigure on={gap} row={sel.rep === "row" || sel.rep === "fill"} col={sel.rep === "col" || sel.rep === "fill"} stagger={sel.rep === "fill" && !!sel.stagger} label={t("Hình cỡ và khoảng cách")} />
+            <div style={{ display: "grid", gap: 8 }}>
+              <div {...lit("w")}><ParamField id="moW" label={t("Rộng")} value={sel.w} min={MOTIF_MIN} max={Math.min(MOTIF_MAX, Math.max(P.W, sel.w))} unit={t("mũi")} onChange={(v) => change(resize(sel, v, lockRatio ? (sel.h * v) / sel.w : sel.h, { center: true }))} /></div>
+              <div {...lit("h")}><ParamField id="moH" label={t("Cao")} value={sel.h} min={MOTIF_MIN} max={Math.min(MOTIF_MAX, Math.max(P.H, sel.h))} unit={t("hàng")} onChange={(v) => change(resize(sel, lockRatio ? (sel.w * v) / sel.h : sel.w, v, { center: true }))} /></div>
+              <label style={{ fontSize: 13 }}><input type="checkbox" checked={lockRatio} onChange={(e) => setLockRatio(e.target.checked)} /> {t("Giữ tỷ lệ")}</label>
+              {sel.rep === "fill" && <label style={{ fontSize: 13 }}><input type="checkbox" checked={!!sel.stagger} onChange={(e) => change({ ...sel, stagger: e.target.checked })} /> {t("Xếp so le")}</label>}
+            </div>
+          </details>
+          <button className="btn sm" style={{ marginTop: 8 }} onClick={remove}><Icon n="trash" />{t("Bỏ hoa văn này")}</button>
         </>
       )}
       {!sel && (

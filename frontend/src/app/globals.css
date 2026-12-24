@@ -452,7 +452,8 @@ canvas.cvx{display:block;image-rendering:pixelated;touch-action:none}
 #khoT+.lib-opts{margin-top:12px}
 .more>summary{cursor:pointer;font-size:var(--t-sm);font-weight:600;min-height:36px;display:flex;align-items:center}.more[open]>summary{margin-bottom:8px}
 @media(max-width:900px){.meas-fig{grid-template-columns:1fr}.meas-fig .pfig{max-width:320px}}
-.mo-acts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mo-sel>.pfield{border:0;border-radius:0;padding:12px 0 0;background:none}.mo-sel>.pfield+.pfield{border-top:1px solid var(--line)}.mo-sel .picks{margin-top:8px}
+.mo-more{margin-top:4px}.mo-more .mo-acts{margin-bottom:12px}.mo-acts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .mo-sw{width:32px;height:32px;border-radius:var(--r-m);border:1px solid var(--line-strong);cursor:pointer;padding:0}
 .mo-sw[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:1px}
 .mo-lib{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -685,7 +686,7 @@ table.loc tbody tr{cursor:pointer}table.loc tbody tr:hover{background:var(--acce
 .zoombar svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
 .zoombar .zpct{min-width:58px;font-family:var(--mono);font-variant-numeric:tabular-nums}
 /* Studio: nhóm thông số */
-.pgroup{margin:0 0 18px}
+.pgroup{margin:0 0 18px}.pgroup:empty{display:none}
 .pgroup>h3{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--fg)}
 .pgroup>.pfield+.pfield{margin-top:8px}
 .pfield{border:1px solid var(--line);border-radius:var(--r-m);padding:10px 12px 10px}
@@ -1000,6 +1001,7 @@ select.input.sm{width:auto}
 /* Xem song song: lưới bên trái, vải mô phỏng bên phải, cả hai thấy trọn mảnh */
 .simpane{flex:1;min-width:0;max-height:none;border-top:0;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:8px;padding:10px 16px;overflow:hidden}
 .simpane canvas{flex:1;min-height:0;width:100%;object-fit:contain}
+@media(min-width:901px){.basic .simpane{padding-block:60px 58px}}
 .simpane>.muted{order:2;margin:0!important}
 @media(max-width:1400px) and (min-width:901px){.cad-top{column-gap:14px}.stepper.ssteps li+li::before{width:10px;margin:0 6px}.ssteps li button{gap:6px}}
 @media(max-width:1180px) and (min-width:901px){.ssteps li:not([aria-current]) button{font-size:0;gap:0}}

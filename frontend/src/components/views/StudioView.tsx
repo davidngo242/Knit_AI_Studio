@@ -33,7 +33,7 @@ import { historyShelf, type PieceHistory } from "@/lib/knit/pieceHistory";
 import { claimProject } from "@/lib/knit/lock";
 import { editReq, lostCells, noDensity, refit } from "@/lib/knit/pieceShape";
 import { densityOf, pinDiff, pinned } from "@/lib/knit/pins";
-import { neckGuide } from "@/lib/knit/render";
+import { neckCut, neckGuide } from "@/lib/knit/render";
 import { woolCell, woolDetail, woolSheet, woolTo } from "@/lib/knit/wool";
 import { defaultRatio, openDoc, saveDoc, settle } from "@/lib/knit/docio";
 import { StaleError } from "@/lib/knit/keep";
@@ -608,7 +608,7 @@ function Studio() {
     const ctx = c.getContext("2d")!, wool = view === "wool";
     // Vải: phóng to thì vẽ mũi to gấp đôi cho nét, trừ mảnh quá lớn. Chỉ vẽ lại mũi vừa đổi để bút không khựng.
     const cw = wool && z > CELL && W * H * 256 * (set.ratio / 100) < 24e6 ? 2 * CELL : CELL, rh = cw === CELL ? ch : Math.round((cw * set.ratio) / 100);
-    const detail = woolDetail(z * (window.devicePixelRatio || 1)), key = wool ? [cw, rh, detail, P.pal.join()].join("|") : "";
+    const detail = woolDetail(z * (window.devicePixelRatio || 1)), key = wool ? [cw, rh, detail, P.pal.join(), mode, JSON.stringify(P.shape?.neck ?? 0)].join("|") : "";
     const was = wool && woolWas.current?.key === key && woolWas.current.mask === P.mask ? woolWas.current : null;
     woolWas.current = wool ? { key, mask: P.mask, g, sheet: was?.sheet ?? woolSheet(P.pal, cw, rh, detail) } : null;
     if (!was) { c.width = W * cw; c.height = H * rh; }
@@ -647,6 +647,7 @@ function Studio() {
     };
     if (wool) {
       for (let r = 0; r < H; r++) for (let q = 0; q < W; q++) if (!was || was.g.m[r][q] !== g.m[r][q] || was.g.S[r][q] !== g.S[r][q]) woolCell(ctx, woolWas.current!.sheet, P, g, r, q);
+      if (mode === "basic") neckCut(ctx, P, cw, rh); // cổ đã cắt: thấy nền bày vải phía sau
     } else for (let r = 0; r < H; r++) for (let c2 = 0; c2 < W; c2++) {
       const x = c2 * CELL, y = r * ch, v = g.m[r][c2];
       if (v < 0 && mode === "basic") continue; // Cơ bản: ngoài hình mảnh để trống, thấy đúng dáng miếng vải
@@ -690,6 +691,7 @@ function Studio() {
     if (view === "split" && simRef.current) {
       const b = simRef.current.getBoundingClientRect();
       woolTo(simRef.current, P, g, CELL, set.ratio, Math.min(b.width / W, (b.height / H) * (100 / set.ratio)) * (window.devicePixelRatio || 1));
+      neckCut(simRef.current.getContext("2d")!, P, simRef.current.width / W, simRef.current.height / H);
     }
   }, [g, view, mode, z, rowH, ch, W, H, P, set.ratio, themeShown, cbg]);
 
@@ -706,7 +708,7 @@ function Studio() {
       x.strokeRect(a[1] * CELL + 1, a[0] * ch + 1, (a[3] - a[1] + 1) * CELL - 2, (a[2] - a[0] + 1) * ch - 2);
       x.fillStyle = col + "22"; x.fillRect(a[1] * CELL, a[0] * ch, (a[3] - a[1] + 1) * CELL, (a[2] - a[0] + 1) * ch); x.restore();
     }
-    neckGuide(x, P, CELL, ch, CELL / z, view === "wool" ? (cbg === "dark" ? "#22201e" : "#ebe9e5") : undefined);  // dẫn để đặt hoa văn
+    if (view !== "wool" || mode === "expert") neckGuide(x, P, CELL, ch, CELL / z);  // dẫn để đặt hoa văn
     if (spots.length) {
       const px = CELL / z, py = ch / rowH;  // nét khung giữ nguyên cỡ trên màn hình ở mọi mức phóng
       // Vùng đang xem tô đậm, vùng khác tô nhạt để vẫn thấy hoa văn
@@ -1188,7 +1190,7 @@ function Studio() {
             </div>}
             {tab === "motif" && (
               <MotifPanel P={P} G={G} k={g.k} online={app.online} sel={ghost ?? moCur} onSelect={(id) => { setMoSel(id); if (id) toMove(); else dropEdit(); }} change={putMotif} remove={() => moCur && putMotif(null, moCur.id)}
-                duplicate={dupMotif} center={() => moCur && putMotif(withAnchor(moCur, moCur.r, Math.floor((W - moCur.w) / 2)))} add={addMotif} addColor={addColor}
+                duplicate={dupMotif} center={() => moCur && putMotif(withAnchor(moCur, moCur.r, Math.floor((W - moCur.w) / 2)))} add={addMotif}
                 detect={detectAll} cleanHem={cleanHem} setList={setMotifs} />
             )}
             {tab === "piece" && P.shape && <PiecePanel key={P.shape.part + P.shape.size} P={P} shape={P.shape} older={older} refit={refitPiece} renew={(req) => refitPiece(req, true)} toSize={toSize} />}

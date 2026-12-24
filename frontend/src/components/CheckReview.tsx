@@ -32,6 +32,7 @@ function Figure({ rule }: { rule: string }) {
   else if (rule === "float_front") body = <>{xs.map((x, i) => [12, 30, 48].map((y) => (i % 2 ? bar(x, y) : vee(x, y))))}<path className="yarn" d="M12 38 H268" /></>;
   else if (rule === "gap" || rule === "k11") body = <><path className="pc" d="M12 8 H92 V64 H12 Z M188 8 H268 V64 H188 Z" /><path className="yarn" d="M40 36 H240" /></>;
   else if (rule === "tuck_adjacent") body = <>{xs.map((x, i) => (i === 4 || i === 5 ? null : [12, 30, 48].map((y) => vee(x, y))))}<ellipse className="hole" cx="140" cy="38" rx="18" ry="22" /><path className="yarn" d="M118 14 V26 H138 V14 M142 14 V26 H162 V14" /></>;
+  else if (rule === "neck_cut") body = <><path className="pc" d="M60 8 H112 L140 46 L168 8 H220 V68 H60 Z" /><circle className="yarn" cx="140" cy="40" r="17" /></>;
   return body && <svg className="rvfig" viewBox="0 0 280 72" aria-hidden="true">{body}</svg>;
 }
 

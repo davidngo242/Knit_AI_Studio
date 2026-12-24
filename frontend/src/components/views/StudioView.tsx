@@ -35,6 +35,7 @@ import { type Area, type Lock, type Step, NO_LOCK, applyCommands, diffEdits, pla
 import { shiftLines } from "@/lib/knit/lines";
 import { originText, tvi, useLang } from "@/lib/i18n";
 import { checkGrid, rowNo, type Issue, type Level } from "@/lib/knit/checks";
+import { belowNeck, neckCutsOf } from "@/lib/knit/neckCut";
 import { mergeServer } from "@/lib/knit/serverIssues";
 import { regionsOf, spotsOf } from "@/lib/knit/spots";
 import { GuideHint, openGuide } from "@/components/Guide";
@@ -200,7 +201,7 @@ function Studio() {
   const items = useMemo(() => (found ? mergeServer(early, found, t, lang) : early), [early, found, t, lang]);
   const review = useMemo(() => {
     // Đỏ trước, rồi Vàng; cùng mức thì mục có nút tự sửa lên đầu
-    const seen = new Map<string, number>(), lv: Record<Level, number> = { err: 0, warn: 2, info: 4, ok: 6 }, rank = (it: Issue) => lv[it.l] + (it.act === "apply" || it.act === "bed" ? 0 : 1);
+    const seen = new Map<string, number>(), lv: Record<Level, number> = { err: 0, warn: 2, info: 4, ok: 6 }, rank = (it: Issue) => lv[it.l] + (it.act === "apply" || it.act === "bed" || it.act === "neck" ? 0 : 1);
     return items.map((it): ReviewItem => {
       const k = it.l + (it.rule ?? it.check ?? it.kind ?? it.t), n = seen.get(k) ?? 0;
       seen.set(k, n + 1);
@@ -907,7 +908,7 @@ function Studio() {
   };
   /* Nút sửa ngay trên dòng lỗi (prototype 21/12): việc engine làm được thì làm, còn lại đưa tới bước sửa được. Xem từng vùng trên lưới nằm ở CheckReview.
      Trả về mã việc; runFix làm khi bấm. */
-  type Fix = "tuck" | "bed" | "colors" | "specks" | "place";
+  type Fix = "tuck" | "bed" | "colors" | "specks" | "place" | "neck";
   const fewColors = Math.max(2, G.colorsDefault);
   const fixesOf = (it: Issue): [Fix, string][] => {
     if (it.l === "ok") return [];
@@ -916,6 +917,7 @@ function Studio() {
     if (it.act === "bed") out.push(["bed", t("Đặt lại đúng giường")]);
     if (it.kind === "row_colors" && set.colors > fewColors) out.push(["colors", t("Gộp về {n} màu", { n: fewColors })]);
     if (it.kind === "small_cluster" && set.clean < now.minCluster && now.minCluster <= 8) out.push(["specks", t("Xóa chấm lẻ")]);
+    if (it.act === "neck") out.push(["neck", t("Dời hình xuống dưới cổ")]);
     if (it.rule === "float_front") out.push(["place", t("Sang bước Bố trí")]);
     return out;
   };
@@ -924,6 +926,7 @@ function Studio() {
     else if (fix === "bed") { const add = fixTucks(g, doc.sedits); push("s", add); app.toast(t("Đã đặt lại {n} mũi bắt sợi", { n: add.length })); }
     else if (fix === "colors") { setSet("colors", fewColors); app.toast(t("Đã gộp màu. Muốn trả lại thì chỉnh Số màu sợi ở bước Họa tiết.")); }
     else if (fix === "specks") { setSet("clean", now.minCluster); app.toast(t("Đã xóa chấm lẻ. Muốn trả lại thì chỉnh Xóa chấm lẻ ở bước Họa tiết.")); }
+    else if (fix === "neck") setMotifs(belowNeck(P.motifs ?? [], neckCutsOf(P)), t("Đã dời hình xuống dưới cổ"));
     else goStep(2);
   };
   const locRows: [Level, number, number, string][] = [

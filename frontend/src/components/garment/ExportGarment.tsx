@@ -46,7 +46,7 @@ export default function ExportGarment({ g, set, spec, parts, shot, onSaved, onCl
   const reds = groups.flatMap((p) => redOf(p.findings).map((f) => `${names(p)}: ${datText(f.message, lang)}`));
   const foundOf = (p: Fabric, i: number) => (oldWay() ? checked[i] : checked.find((c) => PARTS.some(([id, key]) => id === c.id && key === p.key)))?.findings;
   const pillOf = (p: Fabric, i: number): ["err" | "warn" | "ok", string] =>
-    bad.includes(p) || redOf(foundOf(p, i)).length ? ["err", "Đỏ"] : (server.out ? yellowOf(foundOf(p, i)).length : p.found.some((f) => f.l === "warn")) ? ["warn", "Vàng"] : ["ok", "Đạt"];
+    bad.includes(p) || redOf(foundOf(p, i)).length ? ["err", "Đỏ"] : (server.out ? yellowOf(foundOf(p, i)).length || p.found.some((f) => f.l === "warn" && !f.server) : p.found.some((f) => f.l === "warn")) ? ["warn", "Vàng"] : ["ok", "Đạt"];
   /* Một sợi một cò ở mọi mảnh; áo cũ chưa theo bảng sợi thì mỗi mảnh có thể khác nhau. */
   const yarns = new Map<string, Set<number>>();
   checked.forEach((c, i) => (oldWay() ? plan.old()[i] : plan.program.pieces.find((p) => p.id === c.id))?.palette.forEach((hex, k) => { const s = yarns.get(hex.toLowerCase()) ?? new Set(); s.add(c.carriers[k]); yarns.set(hex.toLowerCase(), s); }));

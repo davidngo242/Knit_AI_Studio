@@ -296,6 +296,16 @@ def test_backing_stays_yellow_and_params_are_checked_when_sent():
     assert _first(save(pid, 3, pieces=[piece(params=[])])["program"])["params"] == []
 
 
+def test_motif_cut_by_the_neckline_is_yellow_until_it_is_moved():
+    pid = project()
+    save(pid, pieces=[piece(neck_cut=[{"name": "Trái tim", "stitches": 30}, {"name": "Sao", "stitches": 4}])])
+    got = check(pid)["front"]
+    assert (rules_of(got, "error"), rules_of(got, "warning")) == ([], ["neck_cut"])
+    assert "“Trái tim”, “Sao”, mất 34 mũi" in next(f["message"] for f in got["findings"] if f["check"] == "neck_cut")
+    save(pid, 1, pieces=[piece()])
+    assert rules_of(check(pid)["front"], "warning") == []
+
+
 # --------------------------------------------------------------------------- chữ ký, lệch bản, hai nơi cùng lưu
 
 def _float_grid(length=20):

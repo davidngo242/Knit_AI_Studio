@@ -880,6 +880,7 @@ table.loc tbody tr{cursor:pointer}table.loc tbody tr:hover{background:var(--acce
 .a3-finds button,.a3-finds .row0{width:100%;display:grid;gap:3px;padding:8px 10px;text-align:left;border:1px solid var(--warn-border);border-radius:var(--r-m);background:var(--warn-soft);font-size:var(--t-sm);line-height:1.35}
 .a3-finds .err{border-color:var(--err-border);background:var(--err-soft)}.a3-finds .info{border-color:var(--info-border);background:var(--info-soft)}
 .a3-finds button:hover{border-color:var(--accent)}
+.a3-finds .a3-fix{display:inline-flex;width:auto;margin-top:6px;border-color:var(--line);background:var(--surface)}
 .a3-finds .row0 .btn{display:inline-flex;width:auto;justify-self:start;margin-top:3px;border-color:var(--line);background:var(--surface)}
 .a3-parts{display:grid;gap:6px;margin:0 0 14px;padding:0;list-style:none;font-size:var(--t-md)}
 .modal .a3-parts~.field{margin-bottom:12px}

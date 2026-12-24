@@ -297,6 +297,7 @@ export const getSizeTable = () => req<SizeTable>("/api/settings/sizes");
 export const setSizeTable = (table: SizeTable) => req<SizeTable>("/api/settings/sizes", { method: "PUT", body: JSON.stringify(table) });
 
 /* ---------------- Xuất ---------------- */
+export interface NeckCutIn { name: string; stitches: number }
 export interface PackageIn {
   project_id: string | null; name: string; customer: string; yarn_type?: string; code?: string; piece: string; gauge: GaugeId; machine: string;
   /** Mật độ (trên 10 cm) đã dùng để tính lưới của mẫu; thiếu thì phiếu ghi số của hồ sơ máy hiện tại. */
@@ -305,6 +306,8 @@ export interface PackageIn {
   /** Lớp mũi, và lớp mũi trước khi thêm mũi bắt sợi: cùng khổ với grid, ghi vào file .DAT. */
   stitches: number[][]; base_stitches: number[][]; back: BackStyle;
   float_limit: number; float_count: number; warnings: string[]; origin: string; mockup_png: string | null;
+  /** Hình bị đường cổ cắt; thiếu = không có. Máy chủ báo Vàng, phải ký. */
+  neck_cut?: NeckCutIn[];
   /** Còn mục Vàng chưa ký thì máy chủ không xuất (409). */
   sign?: SignIn;
 }
@@ -359,7 +362,7 @@ export interface ProgramView {
 export interface ProgramPieceIn {
   id: string; kind: string; name: string; count: number; /** "" = mẫu không chia size. */ size: string;
   grid: number[][]; stitches: number[][]; base_stitches: number[][]; palette: string[]; color_names: string[]; yarn_codes: string[]; yarn_ids?: (string | null)[];
-  back: BackStyle; float_limit: number; cm: [number, number]; notes: string[]; params?: ParamRange[]; design_hash?: string;
+  back: BackStyle; float_limit: number; cm: [number, number]; notes: string[]; params?: ParamRange[]; design_hash?: string; neck_cut?: NeckCutIn[];
 }
 export interface ProgramPinsIn { gauge: GaugeId; density: [number, number]; float_limit: number; min: number; pending: boolean; machine?: string }
 /** Một chỗ sửa ở bản dệt: ai sửa, từ đề xuất nào, bám vào đâu. */

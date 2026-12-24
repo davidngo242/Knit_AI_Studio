@@ -3,6 +3,7 @@
 import { denoise, findSmallClusters } from "@/lib/knit/engine";
 import { handCells } from "@/lib/knit/handwork";
 import { eachCell, renderMotif } from "@/lib/knit/motif";
+import { neckCuts, type NeckCut } from "@/lib/knit/neckCut";
 import { maskOf } from "@/lib/knit/pieceShape";
 import type { PlacedMotif, Project } from "@/lib/knit/types";
 import type { ShapePieceOut } from "@/lib/api";
@@ -185,6 +186,20 @@ export function paintMotifs(o: ShapePieceOut, list: PlacedMotif[]): Uint8Array {
 export function compose(g: Garment, piece: PieceKey, set: PieceSet): Grid {
   const o = set.out[piece], { pal, motifs, hits } = motifsOf(g, piece, set);
   return { W: o.widest, H: o.total_rows, g: paintMotifs(o, motifs), pal, hits, hem: o.hem_rows };
+}
+
+/** Hình trên thân trước, thân sau bị đường cổ cắt mất một phần. */
+export function neckLoss(g: Garment, set: PieceSet): (NeckCut & { piece: PieceKey })[] {
+  const rings = g.items.filter((i) => i.mode === "band").map((i) => i.id);
+  return (["front", "back"] as const).flatMap((piece) => {
+    const o = set.out[piece], H = o.total_rows;
+    return neckCuts({ W: o.widest, H, rib: "hem", ribN: o.hem_rows, neck: o.neck_line.map(([r, a, b]) => [H - 1 - r, a, b]), motifs: motifsOf(g, piece, set).motifs, gap: Math.round(set.rpc), ground: 0, rings }).map((c) => ({ ...c, piece }));
+  });
+}
+/** Dời các hình đó xuống dưới cổ; hình cao hơn chỗ còn trống thì để nguyên. */
+export function dropBelowNeck(g: Garment, set: PieceSet): Garment {
+  const by = new Map(neckLoss(g, set).filter((c) => c.down).map((c) => [c.id, c]));
+  return by.size ? { ...g, items: g.items.map((i) => { const c = by.get(i.id); return c ? { ...i, y: i.y + c.down / set.rpc / ratios(set, c.piece, i.grow).y } : i; }) } : g;
 }
 
 /** Sợi dài mặt sau quá ngưỡng, số mũi bắt sợi cần chèn (cùng cách tính với autoTuck của Studio), màu nhiều nhất trong một hàng. */

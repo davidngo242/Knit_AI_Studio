@@ -176,6 +176,7 @@ Một ô của bản vẽ chỉ chứa một mã mũi, không chứa màu. Lư�
 - **Studio bước Kiểm tra (24/12):** hỏi cùng API, cùng nội dung với Xuất xưởng rồi ghép vào danh sách của màn hình (`frontend/src/lib/knit/serverIssues.ts`), nên khe cổ và kéo cò (`gap`, `k11`) hiện ngay ở bước này. Mất máy chủ thì ghi rõ mới kiểm trên lưới.
 - **Mẫu đã dệt đạt:** mục Vàng có sẵn hạ xuống Tin, chỉ phần mới sửa phải ký. 12 `.DAT` của `pm.zip` (107 mảnh, 12G): 0 Đỏ, không phải ký gì.
 - **Chưa khóa ký:** đổi khổ, nhảy size, tách mảnh (bước Kiểm tra vẫn hiện mục Vàng); `/api/export/pack` (BMP cũ, màn hình không dùng).
+- **Cổ cắt mất hình (`neck_cut`, 24/12):** màn hình tính từ vị trí hoa văn (`frontend/src/lib/knit/neckCut.ts`) vì lưới không còn dấu của hình, gửi kèm mảnh trong hồ sơ (`neck_cut`: tên hình, số mũi mất); máy chủ báo Vàng, phải ký. Mẫu lưu trước đó chưa có mục này: màn hình vẫn báo, máy chủ bắt ký từ lần lưu sau. `.DAT` có sẵn không bị xét.
 - Cách đo cũ giữ ở `backend/engine/old_checks.py` để đối chiếu; `tests/test_old_checks.py` chứng minh dòng vẽ của bản dùng chung giống bản cũ.
 - **Chưa kiểm chứng:** ngưỡng sợi dài (12G = 6, 7G = 4) và khe 13 kim là số tạm, chờ dải thử 26–27/12.
 

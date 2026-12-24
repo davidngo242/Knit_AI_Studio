@@ -69,8 +69,8 @@ export const openGarment = (id: string, gauges: Record<GaugeId, GaugeInfo>) =>
   openKept(id, garmentFromRecord, async (g) => programOfGarment(g, await fabricsAt(g, gauges[g.gauge]), gauges[g.gauge]).pieces);
 /** Tính các mảnh của áo ở size đang lưu, không cần màn 3D. */
 export async function fabricsAt(g: Garment, now: GaugeInfo): Promise<Fabric[]> {
-  const spec = await specOf(g);
-  return fabricsOf(g, await loadSet(spec, Math.max(0, spec.sizes.indexOf(g.size)), pinned(now, g.pins), neckOf(g).cm), spec, now);
+  const spec = await specOf(g), neck = neckOf(g);
+  return fabricsOf(g, await loadSet(spec, Math.max(0, spec.sizes.indexOf(g.size)), pinned(now, g.pins), neck.cm, neck.kind), spec, now);
 }
 
 /** Khối kho họa tiết (0 = nền), giữ đúng từng mũi ở cỡ kim đang chọn. */

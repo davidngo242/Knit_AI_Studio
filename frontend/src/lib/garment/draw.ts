@@ -1,10 +1,12 @@
 /* Vẽ mũi dệt và hoa văn lên canvas (dùng cho vải trên áo 3D, mảnh phẳng, ô soi mũi, nút chọn hoa văn). */
 import { hex2 } from "@/lib/knit/engine";
+import type { BackStyle } from "@/lib/knit/types";
+import { backOf } from "./back";
 import { unpackRows, type Grid } from "./garment";
 import type { VecMotif } from "./types";
 
 /** st: mã mũi từng ô (lớp mũi của Studio). Thiếu thì phần bo là 1×1, còn lại mặt phải. */
-export type Swatch = Pick<Grid, "W" | "H" | "g" | "pal" | "hem"> & { st?: number[][] | null };
+export type Swatch = Pick<Grid, "W" | "H" | "g" | "pal" | "hem"> & { st?: number[][] | null; /** Kiểu mặt sau; thiếu = sợi nổi. */ back?: BackStyle };
 const PURL = new Set([2, 12, 30, 52]);
 /** Mũi nhìn từ mặt phải áo là mũi trái (gợn ngang). */
 export const isPurl = (gr: Swatch, r: number, c: number): boolean => { const v = gr.st?.[r]?.[c]; return v ? PURL.has(v) : gr.H - r <= gr.hem && c % 2 === 1; };
@@ -48,6 +50,33 @@ export function paintStitches(cv: HTMLCanvasElement, gr: Swatch, cw: number, ch:
     if (g === 255) { if (fill < 0) continue; g = fill; }
     const p = isPurl(gr, R, Q) ? 1 : 0, { dy } = sh[p], up = at(R - 1, Q), dn = at(R + 1, Q), near = [up === 255 ? g : up, g, dn === 255 ? g : dn];
     for (let y = 0; y < ch; y++) { let q = (r * ch + y) * cv.width + c * cw; for (let i = 0; i < cw; i++) { const k = y * cw + i; d[q++] = lut[near[dy[k] + 1]][p][k]; } }
+  }
+  x.putImageData(im, 0, 0);
+}
+
+/** Mặt trong của cùng vùng đó, lật trái phải như khi lộn áo ra xem. */
+export function paintBack(cv: HTMLCanvasElement, gr: Swatch, cw: number, ch: number, o: { r0?: number; c0?: number; rows?: number; cols?: number } = {}) {
+  const { r0 = 0, c0 = 0, rows = gr.H, cols = gr.W } = o, x = cv.getContext("2d");
+  if (!x) return;
+  cv.width = cols * cw; cv.height = rows * ch;
+  const { d } = backOf(gr, gr.back), im = x.createImageData(cv.width, cv.height), px = new Uint32Array(im.data.buffer), pal = gr.pal.map(hex2), knit = shapeOf(cw, ch, false), purl = shapeOf(cw, ch, true);
+  const ink = (v: number, l: number) => { const q = pal[v].map((c) => Math.min(255, c * l)); return ((255 << 24) | (q[2] << 16) | (q[1] << 8) | q[0]) >>> 0; };
+  const at = (R: number, Q: number) => (R < 0 || Q < 0 || R >= gr.H || Q >= gr.W ? 255 : gr.g[R * gr.W + Q]), over = (R: number, Q: number) => (at(R, Q) === 255 ? 0 : d[(R * gr.W + Q) * 4 + 2]);
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const R = r + r0, Q = c0 + cols - 1 - c, own = at(R, Q);
+    if (own === 255) continue;
+    const i = (R * gr.W + Q) * 4, two = d[i + 1] > 0, flip = isPurl(gr, R, Q); // gân bo: mặt này trái thì mặt kia phải
+    for (let y = 0; y < ch; y++) for (let k = 0; k < cw; k++) {
+      const p = y * cw + k, v = (y + .5) / ch, mid = Math.abs((k + .5) / cw - .5), loop = over(R + knit.dy[p], Q);
+      let c4: number;
+      if (loop) c4 = ink(loop - 1, knit.lum[p]);
+      else if (flip) c4 = ink(own, knit.lum[p]);
+      else {
+        const near = at(R + purl.dy[p], Q), line = two ? (v < .5 ? 0 : 1) : 0, e = Math.abs(v - (two ? (line ? .74 : .26) : .5)) / (two ? .2 : .25), s = d[i + line];
+        c4 = s && e < 1 && !(d[i + 3] && mid < .3) ? ink(s - 1, .55 + .5 * Math.sqrt(1 - e * e)) : ink(near === 255 ? own : near, purl.lum[p] * (s ? .72 : 1));
+      }
+      px[(r * ch + y) * cv.width + c * cw + k] = c4;
+    }
   }
   x.putImageData(im, 0, 0);
 }

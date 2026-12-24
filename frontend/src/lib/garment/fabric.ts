@@ -10,7 +10,7 @@ import type { PackageIn } from "@/lib/api";
 import type { Doc, GaugeInfo, GridResult } from "@/lib/knit/types";
 import { toStudio } from "./bridge";
 import { KEYS, neckOf, type PieceSet } from "./pieces";
-import type { Garment, GarmentSpec, PieceKey } from "./types";
+import type { Garment, GarmentSpec, NeckKind, PieceKey } from "./types";
 
 export type PartKey = PieceKey | "collar";
 export interface Finding extends Issue { /** Các chỗ [hàng, kim] trên lưới, hàng 0 trên cùng. */ at: [number, number][] }
@@ -25,7 +25,8 @@ export interface Fabric {
 /** Mảnh dưới dạng mẫu Studio, đã chèn mũi đỡ sợi nếu áo bật tự chèn. */
 export function pieceDoc(g: Garment, key: PieceKey, spec: GarmentSpec, set: PieceSet, G: GaugeInfo, prev: Doc | null, t: (s: string) => string): Doc {
   const d = toStudio(g, key, spec, set, G, prev, t);
-  return g.tuck === false ? d : { ...d, sedits: [...d.sedits, ...autoTuck(d.P, d.set, d.edits, d.sedits)] };
+  // File .DAT luôn vẽ sợi nổi, nên mũi đỡ tính theo sợi nổi dù áo chọn mặt sau nào
+  return g.tuck === false ? d : { ...d, sedits: [...d.sedits, ...autoTuck(d.P, { ...d.set, back: undefined }, d.edits, d.sedits)] };
 }
 
 /** Bo cổ: dải bo 1×1 một màu, dệt rời rồi ráp. */
@@ -67,12 +68,14 @@ export function fabricsOf(g: Garment, set: PieceSet, spec: GarmentSpec, G: Gauge
 }
 
 const COUNT: Partial<Record<PartKey, number>> = { sleeve: 2 };
+const COLLAR_NOTE: Partial<Record<NeckKind, string>> = { v: "Cổ tim: ghép góc bo ở giữa trước khi may.", turtle: "Cổ lọ: một lớp, may xong gập ra ngoài." };
 const NAMES: Record<PartKey, string> = { front: "Thân trước", back: "Thân sau", sleeve: "Tay", collar: "Bo cổ" };
 /** Nội dung gói xuất của một mảnh, cùng khuôn với màn Xuất xưởng. Phiếu cho thợ luôn là tiếng Việt. */
 export function packageOf(f: Fabric, g: Garment, code: string, machine: string, count = COUNT[f.key] ?? 1): PackageIn & { count: number } {
-  const { P, set, yarn } = f.doc, { calc } = f, k = calc.k;
+  const { P, set, yarn } = f.doc, { calc } = f, k = calc.k, { kind } = neckOf(g);
   const uncut = P.shape?.neck?.some(([r, a, b]) => P.mask[r]?.[(a + b) >> 1]); // kiểu khối (12G) để nguyên cổ, chỉ có đường khoét
-  const notes = [...(count > 1 ? [`Dệt ${count} chiếc.`] : []), ...(f.key === "collar" ? ["Bo cổ: bo 1×1 dệt phẳng, cỡ và cách ráp là số tạm, chờ xưởng."] : uncut ? ["Cổ chưa khoét trong file .DAT: khoét theo đường cổ của mảnh khi ráp (số tạm)."] : [])];
+  const notes = [...(count > 1 ? [`Dệt ${count} chiếc.`] : []), ...(f.key === "collar" ? ["Bo cổ: bo 1×1 dệt phẳng, cỡ và cách ráp là số tạm, chờ xưởng.", ...(COLLAR_NOTE[kind] ? [COLLAR_NOTE[kind]] : [])] : uncut ? ["Cổ chưa khoét trong file .DAT: khoét theo đường cổ của mảnh khi ráp (số tạm)."] : []),
+    ...(f.key !== "collar" && (set.back ?? "float") !== "float" && k > 1 ? ["Lưới trong file vẽ kiểu sợi nổi có mũi bắt sợi: dệt thẳng file này thì mặt sau là sợi nổi."] : [])];
   return {
     project_id: null, name: `${g.name.trim().slice(0, 22) || "Áo 3D"} ${g.size} ${NAMES[f.key]}`, customer: P.customer, yarn_type: "", code, piece: NAMES[f.key], gauge: P.gauge, density: f.density, machine, count,
     wcm: P.wcm, hcm: P.hcm, grid: calc.m, stitches: calc.S, base_stitches: calc.U, back: set.back ?? "float", palette: P.pal.slice(0, k), color_names: P.names.slice(0, k),

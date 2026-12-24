@@ -34,7 +34,7 @@ export function toStudio(g: Garment, key: PieceKey, spec: GarmentSpec, set: Piec
   P.garment = { ...lean(g), pins: P.pins };
   const kept = g.stitch?.[key], sedits = kept && kept.key === gridKey(paintMotifs(out, motifs), out.widest) ? kept.sedits : [];
   return {
-    P, set: { colors: colors.length, clean: 0, fl: G.fl, ratio: defaultRatio(G) }, edits: [], sedits, yarn: same && same.P.pal.join() === colors.join() ? same.yarn : [],
+    P, set: { colors: colors.length, clean: 0, fl: G.fl, ratio: defaultRatio(G), ...(g.back && { back: g.back }) }, edits: [], sedits, yarn: same && same.P.pal.join() === colors.join() ? same.yarn : [],
     serverId: same?.serverId ?? null, ...(same && { rev: same.rev, hash: same.hash, carriers: same.carriers }), status: same?.status ?? "Nháp", tags: same?.tags ?? [PIECE_NAME[key], "Áo 3D"],
   };
 }
@@ -128,6 +128,8 @@ export function fromStudio(doc: Doc, set: PieceSet, into: Garment | null, t: (s:
   const live = new Set(items.map((i) => i.src));
   for (const id of Object.keys(lib)) if (!live.has(id) && lib[id].kind !== "photo") delete lib[id];
   const garment: Garment = { ...cur, gauge: P.gauge, size: at.size, spec, ground: P.pal[ground].toLowerCase(), items, lib, pins: { ...cur.pins, ...(P.pins && { [P.gauge]: P.pins[P.gauge] }) }, stitch: { ...cur.stitch } };
+  const face = doc.set.back ?? "float"; // kiểu mặt sau là của cả áo: đổi ở Studio thì cả áo đổi theo
+  if (face !== (linked?.back ?? "float")) garment.back = face;
   if (doc.sedits.length) garment.stitch![key] = { key: gridKey(paintMotifs(set.out[key], motifsOf(garment, key, set).motifs), W), sedits: doc.sedits }; else delete garment.stitch![key];
   return { garment, key, lost, replaced, patched: diff.length };
 }

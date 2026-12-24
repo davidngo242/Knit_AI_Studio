@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Icon from "../Icon";
 import { AoWay, MotifIcon, Yarns } from "../garment/bits";
+import PalettePicker from "../garment/PalettePicker";
 import PhotoPanel from "../garment/PhotoPanel";
 import QuickStage, { type Shot } from "../garment/QuickStage";
 import SampleRack from "../library/SampleRack";
@@ -22,7 +23,7 @@ import { copyGarment, isSaved, saveGarment } from "@/lib/garment/kho";
 import { isSynced, openWorn, specOf } from "@/lib/garment/link";
 import { claimProject } from "@/lib/knit/lock";
 import { KEYS, NECK_STYLES, kindOf, loadSet, neckOf, neckStyle, type PieceSet } from "@/lib/garment/pieces";
-import { DRAWN, PALETTES, drawn, dye, freshQuick, pictureOf, place, quickStarted, reach, readSaid, recolor, withNeckKind, type Quick, type QuickStep, type Unsaved } from "@/lib/garment/quick";
+import { DRAWN, colorsOf, drawn, freshQuick, pictureOf, place, quickStarted, reach, readSaid, recolor, wearPalette, withNeckKind, type Quick, type QuickStep, type Unsaved } from "@/lib/garment/quick";
 import type { Garment, GarmentSpec, Item, Sex, VecMotif } from "@/lib/garment/types";
 
 const STEPS: [QuickStep, string][] = [[1, "Chọn áo"], [2, "Chọn hình"], [3, "Đổi màu"], [4, "Mặc thử"]];
@@ -104,6 +105,10 @@ function Flow({ q, g, setQ, want }: { q: Quick; /** Áo kèm mật độ của h
     } catch (e) { if (n === latest.current) setSaid(errorText(e, t, t("Không vẽ được"))); } finally { if (n === latest.current) setBusy(false); }
   };
 
+  /* ---------- bước 3: đổi màu, lùi lại được ---------- */
+  const [before, setBefore] = useState<Quick[]>([]);
+  const tint = (fn: (q: Quick) => Quick) => { setBefore((l) => [...l.slice(-19), q]); up(fn); };
+
   /* ---------- bước 4: kiểm bằng đúng bộ luật của Studio ---------- */
   const [found, setFound] = useState<{ g: Garment; err: number; warn: number } | null>(null);
   useEffect(() => {
@@ -147,7 +152,7 @@ function Flow({ q, g, setQ, want }: { q: Quick; /** Áo kèm mật độ của h
   };
   const again = () => {
     if (!saved && quickStarted(q) && !window.confirm(t("Bỏ áo đang làm và bắt đầu lại?"))) return;
-    setQ(freshQuick()); setScratch(false); setText(""); setSaid(""); setFrom("pick"); go("ao-3d/nhanh/1");
+    setQ(freshQuick()); setScratch(false); setBefore([]); setText(""); setSaid(""); setFrom("pick"); go("ao-3d/nhanh/1");
   };
   /** Giao áo cho Chi tiết hoặc Studio; từ đó áo chỉ còn sửa ở một nơi. */
   const hand = async (to: "ao-3d" | "studio", sure = false) => {
@@ -167,7 +172,7 @@ function Flow({ q, g, setQ, want }: { q: Quick; /** Áo kèm mật độ của h
     else void hand("ao-3d", true);
   };
 
-  const goStep = (n: number) => go("ao-3d/nhanh/" + n);
+  const goStep = (n: number) => { setBefore([]); go("ao-3d/nhanh/" + n); };
   // Màn mở đầu: chưa làm gì thì bày áo mẫu; bấm một áo là sang đổi màu ngay.
   const [scratch, setScratch] = useState(false);
   if (step === 1 && !scratch && !quickStarted(q)) return <SampleRack way={<AoWay way="quick" busy={busy} onPick={toDetail} />} onPick={(x) => { setQ(x); goStep(x.step); }} onScratch={() => setScratch(true)} />;
@@ -221,14 +226,11 @@ function Flow({ q, g, setQ, want }: { q: Quick; /** Áo kèm mật độ của h
           </>}
 
           {step === 3 && <>
-            <div className="qk-tiles qk-pals" role="group" aria-label={t("Bảng màu")}>
-              {PALETTES.map(([name, ground, ink]) => <button key={name} type="button" className="qk-tile" title={t(name)} aria-label={t(name)} aria-pressed={g.ground === ground && (!pic || pic.it.colors.every((c, i) => c === ink[i]))} onClick={() => up((o) => dye({ ...o, g: { ...o.g, neck: o.g.neck && { ...o.g.neck, color: undefined } } }, ground, ink))}>
-                {pic ? <MotifIcon m={pic.m} colors={ink} ground={ground} /> : <i className="a3-ic" style={{ background: ground }} />}
-              </button>)}
-            </div>
-            <div className="a3-f"><b>{t("Màu áo")}</b><Yarns label={t("Màu áo")} value={g.ground} onPick={(c) => up((o) => recolor(o, "ground", c))} /></div>
-            {pic?.m.layers.map((l, k) => <div className="a3-f" key={k}><b>{pic.m.layers.length > 1 ? t("Màu hình {n}", { n: k + 1 }) : t("Màu hình")}</b><Yarns label={t("Màu hình")} value={pic.it.colors[k] ?? l.color} onPick={(c) => up((o) => recolor(o, k, c))} /></div>)}
-            <div className="a3-f"><b>{t("Màu cổ")}</b><Yarns label={t("Màu cổ")} value={neck.color} onPick={(c) => wear((a) => ({ ...a, neck: { ...a.neck, color: c === a.ground ? undefined : c } }))} /></div>
+            <div className="a3-f"><b className="a3-undo">{t("Bộ phối màu")}<button type="button" className="btn sm quiet" disabled={!before.length} onClick={() => { const from = before.at(-1)!; up((o) => colorsOf(o, from)); setBefore(before.slice(0, -1)); }}><Icon n="undo" />{t("Hoàn tác")}</button></b>
+              <PalettePicker g={g} onPick={(p) => tint((o) => wearPalette(o, p))} /></div>
+            <div className="a3-f"><b>{t("Màu áo")}</b><Yarns label={t("Màu áo")} value={g.ground} onPick={(c) => tint((o) => recolor(o, "ground", c))} /></div>
+            {pic?.m.layers.map((l, k) => <div className="a3-f" key={k}><b>{pic.m.layers.length > 1 ? t("Màu hình {n}", { n: k + 1 }) : t("Màu hình")}</b><Yarns label={t("Màu hình")} value={pic.it.colors[k] ?? l.color} onPick={(c) => tint((o) => recolor(o, k, c))} /></div>)}
+            <div className="a3-f"><b>{t("Màu cổ")}</b><Yarns label={t("Màu cổ")} value={neck.color} onPick={(c) => tint((o) => ({ ...o, g: { ...o.g, neck: { ...o.g.neck, color: c === o.g.ground ? undefined : c } } }))} /></div>
           </>}
 
           {step === 4 && !saved && <>

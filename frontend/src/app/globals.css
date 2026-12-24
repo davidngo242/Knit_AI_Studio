@@ -836,6 +836,12 @@ table.loc tbody tr{cursor:pointer}table.loc tbody tr:hover{background:var(--acce
 .a3-people button{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:5px 10px;border:1px solid var(--line);border-radius:var(--r-m);background:var(--surface);color:var(--fg);font-size:var(--t-sm);overflow-wrap:anywhere}
 .a3-people button:hover{border-color:var(--line-strong)}.a3-people button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
 .a3-item .a3-del{padding:5px 9px}
+.a3-pals{display:grid;gap:10px}.a3-pals>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.a3-pals span{grid-column:1/-1;font-size:var(--t-xs);color:var(--muted)}
+.a3-pals button{display:grid;justify-items:center;gap:3px;padding:6px 0 7px;border:1px solid transparent;border-radius:var(--r-m);background:none;color:var(--fg);font-size:11px;line-height:1.2;white-space:nowrap}
+.a3-pals svg{width:52px;height:47px}.a3-pals .b{stroke:var(--line-strong);stroke-opacity:.45;stroke-width:1;stroke-linejoin:round}
+.a3-pals button:hover{background:var(--surface-2)}.a3-pals button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.a3-undo{display:flex;align-items:center;justify-content:space-between}
 .a3-yarns{display:flex;flex-wrap:wrap;gap:5px}
 .a3-yarns button{width:32px;height:32px;padding:0;border-radius:50%;border:2px solid var(--line)}
 .a3-yarns button[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:1px}
@@ -987,7 +993,6 @@ select.input.sm{width:auto}
 .qk-tile{display:grid;justify-items:center;align-content:start;gap:6px;padding:6px 4px 8px;border:1px solid var(--line);border-radius:var(--r-m);background:var(--surface);color:var(--fg);font-size:var(--t-xs);line-height:1.25}
 .qk-tile .a3-ic{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:var(--r-s)}
 .qk-tile>span{display:block}.qk-tile>span::first-letter{text-transform:uppercase}
-.qk-pals{grid-template-columns:repeat(6,minmax(0,1fr))}.qk-pals .qk-tile{padding:4px}
 .qk-say{display:grid;gap:12px}.qk-say .btn{justify-self:start}
 .qk-ways{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .qk-ways button{display:grid;justify-items:center;gap:6px;padding:10px;border:1px solid var(--line);border-radius:var(--r-m);background:var(--surface);color:var(--fg);font-size:var(--t-sm)}

@@ -25,6 +25,7 @@ import { MOTIF_MIN, absorbEdits, eachCell, figureIn, fromBlock, groundOf, hitPla
 import { detectMotifs, plainHem } from "@/lib/knit/layout";
 import { densityAsk, hemOnly, isSynced, kitId, openWorn, sendWorn, strayNote, wornKey, wornPart } from "@/lib/garment/link";
 import { kitOf, kitQuery, kitTags, newKitId, newPiece, noKit, savedParts } from "@/lib/knit/kitSet";
+import { historyShelf, type PieceHistory } from "@/lib/knit/pieceHistory";
 import { claimProject } from "@/lib/knit/lock";
 import { editReq, lostCells, noDensity, refit } from "@/lib/knit/pieceShape";
 import { densityOf, pinDiff, pinned } from "@/lib/knit/pins";
@@ -41,7 +42,7 @@ import { regionsOf, spotsOf } from "@/lib/knit/spots";
 import { GuideHint, openGuide } from "@/components/Guide";
 import Coach, { replayCoach } from "@/components/Coach";
 import { shownTheme, useTheme } from "@/lib/theme";
-import { BACK_STYLES, type BackStyle, type Doc, type Edit, type GaugeInfo, type GridResult, type PlacedMotif, type Project } from "@/lib/knit/types";
+import { BACK_STYLES, type BackStyle, type Doc, type Edit, type GaugeInfo, type GridResult, type PieceShape, type PlacedMotif, type Project } from "@/lib/knit/types";
 
 const CELL = 8;
 /* Thu phóng chỉ tác động lên lưới. z = số px cho một kim; 100% = 5 px. Các mức cố định để bấm −/+ ra số tròn. */
@@ -94,6 +95,9 @@ function keyOf(P: Project) { let k = KEYS.get(P); if (k === undefined) { k = ++k
 const STEP_MEM = new Map<number, [SStep, SStep]>();
 /* Chuyển mảnh thì giữ chế độ và kiểu xem đang dùng. */
 const LOOK_MEM = new Map<number, [Mode, View]>();
+/* Chuyển mảnh rồi quay lại vẫn hoàn tác được: PIECE_HIST cất theo mảnh, BACK chuyển cho Studio vừa dựng lại. */
+const PIECE_HIST = historyShelf<Hist, Redo>();
+const BACK = new Map<number, PieceHistory<Hist, Redo>>();
 /* Mảnh vừa dựng, người dùng chưa đụng tới: rời đi thì không cần lưu, mở lại dựng được y vậy. */
 const FRESH = new WeakSet<Project>();
 
@@ -176,9 +180,11 @@ function Studio() {
   const cv = useRef<HTMLCanvasElement>(null), ov = useRef<HTMLCanvasElement>(null), sc = useRef<HTMLDivElement>(null);
   const rc = useRef<HTMLCanvasElement>(null), rr = useRef<HTMLCanvasElement>(null), lf = useRef<HTMLCanvasElement>(null), fc = useRef<HTMLCanvasElement>(null);
   const simRef = useRef<HTMLCanvasElement>(null), simPane = useRef<HTMLDivElement>(null);
-  const hist = useRef<Hist[]>([]), redoS = useRef<Redo[]>([]);
+  const [back] = useState(() => BACK.get(keyOf(P)));
+  const hist = useRef<Hist[]>(back ? [...back.hist] : []), redoS = useRef<Redo[]>(back ? [...back.redo] : []);
+  useEffect(() => { BACK.delete(stepKey); }, [stepKey]); // chỉ dùng một lần, lúc vừa chuyển về mảnh
   /* AG-086: số bước hoàn tác/làm lại giữ ở state để khóa nút khi lịch sử rỗng (không đọc ref lúc render). */
-  const [hc, setHc] = useState({ u: 0, r: 0 });
+  const [hc, setHc] = useState({ u: back?.hist.length ?? 0, r: back?.redo.length ?? 0 });
   const syncHist = () => setHc({ u: hist.current.length, r: redoS.current.length });
   const selDrag = useRef<[number, number] | null>(null);
   const down = useRef(false), pan = useRef<{ x: number; y: number; l: number; t: number } | null>(null), lastCell = useRef<[number, number] | null>(null);
@@ -533,6 +539,12 @@ function Studio() {
   };
   /** Mở mẫu khác của cùng áo, đứng nguyên ở bước đang làm. */
   const show = (next: Doc, dirty: boolean, row: ProjectSummary | null | undefined, note: string) => {
+    const kit = kitOf(next.tags)?.kit, slot = (s: PieceShape) => `${kit}:${s.part}:${s.size}`;
+    if (kit && P.shape && next.P.shape) {
+      PIECE_HIST.put(slot(P.shape), keyOf(P), doc, hist.current, redoS.current);
+      const was = PIECE_HIST.take(slot(next.P.shape), next);
+      if (was) { KEYS.set(next.P, was.key); BACK.set(was.key, was); } // cùng khóa với lúc rời đi, vì các bước "snap" giữ mẫu cũ
+    }
     STEP_MEM.set(keyOf(next.P), [sstep, smax]); LOOK_MEM.set(keyOf(next.P), [mode, view]);
     app.setDoc(next); app.setDirty(dirty);
     app.setSavedAt(row ? new Date(row.updated * 1000).toLocaleDateString(lang === "en" ? "en-GB" : "vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }) : null);

@@ -5,6 +5,7 @@ import { denoise } from "@/lib/knit/engine";
 import type { Motif } from "@/lib/knit/types";
 import { BUILTIN, GAP, motifOf, newId, newItem } from "./garment";
 import { motifFromBlock } from "./kho";
+import { applyPalette, type Palette } from "./palettes";
 import { kindOf, type PieceSet } from "./pieces";
 import type { Garment, Item, NeckKind, VecMotif } from "./types";
 
@@ -20,27 +21,14 @@ export interface Quick {
   unsaved?: Unsaved;
 }
 
-/** Bảng màu: màu áo, rồi màu các lớp của hình. */
-export const PALETTES: [name: string, ground: string, ink: string[]][] = [
-  ["Chàm, kem", "#27406b", ["#efe6d2", "#c4372f", "#d98a2b"]],
-  ["Đỏ mận, hồng", "#8e2430", ["#d9a3a6", "#efe6d2", "#d98a2b"]],
-  ["Kem, đỏ", "#efe6d2", ["#c4372f", "#2f5d46", "#d98a2b"]],
-  ["Xanh thông, kem", "#2f5d46", ["#efe6d2", "#c4372f", "#d98a2b"]],
-  ["Hồng phấn, đỏ mận", "#d9a3a6", ["#8e2430", "#efe6d2", "#6d4a36"]],
-  ["Đen, vàng nghệ", "#2b2523", ["#d98a2b", "#efe6d2", "#c4372f"]],
-  ["Xanh trời, kem", "#7ba0c4", ["#efe6d2", "#27406b", "#8e2430"]],
-  ["Be, nâu", "#b9ab95", ["#6d4a36", "#efe6d2", "#8e2430"]],
-  ["Đỏ tươi, kem", "#c4372f", ["#efe6d2", "#2f5d46", "#d98a2b"]],
-  ["Ghi, chàm", "#8b8d92", ["#27406b", "#efe6d2", "#8e2430"]],
-  ["Xanh xám, kem", "#7f9a86", ["#efe6d2", "#2f5d46", "#6d4a36"]],
-  ["Vàng nghệ, đen", "#d98a2b", ["#2b2523", "#efe6d2", "#8e2430"]],
-];
+/** Màu lúc mở: áo chàm, hình kem. */
+const START = { ground: "#27406b", ink: ["#efe6d2", "#c4372f", "#d98a2b"] };
 /** Hình Bộ não vẽ được không cần model, bày sẵn ở bước 2 cạnh các hình có sẵn. */
 export const DRAWN = ["mèo", "gấu", "thỏ", "khủng long", "cá heo", "bướm", "vịt"];
 
 export const freshQuick = (): Quick => ({
-  v: 1, step: 1, src: "", ink: [...PALETTES[0][2]],
-  g: { v: 1, id: newId("ao"), name: "", size: "M", sex: "nu", body: "M", gauge: "12G", ground: PALETTES[0][1], lib: {}, items: [] },
+  v: 1, step: 1, src: "", ink: [...START.ink],
+  g: { v: 1, id: newId("ao"), name: "", size: "M", sex: "nu", body: "M", gauge: "12G", ground: START.ground, lib: {}, items: [] },
 });
 /** Đã làm gì đó đáng giữ. */
 export const quickStarted = (q: Quick) => q.step > 1 || !!q.src || !!q.g.sid;
@@ -87,6 +75,16 @@ export function recolor(q: Quick, k: number | "ground", c: string): Quick {
 export function dye(q: Quick, ground: string, ink: string[]): Quick {
   const { g } = q, p = pictureOf(g);
   return { ...q, ink, g: { ...g, ground, items: p ? [{ ...p.it, colors: p.m.layers.map((l, i) => ink[i] ?? l.color) }] : [] } };
+}
+
+/** Áp một bộ phối màu theo mùa: cả màu áo, bo cổ và hình. */
+export function wearPalette(q: Quick, p: Palette): Quick {
+  const g = applyPalette(q.g, p), used = pictureOf(g)?.it.colors ?? [];
+  return { ...q, g, ink: [...used, ...p.ink.filter((c) => !used.includes(c))] };
+}
+/** Trả màu về như ở `from`, giữ nguyên mọi thứ khác. */
+export function colorsOf(q: Quick, from: Quick): Quick {
+  return { ...q, ink: from.ink, g: { ...q.g, ground: from.g.ground, neck: from.g.neck?.color || q.g.neck ? { ...q.g.neck, color: from.g.neck?.color } : undefined, items: q.g.items.map((it) => ({ ...it, colors: from.g.items.find((i) => i.id === it.id)?.colors ?? it.colors })) } };
 }
 
 /* ---------- câu mô tả ---------- */

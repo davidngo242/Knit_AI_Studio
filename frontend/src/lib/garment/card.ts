@@ -4,7 +4,7 @@ import { motifOf } from "./garment";
 import { neckOf, neckStyle, type PieceSet } from "./pieces";
 import type { Garment } from "./types";
 
-export const CARD = { w: 1600, h: 2000 }, SHIRT = { w: 1300, h: 1300 };
+export const CARD = { w: 1600, h: 2000 }, SHIRT = { w: 1440, h: 1300 };
 
 /** Màu sợi thật sự nằm trên áo: thân, hình, cổ. */
 export function yarnsOf(g: Garment): string[] {

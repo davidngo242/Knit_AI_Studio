@@ -25,6 +25,7 @@ export interface Look {
   own: boolean;
 }
 type Gauges = Record<GaugeId, GaugeInfo>;
+const FAR = 212;
 
 const plain = (gauge: GaugeId, ground: string, neck?: NeckKind): Garment => ({ ...freshQuick().g, gauge, ground, ...(neck && { neck: { kind: neck } }) });
 const BODY_PIECES: Partial<Record<string, NeckKind>> = { body: "round", vneck: "v", uneck: "u", front: "round" };
@@ -74,7 +75,7 @@ let queue: Promise<unknown> = Promise.resolve();
 const drop = () => { scene?.dispose(); scene = null; };
 
 /** Ảnh PNG nền trong của áo nhìn từ trước. Lỗi (máy không có 3D, chờ quá lâu) thì ném ra, người gọi giữ ảnh cũ. */
-export function renderLook(g: Garment, set: PieceSet, w = 600, h = 600, stop?: () => boolean): Promise<string> {
+export function renderLook(g: Garment, set: PieceSet, w = 690, h = 600, stop?: () => boolean): Promise<string> {
   const job = queue.then(async () => {
     if (stop?.()) throw new Error("stopped");
     clearTimeout(idle);
@@ -88,7 +89,7 @@ export function renderLook(g: Garment, set: PieceSet, w = 600, h = 600, stop?: (
       ready = () => { ready = null; clearTimeout(tm); done(); };
       sc.dress(set, makeBody(g.sex, g.body));
     });
-    const url = sc.shot(w, h, "rgba(0,0,0,0)");
+    const url = sc.shot(w, h, "rgba(0,0,0,0)", FAR); // lùi xa hơn khung lưu áo để đủ hai bàn tay và chân giá
     idle = setTimeout(drop, 15000);
     return url;
   });

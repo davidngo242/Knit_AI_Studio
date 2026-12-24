@@ -265,7 +265,7 @@ export class GarmentScene {
   }
 
   /** Ảnh PNG của áo nhìn từ trước, để làm ảnh mẫu trong thư viện và gói xuất. */
-  shot(w: number, h: number, back = "#f3f0ea"): string {
+  shot(w: number, h: number, back = "#f3f0ea", far = 180): string {
     const cv = document.createElement("canvas"), x = cv.getContext("2d")!, o = { ...this.orbit }, pin = this.pin.visible;
     cv.width = w; cv.height = h;
     this.pin.visible = false;
@@ -273,7 +273,7 @@ export class GarmentScene {
     if (flip) this.setInside(false);
     if (bare) this.setBare(null);
     this.mark({});
-    Object.assign(this.orbit, { a: HOME.a, e: HOME.e, d: 180, to: HOME.a }); this.look.y = HOME.y;
+    Object.assign(this.orbit, { a: HOME.a, e: HOME.e, d: far, to: HOME.a }); this.look.y = HOME.y;
     this.render(w, h, 1);
     x.fillStyle = back; x.fillRect(0, 0, w, h); x.drawImage(this.canvas, 0, 0, w, h);
     if (bare) this.setBare(bare.labels, bare.focus);

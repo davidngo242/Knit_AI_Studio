@@ -2226,9 +2226,10 @@ export const EN: Record<string, string> = {
   "Ngang ngực (đo phẳng)": "Chest width (flat)",
   "Chọn một áo để bắt đầu": "Pick a sweater to start",
   "Tự chọn từ đầu": "Build from scratch",
-  "Bông tuyết chàm": "Indigo snowflake",
+  "Cây thông chàm": "Indigo pine tree",
   "Trái tim nền kem": "Heart on cream",
   "Quả trám xanh thông": "Pine green diamonds",
   "Sao tám cánh đỏ mận": "Plum eight-point star",
   "Tuần lộc đỏ": "Red reindeer",
+  "Zíc zắc đen vàng": "Black and mustard zigzag",
 };

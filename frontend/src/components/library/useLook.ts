@@ -25,7 +25,7 @@ export function useLook(rows: ProjectSummary[], gauges: Record<GaugeId, GaugeInf
       const l = await lookOf(rows, gauges);
       if (!l) return done(keepLook(rows, null, false));
       if (off) return;
-      const url = await renderLook(l.g, await setOf(l.g, gauges), 600, 600, () => off);
+      const url = await renderLook(l.g, await setOf(l.g, gauges), 690, 600, () => off);
       done(keepLook(rows, url, l.own));
     })().catch(() => done(null)); // lỗi tạm thời: giữ ảnh lưới, lần sau thử lại
     return () => { off = true; };

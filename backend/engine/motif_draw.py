@@ -103,6 +103,10 @@ def _load() -> list[Pictogram]:
 
 
 PICTOGRAMS = _load()
+# Từ gọi ngắn, bỏ dấu thì trùng từ hay gặp: câu có dấu phải gõ đúng dấu mới khớp.
+SAME_ACCENTS = frozenset({"rồng", "ong", "tôm"})
+# Khổ 14 kim (7G hình nhỏ) không nhận ra được: chỉ vẽ từ khổ 24 kim.
+FINE_ONLY = frozenset({"rong", "ong", "tom"})
 
 
 def find_pictogram(subject: str) -> Pictogram | None:
@@ -114,12 +118,16 @@ def find_pictogram(subject: str) -> Pictogram | None:
 def match_pictogram(subject: str) -> tuple[Pictogram, str] | None:
     """Như ``find_pictogram`` nhưng trả cả từ gọi đã khớp (bỏ dấu), để biết khớp trọn hay một phần."""
     s = " " + _fold(subject) + " "
+    typed = " " + " ".join(re.findall(r"\w+", unicodedata.normalize("NFC", subject or "").lower())) + " "
+    accented = not typed.isascii()
     best: tuple[int, Pictogram, str] | None = None
     for p in PICTOGRAMS:
         for a in p.aliases:
             fa = _fold(a)
             if len(fa.replace(" ", "")) < 2:
                 continue
+            if accented and a in SAME_ACCENTS and f" {a} " not in typed:
+                continue  # "áo rộng" không phải "rồng", "ông già" không phải "ong"
             if f" {fa} " in s and (best is None or len(fa) > best[0]):
                 best = (len(fa), p, fa)
     return (best[1], best[2]) if best else None

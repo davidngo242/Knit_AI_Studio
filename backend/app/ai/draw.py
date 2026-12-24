@@ -190,6 +190,10 @@ def draw(text: str, *, gauge: str = "12G", colors: list[str] | None = None, n_co
     cells, via, provider, meta = None, None, None, {}
     hit = md.match_pictogram(subject) or md.match_pictogram(core)
     full = hit is not None and hit[1] in (fold(subject), fold(core))
+    if hit and hit[0].id in md.FINE_ONLY and size == "7G":
+        if not icon:
+            notes.append(f"Hình \"{hit[0].name}\" chỉ rõ ở 12G")
+        hit, full = None, False
     symbol = icon.grid(size) if icon else None
     if icon and symbol is None:
         notes.append(f"Hình \"{icon.name}\" trong kho biểu tượng chỉ rõ ở 12G")
@@ -219,7 +223,7 @@ def draw(text: str, *, gauge: str = "12G", colors: list[str] | None = None, n_co
             meta = {"name_vi": hit[0].name}
         else:  # "cá voi" chỉ khớp "cá": vẽ tạm, không lấy tên hình làm từ gọi
             notes.append(f"Chưa có hình \"{core}\", dùng tạm hình \"{hit[0].name}\"")
-    if cells is None and icon:
+    if cells is None and (icon or (notes and "chỉ rõ ở 12G" in notes[0])):
         return _result(subject, core, gauge, None, provider=pid, notes=notes,
                        message=f"Chưa vẽ được \"{subject}\": {notes[0][0].lower()}{notes[0][1:]}. Đổi sang 12G hoặc tải ảnh lên.")
     if cells is None:

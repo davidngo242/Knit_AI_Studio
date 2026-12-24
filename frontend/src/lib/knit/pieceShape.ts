@@ -104,12 +104,18 @@ export function blankProject(o: { name: string; customer: string; gauge: GaugeIn
 }
 
 /** Đặt mẫu đang vẽ lên hình mới (đổi size, đổi số đo): căn giữa ngang, giữ khoảng cách tới mép trên.
- *  Bo gấu giữ theo mép dưới; phần mảnh rộng thêm được nối tiếp theo nhịp lặp của hoa văn nền (không có nhịp thì để màu nền).
+ *  Bo gấu giữ theo mép dưới, kể cả mũi sửa tay ở bo; phần mảnh rộng thêm được nối tiếp theo nhịp lặp của hoa văn nền (không có nhịp thì để màu nền).
  *  Mẫu đã chèn mũi bắt sợi tự động thì hàng nào đổi hình được chèn lại theo hình mới; mũi đặt tay được giữ. `dropped` = số mũi sửa tay nằm ngoài hình mới nên bị bỏ. */
 export function refit(P: Project, set: Settings, edits: Edit[], sedits: Edit[], out: ShapePieceOut, G: GaugeInfo, shape: Omit<PieceShape, "neck">): Pick<Doc, "P" | "edits" | "sedits"> & { dropped: number } {
   const { neck, ...f } = frameOf(out, G, P.rib), dc = Math.floor((f.W - P.W) / 2);
   const ground = commonest(P);
   const hem = hemOf(P, ground), top = P.H - hem, dh = f.H - P.H;
+  // Bo cổ dệt rời là bo 1×1 cả mảnh; máy chủ tính dải thẳng nên không trả số hàng bo
+  const allRib = P.rib === "hem" && (P.ribN >= P.H || shape.parts.find((p) => p.id === shape.part)?.reqs[shape.size]?.kind === "band");
+  if (allRib) f.ribN = f.H;
+  // Hàng đi theo mép dưới: mũi sửa tay ở bo gấu luôn đi cùng bo; màu sửa tay ở bo cũng vậy, trừ khi bo mang hình nền (hình giữ theo mép trên)
+  const rib = P.rib === "hem" && !allRib ? P.ribN : 0, low = Math.max(hem, rib);
+  const plainRib = P.base.slice(P.H - rib).every((row, i) => row.every((v, c) => v === ground || !P.mask[P.H - rib + i][c]));
   const grows = f.mask.some((row, r) => r < f.H - hem && row.some((on, c) => on && !(r < top && P.mask[r]?.[c - dc])));
   const steps = grows ? latticeOf(P, ground, top) : [];
   const base = f.mask.map((row, r) => row.map((on, c) => {
@@ -120,14 +126,18 @@ export function refit(P: Project, set: Settings, edits: Edit[], sedits: Edit[], 
     const s = steps.find(([a, b]) => r + a < top && P.mask[r + a]?.[c0 + b]);
     return s ? P.base[r + s[0]][c0 + s[1]] : ground;
   }));
-  const move = (l: Edit[]) => l.map((e): Edit => { const r = e[0] >= top ? e[0] + dh : e[0], c = e[1] + dc; return e[3] ? [r, c, e[2], 1] : [r, c, e[2]]; }).filter((e) => f.mask[e[0]]?.[e[1]]);
+  const move = (l: Edit[], foot: number) => l.flatMap((e): Edit[] => {
+    const under = e[0] >= P.H - foot, r = under ? e[0] + dh : e[0], c = e[1] + dc;
+    if (!f.mask[r]?.[c] || (!under && r >= f.H - foot)) return []; // mảnh ngắn lại: mũi của thân không rơi xuống bo
+    return [e[3] ? [r, c, e[2], 1] : [r, c, e[2]]];
+  });
   const P2: Project = { ...P, ...f, base, sbase: [], motifs: (P.motifs ?? []).map((m) => withAnchor(m, m.r, m.c + dc)), layers: dh ? undefined : P.layers, shape: { ...shape, neck }, pins: { ...P.pins, ...pinOf(G) } };
   P2.sbase = stitchBase(P2);
-  const e2 = move(edits), s2 = move(sedits);
+  const e2 = move(edits, plainRib ? low : hem), s2 = move(sedits, low);
   const auto = (e: Edit) => isTuck(e[2]) && !e[3];
   let s3 = s2;
   if (set.back !== "bag" && sedits.some(auto)) {
-    const rows = changedRows(P, P2, computeGrid(P, set, edits, []).m, computeGrid(P2, set, e2, []).m, top, dh, dc);
+    const rows = changedRows(P, P2, computeGrid(P, set, edits, []).m, computeGrid(P2, set, e2, []).m, P.H - low, dh, dc);
     const kept = s2.filter((e) => !(auto(e) && rows.has(e[0])));
     s3 = [...kept, ...autoTuck(P2, set, e2, kept).filter((e) => rows.has(e[0]))];
   }

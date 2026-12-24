@@ -221,7 +221,7 @@ def _entries(program: dict) -> list[tuple[dict, str, dict]]:
 
 def assign_carriers(program: dict, ground: str | None = None) -> None:
     """Roles and carriers of the yarn table. A yarn keeps the carrier it has; one that is no longer knitted gives it back.
-    More yarns than carriers: the rest stays without one, which is red at export."""
+    More yarns in one size than carriers: the rest stays without one, which is red at export."""
     cells: Counter = Counter()
     for _, _, e in _entries(program):
         if e.get("form") == LAYERS:
@@ -238,11 +238,35 @@ def assign_carriers(program: dict, ground: str | None = None) -> None:
             y["role"] = GROUND if y is first else PATTERN if y in used else UNUSED
             if y["role"] == UNUSED:
                 y["carriers"] = []
-    held = {c for y in yarns for c in y["carriers"]}
-    pool = [c for c in table_carriers() if c not in held]
-    for y in sorted(used, key=lambda y: y is not first):
-        if not y["carriers"] and pool:
-            y["carriers"] = [pool.pop(0)]
+    _give_carriers(used, _knitted_sizes(program), first if ground else None)
+
+
+def _knitted_sizes(program: dict) -> dict[str, Counter]:
+    """Stitches of every yarn, by size. One size is one garment on the machine: only its yarns need carriers of their own."""
+    out: dict[str, Counter] = {}
+    for _, size, e in _entries(program):
+        if e.get("form") == LAYERS:
+            cells = out.setdefault(size, Counter())
+            for v, n in _values(e["color"]).items():
+                if v >= 0:
+                    cells[e["yarns"][v]] += n
+    return out
+
+
+def _give_carriers(used: list[dict], sizes: dict[str, Counter], first: dict | None) -> None:
+    """Carriers for the yarns that have none. A yarn has one carrier in every size; two yarns that never meet in a size may
+    share one, so a colour that only an older size still uses does not block the new one or push the ground off its carrier."""
+    ground = {max(cells, key=lambda i: (first is not None and i == first["id"], cells[i])) for cells in sizes.values() if cells}
+    beside = {y["id"]: {i for cells in sizes.values() if cells[y["id"]] for i in cells} - {y["id"]} for y in used}
+    held = lambda y: {c for o in used if o["id"] in beside[y["id"]] for c in o["carriers"]}  # noqa: E731
+    rank = lambda y: (y["id"] not in ground, -sum(1 for cells in sizes.values() if cells[y["id"]]))  # noqa: E731
+    table = table_carriers()
+    for y in sorted(used, key=rank, reverse=True):  # two yarns that shared a carrier now meet in one size: the lesser one moves
+        if len(y["carriers"]) == 1 and y["carriers"][0] in table and y["carriers"][0] in held(y):
+            y["carriers"] = []
+    for y in sorted(used, key=rank):
+        if not y["carriers"]:
+            y["carriers"] = [c for c in table if c not in held(y)][:1]
 
 
 def use_table(program: dict) -> None:

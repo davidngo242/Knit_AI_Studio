@@ -109,6 +109,10 @@ Tách từ `ISSUES.md` ngày 22/12/2026, giữ nguyên nội dung. Chỉ tra c�
 | AG-108 | Bug | Trung bình | Đã sửa 23/12 | Tự chèn mũi bắt sợi đè lên mũi sửa tay, file `.DAT` dệt mũi nền ở kim đó mà không báo |
 | AG-109 | Đề xuất sửa | Thấp | Đã sửa 23/12 | Mẫu Studio chèn mũi bắt sợi trước 23/12 giữ mã 11 ở hàng bo, nút Tự chèn không đổi lại |
 | AG-111 | Nghi vấn | Trung bình | Đã sửa 23/12 | Mã mũi 200 (và mã chưa có trong bảng): prototype chặn ở bước 4, app không báo ở bước Kiểm tra lẫn Xuất xưởng |
+| AG-112 | Bug | Cao | Đã sửa 24/12 | Đổi size, nhảy size làm hỏng bo: bo sửa tay leo lên thân, bo cổ rời mất bo 1×1 |
+| AG-113 | Bug | Trung bình | Đã sửa 24/12 | Đổi màu sau khi có nhiều size: màu mới không có cò (chặn xuất), sợi nền rời cò 5 |
+| AG-114 | Bug | Trung bình | Đã sửa 24/12 | Mũi bắt sợi đặt tay sai giường: máy chủ không thấy nên mục Vàng biến mất |
+| AG-115 | Bug | Thấp | Đã sửa 24/12 | Tách từng mảnh .DAT của mẫu 7G bị kiểm theo khổ máy 12G |
 
 ---
 
@@ -2270,3 +2274,43 @@ Tách từ `ISSUES.md` ngày 22/12/2026, giữ nguyên nội dung. Chỉ tra c�
 - Thực tế / Mong đợi: mong đợi David chốt có dựng lại không, hay dùng đường sửa từ `.DAT` đã dệt đạt là đủ.
 - Cách sửa (23/12/2026): Studio bước 2 Bố trí › tab Mảnh có mục “Nhảy size” (`SizeGrade.tsx`, `lib/knit/grade.ts`): bảng kim × hàng từng size và lệch so với size đang mở; nút tạo bản dệt các size khác vào cùng hồ sơ `program.json` (mỗi size một bản dệt, khuôn hồ sơ không đổi), báo trước mũi sửa tay bị bỏ và size sắp bị ghi đè. Xuất xưởng › “Xuất size khác” kiểm, ký và đóng gói từng size. Không khôi phục màn Dáng & nhảy size.
 - Trạng thái: Đã sửa (23/12)
+
+### AG-112 Đổi size, nhảy size làm hỏng bo: bo sửa tay leo lên thân, bo cổ rời mất bo 1×1
+- Ngày giờ (giờ VN): 24/12/2026, Claude, soát code xuất `.DAT` trước buổi xưởng, `main` fcd4812
+- Loại: Bug
+- Mức độ: Cao (file dệt ra sai cấu trúc, không báo gì)
+- Vị trí: `frontend/src/lib/knit/pieceShape.ts` (`refit`), dùng cho đổi size, đổi số đo, nhảy size (`grade.ts`)
+- Cách tái hiện: (a) thân trước 12G size M, sửa tay bo gấu 40 hàng thành bo 2×2, tạo bản dệt size L; (b) mở bo cổ của Áo 3D ở Studio (PR #327), đổi size hoặc tạo bản dệt các size.
+- Thực tế / Mong đợi: (a) size L có 14 hàng 1×1 ở mép dưới, 40 hàng 2×2 bị đẩy lên, 14 hàng nằm trong thân; mong đợi bo 2×2 bám mép dưới. (b) bo cổ ra toàn mã 1 (vải trơn); mong đợi bo 1×1 cả mảnh. Cả hai xuất được, bộ kiểm báo đạt.
+- Cách sửa: mũi (và màu) sửa tay ở bo dời theo mép dưới; mũi của thân rơi vào bo khi mảnh ngắn lại thì bỏ và được đếm để báo; dải bo dệt rời luôn là bo cả mảnh; chèn, xóa hàng trong bo thì số hàng bo đổi theo (`lines.ts`).
+- Còn: chỗ bo rộng thêm hai bên vẫn là 1×1, bo kiểu khác phải vẽ nối.
+- Trạng thái: Đã sửa 24/12/2026. Mẫu nào đã nhảy size với bo sửa tay hoặc bo cổ từ Áo 3D trước bản này thì phải tạo lại bản dệt các size.
+
+### AG-113 Đổi màu sau khi có nhiều size: màu mới không có cò (chặn xuất), sợi nền rời cò 5
+- Ngày giờ (giờ VN): 24/12/2026, Claude, soát code xuất `.DAT`
+- Loại: Bug
+- Mức độ: Trung bình (chặn nhầm; R3 không theo quy ước nền cò 5)
+- Vị trí: `backend/engine/program.py` (`assign_carriers`)
+- Cách tái hiện: mẫu 3 màu đã nhảy size, đổi màu nền rồi lưu: nền ra cò 2. Đổi thêm một màu rồi xuất: Đỏ “chưa có cò: bảng sợi chỉ có 4 cò”, dù bản đang xuất chỉ có 3 màu. Áo 3D lưu nhiều size, mỗi size một màu nền cũng bị.
+- Nguyên nhân: cò chia theo mọi size cộng lại, màu cũ còn ở size chưa tạo lại vẫn giữ cò.
+- Cách sửa: chỉ những sợi gặp nhau trong cùng một size mới phải khác cò; mỗi sợi vẫn một cò ở mọi size.
+- Trạng thái: Đã sửa 24/12/2026
+
+### AG-114 Mũi bắt sợi đặt tay sai giường: máy chủ không thấy nên mục Vàng biến mất
+- Ngày giờ (giờ VN): 24/12/2026, Claude, soát code xuất `.DAT`
+- Loại: Bug (bộ kiểm để lọt)
+- Mức độ: Trung bình
+- Vị trí: `backend/engine/passes.py` (`measure`); `frontend/src/lib/knit/serverIssues.ts` bỏ mục Vàng mà máy chủ đo không thấy
+- Cách tái hiện: thân trơn mã 1, tô mã 12 lên một kim ở hàng một màu. Màn hình có luật “Mũi bắt sợi sai giường”, nhưng bước Kiểm tra không hiện và xuất không phải ký.
+- Nguyên nhân: máy chủ chỉ so với vòng của kim trong cùng hàng; kim chỉ bắt sợi ở hàng đó thì không có vòng nào để so.
+- Cách sửa: so với vòng gần nhất ở hàng dưới và hàng trên. Kim đổi giường ở chỗ bo nối thân thì không báo. Chỉ áp cho file app vẽ; 12 `.DAT` xưởng không đổi kết quả.
+- Trạng thái: Đã sửa 24/12/2026
+
+### AG-115 Tách từng mảnh .DAT của mẫu 7G bị kiểm theo khổ máy 12G
+- Ngày giờ (giờ VN): 24/12/2026, Claude, soát code xuất `.DAT`
+- Loại: Bug
+- Mức độ: Thấp
+- Vị trí: `frontend/src/lib/api.ts` (`datSplit`) không gửi cỡ kim, máy chủ lấy mặc định 12G
+- Thực tế / Mong đợi: mảnh 7G rộng hơn giường 7G nhưng vừa giường 12G không bị báo trong bảng kê; mong đợi kiểm theo cỡ kim của mẫu.
+- Cách sửa: gửi cỡ kim của mẫu.
+- Trạng thái: Đã sửa 24/12/2026

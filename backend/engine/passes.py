@@ -177,14 +177,39 @@ def _runs(mask: np.ndarray) -> list[tuple[int, int]]:
     return [(int(a), int(b - a)) for a, b in zip(edge[::2], edge[1::2])]
 
 
-def measure(rows: Sequence[Course], max_float: int, open_gap: int, drag: int) -> list[Spot]:
+def _lone_tucks(rows: Sequence[Course]) -> list[np.ndarray]:
+    """Per knitted row, the needles that only tuck, on the bed opposite to their loops in the rows below and above: the tuck
+    goes into an empty needle and stays there. A needle whose loop changes bed (rib to jersey) or is not on one bed counts as right."""
+    if not rows:
+        return []
+    bed = np.zeros((len(rows), rows[0][0].codes.size), dtype=np.int8)  # 0 no loop, 1 front, 2 back, 3 anything else
+    tuck = np.zeros_like(bed)
+    for n, course in enumerate(rows):
+        codes = np.stack([p.codes for p in course])
+        front, back, loop = np.isin(codes, FRONT).any(axis=0), np.isin(codes, BACK).any(axis=0), (_T_HOLD[codes] & ~_T_TUCK[codes]).any(axis=0)
+        bed[n] = np.where(front ^ back, np.where(front, 1, 2), np.where(loop, 3, 0))
+        on_front, on_back = (codes == 11).any(axis=0), (codes == 12).any(axis=0)
+        tuck[n] = np.where(bed[n] == 0, np.where(on_front & on_back, 0, np.where(on_front, 1, np.where(on_back, 2, 0))), 0)
+    below, above = bed.copy(), bed.copy()
+    for n in range(1, len(rows)):
+        below[n] = np.where(bed[n] == 0, below[n - 1], bed[n])
+        m = len(rows) - 1 - n
+        above[m] = np.where(bed[m] == 0, above[m + 1], bed[m])
+    other = 3 - tuck
+    return list((tuck > 0) & (below == other) & ((above == other) | (above == 0)))
+
+
+def measure(rows: Sequence[Course], max_float: int, open_gap: int, drag: int, lone_tucks: bool = False) -> list[Spot]:
     """Places that a yellow rule covers, measured along every yarn:
 
     ``float``: the yarn passes more than ``max_float`` needles that another yarn knits. Cut where the piece is open.
     ``float_front``: it passes needles whose only loop is on the back bed, so it lies in front of the fabric (AG-107).
     ``gap`` / ``k11``: it crosses more than ``open_gap`` / at least ``drag`` needles that nothing knits, as at a neck.
-    ``tuck_adjacent``: two tucks side by side. ``tuck_bed``: a tuck on the bed opposite to the loop of its needle."""
+    ``tuck_adjacent``: two tucks side by side. ``tuck_bed``: a tuck on the bed opposite to the loop of its needle;
+    ``lone_tucks`` also looks at needles that knit nothing else in that row (files of the app only: the workshop drawings
+    have transfers that move the loop first)."""
     out: list[Spot] = []
+    lone = _lone_tucks(rows) if lone_tucks else []
     for n, course in enumerate(rows):
         codes = np.stack([p.codes for p in course])
         loop, tuck = _T_LOOP[codes], _T_TUCK[codes]
@@ -196,6 +221,8 @@ def measure(rows: Sequence[Course], max_float: int, open_gap: int, drag: int) ->
             out += [Spot("tuck_adjacent", n, y, int(x) + 1, 1) for x in where[:-1][np.diff(where) == 1]]
             # one place per needle, also when it catches several yarns
             wrong = ((codes == 12).any(axis=0) & np.isin(codes, FRONT).any(axis=0)) | ((codes == 11).any(axis=0) & np.isin(codes, BACK).any(axis=0))
+            if lone:
+                wrong |= lone[n]
             out += [Spot("tuck_bed", n, y, int(x), 1) for x in np.flatnonzero(wrong)]
         for i, p in enumerate(course):
             at = np.flatnonzero(~_T_GAP[p.codes])  # other codes (transfer, package) end the stretch as well

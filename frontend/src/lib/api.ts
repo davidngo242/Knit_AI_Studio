@@ -557,9 +557,11 @@ export const datInspect = (file: File | Blob, fileName = "collar.dat") => {
   return req<DatInspectResult>("/api/dat/inspect", { method: "POST", body: fd });
 };
 
-/** Gói .zip, mỗi mảnh của bản vẽ một file .DAT (máy không đọc file chứa nhiều mảnh). */
-export const datSplit = (file: File | Blob, fileName = "ban-ve.dat") => {
+/** Gói .zip, mỗi mảnh của bản vẽ một file .DAT (máy không đọc file chứa nhiều mảnh).
+ *  `gauge`: cỡ kim để máy chủ kiểm từng mảnh; thiếu thì máy chủ kiểm theo 12G. */
+export const datSplit = (file: File | Blob, gauge?: GaugeId, fileName = "ban-ve.dat") => {
   const fd = new FormData();
+  if (gauge) fd.set("gauge", gauge);
   fd.set("file", file, file instanceof File ? file.name : fileName);
   return fetchPackage("/api/dat/split", { method: "POST", body: fd });
 };

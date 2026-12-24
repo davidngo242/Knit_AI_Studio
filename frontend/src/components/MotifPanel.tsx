@@ -6,9 +6,9 @@ import { useEffect, useRef, useState } from "react";
 import Icon from "./Icon";
 import InfoTip from "./InfoTip";
 import { GapFigure, RepIcon, SpotIcon, type Gap } from "./MotifFigures";
+import MotifShelf from "./MotifShelf";
 import ParamField from "./ParamField";
 import { useLang } from "@/lib/i18n";
-import { errorText, getMotif, listMotifs, type MotifBlock } from "@/lib/api";
 import { MOTIF_MAX, MOTIF_MIN, renderMotif, resize, withAnchor } from "@/lib/knit/motif";
 import { adviceFor, canSplit, clashes, hemDrawn, mergeMotifs, onHem, placeAt, quickSpots, setRep, splitMotif } from "@/lib/knit/layout";
 import { rowNo } from "@/lib/knit/checks";
@@ -46,10 +46,6 @@ function Thumb({ mo, pal, bg, ratio }: { mo: PlacedMotif; pal: string[]; bg: str
 
 export default function MotifPanel({ P, G, k, online, sel, onSelect, change, remove, duplicate, center, add, addColor, detect, cleanHem, setList }: Props) {
   const { t, lang } = useLang();
-  const [lib, setLib] = useState<MotifBlock[] | null>(null);
-  const [q, setQ] = useState("");
-  const [busy, setBusy] = useState<string | null>(null);
-  const [err, setErr] = useState("");
   const [lockRatio, setLockRatio] = useState(true);
   const [color, setColor] = useState("#b3262e");
   const [marked, setMarked] = useState<string[]>([]);
@@ -58,24 +54,6 @@ export default function MotifPanel({ P, G, k, online, sel, onSelect, change, rem
   const lit = (k: Gap) => ({ onFocus: () => setGap(k), onMouseEnter: () => setGap(k) });
   const repeats = sel?.rep === "row" || sel?.rep === "col" || sel?.rep === "fill";
 
-  useEffect(() => {
-    if (online !== true) return;
-    let alive = true;
-    listMotifs("named").then((r) => { if (alive) setLib(r.items.filter((b) => b.thumb)); }).catch((e) => { if (alive) setErr(errorText(e, t, t("Không tải được kho họa tiết."))); });
-    return () => { alive = false; };
-  }, [online, t]);
-
-  const pick = async (b: MotifBlock) => {
-    setBusy(b.id); setErr("");
-    try {
-      const full = await getMotif(b.id);
-      if (!full.cells?.length) throw new Error(t("Khối này không có lưới mũi."));
-      add({ name: full.name, cells: full.cells });
-    } catch (e) { setErr(errorText(e, t, t("Không lấy được hoa văn"))); } finally { setBusy(null); }
-  };
-
-  const plain = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
-  const found = (lib ?? []).filter((b) => !q.trim() || [b.name, ...b.aliases].some((n) => plain(n).includes(plain(q.trim()))));
   const cm = (v: number) => { const s = v.toFixed(1); return lang === "vi" ? s.replace(".", ",") : s; };
   /** Tên máy tự đặt lưu bằng tiếng Việt, dịch khi hiện: "Hoa văn 3", "Chữ (cắt ở mép) 2", "Họa tiết · phần 1"… */
   const label = (name: string): string => {
@@ -231,22 +209,9 @@ export default function MotifPanel({ P, G, k, online, sel, onSelect, change, rem
       {!sel && (
         <section className="pgroup" aria-labelledby="mo-lib">
           <h3 id="mo-lib">{t("Thêm hoa văn từ kho")}</h3>
-          {online === true ? <>
-            <input className="input" style={{ width: "100%", marginBottom: 8 }} type="search" value={q} placeholder={t("Tìm: trái tim, tuần lộc…")} aria-label={t("Tìm hoa văn")} onChange={(e) => setQ(e.target.value)} />
-            {lib === null && !err && <p className="muted"><span className="spin" /> {t("Đang tải kho họa tiết…")}</p>}
-            <div className="mo-lib">
-              {found.map((b) => (
-                <button key={b.id} disabled={busy !== null} title={`${t(b.name)} · ${b.width}×${b.height}`} onClick={() => pick(b)}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={b.thumb!} alt="" /><span>{t(b.name)}</span>
-                </button>
-              ))}
-            </div>
-            {lib !== null && !found.length && <p className="muted" style={{ fontSize: 13 }}>{t("Không có hoa văn nào khớp.")}</p>}
-          </> : <p className="muted" style={{ fontSize: 13 }}>{t("Cần máy chủ KnitAI để mở kho hoa văn.")}</p>}
+          <MotifShelf online={online} add={add} />
         </section>
       )}
-      {err && <p className="field-err" role="alert"><Icon n="alert" />{err}</p>}
     </div>
   );
 }

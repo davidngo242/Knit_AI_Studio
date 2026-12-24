@@ -5,7 +5,8 @@ import { FALLBACK_GAUGES } from "@/lib/knit/constants";
 import { autoTuck, computeGrid } from "@/lib/knit/engine";
 import { newMotifId, withAnchor } from "@/lib/knit/motif";
 import type { Doc, GaugeId } from "@/lib/knit/types";
-import { BODIES, BODY_SIZES, makeBody } from "@/lib/garment/body";
+import { parsePeople } from "@/lib/garment/people";
+import { BODIES, BODY_SIZES, LIMITS, makeBody, nearSize, personSize, sizeOf } from "@/lib/garment/body";
 import { fromStudio, keyOf, toStudio } from "@/lib/garment/bridge";
 import { buildCloth, report, stepCloth } from "@/lib/garment/cloth";
 import { BUILTIN, compose, floats, freeBand, freshGarment, newItem, rasterize } from "@/lib/garment/garment";
@@ -97,6 +98,39 @@ test("Ma nơ canh nam và nữ đúng vòng ngực, eo, mông của bảng size"
     assert.ok(Math.abs(low - q.waist) < 1, `${sex} ${s} eo ${low}`);
     assert.ok(Math.abs(Math.max(...g.slice(g.indexOf(low))) - q.hip) < 1.5, `${sex} ${s} mông`);
     assert.ok(Math.abs(b.girth(2) - q.neck) < 1, `${sex} ${s} cổ ${b.girth(2)}`);
+  }
+});
+
+test("Số đo riêng: hình khớp số nhập, số bỏ trống suy từ bảng, ngoài khoảng thì chặn", () => {
+  const near = (sex: Sex, p: Parameters<typeof personSize>[1], tag: string) => {
+    const q = personSize(sex, p), b = makeBody(sex, q);
+    for (const [y, want, n] of [[b.chestY, q.chest, "ngực"], [b.waistY, q.waist, "eo"], [b.hipY, q.hip, "mông"], [2, q.neck, "cổ"]] as [number, number, string][]) assert.ok(Math.abs(b.girth(y) - want) < 1.2, `${tag} ${n} ${b.girth(y).toFixed(1)} / ${want}`);
+    assert.ok(b.chestY > b.waistY && b.waistY > b.hipY && b.arms[0].wrist === q.armLen, tag);
+  };
+  near("nu", { height: 150, chest: 78, waist: 60, hip: 84 }, "nữ nhỏ"); near("nu", { height: 165, chest: 112, waist: 104, hip: 118 }, "nữ lớn");
+  near("nam", { height: 188, chest: 104, waist: 88, hip: 104 }, "nam cao"); near("nam", { height: 168, chest: 108, waist: 116, hip: 108 }, "nam bụng to");
+  for (const sex of ["nu", "nam"] as Sex[]) for (const s of BODY_SIZES) {
+    const q = BODIES[sex][s], a = personSize(sex, { height: q.height, chest: q.chest });
+    assert.ok(Math.abs(a.neck - q.neck) < .2 && Math.abs(a.waist - q.waist) < .2 && Math.abs(a.armLen - q.armLen) < 1.2, sex + s);
+    assert.equal(nearSize(sex, q), s);
+  }
+  assert.equal(personSize("nu", { chest: 90, waist: 80 }).waist, 80);
+  assert.equal(personSize("nu", { height: 999 }).height, LIMITS.height[1]);
+  assert.equal(sizeOf({ sex: "nam", body: "L" }), BODIES.nam.L);
+});
+
+test("Người đã lưu: mục hỏng, số ngoài khoảng thì bỏ", () => {
+  assert.deepEqual(parsePeople(null), []); assert.deepEqual(parsePeople("{hỏng"), []);
+  assert.deepEqual(parsePeople(JSON.stringify([{ name: " An ", sex: "nu", size: { chest: 88, waist: 9999, la: 1 } }, { name: "", sex: "nu", size: {} }, null, { name: "B", sex: "x", size: {} }])), [{ name: "An", sex: "nu", size: { chest: 88 } }]);
+});
+
+test("Mặc áo cho người số đo riêng: đường may khép, vải không lọt vào người", () => {
+  for (const [sex, p, key] of [["nu", { height: 150, chest: 78, waist: 60, hip: 84 }, "12GM"], ["nam", { height: 188, chest: 104, waist: 88, hip: 104 }, "12GXL"], ["nam", { height: 168, chest: 104, waist: 112, hip: 106 }, "7GXL"]] as [Sex, Parameters<typeof personSize>[1], string][]) {
+    const S = buildCloth(clothSet(FX.sets[key]), makeBody(sex, personSize(sex, p)));
+    for (let i = 0; i < 230; i++) stepCloth(S);
+    const q = report(S), tag = `${sex} ${key} ${JSON.stringify(q)}`;
+    assert.ok(S.X.every(Number.isFinite), tag);
+    assert.ok(q.gap < 1.2 && q.pen > -1.2, tag);
   }
 });
 

@@ -96,6 +96,10 @@ export class GarmentScene {
   dress(set: PieceSet, body: Body) {
     this.next = { set, body, sim: buildCloth(clothSet(set), body), left: matchMedia("(prefers-reduced-motion: reduce)").matches ? SETTLE : 70 };
     if (!this.doll) { this.body = body; this.scene.add((this.doll = this.mannequin(body))); }
+    else if (this.bare && body !== this.body) { // đang xem người: đổi dáng ngay, áo tính sau
+      this.body = body; this.drop(this.doll); if (this.tapes) this.drop(this.tapes);
+      this.scene.add((this.doll = this.mannequin(body)), (this.tapes = this.measure(body)));
+    }
     this.onReady(false); this.need = true;
   }
   /** Áo mới đã qua đoạn đầu còn rối: thay cho áo đang hiện. */

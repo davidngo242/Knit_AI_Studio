@@ -8,6 +8,7 @@ import { AoWay, MotifIcon, Yarns } from "../garment/bits";
 import CheckPanel, { partName } from "../garment/CheckPanel";
 import ExportGarment from "../garment/ExportGarment";
 import KhoPanel from "../garment/KhoPanel";
+import PersonPanel from "../garment/PersonPanel";
 import PhotoPanel from "../garment/PhotoPanel";
 import { BackPicker, NeckPicker } from "../garment/StylePanel";
 import { go, useApp, vn } from "../store";
@@ -18,7 +19,7 @@ import { handKey } from "@/lib/knit/handwork";
 import { noDensity } from "@/lib/knit/pieceShape";
 import { fillPins, pinDiff, pinned, pinsOf } from "@/lib/knit/pins";
 import type { BackStyle, GaugeId } from "@/lib/knit/types";
-import { BODY_SIZES, makeBody } from "@/lib/garment/body";
+import { BODY_SIZES, makeBody, sizeOf } from "@/lib/garment/body";
 import { keyOf } from "@/lib/garment/bridge";
 import { paintBack, paintStitches } from "@/lib/garment/draw";
 import { BUILTIN, GAP, cellsAt, centers, compose, fitOf, floats, freeBand, freshGarment, gridKey, motifOf, newItem, ratios, strayHand, wales, type Grid } from "@/lib/garment/garment";
@@ -29,9 +30,9 @@ import { densityAsk, hemOnly, isSynced, openPiece, sendPiece, sentNote, specOf, 
 import { KEYS, PIECE_NAME, loadSet, neckOf, neckStyle, ownNeck, type PieceSet } from "@/lib/garment/pieces";
 import type { GarmentScene, Point3, TapeId } from "@/lib/garment/scene";
 import type { Box } from "@/lib/garment/yarn";
-import type { Garment, GarmentSpec, Item, NeckKind, PieceKey, Sex, VecMotif } from "@/lib/garment/types";
+import type { Garment, GarmentSpec, Item, NeckKind, PieceKey, VecMotif } from "@/lib/garment/types";
 
-const GAUGES: GaugeId[] = ["7G", "12G"], SEXES: [Sex, string][] = [["nu", "Nữ"], ["nam", "Nam"]];
+const GAUGES: GaugeId[] = ["7G", "12G"];
 const VIEWS: [number, string][] = [[0, "Trước"], [75, "Bên"], [180, "Sau"]];
 const PARTS: PartKey[] = [...KEYS, "collar"];
 const DRAG = "text/x-a3-motif"; // hoa văn đang kéo từ bảng bên sang áo
@@ -123,7 +124,7 @@ export default function GarmentView() {
   }, [spec, gauge, size, pins, neck.cm, neck.kind, cutAs, gauges, online, t]);
   const set = loaded?.set ?? null, sizes = loaded?.spec.sizes ?? [...BODY_SIZES];
   const grids = useMemo(() => (set ? (Object.fromEntries(KEYS.map((k) => [k, compose(g, k, set)])) as Record<PieceKey, Grid>) : null), [g, set]);
-  const body = useMemo(() => makeBody(g.sex, g.body), [g.sex, g.body]);
+  const { sex, body: worn, person } = g, body = useMemo(() => makeBody(sex, sizeOf({ sex, body: worn, person })), [sex, worn, person]);
   const flats = useMemo(() => { // bốn mảnh như sẽ dệt; mũi trái, mũi sửa tay lấy từ lần kiểm gần nhất
     if (!set || !grids) return null;
     const { w: W, h: H } = set.collar, S = (k: PieceKey) => { const s = checked?.parts.find((f) => f.key === k)?.calc.S; return s?.length === grids[k].H && s[0].length === grids[k].W ? s : null; };
@@ -456,6 +457,8 @@ export default function GarmentView() {
   const tool = (icon: string, label: string, act: () => void, on?: boolean) => <button type="button" data-tip={label} aria-label={label} aria-pressed={on} disabled={!scene} onClick={act}><Icon n={icon} /></button>;
   const picked = g.items.find((i) => i.id === sel && motifOf(g, i.src)) ?? null;
   const shift = (x: number, y: number) => edit(picked!.id, { x: picked!.x + x, y: picked!.y + y });
+  /** Cởi áo và chỉ chỗ đo trên người; `on` = false thì mặc lại. */
+  const showTape = (id: TapeId | null, on: boolean) => { setHeat(false); setInside(false); setAuto(false); setBare(on); setTape(on ? id : null); if (on && !bare) scene?.home(); };
   const seg = <K extends string>(label: string, list: [K, string][], cur: K, pick: (k: K) => void) => (
     <div className="seg" role="group" aria-label={label}>{list.map(([k, n]) => <button key={k} type="button" aria-pressed={cur === k} onClick={() => pick(k)}>{n}</button>)}</div>
   );
@@ -565,11 +568,7 @@ export default function GarmentView() {
               {seg(t("Cao cổ"), neckStyle(neck.kind).cms.map((cm) => [String(cm), `${num(cm)} cm`]), String(neck.cm), (v) => { change((a) => ({ ...a, neck: { ...a.neck, cm: Number(v) } })); setPiece("collar"); })}
               <Yarns label={t("Màu bo cổ")} value={neck.color} onPick={(c) => { change((a) => ({ ...a, neck: { ...a.neck, color: c === a.ground ? undefined : c } })); setPiece("collar"); }} />
             </div>
-            <div className="a3-f"><b>{t("Người mặc")} <InfoTip text={t("Đơn vị cm. Theo TCVN 5782:2009 và bảng size bán lẻ ở Việt Nam.")} /></b>
-              {seg(t("Người mặc"), SEXES.map(([k, n]) => [k, t(n)]), g.sex, (sex) => change((a) => ({ ...a, sex })))}
-              {seg(t("Size người"), BODY_SIZES.map((s) => [s, s]), g.body as (typeof BODY_SIZES)[number], (s) => change((a) => ({ ...a, body: s })))}
-              <div className="a3-body" role="group" aria-label={t("Bấm một số đo để xem trên người")}>{([["Ngực", b.chest, "chest"], ["Eo", b.waist, "waist"], ["Mông", b.hip, "hip"], ["Chân cổ", b.neck, "neck"], ["Rộng vai", b.shoulder, "shoulder"], ["Bắp tay", b.arm, "arm"], ["Dài tay", b.armLen, "sleeve"]] as [string, number, TapeId][]).map(([n, v, id]) => <button key={id} type="button" aria-pressed={bare && tape === id} onClick={() => { const on = !(bare && tape === id); setHeat(false); setInside(false); setAuto(false); setBare(on); setTape(on ? id : null); if (on) scene?.home(); }}><span>{t(n)}</span><b>{num(v)}</b></button>)}<div><span>{t("Cao")}</span><b>{num(b.height)}</b></div></div>
-            </div>
+            <PersonPanel g={g} b={b} bare={bare} tape={tape} sizes={sizes} ease={set ? ease : null} change={change} onTape={showTape} />
             <div className="a3-f"><b>{t("Size áo")} <InfoTip text={g.spec ? t("Số đo áo lấy từ mẫu ở Studio.") : t("Số đo áo và mật độ là số tạm, chờ xưởng đo.")} /></b>{seg(t("Size áo"), sizes.map((s) => [s, s]), g.size, (s) => change((a) => ({ ...a, size: s })))}</div>
             <div className="a3-f"><b>{t("Cỡ kim")}</b>{seg(t("Cỡ kim"), GAUGES.map((x) => [x, x]), g.gauge, (x) => change((a) => ({ ...a, gauge: x })))}</div>
             {set?.notes.map((n, i) => <div key={i} className="block warn"><Icon n="alert" /><span>{t(n.msg, n.params)}</span></div>)}

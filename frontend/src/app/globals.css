@@ -815,6 +815,18 @@ table.loc tbody tr{cursor:pointer}table.loc tbody tr:hover{background:var(--acce
 .a3-body>*{display:grid;gap:2px;padding:7px 4px;border:1px solid transparent;border-radius:var(--r-m);background:var(--surface-2);text-align:center;color:var(--fg)}
 .a3-body span{font-size:var(--t-xs);color:var(--muted)}.a3-body b{font-size:var(--t-md);font-weight:600;font-variant-numeric:tabular-nums}
 .a3-body button:hover{border-color:var(--line-strong)}.a3-body button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}.a3-body button[aria-pressed="true"] span{color:inherit}
+.a3-cm{cursor:text;position:relative;border-color:var(--line)!important;background:var(--surface)!important}
+.a3-cm input{width:100%;min-width:0;border:0;padding:0;background:none;color:var(--fg);text-align:center;font:600 var(--t-md)/1.4 var(--font);font-variant-numeric:tabular-nums;outline:0}
+.a3-cm input::placeholder{color:var(--muted);font-weight:400;opacity:1}
+.a3-cm:hover{border-color:var(--line-strong)!important}.a3-cm.on,.a3-cm:focus-within{border-color:var(--accent)!important;box-shadow:0 0 0 1px var(--accent)}
+.a3-cm.on span{color:var(--accent)}.a3-cm.bad{border-color:var(--err)!important;box-shadow:0 0 0 1px var(--err)}
+.a3-cm em{position:absolute;z-index:3;top:calc(100% + 4px);left:0;padding:3px 8px;border-radius:var(--r-s);background:var(--ink);color:var(--ink-fg);font-size:var(--t-xs);font-style:normal;white-space:nowrap}
+.a3-cm:nth-child(4n) em{left:auto;right:0}
+.a3-more summary{cursor:pointer;font-size:var(--t-sm);color:var(--muted);padding:2px 0 6px}
+.a3-who{display:flex;gap:6px}.a3-who .input{flex:1;min-width:0}
+.a3-people{display:flex;flex-wrap:wrap;gap:6px}
+.a3-people button{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:5px 10px;border:1px solid var(--line);border-radius:var(--r-m);background:var(--surface);color:var(--fg);font-size:var(--t-sm);overflow-wrap:anywhere}
+.a3-people button:hover{border-color:var(--line-strong)}.a3-people button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
 .a3-item .a3-del{padding:5px 9px}
 .a3-yarns{display:flex;flex-wrap:wrap;gap:5px}
 .a3-yarns button{width:32px;height:32px;padding:0;border-radius:50%;border:2px solid var(--line)}

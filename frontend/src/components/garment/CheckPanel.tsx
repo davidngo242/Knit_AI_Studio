@@ -11,13 +11,19 @@ import type { PieceKey } from "@/lib/garment/types";
 export const partName = (k: PartKey) => (k === "collar" ? "Bo cổ" : PIECE_NAME[k]);
 const RANK = { err: 0, warn: 1, info: 2, ok: 3 } as const;
 
+/** Số mục Đỏ, Vàng của cả áo; mũi sửa tay không dùng được cũng tính là Vàng. */
+export const tally = (parts: Fabric[] | null) => {
+  const found = (parts ?? []).flatMap((p) => p.found);
+  return { bad: found.filter((f) => f.l === "err").length, look: found.filter((f) => f.l === "warn").length + (parts ?? []).filter((p) => p.stray).length };
+};
+
 export default function CheckPanel({ parts, fresh, tuck, onTuck, onGo, onDrop, children }: { /** Số đo xem thêm. */ children?: ReactNode; parts: Fabric[] | null; fresh: boolean; tuck: boolean; onTuck: (on: boolean) => void; onGo: (piece: PieceKey, r: number, c: number) => void; onDrop: (piece: PieceKey) => void }) {
   const t = useT();
   const [open, setOpen] = useState<boolean | null>(null); // null = tự mở khi có mục cần xem
   const [last, setLast] = useState<{ id: string; i: number } | null>(null);
   const all = (parts ?? []).flatMap((p) => p.found.map((f) => ({ f, key: p.key }))).sort((a, b) => RANK[a.f.l] - RANK[b.f.l]);
   const stray = (parts ?? []).filter((p) => p.stray);
-  const bad = all.filter((x) => x.f.l === "err").length, look = all.filter((x) => x.f.l === "warn").length + stray.length, tucks = (parts ?? []).reduce((s, p) => s + p.tucks * (p.key === "sleeve" ? 2 : 1), 0);
+  const { bad, look } = tally(parts), tucks = (parts ?? []).reduce((s, p) => s + p.tucks * (p.key === "sleeve" ? 2 : 1), 0);
   const go = (key: PieceKey, f: Finding, id: string) => {
     const i = last?.id === id ? (last.i + 1) % f.at.length : 0;
     setLast({ id, i }); onGo(key, ...f.at[i]);

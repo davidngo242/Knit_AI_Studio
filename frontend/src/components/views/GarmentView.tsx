@@ -4,9 +4,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Icon from "../Icon";
 import InfoTip from "../InfoTip";
-import { AoWay, MotifIcon, Yarns } from "../garment/bits";
-import CheckPanel, { partName } from "../garment/CheckPanel";
+import { AoWay, DRAG, MotifIcon, Yarns } from "../garment/bits";
+import CheckPanel, { partName, tally } from "../garment/CheckPanel";
 import ExportGarment from "../garment/ExportGarment";
+import GarmentMenu from "../garment/GarmentMenu";
 import KhoPanel from "../garment/KhoPanel";
 import PersonPanel from "../garment/PersonPanel";
 import PhotoPanel from "../garment/PhotoPanel";
@@ -22,7 +23,7 @@ import type { BackStyle, GaugeId } from "@/lib/knit/types";
 import { BODY_SIZES, makeBody, sizeOf } from "@/lib/garment/body";
 import { keyOf } from "@/lib/garment/bridge";
 import { paintBack, paintStitches } from "@/lib/garment/draw";
-import { BUILTIN, GAP, cellsAt, centers, compose, fitOf, floats, freeBand, freshGarment, gridKey, motifOf, newItem, ratios, strayHand, wales, type Grid } from "@/lib/garment/garment";
+import { GAP, cellsAt, centers, compose, fitOf, floats, freeBand, freshGarment, gridKey, motifOf, newItem, ratios, strayHand, wales, type Grid } from "@/lib/garment/garment";
 import { collarDoc, inspect, pieceDoc, type Fabric, type PartKey } from "@/lib/garment/fabric";
 import { StaleError } from "@/lib/knit/keep";
 import { copyGarment, isSaved, motifFromBlock, saveGarment, type Taken } from "@/lib/garment/kho";
@@ -35,9 +36,11 @@ import type { Garment, GarmentSpec, Item, NeckKind, PieceKey, VecMotif } from "@
 const GAUGES: GaugeId[] = ["7G", "12G"];
 const VIEWS: [number, string][] = [[0, "Trước"], [75, "Bên"], [180, "Sau"]];
 const PARTS: PartKey[] = [...KEYS, "collar"];
-const DRAG = "text/x-a3-motif"; // hoa văn đang kéo từ bảng bên sang áo
-type Side = "motif" | "photo" | "kho" | "fit";
-const TABS: [Side, string][] = [["motif", "Hoa văn"], ["photo", "Từ ảnh"], ["kho", "Kho"], ["fit", "Áo, người"]];
+/** Bốn tab theo thứ người dùng muốn đổi: cái áo, hình trên áo, cách máy dệt, người mặc. Việc của cả áo (tên, mở, lưu) nằm ở đầu màn. */
+type Side = "shirt" | "motif" | "knit" | "person";
+const TABS: [Side, string, string][] = [["shirt", "Kiểu áo", "shirt"], ["motif", "Hoa văn", "motif"], ["knit", "Cách dệt", "knit"], ["person", "Người mặc", "person"]];
+type From = "ready" | "photo" | "drawn";
+const FROMS: [From, string][] = [["ready", "Hình có sẵn"], ["photo", "Từ ảnh"], ["drawn", "Mẫu đã vẽ"]];
 
 /** Hoa văn từ ảnh: báo khi quá nhỏ cho cỡ kim, và phóng tới cỡ đủ nét. */
 function Fit({ it, m, set, onGrow }: { it: Item; m: VecMotif; set: PieceSet | null; onGrow: (scale: number) => void }) {
@@ -48,7 +51,6 @@ function Fit({ it, m, set, onGrow }: { it: Item; m: VecMotif; set: PieceSet | nu
   const to = f.need ? f.need / f.k : 0;
   return <div className="block warn"><Icon n="alert" /><span style={{ flex: 1 }}>{to ? t("Quá nhỏ cho {g}: sai nét {e}%. Nên rộng từ {w} cm.", { g: set.gauge, e: Math.round(f.err * 100), w: vn((m.w * to).toFixed(0)) }) : t("Quá nhiều chi tiết cho {g}: sai nét {e}%. Chọn ảnh đơn giản hơn hoặc bớt màu.", { g: set.gauge, e: Math.round(f.err * 100) })}</span>{to > 0 && <button className="btn sm" onClick={() => onGrow(Math.ceil(to * 20) / 20)}>{t("Phóng lên")}</button>}</div>;
 }
-const NO_COLORS: string[] = [];
 const spareYarn = (ground: string) => (ground === "#efe6d2" ? "#8e2430" : "#efe6d2"); // áo chưa có hoa văn thì hình minh họa mượn một màu
 const show = (el: HTMLElement | null) => { el?.scrollIntoView({ block: "nearest" }); }; // hoa văn vừa chọn luôn nằm trong tầm mắt
 const inHit = (g: Grid, p: Point3) => g.hits.findLast((h) => Math.abs(p.x - h.x) < h.w / 2 + .3 && Math.abs(p.y - h.y) < h.h / 2 + .3);
@@ -71,7 +73,8 @@ export default function GarmentView() {
   const [part, setPiece] = useState<PartKey>("front");
   const piece: PieceKey = part === "collar" ? "front" : part; // bo cổ chỉ xem và chỉnh ở màn này, hoa văn mới đặt lên thân trước
   const [sel, setSel] = useState<string | null>(null);
-  const [side, setSide] = useState<Side>("motif");
+  const [side, setSide] = useState<Side>("shirt");
+  const [from, setFrom] = useState<From>("ready");
   const [heat, setHeat] = useState(false);
   const [bare, setBare] = useState(false);
   const [inside, setInside] = useState(false);
@@ -316,7 +319,7 @@ export default function GarmentView() {
     if (e.currentTarget !== c3.current || !d || "it" in d || !p || Math.hypot(e.clientX - p.x, e.clientY - p.y) > 4) return;
     const k = scene?.over(e.clientX, e.clientY); // bấm vào áo mà không kéo: chọn mảnh đó
     setSel(null);
-    if (k === "collar") { setPiece(k); setSide("fit"); } else if (k) setPiece(k);
+    if (k === "collar") { setPiece(k); setSide("shirt"); } else if (k) setPiece(k);
   };
   const nudge = (e: React.KeyboardEvent) => {
     const k = ({ ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] } as Record<string, number[]>)[e.key], it = g.items.find((i) => i.id === sel);
@@ -329,7 +332,7 @@ export default function GarmentView() {
   const pickPart = (k: PartKey) => {
     setPiece(k); setTouched(true); setAuto(false); setBare(false); setView(null); if (spot) clearSpot();
     scene?.show(k);
-    if (k === "collar") { setSide("fit"); setSel(null); } else if (part === "collar") { setSide("motif"); scene?.home(); scene?.show(k); }
+    if (k === "collar") { setSide("shirt"); setSel(null); } else if (part === "collar") { scene?.home(); scene?.show(k); }
   };
 
   /** Đổi kiểu dệt: lộn áo và lại gần hoa văn để thấy ngay chỗ khác. */
@@ -453,7 +456,7 @@ export default function GarmentView() {
   const renumber = () => change((a) => ({ ...a, pins: pinsOf(gauges), spec: a.spec && { ...a.spec, parts: noDensity(a.spec.parts) } }));
   const dropStray = (k: PieceKey) => change((a) => ({ ...a, stitch: { ...a.stitch, [k]: undefined } }));
 
-  const out = part === "collar" ? set?.collar.out : set?.out[part], b = body.size, ease = set ? set.m.chest_width * 2 - b.chest : 0;
+  const out = part === "collar" ? set?.collar.out : set?.out[part], b = body.size, ease = set ? set.m.chest_width * 2 - b.chest : 0, sum = tally(checked?.parts ?? null);
   const tool = (icon: string, label: string, act: () => void, on?: boolean) => <button type="button" data-tip={label} aria-label={label} aria-pressed={on} disabled={!scene} onClick={act}><Icon n={icon} /></button>;
   const picked = g.items.find((i) => i.id === sel && motifOf(g, i.src)) ?? null;
   const shift = (x: number, y: number) => edit(picked!.id, { x: picked!.x + x, y: picked!.y + y });
@@ -466,7 +469,8 @@ export default function GarmentView() {
   return (
     <section className="view a3">
       <div className="ph">
-        <div className="ao-head"><h1 tabIndex={-1}>{t("Áo 3D")} <span className="pill warn">{t("Thử nghiệm")}</span></h1><AoWay way="detail" onPick={() => go("ao-3d/nhanh")} /></div>
+        <div className="ao-head"><h1 tabIndex={-1}>{t("Áo 3D")} <span className="pill warn">{t("Thử nghiệm")}</span></h1><AoWay way="detail" onPick={() => go("ao-3d/nhanh")} />
+          <GarmentMenu g={g} online={online} gauges={gauges} saved={saved} busy={busy || !set} onName={(name) => change((a) => ({ ...a, name }), false)} onSaveAs={() => save(true)} onNew={renew} onOpen={replace} onNote={app.toast} /></div>
         <div className="ph-act">
           <button className="btn" disabled={!past.length} onClick={undo} aria-label={t("Hoàn tác")} title={t("Hoàn tác")}><Icon n="undo" /></button>
           <button className="btn" disabled={!future.length} onClick={redo} aria-label={t("Làm lại")} title={t("Làm lại")}><Icon n="redo" /></button>
@@ -501,7 +505,7 @@ export default function GarmentView() {
             {tool("turntable", t("Tự xoay"), () => { setView(null); setAuto(!auto); }, auto)}
             {tool("inside", t("Xem mặt trong"), () => { setBare(false); setHeat(false); setInside(!inside); }, inside)}
             {tool("stretch", t("Độ căng của vải"), () => { setBare(false); setInside(false); setHeat(!heat); }, heat)}
-            {tool("person", t("Xem số đo người mặc"), () => { setHeat(false); setInside(false); setTape(null); setBare(!bare); if (!bare) { setSide("fit"); scene?.home(); } }, bare)}
+            {tool("person", t("Xem số đo người mặc"), () => { setHeat(false); setInside(false); setTape(null); setBare(!bare); if (!bare) { setSide("person"); scene?.home(); } }, bare)}
           </div>
           {heat ? <div className="a3-scale"><i /><span>{t("vừa")}</span><span>{t("giãn 15%")}</span><span>{t("từ 30%")}</span></div> : !touched && !bare && !picked && settled && <p className="a3-hint">{t("Kéo hoa văn để dời. Kéo chỗ khác để xoay. Lăn chuột để phóng.")}</p>}
           {inside && !bare && !heat && <button type="button" className="btn a3-inside" onClick={() => setInside(false)}><Icon n="inside" />{t("Đang xem mặt trong. Về mặt ngoài")}</button>}
@@ -525,16 +529,23 @@ export default function GarmentView() {
         </div>
 
         <div className="panel a3-side">
-          <div className="seg" role="tablist" aria-label={t("Bảng chỉnh")}>{TABS.map(([k, n]) => <button key={k} type="button" role="tab" aria-selected={side === k} onClick={() => setSide(k)}>{t(n)}</button>)}</div>
-          <div hidden={side !== "photo"}><PhotoPanel onRead={addPhoto} /></div>
-          {side === "kho" && <KhoPanel g={g} online={online} gauges={gauges} saved={saved} busy={busy || !set} onName={(name) => change((a) => ({ ...a, name }), false)} onSave={() => save(false)} onSaveAs={() => save(true)} onNew={renew} onOpen={replace} onTake={take} onBlock={block} onNote={app.toast} />}
-          {side === "motif" && <>
+          <div className="a3-tabs" role="tablist" aria-label={t("Bảng chỉnh")}>{TABS.map(([k, n, icon]) => <button key={k} type="button" role="tab" aria-selected={side === k} onClick={() => setSide(k)}><Icon n={icon} />{t(n)}
+            {k === "knit" && fresh && sum.bad + sum.look > 0 && <em className={sum.bad ? "err" : "warn"} aria-label={sum.bad ? t("{n} mục Đỏ", { n: sum.bad }) : t("{n} mục Vàng", { n: sum.look })}>{sum.bad || sum.look}</em>}</button>)}</div>
+          {side === "shirt" && <>
             <div className="a3-f"><b>{t("Màu áo")}</b><Yarns label={t("Màu áo")} value={g.ground} onPick={(ground) => change((a) => ({ ...a, ground }))} /></div>
-            <div className="a3-f"><b>{t("Bấm hoặc kéo hình lên áo")}</b>
-              <div className="a3-lib">{BUILTIN.map((m) => <button key={m.id} type="button" draggable onDragStart={(e) => { e.dataTransfer.setData(DRAG, m.id); e.dataTransfer.effectAllowed = "copy"; }} onClick={() => addLib(m.id)}><MotifIcon m={m} colors={NO_COLORS} ground={g.ground} />{t(m.name)}</button>)}</div>
-            </div>
+            <div className="a3-f"><b>{t("Kiểu cổ")} <InfoTip text={t("Bo cổ dệt rời, bo 1×1, rồi may vào cổ. Độ sâu cổ và cỡ bo là số tạm, chờ xưởng.")} /></b><NeckPicker value={neck.kind} onPick={pickNeck} /></div>
+            <div className="a3-f"><b>{t("Cao cổ")}</b>{seg(t("Cao cổ"), neckStyle(neck.kind).cms.map((cm) => [String(cm), `${num(cm)} cm`]), String(neck.cm), (v) => { change((a) => ({ ...a, neck: { ...a.neck, cm: Number(v) } })); setPiece("collar"); })}</div>
+            <div className="a3-f"><b>{t("Màu bo cổ")}</b><Yarns label={t("Màu bo cổ")} value={neck.color} onPick={(c) => { change((a) => ({ ...a, neck: { ...a.neck, color: c === a.ground ? undefined : c } })); setPiece("collar"); }} /></div>
+            <div className="a3-f"><b>{t("Size áo")} <InfoTip text={g.spec ? t("Số đo áo lấy từ mẫu ở Studio.") : t("Số đo áo và mật độ là số tạm, chờ xưởng đo.")} /></b>{seg(t("Size áo"), sizes.map((s) => [s, s]), g.size, (s) => change((a) => ({ ...a, size: s })))}
+              {set && <dl className="a3-dl">
+                <div><dt>{t("Vòng ngực áo / người")}</dt><dd>{num((set.m.chest_width * 2).toFixed(0))} / {num(b.chest)} cm</dd></div>
+                <div><dt>{t("Độ rộng")}</dt><dd className={ease < 2 ? "w" : "o"}>{ease < 0 ? t("chật, vải phải giãn") : ease < 2 ? t("ôm sát") : t("dư {n} cm", { n: ease.toFixed(0) })}</dd></div>
+              </dl>}</div>
+            {set?.notes.map((n, i) => <div key={i} className="block warn"><Icon n="alert" /><span>{t(n.msg, n.params)}</span></div>)}
+          </>}
+          {side === "motif" && <>
             <div><b className="a3-h">{t("Đang có trên áo")}</b>
-              {!g.items.length && <p className="a3-s">{t("Chưa có hoa văn nào. Đọc từ ảnh hoặc thêm bên dưới.")}</p>}
+              {!g.items.length && <p className="a3-s">{t("Chưa có hoa văn nào. Bấm hoặc kéo một hình bên dưới lên áo.")}</p>}
               {g.items.map((it) => {
                 const m = motifOf(g, it.src);
                 if (!m) return null;
@@ -560,26 +571,20 @@ export default function GarmentView() {
               })}
             </div>
           </>}
-          {side === "fit" && <>
-            <BackPicker value={g.back ?? "float"} ground={g.ground} yarn={grids?.front.pal.find((c, i) => i > 0 && c !== g.ground) ?? spareYarn(g.ground)} colors={sums?.colors ?? 0} onPick={pickBack} />
-            <div className={"a3-f a3-neck" + (part === "collar" ? " on" : "")}><b>{t("Kiểu cổ")} <InfoTip text={t("Bo cổ dệt rời, bo 1×1, rồi may vào cổ. Độ sâu cổ và cỡ bo là số tạm, chờ xưởng.")} /></b>
-              <NeckPicker value={neck.kind} onPick={pickNeck} />
-              <b>{t("Cao cổ")}</b>
-              {seg(t("Cao cổ"), neckStyle(neck.kind).cms.map((cm) => [String(cm), `${num(cm)} cm`]), String(neck.cm), (v) => { change((a) => ({ ...a, neck: { ...a.neck, cm: Number(v) } })); setPiece("collar"); })}
-              <Yarns label={t("Màu bo cổ")} value={neck.color} onPick={(c) => { change((a) => ({ ...a, neck: { ...a.neck, color: c === a.ground ? undefined : c } })); setPiece("collar"); }} />
-            </div>
-            <PersonPanel g={g} b={b} bare={bare} tape={tape} sizes={sizes} ease={set ? ease : null} change={change} onTape={showTape} />
-            <div className="a3-f"><b>{t("Size áo")} <InfoTip text={g.spec ? t("Số đo áo lấy từ mẫu ở Studio.") : t("Số đo áo và mật độ là số tạm, chờ xưởng đo.")} /></b>{seg(t("Size áo"), sizes.map((s) => [s, s]), g.size, (s) => change((a) => ({ ...a, size: s })))}</div>
+          <div className="a3-add" hidden={side !== "motif"}>
+            <b className="a3-h">{t("Thêm hoa văn")}</b>
+            {seg(t("Lấy hình từ đâu"), FROMS.map(([k, n]) => [k, t(n)]), from, setFrom)}
+            <div hidden={from !== "photo"}><PhotoPanel onRead={addPhoto} /></div>
+            {side === "motif" && from !== "photo" && <KhoPanel key={from} src={from === "ready" ? "motif" : "app"} g={g} online={online} gauges={gauges} saved={saved} onAdd={addLib} onTake={take} onBlock={block} />}
+          </div>
+          {side === "knit" && <>
             <div className="a3-f"><b>{t("Cỡ kim")}</b>{seg(t("Cỡ kim"), GAUGES.map((x) => [x, x]), g.gauge, (x) => change((a) => ({ ...a, gauge: x })))}</div>
-            {set?.notes.map((n, i) => <div key={i} className="block warn"><Icon n="alert" /><span>{t(n.msg, n.params)}</span></div>)}
+            <BackPicker value={g.back ?? "float"} ground={g.ground} yarn={grids?.front.pal.find((c, i) => i > 0 && c !== g.ground) ?? spareYarn(g.ground)} colors={sums?.colors ?? 0} onPick={pickBack} />
+            {set && <CheckPanel parts={checked?.parts ?? null} fresh={fresh} tuck={g.tuck !== false} onTuck={(on) => change((a) => ({ ...a, tuck: on }))} onGo={goSpot} onDrop={dropStray}>
+              {sums && <dl className="a3-dl"><div><dt>{t("Màu nhiều nhất trong một hàng")}</dt><dd className={sums.colors > gauges[g.gauge].colorsDefault ? "w" : undefined}>{sums.colors}</dd></div></dl>}
+            </CheckPanel>}
           </>}
-          {set && <CheckPanel parts={checked?.parts ?? null} fresh={fresh} tuck={g.tuck !== false} onTuck={(on) => change((a) => ({ ...a, tuck: on }))} onGo={goSpot} onDrop={dropStray}>
-          {sums && <dl className="a3-dl">
-            <div><dt>{t("Vòng ngực áo / người")}</dt><dd>{num((set.m.chest_width * 2).toFixed(0))} / {num(b.chest)} cm</dd></div>
-            <div><dt>{t("Độ rộng")}</dt><dd className={ease < 2 ? "w" : "o"}>{ease < 0 ? t("chật, vải phải giãn") : ease < 2 ? t("ôm sát") : t("dư {n} cm", { n: ease.toFixed(0) })}</dd></div>
-            <div><dt>{t("Màu nhiều nhất trong một hàng")}</dt><dd className={sums.colors > gauges[g.gauge].colorsDefault ? "w" : undefined}>{sums.colors}</dd></div>
-          </dl>}
-          </CheckPanel>}
+          {side === "person" && <PersonPanel g={g} b={b} bare={bare} tape={tape} sizes={sizes} ease={set ? ease : null} change={change} onTape={showTape} />}
         </div>
 
         <div className="panel a3-flat">

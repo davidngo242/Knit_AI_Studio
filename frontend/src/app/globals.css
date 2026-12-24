@@ -799,11 +799,16 @@ table.loc tbody tr{cursor:pointer}table.loc tbody tr:hover{background:var(--acce
 .a3-side{display:flex;flex-direction:column;gap:12px;height:calc(100vh - 150px);min-height:460px;padding:14px;overflow-y:auto}
 .a3-side .seg,.a3-flat .seg{display:flex;flex:none}
 .a3 .seg button{flex:1;padding:8px 6px}
-.a3-side .seg[role="tablist"]{position:sticky;top:-14px;z-index:2;margin-top:-14px;padding-top:6px;background:var(--surface);flex-wrap:nowrap;gap:0;justify-content:space-between}.a3 .seg[role="tablist"] button{flex:none;padding:8px 2px;white-space:nowrap}
+.a3-tabs{position:sticky;top:-14px;z-index:4;flex:none;display:grid;grid-template-columns:repeat(4,1fr);margin:-14px -14px 0;background:var(--surface);border-bottom:1px solid var(--line)}
+.a3-tabs button{position:relative;display:grid;justify-items:center;gap:4px;padding:12px 2px 9px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:none;color:var(--muted);font-size:var(--t-sm);font-weight:500;white-space:nowrap}
+.a3-tabs button:hover{color:var(--fg)}.a3-tabs button[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.a3-tabs em{position:absolute;top:6px;left:calc(50% + 8px);min-width:17px;padding:0 4px;border-radius:99px;font-size:11px;line-height:17px;font-style:normal;font-weight:600;text-align:center;background:var(--warn-soft);color:var(--warn);box-shadow:0 0 0 1px var(--warn-border)}.a3-tabs em.err{background:var(--err-soft);color:var(--err);box-shadow:0 0 0 1px var(--err-border)}
+.a3-add{display:grid;gap:10px;padding-top:12px;border-top:1px solid var(--line)}.a3-add[hidden]{display:none}
+.a3-menu{position:relative;flex:1 1 96px;min-width:0;max-width:240px}.a3-menu>.btn{max-width:100%}.a3-menu>.btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.a3-menu>.btn .i:last-child{transform:rotate(90deg)}
+.a3-pop{position:absolute;z-index:20;left:0;top:calc(100% + 6px);width:min(340px,calc(100vw - 32px));max-height:min(70vh,620px);overflow-y:auto;display:grid;gap:12px;padding:14px;border:1px solid var(--line);border-radius:var(--r-l);background:var(--surface);box-shadow:var(--shadow)}
 .a3-s{margin:0;font-size:var(--t-sm);color:var(--muted)}
 .a3-f{display:grid;gap:6px}
 .a3-f>b{font-size:var(--t-sm);font-weight:600}
-.a3-neck.on{margin:-8px;padding:8px;border-radius:var(--r-m);background:var(--accent-soft)}
 .a3-kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .a3-kinds button{display:grid;justify-items:center;gap:4px;padding:5px 3px 6px;border:1px solid var(--line);border-radius:var(--r-m);background:var(--surface);font-size:var(--t-xs);line-height:1.2;color:var(--fg)}
 .a3-kinds button:hover{border-color:var(--accent)}.a3-kinds button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:600}
@@ -944,7 +949,7 @@ select.input.sm{width:auto}
 .rail-foot .lang .btn .i{width:16px;height:16px}
 .rail-set .lang:first-child .btn{width:32px}
 
-.ao-head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}.ao-way{flex:none;flex-wrap:nowrap}.ao-way button{white-space:nowrap}
+.ao-head{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.ao-way{flex:none;flex-wrap:nowrap}.ao-way button{white-space:nowrap}
 /* ---------- Áo 3D, cách Từng bước: bốn màn, mỗi màn một việc. Khung vừa một màn hình để nút Tiếp luôn thấy ---------- */
 .qk{height:100%;display:flex;flex-direction:column;padding-bottom:0;container-type:inline-size}
 .qk .ph{flex:none;margin-bottom:16px}.qk .stepper{margin:0}

@@ -1,31 +1,32 @@
 "use client";
 
-/* Kho của màn Áo 3D: lưu áo thành mẫu, mở lại, lấy hoa văn từ mẫu vẽ kỹ thuật hoặc kho họa tiết đặt lên áo. */
+/* Danh sách lấy từ thư viện cho màn Áo 3D: áo đã lưu để mở lại, hoặc hoa văn để đặt lên áo. */
 import { useEffect, useState } from "react";
 import Icon from "../Icon";
-import KnitLog from "../KnitLog";
+import { DRAG, MotifIcon } from "./bits";
 import MotifDraw from "../views/MotifDraw";
 import { errorText, getMotif, getProject, listMotifs, listProjects, type MotifBlock, type ProjectSummary } from "@/lib/api";
 import { useT } from "@/lib/i18n";
 import { claimProject } from "@/lib/knit/lock";
 import { docFromRecord, settle } from "@/lib/knit/docio";
 import type { GaugeId, GaugeInfo } from "@/lib/knit/types";
+import { BUILTIN } from "@/lib/garment/garment";
 import { motifFromDoc, openGarment, type Taken } from "@/lib/garment/kho";
 import type { Garment } from "@/lib/garment/types";
 
-type Src = "garment" | "app" | "motif";
-const SRCS: [Src, string][] = [["garment", "Vẽ 3D"], ["app", "Vẽ kỹ thuật"], ["motif", "Họa tiết"]];
+const NO_COLORS: string[] = [];
 const plain = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d");
 
+export type Src = "garment" | "app" | "motif";
+
 interface Props {
-  g: Garment; online: boolean | null; gauges: Record<GaugeId, GaugeInfo>; saved: boolean; busy: boolean;
-  onName: (name: string) => void; onSave: () => void; onSaveAs: () => void; onNew: () => void;
-  onOpen: (g: Garment) => void; onTake: (d: Taken) => void; onBlock: (b: MotifBlock) => void; onNote: (m: string) => void;
+  /** garment: mở áo khác; app: lấy hoa văn từ mẫu đã vẽ; motif: hình có sẵn và kho họa tiết. */
+  src: Src; g: Garment; online: boolean | null; gauges: Record<GaugeId, GaugeInfo>; saved: boolean;
+  onOpen?: (g: Garment) => void; onTake?: (d: Taken) => void; onBlock?: (b: MotifBlock) => void; onAdd?: (id: string) => void; onNote?: (m: string) => void;
 }
 
-export default function KhoPanel({ g, online, gauges, saved, busy, onName, onSave, onSaveAs, onNew, onOpen, onTake, onBlock, onNote }: Props) {
+export default function KhoPanel({ src, g, online, gauges, saved, onOpen, onTake, onBlock, onAdd, onNote }: Props) {
   const t = useT();
-  const [src, setSrc] = useState<Src>("garment");
   const [q, setQ] = useState("");
   const [items, setItems] = useState<{ src: Src; q: string; list: ProjectSummary[] } | null>(null);
   const [blocks, setBlocks] = useState<MotifBlock[] | null>(null);
@@ -53,34 +54,29 @@ export default function KhoPanel({ g, online, gauges, saved, busy, onName, onSav
     const got = await openGarment(it.id, gauges);
     if (!(await claimProject(it.id, t))) return;
     const { item, mark, note } = settle(got, (m) => window.confirm(m), t, it.name);
-    onOpen(mark ? { ...item, saved: undefined } : item);
-    if (note) onNote(note);
+    onOpen?.(mark ? { ...item, saved: undefined } : item);
+    if (note) onNote?.(note);
   });
   const take = (it: ProjectSummary) => run(it.id, async () => {
     const d = docFromRecord(await getProject(it.id)), got = motifFromDoc(d, gauges[d.P.gauge]);
     if (!got) throw new Error(t("Mẫu này chỉ có một màu, không có hoa văn để lấy."));
-    onTake(got);
+    onTake?.(got);
   });
   const pick = (b: MotifBlock) => run(b.id, async () => {
     const full = await getMotif(b.id);
     if (!full.cells?.length) throw new Error(t("Khối này không có lưới mũi."));
-    onBlock(full);
+    onBlock?.(full);
   });
 
   const list = src !== "motif" && items?.src === src ? items.list : null;
-  const found = src === "motif" ? blocks?.filter((b) => !q.trim() || [b.name, ...b.aliases].some((n) => plain(n).includes(plain(q.trim())))) ?? null : null;
+  const hit = (...names: string[]) => !q.trim() || names.some((n) => plain(n).includes(plain(q.trim())));
+  const ready = src === "motif" ? BUILTIN.filter((m) => hit(m.name, t(m.name))) : [];
+  const found = src === "motif" ? blocks?.filter((b) => hit(b.name, ...b.aliases)) ?? null : null;
   const n = src === "motif" ? found?.length : list?.length;
   return (
     <div className="a3-kho">
-      <div className="field"><label htmlFor="a3n0">{t("Tên áo")}</label><input id="a3n0" className="input" maxLength={120} value={g.name} onChange={(e) => onName(e.target.value)} /></div>
-      <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
-        <button className="btn sm primary" disabled={busy || saved || online !== true} onClick={onSave}>{saved ? t("Đã lưu") : t("Lưu")}</button>
-        {g.sid && <button className="btn sm" disabled={busy || online !== true} onClick={onSaveAs}>{t("Lưu thành mẫu mới")}</button>}
-        <button className="btn sm" disabled={busy} onClick={onNew}><Icon n="plus" />{t("Áo mới")}</button>
-      </div>
-      {g.sid && online && <KnitLog key={g.sid} id={g.sid} size={g.size} />}
-      <div className="seg" role="group" aria-label={t("Chọn nguồn mẫu")}>{SRCS.map(([k, name]) => <button key={k} type="button" aria-pressed={src === k} onClick={() => { setSrc(k); setErr(""); }}>{t(name)}</button>)}</div>
       <input className="input" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Tìm theo tên")} aria-label={t("Tìm trong kho")} />
+      {!!ready.length && <div className="a3-lib">{ready.map((m) => <button key={m.id} type="button" draggable onDragStart={(e) => { e.dataTransfer.setData(DRAG, m.id); e.dataTransfer.effectAllowed = "copy"; }} onClick={() => onAdd?.(m.id)}><MotifIcon m={m} colors={NO_COLORS} ground={g.ground} />{t(m.name)}</button>)}</div>}
       {online === false && <p className="a3-s">{t("Thư viện cần máy chủ KnitAI")}</p>}
       {err && <div className="block err" role="alert"><Icon n="alert" /><span style={{ flex: 1 }}>{err}</span><button className="btn sm" onClick={() => setReload((x) => x + 1)}>{t("Thử lại")}</button></div>}
       {online && !err && n === undefined && <p className="a3-s" role="status"><span className="spin" /> {t("Đang tải thư viện…")}</p>}
@@ -98,8 +94,8 @@ export default function KhoPanel({ g, online, gauges, saved, busy, onName, onSav
           </button></li>
         ))}
       </ul>}
-      {n === 0 && <p className="a3-s">{q.trim() ? t("Không có mẫu khớp") : src === "garment" ? t("Chưa có áo 3D nào. Bấm Lưu để cất áo đang vẽ.") : t("Chưa có mẫu nào.")}</p>}
-      {src === "motif" && q.trim() && n === 0 && online && <MotifDraw key={q.trim()} text={q.trim()} gauge={g.gauge} colors={[g.ground, "#efe6d2"]} onDone={(b) => { setReload((x) => x + 1); if (b.cells?.length) onBlock(b); }} />}
+      {n === 0 && !ready.length && <p className="a3-s">{q.trim() ? t("Không có mẫu khớp") : src === "garment" ? t("Chưa có áo 3D nào. Bấm Lưu để cất áo đang vẽ.") : t("Chưa có mẫu nào.")}</p>}
+      {src === "motif" && q.trim() && n === 0 && !ready.length && online && <MotifDraw key={q.trim()} text={q.trim()} gauge={g.gauge} colors={[g.ground, "#efe6d2"]} onDone={(b) => { setReload((x) => x + 1); if (b.cells?.length) onBlock?.(b); }} />}
     </div>
   );
 }

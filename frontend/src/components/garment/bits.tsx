@@ -7,6 +7,9 @@ import { drawMotif } from "@/lib/garment/draw";
 import { YARNS } from "@/lib/garment/garment";
 import type { VecMotif } from "@/lib/garment/types";
 
+/** Kiểu dữ liệu khi kéo một hình từ bảng bên thả lên áo. */
+export const DRAG = "text/x-a3-motif";
+
 export function MotifIcon({ m, colors, ground }: { m: VecMotif; colors: string[]; ground: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => { if (ref.current) drawMotif(ref.current, m, colors, ground); }, [m, colors, ground]);

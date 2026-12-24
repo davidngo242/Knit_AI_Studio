@@ -39,8 +39,8 @@ const NeckPic = ({ kind }: { kind: NeckKind }) => (
 export function BackPicker({ value, ground, yarn, colors, onPick }: { value: BackStyle; ground: string; yarn: string; /** Số màu nhiều nhất trong một hàng. */ colors: number; onPick: (b: BackStyle) => void }) {
   const t = useT();
   return (
-    <div className="a3-f"><b>{t("Kiểu dệt")} <InfoTip text={t("Mặt ngoài giống nhau, khác ở mặt trong. Sợi nổi: mỏng, sợi chạy tự do sau hình. Thang: cứ 4 kim có một mũi giữ sợi, hợp hình rộng. Ống 2 màu: hai lớp, mặt trong đảo màu, dày hơn.")} /></b>
-      <div className="a3-kinds" role="group" aria-label={t("Kiểu dệt")}>
+    <div className="a3-f"><b>{t("Kiểu dệt mặt trong")} <InfoTip text={t("Mặt ngoài giống nhau, khác ở mặt trong. Sợi nổi: mỏng, sợi chạy tự do sau hình. Thang: cứ 4 kim có một mũi giữ sợi, hợp hình rộng. Ống 2 màu: hai lớp, mặt trong đảo màu, dày hơn.")} /></b>
+      <div className="a3-kinds" role="group" aria-label={t("Kiểu dệt mặt trong")}>
         {BACKS.filter(([k]) => k !== "birdseye" || value === k).map(([k, n]) => <button key={k} type="button" aria-pressed={value === k} onClick={() => onPick(k)}><BackPic ground={ground} yarn={yarn} back={k} />{t(n)}</button>)}
       </div>
       {value !== "float" && (colors < 2

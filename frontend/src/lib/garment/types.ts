@@ -39,6 +39,11 @@ export interface Item {
 /** Bộ mảnh: việc tính hình cho từng size, cùng kiểu với bộ mảnh của Studio. */
 export interface GarmentSpec { gauge: GaugeId; sizes: string[]; parts: KitPart[] }
 
+/** Số đo người, cm. back = từ đốt cổ 7 xuống eo; neck = vòng chân cổ. */
+export interface BodySize { height: number; chest: number; waist: number; hip: number; back: number; shoulder: number; neck: number; arm: number; wrist: number; armLen: number }
+/** Một người cụ thể: chỉ giữ số đã nhập, số còn thiếu suy từ chiều cao và vòng ngực (body.ts). */
+export interface Person { name?: string; size: Partial<BodySize> }
+
 export interface Garment extends Kept {
   v: 1;
   id: string;
@@ -47,6 +52,8 @@ export interface Garment extends Kept {
   sex: Sex;
   /** Size người mặc (S–XL). */
   body: string;
+  /** Số đo riêng của người mặc; có thì dùng thay size ở trên. */
+  person?: Person;
   gauge: GaugeId;
   ground: string;
   /** Bo cổ: cao nhìn thấy (cm), màu sợi. Thiếu = bo cổ thấp, cùng màu nền. `kind` thiếu = kiểu cổ sẵn có của số đo. */

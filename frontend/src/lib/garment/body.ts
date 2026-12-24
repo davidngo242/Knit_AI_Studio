@@ -1,10 +1,8 @@
 /* Ma nơ canh nam, nữ size S–XL. Đơn vị cm, y hướng lên, y = 0 ở chân cổ (điểm vai trong).
    Nguồn số đo và phần nào còn ước lượng: docs/ky-thuat/17-ao-3d.md mục 2. */
-import type { Sex } from "./types";
+import type { BodySize, Person, Sex } from "./types";
 
 export const BODY_SIZES = ["S", "M", "L", "XL"] as const;
-/** back = từ đốt cổ 7 xuống eo; neck = vòng chân cổ. */
-export interface BodySize { height: number; chest: number; waist: number; hip: number; back: number; shoulder: number; neck: number; arm: number; wrist: number; armLen: number }
 
 const row = (height: number, chest: number, waist: number, hip: number, back: number, shoulder: number, neck: number, arm: number, wrist: number, armLen: number): BodySize => ({ height, chest, waist, hip, back, shoulder, neck, arm, wrist, armLen });
 /* Cao, ngực, mông: giữa khoảng của bảng size Canifa. Eo, dài lưng, vai, cổ, bắp tay, dài tay: tính từ bảng kích thước cơ thể của
@@ -19,6 +17,31 @@ export const BODIES: Record<Sex, Record<string, BodySize>> = {
     L: row(173, 96, 86.5, 97, 43.5, 45.5, 42.3, 28.6, 17.5, 58.3), XL: row(175, 101, 93, 102, 43.8, 46.8, 43.8, 30, 18, 59),
   },
 };
+
+/** Khoảng nhận số đo riêng (cm): người lớn. Ngoài khoảng này hình dựng ra không còn ra dáng người. */
+export const LIMITS: Record<keyof BodySize, [min: number, max: number]> = { height: [140, 205], chest: [70, 140], waist: [52, 140], hip: [72, 150], back: [32, 52], shoulder: [32, 58], neck: [28, 54], arm: [18, 48], wrist: [12, 24], armLen: [42, 72] };
+const inside = (k: keyof BodySize, v: number) => Math.min(LIMITS[k][1], Math.max(LIMITS[k][0], v));
+/** Đủ bộ số đo của một người: số nào chưa nhập thì suy từ bảng size, dài theo chiều cao, vòng theo vòng ngực (kéo dài ở hai đầu). */
+export function personSize(sex: Sex, p: Person["size"]): BodySize {
+  const T = BODY_SIZES.map((s) => BODIES[sex][s]), M = BODIES[sex].M, out = { height: p.height ?? M.height, chest: p.chest ?? M.chest } as BodySize;
+  const along = (by: "height" | "chest", k: keyof BodySize) => {
+    let i = 0;
+    while (i + 2 < T.length && T[i + 1][by] < out[by]) i++;
+    return T[i][k] + ((out[by] - T[i][by]) / (T[i + 1][by] - T[i][by])) * (T[i + 1][k] - T[i][k]);
+  };
+  for (const k of Object.keys(LIMITS) as (keyof BodySize)[]) {
+    const v = k === "height" || k === "chest" ? out[k] : p[k] ?? (k === "back" || k === "armLen" ? (M[k] * out.height) / M.height : along("chest", k));
+    out[k] = Math.round(inside(k, v) * 10) / 10;
+  }
+  return out;
+}
+/** Số đo của người mặc áo này. */
+export const sizeOf = (g: { sex: Sex; body: string; person?: Person }): BodySize => (g.person ? personSize(g.sex, g.person.size) : BODIES[g.sex][g.body] ?? BODIES[g.sex].M);
+/** Size phổ thông gần người này nhất, theo số lớn hơn giữa vòng ngực và vòng mông. */
+export function nearSize(sex: Sex, b: BodySize): string {
+  const at = (k: "chest" | "hip") => { const i = BODY_SIZES.findIndex((s, j) => j + 1 === BODY_SIZES.length || b[k] <= (BODIES[sex][s][k] + BODIES[sex][BODY_SIZES[j + 1]][k]) / 2); return i; };
+  return BODY_SIZES[Math.max(at("chest"), at("hip"))];
+}
 
 /** Khối nổi trên thân: hướng (độ, 0 = trước ngực, đối xứng hai bên), độ cao, bề rộng theo hướng và theo y, nổi bao nhiêu cm. */
 type Bump = [deg: number, y: number, sd: number, sy: number, h: number];
@@ -70,9 +93,9 @@ function tape(r: ArrayLike<number>, o = 0): number {
   return h.reduce((s, q, i) => { const n = h[(i + 1) % h.length]; return s + Math.hypot(q[0] - n[0], q[1] - n[1]); }, 0);
 }
 
-export function makeBody(sex: Sex, sizeName: string): Body {
-  const S = SHAPE[sex], size = BODIES[sex][sizeName] ?? BODIES[sex].M, l = size.height / S.ref;
-  const top = S.rings[0][0] * l, bottom = S.rings[S.rings.length - 1][0] * l, chestY = S.chest * l, waistY = S.waist * (size.back / BODIES[sex].M.back), hipY = S.hip * l;
+export function makeBody(sex: Sex, of: string | BodySize): Body {
+  const S = SHAPE[sex], size = typeof of === "string" ? BODIES[sex][of] ?? BODIES[sex].M : of, l = size.height / S.ref;
+  const top = S.rings[0][0] * l, bottom = S.rings[S.rings.length - 1][0] * l, chestY = S.chest * l, hipY = S.hip * l, waistY = Math.min(chestY - 7 * l, Math.max(hipY + 10 * l, S.waist * (size.back / BODIES[sex].M.back)));
   const real = (y: number) => (y === S.waist ? waistY : y > S.waist ? (y > S.chest ? y * l : lerp(chestY, waistY, (y - S.chest) / (S.waist - S.chest))) : y > S.hip ? lerp(waistY, hipY, (y - S.waist) / (S.hip - S.waist)) : y * l);
   const st = S.rings.map((r): Ring => [real(r[0]), r[1], r[2], r[3], r[4], r[5]]), bumps = S.bumps.map(([d, y, sd, sy, h]) => [(d * Math.PI) / 180, real(y), (sd * Math.PI) / 180, sy * l, h]);
   const smooth = (y: number): Ring => {

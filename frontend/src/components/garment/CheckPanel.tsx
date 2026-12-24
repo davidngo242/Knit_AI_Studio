@@ -17,7 +17,7 @@ export const tally = (parts: Fabric[] | null) => {
   return { bad: found.filter((f) => f.l === "err").length, look: found.filter((f) => f.l === "warn").length + (parts ?? []).filter((p) => p.stray).length };
 };
 
-export default function CheckPanel({ parts, fresh, tuck, onTuck, onGo, onDrop, children }: { /** Số đo xem thêm. */ children?: ReactNode; parts: Fabric[] | null; fresh: boolean; tuck: boolean; onTuck: (on: boolean) => void; onGo: (piece: PieceKey, r: number, c: number) => void; onDrop: (piece: PieceKey) => void }) {
+export default function CheckPanel({ parts, fresh, tuck, onTuck, onGo, onDrop, onNeck, children }: { /** Số đo xem thêm. */ children?: ReactNode; parts: Fabric[] | null; fresh: boolean; tuck: boolean; onTuck: (on: boolean) => void; onGo: (piece: PieceKey, r: number, c: number) => void; onDrop: (piece: PieceKey) => void; /** Dời hình bị cổ cắt xuống dưới cổ. */ onNeck: () => void }) {
   const t = useT();
   const [open, setOpen] = useState<boolean | null>(null); // null = tự mở khi có mục cần xem
   const [last, setLast] = useState<{ id: string; i: number } | null>(null);
@@ -46,7 +46,7 @@ export default function CheckPanel({ parts, fresh, tuck, onTuck, onGo, onDrop, c
         const id = key + f.t, body = <><b>{t(partName(key))}: {f.t}</b><span>{f.d}</span></>;
         return <li key={id}>{key !== "collar" && f.at.length
           ? <button type="button" className={f.l} onClick={() => go(key, f, id)}>{body}<small className="muted">{last?.id === id ? t("Chỗ {i} / {n}, bấm để tới chỗ kế", { i: last.i % f.at.length + 1, n: f.at.length }) : t("Bấm để xem trên áo")}</small></button>
-          : <div className={"row0 " + f.l}>{body}</div>}</li>;
+          : <div className={"row0 " + f.l}>{body}</div>}{f.act === "neck" && <button type="button" className="btn sm a3-fix" onClick={onNeck}>{t("Dời hình xuống dưới cổ")}</button>}</li>;
       })}</ul>}
     </details>
   );

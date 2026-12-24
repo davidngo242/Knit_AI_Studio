@@ -2,8 +2,9 @@
 import { checkGrid, type Issue } from "@/lib/knit/checks";
 import { autoTuck, computeGrid, findSmallClusters, stitchBase } from "@/lib/knit/engine";
 import { defaultRatio } from "@/lib/knit/docio";
-import { sheetDensity } from "@/lib/knit/package";
+import { neckCutIn, sheetDensity } from "@/lib/knit/package";
 import { blankProject } from "@/lib/knit/pieceShape";
+import { neckCutsOf } from "@/lib/knit/neckCut";
 import { pinned } from "@/lib/knit/pins";
 import { tvi, type TFn } from "@/lib/i18n";
 import type { PackageIn } from "@/lib/api";
@@ -40,6 +41,10 @@ export function collarDoc(g: Garment, set: PieceSet, now: GaugeInfo, t: (s: stri
 }
 
 function placesOf(i: Issue, doc: Doc, c: GridResult, G: GaugeInfo): [number, number][] {
+  if (i.rule === "neck_cut") return neckCutsOf(doc.P).flatMap((q): [number, number][] => { // chỗ đã cắt không còn vải: chỉ vào mũi ngay dưới đường cổ
+    const low = q.at.reduce((a, b) => (b[0] > a[0] ? b : a), q.at[0]);
+    return low ? [[Math.min(doc.P.H - 1, low[0] + 1), low[1]]] : [];
+  });
   switch (i.kind) {
     case "float": return c.list.map(([r, a, b]) => [r, (a + b) >> 1]);
     case "adjacent_tuck": return c.adj;
@@ -80,6 +85,6 @@ export function packageOf(f: Fabric, g: Garment, code: string, machine: string, 
     project_id: null, name: `${g.name.trim().slice(0, 22) || "Áo 3D"} ${g.size} ${NAMES[f.key]}`, customer: P.customer, yarn_type: "", code, piece: NAMES[f.key], gauge: P.gauge, density: f.density, machine, count,
     wcm: P.wcm, hcm: P.hcm, grid: calc.m, stitches: calc.S, base_stitches: calc.U, back: set.back ?? "float", palette: P.pal.slice(0, k), color_names: P.names.slice(0, k),
     yarn_codes: Array.from({ length: k }, (_, i) => yarn[i] ?? ""), float_limit: set.fl, float_count: calc.list.length,
-    warnings: [...notes, ...f.found.filter((w) => !w.server).map((w) => `${w.t}: ${w.d}`)].slice(0, 20), origin: `Áo 3D · size ${g.size}`, mockup_png: null,
+    warnings: [...notes, ...f.found.filter((w) => !w.server && w.rule !== "neck_cut").map((w) => `${w.t}: ${w.d}`)].slice(0, 20), origin: `Áo 3D · size ${g.size}`, mockup_png: null, ...neckCutIn(P),
   };
 }

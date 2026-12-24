@@ -26,7 +26,7 @@ export function programPins(now: GaugeInfo, pins?: Pins): ProgramPinsIn {
 /** Một mảnh của hồ sơ: đúng nội dung mà gói xuất của mảnh đó gửi đi. */
 export const programPiece = (p: PackageIn, o: Pick<ProgramPieceIn, "id" | "kind" | "size"> & { name?: string }): ProgramPieceIn => ({
   name: p.piece, count: 1, ...o, grid: p.grid, stitches: p.stitches, base_stitches: p.base_stitches, palette: p.palette, color_names: p.color_names,
-  yarn_codes: p.yarn_codes, back: p.back, float_limit: p.float_limit, cm: [p.wcm, p.hcm], notes: p.warnings,
+  yarn_codes: p.yarn_codes, back: p.back, float_limit: p.float_limit, cm: [p.wcm, p.hcm], notes: p.warnings, ...(p.neck_cut && { neck_cut: p.neck_cut }),
 });
 
 /** Size của mẫu Studio trong hồ sơ; "" = không chia size. */

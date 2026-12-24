@@ -71,6 +71,7 @@ const RULES: [RegExp, string][] = ([
   [`Cò kéo sợi qua khe trống từ ${N} kim trở lên \\(K11, ngưỡng sổ tay Hengqiang\\)`, "A carrier pulls yarn across an open gap of $1 needles or more (K11, Hengqiang manual limit)"],
   ["Hai mũi bắt sợi liền nhau, dễ thủng vải", "Two tucks side by side, the fabric may get holes"],
   ["Mũi bắt sợi khác giường với vòng của kim, phải chuyển mũi thêm \\(kim mã 1 dùng 11, kim mã 2 dùng 12\\)", "The tuck is on another bed than the needle's loop and needs an extra transfer (code 1 needles use 11, code 2 needles use 12)"],
+  [`Đường cổ cắt vào hình ${ANY}, mất ${N} mũi`, "The neckline cuts into $1: $2 stitches lost"],
   // Bộ xuất .DAT (backend/engine/dat_layers.py)
   [`Lớp mũi có mã ${ANY} chưa có trong bảng mã, chưa xuất được\\. Đổi các mũi này trong Studio`, "The stitch layer has codes $1 that are not in the code table, so it cannot be exported. Change these stitches in Studio"],
   [`Lớp mũi có mã điều khiển ${ANY} \\(không phải mã mũi\\), không ra máy được\\. Xóa các mũi này trong Studio`, "The stitch layer has control codes $1 (not stitch codes), which cannot go to the machine. Remove these stitches in Studio"],

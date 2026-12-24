@@ -16,6 +16,7 @@ import { go, useApp, vn } from "../store";
 import { errorText, lockProject, unlockProject, type MotifBlock } from "@/lib/api";
 import { useLang, useT } from "@/lib/i18n";
 import { computeGrid } from "@/lib/knit/engine";
+import { neckText } from "@/lib/knit/checks";
 import { handKey, say } from "@/lib/knit/handwork";
 import { noDensity } from "@/lib/knit/pieceShape";
 import { fillPins, pinDiff, pinned, pinsOf } from "@/lib/knit/pins";
@@ -23,7 +24,7 @@ import type { BackStyle, GaugeId } from "@/lib/knit/types";
 import { BODY_SIZES, makeBody, sizeOf } from "@/lib/garment/body";
 import { keyOf } from "@/lib/garment/bridge";
 import { paintBack, paintStitches } from "@/lib/garment/draw";
-import { GAP, cellsAt, centers, compose, fitOf, floats, freeBand, freshGarment, gridKey, motifOf, newItem, ratios, strayHand, wales, type Grid } from "@/lib/garment/garment";
+import { GAP, cellsAt, centers, compose, dropBelowNeck, fitOf, floats, freeBand, freshGarment, gridKey, motifOf, neckLoss, newItem, ratios, strayHand, wales, type Grid } from "@/lib/garment/garment";
 import { collarDoc, inspect, pieceDoc, type Fabric, type PartKey } from "@/lib/garment/fabric";
 import { StaleError } from "@/lib/knit/keep";
 import { copyGarment, isSaved, motifFromBlock, saveGarment, type Taken } from "@/lib/garment/kho";
@@ -128,6 +129,7 @@ export default function GarmentView() {
   }, [spec, gauge, size, pins, neck.cm, neck.kind, cutAs, gauges, online, t]);
   const set = loaded?.set ?? null, sizes = loaded?.spec.sizes ?? [...BODY_SIZES];
   const grids = useMemo(() => (set ? (Object.fromEntries(KEYS.map((k) => [k, compose(g, k, set)])) as Record<PieceKey, Grid>) : null), [g, set]);
+  const cuts = useMemo(() => (set ? neckLoss(g, set) : []), [g, set]);
   const { sex, body: worn, person } = g, body = useMemo(() => makeBody(sex, sizeOf({ sex, body: worn, person })), [sex, worn, person]);
   const flats = useMemo(() => { // bốn mảnh như sẽ dệt; mũi trái, mũi sửa tay lấy từ lần kiểm gần nhất
     if (!set || !grids) return null;
@@ -348,6 +350,9 @@ export default function GarmentView() {
     pickPart("collar"); setInside(false);
   };
 
+  /** Dời hình bị cổ cắt xuống dưới cổ, xoay áo về thân có hình đó. */
+  const fixNeck = () => { if (!set || !cuts.length) return; change((a) => dropBelowNeck(a, set)); pickPart(cuts[0].piece); };
+
   /* ---------- mảnh phẳng, ô soi mũi, so hai cỡ kim ---------- */
   useEffect(() => {
     const cv = c2.current, gr = flats?.[part];
@@ -536,7 +541,8 @@ export default function GarmentView() {
             {k === "knit" && fresh && sum.bad + sum.look > 0 && <em className={sum.bad ? "err" : "warn"} aria-label={sum.bad ? t("{n} mục Đỏ", { n: sum.bad }) : t("{n} mục Vàng", { n: sum.look })}>{sum.bad || sum.look}</em>}</button>)}</div>
           {side === "shirt" && <>
             <div className="a3-f"><b>{t("Màu áo")}</b><Yarns label={t("Màu áo")} value={g.ground} onPick={(ground) => change((a) => ({ ...a, ground }))} /></div>
-            <div className="a3-f"><b>{t("Kiểu cổ")} <InfoTip text={t("Bo cổ dệt rời, bo 1×1, rồi may vào cổ. Độ sâu cổ và cỡ bo là số tạm, chờ xưởng.")} /></b><NeckPicker value={neck.kind} onPick={pickNeck} /></div>
+            <div className="a3-f"><b>{t("Kiểu cổ")} <InfoTip text={t("Bo cổ dệt rời, bo 1×1, rồi may vào cổ. Độ sâu cổ và cỡ bo là số tạm, chờ xưởng.")} /></b><NeckPicker value={neck.kind} onPick={pickNeck} />
+              {cuts.length > 0 && <div className="block warn" role="status"><Icon n="alert" /><span style={{ flex: 1 }}>{neckText(cuts, t)}</span>{cuts.some((c) => c.down) && <button type="button" className="btn sm" onClick={fixNeck}>{t("Dời xuống")}</button>}</div>}</div>
             <div className="a3-f"><b>{t("Cao cổ")}</b>{seg(t("Cao cổ"), neckStyle(neck.kind).cms.map((cm) => [String(cm), `${num(cm)} cm`]), String(neck.cm), (v) => { change((a) => ({ ...a, neck: { ...a.neck, cm: Number(v) } })); setPiece("collar"); })}</div>
             <div className="a3-f"><b>{t("Màu bo cổ")}</b><Yarns label={t("Màu bo cổ")} value={neck.color} onPick={(c) => { change((a) => ({ ...a, neck: { ...a.neck, color: c === a.ground ? undefined : c } })); setPiece("collar"); }} /></div>
             <div className="a3-f"><b>{t("Size áo")} <InfoTip text={g.spec ? t("Số đo áo lấy từ mẫu ở Studio.") : t("Số đo áo và mật độ là số tạm, chờ xưởng đo.")} /></b>{seg(t("Size áo"), sizes.map((s) => [s, s]), g.size, (s) => change((a) => ({ ...a, size: s })))}
@@ -583,7 +589,7 @@ export default function GarmentView() {
           {side === "knit" && <>
             <div className="a3-f"><b>{t("Cỡ kim")}</b>{seg(t("Cỡ kim"), GAUGES.map((x) => [x, x]), g.gauge, (x) => change((a) => ({ ...a, gauge: x })))}</div>
             <BackPicker value={g.back ?? "float"} ground={g.ground} yarn={grids?.front.pal.find((c, i) => i > 0 && c !== g.ground) ?? spareYarn(g.ground)} colors={sums?.colors ?? 0} onPick={pickBack} />
-            {set && <CheckPanel parts={checked?.parts ?? null} fresh={fresh} tuck={g.tuck !== false} onTuck={(on) => change((a) => ({ ...a, tuck: on }))} onGo={goSpot} onDrop={dropStray}>
+            {set && <CheckPanel parts={checked?.parts ?? null} fresh={fresh} tuck={g.tuck !== false} onTuck={(on) => change((a) => ({ ...a, tuck: on }))} onGo={goSpot} onDrop={dropStray} onNeck={fixNeck}>
               {sums && <dl className="a3-dl"><div><dt>{t("Màu nhiều nhất trong một hàng")}</dt><dd className={sums.colors > gauges[g.gauge].colorsDefault ? "w" : undefined}>{sums.colors}</dd></div></dl>}
             </CheckPanel>}
           </>}

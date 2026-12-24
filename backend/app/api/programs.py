@@ -42,6 +42,13 @@ class ParamIn(BaseModel):
     value: int
 
 
+class NeckCutIn(BaseModel):
+    """Một hình bị đường cổ cắt mất một phần (màn hình tính từ vị trí hoa văn; lưới không còn dấu của hình)."""
+
+    name: str = Field(max_length=80)
+    stitches: int = Field(ge=1)
+
+
 class ProgramPieceIn(BaseModel):
     id: str = Id
     kind: str = Field(max_length=40, description="front, back, sleeve, collar... hoặc loại mảnh của Studio")
@@ -60,6 +67,7 @@ class ProgramPieceIn(BaseModel):
     cm: tuple[float, float] | None = None
     notes: list[str] = Field(default_factory=list, max_length=20)
     params: list[ParamIn] | None = Field(None, max_length=200, description="Thiếu = giữ cột lệnh đang có")
+    neck_cut: list[NeckCutIn] = Field(default_factory=list, max_length=40)
     design_hash: str | None = Field(None, max_length=64, description="Thiếu = mảnh vừa tính từ thiết kế gửi kèm")
 
 

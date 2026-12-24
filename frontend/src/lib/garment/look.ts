@@ -17,7 +17,7 @@ import type { GarmentScene } from "./scene";
 import type { Garment, NeckKind, PieceKey } from "./types";
 
 /** Tăng số này khi hình 3D của áo đổi để ảnh đã cất được dựng lại. */
-export const LOOK_V = 2;
+export const LOOK_V = 3;
 
 export interface Look {
   g: Garment;

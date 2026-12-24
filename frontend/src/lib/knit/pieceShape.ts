@@ -1,7 +1,7 @@
 /* Từ số đo của bộ mảnh ra hình mảnh do máy chủ tính (engine/shaping.py), rồi thành lưới vẽ.
    Đổi size hoặc đổi số đo: tính lại hình, hoa văn và ô sửa tay giữ chỗ so với tâm và mép trên của mảnh. */
 import type { ShapePieceOut, ShapeReq } from "../api";
-import { colorName, computeGrid, hex2, stitchBase } from "./engine";
+import { autoTuck, colorName, computeGrid, hex2, isTuck, stitchBase } from "./engine";
 import { handCells } from "./handwork";
 import { withAnchor } from "./motif";
 import { pinOf } from "./pins";
@@ -105,7 +105,7 @@ export function blankProject(o: { name: string; customer: string; gauge: GaugeIn
 
 /** Đặt mẫu đang vẽ lên hình mới (đổi size, đổi số đo): căn giữa ngang, giữ khoảng cách tới mép trên.
  *  Bo gấu giữ theo mép dưới; phần mảnh rộng thêm được nối tiếp theo nhịp lặp của hoa văn nền (không có nhịp thì để màu nền).
- *  Mũi bắt sợi cũ được giữ; hàng nào đổi bề rộng thì engine kiểm lại float như thường. `dropped` = số mũi sửa tay nằm ngoài hình mới nên bị bỏ. */
+ *  Mẫu đã chèn mũi bắt sợi tự động thì hàng nào đổi hình được chèn lại theo hình mới; mũi đặt tay được giữ. `dropped` = số mũi sửa tay nằm ngoài hình mới nên bị bỏ. */
 export function refit(P: Project, set: Settings, edits: Edit[], sedits: Edit[], out: ShapePieceOut, G: GaugeInfo, shape: Omit<PieceShape, "neck">): Pick<Doc, "P" | "edits" | "sedits"> & { dropped: number } {
   const { neck, ...f } = frameOf(out, G, P.rib), dc = Math.floor((f.W - P.W) / 2);
   const ground = commonest(P);
@@ -124,7 +124,27 @@ export function refit(P: Project, set: Settings, edits: Edit[], sedits: Edit[], 
   const P2: Project = { ...P, ...f, base, sbase: [], motifs: (P.motifs ?? []).map((m) => withAnchor(m, m.r, m.c + dc)), layers: dh ? undefined : P.layers, shape: { ...shape, neck }, pins: { ...P.pins, ...pinOf(G) } };
   P2.sbase = stitchBase(P2);
   const e2 = move(edits), s2 = move(sedits);
-  return { P: P2, edits: e2, sedits: s2, dropped: handCells(edits, sedits).size - handCells(e2, s2).size };
+  const auto = (e: Edit) => isTuck(e[2]) && !e[3];
+  let s3 = s2;
+  if (set.back !== "bag" && sedits.some(auto)) {
+    const rows = changedRows(P, P2, computeGrid(P, set, edits, []).m, computeGrid(P2, set, e2, []).m, top, dh, dc);
+    const kept = s2.filter((e) => !(auto(e) && rows.has(e[0])));
+    s3 = [...kept, ...autoTuck(P2, set, e2, kept).filter((e) => rows.has(e[0]))];
+  }
+  return { P: P2, edits: e2, sedits: s3, dropped: handCells(edits, sedits).size - handCells(e2, s2).size };
+}
+
+/** Hàng của hình mới có màu, bề rộng hoặc mũi nền khác hàng cũ tương ứng (bo 1×1 dời lẻ kim thì đổi giường). */
+function changedRows(P: Project, P2: Project, m: number[][], m2: number[][], top: number, dh: number, dc: number): Set<number> {
+  const rows = new Set<number>(), from = Math.min(0, dc), to = Math.max(P2.W, P.W + dc);
+  for (let r = 0; r < P2.H; r++) {
+    const r0 = r >= top + dh ? r - dh : r < top ? r : -1;
+    for (let c = from; c < to; c++) {
+      const v = m2[r][c] ?? -1;
+      if (v !== (m[r0]?.[c - dc] ?? -1) || (v >= 0 && P2.sbase[r][c] !== P.sbase[r0][c - dc])) { rows.add(r); break; }
+    }
+  }
+  return rows;
 }
 
 function commonIn(row: number[], none: number): number {

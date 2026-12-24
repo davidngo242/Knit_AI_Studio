@@ -6,7 +6,7 @@ import InfoTip from "../InfoTip";
 import KnitLog from "../KnitLog";
 import SignBox from "../SignBox";
 import SizeExport from "../SizeExport";
-import { carriersFor, pickOf, useServerCheck, type ExportPlan } from "../useServerCheck";
+import { pickOf, planOfDoc, useServerCheck } from "../useServerCheck";
 import { hhmm, startNewWizard, useApp, vn } from "../store";
 import { errorText, exportPackage, exportProgram } from "@/lib/api";
 import { AUTO_TUCK_LABEL, BMP_INDEX_OFFSET, MACHINES, pieceOf } from "@/lib/knit/constants";
@@ -17,7 +17,6 @@ import { pinDiff, pinned } from "@/lib/knit/pins";
 import { simTo } from "@/lib/knit/render";
 import { saveDoc } from "@/lib/knit/docio";
 import { oldWay } from "@/lib/knit/keep";
-import { programOfDoc, sizeOfDoc } from "@/lib/knit/program";
 import { checkGrid } from "@/lib/knit/checks";
 import { originText, useLang } from "@/lib/i18n";
 import { datText } from "@/lib/i18n/dat";
@@ -92,11 +91,7 @@ function StudioExportPanel({ doc, g }: { doc: ExportDoc; g: ExportGrid }) {
   /* Máy chủ kiểm trên đúng bản vẽ sẽ xuất: mục Vàng phải ký nhận mới tạo được gói. */
   const [sign, setSign] = useState<SignText>({ name: "", reason: "" });
   const { edits, sedits, serverId, rev, carriers } = doc, clean = !app.dirty && !!rev;
-  const plan = useMemo<ExportPlan>(() => ({
-    stored: clean ? serverId : null, id: serverId, kind: "app", name: P.name, size: sizeOfDoc(P),
-    program: { ...programOfDoc({ P, set, edits, sedits, yarn: [] }, now, g), carriers: carriersFor({ carriers }, serverId) },
-    old: () => [packageOfDoc({ P, set, yarn: [] }, g, now, { project_id: null, machine: MACHINES[0].id, mockup_png: null })],
-  }), [P, set, edits, sedits, g, now, clean, serverId, carriers]);
+  const plan = useMemo(() => planOfDoc({ P, set, edits, sedits, serverId, carriers }, g, now, clean), [P, set, edits, sedits, g, now, clean, serverId, carriers]);
   const server = useServerCheck(plan, app.online), checked = server.out?.[0], found = checked?.findings;
   const reds = redOf(found), yellows = yellowOf(found), open = toSign(server.out), unsigned = open.length > 0 && mustSign(found, sign);
   const [wasOld] = useState(carriers === "old"); // mẫu cũ: cho đổi sang bảng sợi, và đổi lại khi chưa lưu

@@ -899,6 +899,8 @@ export const EN: Record<string, string> = {
   "Đường dẫn thư mục": "Folder path",
   "Đạt": "Pass",
   "Lưới đạt, sang Xuất xưởng": "Grid passed, go to Export",
+  "{n} mục Vàng đã ký nhận, sang Xuất xưởng": "{n} yellow items signed off, go to Export",
+  "Mới kiểm trên lưới, chưa kiểm file xuất": "Only the grid is checked, not the export file",
   "Đặt tên mẫu để tìm lại trong thư viện.": "Name the pattern so you can find it in the library.",
   "Để trống thì giữ nguyên màu gốc.": "Leave blank to keep the original colours.",
   "Định dạng BMP": "BMP format",

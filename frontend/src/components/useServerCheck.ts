@@ -3,8 +3,11 @@
 import { useEffect, useState } from "react";
 import { checkPackages, checkProgram, errorText, tryProgram, type CheckedProgramPiece, type PackageIn, type ProgramBody } from "@/lib/api";
 import { useT } from "@/lib/i18n";
+import { MACHINES } from "@/lib/knit/constants";
 import { ONE_SIZE, oldWay } from "@/lib/knit/keep";
-import type { Kept } from "@/lib/knit/types";
+import { packageOfDoc } from "@/lib/knit/package";
+import { programOfDoc, sizeOfDoc } from "@/lib/knit/program";
+import type { Doc, GaugeInfo, GridResult, Kept } from "@/lib/knit/types";
 
 /** Bản sắp xuất. `stored`: mã mẫu khi bản đang mở đúng là bản đã lưu, kiểm và xuất thẳng từ hồ sơ. */
 export interface ExportPlan {
@@ -17,23 +20,34 @@ export const pickOf = (p: ExportPlan) => ({ size: p.size || ONE_SIZE, pieces: p.
 /** Cách đặt cò gửi kèm: mẫu mới theo bảng sợi, mẫu cũ giữ như đang có. */
 export const carriersFor = (k: Kept, id: string | null | undefined) => k.carriers ?? (id ? undefined : "table");
 
+/** Bản sắp xuất của mẫu Studio, dùng chung cho bước Kiểm tra và Xuất xưởng. `clean`: bản đang mở đúng là bản đã lưu. */
+export function planOfDoc(doc: Pick<Doc, "P" | "set" | "edits" | "sedits" | "serverId" | "carriers">, g: GridResult, now: GaugeInfo, clean: boolean): ExportPlan {
+  const { P, set, edits, sedits, serverId, carriers } = doc;
+  return {
+    stored: clean ? serverId : null, id: serverId, kind: "app", name: P.name, size: sizeOfDoc(P),
+    program: { ...programOfDoc({ P, set, edits, sedits, yarn: [] }, now, g), carriers: carriersFor({ carriers }, serverId) },
+    old: () => [packageOfDoc({ P, set, yarn: [] }, g, now, { project_id: null, machine: MACHINES[0].id, mockup_png: null })],
+  };
+}
+
 async function ask(p: ExportPlan): Promise<CheckedProgramPiece[]> {
   if (oldWay()) return (await checkPackages(p.old())).pieces.map((x, i) => ({ ...x, id: String(i), signed: null, carriers: p.old()[i].palette.map((_, k) => k + 1) }));
   return (await (p.stored ? checkProgram(p.stored, pickOf(p)) : tryProgram({ project_id: p.id, kind: p.kind, name: p.name.trim().slice(0, 120) || "KnitAI", size: p.size || ONE_SIZE, program: p.program }))).pieces;
 }
 
-/** Kết quả kiểm quyết định của máy chủ cho đúng các mảnh sắp xuất. `plan` phải giữ nguyên tham chiếu khi mẫu không đổi. */
-export function useServerCheck(plan: ExportPlan, online: boolean | null): { checking: boolean; out: CheckedProgramPiece[] | null; err: string } {
+/** Kết quả kiểm quyết định của máy chủ cho đúng các mảnh sắp xuất. `plan` phải giữ nguyên tham chiếu khi mẫu không đổi; null = chưa cần kiểm. `wait`: chờ ngừng sửa bấy nhiêu ms rồi mới hỏi. */
+export function useServerCheck(plan: ExportPlan | null, online: boolean | null, wait = 0): { checking: boolean; out: CheckedProgramPiece[] | null; err: string } {
   const t = useT();
   const [res, setRes] = useState<{ plan: ExportPlan; out: CheckedProgramPiece[] | null; err: string } | null>(null);
   useEffect(() => {
-    if (!online) return;
+    if (!online || !plan) return;
     let alive = true;
-    ask(plan)
+    const run = () => ask(plan)
       .then((out) => { if (alive) setRes({ plan, out, err: "" }); })
       .catch((e) => { if (alive) setRes({ plan, out: null, err: errorText(e, t, t("Máy chủ chưa kiểm được mẫu")) }); });
-    return () => { alive = false; };
-  }, [plan, online, t]);
-  const cur = res?.plan === plan ? res : null;
-  return { checking: !!online && !cur, out: cur?.out ?? null, err: cur?.err ?? "" };
+    const timer = wait ? setTimeout(run, wait) : (run(), undefined);
+    return () => { alive = false; clearTimeout(timer); };
+  }, [plan, online, t, wait]);
+  const cur = plan && res?.plan === plan ? res : null;
+  return { checking: !!online && !!plan && !cur, out: cur?.out ?? null, err: cur?.err ?? "" };
 }

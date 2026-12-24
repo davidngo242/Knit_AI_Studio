@@ -1,0 +1,34 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import type { DatCheckFinding } from "@/lib/api";
+import { tvi } from "@/lib/i18n";
+import type { Issue } from "@/lib/knit/checks";
+import { mergeServer } from "@/lib/knit/serverIssues";
+
+const f = (check: string, message: string, level: DatCheckFinding["level"] = "warning"): DatCheckFinding => ({ level, check, message, piece: null });
+const count = (l: Issue[], v: Issue["l"]) => l.filter((i) => i.l === v).length;
+const okFloat: Issue = { l: "ok", rule: "float", t: "Sợi dài mặt sau", d: "" };
+const float: Issue = { l: "warn", rule: "float", server: true, act: "apply", t: "Sợi dài mặt sau", d: "2 đoạn" };
+
+test("Khe cổ chỉ máy chủ thấy: bước Kiểm tra báo đủ mục Vàng, kèm chỗ trên lưới", () => {
+  const out = mergeServer([okFloat], [
+    f("gap", "Một sợi đi qua khe trống rộng hơn 13 kim: 3 chỗ trên 3 hàng, dài nhất 28 kim, ở hàng 250, kim 60"),
+    f("k11", "Cò kéo sợi qua khe trống từ 30 kim trở lên (K11, ngưỡng sổ tay Hengqiang): 40 chỗ trên 40 hàng, dài nhất 50 kim, ở hàng 264, kim 48"),
+    f("small_cluster", "x", "info"),
+  ], tvi, "vi");
+  assert.deepEqual([count(out, "warn"), out.length], [2, 3]);
+  assert.deepEqual(out.map((i) => i.params), [{ row: 250, needle: 60 }, { row: 264, needle: 48 }, undefined]);
+});
+
+test("Mục hai bên cùng báo chỉ hiện một lần và còn nút sửa; máy chủ không thấy thì bỏ", () => {
+  const msg = "Sợi dài quá 4 kim ở mặt sau (ngưỡng 7G tạm): 2 chỗ trên 1 hàng, dài nhất 9 kim, ở hàng 3, kim 4";
+  assert.deepEqual(mergeServer([float], [f("float", msg)], tvi, "vi"), [float]);
+  assert.deepEqual(mergeServer([float], [], tvi, "vi"), []);
+  assert.deepEqual(mergeServer([okFloat], [f("float", msg)], tvi, "vi").map((i) => i.l), ["warn"]);
+});
+
+test("Lỗi Đỏ của màn hình luôn giữ, không đếm thêm câu 'không xuất được' của máy chủ", () => {
+  const red: Issue = { l: "err", rule: "codes", t: "Mã điều khiển", d: "" };
+  assert.deepEqual(mergeServer([red], [f("export", "Lớp mũi có mã điều khiển 101", "error")], tvi, "vi"), [red]);
+  assert.equal(count(mergeServer([], [f("export", "x", "error")], tvi, "vi"), "err"), 1);
+});

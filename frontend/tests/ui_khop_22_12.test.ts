@@ -17,7 +17,7 @@ test("22/12: Thư viện có nút chính Sửa từ mẫu đã dệt đạt, ngu
   const lib = read("components/views/LibraryView.tsx");
   assert.match(lib, /className="btn primary" onClick=\{editKnitted\}/);
   assert.match(lib, /<button className="btn" onClick=\{newDesign\}><Icon n="plus" \/>\{t\("Tạo mẫu mới"\)\}/, "Tạo mẫu mới là nút phụ");
-  assert.match(lib, /useState<LibSource>\("ok"\)/);
+  assert.match(lib, /useState<LibSource>\(ao \? "garment" : "ok"\)/);
   assert.ok(lib.indexOf('{ id: "ok", label: "Đã dệt đạt" }') < lib.indexOf('{ id: "all", label: "Tất cả" }'));
 });
 

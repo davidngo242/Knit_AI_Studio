@@ -33,15 +33,15 @@ const SOURCES: { id: LibSource; label: string }[] = [
   { id: "dat", label: ".DAT tải lên" },
 ];
 
-/** `kho`: mở thẳng tab Kho họa tiết (#thu-vien/kho, vd từ bước 4 Tạo mẫu mới). */
-export default function LibraryView({ kho = false }: { kho?: boolean }) {
+/** `kho`: mở thẳng tab Kho họa tiết (#thu-vien/kho, vd từ bước 4 Tạo mẫu mới). `ao`: mở thẳng các áo Vẽ 3D (#thu-vien/ao, từ Làm áo nhanh). */
+export default function LibraryView({ kho = false, ao = false }: { kho?: boolean; ao?: boolean }) {
   const app = useApp();
   const { t, lang } = useLang();
   const loc = lang === "en" ? "en-GB" : "vi-VN";
   const [q, setQ] = useState("");
   const [gf, setGf] = useState<"all" | "7G" | "12G">("all");
   const [sort, setSort] = useState<"new" | "name">("new");
-  const [src, setSrc] = useState<LibSource>("ok");
+  const [src, setSrc] = useState<LibSource>(ao ? "garment" : "ok");
   const [importing, setImporting] = useState(false);
   const [view, setView] = useState<"mau" | "kho">(kho ? "kho" : "mau");
   const [items, setItems] = useState<ProjectSummary[] | null>(null);

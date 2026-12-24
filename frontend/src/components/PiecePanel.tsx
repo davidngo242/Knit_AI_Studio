@@ -1,5 +1,5 @@
 "use client";
-/* Tab "Mảnh" của Studio: đổi size, mở mảnh khác cùng bộ, sửa số đo, xem lịch tăng giảm mũi. Hình mảnh do máy chủ tính lại. */
+/* Tab "Mảnh" của Studio: đổi size, sửa số đo, xem lịch tăng giảm mũi. Hình mảnh do máy chủ tính lại. */
 import { useEffect, useState } from "react";
 import Icon from "./Icon";
 import InfoTip from "./InfoTip";
@@ -21,13 +21,12 @@ interface Props {
   /** Tính lại theo hồ sơ máy hiện tại. */
   renew: (req: ShapeReq) => Promise<void>;
   toSize: (size: number) => Promise<void>;
-  toPart: (part: string) => Promise<void>;
 }
 
 const valuesOf = (r: ShapeReq): Record<string, number> =>
   r.kind === "band" ? { width_cm: r.width_cm ?? 0, height_cm: r.height_cm ?? 0 } : r.measurements ?? {};
 
-export default function PiecePanel({ P, shape, older, refit, renew, toSize, toPart }: Props) {
+export default function PiecePanel({ P, shape, older, refit, renew, toSize }: Props) {
   const { t, lang } = useLang();
   const part = shape.parts.find((p) => p.id === shape.part)!, req = part.reqs[shape.size];
   const [draft, setDraft] = useState<Record<string, string>>({});
@@ -79,10 +78,6 @@ export default function PiecePanel({ P, shape, older, refit, renew, toSize, toPa
         <button className="btn primary" style={{ width: "100%", marginTop: 12 }} disabled={busy || !Object.keys(draft).length} onClick={apply}>{busy ? t("Đang tính…") : t("Tính lại mảnh")}</button>
       </section>
       {shape.sizes.length > 1 && <SizeGrade P={P} shape={shape} />}
-      {shape.parts.length > 1 && <section className="pgroup" aria-labelledby="pp-part">
-        <h3 id="pp-part">{t("Mảnh khác cùng bộ")} <InfoTip text={t("Mở mảnh trơn cùng màu sợi, mỗi mảnh là một mẫu riêng.")} /></h3>
-        <div className="row" style={{ gap: 6 }}>{shape.parts.filter((p) => p.id !== shape.part).map((p) => <button key={p.id} className="btn sm" disabled={busy} onClick={() => run(() => toPart(p.id))}>{t(p.n)}</button>)}</div>
-      </section>}
       {err && <p className="field-err" role="alert"><Icon n="alert" />{err}</p>}
       <Schedule P={P} req={req} />
     </div>

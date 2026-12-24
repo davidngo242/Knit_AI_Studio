@@ -134,6 +134,61 @@ export function refit(P: Project, set: Settings, edits: Edit[], sedits: Edit[], 
   return { P: P2, edits: e2, sedits: s3, dropped: handCells(edits, sedits).size - handCells(e2, s2).size };
 }
 
+/** Mảnh khác cùng áo, cùng cỡ kim, mặc sẵn hoa văn của mảnh này: chỉ lấy hoa văn lặp và bo gấu màu.
+ *  Hình đặt một chỗ (chữ, logo) và ô sửa tay là của riêng mảnh này nên không theo sang. */
+export function dress(P: Project, set: Settings, out: ShapePieceOut, G: GaugeInfo, shape: Omit<PieceShape, "neck">): Project {
+  const motifs = (P.motifs ?? []).filter((m) => !m.hidden && m.rep !== "one" && (m.rep !== "orig" || (m.inst?.length ?? 0) > 1));
+  const { P: N } = refit({ ...P, motifs }, set, [], [], out, G, shape);
+  const ground = commonest(P), hem = hemOf(P, ground), top = P.H - hem, dc = Math.floor((N.W - P.W) / 2), dh = N.H - P.H;
+  const at = tileOf(P, ground, top);
+  const base = N.mask.map((row, r) => {
+    if (r < N.H - hem) return row.map((on, c) => (on ? at(r, c - dc) : -1));
+    const src = P.base[r - dh], per = rowPeriod(src), mid = Math.floor((src.length - per) / 2); // viền chấm trên bo lặp theo nhịp riêng của hàng
+    return row.map((on, c) => (on ? (per ? src[mid + mod(c - dc - mid, per)] : commonIn(src, ground)) : -1));
+  });
+  return { ...N, base, layers: undefined, garment: undefined };
+}
+
+const mod = (a: number, n: number) => ((a % n) + n) % n;
+
+/** Nhịp lặp ngang của một hàng, 0 = hàng một màu hoặc không lặp. */
+function rowPeriod(row: number[]): number {
+  if (row.every((v) => v === row[0])) return 0;
+  let best = 0, s = 0.8;
+  for (let d = 2; d <= row.length / 3; d++) {
+    let hit = 0;
+    for (let c = d; c < row.length; c++) if (row[c] === row[c - d]) hit++;
+    const v = hit / (row.length - d);
+    if (v > s + 0.02) { best = d; s = v; }
+  }
+  return best;
+}
+
+/** Màu của hoa văn nền tại [hàng, kim] bất kỳ, kể cả ngoài mảnh: lấy một ô lặp trọn vẹn giữa mảnh rồi lát ra, nên hình bị cắt dở
+ *  ở mép mảnh nguồn không lặp lại trên mảnh mới. Nền không lặp thì là màu nền. */
+function tileOf(P: Project, ground: number, top: number): (r: number, c: number) => number {
+  const { h, v } = beatOf(P, ground, top), plain = () => ground;
+  if (!h && !v) return plain;
+  const rows = v ? v[0] : top, cols = h ? h[1] : P.W, slant = v ? v[1] : 0;
+  const inside = (r: number, c: number) => r >= 0 && r < top && !!P.mask[r]?.[c];
+  // chỉ lặp một chiều thì chiều kia giữ nguyên chỗ
+  const pick = (r0: number, c0: number) => (r: number, c: number): number => {
+    const i = v ? Math.floor((r - r0) / rows) : 0, y = r - i * rows, x = c - i * slant, x2 = h ? c0 + mod(x - c0, cols) : x;
+    return inside(y, x2) ? P.base[y][x2] : ground;
+  };
+  let best: ((r: number, c: number) => number) | null = null, cost = Infinity;
+  const nr = v ? top - rows : 0, nc = h ? P.W - cols : 0, step = Math.max(1, Math.ceil(Math.sqrt(((nr + 1) * (nc + 1)) / 300)));
+  const far = Math.max(1, Math.ceil(Math.sqrt((rows * cols) / 500)));
+  for (let r0 = 0; r0 <= nr; r0 += step) for (let c0 = 0; c0 <= nc; c0 += step) {
+    if (h && v && ![[0, 0], [0, cols - 1], [rows - 1, 0], [rows - 1, cols - 1]].every(([a, b]) => inside(r0 + a, c0 + b))) continue;
+    const f = pick(r0, c0);
+    let bad = 0, all = 0;
+    for (let r = r0 - (rows >> 1); r < r0 + rows * 1.5; r += far) for (let c = c0 - (cols >> 1); c < c0 + cols * 1.5; c += far) if (inside(r, c)) { all++; if (f(r, c) !== P.base[r][c]) bad++; }
+    if (all && bad / all < cost) { cost = bad / all; best = f; }
+  }
+  return best ?? plain;
+}
+
 /** Hàng của hình mới có màu, bề rộng hoặc mũi nền khác hàng cũ tương ứng (bo 1×1 dời lẻ kim thì đổi giường). */
 function changedRows(P: Project, P2: Project, m: number[][], m2: number[][], top: number, dh: number, dc: number): Set<number> {
   const rows = new Set<number>(), from = Math.min(0, dc), to = Math.max(P2.W, P.W + dc);
@@ -162,11 +217,11 @@ function hemOf(P: Project, ground: number): number {
   return n < P.H / 3 ? n + 3 : 0;
 }
 
-/** Các bước dời [hàng, kim] đưa hoa văn nền về trùng chính nó, gần trước xa sau. Rỗng nếu nền không lặp đều. */
-function latticeOf(P: Project, ground: number, top: number): [number, number][] {
+/** Nhịp lặp của hoa văn nền: h = dời ngang, v = dời dọc (có thể so le); null = chiều đó không lặp. */
+function beatOf(P: Project, ground: number, top: number): { h: [number, number] | null; v: [number, number] | null } {
   const cells: [number, number, number][] = [];
   for (let r = 0; r < top; r++) for (let c = 0; c < P.W; c++) if (P.mask[r][c] && P.base[r][c] !== ground) cells.push([r, c, P.base[r][c]]);
-  if (!cells.length) return [];
+  if (!cells.length) return { h: null, v: null };
   const step = Math.max(1, Math.floor(cells.length / 4000)), some = cells.filter((_, i) => i % step === 0);
   // tỷ lệ mũi hoa văn gặp đúng màu của nó sau khi dời
   const score = (dr: number, dc: number) => {
@@ -182,6 +237,12 @@ function latticeOf(P: Project, ground: number, top: number): [number, number][] 
   const MIN = 4, range = (n: number) => Array.from({ length: Math.max(0, n - MIN) }, (_, i) => i + MIN);
   const h = best(range(Math.floor(P.W / 2)).map((d) => [0, d]));
   const v = best(range(Math.floor(top / 2)).flatMap((d): [number, number][] => (h ? [[d, 0], [d, Math.round(h[1] / 2)]] : [[d, 0]])));
+  return { h, v };
+}
+
+/** Các bước dời [hàng, kim] đưa hoa văn nền về trùng chính nó, gần trước xa sau. Rỗng nếu nền không lặp đều. */
+function latticeOf(P: Project, ground: number, top: number): [number, number][] {
+  const { h, v } = beatOf(P, ground, top);
   const out: [number, number][] = [];
   for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) if ((i || j) && (!i || v) && (!j || h)) out.push([i * (v?.[0] ?? 0), i * (v?.[1] ?? 0) + j * (h?.[1] ?? 0)]);
   return out.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));

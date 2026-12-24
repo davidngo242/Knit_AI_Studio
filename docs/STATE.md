@@ -39,7 +39,7 @@ Test gần nhất: `pytest -q` 1270 pass, 2 skip, 1 xfail (24/12); G1-EVAL 20/20
 
 ## Dọn tài liệu (24/12)
 
-Spec A1, A3, B1, B2, B4, hướng dẫn trong app, `ky-thuat/04` và README đã khớp app (bản 2.82). Chờ David duyệt: ngừng cập nhật prototype; danh sách xóa, gộp ở artifact, thư mục chung, Drive và `docs/` (luồng "Dọn tài liệu cũ, cập nhật prototype"). Chưa xóa gì.
+Spec A1, A3, B1, B2, B4, hướng dẫn trong app, `ky-thuat/04` và README đã khớp app (bản 2.82). David 24/12: giữ lại, chưa xóa gì; trang online Spec BA KnitAI không dùng, tạm không cập nhật. Danh sách dọn để tra sau: https://claude.ai/artifact/BxbYUrbf83j8C8ahoVwc17.
 
 ## Việc tiếp theo
 

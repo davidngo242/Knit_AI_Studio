@@ -68,6 +68,9 @@ export function lab(r: number, g: number, b: number): [number, number, number] {
 }
 const hex = (c: number[]) => '#' + c.map(v => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, '0')).join('');
 
+const TINY = .003;          // mảng nhỏ hơn tỷ lệ này của khung thì gộp; để cao hơn thì mất mắt, cúc áo
+const SEED_OUTLIERS = .002; // bỏ qua chừng này điểm lạc màu nhất khi gieo màu
+
 function kmeans(L: Float32Array, n: number, k: number) { // gieo điểm xa nhất, rồi lặp
   const at = (i: number) => [L[i * 3], L[i * 3 + 1], L[i * 3 + 2]], d2 = (a: number[], b: number[]) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
   const step = Math.max(1, n / 9000 | 0), C = [at(0)];
@@ -75,7 +78,7 @@ function kmeans(L: Float32Array, n: number, k: number) { // gieo điểm xa nh�
     const ds: [number, number][] = [];
     for (let i = 0; i < n; i += step) { const p = at(i); ds.push([Math.min(...C.map(c => d2(c, p))), i]); }
     ds.sort((a, b) => b[0] - a[0]);
-    C.push(at(ds[ds.length * .01 | 0][1]));
+    C.push(at(ds[ds.length * SEED_OUTLIERS | 0][1]));
   }
   for (let it = 0; it < 14; it++) {
     const s = C.map(() => [0, 0, 0, 0]);
@@ -100,20 +103,20 @@ function segment(rgb: Float32Array, W: number, H: number, maxColors: number) {
   for (let i = 0; i < n; i++) { const p = lab(sm[i * 3], sm[i * 3 + 1], sm[i * 3 + 2]); L[i * 3] = p[0]; L[i * 3 + 1] = p[1]; L[i * 3 + 2] = p[2]; }
   let bg = 0, km = kmeans(L, n, 1);
   const solve = () => {
-    km = kmeans(L, n, maxColors + 2);
+    km = kmeans(L, n, maxColors + 4);
     // gộp cụm gần nhau hoặc quá nhỏ
     const map = km.C.map((_, i) => i), size = km.cnt.slice(), C = km.C.map(c => c.slice());
     for (;;) {
       const live = C.map((_, i) => i).filter(i => map[i] === i && size[i]);
       let best = null;
       for (const a of live) for (const b of live) if (a < b) {
-        const d = Math.hypot(...C[a].map((v, k) => v - C[b][k])), tiny = Math.min(size[a], size[b]) < n * .012;
+        const d = Math.hypot(...C[a].map((v, k) => v - C[b][k])), tiny = Math.min(size[a], size[b]) < n * TINY;
         const cost = tiny ? d * .25 : d;
         if (!best || cost < best[0]) best = [cost, a, b];
       }
       if (!best || (best[0] > 15 && live.length <= maxColors + 1)) break;
       const [, a, b] = best, t = size[a] + size[b];
-      C[a] = C[a].map((v, k) => size[a] >= size[b] ? (size[b] < n * .012 ? v : (v * size[a] + C[b][k] * size[b]) / t) : (size[a] < n * .012 ? C[b][k] : (v * size[a] + C[b][k] * size[b]) / t));
+      C[a] = C[a].map((v, k) => size[a] >= size[b] ? (size[b] < n * TINY ? v : (v * size[a] + C[b][k] * size[b]) / t) : (size[a] < n * TINY ? C[b][k] : (v * size[a] + C[b][k] * size[b]) / t));
       size[a] = t; size[b] = 0;
       for (let i = 0; i < map.length; i++) if (map[i] === b) map[i] = a;
     }

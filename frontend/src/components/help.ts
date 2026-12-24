@@ -31,8 +31,8 @@ export const HELP: Record<Route, { t: string; p: string; c: string[]; ai: string
   },
   studio: {
     t: "Studio",
-    p: "Chỉnh lưới mũi. Cơ bản: AI tự kiểm, chỉnh màu/thanh trượt, kéo thả mẫu con. Chuyên sâu: sửa từng mũi bằng mã 0–255 như KnitPaint.",
-    c: ["Thanh trên: trạng thái lưu, chế độ, 5 kiểu xem, thu phóng, Lưu, Xuất xưởng.", "Cột công cụ: bút, tô vùng, hút, kéo; hoàn tác/làm lại.", "Bảng phải: Chỉnh nhanh, Cấu hình, Kết quả kiểm, Soi mũi."],
+    p: "Vẽ và sửa ngay trên miếng vải. Cơ bản: vẽ, tô, thêm hoa văn, phần mềm tự kiểm. Chuyên sâu: sửa từng mũi bằng mã 0–255 như KnitPaint.",
+    c: ["Trên: tên áo, 5 bước, Lưu, Tiếp. Nút ba chấm: Xuất xưởng, đổi nền, phím tắt.", "Trái: Vẽ, Tô, Hoàn tác, Thêm (lấy màu, kéo, mẫu dệt, hoa văn).", "Trên vải: đổi Cơ bản/Chuyên sâu, 5 kiểu xem, Tùy chỉnh.", "Dưới vải: các mảnh của áo và cuộn len; Thêm sợi để thêm màu.", "Bảng phải: hiện khi chọn một hình, và ở bước Cách dệt, Kiểm tra."],
     ai: ["Kiểm lỗi (sợi dài mặt sau, mũi bắt sợi liền nhau, số màu/hàng, bo) do phần mềm làm sau mỗi lần sửa.", "Nút “AI giải thích” hỏi module AI vì sao lỗi và cách sửa; AI chỉ giải thích, không tự sửa lưới.", "“Tự chèn mũi bắt sợi” là luật chia đều của engine, không phải AI."],
     o: ["Bảng mã KnitPaint thật của xưởng.", "Ai được vào chế độ Chuyên sâu."],
   },

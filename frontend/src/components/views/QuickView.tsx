@@ -11,19 +11,22 @@ import QuickStage, { type Shot } from "../garment/QuickStage";
 import SampleRack from "../library/SampleRack";
 import { go, useApp, vn } from "../store";
 import { errorText, saveDrawnMotif } from "@/lib/api";
+import { planOfGarment, useServerCheck } from "../useServerCheck";
 import { useLang } from "@/lib/i18n";
+import { datText } from "@/lib/i18n/dat";
 import { readDraft, removeDraft, writeDraft } from "@/lib/knit/drafts";
-import { StaleError } from "@/lib/knit/keep";
+import { oldWay, StaleError } from "@/lib/knit/keep";
 import { fillPins, pinned } from "@/lib/knit/pins";
 import { BODY_SIZES } from "@/lib/garment/body";
 import { neckText } from "@/lib/knit/checks";
 import { BUILTIN, dropBelowNeck, fitOf, neckLoss } from "@/lib/garment/garment";
-import { collarDoc, inspect, pieceDoc } from "@/lib/garment/fabric";
+import { collarDoc, inspect, pieceDoc, type Fabric } from "@/lib/garment/fabric";
 import { copyGarment, isSaved, saveGarment } from "@/lib/garment/kho";
 import { isSynced, openWorn, specOf } from "@/lib/garment/link";
 import { claimProject } from "@/lib/knit/lock";
 import { KEYS, NECK_STYLES, kindOf, loadSet, neckOf, neckStyle, type PieceSet } from "@/lib/garment/pieces";
 import { DRAWN, colorsOf, drawn, freshQuick, pictureOf, place, quickStarted, reach, readSaid, recolor, wearPalette, withNeckKind, type Quick, type QuickStep, type Unsaved } from "@/lib/garment/quick";
+import { mergeParts, tally } from "@/lib/garment/verdict";
 import type { Garment, GarmentSpec, Item, Sex, VecMotif } from "@/lib/garment/types";
 
 const STEPS: [QuickStep, string][] = [[1, "Chọn áo"], [2, "Chọn hình"], [3, "Đổi màu"], [4, "Mặc thử"]];
@@ -110,25 +113,27 @@ function Flow({ q, g, setQ, want }: { q: Quick; /** Áo kèm mật độ của h
   const tint = (fn: (q: Quick) => Quick) => { setBefore((l) => [...l.slice(-19), q]); up(fn); };
 
   /* ---------- bước 4: kiểm bằng đúng bộ luật của Studio ---------- */
-  const [found, setFound] = useState<{ g: Garment; err: number; warn: number } | null>(null);
+  const [found, setFound] = useState<{ g: Garment; parts: Fabric[] } | null>(null);
   useEffect(() => {
     if (step !== 4 || !loaded) return;
     let off = false;
     const G = gauges[g.gauge], { set, spec } = loaded;
     const run = async () => {
-      let err = 0, warn = 0;
+      const parts: Fabric[] = [];
       for (const k of [...KEYS, "collar" as const]) {
         await new Promise((r) => setTimeout(r)); // nhường màn hình giữa hai mảnh
         if (off) return;
         const d = k === "collar" ? collarDoc(g, set, G, t) : pieceDoc(g, k, spec, set, G, null, t);
-        for (const i of d ? inspect(k, d, G, t).found : []) if (i.l === "err") err++; else if (i.l === "warn") warn++;
+        if (d) parts.push(inspect(k, d, G, t));
       }
-      if (!off) setFound({ g, err, warn });
+      if (!off) setFound({ g, parts });
     };
     const tm = setTimeout(() => { run().catch((e) => { if (!off) setErr(errorText(e, t, t("Không kiểm được áo"))); }); }, 400);
     return () => { off = true; clearTimeout(tm); };
   }, [step, g, loaded, gauges, t]);
-  const verdict = found?.g === g ? found : null;
+  const plan = useMemo(() => (step === 4 && found?.g === g ? planOfGarment(g, found.parts, gauges[g.gauge]) : null), [step, found, g, gauges]);
+  const server = useServerCheck(plan, online);
+  const verdict = useMemo(() => (plan && found && server.out ? tally(mergeParts(found.parts, server.out, t, lang, oldWay())) : null), [plan, found, server.out, t, lang]);
   const move = useCallback((d: Partial<Item>) => up((o) => ({ ...o, g: { ...o.g, items: o.g.items.map((i) => ({ ...i, ...d })) } })), [up]);
   const small = useMemo(() => { if (!set || !pic || pic.m.kind !== "photo") return null; const f = fitOf(pic.m, pic.it.scale, set); return f.ok ? null : f; }, [set, pic]);
   const cuts = useMemo(() => (set ? neckLoss(g, set) : []), [g, set]);
@@ -253,9 +258,9 @@ function Flow({ q, g, setQ, want }: { q: Quick; /** Áo kèm mật độ của h
             <button className="btn" disabled={busy} onClick={() => hand("ao-3d")}><Icon n="shirt" />{t("Thêm hình, xuất cả áo")}</button>
             <button className="btn" disabled={busy} onClick={() => hand("studio")}><Icon n="pen" />{t("Sửa từng mũi ở Studio")}</button>
           </div>}
-          {step === 4 && <p className="qk-check" role="status">{!verdict ? <><span className="spin" />{t("Đang kiểm xem dệt được không…")}</>
-            : verdict.err ? <><span className="pill err">{t("Chưa dệt được")}</span>{t("Còn {n} lỗi. Bấm Chi tiết để xem chỗ cần sửa.", { n: verdict.err })}</>
-            : verdict.warn ? <><span className="pill warn">{t("Thợ cần xem")}</span>{t("{n} chỗ cần thợ xem trước khi dệt.", { n: verdict.warn })}</>
+          {step === 4 && <p className="qk-check" role="status">{server.err ? <><span className="pill warn">{t("Chưa kiểm")}</span>{datText(server.err, lang)}</> : !verdict ? <><span className="spin" />{t("Đang kiểm xem dệt được không…")}</>
+            : verdict.bad ? <><span className="pill err">{t("Chưa dệt được")}</span>{t("Còn {n} lỗi. Bấm Chi tiết để xem chỗ cần sửa.", { n: verdict.bad })}</>
+            : verdict.look ? <><span className="pill warn">{t("Thợ cần xem")}</span>{t("{n} chỗ cần thợ xem trước khi dệt.", { n: verdict.look })}</>
             : <><span className="pill ok">{t("Đạt kiểm tra")}</span></>}</p>}
         </div>
       </div>}

@@ -959,11 +959,11 @@ table.loc tbody tr{cursor:pointer}table.loc tbody tr:hover{background:var(--acce
 .a3-cards .dots{image-rendering:pixelated}
 .a3-cards small{color:var(--muted);overflow-wrap:anywhere}
 .a3-finds{display:grid;gap:6px;margin:0;padding:0;list-style:none}
-.a3-finds button,.a3-finds .row0{width:100%;display:grid;gap:3px;padding:8px 10px;text-align:left;border:1px solid var(--warn-border);border-radius:var(--r-m);background:var(--warn-soft);font-size:var(--t-sm);line-height:1.35}
+.a3-finds .row0{width:100%;display:grid;gap:3px;padding:8px 10px;text-align:left;border:1px solid var(--warn-border);border-radius:var(--r-m);background:var(--warn-soft);font-size:var(--t-sm);line-height:1.35}
 .a3-finds .err{border-color:var(--err-border);background:var(--err-soft)}.a3-finds .info{border-color:var(--info-border);background:var(--info-soft)}
-.a3-finds button:hover{border-color:var(--accent)}
+.a3-finds .btn:hover{border-color:var(--accent)}
 .a3-finds .a3-fix{display:inline-flex;width:auto;margin-top:6px;border-color:var(--line);background:var(--surface)}
-.a3-finds .row0 .btn{display:inline-flex;width:auto;justify-self:start;margin-top:3px;border-color:var(--line);background:var(--surface)}
+.a3-finds .row0 .btn{justify-self:start;margin-top:3px;border-color:var(--line);background:var(--surface)}
 .a3-parts{display:grid;gap:6px;margin:0 0 14px;padding:0;list-style:none;font-size:var(--t-md)}
 .modal .a3-parts~.field{margin-bottom:12px}
 .a3-parts li{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:6px}
@@ -1079,3 +1079,6 @@ select.input.sm{width:auto}
 .qk-done{display:grid;gap:10px}.qk-done .btn{justify-content:flex-start;min-height:46px}.qk-done .block{margin:0 0 4px}
 .qk-check{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0;font-size:var(--t-sm);color:var(--muted)}
 @container (max-width:860px){.qk-grid{grid-template-columns:minmax(0,1fr);overflow:auto}.a3-stage.qk-stage{height:56vh;min-height:340px}.qk-side{overflow:visible}.qk-shirts{grid-template-columns:repeat(2,minmax(0,1fr))}.qk-shirts img{height:200px;object-fit:contain;flex:none}}
+.a3-where{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px}
+.a3-finds .a3-where .btn{margin:0;padding:4px 8px}
+.signbox details{margin-top:2px}.signbox details summary{cursor:pointer;font-weight:600}.signbox details ul{margin:4px 0 0;padding-left:18px}

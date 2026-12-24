@@ -5,6 +5,7 @@
 import type { ReactNode } from "react";
 import { useLang } from "@/lib/i18n";
 import type { Issue } from "@/lib/knit/checks";
+import { PLAIN } from "@/lib/knit/plain";
 import type { Region } from "@/lib/knit/spots";
 import Icon from "./Icon";
 import InfoTip from "./InfoTip";
@@ -12,16 +13,6 @@ import InfoTip from "./InfoTip";
 export type Tone = "ok" | "warn" | "err" | "wait";
 export interface ReviewItem { key: string; it: Issue }
 
-/** Câu đời thường cho từng luật; luật không có ở đây thì dùng nguyên câu của bộ kiểm. */
-const PLAIN: Record<string, string> = {
-  float: "Mặt trong có đoạn sợi thả dài, mặc vào dễ vướng tay. Để phần mềm ghim sợi lại bằng nút bên dưới.",
-  float_front: "Hoa văn nằm trên phần bo, sợi màu khác chạy ngang phía trước nên có thể lộ ra mặt phải. Dời hoa văn khỏi bo, hoặc giữ nguyên nếu chấp nhận được.",
-  gap: "Sợi chạy ngang qua chỗ trống rộng, như khe cổ. Nhờ thợ máy xem trước khi chạy.",
-  k11: "Cò kéo sợi đi xa qua chỗ trống, như khe cổ. Nhờ thợ máy xem trước khi chạy.",
-  narrow_fast: "Mép áo bớt kim dày quá, dệt ra dễ ngắn hơn số tính. Tăng chiều cao đoạn giảm (sâu cổ, cao mũ tay, cao nách), hoặc giữ nguyên nếu thợ đồng ý.",
-  rib_multiple: "Số kim không chia hết theo gân của bo nên hai mép không đều. Đổi bề rộng mảnh vài kim.",
-  tuck_adjacent: "Hai mũi bắt sợi nằm sát nhau, vải dễ bị thủng. Đổi một trong hai mũi ở bước Cách dệt, chế độ Chuyên sâu.",
-};
 const ruleOf = (it: Issue) => it.rule ?? it.check ?? "";
 
 /** Hình mặt vải phóng to cho lỗi hay gặp. */

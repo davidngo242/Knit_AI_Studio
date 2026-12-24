@@ -7,6 +7,10 @@ import { MACHINES } from "@/lib/knit/constants";
 import { ONE_SIZE, oldWay } from "@/lib/knit/keep";
 import { packageOfDoc } from "@/lib/knit/package";
 import { programOfDoc, sizeOfDoc } from "@/lib/knit/program";
+import { packageOf, type Fabric } from "@/lib/garment/fabric";
+import { isSaved } from "@/lib/garment/kho";
+import { programOfGarment } from "@/lib/garment/program";
+import type { Garment } from "@/lib/garment/types";
 import type { Doc, GaugeInfo, GridResult, Kept } from "@/lib/knit/types";
 
 /** Bản sắp xuất. `stored`: mã mẫu khi bản đang mở đúng là bản đã lưu, kiểm và xuất thẳng từ hồ sơ. */
@@ -30,13 +34,20 @@ export function planOfDoc(doc: Pick<Doc, "P" | "set" | "edits" | "sedits" | "ser
   };
 }
 
+/** Bản sắp xuất của cả áo, dùng chung cho tab Cách dệt, Từng bước và màn Xuất cả áo. */
+export const planOfGarment = (g: Garment, parts: Fabric[], G: GaugeInfo): ExportPlan => ({
+  stored: isSaved(g) && g.rev ? g.sid! : null, id: g.sid ?? null, kind: "garment", name: g.name.trim() || "Áo 3D", size: g.size,
+  program: { ...programOfGarment(g, parts, G), carriers: carriersFor(g, g.sid) }, old: () => parts.map((p) => packageOf(p, g, "", MACHINES[0].id)),
+});
+
 async function ask(p: ExportPlan): Promise<CheckedProgramPiece[]> {
   if (oldWay()) return (await checkPackages(p.old())).pieces.map((x, i) => ({ ...x, id: String(i), signed: null, carriers: p.old()[i].palette.map((_, k) => k + 1) }));
   return (await (p.stored ? checkProgram(p.stored, pickOf(p)) : tryProgram({ project_id: p.id, kind: p.kind, name: p.name.trim().slice(0, 120) || "KnitAI", size: p.size || ONE_SIZE, program: p.program }))).pieces;
 }
 
+export interface ServerCheck { checking: boolean; out: CheckedProgramPiece[] | null; err: string }
 /** Kết quả kiểm quyết định của máy chủ cho đúng các mảnh sắp xuất. `plan` phải giữ nguyên tham chiếu khi mẫu không đổi; null = chưa cần kiểm. `wait`: chờ ngừng sửa bấy nhiêu ms rồi mới hỏi. */
-export function useServerCheck(plan: ExportPlan | null, online: boolean | null, wait = 0): { checking: boolean; out: CheckedProgramPiece[] | null; err: string } {
+export function useServerCheck(plan: ExportPlan | null, online: boolean | null, wait = 0): ServerCheck {
   const t = useT();
   const [res, setRes] = useState<{ plan: ExportPlan; out: CheckedProgramPiece[] | null; err: string } | null>(null);
   useEffect(() => {

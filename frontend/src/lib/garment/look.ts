@@ -17,7 +17,7 @@ import type { GarmentScene } from "./scene";
 import type { Garment, NeckKind, PieceKey } from "./types";
 
 /** Tăng số này khi hình 3D của áo đổi để ảnh đã cất được dựng lại. */
-export const LOOK_V = 2;
+export const LOOK_V = 3;
 
 export interface Look {
   g: Garment;
@@ -115,13 +115,13 @@ async function run<T>(mode: IDBTransactionMode, op: (s: IDBObjectStore) => IDBRe
 export const lookKey = (rows: ProjectSummary[]) => (rows.length > 1 ? "kit:" + kitOf(rows[0].tags)!.kit : rows[0].id);
 export const lookStamp = (rows: ProjectSummary[]) => [LOOK_V, rows.length, Math.max(...rows.map((r) => r.updated))].join(":");
 
-export async function keptAt(key: string, stamp: string): Promise<Kept | null> {
+async function keptAt(key: string, stamp: string): Promise<Kept | null> {
   const had = mem.get(key) ?? ((await run("readonly", (s) => s.get(key)).catch(() => undefined)) as Kept | undefined);
   if (had?.stamp !== stamp) return null;
   mem.set(key, had);
   return had;
 }
-export function keepAt(key: string, stamp: string, url: string | null, own: boolean): Kept {
+function keepAt(key: string, stamp: string, url: string | null, own: boolean): Kept {
   const kept = { stamp, url, own };
   mem.set(key, kept);
   void run("readwrite", (s) => s.put(kept, key)).catch(() => undefined);

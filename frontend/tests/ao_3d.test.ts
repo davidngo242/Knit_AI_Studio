@@ -153,6 +153,21 @@ test("Hình có sẵn: hình nào cũng ra mũi ở 7G và 12G; kẻ sọc chạ
   }
 });
 
+test("Đọc ảnh giữ được chi tiết nhỏ khác màu, kể cả khi bóng đổ một bên", () => {
+  const W = 600, H = 600, cols = [[240, 236, 225], [30, 60, 120], [200, 40, 40]];
+  for (const dark of [0, .5]) {
+    const data = new Uint8ClampedArray(W * H * 4);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const eye = Math.hypot(x - 230, y - 250) < 22, body = Math.hypot(x - 300, y - 300) < 190, l = 1 - dark * (x / W) + (((x * 7 + y * 13) % 11) / 11 - .5) * .08;
+      for (let q = 0; q < 3; q++) data[(y * W + x) * 4 + q] = cols[eye ? 2 : body ? 1 : 0][q] * l;
+    }
+    const m = readPhoto({ width: W, height: H, data }, [[0, 0], [W, 0], [W, H], [0, H]], 20, 20, 2)!;
+    assert.equal(m.layers.length, 2, `bóng ${dark}`);
+    const wide = m.layers.map((l) => { const xs = l.loops.flat().map((p) => p[0]); return Math.max(...xs) - Math.min(...xs); }).sort((a, b) => a - b);
+    assert.ok(Math.abs(wide[0] - 44 / 30) < .3, `mắt rộng ${wide[0]} cm`);
+  }
+});
+
 test("Đọc ảnh chụp nghiêng, ánh sáng lệch: hình ra khớp bản gốc trên 90%", () => {
   const W = 640, H = 520, tim = BUILTIN[3], data = new Uint8ClampedArray(W * H * 4), pxcm = 40, cols = [[142, 36, 48], [239, 230, 210]];
   const true_ = rasterize(tim, 200, 200, 1, 40, 40).cells; // 40 điểm ảnh / cm

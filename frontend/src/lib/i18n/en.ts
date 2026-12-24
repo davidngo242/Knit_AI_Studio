@@ -2031,7 +2031,8 @@ export const EN: Record<string, string> = {
   "Ghi kết quả": "Record result",
   // Áo 3D: bo cổ, người mặc, công cụ xem
   "Đơn vị cm. Theo TCVN 5782:2009 và bảng size bán lẻ ở Việt Nam.": "In cm. Based on TCVN 5782:2009 and Vietnamese retail size charts.",
-  "Bo cổ là dải bo một màu: đổi cao cổ và màu ở bảng bên phải": "The collar is a one-color rib band: change its height and color in the panel on the right",
+  "Hoa văn ở bo cổ ({n} mũi) không hiện trên áo 3D, vẫn còn ở Studio.": "The pattern on the collar ({n} stitches) isn't shown on the 3D garment; it is still in Studio.",
+  "“{name}” đã lưu ở Studio khác với áo đang mở.\n\nOK: lấy theo áo.\nHủy: mở bản đã lưu.": "“{name}” saved in Studio differs from the open garment.\n\nOK: use the garment.\nCancel: open the saved one.",
   "Chân cổ": "Neck base",
   "Chân cổ {n}": "Neck {n}",
   "Ngực": "Chest",

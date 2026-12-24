@@ -17,7 +17,8 @@ import { BODY_SIZES } from "@/lib/garment/body";
 import { BUILTIN, fitOf } from "@/lib/garment/garment";
 import { collarDoc, inspect, pieceDoc } from "@/lib/garment/fabric";
 import { copyGarment, isSaved, saveGarment } from "@/lib/garment/kho";
-import { isSynced, openPiece, specOf } from "@/lib/garment/link";
+import { isSynced, openWorn, specOf } from "@/lib/garment/link";
+import { claimProject } from "@/lib/knit/lock";
 import { KEYS, NECK_STYLES, kindOf, loadSet, neckOf, neckStyle, type PieceSet } from "@/lib/garment/pieces";
 import { DRAWN, PALETTES, drawn, dye, freshQuick, pictureOf, place, quickStarted, reach, readSaid, recolor, withNeckKind, type Quick, type QuickStep, type Unsaved } from "@/lib/garment/quick";
 import type { Garment, GarmentSpec, Item, Sex, VecMotif } from "@/lib/garment/types";
@@ -151,7 +152,7 @@ function Flow({ q, g, setQ, want }: { q: Quick; /** Áo kèm mật độ của h
     if (to === "studio" && app.dirty && app.doc && !isSynced(app.doc) && !window.confirm(t("Mẫu đang mở ở Studio có thay đổi chưa lưu. Bỏ thay đổi và mở mảnh này?"))) return;
     setBusy(true);
     try {
-      if (to === "studio") { const { doc } = await openPiece(g, "front", gauges[g.gauge], null, t); app.setDoc(doc); app.setDirty(true); app.setSavedAt(null); }
+      if (to === "studio") { const d = await openWorn(g, "front", gauges, app.doc, true, t, (m) => window.confirm(m)); if (d.row && d.row.id !== app.doc?.serverId && !(await claimProject(d.row.id, t))) { setBusy(false); return; } app.setDoc(d.doc); app.setDirty(d.dirty); app.setSavedAt(null); }
       app.setGarment(g.name.trim() ? g : { ...g, name: autoName }); gone.current = true; await removeDraft("quick"); go(to);
     } catch (e) { setErr(errorText(e, t, t("Không mở được mẫu"))); setBusy(false); }
   };

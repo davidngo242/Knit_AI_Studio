@@ -2,10 +2,11 @@
    vector, đổi chỗ hoặc đổi màu thì cập nhật, vẽ khác đi thì chép từng mũi; ô sửa tay gom thành một lớp "Sửa tay ở Studio". */
 import { computeGrid, mergeMap } from "@/lib/knit/engine";
 import { defaultRatio } from "@/lib/knit/docio";
+import { kitOf } from "@/lib/knit/kitSet";
 import { placements, renderMotif } from "@/lib/knit/motif";
 import { blankProject } from "@/lib/knit/pieceShape";
 import { pinned } from "@/lib/knit/pins";
-import type { Doc, GaugeInfo, PlacedMotif, Project } from "@/lib/knit/types";
+import type { Doc, GaugeInfo, KitPart, PieceId, PlacedMotif, Project } from "@/lib/knit/types";
 import { gridKey, motifsOf, newId, packRows, paintMotifs, ratios, strayHand, wales } from "./garment";
 import { PIECE_NAME, partOf, specOfShape, type PieceSet } from "./pieces";
 import type { Garment, GarmentSpec, Item, PieceKey, Pt, VecMotif } from "./types";
@@ -17,7 +18,11 @@ export function keyOf(P: Pick<Project, "shape">): PieceKey | null {
 }
 
 const spare = (ground: string) => (parseInt(ground.slice(3, 5), 16) > 128 ? "#1f2f4a" : "#f4f1ea");
-const lean = (g: Garment): Garment => { const { stitch, saved, ...rest } = g; void stitch; void saved; return rest; };
+export const lean = (g: Garment): Garment => { const { stitch, saved, ...rest } = g; void stitch; void saved; return rest; };
+
+const FRONT: Partial<Record<string, PieceId>> = { v: "vneck", u: "uneck" };
+/** Loại mảnh ghi trên mẫu: thân của áo mặc định gọi đúng thân trước theo kiểu cổ, hay thân sau. */
+const pieceId = (key: PieceKey, part: KitPart, size: number): PieceId => (part.piece !== "body" ? part.piece : key === "back" ? "back" : FRONT[part.reqs[size].neck ?? ""] ?? "body");
 
 /** Mở một mảnh của áo ở Studio, theo mật độ và ngưỡng của áo. `prev`: mẫu đang mở, để giữ tên, khách, mã lưu trong thư viện nếu vẫn là mảnh đó. */
 export function toStudio(g: Garment, key: PieceKey, spec: GarmentSpec, set: PieceSet, now: GaugeInfo, prev: Doc | null, t: (s: string) => string): Doc {
@@ -26,7 +31,7 @@ export function toStudio(g: Garment, key: PieceKey, spec: GarmentSpec, set: Piec
   const colors = pal.length < 2 ? [...pal, spare(pal[0])] : pal;
   const same = prev?.P.garment?.id === g.id && prev.P.gauge === g.gauge && keyOf(prev.P) === key && prev.P.shape?.sizes[prev.P.shape.size] === g.size ? prev : null;
   const P = blankProject({
-    name: same?.P.name ?? `${g.name} · ${t(PIECE_NAME[key])} · ${g.size}`.slice(0, 120), customer: same?.P.customer ?? "", gauge: G, piece: part.piece, rib: "hem", pal: colors, out,
+    name: same?.P.name ?? `${g.name} · ${t(PIECE_NAME[key])} · ${g.size}`.slice(0, 120), customer: same?.P.customer ?? "", gauge: G, piece: pieceId(key, part, size), rib: "hem", pal: colors, out,
     shape: { part: part.id, size, sizes: spec.sizes, parts: spec.parts }, origin: "Áo 3D",
   });
   P.motifs = motifs;
@@ -62,7 +67,7 @@ export function fromStudio(doc: Doc, set: PieceSet, into: Garment | null, t: (s:
   const ground = sentGround >= 0 && count[sentGround] ? sentGround : count.reduce((b, n, i) => (n > (count[b] ?? 0) ? i : b), 0);
   const hex = (v: number) => (mm[v] === ground ? "" : P.pal[mm[v]].toLowerCase());
 
-  const cur: Garment = linked && into?.id === linked.id ? into : linked ? { ...linked } : { v: 1, id: newId("ao"), name: P.name.split(" · ")[0], size: "", sex: "nu", body: "M", gauge: P.gauge, ground: "", items: [], lib: {} };
+  const cur: Garment = linked && into?.id === linked.id ? into : linked ? { ...linked } : { v: 1, id: kitOf(doc.tags)?.kit ?? newId("ao"), name: P.name.split(" · ")[0], size: "", sex: "nu", body: "M", gauge: P.gauge, ground: "", items: [], lib: {} };
   const at: Garment = { ...(linked ?? cur), gauge: P.gauge, size: shape.sizes[shape.size] };
   const sent = new Map(linked ? motifsOf(at, key, set).motifs.map((m) => [m.id, m]) : []), replaced = strayHand(cur, key, gridKey(paintMotifs(set.out[key], [...sent.values()]), W)), sentPal = linked ? motifsOf(at, key, set).pal : [];
   const lib = { ...cur.lib }, half = wales(set.out[key], set) / 2;
@@ -127,7 +132,8 @@ export function fromStudio(doc: Doc, set: PieceSet, into: Garment | null, t: (s:
 
   const live = new Set(items.map((i) => i.src));
   for (const id of Object.keys(lib)) if (!live.has(id) && lib[id].kind !== "photo") delete lib[id];
-  const garment: Garment = { ...cur, gauge: P.gauge, size: at.size, spec, ground: P.pal[ground].toLowerCase(), items, lib, pins: { ...cur.pins, ...(P.pins && { [P.gauge]: P.pins[P.gauge] }) }, stitch: { ...cur.stitch } };
+  const hexGround = P.pal[ground].toLowerCase(); // nền không đổi ở Studio thì giữ màu áo đang mở, có thể vừa đổi ở màn 3D
+  const garment: Garment = { ...cur, gauge: P.gauge, size: at.size, spec, ground: hexGround === linked?.ground.toLowerCase() ? cur.ground : hexGround, items, lib, pins: { ...cur.pins, ...(P.pins && { [P.gauge]: P.pins[P.gauge] }) }, stitch: { ...cur.stitch } };
   const face = doc.set.back ?? "float"; // kiểu mặt sau là của cả áo: đổi ở Studio thì cả áo đổi theo
   if (face !== (linked?.back ?? "float")) garment.back = face;
   if (doc.sedits.length) garment.stitch![key] = { key: gridKey(paintMotifs(set.out[key], motifsOf(garment, key, set).motifs), W), sedits: doc.sedits }; else delete garment.stitch![key];

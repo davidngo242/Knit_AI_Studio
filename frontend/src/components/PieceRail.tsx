@@ -9,6 +9,7 @@ import { pieceOf } from "@/lib/knit/constants";
 import { docFromRecord } from "@/lib/knit/docio";
 import { computeGrid } from "@/lib/knit/engine";
 import { isBand, kitOf, kitQuery, newPiece, openPart, savedParts, type PieceSource } from "@/lib/knit/kitSet";
+import { isSynced, openPiece, sendWorn, wornKey, wornPart } from "@/lib/garment/link";
 import { densityOf, pinned } from "@/lib/knit/pins";
 import { thumbDataUrl } from "@/lib/knit/render";
 import type { Doc, GaugeInfo, GridResult, KitPart, PieceShape } from "@/lib/knit/types";
@@ -29,7 +30,7 @@ export default function PieceRail({ doc, shape, g, G, busy, onPick }: {
   busy: string | null; onPick: (part: string) => void;
 }) {
   const { t } = useLang();
-  const { online, gauges } = useApp();
+  const { online, gauges, garment } = useApp();
   const { P, set, sedits, serverId, rev } = doc, kit = kitOf(doc.tags)?.kit, size = shape.size;
 
   const [rows, setRows] = useState<{ kit: string; rows: ProjectSummary[] } | null>(null);
@@ -62,12 +63,27 @@ export default function PieceRail({ doc, shape, g, G, busy, onPick }: {
     if (outs?.ask !== ask) return;
     let alive = true;
     const tm = setTimeout(async () => {
+      if (P.garment) { // mảnh của áo 3D: đúng bản sẽ mở ra, kể cả phần đang sửa ở mảnh này
+        const live = garment?.id === P.garment.id, now = gauges[P.gauge];
+        let g3 = live ? garment : P.garment;
+        if (wornKey(P) && !(live && isSynced(doc))) g3 = await sendWorn(doc, g3, now, t).then((r) => r.garment, () => g3);
+        for (const p of shape.parts) {
+          const key = wornPart(p, size);
+          if (!key || p.id === shape.part || (key === "collar" && saved.has(p.id))) continue;
+          await new Promise((ok) => setTimeout(ok));
+          if (!alive) return;
+          const d = await openPiece({ ...g3, size: shape.sizes[size] }, key, gauges[g3.gauge], null, t).then((r) => r.doc, () => null);
+          if (!alive || !d) continue;
+          const url = thumbDataUrl(d.P, computeGrid(d.P, d.set, d.edits, d.sedits), pinned(gauges[d.P.gauge], d.P.pins), THUMB);
+          setNext((m) => ({ ...m, [p.id]: url }));
+        }
+      }
       const from = await sourceFor({ P, set, sedits } as Doc, saved).catch(() => null);
       if (!from) return;
       const src: PieceSource = { P: from.P, set: from.set, sedits: [], k: computeGrid(from.P, from.set, [], []).k };
       for (const p of shape.parts) {
         const out = outs.by[p.id];
-        if (p.id === shape.part || saved.has(p.id) || !out || "error" in out) continue;
+        if (p.id === shape.part || saved.has(p.id) || (P.garment && wornPart(p, size)) || !out || "error" in out) continue;
         await new Promise((ok) => setTimeout(ok));
         if (!alive) return;
         const G2 = pinned(gauges[p.gauge], P.pins), made = newPiece(src, p, out, G2, "");
@@ -76,13 +92,14 @@ export default function PieceRail({ doc, shape, g, G, busy, onPick }: {
       }
     }, 500);
     return () => { alive = false; clearTimeout(tm); };
-  }, [outs, ask, P, set, sedits, saved, shape, gauges]);
+  }, [outs, ask, doc, P, set, sedits, saved, shape, size, gauges, garment, t]);
 
-  const picOf = (p: KitPart) => (p.id === shape.part ? own : saved.get(p.id)?.thumb || next[p.id]);
+  const worn = (p: KitPart) => !!P.garment && !!wornPart(p, size);
+  const picOf = (p: KitPart) => (p.id === shape.part ? own : (worn(p) && next[p.id]) || saved.get(p.id)?.thumb || next[p.id]);
   return (
     <nav className="prail" aria-label={t("Các mảnh của áo")}>
       {shape.parts.map((p) => {
-        const on = p.id === shape.part, drawn = on || saved.has(p.id), pic = picOf(p), name = t(p.n);
+        const on = p.id === shape.part, drawn = on || saved.has(p.id) || worn(p), pic = picOf(p), name = t(p.n);
         const say = t(on ? "{p}: đang mở" : drawn ? "{p}: đã vẽ, bấm để mở" : "{p}: chưa vẽ, bấm để mở", { p: name });
         return (
           <button key={p.id} type="button" className={drawn ? undefined : "new"} aria-current={on ? "true" : undefined} aria-label={say} title={say} disabled={!!busy} onClick={() => !on && onPick(p.id)}>
@@ -92,7 +109,7 @@ export default function PieceRail({ doc, shape, g, G, busy, onPick }: {
               {busy === p.id && <span className="spin" />}
               {!on && saved.has(p.id) && <i><Icon n="check" size={11} sw={3} /></i>}
             </span>
-            <span>{name}</span>
+            <span>{name}{(p.reqs[size].kind === "sleeve" || p.piece === "cuff") && " ×2"}</span>
           </button>
         );
       })}

@@ -1,6 +1,6 @@
 # Bản đồ tài liệu KnitAI Studio
 
-Cập nhật 22/12/2026 (giờ VN). Mỗi loại tri thức có **một nơi chính**; nơi khác chỉ trỏ tới, không chép lại.
+Cập nhật 24/12/2026 (giờ VN). Mỗi loại tri thức có **một nơi chính**; nơi khác chỉ trỏ tới, không chép lại.
 
 **Mở hằng ngày:** chỉ một trang, [Dash Knit](https://claude.ai/artifact/QSFsHwgX7TZVf8LoC4qSns) (David 22/12): đang ở đâu, việc tiếp theo, việc chờ anh. Các tài liệu dưới đây mở từ đó khi cần.
 
@@ -14,7 +14,7 @@ Cập nhật 22/12/2026 (giờ VN). Mỗi loại tri thức có **một nơi ch�
 | Spec BA + tiến độ | `spec-knit-ai-design.html` (nguồn chính) và trang spec online | Mục tiêu, phạm vi, yêu cầu và tiêu chí chấp nhận (A1–A4), quyết định (A5), tiến độ (B1–B5), khảo sát xưởng và UAT (P1–P5) |
 | User story, kịch bản, kế hoạch test | `sdlc/` | BA, test, QA, kịch bản người dùng |
 | Hướng dẫn sử dụng trong app | `huong-dan/ky-thuat.md` (nút "Tài liệu kỹ thuật" trong app, bản hẹp là "Kỹ thuật") | Giải thích cho thợ khi dùng app |
-| Thiết kế giao diện | `ui-ux/` | Mockup, phân tích yêu cầu UI |
+| Thiết kế giao diện | `ui-ux/` | Mockup và phân tích yêu cầu đợt 02/12 (chỉ còn là lịch sử; giao diện hiện hành: `frontend/`, spec A3) |
 
 ## 2. Tài liệu kỹ thuật (mới, nguồn chính cho tri thức kỹ thuật)
 

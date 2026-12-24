@@ -77,7 +77,7 @@ const COLOR = /* glsl */`
   if (!inside) diffuseColor.rgb *= 1. + .15 * knit * (1. - kNear) * smoothstep(.95, .99, mean.a) * (1. - uPlain);
   // sợi len không đều màu: chỗ đậm chỗ nhạt trên cả áo, xơ nhỏ khi nhìn gần
   kFuzz = fine.r;
-  diffuseColor.rgb *= 1. + ((soft.g - .5) * .16 + (fine.g - .5) * .1) * (1. - uPlain);
+  diffuseColor.rgb *= 1. + ((soft.g - .5) * .09 + (fine.g - .5) * .08) * (1. - uPlain);
   diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.3 + .02, fine.r * .5 * kNear * (1. - uPlain));
   diffuseColor.rgb *= 1. + .2 * wave * (1. - ribs) * smoothstep(.97, .85, mean.a) * (1. - uPlain);
 }

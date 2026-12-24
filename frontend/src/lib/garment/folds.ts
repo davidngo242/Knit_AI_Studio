@@ -1,5 +1,5 @@
-/* Nếp gấp và chỗ khuất sáng của áo đang mặc. Lưới mô phỏng thưa (2 cm) chỉ ra dáng áo; nếp nhỏ ở khuỷu tay, trên cổ tay, trên bo gấu,
-   dưới nách được đặt thêm ở đây lên lưới mịn. Chỉ để nhìn: không đổi mô phỏng, độ căng hay lưới mũi. */
+/* Nếp gấp và chỗ khuất sáng của áo đang mặc. Lưới mô phỏng thưa (2 cm) chỉ ra dáng áo; vài nếp mềm ở khuỷu tay, trên cổ tay,
+   trên bo gấu được đặt thêm ở đây lên lưới mịn. Chỉ để nhìn: không đổi mô phỏng, độ căng hay lưới mũi. */
 import type { Body } from "./body";
 import type { Panel, Sim } from "./cloth";
 import type { Fine } from "./surface";
@@ -14,8 +14,12 @@ export function noise(x: number, y: number, z: number): number {
   for (let q = 0; q < 8; q++) { const a = q & 1, b = (q >> 1) & 1, c = q >> 2; s += rnd(i + a, j + b, k + c) * (a ? u : 1 - u) * (b ? v : 1 - v) * (c ? w : 1 - w); }
   return s;
 }
-/** Sống nếp tròn, rãnh hẹp như vải len gập. */
-const ridge = (x: number) => Math.abs(Math.sin(Math.PI * x));
+/** Một nếp: tâm ở góc `phi` quanh người hoặc ống tay (rad) và độ cao `y` (cm), nghiêng `tilt` cm mỗi cm ngang, dài `len`, rộng `w`, nhô `a` (cm). */
+type Crease = [phi: number, y: number, tilt: number, len: number, w: number, a: number];
+/** Vải len dày nên nếp ít, to và mềm, chỉ ở chỗ vải thật sự dồn. Đặt tay từng nếp: sóng lặp đều trông như cao su nhăn. */
+const elbow: Crease[] = [[.75, 1.6, .34, 4.6, 1.7, .34], [1.5, -3.1, -.2, 3.6, 1.45, .24]];
+const cuff: Crease[] = [[2.7, 4.4, .16, 3.8, 1.5, .26], [5.2, 6.8, -.24, 3.4, 1.4, .2]];
+const hem: Crease[] = [[-1.2, 6.2, .2, 6.5, 1.8, .3], [.55, 4.4, -.1, 8, 1.6, .22], [1.5, 9.6, -.3, 5.5, 1.9, .28], [2.7, 5.4, .14, 8, 1.7, .26], [-2.1, 8.2, -.2, 5.5, 1.8, .24]];
 
 export interface Folds { /** Độ nhô ra ngoài (cm) tại từng điểm mịn. */ h: Float32Array; /** Rãnh nếp: 0 = phẳng, 1 = khuất nhất. */ deep: Float32Array; nc: number }
 export interface Wear { hemCm: number; /** Hàng nách của thân, hàng hết ống tay của tay, cm tính từ dưới lên. */ pit: number }
@@ -28,8 +32,6 @@ export function foldsOf(p: Panel, f: Fine, sim: Sim, { hemCm, pit }: Wear): Fold
   const seam: number[] = [], add = (n: number) => { if (mine(n)) seam.push(p.rest[(n - p.base) * 2], p.rest[(n - p.base) * 2 + 1]); };
   for (const [a, , b] of sim.zips) { a.forEach(add); b.forEach(add); }
   if (!sleeve) for (let j = 0; j < p.nc; j++) add(p.at(p.nr - 1, j));
-  let half = 1;
-  for (let k = 0; k < p.nr * p.nc; k++) half = Math.max(half, Math.abs(p.rest[k * 2]));
   for (let i = 0; i < f.n; i++) {
     let x = 0, y = 0, L = 0, R = 0;
     for (let k = f.start[i]; k < f.start[i + 1]; k++) { const o = f.node[k] - p.base, row = Math.floor(o / p.nc) * p.nc, g = f.l[k]; x += p.rest[o * 2] * g; y += p.rest[o * 2 + 1] * g; L += p.rest[row * 2] * g; R += p.rest[(row + p.nc - 1) * 2] * g; }
@@ -38,23 +40,16 @@ export function foldsOf(p: Panel, f: Fine, sim: Sim, { hemCm, pit }: Wear): Fold
     let d = 1e9;
     for (let k = 0; k < seam.length; k += 2) d = Math.min(d, (seam[k] - x) ** 2 + (seam[k + 1] - y) ** 2);
     const free = step(.4, 5, Math.sqrt(d));
-    let a = 0, s = 0, amp = 0; // tổng độ nhô, tổng rãnh
-    const fold = (A: number, at: number) => { if (A < .004) return; const r = ridge(at); a += A * r; s += A * (1 - r) ** 2; amp += A; };
-    if (sleeve) {
-      const phi = t * 2 * Math.PI, c = Math.cos(phi), z = Math.sin(phi), n = noise(c * 1.1 + salt, y / 9, z * 1.1), m = noise(c * 2 + salt, y / 4, z * 2 + 9), bend = step(-.7, .8, z * .8 + n - .5);
-      fold(.52 * bell(up - 5.5, 4.6) * (.35 + .65 * m), up / 3.7 + .55 * n + .16 * c); // dồn trên cổ tay
-      fold(.62 * bell(y - pit * .56, 6.2) * bend, y / 4.3 + .8 * n + .3 * c); // khuỷu
-      fold(.3 * bell(y - pit * .9, 7) * (.3 + .7 * m), y / 5.2 + .9 * c + n); // dưới nách
-      fold(.2 * step(4, 12, up), y / 13 + t * 2 + n * 1.4); // vặn nhẹ dọc ống tay
-    } else {
-      const phi = (t - .5) * Math.PI + (back ? Math.PI : 0), c = Math.cos(phi), z = Math.sin(phi), n = noise(c * 1.6, y / 10, z * 1.6), m = noise(c * 3.2, y / 6, z * 3.2 + 5), side = Math.abs(t - .5) * 2;
-      fold(.6 * bell(up - 4, 4.2) * (.25 + .75 * m), up / 4.4 + .9 * n - .5 * side * side); // vải phồng trên bo gấu
-      fold(.42 * bell(up - 15, 8) * step(.3, .95, side) * (.3 + .7 * n), up / 6.4 + 1.1 * side + n); // sườn
-      const dx = (1 - side) * w / 2, dy = pit - y, r = Math.hypot(dx, dy), th = Math.atan2(dy, dx); // tỏa từ nách
-      fold(.36 * bell(r - 8, 6) * step(-.5, .2, th) * (.35 + .65 * m), th * 2.1 + .3 * n + .2);
-      a += .55 * n * step(0, 14, up); // vải buông không phẳng lì: sóng rộng, không thành rãnh
-    }
-    h[i] = a * free; deep[i] = amp ? Math.min(1, (s / amp) * Math.min(1, amp / .42)) * free : 0;
+    const phi = sleeve ? t * 2 * Math.PI : (t - .5) * Math.PI + (back ? Math.PI : 0), r = sleeve ? w / (2 * Math.PI) : w / Math.PI, n = noise(Math.cos(phi) * 1.3 + salt, y / 9, Math.sin(phi) * 1.3);
+    let a = 0, s = 0; // tổng độ nhô, tổng rãnh ngay dưới nếp
+    const lay = (list: Crease[], at: number) => list.forEach(([f0, y0, tilt, len, wide, A], q) => {
+      const j = salt ? rnd(q, y0, salt) - .5 : 0, turn = phi - f0 - j * .7, u = Math.atan2(Math.sin(turn), Math.cos(turn)) * r; // hai tay không giống hệt nhau
+      const v = at - y0 - j * 1.6 - tilt * u + .035 * u * u + (n - .5) * 1.2, along = bell(u, len) * A;
+      a += along * bell(v, wide); s += along * bell(v + wide * 1.25, wide * .8);
+    });
+    if (sleeve) { a += .34 * bell(up - 4.2, 3.4) * (.35 + .65 * n); lay(cuff, up); lay(elbow, y - pit * .55); }
+    else { a += .3 * bell(up - 4.4, 3.8) * (.35 + .65 * n); lay(hem, up); }
+    h[i] = a * free; deep[i] = Math.min(1, s * 1.7) * free;
   }
   return { h, deep, nc };
 }

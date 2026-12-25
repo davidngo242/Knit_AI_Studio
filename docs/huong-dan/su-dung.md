@@ -13,7 +13,7 @@ Bạn chọn áo, đặt hình, đổi màu, xem áo mặc trên người, rồi
 3. **Studio:** chỉnh từng mảnh dệt trên lưới mũi.
 4. **Áo 3D:** làm áo trên ma nơ canh.
 5. **Xuất xưởng:** kiểm lần cuối và tải gói cho thợ máy.
-6. **Cài đặt:** kết nối AI, bảng size, thư mục và máy.
+6. **Cài đặt:** kết nối AI, bảng size, số đo ma nơ canh, thư mục và máy.
 7. **Hướng dẫn:** mở popup này, đúng mục của màn đang xem.
 
 ## Áo đầu tiên trong 5 phút {#ao-dau-tien}
@@ -100,9 +100,10 @@ Bước cuối trước khi gửi thợ máy.
 
 ![Màn Thư mục và máy](cai-dat.jpg)
 
-1. **Ba tab:** Kết nối AI, Bảng size xưởng, Thư mục và máy.
-2. **Thư mục thư viện:** nơi lưu mẫu, có thể là ổ máy, ổ mạng hoặc Google Drive.
-3. **Mật độ từ miếng thử:** nhập số đếm và số đo sau giặt để tính mật độ.
+1. **Bốn tab:** Kết nối AI, Bảng size xưởng, Số đo ma nơ canh, Thư mục và máy.
+2. **Số đo ma nơ canh:** sửa số đo người size S–XL dùng cho "Phổ thông" ở Áo 3D. Chỉ đổi hình ma nơ canh, không đổi mảnh dệt.
+3. **Thư mục thư viện:** nơi lưu mẫu, có thể là ổ máy, ổ mạng hoặc Google Drive.
+4. **Mật độ từ miếng thử:** nhập số đếm và số đo sau giặt để tính mật độ.
 
 Không kết nối AI nào thì phần mềm vẫn chạy bằng bộ luật tích hợp, miễn phí.
 

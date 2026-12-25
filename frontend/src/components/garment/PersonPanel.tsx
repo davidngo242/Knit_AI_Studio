@@ -72,7 +72,7 @@ export default function PersonPanel({ g, b, bare, tape, sizes, ease, notes, chan
   const cell = ([k, n, id]: [Key, string, TapeId | null]) => <Cm key={k + g.id + turn} lim={LIMITS[k]} name={n} own={p!.size[k]} auto={b[k]} on={bare && !!id && tape === id} onFocus={() => onTape(id, true)} onSet={(v) => set(k, v)} />;
 
   return (
-    <div className="a3-f a3-person" ref={top}><b>{t("Người mặc")} <InfoTip text={p ? t("Đơn vị cm. Ô để trống thì máy tính theo chiều cao và vòng ngực.") : t("Đơn vị cm. Theo TCVN 5782:2009 và bảng size bán lẻ ở Việt Nam.")} /></b>
+    <div className="a3-f a3-person" ref={top}><b>{t("Người mặc")} <InfoTip text={p ? t("Đơn vị cm. Ô để trống thì máy tính theo chiều cao và vòng ngực.") : t("Đơn vị cm. Theo TCVN 5782:2009 và bảng size bán lẻ ở Việt Nam. Sửa số ở Cài đặt › Số đo ma nơ canh.")} /></b>
       {seg(t("Cách chọn dáng"), [["std", t("Phổ thông")], ["own", t("Theo người")]], p ? "own" : "std", (k) => { if ((k === "own") !== !!p) (k === "own" ? own : std)(); })}
       {seg(t("Người mặc"), SEXES.map(([k, n]) => [k, t(n)]), g.sex, (sex) => wear(p, sex))}
       {!p && <>

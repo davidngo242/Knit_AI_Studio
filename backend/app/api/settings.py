@@ -6,7 +6,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from app import db
-from app.library import sizes
+from app.library import bodies, sizes
 
 router = APIRouter(prefix="/api/settings", tags=["settings"])
 
@@ -61,3 +61,17 @@ def set_sizes(body: SizeTableIn) -> dict:
         return sizes.save(body.model_dump())
     except OSError as exc:
         raise HTTPException(400, f"Không ghi được bảng size: {exc.strerror or exc}") from exc
+
+
+@router.get("/bodies")
+def get_bodies() -> dict:
+    return bodies.load()
+
+
+@router.put("/bodies")
+def set_bodies(table: dict) -> dict:
+    """Mannequin measurements per sex and size; unknown keys and out-of-range numbers are dropped."""
+    try:
+        return bodies.save(table)
+    except OSError as exc:
+        raise HTTPException(400, f"Không ghi được bảng số đo: {exc.strerror or exc}") from exc

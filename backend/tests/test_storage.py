@@ -206,3 +206,13 @@ def test_size_table_is_stored_with_the_library():
     assert sizes.ratios("cuff") is None  # not all four sizes
     assert client.put("/api/settings/sizes", json={"polo": {"M": -1}}).status_code == 422
     assert client.post("/api/settings/storage/reindex").json()["count"] == 0
+
+
+def test_mannequin_table_keeps_only_entered_cells():
+    empty = client.get("/api/settings/bodies").json()
+    assert set(empty) == {"nu", "nam"} and empty["nu"]["M"] == {}
+
+    r = client.put("/api/settings/bodies", json={"nu": {"M": {"chest": 86, "waist": 500, "x": 1}}})
+    assert r.status_code == 200 and r.json()["nu"]["M"] == {"chest": 86}
+    assert (db.library_dir() / "body-table.json").exists()
+    assert client.get("/api/settings/bodies").json()["nam"]["XL"] == {}

@@ -14,6 +14,7 @@ import GarmentMenu from "../garment/GarmentMenu";
 import KhoPanel from "../garment/KhoPanel";
 import PalettePicker from "../garment/PalettePicker";
 import PersonPanel from "../garment/PersonPanel";
+import { FIT_SIZE } from "@/lib/garment/fit";
 import PhotoPanel from "../garment/PhotoPanel";
 import { BackPicker, NeckPicker } from "../garment/StylePanel";
 import { go, useApp, vn } from "../store";
@@ -122,16 +123,16 @@ export default function GarmentView() {
   }, [undo, redo]);
 
   /* ---------- hình mảnh từ máy chủ ---------- */
-  const { spec, gauge, size, pins } = g, neck = neckOf(g), cutAs = g.neck?.kind;
+  const { spec, fit, gauge, size, pins } = g, neck = neckOf(g), cutAs = g.neck?.kind;
   useEffect(() => {
     if (online === false) return;
     let off = false;
-    const load = async (ga: GaugeId) => { const s = await specOf({ spec, gauge: ga, neck: { kind: cutAs } }), i = s.sizes.indexOf(size); return { s, set: await loadSet(s, i < 0 ? 0 : i, pinned(gauges[ga], pins), neck.cm, neck.kind) }; };
+    const load = async (ga: GaugeId) => { const s = await specOf({ spec, fit, gauge: ga, neck: { kind: cutAs } }), i = s.sizes.indexOf(size); return { s, set: await loadSet(s, i < 0 ? 0 : i, pinned(gauges[ga], pins), neck.cm, neck.kind) }; };
     Promise.all([load(gauge), load(gauge === "7G" ? "12G" : "7G")])
       .then(([a, b]) => { if (!off) { setLoaded({ spec: a.s, set: a.set, other: b.set, size }); setErr(""); } })
       .catch((e) => { if (!off) setErr(errorText(e, t, t("Không tính được hình mảnh"))); });
     return () => { off = true; };
-  }, [spec, gauge, size, pins, neck.cm, neck.kind, cutAs, gauges, online, t]);
+  }, [spec, fit, gauge, size, pins, neck.cm, neck.kind, cutAs, gauges, online, t]);
   const set = loaded?.set ?? null, sizes = loaded?.spec.sizes ?? [...BODY_SIZES];
   const grids = useMemo(() => (set ? (Object.fromEntries(KEYS.map((k) => [k, compose(g, k, set)])) as Record<PieceKey, Grid>) : null), [g, set]);
   const cuts = useMemo(() => (set ? neckLoss(g, set) : []), [g, set]);
@@ -555,7 +556,7 @@ export default function GarmentView() {
               {cuts.length > 0 && <div className="block warn" role="status"><Icon n="alert" /><span style={{ flex: 1 }}>{neckText(cuts, t)}</span>{cuts.some((c) => c.down) && <button type="button" className="btn sm" onClick={fixNeck}>{t("Dời xuống")}</button>}</div>}</div>
             <div className="a3-f"><b>{t("Cao cổ")}</b>{seg(t("Cao cổ"), neckStyle(neck.kind).cms.map((cm) => [String(cm), `${num(cm)} cm`]), String(neck.cm), (v) => { change((a) => ({ ...a, neck: { ...a.neck, cm: Number(v) } })); setPiece("collar"); })}</div>
             <div className="a3-f"><b>{t("Màu bo cổ")}</b><Yarns label={t("Màu bo cổ")} value={neck.color} onPick={(c) => { change((a) => ({ ...a, neck: { ...a.neck, color: c === a.ground ? undefined : c } })); setPiece("collar"); }} /></div>
-            <div className="a3-f"><b>{t("Size áo")} <InfoTip text={g.spec ? t("Số đo áo lấy từ mẫu ở Studio.") : t("Số đo áo và mật độ là số tạm, chờ xưởng đo.")} /></b>{seg(t("Size áo"), sizes.map((s) => [s, s]), g.size, (s) => change((a) => ({ ...a, size: s })))}
+            <div className="a3-f"><b>{t("Size áo")} <InfoTip text={size === FIT_SIZE && fit ? t("Mảnh dệt tính từ số đo người cộng độ rộng. Phần cộng ở vai, tay là số tạm, chờ xưởng.") : g.spec ? t("Số đo áo lấy từ mẫu ở Studio.") : t("Số đo áo và mật độ là số tạm, chờ xưởng đo.")} /></b>{seg(t("Size áo"), sizes.map((s) => [s, t(s)]), g.size, (s) => change((a) => ({ ...a, size: s })))}
               {set && <dl className="a3-dl">
                 <div><dt>{t("Vòng ngực áo / người")}</dt><dd>{num((set.m.chest_width * 2).toFixed(0))} / {num(b.chest)} cm</dd></div>
                 <div><dt>{t("Độ rộng")}</dt><dd className={ease < 2 ? "w" : "o"}>{ease < 0 ? t("chật, vải phải giãn") : ease < 2 ? t("ôm sát") : t("dư {n} cm", { n: ease.toFixed(0) })}</dd></div>
@@ -603,7 +604,7 @@ export default function GarmentView() {
               {sums && <dl className="a3-dl"><div><dt>{t("Màu nhiều nhất trong một hàng")}</dt><dd className={sums.colors > gauges[g.gauge].colorsDefault ? "w" : undefined}>{sums.colors}</dd></div></dl>}
             </CheckPanel>}
           </>}
-          {side === "person" && <PersonPanel g={g} b={b} bare={bare} tape={tape} sizes={sizes} ease={set ? ease : null} change={change} onTape={showTape} />}
+          {side === "person" && <PersonPanel g={g} b={b} bare={bare} tape={tape} sizes={sizes} ease={set ? ease : null} notes={set?.notes ?? []} change={change} onTape={showTape} />}
         </div>
 
         <div className="panel a3-flat">

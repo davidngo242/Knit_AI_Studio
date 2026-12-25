@@ -15,7 +15,7 @@ export function yarnsOf(g: Garment): string[] {
 export function factsOf(g: Garment, set: PieceSet, t: TFn, num: (v: number) => string): [string, string][] {
   const cm = (label: string, key: string): [string, string][] => (set.m[key] ? [[t(label), num(set.m[key]) + " cm"]] : []);
   return [
-    [t("Size áo"), g.size], [t("Kiểu cổ"), t(neckStyle(neckOf(g).kind).name)], [t("Cỡ kim"), g.gauge],
+    [t("Size áo"), t(g.size)], [t("Kiểu cổ"), t(neckStyle(neckOf(g).kind).name)], [t("Cỡ kim"), g.gauge],
     ...cm("Dài áo", "body_length"), ...cm("Ngang ngực (đo phẳng)", "chest_width"), ...cm("Rộng vai", "shoulder_width"), ...cm("Dài tay", "sleeve_length"),
   ];
 }

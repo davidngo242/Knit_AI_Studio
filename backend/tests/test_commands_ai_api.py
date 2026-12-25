@@ -1,6 +1,8 @@
 import numpy as np
 import pytest
+from app import db
 from app.ai import commands_plan, providers
+from app.library import programs
 from app.main import app
 from engine.commands import Canvas
 from fastapi.testclient import TestClient
@@ -157,6 +159,57 @@ def test_llm_plan_still_fenced_by_mask(monkeypatch):
     ap = client.post("/api/commands/apply", json={"canvas": c.to_lists(), "steps": r["steps"], "n_colors": 4,
                                                   "mask": {"color": [3], "stitch": []}}).json()
     assert (np.array(ap["canvas"]["m"])[6:10, 8:14] == 3).all()
+
+
+# ---------- AI ngoài máy chỉ nhận mẫu đã được mở quyền (David 25/12) ----------
+
+UNCLEAR = "chuyển mấy cái kia thành màu vàng nhé"
+
+
+@pytest.fixture
+def cloud(monkeypatch):
+    """Gemini đang được chọn; trả danh sách những câu đã gửi ra ngoài."""
+    providers.update_provider("gemini", {"api_key": "k" * 12})
+    providers.set_tasks({"parse": "gemini"})
+    sent = []
+
+    def call(pid, system, user, model):
+        sent.append(user)
+        return {"steps": [{"op": "change", "layer": "color", "pairs": [[1, 2]]}], "unsupported": []}
+
+    monkeypatch.setattr(providers, "call_json", call)
+    return sent
+
+
+def _plan(**kw):
+    return client.post("/api/commands/plan", json={**body(shape(), UNCLEAR), **kw}).json()
+
+
+def _saved(monkeypatch, **share):
+    pid = db.create_project({"name": "Mẫu", "gauge": "12G", "piece": "body", "wcm": 50, "hcm": 60, "needles": 24, "rows": 20, "data": {}})["id"]
+    if share:
+        monkeypatch.setattr(programs, "_read", lambda folder: {"share": share, "source": {"kind": "app"}})
+    return pid
+
+
+@pytest.mark.parametrize("share", [{}, {"external_ai": None}, {"external_ai": False}])
+def test_cloud_ai_never_gets_a_pattern_nobody_opened(cloud, monkeypatch, share):
+    r = _plan(project_id=_saved(monkeypatch, **share))
+    assert not cloud and r["provider"] == "rules" and "chưa mở quyền" in r["fallback_reason"]
+
+
+@pytest.mark.parametrize("kw", [{}, {"project_id": None}, {"project_id": "khong-co"}])
+def test_cloud_ai_never_gets_unsaved_or_unknown_pattern(cloud, kw):
+    assert _plan(**kw)["provider"] == "rules" and not cloud
+
+
+def test_cloud_ai_gets_an_opened_pattern(cloud, monkeypatch):
+    assert _plan(project_id=_saved(monkeypatch, external_ai=True))["provider"] == "gemini" and len(cloud) == 1
+
+
+def test_closed_pattern_still_uses_model_on_this_machine(cloud):
+    providers.set_tasks({"parse": "ollama"})
+    assert _plan()["provider"] == "ollama"
 
 
 @pytest.mark.parametrize("text", ["ngắn bớt 6 hàng và hẹp bớt 4 kim", "ngan bot 6 hang va hep bot 4 kim"])

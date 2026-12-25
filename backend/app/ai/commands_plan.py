@@ -292,7 +292,8 @@ def _provider_label(pid: str) -> str:
     return providers.CATALOG[pid]["label"]
 
 
-def plan(text: str, canvas: Canvas, ctx: PlanContext, mask: Mask, provider: str | None = None) -> Plan:
+def plan(text: str, canvas: Canvas, ctx: PlanContext, mask: Mask, provider: str | None = None, *, external_ok: bool = False) -> Plan:
+    """``external_ok``: mẫu này được gửi ra AI ngoài máy không. Không nói thì không (mẫu khách chỉ dùng model trên máy, David 23/12 và 25/12)."""
     base = plan_rules(text, canvas, ctx, mask)
     pid = provider or providers.load_config()["tasks"]["parse"]
     if pid == "rules":
@@ -302,6 +303,9 @@ def plan(text: str, canvas: Canvas, ctx: PlanContext, mask: Mask, provider: str 
         return base
     # Module ngoài chỉ chạy khi bộ luật chưa hiểu hết (không làm đổi kết quả đã chắc chắn)
     if base.steps and not base.unknown:
+        return base
+    if not external_ok and not providers.on_this_machine(pid):
+        base.fallback_reason = (f"Không gửi mẫu này ra {_provider_label(pid)} vì chưa mở quyền cho AI ngoài máy. Đã dùng bộ luật.")
         return base
     limits = Limits(color=max(c.code for c in ctx.colors) + 1)
     try:

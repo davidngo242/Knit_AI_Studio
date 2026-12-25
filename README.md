@@ -60,7 +60,7 @@ npm run lint && npm run build
 | `KNITAI_LIBRARY_DIR` | `Documents\KnitAI Library` (hoặc theo Cài đặt) | Thư mục thư viện mẫu, ưu tiên hơn cấu hình |
 | `KNITAI_AI_CONFIG_PATH` | `<app dir>/ai_config.json` | Cấu hình và khóa AI văn bản |
 | `KNITAI_AI_PROVIDER` | `rules` | Module AI văn bản mặc định khi chưa có cấu hình |
-| `KNITAI_AI_TIMEOUT` | `25` (giây) | Hết giờ gọi module AI văn bản |
+| `KNITAI_AI_TIMEOUT` | `25` (giây), Ollama `60` | Hết giờ gọi module AI văn bản |
 | `KNITAI_IMAGE_AI_CONFIG_PATH` | `<thư mục ai_config>/image_ai.json` | Cấu hình Image AI |
 | `KNITAI_IMAGE_AI_TIMEOUT` | `120` (giây) | Hết giờ gọi Image AI |
 | `KNITAI_SEG_MODEL_PATH` | `<app dir>/models/...` | File model ONNX tách vùng trang phục |

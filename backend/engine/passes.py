@@ -240,3 +240,83 @@ def measure(rows: Sequence[Course], max_float: int, open_gap: int, drag: int, lo
                 elif b - a >= drag or b - a > open_gap:
                     out.append(Spot("k11" if b - a >= drag else "gap", n, p.y, a, b - a, p.carrier))
     return out
+
+
+# --------------------------------------------------------------------------- shape and rib
+
+_Cut = tuple[int, int] | None  # row and needles of a decrease
+
+
+def narrowings(rows: Sequence[Course], min_rows: int, max_needles: int, bindoff: int) -> list[Spot]:
+    """``narrow_fast``: an edge loses needles again fewer than ``min_rows`` rows after the last time. A step of
+    ``bindoff`` needles or more is a bind-off; it and any widening start the count again. So does one step of more than
+    ``max_needles`` before smaller ones, as at the start of an armhole. The two edges of a neck are followed like the
+    outer ones."""
+    out: list[Spot] = []
+    before: list[tuple[int, int, _Cut, _Cut]] = []  # start, end, last decrease left and right
+
+    def step(n: int, y: int, x: int, size: int, last: _Cut) -> _Cut:
+        if size == 0:
+            return last
+        if not 0 < size < bindoff:
+            return None
+        if last and n - last[0] < min_rows and not last[1] > max_needles >= size:
+            out.append(Spot("narrow_fast", n, y, x, size))
+        return n, size
+
+    for n, course in enumerate(rows):
+        now = [(a, a + size) for a, size in _runs(np.any([p.codes != 0 for p in course], axis=0))]
+        after = []
+        for a, b in now:
+            under = [p for p in before if p[0] < b and a < p[1]]
+            left = right = None
+            # where a run splits (neck) or two join, the inner edges are new
+            if under and not any(c < a and under[0][0] < d for c, d in now):
+                left = step(n, course[0].y, a, a - under[0][0], under[0][2])
+            if under and not any(c >= b and c < under[-1][1] for c, _ in now):
+                right = step(n, course[0].y, b - 1, under[-1][1] - b, under[-1][3])
+            after.append((a, b, left, right))
+        before = after
+    return out
+
+
+RIB_ROWS = 4      # rows in a row that make a rib band
+RIB_NEEDLES = 12  # a narrower strip says nothing about its rib
+
+
+@dataclass(frozen=True)
+class Rib:
+    kind: str        # "2×2" or "2×1"
+    needles: int
+    face_ends: bool  # a whole pair of face stitches at both edges
+
+
+def _rib_of(course: Course) -> Rib | None:
+    codes = np.stack([p.codes for p in course])
+    if len(_runs((codes != 0).any(axis=0))) != 1:
+        return None
+    inside = np.flatnonzero((codes != 0).any(axis=0))
+    if inside.size < RIB_NEEDLES:
+        return None
+    front = (_T_LOOP[codes] & _T_FRONT[codes]).any(axis=0)[inside]
+    back = (_T_LOOP[codes] & _T_BACK[codes]).any(axis=0)[inside]
+    if not (front ^ back).all():
+        return None
+    ribs = np.split(front, np.flatnonzero(np.diff(front.astype(np.int8))) + 1)
+    sizes = {side: {r.size for r in ribs[1:-1] if r[0] == side} for side in (True, False)}  # the end ribs may be cut
+    kind = {(2, 2): "2×2", (2, 1): "2×1", (1, 2): "2×1"}.get(tuple(s.pop() if len(s) == 1 else 0 for s in sizes.values()))
+    if kind is None:
+        return None
+    return Rib(kind, int(inside.size), all(bool(r[0]) and r.size == 2 for r in (ribs[0], ribs[-1])))
+
+
+def rib_band(rows: Sequence[Course]) -> Rib | None:
+    """The lowest 2×2 or 2×1 rib across the whole piece, at least ``RIB_ROWS`` rows high."""
+    last, count = None, 0
+    for course in rows:
+        rib = _rib_of(course)
+        count = count + 1 if rib is not None and rib == last else 1
+        last = rib
+        if rib is not None and count >= RIB_ROWS:
+            return rib
+    return None

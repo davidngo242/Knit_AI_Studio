@@ -15,6 +15,7 @@ export type MachinePreset = {
   needle_pitch_mm: number;
   products: string[];
   density_per_10cm: { wales: number; courses: number; pending_workshop: boolean };
+  yarn_count_nm?: { ranges: { from: number; to: number; by: string }[] } | null;
   bed_needles?: RangedValue | null;
   usable_needles?: { first: number; last: number; pending_workshop: boolean; source: string } | null;
   max_needles?: number | null;
@@ -98,6 +99,7 @@ export function toGauge(m: MachinePreset): GaugeInfo {
     minCluster: m.min_cluster_stitches.value,
     pending: m.pending,
     products: m.products,
+    yarnNm: m.yarn_count_nm?.ranges.map((r): [number, number, string] => [r.from, r.to, r.by]),
   };
 }
 

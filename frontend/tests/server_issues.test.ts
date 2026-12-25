@@ -32,3 +32,13 @@ test("Lỗi Đỏ của màn hình luôn giữ, không đếm thêm câu 'không
   assert.deepEqual(mergeServer([red], [f("export", "Lớp mũi có mã điều khiển 101", "error")], tvi, "vi"), [red]);
   assert.equal(count(mergeServer([], [f("export", "x", "error")], tvi, "vi"), "err"), 1);
 });
+
+test("Ba luật từ nguồn ngoài: câu tiếng Anh khớp câu máy chủ; chi số sợi là Tin, không mất khi ghép", () => {
+  const says = (check: string, message: string) => mergeServer([], [f(check, message)], tvi, "en")[0].d;
+  assert.match(says("narrow_fast", "Giảm kim cách nhau dưới 4 hàng, mép dễ bị rút ngắn: 34 chỗ trên 17 hàng, ở hàng 181, kim 8"), /^Decreases less than 4 rows apart, .+: 34 place\(s\) on 17 row\(s\), at row 181, needle 8$/);
+  assert.match(says("narrow_fast", "Giảm kim cách nhau dưới 4 hàng, mép dễ bị rút ngắn, có chỗ giảm 6 kim một lần (nên tối đa 2): 2 chỗ trên 1 hàng, ở hàng 243, kim 45"), /some take 6 needles at once \(at most 2 advised\): 2 place/);
+  assert.match(says("rib_multiple", "Bo 2×2 rộng 41 kim, không chia hết cho 4 nên hai mép lệch gân: đổi thành 40 hoặc 44 kim"), /change it to 40 or 44 needles$/);
+  assert.match(says("rib_multiple", "Bo 2×1 rộng 40 kim, không phải bội của 3 cộng 2 nên hai mép lệch gân: đổi thành 38 hoặc 41 kim"), /change it to 38 or 41 needles$/);
+  const yarn: Issue = { l: "info", rule: "yarn_count", server: true, t: "Chi số sợi", d: "" };
+  assert.deepEqual(mergeServer([yarn], [f("yarn_count", "x", "info")], tvi, "vi"), [yarn]);
+});

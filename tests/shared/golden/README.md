@@ -19,6 +19,7 @@ Mẫu gồm 3 áo 3D (`garment_*`) và 8 mẫu Studio (`studio_*`), tự dựng,
 - `.DAT` hoặc `.bmp` khác: coi là lỗi, sửa mã. Không ghi lại dấu cho qua.
 - Chỉ `-luoi.json` khác: file này chép cả phiếu và câu cảnh báo, nên đổi câu chữ là đổi dấu. So nội dung, đúng là chỉ khác phần cố ý sửa thì mới ghi lại dấu của riêng file đó và nêu trong PR. Lần một: PR 288 đổi câu cảnh báo mũi bắt sợi (`studio_12g_cuff_check`, `studio_12g_front_edited`).
 - Lần hai, bộ luật kiểm chung (spec A5 23/12): phiếu của 9 mảnh trong 7 mẫu có thêm mục `sign` và câu của mục Vàng; `request.warnings` của `garment_12g_own_sizes` bỏ 2 câu sợi dài (máy chủ tự ghi), của `studio_12g_cuff_check` bỏ câu "Bo lệch 42 mũi" (đếm nhầm mũi bắt sợi). `.DAT`, `.bmp` giống hệt.
-- Lần ba, AG-114 (24/12): phiếu thân trước của `garment_7g_edited` thêm mục Vàng “Mũi bắt sợi khác giường” (2 mũi mã 12 đặt tay trên kim mã 1, hàng 44, trước đây máy chủ bỏ sót). `.DAT`, `.bmp` giống hệt.
+- Lần ba, luật nhịp giảm kim `narrow_fast` (24/12): phiếu của 7 mảnh trong 5 mẫu 7G thêm một mục Vàng đã ký (`sheet.warnings`, `sheet.sign`). `.DAT`, `.bmp` giống hệt; mẫu 12G không đổi.
+- Lần bốn, AG-114 (24/12): phiếu thân trước của `garment_7g_edited` thêm mục Vàng “Mũi bắt sợi khác giường” (2 mũi mã 12 đặt tay trên kim mã 1, hàng 44, trước đây máy chủ bỏ sót). `.DAT`, `.bmp` giống hệt.
 - Mục Vàng phải ký mới xuất được: phép thử hỏi `/api/export/check` rồi ký thay người dùng (tên "Mẫu chuẩn").
 - Đổi `presets/machines.json` không phải lý do để sửa bộ này: mẫu đã lưu mang mật độ riêng.

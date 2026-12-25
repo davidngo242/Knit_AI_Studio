@@ -167,6 +167,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
 .card .thumb{transition:transform .25s ease-out}
 .card:hover .thumbbtn .thumb{transform:scale(1.03)}
 .card .thumbbtn{border:0;padding:0;background:var(--thumb);display:block;width:100%}
+.card.kit .thumbbtn{box-shadow:6px -6px 0 -1px var(--line)} /* nhiều mảnh của một áo xếp chồng */
 .thumb{display:block;width:100%;height:264px;padding:26px 22px;object-fit:contain;background:var(--thumb);border-radius:var(--r-l)}
 .card .body{padding:12px 2px 0;display:flex;flex-direction:column;gap:6px;font-size:13px;flex:1}
 .card .body b{font-size:15px;font-weight:600}
@@ -730,6 +731,8 @@ table.loc tbody tr{cursor:pointer}table.loc tbody tr:hover{background:var(--acce
   .rail-foot .lang .btn{min-height:34px}
   .rail .ghost{min-height:32px}
 }
+/* Điện thoại: thanh trên của Studio cao, giữ chiều cao tối thiểu cho lưới để bảng màu không đè lên; màn cuộn dọc */
+@media(max-width:600px){.cad{height:auto;min-height:100%}.cad-body{min-height:560px}}
 /* AG-097: màn hẹp (390 px): nút trên .appbar không tràn mép phải (tràn sinh thanh cuộn ngang che đáy nhãn .bnav) */
 @media (max-width:480px){
   .appbar{gap:6px;padding:8px 10px}
@@ -770,7 +773,7 @@ table.loc tbody tr{cursor:pointer}table.loc tbody tr:hover{background:var(--acce
 .a3{padding:20px 28px 40px;container-type:inline-size}
 .a3 .ph{margin-bottom:12px}.a3 .ph>div:first-child{flex:1 1 280px}
 .a3-grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) 340px}
-.a3-stage{position:relative;height:calc(100vh - 150px);min-height:520px;border-radius:var(--r-l);overflow:hidden;border:1px solid var(--line);background:radial-gradient(ellipse 75% 70% at 50% 42%,var(--surface),var(--surface-2) 100%)}
+.a3-stage{position:relative;height:calc(100vh - 150px);min-height:520px;border-radius:var(--r-l);overflow:hidden;border:1px solid var(--line);background:radial-gradient(ellipse 62% 56% at 46% 38%,color-mix(in srgb,var(--surface) 82%,transparent),transparent),linear-gradient(color-mix(in srgb,var(--surface-2) 78%,var(--line)) 60%,var(--surface-2) 84%)}
 .a3-stage>canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline-offset:-3px}
 .a3-views{position:absolute;left:12px;top:12px;box-shadow:var(--shadow)}
 .a3 .seg.a3-views,.a3 .seg.a3-picks{padding:4px;border:1px solid var(--line);border-radius:var(--r-l);background:var(--surface)}
@@ -827,12 +830,24 @@ table.loc tbody tr{cursor:pointer}table.loc tbody tr:hover{background:var(--acce
 .a3-cm.on span{color:var(--accent)}.a3-cm.bad{border-color:var(--err)!important;box-shadow:0 0 0 1px var(--err)}
 .a3-cm em{position:absolute;z-index:3;top:calc(100% + 4px);left:0;padding:3px 8px;border-radius:var(--r-s);background:var(--ink);color:var(--ink-fg);font-size:var(--t-xs);font-style:normal;white-space:nowrap}
 .a3-cm:nth-child(4n) em{left:auto;right:0}
+.a3-fit{margin-top:4px;padding-top:12px;border-top:1px solid var(--line)}.a3-side .seg button{white-space:nowrap}
+.a3-ease{display:grid;grid-template-columns:1fr 84px;gap:6px;align-items:center}
+.a3-ease .a3-cm{display:grid;gap:2px;padding:5px 4px;border:1px solid;border-radius:var(--r-m);text-align:center}.a3-ease .a3-cm span{font-size:var(--t-xs);color:var(--muted)}.a3-ease .a3-cm em{left:auto;right:0}
+.a3-sketch{width:100%;max-height:250px;border-radius:var(--r-m);background:var(--surface-2)}
+.a3-sketch .b{fill:var(--surface);stroke:var(--line-strong);stroke-width:.6;stroke-linejoin:round}.a3-sketch .d{fill:none;stroke:var(--accent);stroke-width:.35;stroke-dasharray:1.4 1}
+.a3-sketch text{fill:var(--fg);font:600 4.6px var(--font);text-anchor:middle}.a3-sketch .e text{text-anchor:end}.a3-sketch .n{fill:var(--muted);font-weight:400}
 .a3-more summary{cursor:pointer;font-size:var(--t-sm);color:var(--muted);padding:2px 0 6px}
 .a3-who{display:flex;gap:6px}.a3-who .input{flex:1;min-width:0}
 .a3-people{display:flex;flex-wrap:wrap;gap:6px}
 .a3-people button{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:5px 10px;border:1px solid var(--line);border-radius:var(--r-m);background:var(--surface);color:var(--fg);font-size:var(--t-sm);overflow-wrap:anywhere}
 .a3-people button:hover{border-color:var(--line-strong)}.a3-people button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
 .a3-item .a3-del{padding:5px 9px}
+.a3-pals{display:grid;gap:10px}.a3-pals>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.a3-pals span{grid-column:1/-1;font-size:var(--t-xs);color:var(--muted)}
+.a3-pals button{display:grid;justify-items:center;gap:3px;padding:6px 0 7px;border:1px solid transparent;border-radius:var(--r-m);background:none;color:var(--fg);font-size:11px;line-height:1.2;white-space:nowrap}
+.a3-pals svg{width:52px;height:47px}.a3-pals .b{stroke:var(--line-strong);stroke-opacity:.45;stroke-width:1;stroke-linejoin:round}
+.a3-pals button:hover{background:var(--surface-2)}.a3-pals button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.a3-undo{display:flex;align-items:center;justify-content:space-between}
 .a3-yarns{display:flex;flex-wrap:wrap;gap:5px}
 .a3-yarns button{width:32px;height:32px;padding:0;border-radius:50%;border:2px solid var(--line)}
 .a3-yarns button[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:1px}
@@ -877,11 +892,11 @@ table.loc tbody tr{cursor:pointer}table.loc tbody tr:hover{background:var(--acce
 .a3-cards .dots{image-rendering:pixelated}
 .a3-cards small{color:var(--muted);overflow-wrap:anywhere}
 .a3-finds{display:grid;gap:6px;margin:0;padding:0;list-style:none}
-.a3-finds button,.a3-finds .row0{width:100%;display:grid;gap:3px;padding:8px 10px;text-align:left;border:1px solid var(--warn-border);border-radius:var(--r-m);background:var(--warn-soft);font-size:var(--t-sm);line-height:1.35}
+.a3-finds .row0{width:100%;display:grid;gap:3px;padding:8px 10px;text-align:left;border:1px solid var(--warn-border);border-radius:var(--r-m);background:var(--warn-soft);font-size:var(--t-sm);line-height:1.35}
 .a3-finds .err{border-color:var(--err-border);background:var(--err-soft)}.a3-finds .info{border-color:var(--info-border);background:var(--info-soft)}
-.a3-finds button:hover{border-color:var(--accent)}
+.a3-finds .btn:hover{border-color:var(--accent)}
 .a3-finds .a3-fix{display:inline-flex;width:auto;margin-top:6px;border-color:var(--line);background:var(--surface)}
-.a3-finds .row0 .btn{display:inline-flex;width:auto;justify-self:start;margin-top:3px;border-color:var(--line);background:var(--surface)}
+.a3-finds .row0 .btn{justify-self:start;margin-top:3px;border-color:var(--line);background:var(--surface)}
 .a3-parts{display:grid;gap:6px;margin:0 0 14px;padding:0;list-style:none;font-size:var(--t-md)}
 .modal .a3-parts~.field{margin-bottom:12px}
 .a3-parts li{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:6px}
@@ -984,7 +999,6 @@ select.input.sm{width:auto}
 .qk-tile{display:grid;justify-items:center;align-content:start;gap:6px;padding:6px 4px 8px;border:1px solid var(--line);border-radius:var(--r-m);background:var(--surface);color:var(--fg);font-size:var(--t-xs);line-height:1.25}
 .qk-tile .a3-ic{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:var(--r-s)}
 .qk-tile>span{display:block}.qk-tile>span::first-letter{text-transform:uppercase}
-.qk-pals{grid-template-columns:repeat(6,minmax(0,1fr))}.qk-pals .qk-tile{padding:4px}
 .qk-say{display:grid;gap:12px}.qk-say .btn{justify-self:start}
 .qk-ways{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .qk-ways button{display:grid;justify-items:center;gap:6px;padding:10px;border:1px solid var(--line);border-radius:var(--r-m);background:var(--surface);color:var(--fg);font-size:var(--t-sm)}
@@ -992,3 +1006,6 @@ select.input.sm{width:auto}
 .qk-done{display:grid;gap:10px}.qk-done .btn{justify-content:flex-start;min-height:46px}.qk-done .block{margin:0 0 4px}
 .qk-check{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0;font-size:var(--t-sm);color:var(--muted)}
 @container (max-width:860px){.qk-grid{grid-template-columns:minmax(0,1fr);overflow:auto}.a3-stage.qk-stage{height:56vh;min-height:340px}.qk-side{overflow:visible}.qk-shirts{grid-template-columns:repeat(2,minmax(0,1fr))}.qk-shirts img{height:200px;object-fit:contain;flex:none}}
+.a3-where{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px}
+.a3-finds .a3-where .btn{margin:0;padding:4px 8px}
+.signbox details{margin-top:2px}.signbox details summary{cursor:pointer;font-weight:600}.signbox details ul{margin:4px 0 0;padding-left:18px}

@@ -31,7 +31,7 @@ P: dict[str, str] = {
     "past": r"(?<!\w)(?:hôm trước|lần trước|đợt trước|năm ngoái|bên cũ|bản cũ|mẫu cũ|lô vừa rồi|lô trước|hồi trước|trước đây)(?!\w)",
     "now": r"(?<!\w)(?:lần này|bản này|giờ|năm nay|đợt này|mẫu này|bây giờ)(?!\w)",
     # chê ý vừa nói: chỉ là lý do, không phải ý mới
-    "complain": r"(?<!\w)(?:chán|chê|quê|rối mắt|đụng hàng|cụt lủn|cụt|con nít quá|buồn quá|chật|nhàm|sến|không chịu|không thích|chìm mất|ai mặc|lần trước|dày quá|khó coi|đừng)(?!\w)",
+    "complain": r"(?<!\w)(?:chán|chê|quê|rối mắt|đụng hàng|cụt lủn|cụt|con nít quá|buồn quá|chật|nhàm|sến|không chịu|không thích|chìm mất|ai mặc|lần trước|dày quá|khó coi|đừng(?!\s+(?:có|cho|dùng|lấy|pha|xài|để)(?!\w)))(?!\w)",
     "wish_of_other": r"(?<!\w)(?:có người|người thì|đứa thì|chồng|vợ|mẹ|bố|ba|sếp|khách|phụ huynh)(?!\w)[^,.;]*(?<!\w)(?:đòi|bảo|muốn|chê)(?!\w)",
     "decide": r"(?<!\w)(?:chốt(?:\s+(?:lại|là))*|quyết định(?:\s+là)?|cuối cùng(?:\s+(?:là|thì))?|tóm lại(?:\s+là)?|nói chung(?:\s+là)?)\s*:?(?=\s*\S)",
     "undecided": r"(?<!\w)(?:chốt[^,.;]*sau|chưa chốt|chưa biết chọn|để (?:chị|anh|em|mình) nghĩ|chốt con nào|tính sau rồi báo)(?!\w)",
@@ -658,6 +658,8 @@ def read(s: str, accented: bool, kept: list[str], whole: bool = False) -> Readin
     original = s
     for p, r in phrases._GROUND:
         s = phrases._rx(p, accented).sub(r if accented else rules.strip_accents(r), s)
+    if accented:
+        s = phrases._rx(r"(?<!\w)(CW)\s+(?:là|làm)\s+(?:màu\s+)?(?:chính|chủ đạo|nền|chủ yếu)(?!\w)", True).sub(r"nền \1", s)  # "đen là chính"
     raw = s
     s = _story(s, accented)
     neg = phrases._rx(phrases._NEG if accented else phrases._NEG_FLAT, accented)

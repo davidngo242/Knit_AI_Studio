@@ -34,7 +34,7 @@ COLOR_PHRASES: dict[str, str] = {
     "đỏ bọc đô": "đỏ đô", "bọc đô": "đỏ đô", "đỏ boóc đô": "đỏ đô", "bordeaux": "đỏ đô", "burgundy": "đỏ đô",
     "đỏ rượu vang": "đỏ đô", "đỏ rượu": "đỏ đô", "đỏ vang": "đỏ đô", "màu rượu vang": "đỏ đô", "đỏ mận": "đỏ đô", "mận chín": "đỏ đô", "màu mận": "đỏ đô",
     "đỏ sẫm": "đỏ đô", "đỏ đậm": "đỏ đô", "đỏ thẫm": "đỏ đô", "đỏ tươi": "đỏ", "đỏ cờ": "đỏ", "đỏ gạch": "đỏ",
-    "màu gạch": "màu đỏ", "hồng cánh sen": "hồng", "màu cánh sen": "màu hồng", "hồng sen": "hồng", "hồng phấn": "hồng",
+    "màu gạch": "màu đỏ", "hồng cánh sen": "hồng", "màu cánh sen": "màu hồng", "hồng sen": "hồng", "hoa hồng nhạt": "hoa màu hồng", "hoa hồng phấn": "hoa màu hồng", "hoa hồng đậm": "hoa màu hồng", "hồng phấn": "hồng",
     "hồng đào": "hồng", "hồng đất": "hồng", "da cam": "cam", "cam đất": "cam", "cam cháy": "cam",
     # tả màu bằng vật quen
     "lá chuối non": "xanh lá", "lá mạ non": "xanh lá", "màu lá cây": "màu xanh lá", "da trời": "xanh dương", "màu trời": "màu xanh dương",

@@ -540,7 +540,7 @@ def _strip_tech(clause: str, row_colours: bool) -> str:
     """Vế kỹ thuật vẫn có thể kèm hình, màu: bỏ số và từ kỹ thuật, giữ phần còn lại."""
     s = _TECH.sub(" ", clause)
     if not rules.VN_MARKS.search(clause.lower()):  # không dấu: "do" thường là đo, độ, đó; chỉ bỏ ở chỗ chắc chắn không phải màu đỏ
-        s = re.sub(r"(?<!\w)(?:(?<=mat )|(?<=bao )|(?<=cai )|(?<=cho )|(?<=thu ))do(?!\w)|(?<!\w)do(?=\s+(?:ra|duoc|lai|tam|dai|rong|kho|bi|nen)(?!\w))", " ", s, flags=re.I)
+        s = re.sub(r"(?<!\w)(?:(?<=mat )|(?<=bao )|(?<=cai )|(?<=cho )|(?<=thu ))do(?!\w)|(?<!\w)do(?=\s+(?:ra|duoc|lai|tam|dai|rong|kho|bi)(?!\w))", " ", s, flags=re.I)
     return re.sub(r"(?<!\w)\d+\s*(?:màu|mau)(?!\w)", " ", s, flags=re.I) if row_colours else s
 
 

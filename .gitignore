@@ -26,3 +26,6 @@ docs/ky-thuat/tai-lieu-ky-thuat.html
 
 # Graphify knowledge graph: built locally (graphify update .), never committed
 graphify-out/
+
+# Saved people and their body measurements: private, lives in the library folder
+people.json

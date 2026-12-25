@@ -8,7 +8,7 @@
      "id": "bat-dau",
      "title": "KnitAI làm được gì",
      "subs": [],
-     "html": "<p>Bạn chọn áo, đặt hình, đổi màu, xem áo mặc trên người, rồi tải một gói file cho thợ máy. Không cần biết vẽ lưới.</p><figure><button type=\"button\" class=\"guide-shot\"><img src=\"/huong-dan/bat-dau.jpg\" alt=\"Các mục ở thanh bên\" loading=\"lazy\"></button><figcaption>Các mục ở thanh bên</figcaption></figure><ol class=\"gn\"><li><b>Thư viện mẫu:</b> mẫu đã lưu của xưởng.</li><li><b>Tạo mẫu mới:</b> bốn bước, bắt đầu từ ảnh, mẫu cũ hoặc câu mô tả.</li><li><b>Studio:</b> chỉnh từng mảnh dệt trên lưới mũi.</li><li><b>Áo 3D:</b> làm áo trên ma nơ canh.</li><li><b>Xuất xưởng:</b> kiểm lần cuối và tải gói cho thợ máy.</li><li><b>Cài đặt:</b> kết nối AI, bảng size, thư mục và máy.</li><li><b>Hướng dẫn:</b> mở popup này, đúng mục của màn đang xem.</li></ol>"
+     "html": "<p>Bạn chọn áo, đặt hình, đổi màu, xem áo mặc trên người, rồi tải một gói file cho thợ máy. Không cần biết vẽ lưới.</p><figure><button type=\"button\" class=\"guide-shot\"><img src=\"/huong-dan/bat-dau.jpg\" alt=\"Các mục ở thanh bên\" loading=\"lazy\"></button><figcaption>Các mục ở thanh bên</figcaption></figure><ol class=\"gn\"><li><b>Thư viện mẫu:</b> mẫu đã lưu của xưởng.</li><li><b>Tạo mẫu mới:</b> bốn bước, bắt đầu từ ảnh, mẫu cũ hoặc câu mô tả.</li><li><b>Studio:</b> chỉnh từng mảnh dệt trên lưới mũi.</li><li><b>Áo 3D:</b> làm áo trên ma nơ canh.</li><li><b>Xuất xưởng:</b> kiểm lần cuối và tải gói cho thợ máy.</li><li><b>Cài đặt:</b> kết nối AI, bảng size, số đo ma nơ canh, thư mục và máy.</li><li><b>Hướng dẫn:</b> mở popup này, đúng mục của màn đang xem.</li></ol>"
     },
     {
      "id": "ao-dau-tien",
@@ -50,7 +50,7 @@
      "id": "cai-dat",
      "title": "Cài đặt",
      "subs": [],
-     "html": "<figure><button type=\"button\" class=\"guide-shot\"><img src=\"/huong-dan/cai-dat.jpg\" alt=\"Màn Thư mục và máy\" loading=\"lazy\"></button><figcaption>Màn Thư mục và máy</figcaption></figure><ol class=\"gn\"><li><b>Ba tab:</b> Kết nối AI, Bảng size xưởng, Thư mục và máy.</li><li><b>Thư mục thư viện:</b> nơi lưu mẫu, có thể là ổ máy, ổ mạng hoặc Google Drive.</li><li><b>Mật độ từ miếng thử:</b> nhập số đếm và số đo sau giặt để tính mật độ.</li></ol><p>Không kết nối AI nào thì phần mềm vẫn chạy bằng bộ luật tích hợp, miễn phí.</p>"
+     "html": "<figure><button type=\"button\" class=\"guide-shot\"><img src=\"/huong-dan/cai-dat.jpg\" alt=\"Màn Thư mục và máy\" loading=\"lazy\"></button><figcaption>Màn Thư mục và máy</figcaption></figure><ol class=\"gn\"><li><b>Bốn tab:</b> Kết nối AI, Bảng size xưởng, Số đo ma nơ canh, Thư mục và máy.</li><li><b>Số đo ma nơ canh:</b> sửa số đo người size S–XL dùng cho &quot;Phổ thông&quot; ở Áo 3D. Chỉ đổi hình ma nơ canh, không đổi mảnh dệt.</li><li><b>Thư mục thư viện:</b> nơi lưu mẫu, có thể là ổ máy, ổ mạng hoặc Google Drive.</li><li><b>Mật độ từ miếng thử:</b> nhập số đếm và số đo sau giặt để tính mật độ.</li></ol><p>Không kết nối AI nào thì phần mềm vẫn chạy bằng bộ luật tích hợp, miễn phí.</p>"
     },
     {
      "id": "hoi-nhanh",

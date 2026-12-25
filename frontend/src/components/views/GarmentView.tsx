@@ -137,7 +137,7 @@ export default function GarmentView() {
   const set = loaded?.set ?? null, sizes = loaded?.spec.sizes ?? [...BODY_SIZES];
   const grids = useMemo(() => (set ? (Object.fromEntries(KEYS.map((k) => [k, compose(g, k, set)])) as Record<PieceKey, Grid>) : null), [g, set]);
   const cuts = useMemo(() => (set ? neckLoss(g, set) : []), [g, set]);
-  const { sex, body: worn, person } = g, body = useMemo(() => makeBody(sex, sizeOf({ sex, body: worn, person })), [sex, worn, person]);
+  const { sex, body: worn, person } = g, rev = app.bodyRev, body = useMemo(() => { void rev; return makeBody(sex, sizeOf({ sex, body: worn, person })); }, [sex, worn, person, rev]);
   const flats = useMemo(() => { // bốn mảnh như sẽ dệt; mũi trái, mũi sửa tay lấy từ lần kiểm gần nhất
     if (!set || !grids) return null;
     const { w: W, h: H } = set.collar, S = (k: PieceKey) => { const s = checked?.parts.find((f) => f.key === k)?.calc.S; return s?.length === grids[k].H && s[0].length === grids[k].W ? s : null; };

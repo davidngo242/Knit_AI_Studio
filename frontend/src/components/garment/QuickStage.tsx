@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useT } from "@/lib/i18n";
 import { makeBody } from "@/lib/garment/body";
+import { useApp } from "../store";
 import { paintStitches } from "@/lib/garment/draw";
 import { centers, compose, motifOf, ratios, wales, type Grid } from "@/lib/garment/garment";
 import { KEYS, neckOf, type PieceSet } from "@/lib/garment/pieces";
@@ -22,7 +23,8 @@ export default function QuickStage({ g, set, hint, onMove, onShot }: { g: Garmen
   const [view, setView] = useState<number | null>(null);
   const [touched, setTouched] = useState(false);
   const { sex, body: size } = g, neck = neckOf(g);
-  const body = useMemo(() => makeBody(sex, size), [sex, size]);
+  const rev = useApp().bodyRev;
+  const body = useMemo(() => { void rev; return makeBody(sex, size); }, [sex, size, rev]);
   const grids = useMemo(() => (set ? (Object.fromEntries(KEYS.map((k) => [k, compose(g, k, set)])) as Record<PieceKey, Grid>) : null), [g, set]);
 
   useEffect(() => {

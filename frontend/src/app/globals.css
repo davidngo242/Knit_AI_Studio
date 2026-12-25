@@ -941,6 +941,7 @@ table.loc tbody tr{cursor:pointer}table.loc tbody tr:hover{background:var(--acce
 .a3-faces{display:grid;grid-template-columns:1fr 1fr;gap:12px}.a3-faces>div{display:grid;gap:4px;min-width:0}
 .a3-body{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .a3-body>*{display:grid;gap:2px;padding:7px 4px;border:1px solid transparent;border-radius:var(--r-m);background:var(--surface-2);text-align:center;color:var(--fg)}
+.a3-std>*{background:none;padding:4px}
 .a3-body span{font-size:var(--t-xs);color:var(--muted)}.a3-body b{font-size:var(--t-md);font-weight:600;font-variant-numeric:tabular-nums}
 .a3-body button:hover{border-color:var(--line-strong)}.a3-body button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}.a3-body button[aria-pressed="true"] span{color:inherit}
 .a3-cm{cursor:text;position:relative;border-color:var(--line)!important;background:var(--surface)!important}

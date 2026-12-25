@@ -511,3 +511,33 @@ def test_one_piece_with_several_sizes_names_the_size_in_the_package():
         dats = [n for n in z if n.endswith(".DAT")]
         assert len(dats) == 1 and dats[0].removesuffix(".DAT").endswith(size), dats
         assert read_dat(z[dats[0]]).cells.shape[1] > shape[0]
+
+
+NEW = ("#2f5d46", "#d98a2b", "#27406b")
+
+
+def test_colours_of_another_size_do_not_take_the_carriers():
+    """AG-113: đổi màu sau khi đã nhảy size. Size cũ còn dệt màu cũ, nhưng một áo chỉ là một size."""
+    pid = project()
+    save(pid, pieces=[piece(size=s, palette=(RED, CREAM, NAVY)) for s in ("M", "L")], carriers="table")
+    p = save(pid, 1, pieces=[piece(palette=NEW)])["program"]
+    assert [y["carriers"] for y in p["yarns"]] == [[5], [4], [3], [5], [4], [3]]
+    got = {s: check(pid, size=s)["front"] for s in ("M", "L")}
+    assert [rules_of(x, "error") for x in got.values()] == [[], []]
+    assert [x["carriers"] for x in got.values()] == [[5, 4, 3], [5, 4, 3]]
+
+
+def test_yarns_that_meet_in_one_size_get_their_own_carrier():
+    pid = project()
+    save(pid, pieces=[piece(size="L", palette=(RED, CREAM)), piece(palette=(NEW[0], CREAM))], carriers="table")
+    p = save(pid, 1, pieces=[piece(palette=(NEW[0], CREAM, RED))])["program"]  # đỏ là nền của L, nay thêm vào M
+    by = {y["color"]: y["carriers"] for y in p["yarns"]}
+    assert len({by[c][0] for c in (NEW[0], CREAM, RED)}) == 3
+    assert [rules_of(check(pid, size=s)["front"], "error") for s in ("M", "L")] == [[], []]
+
+
+def test_the_ground_named_by_a_garment_gets_the_ground_carrier_in_a_new_size():
+    pid = project()
+    save(pid, pieces=[piece(palette=(RED, CREAM))], carriers="table", ground=RED)
+    p = save(pid, 1, pieces=[piece(size="L", palette=(CREAM, NAVY))], ground=NAVY)["program"]
+    assert {y["color"]: y["carriers"] for y in p["yarns"]} == {RED: [5], CREAM: [4], NAVY: [5]}

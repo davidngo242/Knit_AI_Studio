@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type { ShapePieceOut } from "@/lib/api";
+import type { ShapePieceOut, ShapeReq } from "@/lib/api";
 import { FALLBACK_GAUGES } from "@/lib/knit/constants";
 import { autoTuck, computeGrid } from "@/lib/knit/engine";
 import { freshKit, productOf } from "@/lib/knit/kit";
@@ -115,4 +115,43 @@ test("Đổi size: mũi bắt sợi đặt tay giữ nguyên; mẫu chưa tự c
   assert.deepEqual(refit(P, set, [], sedits, out(60, 48, 3), G, shape).sedits, sedits);
   // kiểu mặt sau bag không đếm sợi dài: giữ mũi đã chèn, chỉ dời theo hình
   assert.equal(refit(P, { ...set, back: "bag" }, [], sedits, out(80, 48, 3), G, shape).sedits.length, sedits.length);
+});
+
+/** Thân có bo gấu 10 hàng. */
+const body = (W: number, H: number): ShapePieceOut => ({ ...out(W, H, 0), hem_rows: 10 });
+/** Cách dệt bo của một hàng: mã từng kim trong mảnh. */
+const codesAt = (S: number[][], r: number) => S[r].filter((v) => v > 0).join("");
+
+test("Đổi size: bo gấu sửa tay (vd bo 2×2) đi theo mép dưới, không leo lên thân, không lẫn bo 1×1", () => {
+  const G = FALLBACK_GAUGES["12G"], shape = kitShape(kitParts(null, productOf("round"), "12G"), "front"), set = { colors: 2, clean: 0, fl: 6, ratio: 70 };
+  const P = blankProject({ name: "a", customer: "", gauge: G, piece: "body", rib: "hem", pal: ["#ffffff", "#b3262e"], out: body(40, 60), shape, origin: "" });
+  const edits: [number, number, number][] = [], sedits: [number, number, number][] = [];
+  for (let r = 50; r < 60; r++) for (let c = 0; c < 40; c++) { sedits.push([r, c, c % 4 < 2 ? 1 : 2]); if (r === 55) edits.push([r, c, 1]); }
+  for (const [w, h] of [[48, 70], [40, 60], [32, 52]]) {
+    const R = refit(P, set, edits, sedits, body(w, h), G, { ...shape, size: 2 }), g = computeGrid(R.P, set, R.edits, R.sedits), at = (w - 40) / 2;
+    for (let r = h - 10; r < h; r++) assert.equal(g.S[r].slice(Math.max(0, at), Math.min(w, at + 40)).join(""), g.S[h - 1].slice(Math.max(0, at), Math.min(w, at + 40)).join(""), `${w}×${h} hàng ${r}`);
+    assert.match(codesAt(g.S, h - 1), /1122112211/);
+    assert.ok(g.S.slice(0, h - 10).every((row) => row.every((v) => v !== 2)), `${w}×${h}: thân phải trơn`);
+    assert.deepEqual(g.m.flatMap((row, r) => (row.includes(1) ? [r] : [])), [h - 5], "sọc vẽ tay ở bo đi cùng bo");
+  }
+});
+
+test("Mảnh ngắn lại: mũi sửa tay sát trên bo bị bỏ và được đếm, không rơi vào bo", () => {
+  const G = FALLBACK_GAUGES["12G"], shape = kitShape(kitParts(null, productOf("round"), "12G"), "front"), set = { colors: 2, clean: 0, fl: 6, ratio: 70 };
+  const P = blankProject({ name: "a", customer: "", gauge: G, piece: "body", rib: "hem", pal: ["#ffffff", "#b3262e"], out: body(40, 60), shape, origin: "" });
+  const R = refit(P, set, [], [[45, 20, 3], [20, 20, 3]], body(40, 52), G, { ...shape, size: 0 });
+  assert.deepEqual([R.dropped, R.sedits], [1, [[20, 20, 3]]]);
+});
+
+test("Bo cổ rời (bo 1×1 cả mảnh) đổi size vẫn là bo 1×1 cả mảnh", () => {
+  const G = FALLBACK_GAUGES["12G"], set = { colors: 1, clean: 0, fl: 6, ratio: 70 };
+  const band = (w: number): ShapeReq => ({ id: "collar", kind: "band", preset_id: "12G", width_cm: w, height_cm: 5 });
+  const shape = { part: "collar", size: 0, sizes: ["S", "M"], parts: [{ id: "collar", n: "Bo cổ", piece: "polo" as const, gauge: "12G" as const, reqs: [band(40), band(44)] }] };
+  const P = blankProject({ name: "a", customer: "", gauge: G, piece: "polo", rib: "hem", pal: ["#ffffff"], out: out(40, 12, 0), shape, origin: "" });
+  for (const ribN of [12, 11]) { // 11: đã chèn thêm một hàng ở Studio bản trước
+    P.ribN = ribN;
+    const R = refit(P, set, [], [], out(46, 12, 0), G, { ...shape, size: 1 });
+    assert.equal(R.P.ribN, 12);
+    assert.ok(computeGrid(R.P, set, [], []).S.every((row) => row.filter((v) => v).every((v, i, a) => !i || v !== a[i - 1])));
+  }
 });

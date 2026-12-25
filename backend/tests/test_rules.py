@@ -176,3 +176,19 @@ def test_passes_of_the_layers_read_like_the_drawing():
     assert [len(r) for r in rows] == [1, 1, 1, 2, 1, 1]
     white, red = rows[3]
     assert (red.codes[5:9] == 1).all() and not (white.codes[5:9] == 1).any()
+
+
+@pytest.mark.parametrize("loop, code, wrong", [(1, 12, True), (2, 11, True), (1, 11, False), (2, 12, False)])
+def test_a_tuck_of_its_own_colour_on_the_other_bed_is_yellow(loop, code, wrong):
+    """AG-114: kim chỉ bắt sợi ở hàng đó (không sợi nào khác đi qua): so với vòng ở hàng dưới và hàng trên."""
+    g, st = np.zeros((12, 20), dtype=int), np.full((12, 20), loop)
+    st[5, 8] = code
+    assert (("warning", "tuck_bed") in levels(body(g, st))) is wrong
+
+
+def test_a_tuck_where_the_loop_changes_bed_is_left_alone():
+    g, st = np.zeros((12, 20), dtype=int), np.ones((12, 20), dtype=int)
+    st[6:, 1::2] = 2     # bo 1×1 ở nửa dưới
+    st[5, 9] = 11        # hàng thân đầu tiên trên bo: vòng chuyển ra trước rồi mới bắt sợi
+    st[6, 13] = 12       # hàng bo cuối cùng
+    assert ("warning", "tuck_bed") not in levels(body(g, st))

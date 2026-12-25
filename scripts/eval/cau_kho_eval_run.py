@@ -17,7 +17,11 @@ Một câu Đạt khi mọi điều sau đều đúng; điều câu không nói 
   hoi        người cẩn thận cũng phải hỏi lại (thiếu ý, mâu thuẫn): phải có câu hỏi ở ``asks``, câu khác thì không hỏi thừa
 "a|b" là nhận a hoặc b; "a|" là nhận a hoặc để trống.
 
-Bố cục (``vi_tri``, ``co_hinh``, ``so_hinh`` của hình chính) chấm cột riêng, không tính vào Đạt. Phần ``sk1``, ``sk2`` là
+Kỹ thuật dệt (nhóm T, phần ``sk2`` xem lỗi để sửa, ``sk3`` giữ lại không xem): ``mat_sau``, ``bo``, ``giam``, ``mat_do``...
+so với ``knit``; ``loi`` là đúng tập cảnh báo theo ``presets/check_rules.json`` và ngưỡng ở ``presets/machines.json``, thiếu
+hay thừa một cảnh báo đều là sai.
+
+Bố cục (``vi_tri``, ``co_hinh``, ``so_hinh`` của hình chính) chấm cột riêng, không tính vào Đạt. Phần ``sk1``, ``sk2``, ``sk3`` là
 câu siêu khó, do người viết không được xem code hay luật; điểm để riêng, không cộng với các phần khác.
 
     backend/.venv/bin/python scripts/eval/cau_kho_eval_run.py [--phan sua|giu|moi] [--chi-tiet-giu] [--md FILE]
@@ -42,10 +46,14 @@ REPO = Path(__file__).resolve().parents[2]
 DATA = Path(__file__).with_name("cau_kho.json")
 # bảng màu tương đương với một tên màu (bộ luật có thể trả bảng thay cho tên)
 PALETTE_AS_NAMES = {"bw": {"Đen", "Trắng"}, "navy": {"Xanh navy"}, "forest": {"Xanh rêu"}, "earth": {"Nâu"}}
-PARTS = {"sua": "sửa", "giu": "giữ lại", "moi": "mới", "l2": "lượt 2", "sk1": "siêu khó 1", "sk2": "siêu khó 2"}
+PARTS = {"sua": "sửa", "giu": "giữ lại", "moi": "mới", "l2": "lượt 2", "sk1": "siêu khó 1", "sk2": "dệt, sửa", "sk3": "dệt, giữ lại"}
 FIELDS = {"hinh": "hình", "bao": "báo ý thứ hai", "thua": "báo thừa", "chu": "chữ", "nen": "màu nền", "mau": "các màu",
           "bang": "bảng màu", "manh": "hình mảnh", "kim": "cỡ kim", "co": "kích thước", "so_mau": "số màu",
           "hinh2": "hình thứ hai", "hoi": "phải hỏi lại", "hoi_thua": "hỏi thừa"}
+KNIT = {"mat_sau": "mặt sau", "kieu": "kiểu dệt", "bo": "bo", "bo_hang": "bo mấy hàng", "bo_cm": "bo mấy cm", "so_kim": "số kim", "so_hang": "số hàng",
+        "hinh_kim": "kim của hình", "hinh_hang": "hàng của hình", "mat_do": "mật độ", "mau_hang": "màu mỗi hàng", "giam": "nhịp giảm", "chi_so": "chi số sợi",
+        "bat_soi": "chèn bắt sợi", "viec": "loại việc", "loi": "cảnh báo"}
+FIELDS |= KNIT
 LAYOUT = {"vi_tri": "vị trí", "co_hinh": "cỡ hình", "so_hinh": "số hình"}
 
 
@@ -93,7 +101,7 @@ def judge(m: dict, r, rules, fold) -> list[str]:
     asks = getattr(r, "asks", [])
     if m.get("hoi") and not asks:
         bad.append("hoi")
-    if asks and not m.get("hoi"):
+    if asks and not m.get("hoi") and not m.get("hinh", "").startswith("text"):
         bad.append("hoi_thua")
     if not {"thieu", "bao", "hinh2", "hoi"} & set(m) and said:
         bad.append("thua")
@@ -114,8 +122,15 @@ def judge(m: dict, r, rules, fold) -> list[str]:
         bad.append("manh")
     if not one(m.get("kim"), r.gauge):
         bad.append("kim")
-    if (m.get("co") or None) != ([r.width_cm, r.height_cm] if r.width_cm else None):
+    knit = getattr(r, "knit", None)
+    big = getattr(knit, "co", None)  # khổ ngoài mức ô nhập của app vẫn phải hiểu đúng để cảnh báo
+    if (m.get("co") or None) != ([r.width_cm, r.height_cm] if r.width_cm else list(big) if big else None):
         bad.append("co")
+    for k in KNIT:
+        got = sorted({w.rule for w in getattr(r, "warnings", [])}) if k == "loi" else getattr(knit, k, None)
+        want = sorted(m.get("loi", [])) if k == "loi" else m.get(k)
+        if (list(got) if isinstance(got, tuple) else got or None) != (want or None) and (got or want):
+            bad.append(k)
     if m.get("so_mau") != r.n_colors:
         bad.append("so_mau")
     return bad
@@ -137,6 +152,8 @@ def short(r) -> str:
     bits += [f"thiếu={r.missing}"] if r.missing else []
     bits += [f"chưa hiểu={r.unknown}"] if r.unknown and r.unknown != r.missing else []
     bits += [f"{k}={v}" for k, a in (("chỗ", "place"), ("cỡ hình", "motif_size"), ("cỡ hình cm", "motif_cm"), ("số hình", "motif_count")) if (v := getattr(r, a, None))]
+    bits += [f"dệt={k}"] if (k := getattr(r, "knit", None) and r.knit.model_dump(exclude_defaults=True)) else []
+    bits += [f"cảnh báo={[w.rule for w in r.warnings]}"] if getattr(r, "warnings", None) else []
     bits += [f"hình khác={[e.name for e in r.extras]}"] if getattr(r, "extras", None) else []
     bits += [f"hỏi={r.asks}"] if getattr(r, "asks", None) else []
     return ", ".join(bits)
@@ -159,7 +176,7 @@ def main() -> int:
                 off = judge_layout(d["mong"], r)
                 place[d["phan"]][0] += not off
                 place[d["phan"]][1] += 1
-                if off and (d["phan"] != "giu" or a.chi_tiet_giu):
+                if off and (d["phan"] not in ("giu", "sk3") or a.chi_tiet_giu):
                     print(f"{d['ma']} bố cục sai {', '.join(LAYOUT[b] for b in off)} | {d['cau']}\n     -> {short(r)}")
     score, field = defaultdict(lambda: [0, 0]), defaultdict(int)
     for d, bad, _ in rows:
@@ -168,7 +185,7 @@ def main() -> int:
             score[key][1] += 1
         for b in bad:
             field[d["phan"], b] += 1
-        if bad and (d["phan"] != "giu" or a.chi_tiet_giu):
+        if bad and (d["phan"] not in ("giu", "sk3") or a.chi_tiet_giu):
             print(f"{d['ma']} sai {', '.join(FIELDS[b] for b in bad)} | {d['cau']}\n     -> {_}")
     groups = ["Tổng", *dict.fromkeys(d["nhom"] for d, *_ in rows)]
     cell = lambda p, g: "{}/{}".format(*score[p, g]) if score[p, g][1] else "-"  # noqa: E731
@@ -176,6 +193,8 @@ def main() -> int:
     print(f"\n{'Nhóm':<52}" + "".join(f"{PARTS[p]:<9}" for p in used))
     for g in groups:
         print(f"{g:<52}" + "".join(f"{cell(p, g):<9}" for p in used))
+    split = {p: [sum(score[p, g][i] for g in groups if g[0] == "T" and g[1].isdigit()) for i in (0, 1)] for p in used}
+    print("Riêng câu kỹ thuật dệt:", {PARTS[p]: f"{x}/{y}" for p, (x, y) in split.items() if y})
     print("Bố cục (chỉ câu có nói vị trí, cỡ, số hình):", {PARTS[p]: f"{x}/{y}" for p, (x, y) in place.items()})
     print("Trường sai:", {f"{p}:{FIELDS[b]}": n for (p, b), n in sorted(field.items(), key=lambda x: -x[1])})
     if a.md:

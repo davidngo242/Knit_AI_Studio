@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { NO_LOCK, planCommands } from "../src/lib/knit/commands.ts";
-import type { GaugeInfo, Project } from "../src/lib/knit/types.ts";
+import { NO_LOCK, planCommands } from "../src/lib/knit/commands";
+import type { GaugeInfo, Project } from "../src/lib/knit/types";
 
 test("Studio AI box tells the server whose pattern it is, so customer patterns stay on this machine", async () => {
   const orig = globalThis.fetch, sent: Record<string, unknown>[] = [];

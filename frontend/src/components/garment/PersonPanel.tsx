@@ -5,10 +5,13 @@ import { useEffect, useRef, useState } from "react";
 import Icon from "../Icon";
 import InfoTip from "../InfoTip";
 import { useApp, vn } from "../store";
+import FitSketch from "./FitSketch";
 import { useLang } from "@/lib/i18n";
 import { BODY_SIZES, LIMITS, nearSize } from "@/lib/garment/body";
+import { EASES, EASE_LIMIT, FIT_SIZE, minRound, refit } from "@/lib/garment/fit";
 import { forget, readPeople, remember, type Known } from "@/lib/garment/people";
 import type { TapeId } from "@/lib/garment/scene";
+import type { ShapeMsg } from "@/lib/api";
 import type { BodySize, Garment, Person, Sex } from "@/lib/garment/types";
 
 const SEXES: [Sex, string][] = [["nu", "Nữ"], ["nam", "Nam"]];
@@ -17,8 +20,8 @@ type Key = keyof BodySize;
 const MAIN: [Key, string, TapeId | null][] = [["height", "Cao", null], ["chest", "Ngực", "chest"], ["waist", "Eo", "waist"], ["hip", "Mông", "hip"]];
 const MORE: [Key, string, TapeId | null][] = [["neck", "Chân cổ", "neck"], ["shoulder", "Rộng vai", "shoulder"], ["arm", "Bắp tay", "arm"], ["armLen", "Dài tay", "sleeve"], ["wrist", "Cổ tay", null], ["back", "Dài lưng", null]];
 
-function Cm({ name, k, own, auto, on, onFocus, onSet }: { name: string; k: Key; own: number | undefined; auto: number; on: boolean; onFocus: () => void; onSet: (v: number | undefined) => void }) {
-  const { t, lang } = useLang(), show = (v: number) => (lang === "vi" ? vn(String(v)) : String(v)), [min, max] = LIMITS[k];
+function Cm({ name, lim, own, auto, on, onFocus, onSet }: { name: string; lim: [number, number]; own: number | undefined; auto: number; on: boolean; onFocus?: () => void; onSet: (v: number | undefined) => void }) {
+  const { t, lang } = useLang(), show = (v: number) => (lang === "vi" ? vn(String(v)) : String(v)), [min, max] = lim;
   const [text, setText] = useState<string | null>(null), [bad, setBad] = useState(false);
   const commit = () => {
     if (text === null) return;
@@ -30,15 +33,15 @@ function Cm({ name, k, own, auto, on, onFocus, onSet }: { name: string; k: Key; 
   return (
     <label className={"a3-cm" + (on ? " on" : "") + (bad ? " bad" : "")}>
       <span>{t(name)}</span>
-      <input inputMode="decimal" autoComplete="off" value={text ?? (own === undefined ? "" : show(own))} placeholder={show(auto)} aria-invalid={bad} onFocus={(e) => { e.target.select(); onFocus(); }}
+      <input inputMode="decimal" autoComplete="off" value={text ?? (own === undefined ? "" : show(own))} placeholder={show(auto)} aria-invalid={bad} onFocus={(e) => { e.target.select(); onFocus?.(); }}
         onChange={(e) => { setText(e.target.value); setBad(false); }} onBlur={commit} onKeyDown={(e) => { if (e.key === "Enter") commit(); if (e.key === "Escape") { setText(null); setBad(false); } }} />
       {bad && <em role="alert">{t("Từ {a} đến {b} cm", { a: min, b: max })}</em>}
     </label>
   );
 }
 
-export default function PersonPanel({ g, b, bare, tape, sizes, ease, change, onTape }: {
-  g: Garment; /** Số đo đang dùng. */ b: BodySize; bare: boolean; tape: TapeId | null; sizes: string[]; /** Áo rộng hơn vòng ngực bao nhiêu cm; null = chưa tính. */ ease: number | null;
+export default function PersonPanel({ g, b, bare, tape, sizes, ease, notes, change, onTape }: {
+  g: Garment; /** Số đo đang dùng. */ b: BodySize; bare: boolean; tape: TapeId | null; sizes: string[]; /** Áo rộng hơn vòng ngực bao nhiêu cm; null = chưa tính. */ ease: number | null; /** Lời nhắc của máy khi tính mảnh. */ notes: ShapeMsg[];
   change: (fn: (a: Garment) => Garment, save?: boolean) => void; onTape: (id: TapeId | null, on: boolean) => void;
 }) {
   const { t, lang } = useLang(), app = useApp(), p = g.person, num = (v: number) => (lang === "vi" ? vn(v.toFixed(1).replace(/\.0$/, "")) : v.toFixed(1).replace(/\.0$/, ""));
@@ -54,18 +57,24 @@ export default function PersonPanel({ g, b, bare, tape, sizes, ease, change, onT
     was.current = !!p;
   }, [p]);
   const [turn, setTurn] = useState(0); // đổi người thì bỏ số đang gõ dở
-  const wear = (person: Person | undefined, sex = g.sex, undo = true) => change((a) => { const { person: _, ...rest } = a; void _; return person ? { ...rest, sex, person } : { ...rest, sex }; }, undo);
+  const near = nearSize(g.sex, b), fitted = !!g.fit && g.size === FIT_SIZE;
+  const wear = (person: Person | undefined, sex = g.sex, undo = true) => change((a) => { const { person: _, ...rest } = a; void _;
+    if (person) return refit({ ...rest, sex, person });
+    const { fit, ...std } = rest; // người phổ thông mặc size có sẵn
+    return { ...std, sex, ...(fit && a.size === FIT_SIZE ? { size: sizes.includes(near) ? near : sizes[0] } : {}) };
+  }, undo);
   const set = (k: Key, v: number | undefined) => { const size = { ...p!.size }; if (v === undefined) delete size[k]; else size[k] = v; wear({ ...p, size }); };
   const own = () => { const { height, chest, waist, hip } = b; wear(last ?? { size: { height, chest, waist, hip } }); onTape(null, true); };
   const std = () => { if (p) setLast(p); wear(undefined); };
   const name = p?.name?.trim() ?? "", kept = people.find((q) => q.name === name), same = !!kept && kept.sex === g.sex && JSON.stringify(kept.size) === JSON.stringify(p?.size);
-  const near = nearSize(g.sex, b);
-  const cell = ([k, n, id]: [Key, string, TapeId | null]) => <Cm key={k + g.id + turn} k={k} name={n} own={p!.size[k]} auto={b[k]} on={bare && !!id && tape === id} onFocus={() => onTape(id, true)} onSet={(v) => set(k, v)} />;
+  /** May theo người với độ rộng này; undefined = về size có sẵn. */
+  const sew = (e: number | undefined) => { change((a) => (e === undefined ? { ...a, size: sizes.includes(near) ? near : sizes[0] } : { ...refit(a, e), size: FIT_SIZE })); onTape(null, false); };
+  const cell = ([k, n, id]: [Key, string, TapeId | null]) => <Cm key={k + g.id + turn} lim={LIMITS[k]} name={n} own={p!.size[k]} auto={b[k]} on={bare && !!id && tape === id} onFocus={() => onTape(id, true)} onSet={(v) => set(k, v)} />;
 
   return (
     <div className="a3-f a3-person" ref={top}><b>{t("Người mặc")} <InfoTip text={p ? t("Đơn vị cm. Ô để trống thì máy tính theo chiều cao và vòng ngực.") : t("Đơn vị cm. Theo TCVN 5782:2009 và bảng size bán lẻ ở Việt Nam.")} /></b>
       {seg(t("Cách chọn dáng"), [["std", t("Phổ thông")], ["own", t("Theo người")]], p ? "own" : "std", (k) => { if ((k === "own") !== !!p) (k === "own" ? own : std)(); })}
-      {seg(t("Người mặc"), SEXES.map(([k, n]) => [k, t(n)]), g.sex, (sex) => change((a) => ({ ...a, sex })))}
+      {seg(t("Người mặc"), SEXES.map(([k, n]) => [k, t(n)]), g.sex, (sex) => wear(p, sex))}
       {!p && <>
         {seg(t("Size người"), BODY_SIZES.map((s) => [s, s]), g.body as (typeof BODY_SIZES)[number], (s) => change((a) => ({ ...a, body: s })))}
         <div className="a3-body" role="group" aria-label={t("Bấm một số đo để xem trên người")}>{[...MAIN.slice(1), ...MORE.slice(0, 4)].map(([k, n, id]) => <button key={k} type="button" aria-pressed={bare && tape === id} onClick={() => onTape(id, !(bare && tape === id))}><span>{t(n)}</span><b>{num(b[k])}</b></button>)}<div><span>{t("Cao")}</span><b>{num(b.height)}</b></div></div>
@@ -80,8 +89,18 @@ export default function PersonPanel({ g, b, bare, tape, sizes, ease, change, onT
             ? <button key="del" type="button" className="btn sm" aria-label={t("Bỏ {n} khỏi danh sách", { n: name })} title={t("Bỏ {n} khỏi danh sách", { n: name })} onClick={() => { if (window.confirm(t("Bỏ {n} khỏi danh sách người đã lưu? Áo đang mở giữ nguyên số đo.", { n: name }))) setPeople(forget(name)); }}><Icon n="trash" /></button>
             : <button key="keep" type="submit" className="btn sm" disabled={!name}>{t("Nhớ người này")}</button>}
         </form>
-        {ease !== null && ease < 0 && <div className="block warn"><Icon n="alert" /><span>{t("Áo size {s} hẹp hơn vòng ngực {n} cm.", { s: g.size, n: num(-ease) })}</span></div>}
-        {near !== g.size && sizes.includes(near) && <button type="button" className="btn sm" onClick={() => change((a) => ({ ...a, size: near }))}>{t("Đổi sang áo size {s}, gần người này nhất", { s: near })}</button>}
+        <div className="a3-f a3-fit"><b>{t("Áo cho người này")} <InfoTip text={t("Mảnh dệt tính từ số đo người cộng độ rộng. Phần cộng ở vai, tay là số tạm, chờ xưởng.")} /></b>
+          {seg(t("Áo cho người này"), [["std", t("Size có sẵn")], ["fit", t("May theo người")]], fitted ? "fit" : "std", (k) => { if ((k === "fit") !== fitted) sew(k === "fit" ? g.fit?.ease ?? EASES[1][1] : undefined); })}
+          {fitted && <>
+            <div className="a3-ease">{seg(t("Độ rộng"), EASES.map(([n, cm]) => [String(cm), t(n)]), String(g.fit!.ease), (v) => sew(Number(v)))}
+              <Cm key={"ease" + g.id} lim={EASE_LIMIT} name={t("Dư ngực")} own={g.fit!.ease} auto={EASES[1][1]} on={false} onSet={(v) => sew(v ?? EASES[1][1])} /></div>
+            <FitSketch m={g.fit!.m} num={num} t={t} />
+            {minRound(b) > b.chest + g.fit!.ease && <p className="a3-s">{t("Thân áo lấy theo vòng mông, eo vì lớn hơn ngực.")}</p>}
+            {notes.map((n, i) => <div key={i} className={"block " + (n.level === "error" ? "err" : "warn")}><Icon n="alert" /><span>{t(n.msg, n.params)}</span></div>)}
+          </>}
+        </div>
+        {!fitted && ease !== null && ease < 0 && <div className="block warn"><Icon n="alert" /><span>{t("Áo size {s} hẹp hơn vòng ngực {n} cm.", { s: g.size, n: num(-ease) })}</span></div>}
+        {!fitted && near !== g.size && sizes.includes(near) && <button type="button" className="btn sm" onClick={() => change((a) => ({ ...a, size: near }))}>{t("Đổi sang áo size {s}, gần người này nhất", { s: near })}</button>}
       </>}
       {bare && <button type="button" className="btn sm" onClick={() => onTape(null, false)}><Icon n="shirt" />{t("Mặc áo lại")}</button>}
     </div>

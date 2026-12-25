@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""Chấm bộ 210 câu khó (``cau_kho.json``) cho bước Mô tả hoa văn, bộ luật + kho họa tiết, không model.
+
+Câu do Claude viết theo cách thợ và khách hay nói, không phải câu thu từ người thật. Mỗi nhóm 14 câu chia
+sẵn theo mã băm của câu: 8 câu phần ``sua`` (được xem lỗi để sửa), 6 câu phần ``giu`` (chỉ chấm, mặc định
+không in chi tiết, để biết bộ luật có thật sự tốt lên hay chỉ học thuộc phần kia).
+
+Một câu Đạt khi mọi điều sau đều đúng; điều câu không nói tới mà bộ luật tự nhận cũng tính là sai:
+  hinh       họa tiết engine (snow, stripe...) hoặc khối dựng sẵn (seed-...), và không báo thừa "chưa hiểu"
+  thieu      hình kho chưa có: phải báo thiếu đúng tên, không thay bằng hình khác
+  khong_hinh câu không xin họa tiết: không chọn, không báo thiếu
+  chu        chữ cần dệt;  bao  ý thứ hai phải được báo là chưa làm
+  nen, mau   màu nền; đủ và đúng các màu đã nói;  bang  bảng màu theo chủ đề
+  manh, kim, co, so_mau   hình mảnh, cỡ kim, khổ (rộng, cao cm), số màu
+"a|b" là nhận a hoặc b; "a|" là nhận a hoặc để trống.
+
+    backend/.venv/bin/python scripts/eval/cau_kho_eval_run.py [--phan sua|giu] [--chi-tiet-giu] [--md FILE]
+
+Không import script vào app, không thêm vào CI.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from collections import defaultdict
+from datetime import datetime
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+REPO = Path(__file__).resolve().parents[2]
+DATA = Path(__file__).with_name("cau_kho.json")
+# bảng màu tương đương với một tên màu (bộ luật có thể trả bảng thay cho tên)
+PALETTE_AS_NAMES = {"bw": {"Đen", "Trắng"}, "navy": {"Xanh navy"}, "forest": {"Xanh rêu"}, "earth": {"Nâu"}}
+FIELDS = {"hinh": "hình", "bao": "báo ý thứ hai", "thua": "báo thừa", "chu": "chữ", "nen": "màu nền", "mau": "các màu",
+          "bang": "bảng màu", "manh": "hình mảnh", "kim": "cỡ kim", "co": "kích thước", "so_mau": "số màu"}
+
+
+def setup():
+    tmp = tempfile.mkdtemp(prefix="knitai-caukho-")
+    os.environ.update(KNITAI_APP_DIR=tmp, KNITAI_AI_PROVIDER="rules", KNITAI_AI_CONFIG_PATH=f"{tmp}/ai.json")
+    for k in ("GEMINI_API_KEY", "ANTHROPIC_API_KEY", "KNITAI_LIBRARY_DIR"):
+        os.environ.pop(k, None)
+    sys.path.insert(0, str(REPO / "backend"))
+    from app.ai import rules, service
+    from app.search.text import fold_words
+
+    return service.parse, rules, fold_words
+
+
+def judge(m: dict, r, rules, fold) -> list[str]:
+    """Các trường sai của một câu (rỗng là Đạt)."""
+    bad: list[str] = []
+    said = [fold(x) for x in [*r.missing, *r.unknown]]
+    has = lambda x: any(f" {fold(x)} " in f" {s} " for s in said)  # noqa: E731
+    one = lambda want, got: got in [w or None for w in (want or "").split("|")]  # noqa: E731
+
+    chosen = r.block_id or (r.motif if r.motif_found else None)
+    if "hinh" in m:
+        ok = chosen is not None and any(chosen in (h, f"{h}-nho") for h in m["hinh"].split("|"))
+        if m["hinh"] == "text":  # chữ chưa có nội dung: phải hỏi, không bịa
+            ok = r.motif == "text" and not r.text
+    elif "chu" in m:
+        ok = r.motif == "text" and (r.text or "").upper() == m["chu"]
+        if not ok:
+            bad.append("chu")
+        ok = True
+    elif "thieu" in m:
+        ok = chosen is None and has(m["thieu"])
+    else:
+        ok = chosen is None
+    if not ok:
+        bad.append("hinh")
+    if any(not has(b) for b in m.get("bao", [])):
+        bad.append("bao")
+    if "thieu" not in m and "bao" not in m and said:
+        bad.append("thua")
+
+    names = set(r.color_names)
+    if r.palette_id in PALETTE_AS_NAMES and not names:
+        names = set(PALETTE_AS_NAMES[r.palette_id])
+    want = [set(x.split("|")) for x in m.get("mau", [])]
+    if any(not (w & names) for w in want) or names - set().union(*want):
+        bad.append("mau")
+    if "nen" in m:
+        near = min(rules.COLOR_WORDS, key=lambda c: rules._dist(c[2], r.colors[0]))[1]
+        if near not in m["nen"].split("|"):
+            bad.append("nen")
+    if (m.get("bang") or None) != (None if r.palette_id in PALETTE_AS_NAMES else r.palette_id):
+        bad.append("bang")
+    if not one(m.get("manh"), r.piece):
+        bad.append("manh")
+    if not one(m.get("kim"), r.gauge):
+        bad.append("kim")
+    if (m.get("co") or None) != ([r.width_cm, r.height_cm] if r.width_cm else None):
+        bad.append("co")
+    if m.get("so_mau") != r.n_colors:
+        bad.append("so_mau")
+    return bad
+
+
+def short(r) -> str:
+    bits = [f"hình={r.block_id or r.motif}" if r.motif_found else "hình=không"]
+    bits += [f"chữ={r.text}"] if r.text else []
+    bits += [f"màu={'/'.join(r.color_names) or '-'}", f"nền={r.colors[0]}"]
+    bits += [f"{k}={v}" for k, v in (("bảng", r.palette_id), ("mảnh", r.piece), ("kim", r.gauge), ("số màu", r.n_colors)) if v]
+    bits += [f"khổ={r.width_cm:g}x{r.height_cm:g}"] if r.width_cm else []
+    bits += [f"thiếu={r.missing}"] if r.missing else []
+    bits += [f"chưa hiểu={r.unknown}"] if r.unknown and r.unknown != r.missing else []
+    return ", ".join(bits)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--phan", choices=["sua", "giu"])
+    ap.add_argument("--chi-tiet-giu", action="store_true", help="in cả câu sai của phần giu")
+    ap.add_argument("--md", help="ghi bảng kết quả ra file Markdown")
+    a = ap.parse_args()
+    parse, rules, fold = setup()
+    rows = []
+    for d in json.loads(DATA.read_text(encoding="utf-8")):
+        if a.phan in (None, d["phan"]):
+            r = parse(d["cau"])
+            assert r.provider == "rules", r.provider
+            rows.append((d, judge(d["mong"], r, rules, fold), short(r)))
+    score, field = defaultdict(lambda: [0, 0]), defaultdict(int)
+    for d, bad, _ in rows:
+        for key in ((d["phan"], "Tổng"), (d["phan"], d["nhom"])):
+            score[key][0] += not bad
+            score[key][1] += 1
+        for b in bad:
+            field[d["phan"], b] += 1
+        if bad and (d["phan"] == "sua" or a.chi_tiet_giu):
+            print(f"{d['ma']} sai {', '.join(FIELDS[b] for b in bad)} | {d['cau']}\n     -> {_}")
+    groups = ["Tổng", *dict.fromkeys(d["nhom"] for d, *_ in rows)]
+    cell = lambda p, g: "{}/{}".format(*score[p, g]) if score[p, g][1] else "-"  # noqa: E731
+    print(f"\n{'Nhóm':<34} sửa      giữ lại")
+    for g in groups:
+        print(f"{g:<34} {cell('sua', g):<8} {cell('giu', g)}")
+    print("Trường sai:", {f"{p}:{FIELDS[b]}": n for (p, b), n in sorted(field.items(), key=lambda x: -x[1])})
+    if a.md:
+        commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=REPO).stdout.strip()
+        now = datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).strftime("%d/%m/%Y %H:%M")
+        md = [f"## Bảng điểm ({now} giờ VN, commit `{commit}`)", "", "| Nhóm | Phần sửa | Phần giữ lại |", "|---|---|---|"]
+        md += [f"| {g} | {cell('sua', g)} | {cell('giu', g)} |" for g in groups]
+        md += ["", "## Từng câu", "", "| Mã | Phần | Câu | Kết quả | Máy hiểu |", "|---|---|---|---|---|"]
+        md += [f"| {d['ma']} | {'sửa' if d['phan'] == 'sua' else 'giữ'} | `{d['cau']}` | "
+               f"{'Đạt' if not bad else '**Sai** ' + ', '.join(FIELDS[b] for b in bad)} | {s} |" for d, bad, s in rows]
+        Path(a.md).write_text("\n".join(md) + "\n", encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

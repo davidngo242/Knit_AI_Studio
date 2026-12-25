@@ -62,6 +62,7 @@ Spec A1, A3, B1, B2, B4, hướng dẫn trong app, `ky-thuat/04` và README đã
 
 ## Quyết định gần nhất (đủ ở spec A5)
 
+- 25/12 (David): luồng xong việc thì tự tóm tắt rồi đóng, không gọi lại luồng cũ (`CLAUDE.md`, giảm hao hạn mức).
 - 23/12 21:27 (David): không xóa, không thay hẳn phần engine hay AI đang chạy; chỉ thêm và nâng cấp. Chỗ nào buộc phải xóa thì ghi vào báo cáo, chờ anh quyết.
 - 23/12 17:34 (David): mã 2xx ngoài bảng là mức Vàng, ký nhận thì vẫn tạo gói.
 - 23/12 14:19 (David): duyệt 7 mục AI một cửa vào: AI chỉ gửi đề xuất, người bấm Nhận mẫu mới đổi; mẫu khách chỉ dùng model trên máy; nối Claude qua MCP sau G1 (thay mốc sau G2); lớp lệnh dệt tính ra khi cần, không lưu.

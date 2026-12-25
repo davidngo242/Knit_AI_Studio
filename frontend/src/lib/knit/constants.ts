@@ -88,14 +88,14 @@ export const SAMPLES = [
   { id: "s3", n: "Phác thảo hoa nhí", meta: "vẽ tay, scan", spec: { motif: "flower" as Motif, pal: PALS.pastel, photo: true, seed: 7 }, w: 40, h: 30, piece: "body" as PieceId },
 ];
 
-/* 6 mẫu ví dụ để nạp vào thư viện trống (giống prototype). */
-export const LIB_SEEDS: { n: string; k: string; piece: PieceId; g: "7G" | "12G"; t: string[]; motif: Motif; pal: string; text?: string; exported: boolean }[] = [
-  { n: "Bo cổ polo logo KNIT", k: "Cửa hàng An Phát", piece: "polo", g: "12G", t: ["Bo cổ", "Logo"], motif: "text", pal: "navy", text: "KNIT", exported: true },
-  { n: "Bo cổ sọc 2 màu", k: "Cty Hải Âu", piece: "polo", g: "12G", t: ["Bo cổ", "Sọc"], motif: "stripe", pal: "forest", exported: true },
-  { n: "Jacquard bông tuyết Noel", k: "Shop Len Xanh", piece: "body", g: "7G", t: ["Jacquard", "Noel"], motif: "snow", pal: "noel", exported: true },
-  { n: "Thân áo họa tiết thoi", k: "Shop Len Xanh", piece: "body", g: "7G", t: ["Thân áo", "Thoi"], motif: "diamond", pal: "navy", exported: false },
-  { n: "Bo tay kẻ caro nhỏ", k: "Cty Hải Âu", piece: "cuff", g: "12G", t: ["Bo tay", "Caro"], motif: "check", pal: "earth", exported: true },
-  { n: "Áo sát nách hoa nhí", k: "Cửa hàng An Phát", piece: "vest", g: "7G", t: ["Sát nách", "Hoa"], motif: "flower", pal: "pastel", exported: false },
+/* 6 mẫu ví dụ để nạp vào thư viện trống. Tên bắt đầu bằng "Ví dụ", không mang tên khách để không nhầm với mẫu thật. */
+export const LIB_SEEDS: { n: string; piece: PieceId; g: "7G" | "12G"; t: string[]; motif: Motif; pal: string; text?: string; tuck: boolean }[] = [
+  { n: "Ví dụ: bo cổ polo logo KNIT", piece: "polo", g: "12G", t: ["Ví dụ", "Bo cổ", "Logo"], motif: "text", pal: "navy", text: "KNIT", tuck: true },
+  { n: "Ví dụ: bo cổ sọc 2 màu", piece: "polo", g: "12G", t: ["Ví dụ", "Bo cổ", "Sọc"], motif: "stripe", pal: "forest", tuck: true },
+  { n: "Ví dụ: jacquard bông tuyết Noel", piece: "body", g: "7G", t: ["Ví dụ", "Jacquard", "Noel"], motif: "snow", pal: "noel", tuck: true },
+  { n: "Ví dụ: thân áo họa tiết thoi", piece: "body", g: "7G", t: ["Ví dụ", "Thân áo", "Thoi"], motif: "diamond", pal: "navy", tuck: false },
+  { n: "Ví dụ: bo tay kẻ caro nhỏ", piece: "cuff", g: "12G", t: ["Ví dụ", "Bo tay", "Caro"], motif: "check", pal: "earth", tuck: true },
+  { n: "Ví dụ: áo sát nách hoa nhí", piece: "vest", g: "7G", t: ["Ví dụ", "Sát nách", "Hoa"], motif: "flower", pal: "pastel", tuck: false },
 ];
 
 /** Mã BMP = số thứ tự màu + 1: mã 0 là ô trống trong KnitPaint (G0 09/12; backend `index_offset=1` ở `bmp_export.py`). */

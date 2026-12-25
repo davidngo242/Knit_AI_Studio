@@ -21,10 +21,10 @@ import { BODY_SIZES } from "@/lib/garment/body";
 import { neckText } from "@/lib/knit/checks";
 import { BUILTIN, dropBelowNeck, fitOf, neckLoss } from "@/lib/garment/garment";
 import { collarDoc, inspect, pieceDoc, type Fabric } from "@/lib/garment/fabric";
-import { copyGarment, isSaved, saveGarment } from "@/lib/garment/kho";
+import { copyGarment, garmentName, isSaved, saveGarment } from "@/lib/garment/kho";
 import { isSynced, openWorn, specOf } from "@/lib/garment/link";
 import { claimProject } from "@/lib/knit/lock";
-import { KEYS, NECK_STYLES, kindOf, loadSet, neckOf, neckStyle, type PieceSet } from "@/lib/garment/pieces";
+import { KEYS, NECK_STYLES, kindOf, loadSet, neckOf, type PieceSet } from "@/lib/garment/pieces";
 import { DRAWN, colorsOf, drawn, freshQuick, pictureOf, place, quickStarted, reach, readSaid, recolor, wearPalette, withNeckKind, type Quick, type QuickStep, type Unsaved } from "@/lib/garment/quick";
 import { mergeParts, tally } from "@/lib/garment/verdict";
 import type { Garment, GarmentSpec, Item, Sex, VecMotif } from "@/lib/garment/types";
@@ -51,7 +51,7 @@ function Flow({ q, g, setQ, want }: { q: Quick; /** Áo kèm mật độ của h
   const up = useCallback((fn: (q: Quick) => Quick) => setQ((o) => o && fn(o)), [setQ]);
   const wear = (fn: (g: Garment) => Garment) => up((o) => ({ ...o, g: fn(o.g) }));
   const kind = kindOf(g), neck = neckOf(g), pic = pictureOf(g);
-  const autoName = [t("Áo {k}", { k: t(neckStyle(kind).name).replace(/^./, (c) => c.toLowerCase()) }), pic && t(pic.m.name).toLowerCase()].filter(Boolean).join(", ");
+  const autoName = garmentName(g, t);
 
   /* ---------- giữ bản đang làm dở ---------- */
   const gone = useRef(false);
@@ -148,7 +148,7 @@ function Flow({ q, g, setQ, want }: { q: Quick; /** Áo kèm mật độ của h
     setBusy(true); setErr("");
     try {
       await new Promise((r) => setTimeout(r, 30)); // cho nút kịp đổi trước khi tính đủ 5 mảnh
-      const { set, spec } = loaded, now = gauges[g.gauge], a = { ...g, name: g.name.trim() || autoName }, thumb = shot.current(320, 240);
+      const { set, spec } = loaded, now = gauges[g.gauge], a = g.sid || !["", "Áo 3D"].includes(g.name.trim()) ? g : { ...g, name: autoName }, thumb = shot.current(320, 240);
       if (q.unsaved) await saveDrawnMotif({ ...q.unsaved, gauge: g.gauge }); // bấm Lưu áo là đã duyệt hình Bộ não vẽ
       const put = (x: Garment) => saveGarment(x, set, spec, now, thumb);
       const done = await put(a).catch((e) => { if (!(e instanceof StaleError)) throw e; return put(copyGarment(a, t("{name} (bản riêng)", { name: a.name.slice(0, 100) }))); });

@@ -13,7 +13,7 @@ import { MACHINES } from "@/lib/knit/constants";
 import { oldWay } from "@/lib/knit/keep";
 import { redOf, signOf, signReady, signsOf, toSign, yellowCauses, type SignText } from "@/lib/knit/sign";
 import { fabricsOf, packageOf, type Fabric } from "@/lib/garment/fabric";
-import { saveGarment } from "@/lib/garment/kho";
+import { nameNew, saveGarment } from "@/lib/garment/kho";
 import type { PieceSet } from "@/lib/garment/pieces";
 import type { Garment, GarmentSpec } from "@/lib/garment/types";
 import { partName } from "./CheckPanel";
@@ -53,13 +53,13 @@ export default function ExportGarment({ g, set, spec, parts, merged, plan, serve
     setBusy(true); setErr("");
     try {
       await new Promise((r) => setTimeout(r, 30)); // cho nút kịp đổi chữ trước khi tính
-      const old = oldWay(), docs = () => fabricsOf(g, set, spec, G); // ghi chú trên phiếu luôn là tiếng Việt
+      const old = oldWay(), named = nameNew(g), docs = () => fabricsOf(named, set, spec, G); // ghi chú trên phiếu luôn là tiếng Việt
       let id = plan.stored; // áo đang mở đúng là bản đã lưu thì xuất thẳng bản đó
       if (!id || old) { const saved = await saveGarment(g, set, spec, G, shot(320, 240), lang === "vi" ? parts : docs()); onSaved(saved); id = saved.sid!; }
       const mockup_png = shot(1200, 1200);
       const { blob, name } = old ? await exportGarment({
-        project_id: id, name: g.name.trim() || "Áo 3D", code: code.trim(), size: g.size, gauge: g.gauge, mockup_png,
-        pieces: docs().map((f) => packageOf(f, g, code.trim(), machine)).map((p) => ({ ...p, sign: signOf(checked.find((c) => c.piece === p.piece)?.findings, sign) })),
+        project_id: id, name: named.name.trim(), code: code.trim(), size: g.size, gauge: g.gauge, mockup_png,
+        pieces: docs().map((f) => packageOf(f, named, code.trim(), machine)).map((p) => ({ ...p, sign: signOf(checked.find((c) => c.piece === p.piece)?.findings, sign) })),
       }) : await exportProgram(id, { ...pickOf(plan), machine, code: code.trim(), mockup_png, signs: signsOf(checked, sign) });
       const url = URL.createObjectURL(blob), a = document.createElement("a");
       a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();

@@ -7,7 +7,7 @@ import guide from "@/lib/guide/guide.generated.json";
 import { useLang } from "@/lib/i18n";
 
 type GSection = { id: string; title: string; subs: { id: string; title: string }[]; html: string };
-type GBook = { id: string; title: string; sections: GSection[] };
+type GBook = { id: string; title: string; sections: GSection[]; en: GSection[] };
 const BOOKS = guide.books as GBook[];
 const EVENT = "knitai:guide";
 
@@ -54,7 +54,8 @@ export default function Guide() {
 
   if (!open) return null;
   const book = BOOKS.find((b) => b.id === at.book) ?? BOOKS[0];
-  const cur = book.sections.find((s) => s.id === at.sec) ?? book.sections[0];
+  const sections = lang === "en" ? book.en : book.sections;
+  const cur = sections.find((s) => s.id === at.sec) ?? sections[0];
   const shot = (e: React.MouseEvent) => {
     const img = (e.target as HTMLElement).closest(".guide-shot")?.querySelector("img");
     if (img) setZoom({ src: img.getAttribute("src")!, alt: img.alt });
@@ -69,10 +70,9 @@ export default function Guide() {
           </div>
           <button className="btn sm" onClick={() => setOpen(false)} autoFocus>{t("Đóng")}</button>
         </div>
-        {lang === "en" && <p className="guide-note">{t("Nội dung hiện chỉ có tiếng Việt.")}</p>}
         <div className="guide-grid">
           <nav className="guide-toc" aria-label={t("Mục lục")}>
-            {book.sections.map((s) => (
+            {sections.map((s) => (
               <div key={s.id}>
                 <button aria-current={s.id === cur.id ? "true" : undefined} onClick={() => setAt({ book: book.id, sec: s.id, sub: "" })}>{s.title}</button>
                 {s.id === cur.id && s.subs.map((x) => <button key={x.id || x.title} className="sub" onClick={() => setAt({ book: book.id, sec: s.id, sub: x.id })}>{x.title}</button>)}
@@ -81,7 +81,7 @@ export default function Guide() {
           </nav>
           <div className="guide-body" ref={bodyRef} onClick={shot}>
             <h3 className="guide-title">{cur.title}</h3>
-            <div lang="vi" dangerouslySetInnerHTML={{ __html: cur.html }} />
+            <div lang={lang} dangerouslySetInnerHTML={{ __html: cur.html }} />
           </div>
         </div>
         {zoom && (

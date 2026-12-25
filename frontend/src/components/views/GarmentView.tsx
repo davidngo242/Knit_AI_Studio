@@ -204,12 +204,14 @@ export default function GarmentView() {
       await new Promise((r) => setTimeout(r, 30)); // cho nút kịp đổi trước khi tính đủ 5 mảnh
       let a = asNew ? copyGarment(g, g.name) : g;
       const put = (x: Garment) => saveGarment(x, set, loaded.spec, gauges[x.gauge], shot(320, 240), fresh && lang === "vi" ? checked!.parts : undefined);
-      try { setGarment(await put(a)); } catch (e) {
+      let done: Garment;
+      try { done = await put(a); } catch (e) {
         if (!(e instanceof StaleError) || !window.confirm(t("Mẫu này đã được lưu ở nơi khác sau khi mở ở đây. Lưu bản đang mở thành một mẫu riêng? Bản kia giữ nguyên."))) throw e;
         a = copyGarment(g, t("{name} (bản riêng)", { name: g.name.slice(0, 100) }));
-        setGarment(await put(a));
+        done = await put(a);
       }
-      app.toast(t("Đã lưu “{name}” vào thư viện", { name: a.name || t("Áo 3D") }));
+      setGarment(done);
+      app.toast(t("Đã lưu “{name}” vào thư viện", { name: done.name }));
     } catch (e) { setErr(errorText(e, t, t("Không lưu được áo"))); }
     finally { setBusy(false); }
   };

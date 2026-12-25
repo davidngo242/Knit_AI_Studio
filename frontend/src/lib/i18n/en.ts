@@ -2329,7 +2329,6 @@ export const EN: Record<string, string> = {
   "Phiếu in": "Print sheet",
   "Lưới nạp lại": "Reloadable grid",
   "Cách dùng": "How to use",
-  "Nội dung hiện chỉ có tiếng Việt.": "This guide is in Vietnamese only for now.",
   "Xem hình lớn": "View full-size image",
   "Đóng hình": "Close image",
   "Chừa đường may": "Seam allowance",
@@ -2340,4 +2339,10 @@ export const EN: Record<string, string> = {
   "Nhập từ {a} đến {b}": "Enter a value from {a} to {b}",
   "Chừa 0,5 cm mỗi cạnh": "Add 0.5 cm on every edge",
   "Đã chừa đường may (số tạm, chờ xưởng): cạnh dọc {n} kim, cạnh ngang {k} hàng.": "Seam allowance added (provisional, awaiting workshop): {n} needles on side edges, {k} rows on top edges.",
+  "Áo trơn / tự vẽ": "Plain / draw it myself",
+  "Không có hoa văn sẵn. Mở thẳng Studio để tự vẽ.": "No ready-made motif. Opens Studio to draw your own.",
+  "Mở Studio để tự vẽ": "Open Studio to draw",
+  "trơn": "plain",
+  "Tự vẽ": "Hand drawn",
+  "Ví dụ": "Example",
 };

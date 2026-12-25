@@ -20,13 +20,13 @@
      "id": "thu-vien",
      "title": "Thư viện mẫu",
      "subs": [],
-     "html": "<p>Tìm lại mẫu cũ, sửa tiếp hoặc làm mẫu mới từ nó.</p><figure><button type=\"button\" class=\"guide-shot\"><img src=\"/huong-dan/thu-vien.jpg\" alt=\"Màn Thư viện mẫu\" loading=\"lazy\"></button><figcaption>Màn Thư viện mẫu</figcaption></figure><ol class=\"gn\"><li><b>Tìm kiếm:</b> theo tên mẫu, khách hàng hoặc thẻ. Bên cạnh là bộ lọc nguồn và cỡ kim.</li><li><b>Tạo mẫu mới:</b> bấm rồi chọn <b>Vẽ mới</b> (bốn bước, từ ảnh, mẫu cũ hoặc câu mô tả), <b>Từ mẫu đã dệt đạt</b> (cách an toàn nhất) hoặc <b>Nạp file .DAT</b> (đưa file KnitPaint cũ vào, file gốc giữ nguyên).</li><li><b>Kho họa tiết:</b> hình cắt từ file cũ hoặc thêm từ ảnh.</li></ol><p>Mỗi thẻ mẫu có nút <b>Mở</b>, <b>Biến tấu</b> và xóa. Xóa luôn hỏi lại trước.</p>"
+     "html": "<p>Tìm lại mẫu cũ, sửa tiếp hoặc làm mẫu mới từ nó.</p><figure><button type=\"button\" class=\"guide-shot\"><img src=\"/huong-dan/thu-vien.jpg\" alt=\"Màn Thư viện mẫu\" loading=\"lazy\"></button><figcaption>Màn Thư viện mẫu</figcaption></figure><ol class=\"gn\"><li><b>Tìm kiếm:</b> theo tên mẫu, khách hàng hoặc thẻ. Bên cạnh là bộ lọc nguồn và cỡ kim.</li><li><b>Tạo mẫu mới:</b> bấm rồi chọn <b>Vẽ mới</b> (bốn bước, từ ảnh, mẫu cũ, câu mô tả hoặc áo trơn), <b>Từ mẫu đã dệt đạt</b> (cách an toàn nhất) hoặc <b>Nạp file .DAT</b> (đưa file KnitPaint cũ vào, file gốc giữ nguyên).</li><li><b>Kho họa tiết:</b> hình cắt từ file cũ hoặc thêm từ ảnh.</li></ol><p>Mỗi thẻ mẫu có nút <b>Mở</b>, <b>Biến tấu</b> và xóa. Xóa luôn hỏi lại trước.</p>"
     },
     {
      "id": "tao-mau",
      "title": "Tạo mẫu mới",
      "subs": [],
-     "html": "<p>Bốn bước: chọn áo và cỡ kim, chọn mảnh và số đo, chọn nguồn hoa văn, nạp hoa văn.</p><figure><button type=\"button\" class=\"guide-shot\"><img src=\"/huong-dan/tao-mau.jpg\" alt=\"Bước 1 của Tạo mẫu mới\" loading=\"lazy\"></button><figcaption>Bước 1 của Tạo mẫu mới</figcaption></figure><ol class=\"gn\"><li><b>Hôm nay làm gì:</b> chọn việc hoặc loại sản phẩm, rồi chọn cỡ kim cho thân.</li><li><b>Tiếp tục:</b> sang bước sau. Dùng mặc định thì chỉ cần bấm tiếp.</li></ol><p>Ở bước cuối, phần mềm đưa ra ba phương án lưới để bạn chọn: nhiều chi tiết hơn hay dễ dệt hơn.</p>"
+     "html": "<p>Bốn bước: chọn áo và cỡ kim, chọn mảnh và số đo, chọn nguồn hoa văn, nạp hoa văn.</p><figure><button type=\"button\" class=\"guide-shot\"><img src=\"/huong-dan/tao-mau.jpg\" alt=\"Bước 1 của Tạo mẫu mới\" loading=\"lazy\"></button><figcaption>Bước 1 của Tạo mẫu mới</figcaption></figure><ol class=\"gn\"><li><b>Hôm nay làm gì:</b> chọn việc hoặc loại sản phẩm, rồi chọn cỡ kim cho thân.</li><li><b>Tiếp tục:</b> sang bước sau. Dùng mặc định thì chỉ cần bấm tiếp.</li></ol><p>Ở bước 3, <b>Áo trơn / tự vẽ</b> bỏ qua bước 4 và mở thẳng Studio với mảnh trơn. Các cách còn lại: ở bước cuối, phần mềm đưa ra ba phương án lưới để bạn chọn: nhiều chi tiết hơn hay dễ dệt hơn.</p>"
     },
     {
      "id": "ao-3d",
@@ -57,6 +57,62 @@
      "title": "Hỏi nhanh",
      "subs": [],
      "html": "<div class=\"gt\"><table><thead><tr><th>Gặp gì</th><th>Làm gì</th></tr></thead><tbody><tr><td>Báo &quot;Chưa kết nối máy chủ KnitAI&quot;</td><td>Mở lại KnitAI Studio trên máy, rồi bấm <b>Thử lại</b></td></tr><tr><td>Nút Tạo gói bị mờ</td><td>Đọc dòng ngay trên nút: còn mục Đỏ, hoặc còn mục Vàng chưa ký</td></tr><tr><td>&quot;Sợi dài mặt sau&quot;</td><td>Một màu chạy ngầm quá xa ở mặt trái, dễ móc rách. Bấm <b>Tự chèn mũi bắt sợi</b></td></tr><tr><td>Kích thước ghi &quot;(tạm)&quot;</td><td>Xưởng chưa đo miếng thử. Dệt thử rồi nhập mật độ ở Cài đặt</td></tr><tr><td>Sửa nhầm</td><td>Studio có nút <b>Hoàn tác</b></td></tr></tbody></table></div>"
+    }
+   ],
+   "en": [
+    {
+     "id": "bat-dau",
+     "title": "What KnitAI does",
+     "subs": [],
+     "html": "<p>You pick a garment, place a picture, change colours, see the garment being worn, then download one package for the machine operator. You do not need to know how to draw a stitch grid.</p><figure><button type=\"button\" class=\"guide-shot\"><img src=\"/huong-dan/bat-dau.jpg\" alt=\"The items in the side bar\" loading=\"lazy\"></button><figcaption>The items in the side bar</figcaption></figure><ol class=\"gn\"><li><b>Pattern library:</b> the workshop's saved patterns.</li><li><b>Studio:</b> edit each knitted piece on the stitch grid.</li><li><b>3D garment:</b> build a garment on a mannequin.</li><li><b>Export to workshop:</b> last check, then download the package for the operator.</li><li><b>Settings:</b> connect AI, size table, mannequin measurements, folder and machine.</li><li><b>Guide:</b> opens this popup at the section for the current screen.</li></ol>"
+    },
+    {
+     "id": "ao-dau-tien",
+     "title": "Your first garment in 5 minutes",
+     "subs": [],
+     "html": "<p>Open <b>3D garment</b> and choose <b>Step by step</b>.</p><ol class=\"gn\"><li><b>Pick a garment:</b> click a sample garment, or <b>Build from scratch</b> to choose neckline, wearer and size.</li><li><b>Pick a picture:</b> a built-in one, one you describe in words, or one taken from a photo.</li><li><b>Change colours:</b> click a colour set, or change the garment, picture and collar colours one by one.</li><li><b>Try it on:</b> turn the garment, drag the picture into place, then click <b>Save</b>. Saved garments are in the Pattern library.</li></ol>"
+    },
+    {
+     "id": "thu-vien",
+     "title": "Pattern library",
+     "subs": [],
+     "html": "<p>Find an old pattern, keep editing it, or start a new one from it.</p><figure><button type=\"button\" class=\"guide-shot\"><img src=\"/huong-dan/thu-vien.jpg\" alt=\"The Pattern library screen\" loading=\"lazy\"></button><figcaption>The Pattern library screen</figcaption></figure><ol class=\"gn\"><li><b>Search:</b> by pattern name, customer or tag. Next to it are the source and gauge filters.</li><li><b>New pattern:</b> click, then choose <b>Draw new</b> (four steps, from a photo, an old pattern, a description, or a plain piece), <b>From a pattern that knitted OK</b> (the safest way) or <b>Import a .DAT file</b> (brings in an old KnitPaint file; the original is left as it was).</li><li><b>Motif library:</b> pictures cut from old files or added from photos.</li></ol><p>Each card has <b>Open</b>, <b>Remix</b> and delete. Delete always asks first.</p>"
+    },
+    {
+     "id": "tao-mau",
+     "title": "New pattern",
+     "subs": [],
+     "html": "<p>Four steps: garment and gauge, pieces and measurements, where the motif comes from, load the motif.</p><figure><button type=\"button\" class=\"guide-shot\"><img src=\"/huong-dan/tao-mau.jpg\" alt=\"Step 1 of New pattern\" loading=\"lazy\"></button><figcaption>Step 1 of New pattern</figcaption></figure><ol class=\"gn\"><li><b>What are we doing today:</b> choose a job or product type, then the body gauge.</li><li><b>Continue:</b> go to the next step. With the defaults you only need to click continue.</li></ol><p>At step 3, <b>Plain / draw it myself</b> skips step 4 and opens Studio on a plain piece. With the other choices, the last step offers three grids: more detail, or easier to knit.</p>"
+    },
+    {
+     "id": "ao-3d",
+     "title": "3D garment (Detailed)",
+     "subs": [],
+     "html": "<p>Place motifs directly on the worn garment. The computer works out the stitch grid of every piece.</p><figure><button type=\"button\" class=\"guide-shot\"><img src=\"/huong-dan/ao-3d.jpg\" alt=\"The 3D garment screen\" loading=\"lazy\"></button><figcaption>The 3D garment screen</figcaption></figure><ol class=\"gn\"><li><b>Step by step / Detailed:</b> two ways of working on the same garment.</li><li><b>Front, Side, Back:</b> quick turns. You can also drag on empty space to rotate.</li><li><b>Pick a piece:</b> front, back, sleeve, collar.</li><li><b>Four tabs:</b> Sweater style (colour, neckline, size), Motifs, Knit structure, Wearer.</li><li><b>Export garment:</b> one package, one file per piece, collar included.</li></ol><p>To edit single stitches, use the button that opens the garment in Studio, at the top of the screen.</p>"
+    },
+    {
+     "id": "studio",
+     "title": "Studio",
+     "subs": [],
+     "html": "<p>Edit each knitted piece on a picture of the fabric. Work through the five steps at the top: Motif, Layout, Knit structure, Check, Export.</p><figure><button type=\"button\" class=\"guide-shot\"><img src=\"/huong-dan/studio.jpg\" alt=\"The Studio screen\" loading=\"lazy\"></button><figcaption>The Studio screen</figcaption></figure><ol class=\"gn\"><li><b>Next:</b> go to the next step. The current step is highlighted.</li><li><b>Tools:</b> draw, fill, pick colour, drag fabric, undo. Each step shows only what it needs. <b>More</b> opens the shelf of stitch patterns and motifs.</li><li><b>Views:</b> yarn texture, colour grid, stitch layer, floats, or side by side.</li><li><b>Garment pieces:</b> click to switch piece.</li><li><b>Yarn cones:</b> click to choose the drawing colour, hover to see the colour code. Picking a colour from the fabric selects that cone.</li><li><b>Step panel:</b> Layout has the <b>Add to the fabric</b> shelf, Knit structure has the <b>Knitting sheet</b>, Check lists what to fix.</li></ol><p>Change measurements or size on the <b>Knitting sheet</b>: click a number on the piece drawing, type the new value, then <b>Recalculate piece</b>.</p><p><b>Seam allowance</b> (Knitting sheet, or 3D garment › Knit structure): fabric on each edge that sits inside the seam; the computer adds it to the piece. New garments start at 0.5 cm per edge, a provisional figure. <b>Width comp.</b> and <b>Length comp.</b> knit a percentage larger than measured, to allow for shrinkage.</p><p><b>Basic</b> mode is enough for beginners. <b>Expert</b> mode shows the number grid and lets you edit single stitches with KnitPaint codes.</p>"
+    },
+    {
+     "id": "xuat-xuong",
+     "title": "Export to workshop",
+     "subs": [],
+     "html": "<p>The last step before sending to the operator.</p><figure><button type=\"button\" class=\"guide-shot\"><img src=\"/huong-dan/xuat-xuong.jpg\" alt=\"The Export screen\" loading=\"lazy\"></button><figcaption>The Export screen</figcaption></figure><ol class=\"gn\"><li><b>Check:</b> passed items are folded into one line, click to see them. Items to fix are shown large with a fix button. Lines marked ⓘ are worth reading.</li><li><b>Spec sheet:</b> size, needles and rows, density, machine and yarn table. Type the stock yarn codes here.</li><li><b>Preview:</b> knitted fabric or colour grid, with real size.</li><li><b>Machine, job code, yarn type:</b> the job code becomes part of the file name.</li><li><b>Create .zip package:</b> downloads the .DAT drawing, the .BMP colour layer, a picture for the customer, a printable sheet and the grid file.</li></ol><div class=\"gt\"><table><thead><tr><th>Level</th><th>Meaning</th><th>What to do</th></tr></thead><tbody><tr><td>Red</td><td>Cannot be knitted or the file cannot be written</td><td>Must fix; the package button is locked</td></tr><tr><td>Yellow</td><td>Risky</td><td>Fix it, or enter who accepts it and why</td></tr><tr><td>Info</td><td>Good to know</td><td>Read and decide</td></tr></tbody></table></div>"
+    },
+    {
+     "id": "cai-dat",
+     "title": "Settings",
+     "subs": [],
+     "html": "<figure><button type=\"button\" class=\"guide-shot\"><img src=\"/huong-dan/cai-dat.jpg\" alt=\"The Folder and machine screen\" loading=\"lazy\"></button><figcaption>The Folder and machine screen</figcaption></figure><ol class=\"gn\"><li><b>Four tabs:</b> Connect AI, Workshop size table, Mannequin measurements, Folder and machine.</li><li><b>Mannequin measurements:</b> edit the S–XL body figures used for &quot;Standard&quot; in 3D garment. This only changes the mannequin, not the knitted pieces.</li><li><b>Library folder:</b> where patterns are stored: local disk, network drive or Google Drive.</li><li><b>Density from a swatch:</b> enter the counts and washed measurements to calculate density.</li></ol><p>Without any AI connected, the software still runs on its built-in rules, free of charge.</p>"
+    },
+    {
+     "id": "hoi-nhanh",
+     "title": "Quick answers",
+     "subs": [],
+     "html": "<div class=\"gt\"><table><thead><tr><th>You see</th><th>Do this</th></tr></thead><tbody><tr><td>&quot;Not connected to the KnitAI server&quot;</td><td>Restart KnitAI Studio on the computer, then click <b>Retry</b></td></tr><tr><td>The package button is greyed out</td><td>Read the line just above it: a Red item remains, or a Yellow one is unsigned</td></tr><tr><td>&quot;Long float&quot;</td><td>A colour runs too far across the back and may snag. Click <b>Auto-insert tuck stitches</b></td></tr><tr><td>Sizes marked &quot;(provisional)&quot;</td><td>The workshop has not measured a swatch. Knit one and enter the density in Settings</td></tr><tr><td>A wrong edit</td><td>Studio has an <b>Undo</b> button</td></tr></tbody></table></div>"
     }
    ]
   },
@@ -147,6 +203,92 @@
      "title": "Bảng ngưỡng đang dùng",
      "subs": [],
      "html": "<div class=\"gt\"><table><thead><tr><th>Đại lượng</th><th>Giá trị</th><th>Nhãn</th></tr></thead><tbody><tr><td>Float tối đa (mặc định)</td><td>7G: 4 mũi, 12G: 6 mũi; chỉnh được trong khoảng 3–5 và 5–7</td><td><span class=\"gl gl-warn\">Tạm tính, chờ xưởng</span></td></tr><tr><td>Số màu tối đa mỗi hàng</td><td>2–4 (mặc định 3)</td><td><span class=\"gl gl-warn\">Tạm tính, chờ xưởng</span></td></tr><tr><td>Cụm nhiễu nhỏ nhất</td><td>hồ sơ máy 1–6 mũi (7G = 3, 12G = 2); thanh &quot;Xóa chấm lẻ&quot; trong Studio chạy 0–8, 0 = tắt</td><td><span class=\"gl gl-warn\">Tạm tính, chờ xưởng</span></td></tr><tr><td>Số màu sau khi giảm</td><td>engine 2–8; thanh &quot;Số màu sợi&quot; trong Studio tối đa 4</td><td><span class=\"gl gl-warn\">Tạm tính, chờ xưởng</span></td></tr><tr><td>Số kim giường 7G / 12G</td><td>336 / 576</td><td><span class=\"gl gl-warn\">Tạm tính, chờ xưởng</span></td></tr><tr><td>Vùng kim Weihuan</td><td>85–394 (310 kim) trên ảnh máy; cách hiểu chưa hỏi thợ, chưa khai báo trong hồ sơ máy</td><td><span class=\"gl gl-warn\">Tạm tính, chờ xưởng</span></td></tr><tr><td>Quãng cò sợi intarsia (Hengqiang)</td><td>dưới 30 / 30–80 / trên 80</td><td><span class=\"gl gl-rev\">Theo tài liệu hãng</span></td></tr><tr><td>Mật độ mũi và hàng trên cm</td><td>số tạm 7G 2,8 × 4,0; 12G 4,7 × 6,7 (khảo sát 10/12 ghi 7G 3 kim/cm, 12G 6–7 kim/cm nhưng chưa rõ cột/hàng và co giãn; chưa đo miếng thử)</td><td><span class=\"gl gl-warn\">Tạm tính, chờ xưởng</span></td></tr></tbody></table></div><p>Các số &quot;tạm&quot; chờ khảo sát xưởng. Khi xưởng xác nhận, người quản trị sửa file <code>presets/machines.json</code> trên máy chủ (app chưa có màn sửa hồ sơ máy).</p>"
+    }
+   ],
+   "en": [
+    {
+     "id": "doc",
+     "title": "How to read this",
+     "subs": [],
+     "html": "<p>Each point carries a label saying how far to trust it:</p><ul><li><span class=\"gl gl-ok\">Checked on the workshop machine</span> Seen on the workshop machine or in photos of it, or a checked calculation.</li><li><span class=\"gl gl-rev\">From maker documents</span> From maker documents or research, not yet tried in the workshop. Check before real production.</li><li><span class=\"gl gl-warn\">Provisional, awaiting workshop</span> A figure set by this project for trial runs. The operator can confirm or change it.</li><li><span class=\"gl gl-bad\">Not certain</span> Unclear or contradictory. Do not rely on it.</li></ul>"
+    },
+    {
+     "id": "may",
+     "title": "Machines and gauge",
+     "subs": [
+      {
+       "id": "may-xuong",
+       "title": "Workshop machines"
+      }
+     ],
+     "html": "<ul><li>Weft knitting: each needle works on its own; a row is formed by yarn carried as the carriage sweeps the needle bed. A flat machine has two facing needle beds in a V shape. <span class=\"gl gl-rev\">From maker documents</span></li><li>The carriage drives needles to knit, tuck, transfer or miss. Yarn carriers run on rails, brought in and out by Yarn In / Yarn Out commands. <span class=\"gl gl-rev\">From maker documents</span></li><li>Racking is the back bed shifting sideways against the front bed, used for transfers and cables. <span class=\"gl gl-rev\">From maker documents</span></li><li>Gauges used in the workshop: <b>7G</b> (thick yarn, large colour areas) and <b>12G</b> (fine yarn, keeps small lettering). There is no 14G. <span class=\"gl gl-ok\">Checked on the workshop machine</span></li><li>Needle pitch = 25.4 / gauge: 7G ≈ 3.63 mm, 12G ≈ 2.12 mm. <span class=\"gl gl-ok\">Checked on the workshop machine</span></li></ul><h3 id=\"g-may-xuong\">Workshop machines</h3><div class=\"gt\"><table><thead><tr><th>Machine</th><th>What is known</th><th>Label</th></tr></thead><tbody><tr><td>WEI HUAN WSG122SV</td><td>Weihuan controller, 2 knitting systems, 8 yarn rails (left/right). Runs <code>.SEQ</code> chains linking several <code>.000</code> files.</td><td><span class=\"gl gl-ok\">Checked on the workshop machine</span></td></tr><tr><td>JINHAO (Jomda) GD-H122S</td><td>48 inch bed, 16 yarn carriers, racking up to 2 inch (maker figures, not confirmed for the WSG122SV).</td><td><span class=\"gl gl-rev\">From maker documents</span></td></tr><tr><td>48 inch bed (122 cm)</td><td>Derived needle count: 7G = 336, 12G = 576. Not counted on the machine.</td><td><span class=\"gl gl-warn\">Provisional, awaiting workshop</span></td></tr></tbody></table></div><ul><li><b>Usable needle range:</b> the machine only knits within a band of needles (for example the Weihuan PAT DEVELOPMENT table shows needles 85 to 394, that is 310). When the machine profile declares a usable range, KnitAI checks pattern width against it; none is declared yet, so KnitAI checks against the bed count (7G = 336, 12G = 576). The 85–394 range is read as the area of the pattern being declared; the operator has not been asked. <span class=\"gl gl-warn\">Provisional, awaiting workshop</span></li><li>Needles = width (inch) × gauge. Real size = stitches / stitches per cm.</li></ul>"
+    },
+    {
+     "id": "kieu-det",
+     "title": "Stitch structures and the back",
+     "subs": [
+      {
+       "id": "mat-sau",
+       "title": "Back styles (the \"Back style\" field in Studio)"
+      }
+     ],
+     "html": "<div class=\"gt\"><table><thead><tr><th>Structure</th><th>Key point</th></tr></thead><tbody><tr><td>Plain</td><td>All stitches on one bed. The base for the others.</td></tr><tr><td>Rib</td><td>Two beds, front and back wales alternating, very stretchy. Cables use transfers and racking.</td></tr><tr><td>Jacquard</td><td>2–4 colours in a row. Colours not knitted on the face run along the back.</td></tr><tr><td>Intarsia</td><td>Separate colour areas, one carrier each, no floats on the back.</td></tr><tr><td>Bag intarsia</td><td>Face has ground and motif, back is solid with colours reversed.</td></tr></tbody></table></div><h3 id=\"g-mat-sau\">Back styles (the &quot;Back style&quot; field in Studio)</h3><p>Jacquard handles the back in four ways, each with its own float limit:</p><ul><li><b>Floats:</b> unused colours run straight across the back. Uses the standard float limit.</li><li><b>Birdseye</b> and <b>ladder:</b> the back has stitches that hold the yarn, so the limit differs from floats. For now the float limit is used, waiting for the operator. <span class=\"gl gl-warn\">Provisional, awaiting workshop</span></li><li><b>Solid bag:</b> the back is solid so there are no floats to check. KnitAI turns the float check off.</li></ul><p>A wrong back style gives wrong float warnings, so choose the one the workshop will actually knit.</p>"
+    },
+    {
+     "id": "float",
+     "title": "Floats",
+     "subs": [
+      {
+       "id": "carrier",
+       "title": "Not the same as carrier travel"
+      }
+     ],
+     "html": "<p>A float is yarn running across the back past needles that do not use it. Too long and the fabric stretches less and snags. <span class=\"gl gl-rev\">From maker documents</span></p><ul><li>Limits KnitAI uses now: 7G about 3–5 stitches, 12G about 5–7 stitches. <span class=\"gl gl-warn\">Provisional, awaiting workshop</span></li><li>In length: 5 stitches at 7G ≈ 18 mm, 7 stitches at 12G ≈ 15 mm, so the two limits are nearly the same length of yarn. If the workshop agrees, the limit could be set in mm. <span class=\"gl gl-warn\">Provisional, awaiting workshop</span></li><li>Fixes: add a tuck stitch in the middle, add one stitch of the same colour, or change the back style.</li></ul><h3 id=\"g-carrier\">Not the same as carrier travel</h3><p>The Hengqiang manual has its own intarsia rule: when a carrier must travel between two areas of one colour, under 30 is left as is, 30–80 gets an edge tuck automatically, over 80 is an error (unit unclear). This is not the same as floats on the back. <span class=\"gl gl-rev\">From maker documents</span> KnitAI does not check this rule yet.</p>"
+    },
+    {
+     "id": "soi",
+     "title": "Yarn and density",
+     "subs": [],
+     "html": "<ul><li>Gauge decides the yarn: too thick for the gauge jams the carriage and breaks yarn. <span class=\"gl gl-rev\">From maker documents</span></li><li>Fabric tightness is set by loop length. <span class=\"gl gl-rev\">From maker documents</span></li><li>Change yarn or gauge: real size scales with stitch size, while stitch and row counts scale the other way. <span class=\"gl gl-ok\">Checked on the workshop machine</span></li><li>Real density (stitches and rows per 10 cm) per yarn and shrinkage after washing: <b>no confirmed swatch measurement yet</b> (the first survey on 10/12 noted about 3 stitches/cm on the 7G machine and 6–7 on 12G, without saying wales or courses, before or after shrinkage, so the preset is unchanged). 7G and 12G swatches need knitting. <span class=\"gl gl-warn\">Provisional, awaiting workshop</span></li><li>When shrinking a photo to the stitch grid, KnitAI keeps edges, reduces colours and <b>turns dithering off</b>, because single-pixel grain forces constant yarn changes.</li></ul>"
+    },
+    {
+     "id": "file",
+     "title": "Files and code table",
+     "subs": [],
+     "html": "<ul><li><code>.dat</code>: KnitPaint design file (old style). <code>.000</code>: machine program file, its header reads &quot;SHIMA SEIKI KNICAD&quot;. A <code>.SEQ</code> chain links the <code>.000</code> files of one order (body, sleeve…). <span class=\"gl gl-ok\">Checked on the workshop machine</span></li><li>KnitAI exports BMP and <code>.dat</code> (one file per piece) to open in KnitPaint. The workshop's KnitPaint has opened a test <code>.dat</code> correctly (12/12); files exported from the app have not been through Auto Process or knitted. KnitAI <b>does not compile <code>.000</code> itself</b>. <span class=\"gl gl-warn\">Provisional, awaiting workshop</span></li><li>Exported BMP is uncompressed, 8-bit with a palette, 1 pixel = 1 stitch, codes start at 1 (code 0 is empty), 256 distinct RGB colours and no codes from 100 up. It was loaded successfully into <b>SDS-ONE Paint → KnitPaint A-51 (SES122S)</b> on 09/12 (choose <b>Type Intarsia</b> on Send to keep the codes); <b>HQ-PDS and Raynen have not been tried</b>, and a CAD may still read a colour code as a stitch command, so load one sample before production. <span class=\"gl gl-warn\">Provisional, awaiting workshop</span></li><li>KnitPaint stitch codes 0–255: checked against KnitPaint Help and 12 real 12G <code>.DAT</code> files from the workshop (07/12). The machine type chosen in KnitPaint is confirmed as <b>SES122S</b> (SES 2 cam, Gauge 12, Bed Length 120, version A-51); 7G data and a new <code>.DAT</code>/<code>.000</code> pair drawn by an operator are still missing, so advanced codes and option columns are untested on the machine. <span class=\"gl gl-warn\">Provisional, awaiting workshop</span></li><li>Hengqiang assigns carriers by colour code when none is given: 231→1, 233→3, 235→5, 237→7, 241→9, 243→11, 245→13, 247→15; 211→1, 213→3, 215→5. Only true if the machine board is really Hengqiang. The Weihuan board has no such table. <span class=\"gl gl-rev\">From maker documents</span></li><li>Package file names: <code>&lt;7G|12G&gt;-&lt;job code&gt;-&lt;job name&gt;</code>, for example <code>12G-A1-TAYTREN</code>. <span class=\"gl gl-ok\">Checked on the workshop machine</span></li></ul>"
+    },
+    {
+     "id": "quy-trinh",
+     "title": "From design to machine",
+     "subs": [],
+     "html": "<p>Workshop flow: KnitPaint drawing → KnitPaint (Auto, Execute, simulation, Knitting Assist) → one <code>.000</code> per piece → <code>.SEQ</code> joining pieces → load into the Weihuan machine. The <code>.000</code> and <code>.SEQ</code> part is seen in machine photos; the loading port (USB, network, disk) is not confirmed by a photo. <span class=\"gl gl-ok\">Checked on the workshop machine</span> Taking an 8-bit BMP (codes from 1) through SDS-ONE Paint → Send to KnitPaint (Intarsia) → Save <code>.DAT</code> was tried on 09/12; KnitPaint also opened a <code>.DAT</code> written by KnitAI (12/12); exporting <code>.000</code> and knitting on the real machine are untried. <span class=\"gl gl-warn\">Provisional, awaiting workshop</span></p><p>For the faults KnitAI checks itself and how to handle them, see &quot;What the software checks&quot;.</p><p>Stray clusters of 1–2 stitches are cleared by the &quot;Remove stray dots&quot; slider at the Motif step. Carrier travel that is too long (intarsia) and thin lettering broken by noise filtering: KnitAI does not check these yet.</p><p>Mechanical points to watch:</p><ul><li>The positive racking direction (back bed to the left or right) is not settled per machine; check when testing. <span class=\"gl gl-bad\">Not certain</span></li><li>Very long patterns may overflow controller memory. The Weihuan board's limit is unknown. <span class=\"gl gl-rev\">From maker documents</span></li><li>Reverse carriage direction between consecutive passes of the same carrier so the yarn is not pulled into a long float. <span class=\"gl gl-rev\">From maker documents</span></li></ul>"
+    },
+    {
+     "id": "kiem",
+     "title": "What the software checks",
+     "subs": [
+      {
+       "id": "kiem-do",
+       "title": "Red items"
+      },
+      {
+       "id": "kiem-vang",
+       "title": "Yellow items"
+      }
+     ],
+     "html": "<p>One rule set is shared by Studio, 3D garment and Export. The server builds the file about to be exported and then checks it.</p><ul><li><b>Red:</b> must fix. <b>Yellow:</b> fix, or enter who accepts it and why (printed on the sheet; sign again if the pattern changes). <b>Info:</b> for information.</li></ul><h3 id=\"g-kiem-do\">Red items</h3><div class=\"gt\"><table><thead><tr><th>Item</th><th>Meaning</th><th>Fix</th></tr></thead><tbody><tr><td>Grid width vs machine</td><td>Piece is wider than the needle bed</td><td>Fewer needles or another gauge</td></tr><tr><td>Colours per row</td><td>A row exceeds the machine's colour maximum</td><td>Reduce colours in that row</td></tr><tr><td>Stitch code</td><td>A cell has a control code, or a code under 100 missing from the table</td><td>Change to a valid code</td></tr><tr><td>Yarn carrier</td><td>A colour has no carrier</td><td>Check the yarn table</td></tr></tbody></table></div><h3 id=\"g-kiem-vang\">Yellow items</h3><div class=\"gt\"><table><thead><tr><th>Item</th><th>Meaning</th><th>Fix</th></tr></thead><tbody><tr><td>Long float</td><td>A colour runs further than the limit at the back</td><td>Insert tuck stitches</td></tr><tr><td>Yarn showing on the face</td><td>Another colour passes in front of code 2 needles on a rib row</td><td>Remove multicolour motifs from rib rows</td></tr><tr><td>Adjacent tucks, wrong bed</td><td>May hole the fabric, or placed on the wrong bed (code 1 needles use 11, code 2 use 12)</td><td>Place the tucks again</td></tr><tr><td>Neckline cuts the picture</td><td>The picture lies in the cut-away neck</td><td>Move it down</td></tr><tr><td>Decreasing too fast</td><td>The edge decreases again within 4 rows</td><td>Spread the decreases</td></tr><tr><td>Rib repeat</td><td>Needle count does not divide for 2×2 or 2×1 rib</td><td>Add or remove needles</td></tr><tr><td>Empty gap, long carrier travel</td><td>A yarn has to travel too far</td><td>Bring the areas closer</td></tr><tr><td>2xx codes outside the table</td><td>Meaning is defined by the workshop's KnitPaint</td><td>Operator checks during Auto Process</td></tr><tr><td>Back not drawn, differs from saved</td><td>The .DAT file does not contain the chosen back style, or the recalculated grid differs from the saved one</td><td>Operator builds it in KnitPaint, or save again</td></tr></tbody></table></div><p>The decrease-rhythm and rib-repeat limits come from maker documents and research and have not been knitted in the workshop. <span class=\"gl gl-rev\">From maker documents</span></p>"
+    },
+    {
+     "id": "goi",
+     "title": "The operator package",
+     "subs": [],
+     "html": "<div class=\"gt\"><table><thead><tr><th>File</th><th>Use</th></tr></thead><tbody><tr><td><code>.DAT</code></td><td>KnitPaint drawing of one piece. One drawing row per colour, carrier number in column R3</td></tr><tr><td><code>.BMP</code></td><td>Colour layer only, 1 pixel = 1 stitch</td></tr><tr><td><code>-mockup.png</code></td><td>Picture for the customer</td></tr><tr><td><code>-phieu-thong-so.pdf</code></td><td>Printable sheet, figures read back from the .DAT file</td></tr><tr><td><code>-luoi.json</code></td><td>Grid and palette, to load again</td></tr></tbody></table></div><ul><li>One <code>.DAT</code> file per piece. A garment is several pieces.</li><li>Default carriers: ground colour uses carrier 5, then 4, 3, 2.</li><li>The operator still sets the Option Line and the back (if not floats) and runs Auto Process in KnitPaint. <span class=\"gl gl-warn\">Provisional, awaiting workshop</span></li></ul>"
+    },
+    {
+     "id": "nguong",
+     "title": "Limits in use",
+     "subs": [],
+     "html": "<div class=\"gt\"><table><thead><tr><th>Quantity</th><th>Value</th><th>Label</th></tr></thead><tbody><tr><td>Maximum float (default)</td><td>7G: 4 stitches, 12G: 6 stitches; adjustable within 3–5 and 5–7</td><td><span class=\"gl gl-warn\">Provisional, awaiting workshop</span></td></tr><tr><td>Maximum colours per row</td><td>2–4 (default 3)</td><td><span class=\"gl gl-warn\">Provisional, awaiting workshop</span></td></tr><tr><td>Smallest noise cluster</td><td>machine profile 1–6 stitches (7G = 3, 12G = 2); the &quot;Remove stray dots&quot; slider in Studio runs 0–8, 0 = off</td><td><span class=\"gl gl-warn\">Provisional, awaiting workshop</span></td></tr><tr><td>Colours after reduction</td><td>engine 2–8; the &quot;Yarn colours&quot; slider in Studio goes up to 4</td><td><span class=\"gl gl-warn\">Provisional, awaiting workshop</span></td></tr><tr><td>Needle bed count 7G / 12G</td><td>336 / 576</td><td><span class=\"gl gl-warn\">Provisional, awaiting workshop</span></td></tr><tr><td>Weihuan needle range</td><td>85–394 (310 needles) on machine photos; reading not checked with the operator, not declared in the machine profile</td><td><span class=\"gl gl-warn\">Provisional, awaiting workshop</span></td></tr><tr><td>Intarsia carrier travel (Hengqiang)</td><td>under 30 / 30–80 / over 80</td><td><span class=\"gl gl-rev\">From maker documents</span></td></tr><tr><td>Stitches and rows per cm</td><td>provisional 7G 2.8 × 4.0; 12G 4.7 × 6.7 (the 10/12 survey noted 3 stitches/cm at 7G and 6–7 at 12G, wales/courses and shrinkage unknown; no swatch measured)</td><td><span class=\"gl gl-warn\">Provisional, awaiting workshop</span></td></tr></tbody></table></div><p>Provisional figures await the workshop survey. Once confirmed, the administrator edits <code>presets/machines.json</code> on the server (the app has no screen for machine profiles yet).</p>"
     }
    ]
   }

@@ -47,15 +47,19 @@ const arrow = ([x1, y1, x2, y2]: Line): string => {
     : `M${x1} ${y1} V${y2} M${x1 - s} ${y1 + s} L${x1} ${y1} L${x1 + s} ${y1 + s} M${x2 - s} ${y2 - s} L${x2} ${y2} L${x2 + s} ${y2 - s}`;
 };
 
-export default function PieceFigure({ kind, neck, half = false, tall = false, values, on, onPick, label }: {
+export default function PieceFigure({ kind, neck, half = false, tall = false, values, names, changed, on, onPick, label }: {
   kind: ShapeReq["kind"]; neck?: string; half?: boolean; tall?: boolean;
   /** Số đang có của từng mũi tên; chỉ mũi tên có số mới hiện. */
-  values: Partial<Record<Dim, string>>; on: Dim | null; onPick: (d: Dim) => void; label: string;
+  values: Partial<Record<Dim, string>>;
+  /** Tên từng số đo: có thì mỗi số là một nút, Tab và Enter dùng được. */
+  names?: Partial<Record<Dim, string>>;
+  /** Số vừa sửa, chưa tính lại. */
+  changed?: Dim[]; on: Dim | null; onPick: (d: Dim) => void; label: string;
 }) {
   const f = figOf(kind, neck, half, tall);
   const shown = (Object.keys(f.dims) as Dim[]).filter((k) => values[k] !== undefined).sort((a, b) => Number(a === on) - Number(b === on));
   return (
-    <svg className="pfig" viewBox="24 0 232 252" role="img" aria-label={label}>
+    <svg className="pfig" viewBox={kind === "band" && !tall ? "24 84 232 116" : "24 0 232 252"} role={names ? "group" : "img"} aria-label={label}>
       <path className="pfig-b" d={f.d} />
       <g className="pfig-r">{f.ribs.map((l, i) => <line key={i} x1={l[0]} y1={l[1]} x2={l[2]} y2={l[3]} />)}</g>
       {shown.map((k) => {
@@ -64,7 +68,9 @@ export default function PieceFigure({ kind, neck, half = false, tall = false, va
         const short = Math.abs(l[2] - l[0]) + Math.abs(l[3] - l[1]) < (flat ? w + 14 : 30);
         const cx = short ? (flat ? l[2] + w / 2 + 4 : l[0] < 130 ? l[0] - w / 2 + 2 : l[0] + w / 2 + 5) : mx, cy = my;
         return (
-          <g key={k} className={"pfig-d" + (k === on ? " on" : "")} onClick={() => onPick(k)}>
+          <g key={k} className={"pfig-d" + (k === on ? " on" : "") + (changed?.includes(k) ? " new" : "")} onClick={() => onPick(k)}
+            {...(names && { role: "button", tabIndex: 0, "aria-label": `${names[k]}: ${values[k]} cm`, onKeyDown: (e: React.KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPick(k); } } })}>
+            {names && <title>{names[k]}</title>}
             <path className="hit" d={`M${l[0]} ${l[1]} L${l[2]} ${l[3]}`} />
             <path d={arrow(l)} />
             <rect x={cx - w / 2} y={cy - 8} width={w} height={16} rx={3} />

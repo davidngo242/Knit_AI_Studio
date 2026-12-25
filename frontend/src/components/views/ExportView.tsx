@@ -1,6 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import "./export.css";
+import { openGuide } from "../Guide";
 import Icon from "../Icon";
 import InfoTip from "../InfoTip";
 import KnitLog from "../KnitLog";
@@ -14,7 +16,7 @@ import { autoTuck, computeGrid, fixTucks, hex2 } from "@/lib/knit/engine";
 import { overNote, say } from "@/lib/knit/handwork";
 import { packageOfDoc } from "@/lib/knit/package";
 import { pinDiff, pinned } from "@/lib/knit/pins";
-import { simTo } from "@/lib/knit/render";
+import { renderGrid, simTo } from "@/lib/knit/render";
 import { saveDoc } from "@/lib/knit/docio";
 import { oldWay } from "@/lib/knit/keep";
 import { checkGrid } from "@/lib/knit/checks";
@@ -38,19 +40,16 @@ export default function ExportView() {
   const doc = app.doc, P = doc?.P, set = doc?.set, edits = doc?.edits, sedits = doc?.sedits; // gõ mã sợi không tính lại lưới
   const g = useMemo(() => (P && set && edits && sedits ? computeGrid(P, set, edits, sedits) : null), [P, set, edits, sedits]);
 
-  const subtitle = doc && g
-    ? <>{doc.P.name} · {doc.P.gauge} · {t("{w} kim × {h} hàng", { w: doc.P.W, h: doc.P.H })}{app.dirty ? " · " + t("có thay đổi chưa lưu (sẽ lưu khi tạo gói)") : ""}</>
-    : t("Kiểm tra mẫu Studio trước khi xuất gói cho thợ máy.");
-
   return (
     <section className="view page">
       <header className="ph">
         <div>
-          <h1 tabIndex={-1}>{t("Xuất xưởng")}</h1>
-          <p>{subtitle}</p>
+          <h1 tabIndex={-1}>{t("Xuất xưởng")}{doc && app.dirty && <span className="pill warn" title={t("Sẽ lưu khi tạo gói")}>{t("Chưa lưu")}</span>}</h1>
+          <p>{doc && g ? <>{doc.P.name} · {doc.P.gauge} · {t("{w} kim × {h} hàng", { w: doc.P.W, h: doc.P.H })}</> : t("Kiểm tra mẫu Studio trước khi xuất gói cho thợ máy.")}</p>
         </div>
         <div className="ph-act">
           {doc && <a className="btn" href="#studio"><Icon n="back" />{t("Về Studio")}</a>}
+          <button type="button" className="btn" onClick={() => openGuide("xuat-xuong")}><Icon n="book" />{t("Hướng dẫn")}</button>
         </div>
       </header>
       {!doc || !g ? (
@@ -66,10 +65,34 @@ export default function ExportView() {
       ) : (
         <StudioExportPanel doc={doc} g={g} />
       )}
-      <p className="muted" style={{ fontSize: 13, marginTop: 16 }}>
-        <Icon n="info" /> {t("Ghi chữ vào .DAT có sẵn đã chuyển sang Thư viện mẫu: bấm “Nạp .DAT có sẵn”, rồi mở mẫu .DAT để ghi chữ, xem cỡ và lưu bản mới.")} <a href="#thu-vien">{t("Mở Thư viện mẫu")}</a>
-      </p>
     </section>
+  );
+}
+
+/** Xem trước mảnh sẽ xuất: vải mô phỏng (đúng ảnh gửi khách) hoặc lưới màu, kèm kích thước thật. */
+function Preview({ doc, g, width, height }: { doc: ExportDoc; g: ExportGrid; width: string; height: string }) {
+  const app = useApp();
+  const { t } = useLang();
+  const ref = useRef<HTMLCanvasElement>(null);
+  const [mode, setMode] = useState<"fabric" | "grid">("fabric");
+  const { P, set } = doc, G = pinned(app.gauges[P.gauge], P.pins);
+  useEffect(() => {
+    const cv = ref.current;
+    if (!cv) return;
+    if (mode === "fabric") simTo(cv, P, g, Math.min(900, P.W * 4), set.ratio);
+    else renderGrid(cv, P, g, G, 900);
+  }, [mode, P, g, set.ratio, G]);
+  return (
+    <div className="xp-view">
+      <div className="seg" role="group" aria-label={t("Kiểu xem trước")}>
+        {([["fabric", "Vải dệt"], ["grid", "Lưới màu"]] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={mode === k} onClick={() => setMode(k)}>{t(l)}</button>)}
+      </div>
+      <figure>
+        <span className="xp-h">{height}</span>
+        <canvas ref={ref} role="img" aria-label={t("Xem trước mảnh {name}", { name: P.name })} />
+        <span className="xp-w">{width}</span>
+      </figure>
+    </div>
   );
 }
 
@@ -97,6 +120,11 @@ function StudioExportPanel({ doc, g }: { doc: ExportDoc; g: ExportGrid }) {
   const [wasOld] = useState(carriers === "old"); // mẫu cũ: cho đổi sang bảng sợi, và đổi lại khi chưa lưu
   const block = blockN > 0 || reds.length > 0;
   const infoN = L.filter((c) => c.l === "info").length;
+  const okL = L.filter((c) => c.l === "ok"), badL = L.filter((c) => c.l === "err" || c.l === "warn"), infoL = L.filter((c) => c.l === "info");
+  const badge: [string, string] = blockN || reds.length ? ["err", t("{n} lỗi phải sửa", { n: Math.max(blockN, reds.length) })]
+    : yellows.length && !checked?.signed ? ["warn", t("{n} mục Vàng cần ký", { n: yellows.length })]
+    : infoN ? ["info", t("{n} đạt · {m} nên đọc", { n: okL.length, m: infoN })] : ["ok", t("{n} đạt", { n: okL.length })];
+  const wcm = `${num(P.wcm)} cm`, hcm = `${num(P.hcm)} cm`;
   const nm = baseName(P.gauge, code, P.name);
 
   const fixTuck = () => {
@@ -140,30 +168,56 @@ function StudioExportPanel({ doc, g }: { doc: ExportDoc; g: ExportGrid }) {
 
   return (
     <div className="xgrid">
-        <div className="xcol">
-        <div className="panel"><h2>{t("Kiểm tra trước khi gửi thợ máy")} <InfoTip text={t("Đỏ: phải sửa. Vàng: sửa hoặc ký nhận. Tin: để biết. Danh sách này tính từ lưới, máy chủ kiểm lại trên file .DAT sẽ xuất.")} /></h2>
-          <div className="chk">
-            {L.map((c) => (
-              <div key={c.t}>
+      <div className="xcol">
+        <div className="panel">
+          <div className="xp-head">
+            <h2>{t("Kiểm tra")} <InfoTip text={t("Đỏ: phải sửa. Vàng: sửa hoặc ký nhận. Tin: để biết. Danh sách này tính từ lưới, máy chủ kiểm lại trên file .DAT sẽ xuất.")} /></h2>
+            <span className={"pill " + badge[0]}>{badge[1]}</span>
+          </div>
+          <div className="xp-checks">
+            {badL.map((c) => (
+              <div key={c.t} className={"xp-bad " + c.l}>
                 <span className={"pill " + c.l}>{t(LBL[c.l])}</span>
                 <span><b>{c.t}</b><p>{c.d}</p></span>
-                {(c.act || c.l === "err") && (
-                  <span className="acts">
-                    {c.act === "apply" && <button className="btn sm" onClick={fixTuck}>{t(AUTO_TUCK_LABEL)}</button>}
-                    {c.act === "bed" && <button className="btn sm" onClick={fixBed}>{t("Đặt lại đúng giường")}</button>}
-                    <a className="btn sm" href="#studio">{t("Mở trong Studio để sửa")}</a>
-                  </span>
-                )}
+                <span className="acts">
+                  {c.act === "apply" && <button className="btn sm" onClick={fixTuck}>{t(AUTO_TUCK_LABEL)}</button>}
+                  {c.act === "bed" && <button className="btn sm" onClick={fixBed}>{t("Đặt lại đúng giường")}</button>}
+                  <a className="btn sm" href="#studio">{t("Mở trong Studio để sửa")}</a>
+                </span>
               </div>
+            ))}
+            {okL.length > 0 && (
+              <details className="xp-row ok">
+                <summary><Icon n="check" /><span>{okL.map((c) => c.t).join(" · ")}</span></summary>
+                <ul>{okL.map((c) => <li key={c.t}><b>{c.t}.</b> {c.d}</li>)}</ul>
+              </details>
+            )}
+            {infoL.map((c) => (
+              <details className="xp-row" key={c.t}>
+                <summary><Icon n="info" /><span>{c.t}</span></summary>
+                <p>{c.d}</p>
+                {c.act && <p className="acts">
+                  {c.act === "apply" && <button className="btn sm" onClick={fixTuck}>{t(AUTO_TUCK_LABEL)}</button>}
+                  {c.act === "bed" && <button className="btn sm" onClick={fixBed}>{t("Đặt lại đúng giường")}</button>}
+                  <a className="btn sm" href="#studio">{t("Mở trong Studio để sửa")}</a>
+                </p>}
+              </details>
             ))}
           </div>
         </div>
-          <div className="panel"><h2>{t("Phiếu thông số")}</h2>
-            <div className="tw"><table><tbody>
-              {([["Mẫu", P.name], ["Khách hàng", P.customer || "–"], ["Hình mảnh", `${t(pieceOf(P.piece).n)} · ${num(P.wcm)}×${num(P.hcm)} cm`], ["Máy / cỡ kim", `${t(MACHINES.find((m) => m.id === machine)?.label ?? "")} · ${P.gauge}`],
-                ["Mật độ", t("~{a} kim/cm × {b} hàng/cm", { a: num(G.npc.toFixed(2)), b: num(G.rpc.toFixed(2)) }) + (G.pending ? " " + t("(tạm)") : "") + (older ? ". " + t("Hồ sơ máy hiện tại: {now}", older) : "")], ["Lưới", t("{w} kim × {h} hàng", { w: P.W, h: P.H })], ["Sợi dài mặt sau còn lại", t("{n} đoạn > {m} mũi", { n: g.list.length, m: doc.set.fl })], ["Nguồn", originText(P.origin, t)]] as [string, string][])
-                .map(([k, v]) => <tr key={k}><th>{t(k)}</th><td>{v}</td></tr>)}
-            </tbody></table></div>
+        <div className="panel">
+          <h2>{t("Phiếu thông số")}</h2>
+          <dl className="xp-tiles">
+            <div><dt>{t("Kích thước")}</dt><dd>{num(P.wcm)} × {num(P.hcm)} cm</dd><small>{t(pieceOf(P.piece).n)}</small></div>
+            <div><dt>{t("Kim × hàng")}</dt><dd>{P.W} × {P.H}</dd><small>{t("lưới dệt")}</small></div>
+            <div><dt>{t("Mật độ / cm")}</dt><dd>{num(G.npc.toFixed(2))} × {num(G.rpc.toFixed(2))}</dd><small>{t("kim × hàng")}{G.pending ? " " + t("(tạm)") : ""}</small></div>
+            <div><dt>{t("Máy / cỡ kim")}</dt><dd>{P.gauge}</dd><small>{t(MACHINES.find((m) => m.id === machine)?.label ?? "")}</small></div>
+          </dl>
+          {older && <p className="muted xp-note">{t("Hồ sơ máy hiện tại: {now}", older)}</p>}
+          <dl className="xp-lines">
+            {([["Khách hàng", P.customer || "–"], ["Sợi dài mặt sau còn lại", t("{n} đoạn > {m} mũi", { n: g.list.length, m: doc.set.fl })], ["Nguồn", originText(P.origin, t)]] as [string, string][])
+              .map(([k, v]) => <div key={k}><dt>{t(k)}</dt><dd>{v}</dd></div>)}
+          </dl>
             <div className="sec" style={{ marginTop: 16 }}>{t("Bảng màu sợi (gõ mã sợi của kho)")}</div>
             <div className="tw"><table><tbody>
               <tr><th>{t("Mã")}</th><th>{t("Màu")}</th><th>{t("Cò")}</th><th>{t("Mã sợi")}</th></tr>
@@ -177,27 +231,31 @@ function StudioExportPanel({ doc, g }: { doc: ExportDoc; g: ExportGrid }) {
             </tbody></table></div>
             {wasOld && !oldWay() && <label className="a3-ck" style={{ marginTop: 10 }}><input type="checkbox" checked={carriers === "table"} disabled={busy} onChange={(e) => app.updateDoc({ ...doc, carriers: e.target.checked ? "table" : "old" })} />{t("Đặt cò theo bảng sợi (nền 5, rồi 4, 3, 2). Bỏ trống thì mẫu cũ giữ cò như trước.")}</label>}
             {doc.serverId && app.online && <KnitLog key={doc.serverId + (app.exportedAt ?? "")} id={doc.serverId} />}
-          </div>
         </div>
-        <div className="xcol">
-          <div className="panel">
-            <h2>{t("Gói tải về")}</h2>
-            <div className="dims" style={{ gridTemplateColumns: "1fr 1fr" }}>
-              <div className="field"><label htmlFor="xMachine">{t("Máy / phần mềm nạp")}</label>
-                <select className="input" id="xMachine" value={machine} onChange={(e) => setMachine(e.target.value)}>{MACHINES.map((m) => <option key={m.id} value={m.id}>{t(m.label)}</option>)}</select></div>
-              <div className="field"><label htmlFor="xFmt">{t("Định dạng BMP")}</label><select className="input" id="xFmt" defaultValue="8"><option value="8">{t("8-bit (bảng màu)")}</option><option value="24" disabled>{t("24-bit · Đang phát triển")}</option></select></div>
-            </div>
-            <div className="field" style={{ marginTop: 14 }}><label htmlFor="xCode">{t("Mã bài (không bắt buộc)")}</label>
+      </div>
+      <div className="xcol">
+        <div className="panel">
+          <h2>{t("Xem trước & tải về")}</h2>
+          <Preview doc={doc} g={g} width={wcm} height={hcm} />
+          <div className="xp-form">
+            <div className="field"><label htmlFor="xMachine">{t("Máy / phần mềm nạp")}</label>
+              <select className="input" id="xMachine" value={machine} onChange={(e) => setMachine(e.target.value)}>{MACHINES.map((m) => <option key={m.id} value={m.id}>{t(m.label)}</option>)}</select></div>
+            <div className="field"><label htmlFor="xFmt">{t("Định dạng BMP")}</label><select className="input" id="xFmt" defaultValue="8"><option value="8">{t("8-bit (bảng màu)")}</option><option value="24" disabled>{t("24-bit · Đang phát triển")}</option></select></div>
+            <div className="field"><label htmlFor="xCode">{t("Mã bài")}</label>
               <input className="input" id="xCode" autoComplete="off" maxLength={30} placeholder="A1" title={t("Ghép vào tên file: 12G-A1-TAYTREN")} value={code} onChange={(e) => setCode(e.target.value)} /></div>
-            <div className="field" style={{ marginTop: 10 }}><label htmlFor="xYarn">{t("Loại sợi (không bắt buộc)")}</label>
-              <input className="input" id="xYarn" autoComplete="off" maxLength={80} value={yarnType} onChange={(e) => setYarnType(e.target.value)} /></div>
-            <ul className="files" style={{ marginTop: 14 }}>
-              <li title={t("bản vẽ KnitPaint của mảnh này, đủ lớp màu và lớp mũi; mỗi màu một hàng vẽ, số cò ở cột R3. Thợ đặt Option Line và chạy Auto Process")}><span>{breakFileName(`${nm}.DAT`)}</span><span className="muted">{t("bản vẽ KnitPaint")}</span></li>
-              <li title={t("chỉ lớp màu · BMP 8-bit · {w}×{h} · ô ngoài mảnh = mã {k} (trắng)", { w: P.W, h: P.H, k: g.k + BMP_INDEX_OFFSET })}><span>{breakFileName(`${nm}.bmp`)}</span><span className="muted">{t("ảnh lớp màu")}</span></li>
-              <li title={t("ảnh mô phỏng gửi khách")}><span>{breakFileName(`${nm}-mockup.png`)}</span><span className="muted">{t("ảnh gửi khách")}</span></li>
-              <li title={t("phiếu thông số in được, số đọc lại từ file .DAT")}><span>{breakFileName(`${nm}-phieu-thong-so.pdf`)}</span><span className="muted">{t("phiếu in")}</span></li>
-              <li title={t("lưới + bảng màu để nạp lại")}><span>{breakFileName(`${nm}-luoi.json`)}</span><span className="muted">{t("file nạp lại")}</span></li>
-            </ul>
+            <div className="field"><label htmlFor="xYarn">{t("Loại sợi")}</label>
+              <input className="input" id="xYarn" autoComplete="off" maxLength={80} placeholder={t("Không bắt buộc")} value={yarnType} onChange={(e) => setYarnType(e.target.value)} /></div>
+          </div>
+          <ul className="xp-files" aria-label={t("Các file trong gói")}>
+            {([
+              [".DAT", "Bản vẽ", `${nm}.DAT`, t("bản vẽ KnitPaint của mảnh này, đủ lớp màu và lớp mũi; mỗi màu một hàng vẽ, số cò ở cột R3. Thợ đặt Option Line và chạy Auto Process")],
+              [".BMP", "Lớp màu", `${nm}.bmp`, t("chỉ lớp màu · BMP 8-bit · {w}×{h} · ô ngoài mảnh = mã {k} (trắng)", { w: P.W, h: P.H, k: g.k + BMP_INDEX_OFFSET })],
+              [".PNG", "Ảnh gửi khách", `${nm}-mockup.png`, t("ảnh mô phỏng gửi khách")],
+              [".PDF", "Phiếu in", `${nm}-phieu-thong-so.pdf`, t("phiếu thông số in được, số đọc lại từ file .DAT")],
+              [".JSON", "Lưới nạp lại", `${nm}-luoi.json`, t("lưới + bảng màu để nạp lại")],
+            ] as const).map(([ext, label, file, tip]) => <li key={ext} title={`${file}\n${tip}`}><b>{ext}</b>{t(label)}</li>)}
+          </ul>
+          <p className="xp-name mono">{breakFileName(nm)}</p>
             {(doc.set.back ?? "float") !== "float" && <p className="muted" style={{ margin: "10px 0 0", fontSize: 13 }}>{t("Kiểu mặt sau đang chọn chưa vẽ trong file .DAT, thợ phải dựng trong KnitPaint. Phiếu đếm sợi dài theo file.")}</p>}
             {doc.differs && <div className="block warn" style={{ marginTop: 10 }}><Icon n="alert" /><span>{app.dirty ? t("Lưới app tính lại khác bản dệt đã lưu. Tạo gói sẽ lưu và xuất theo lưới mới.") : t("Lưới app tính lại khác bản dệt đã lưu. Gói theo bản đã lưu, không theo hình đang xem. Muốn theo lưới mới thì bấm Lưu ở Studio.")}</span></div>}
             {checked?.signed && <div className="block ok" style={{ marginTop: 10 }}><Icon n="check" /><span>{t("{n} mục Vàng đã có chữ ký còn hiệu lực: {name}. Lý do: {reason}", { n: yellows.length, ...checked.signed })}</span></div>}
@@ -226,7 +284,7 @@ function StudioExportPanel({ doc, g }: { doc: ExportDoc; g: ExportGrid }) {
               </div>
             )}
           </div>
-          <SizeExport key={doc.serverId ?? ""} doc={doc} machine={machine} code={code} yarnType={yarnType} />
+        <SizeExport key={doc.serverId ?? ""} doc={doc} machine={machine} code={code} yarnType={yarnType} />
         </div>
     </div>
   );

@@ -71,10 +71,13 @@ Chỉnh từng mảnh dệt trên hình vải. Làm lần lượt năm bước �
 ![Màn Studio](studio.jpg)
 
 1. **Tiếp:** sang bước sau. Bước đang làm được tô đậm.
-2. **Công cụ:** vẽ, tô, hoàn tác, thêm. Mỗi bước chỉ hiện thứ cần dùng.
-3. **Chế độ và cách xem:** Cơ bản hoặc Chuyên sâu, vân sợi hoặc lưới, và bảng tùy chỉnh.
+2. **Công cụ:** vẽ, tô, lấy màu, kéo vải, hoàn tác. Mỗi bước chỉ hiện thứ cần dùng. **Thêm** mở kệ mẫu dệt và hoa văn.
+3. **Cách nhìn:** vân sợi, lưới màu, lớp mũi, sợi dài hoặc song song.
 4. **Các mảnh của áo:** bấm để chuyển mảnh.
-5. **Cuộn sợi:** chọn màu đang vẽ, hoặc thêm sợi.
+5. **Cuộn sợi:** bấm để chọn màu đang vẽ, rê chuột để xem mã màu. Lấy màu trên vải thì cuộn đó được chọn luôn.
+6. **Bảng của bước:** Bố trí là kệ **Thêm vào vải**, Cách dệt là **Phiếu dệt**, Kiểm tra là danh sách lỗi cần sửa.
+
+Đổi số đo hoặc cỡ áo ở **Phiếu dệt**: bấm vào số trên hình mảnh áo, gõ số mới rồi bấm **Tính lại mảnh**.
 
 Chế độ **Cơ bản** đủ cho người mới. Chế độ **Chuyên sâu** hiện lưới số và cho sửa từng mũi bằng mã KnitPaint.
 

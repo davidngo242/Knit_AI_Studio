@@ -26,7 +26,7 @@ function twist(x: CanvasRenderingContext2D, w: number, h: number) {
 }
 
 export default function StampSwatch({ id, pal }: { id: string; pal: string[] }) {
-  const ref = useRef<HTMLCanvasElement>(null), a = pal[0], b = pal[1] ?? pal[0];
+  const ref = useRef<HTMLCanvasElement>(null), a = pal[0], b = pal[1] ?? "#f2ead9";
   useEffect(() => {
     const cv = ref.current, look = LOOK[id]; if (!cv || !look) return;
     const all = Array.from({ length: H }, (_, r) => Array.from({ length: W }, (_, c) => look(r, c)));

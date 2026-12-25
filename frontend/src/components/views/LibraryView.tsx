@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Icon from "../Icon";
+import Pop from "../Pop";
 import { askNewWizard, freshWz, go, startNewWizard, useApp } from "../store";
 import { deleteProject, getProject, listProjects, type LibSource, type ProjectSummary, errorText } from "@/lib/api";
 import { docFromRecord, openDoc, seedLibrary, settle } from "@/lib/knit/docio";
@@ -158,6 +159,7 @@ export default function LibraryView({ kho = false, ao = false }: { kho?: boolean
   };
 
   const newDesign = () => startNewWizard(app, t);
+  const draft = !!app.wz.src || app.wz.step > 1; // bài Tạo mẫu mới đang làm dở
   const shareBtn = (rows: ProjectSummary[], name: string) => <button className="btn sm quiet" aria-label={t("Tải ảnh giới thiệu {name}", { name })} title={t("Tải ảnh giới thiệu")} onClick={() => setShare({ rows, name })}>{t("Tải ảnh")}</button>;
   /* Nút chính: lọc về mẫu đã dệt đạt, đưa con trỏ tới nút Mở đầu tiên (prototype 22/12). */
   const editKnitted = () => {
@@ -176,9 +178,13 @@ export default function LibraryView({ kho = false, ao = false }: { kho?: boolean
       <header className="ph">
         <div><h1 tabIndex={-1}>{t("Thư viện mẫu")}</h1></div>
         <div className="ph-act">
-          <button className="btn primary" onClick={editKnitted} disabled={online !== true}><Icon n="check" />{t("Sửa từ mẫu đã dệt đạt")}</button>
-          <button className="btn" onClick={() => setImporting(true)} disabled={online !== true}><Icon n="upload" />{t("Nạp .DAT có sẵn")}</button>
-          <button className="btn" onClick={newDesign}><Icon n="plus" />{t("Tạo mẫu mới")}</button>
+          <Pop cls="btn primary" box="menu right lk-new" label={t("Tạo mẫu mới")} face={<><Icon n="plus" />{t("Tạo mẫu mới")}<Icon n="caret" /></>}>
+            {(close) => <>
+              <button type="button" onClick={() => { close(); newDesign(); }}><span className="lk-ic"><Icon n="pen" /></span><span>{t("Vẽ mới")}{draft && <small>{t("Đang ở bước {n}/4", { n: app.wz.step })}</small>}</span></button>
+              <button type="button" onClick={() => { close(); editKnitted(); }} disabled={online !== true}><span className="lk-ic"><Icon n="knit" /></span><span>{t("Từ mẫu đã dệt đạt")}</span></button>
+              <button type="button" onClick={() => { close(); setImporting(true); }} disabled={online !== true}><span className="lk-ic"><Icon n="upload" /></span><span>{t("Nạp file .DAT")}</span></button>
+            </>}
+          </Pop>
         </div>
       </header>
       <div className="seg" role="tablist" aria-label={t("Phần thư viện")} style={{ marginBottom: 12 }}>

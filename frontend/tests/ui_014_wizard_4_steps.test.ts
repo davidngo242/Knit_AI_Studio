@@ -15,7 +15,7 @@ const has = (vi: string) => EN[vi] !== undefined || EN[vi.trim()] !== undefined;
 test("Tạo mẫu mới: 4 bước, chọn áo trước, đúng thứ tự prototype", () => {
   const src = read("components/views/WizardView.tsx");
   assert.match(src, /const STEPS = \["Chọn áo & cỡ kim", "Bộ mảnh & số đo", "Nguồn hoa văn", "Nạp hoa văn"\]/);
-  assert.match(read("components/KnitApp.tsx"), /Đang ở bước \{n\}\/4/);
+  assert.match(read("components/views/LibraryView.tsx"), /Đang ở bước \{n\}\/4/);
   // Sửa đầu vào và Hủy ở màn AI đang dựng quay về bước 4 (nạp hoa văn), không còn bước 3 cũ
   assert.match(read("components/views/VariantsView.tsx"), /href="#tao-moi\/4"/);
   assert.doesNotMatch(read("components/views/ProcessingView.tsx"), /tao-moi\/3/);
@@ -57,12 +57,12 @@ test("Xuất xưởng: BMP 24-bit hiện lại nhưng khóa, ghi Đang phát tri
   assert.match(read("components/views/ExportView.tsx"), /<option value="24" disabled>\{t\("24-bit · Đang phát triển"\)\}<\/option>/);
 });
 
-test("AG-091/AG-092: WizardView đồng bộ URL hash và wz.step khi ghìm bước; thanh trái hiện bước khi đang ở tao-moi", () => {
+test("AG-091/AG-092: WizardView đồng bộ URL hash và wz.step khi ghìm bước; Thư viện báo bước đang dở", () => {
   const wz = read("components/views/WizardView.tsx");
   assert.match(wz, /if \(Number\(stepParam\) !== step\) go\("tao-moi\/" \+ step, true\);/);
   assert.match(wz, /if \(wz\.step !== step\) setWz\(\(w\) => \(w\.step === step \? w : \{ \.\.\.w, step \}\)\);/);
-  const app = read("components/KnitApp.tsx");
-  assert.match(app, /route === "tao-moi" \|\| app\.wz\.src \|\| app\.wz\.step > 1/);
+  const lib = read("components/views/LibraryView.tsx");
+  assert.match(lib, /draft && <small>\{t\("Đang ở bước \{n\}\/4", \{ n: app\.wz\.step \}\)\}/);
 });
 
 test("AG-093/AG-094: placeholder bước 4 được dịch, số thập phân theo ngôn ngữ, chip AI xóa blockPick", () => {

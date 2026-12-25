@@ -34,11 +34,12 @@ const TITLES: Record<Route, string> = {
 };
 const THEMES: [Theme, string][] = [["auto", "Theo máy"], ["light", "Sáng"], ["dark", "Tối"]];
 const THEME_ICON: Record<Theme, string> = { auto: "screen", light: "sun", dark: "moon" };
-const NAVMAP: Partial<Record<Route, Route>> = { "dang-tao": "tao-moi", "phuong-an": "tao-moi" };
+// Tạo mẫu mới mở từ nút ở Thư viện nên các bước của nó sáng mục Thư viện.
+const NAVMAP: Partial<Record<Route, Route>> = { "tao-moi": "thu-vien", "dang-tao": "thu-vien", "phuong-an": "thu-vien" };
 
 /** Mục "Cách dùng" mở trước theo màn đang đứng. */
 const GUIDE_AT: Partial<Record<Route, string>> = {
-  "thu-vien": "thu-vien", "tao-moi": "tao-mau", studio: "studio", "ao-3d": "ao-3d", xuat: "xuat-xuong",
+  "thu-vien": "thu-vien", "tao-moi": "tao-mau", "dang-tao": "tao-mau", "phuong-an": "tao-mau", studio: "studio", "ao-3d": "ao-3d", xuat: "xuat-xuong",
   "cai-dat": "cai-dat", "bang-size": "cai-dat", "ma-no-canh": "cai-dat", "thu-muc": "cai-dat",
 };
 
@@ -62,7 +63,7 @@ function Shell() {
   const nextTheme = THEMES[(THEMES.findIndex(([k]) => k === theme) + 1) % THEMES.length][0];
   const mainRef = useRef<HTMLElement>(null);
   const navKey = NAVMAP[route] ?? route;
-  const guideAt = () => openGuide(GUIDE_AT[navKey]);
+  const guideAt = () => openGuide(GUIDE_AT[route] ?? GUIDE_AT[navKey]);
 
   useEffect(() => {
     document.title = t(TITLES[route]) + " · KnitAI Studio";
@@ -84,13 +85,12 @@ function Shell() {
   const studioActive = route === "studio" && parts[1] !== "dat" && !!app.doc;
   const nav: [Route, string, string, string][] = [
     ["thu-vien", "hanger", t("Thư viện mẫu"), t("Mẫu của xưởng")],
-    ["tao-moi", "plus", t("Tạo mẫu mới"), route === "tao-moi" || app.wz.src || app.wz.step > 1 ? t("Đang ở bước {n}/4", { n: app.wz.step }) : t("4 bước, AI gợi ý")],
     ["studio", "yarn", "Studio", app.doc ? app.doc.P.name : t("Chưa mở mẫu")],
     ["ao-3d", "shirt", t("Áo 3D"), t("Thử áo, kéo hoa văn")],
     ["xuat", "down", t("Xuất xưởng"), app.exportedAt ? t("Đã tạo gói lúc {t}", { t: app.exportedAt }) : t("Kiểm tra và tải gói")],
   ];
   // Dòng phụ chỉ hiện khi có việc đang làm (mẫu đang mở, bước đang dở, gói vừa tạo); lời giới thiệu nằm ở chú thích khi rê chuột.
-  const live: Partial<Record<Route, boolean>> = { "tao-moi": route === "tao-moi" || !!app.wz.src || app.wz.step > 1, studio: !!app.doc, xuat: !!app.exportedAt };
+  const live: Partial<Record<Route, boolean>> = { studio: !!app.doc, xuat: !!app.exportedAt };
   // Nhóm rail theo prototype: nhãn nhóm hiện trước mục đầu của nhóm.
   const groups: Partial<Record<Route, string>> = {
     xuat: "Ra xưởng",
@@ -99,9 +99,9 @@ function Shell() {
     const g = groups[r];
     return g ? <div className={"navgrp" + (first ? "" : " sep")}>{t(g)}</div> : null;
   };
-  // AG-097: nhãn ngắn cho thanh dưới 6 cột ở màn hẹp (nhãn dài gập 2–3 dòng, bị cắt đáy)
+  // AG-097: nhãn ngắn cho thanh dưới ở màn hẹp (nhãn dài gập 2–3 dòng, bị cắt đáy)
   const bnavLabel: Record<string, string> = {
-    "thu-vien": t("Thư viện"), "tao-moi": t("Tạo mới"), studio: "Studio", "ao-3d": t("Áo 3D"), xuat: t("Xuất"),
+    "thu-vien": t("Thư viện"), studio: "Studio", "ao-3d": t("Áo 3D"), xuat: t("Xuất"),
   };
 
   return (

@@ -554,7 +554,7 @@ table.loc tbody tr{cursor:pointer}table.loc tbody tr:hover{background:var(--acce
   .appbar .brand .mark{width:32px;height:32px}
   .appbar .sp{flex:1}
   .appbar button{background:transparent;border:1px solid var(--rail-line);color:var(--rail-fg);border-radius:var(--r-m);min-height:40px;padding:0 12px;display:flex;gap:6px;align-items:center;font-weight:600;font-size:13px}
-  .bnav{display:grid;grid-template-columns:repeat(5,1fr);background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+  .bnav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
   .bnav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;min-height:56px;font-size:11.5px;font-weight:600;color:var(--muted);text-decoration:none;text-align:center;line-height:1.2;min-width:0}
   .bnav a[aria-current="page"]{color:var(--accent)}
   .page{padding:18px 16px 40px}

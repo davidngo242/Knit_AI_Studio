@@ -36,5 +36,6 @@ test("mỗi mục lấy đúng chỗ của nó; mục máy chủ lấy theo hàn
 
 test("bảng mã mũi chỉ hiện khi bước đang đứng có bút", () => {
   assert.ok(studio.includes('const editStitch = mode === "expert" && stepTools(sstep).includes("pen");'));
-  assert.ok(studio.includes("editStitch && <CodePalette"));
+  assert.ok(studio.includes("{editStitch ? <CodePalette"));
+  assert.equal(studio.split("<CodePalette").length, 2, "chỉ một chỗ gọi bảng mã");
 });

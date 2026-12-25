@@ -7,8 +7,8 @@ import { useLang } from "@/lib/i18n";
 const KEY = "knitai.coach";
 const STEPS: [string, string, string][] = [
   [".ssteps", "Làm lần lượt 5 bước", "Bước đang làm được tô đậm. Bước sau mở khi bấm Tiếp."],
-  [".cad-tools", "Công cụ của bước này", "Chỉ hiện công cụ cần cho bước đang làm. Rê chuột lên biểu tượng để xem tên và phím tắt."],
-  [".cad-right", "Chỉnh chi tiết ở đây", "Thông số và gợi ý của bước. Nút ⓘ giải thích thêm khi cần."],
+  [".toolcard", "Vẽ ngay trên vải", "Chỉ có nút cần cho bước đang làm. Bấm Thêm để lấy hoa văn và mẫu dệt."],
+  [".cad-dock", "Mảnh áo và cuộn len", "Bấm một mảnh để mở, bấm cuộn len để đổi màu đang vẽ. Bảng chỉnh hiện ra khi chọn một hình."],
   [".ssteps-next", "Xong thì bấm Tiếp", "Có thể quay lại bước trước bất cứ lúc nào. Nét vẽ và sửa mũi hoàn tác được (Ctrl+Z)."],
 ];
 

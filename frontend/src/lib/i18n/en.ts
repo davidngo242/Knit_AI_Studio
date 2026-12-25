@@ -1655,6 +1655,8 @@ export const EN: Record<string, string> = {
   "Kiểu tạo dáng phải là gradual hoặc block": "Shaping style must be gradual or block",
   "Kiểu cổ phải là round, u hoặc v": "Neck type must be round, u or v",
   "Cao nách không đủ hàng cho số nấc gập": "Armhole depth has too few rows for the number of steps",
+  "Sâu cổ lớn hơn dài áo": "Neck depth is greater than body length",
+  "Số đo không khớp nhau, có hàng hết kim: kiểm lại rộng ngực, vai, cổ, bắp tay": "Measurements do not fit together, some rows run out of needles: check chest, shoulder, neck and upper arm width",
   "Mảnh quá nhỏ so với mật độ: tăng rộng hoặc cao": "The piece is too small for this density: increase width or height",
   "Hoa văn": "Motifs",
   "Ngực, dài, nách, vai và rộng cổ dùng chung cho thân trước và thân sau.": "Chest, length, armhole, shoulder and neck width are shared by the front and back.",

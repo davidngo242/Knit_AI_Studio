@@ -301,3 +301,16 @@ def test_neck_warns_only_when_the_width_is_not_reached(depth, warned):
     _, a, b = p.neck_line[-1]
     assert (b - a < p.density.needles(m.neck_width)) is warned
     assert any(x.level == "warn" and x.msg.startswith("Cổ:") for x in p.messages) is warned
+
+
+@pytest.mark.parametrize("it", [
+    {"kind": "back", "preset_id": "7G", "measurements": {"chest_width": 3, "cap_height": 1}},
+    {"kind": "front", "preset_id": "12G", "neck": "u", "measurements": {"neck_width": 60, "neck_depth_front": 180}},
+    {"kind": "front", "preset_id": "12G", "neck": "v", "measurements": {"chest_width": 42, "shoulder_width": 96, "armhole_depth": 49}},
+    {"kind": "sleeve", "preset_id": "7G", "measurements": {"upper_arm_width": 1, "cap_height": 1}},
+])
+def test_api_odd_sizes_give_an_answer_not_a_crash(it):
+    r = client.post("/api/shaping/pieces", json={"items": [{"id": "x", "seam": {}, **it}]})
+    assert r.status_code == 200
+    piece = r.json()["pieces"]["x"]
+    assert "error" in piece or piece["total_rows"] > 0

@@ -311,6 +311,8 @@ def plan_body(m: Measurements, d: Density, rules: Rules, front: bool = True, nec
     N = d.rows(m.neck_depth_front if front else m.neck_depth_back)
     if hem + A >= total:
         raise ValueError("Cao bo gấu + cao nách không nhỏ hơn dài áo")
+    if N > total:
+        raise ValueError("Sâu cổ lớn hơn dài áo")
     a0 = total - A  # hàng đầu tiên của nách
     straight = a0 - hem
 
@@ -586,6 +588,8 @@ def add_seam(p: Plan, seam: Seam) -> Plan:
         ks, nk, kk = ka, 0, 0
     if not (n or na or nk or ka or ks or kk):
         return p
+    if not all(p.profile):  # có hàng không còn kim nào: không có cạnh để chừa
+        raise ValueError("Số đo không khớp nhau, có hàng hết kim: kiểm lại rộng ngực, vai, cổ, bắp tay")
     H = p.total_rows
     names = [s["name"] for s in p.sections]
     curve = next(s for s in p.sections if s["name"] in ("Nách", "Mũ tay"))

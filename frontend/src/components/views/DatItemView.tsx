@@ -127,10 +127,10 @@ export default function DatItemView({ id }: { id: string }) {
 
   /* Mỗi mảnh một file .DAT: máy không đọc file chứa nhiều mảnh. */
   const splitPieces = async () => {
-    if (!file || splitting) return;
+    if (!file || !rec || splitting) return;
     setSplitting(true);
     try {
-      const { blob, name } = await datSplit(file);
+      const { blob, name } = await datSplit(file, rec.gauge);
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;

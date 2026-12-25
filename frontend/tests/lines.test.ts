@@ -98,3 +98,13 @@ test("hoa văn rải kín chạy tiếp qua dòng chèn, không đóng cứng th
   assert.equal(x.edits.length, 0);
   assert.equal(x.P.H, 27);
 });
+
+test("chèn, xóa hàng trong bo gấu: số hàng bo đổi theo, lưới vẫn đúng như máy chủ", () => {
+  for (const [step, ribN] of [[ins("row", 21, 2), 8], [del("row", 20, 2), 4], [ins("row", 3, 2), 6]] as [Step, number][]) {
+    const P: Project = { ...piece([]), rib: "hem", ribN: 6 };
+    P.sbase = stitchBase(P);
+    const x = run(P, [step]);
+    assert.equal(x.P.ribN, ribN);
+    assert.deepEqual([x.drawn.m, x.drawn.S], [x.out.m, x.out.S]);
+  }
+});

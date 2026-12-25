@@ -267,7 +267,7 @@ def _check_source(img: DatImage, src: DatImage, pieces: list[Piece]) -> list[Fin
 
 def _spots(img: DatImage, piece: Piece, limits: Limits, layered: bool) -> tuple[list[passes.Course], list[passes.Spot]]:
     rows = passes.courses(passes.from_drawing(img, piece), one_loop=layered)
-    return rows, passes.measure(rows, limits.max_float, rules.open_gap(), rules.carrier_drag()[0])
+    return rows, passes.measure(rows, limits.max_float, rules.open_gap(), rules.carrier_drag()[0], lone_tucks=layered)
 
 
 def _text(rule: str, limits: Limits, longest: int) -> str:

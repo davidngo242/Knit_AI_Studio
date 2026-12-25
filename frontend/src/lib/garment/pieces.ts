@@ -3,6 +3,7 @@ import { shapeDefaults, shapeGrade, shapePieces, type ShapeMsg, type ShapePieceO
 import { densityOf } from "@/lib/knit/pins";
 import type { GaugeId, GaugeInfo, KitPart, PieceId, PieceShape } from "@/lib/knit/types";
 import type { ClothSet, FlatPiece } from "./cloth";
+import { baseIndex } from "./fit";
 import type { Garment, GarmentSpec, NeckKind, PieceKey } from "./types";
 
 export const KEYS: PieceKey[] = ["front", "back", "sleeve"];
@@ -72,9 +73,6 @@ export function specOfShape(sh: Pick<PieceShape, "parts" | "sizes">): GarmentSpe
   if (ps.some((p) => !p || p.gauge !== ps[0]!.gauge)) return null;
   return { gauge: ps[0]!.gauge, sizes: sh.sizes, parts };
 }
-
-/** Size gốc của bộ: M nếu có, không thì size giữa. */
-export const baseIndex = (sizes: string[]) => { const i = sizes.indexOf("M"); return i >= 0 ? i : Math.floor((sizes.length - 1) / 2); };
 
 const once = new Map<string, Promise<unknown>>();
 function cached<T>(key: string, make: () => Promise<T>): Promise<T> {

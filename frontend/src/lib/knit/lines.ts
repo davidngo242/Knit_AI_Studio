@@ -98,9 +98,10 @@ export function shiftLines(
   const before = P.motifs ?? [];
   const moved = before.map((mo) => moveMotif(mo, rows, P.H, cols, P.W));
   const ground = computeGrid({ ...P, motifs: [] }, set, [], []).m;
+  const foot = rows.findIndex((v) => v !== null && v >= P.H - P.ribN); // bo gấu dài ngắn theo hàng chèn, xóa trong bo
   const rowsSame = rows.length === P.H && rows.every((v, i) => v === i);
   const P2: Project = {
-    ...P, H, W, mask, motifs: moved.flat(), layers: rowsSame ? P.layers : undefined, shape: P.shape && { ...P.shape, neck: [] }, sbase: [],
+    ...P, H, W, mask, ribN: P.rib === "hem" && foot >= 0 ? H - foot : P.ribN, motifs: moved.flat(), layers: rowsSame ? P.layers : undefined, shape: P.shape && { ...P.shape, neck: [] }, sbase: [],
     base: Array.from({ length: H }, (_, r) => Array.from({ length: W }, (_, c) => {
       const y = rows[r], x = cols[c];
       return y === null || x === null ? 0 : set.clean ? Math.max(0, ground[y][x]) : P.base[y][x]; // giữ màu gốc để đổi số sợi vẫn đúng

@@ -144,7 +144,7 @@ export default function DatTextPanel({ file, fileLabel, gauge, project, onSave }
     setErr("");
     setSplitting(true);
     try {
-      const { blob, name } = await datSplit(file);
+      const { blob, name } = await datSplit(file, gauge);
       if (inspectReqRef.current !== reqId) return;
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();

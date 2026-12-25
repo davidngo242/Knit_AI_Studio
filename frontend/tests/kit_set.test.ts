@@ -3,7 +3,7 @@ import test from "node:test";
 import type { ProjectSummary, ShapePieceOut } from "@/lib/api";
 import { FALLBACK_GAUGES } from "@/lib/knit/constants";
 import { computeGrid } from "@/lib/knit/engine";
-import { productOf } from "@/lib/knit/kit";
+import { freshKit, productOf } from "@/lib/knit/kit";
 import { isKitTag, kitOf, kitTags, newKitId, newPiece, noKit, savedParts } from "@/lib/knit/kitSet";
 import { fromBlock } from "@/lib/knit/motif";
 import { blankProject, kitParts, kitShape } from "@/lib/knit/pieceShape";
@@ -13,7 +13,7 @@ const out = (W: number, H: number): ShapePieceOut => ({
   hem_rows: 6, neck_line: [], text: "", profile: Array.from({ length: H }, () => [[0, W]]),
 });
 const G7 = FALLBACK_GAUGES["7G"], set = { colors: 3, clean: 0, fl: 4, ratio: 70 };
-const parts = kitParts(null, productOf("cardigan"), "7G"), part = (id: string) => parts.find((p) => p.id === id)!;
+const parts = kitParts({ ...freshKit("cardigan"), apart: true }, productOf("cardigan"), "7G"), part = (id: string) => parts.find((p) => p.id === id)!;
 /** Thân trước cardigan 40 × 60: chấm lặp 10 kim × 12 hàng, bo gấu xanh. */
 const at = (r: number, c: number, H: number) => (r >= H - 6 ? 2 : r % 12 < 3 && (((c % 10) + 10) % 10) < 3 ? 1 : 0);
 function front(dots: boolean) {
@@ -39,7 +39,7 @@ test("Mảnh đã lưu: đúng áo, đúng size, trùng mảnh thì lấy bản 
 
 test("Thân sau mở từ thân trước: hoa văn lặp nối tiếp hết khổ, bo gấu giữ màu, giữ bộ mảnh", () => {
   const { P, edits, sedits } = newPiece({ P: front(true), set, sedits: [], k: 3 }, part("back"), out(80, 60), G7, "Áo · Thân sau");
-  assert.deepEqual([P.W, P.piece, P.name, P.customer, P.shape!.part, P.shape!.parts.length], [80, "back", "Áo · Thân sau", "K", "back", 6]);
+  assert.deepEqual([P.W, P.piece, P.name, P.customer, P.shape!.part, P.shape!.parts.length], [80, "back", "Áo · Thân sau", "K", "back", 7]);
   for (let r = 0; r < 60; r++) if (r < 45 || r >= 54) for (let c = 0; c < 80; c++) assert.equal(P.base[r][c], at(r, c - 20, 60), `${r},${c}`);
   assert.deepEqual([edits, sedits], [[], []]);
 });
@@ -65,7 +65,7 @@ test("Hình đặt một chỗ không chép sang mảnh khác; hoa văn rải k�
 
 test("Bo tay 12G mở từ thân 7G: mảnh trơn đúng cỡ kim của bo; mở thân từ bo cũng trơn", () => {
   const G12 = FALLBACK_GAUGES["12G"], cuff = newPiece({ P: front(true), set, sedits: [], k: 3 }, part("cuff"), out(50, 40), G12, "Bo tay");
-  assert.deepEqual([cuff.P.gauge, cuff.set.fl, cuff.P.rib], ["12G", G12.fl, "edge"]);
+  assert.deepEqual([cuff.P.gauge, cuff.set.fl, cuff.P.rib], ["12G", G12.fl, "full"]);
   assert.deepEqual([...new Set(cuff.P.base.flat())], [0]);
   const back = newPiece({ P: cuff.P, set: cuff.set, sedits: [], k: 3 }, part("back"), out(80, 60), G7, "Thân sau");
   assert.deepEqual([back.P.gauge, [...new Set(back.P.base.flat())]], ["7G", [0]]);

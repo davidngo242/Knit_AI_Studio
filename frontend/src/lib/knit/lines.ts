@@ -1,6 +1,6 @@
 /* Chèn/xóa dòng ở Studio: hoa văn và mũi sửa tay dời theo dòng, hoa văn vẫn là vật thể chỉnh được.
    Máy chủ (engine/commands.py) trả lưới cuối; ở đây dựng lại dự án sao cho vẽ ra đúng lưới đó. */
-import { computeGrid, isTuck, stitchBase } from "./engine";
+import { baseStitches, computeGrid, isTuck, stitchBase } from "./engine";
 import { eachCell, newMotifId, renderMotif } from "./motif";
 import type { CanvasJson, Report, Step } from "./commands";
 import type { Edit, GridResult, PlacedMotif, Project, Settings } from "./types";
@@ -101,7 +101,7 @@ export function shiftLines(
   const foot = rows.findIndex((v) => v !== null && v >= P.H - P.ribN); // bo gấu dài ngắn theo hàng chèn, xóa trong bo
   const rowsSame = rows.length === P.H && rows.every((v, i) => v === i);
   const P2: Project = {
-    ...P, H, W, mask, ribN: P.rib === "hem" && foot >= 0 ? H - foot : P.ribN, motifs: moved.flat(), layers: rowsSame ? P.layers : undefined, shape: P.shape && { ...P.shape, neck: [] }, sbase: [],
+    ...P, H, W, mask, ribN: P.rib === "full" ? H : P.rib === "hem" && foot >= 0 ? H - foot : P.ribN, motifs: moved.flat(), layers: rowsSame ? P.layers : undefined, shape: P.shape && { ...P.shape, neck: [] }, sbase: [],
     base: Array.from({ length: H }, (_, r) => Array.from({ length: W }, (_, c) => {
       const y = rows[r], x = cols[c];
       return y === null || x === null ? 0 : set.clean ? Math.max(0, ground[y][x]) : P.base[y][x]; // giữ màu gốc để đổi số sợi vẫn đúng
@@ -121,6 +121,7 @@ export function shiftLines(
 
   const e2 = move(edits), s2 = move(sedits);
   const drawn = computeGrid(P2, set2, e2, []).m;
+  const under = baseStitches(P2, out.m).S;
   const oldS = new Map(s2.map((e) => [e[0] * W + e[1], e]));
   const sedits2: Edit[] = [];
   for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
@@ -129,7 +130,7 @@ export function shiftLines(
     const m = out.m[r][c];
     if (drawn[r][c] !== m && (blank || m !== g.m[y!][x!] || !repeating.has(r * W + c))) e2.push([r, c, m]);
     const v = out.S[r][c];
-    if (v === P2.sbase[r][c]) continue;
+    if (v === under[r][c]) continue;
     const old = oldS.get(r * W + c), changed = blank || g.S[y!][x!] !== v;
     if (!changed && old?.[2] === v) sedits2.push(old);
     else sedits2.push(changed && isTuck(v) ? [r, c, v, 1] : [r, c, v]);

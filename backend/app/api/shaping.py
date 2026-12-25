@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from typing import Literal
 
 from engine import shaping as sh
@@ -60,6 +60,8 @@ class PieceIn(PlanIn):
     with_profile: bool = True
     seam: SeamIn | None = Field(default=None, description="Bỏ trống = không chừa đường may (mẫu lưu trước 25/12/2026)")
     folded: bool = Field(default=False, description="Bo gập đôi: cả hai cạnh dài nằm trong đường may")
+    upright: bool = Field(default=False, description="Dải dệt đứng (nẹp): dài theo hàng dệt, ráp ở cạnh dọc")
+    around: list[PieceIn] | None = Field(default=None, min_length=2, max_length=2, description="Bo cổ: thân trước, thân sau; chiều dài tính theo vòng cổ, bỏ qua width_cm")
 
 
 class PiecesIn(BaseModel):
@@ -132,10 +134,23 @@ def plan(body: PlanIn) -> dict:
         raise HTTPException(422, str(e)) from e
 
 
+def _fit_collar(it: PieceIn) -> PieceIn:
+    """Bo cổ đi theo hai thân: thay chiều dài bằng số tính từ vòng cổ thật."""
+    if it.kind != "band" or not it.around:
+        return it
+    front, back = (_one_piece(p)[1] for p in it.around)
+    return it.model_copy(update={"width_cm": sh.collar_cm(front, back)})
+
+
 def _one_piece(it: PieceIn) -> tuple[sh.Plan, sh.Plan, sh.Measurements, sh.Rules, int | None]:
     """(mảnh đem dệt, mảnh sau khi may, số đo, quy tắc, số kim của máy). Không chừa đường may thì hai mảnh là một."""
     preset, d, m, r = _setup(it)
     s = it.seam
+    if s and it.kind != "band":  # bo dệt rời: mép dưới của thân, tay là cạnh ráp nên cũng chừa, tính luôn vào chiều dài
+        if m.hem_height == 0:
+            m = replace(m, body_length=m.body_length + s.neck)
+        if m.cuff_height == 0:
+            m = replace(m, sleeve_length=m.sleeve_length + s.neck)
     seam = sh.Seam(s.side, s.armhole, s.shoulder, s.neck, s.w, s.l) if s else None
     if seam:
         d = seam.adjust(d)
@@ -151,7 +166,7 @@ def _one_piece(it: PieceIn) -> tuple[sh.Plan, sh.Plan, sh.Measurements, sh.Rules
         p = sh.plan_body(m, d, r, it.kind == "front", it.neck if it.kind == "front" else "round")
     knit = p
     if seam:
-        knit = sh.add_band_seam(p, seam, it.folded) if it.kind == "band" else sh.add_seam(p, seam)
+        knit = sh.add_band_seam(p, seam, it.folded, it.upright) if it.kind == "band" else sh.add_seam(p, seam)
     if it.half and it.kind in ("front", "back"):
         p, knit = sh.half_body(p), sh.half_body(knit)
     return knit, p, m, r, preset.max_pattern_needles
@@ -161,11 +176,13 @@ def _one_piece(it: PieceIn) -> tuple[sh.Plan, sh.Plan, sh.Measurements, sh.Rules
 def pieces(body: PiecesIn) -> dict:
     """Tính từng mảnh của một bộ. Mảnh nào sai số đo thì trả `error` riêng, không làm hỏng các mảnh khác.
 
-    Đủ thân trước (nguyên) và tay cùng cỡ kim thì so đường ráp; đủ hai thân thì trả thêm dài vòng cổ."""
+    Đủ thân trước (nguyên) và tay cùng cỡ kim thì so đường ráp tay; đủ hai thân thì so vai, sườn, nách và trả thêm dài vòng cổ."""
     out: dict[str, dict] = {}
     done: dict[str, tuple] = {}
+    bodies: dict[str, dict[str, sh.Measurements]] = {}  # hai thân theo size: phần sau dấu chấm của id
     for it in body.items:
         try:
+            it = _fit_collar(it)
             p, sewn, m, r, max_needles = _one_piece(it)
         except HTTPException as e:
             if e.status_code == 404:
@@ -177,7 +194,9 @@ def pieces(body: PiecesIn) -> dict:
             continue
         p.messages += sh.machine_checks(p, max_needles)
         done.setdefault(it.kind, (sewn, m, r, it))
-        out[it.id] = p.as_dict(it.with_profile) | {"text": sh.render_text(p)}
+        if it.kind in ("front", "back"):
+            bodies.setdefault(it.id.partition(".")[2], {}).setdefault(it.kind, m)
+        out[it.id] = p.as_dict(it.with_profile) | {"text": sh.render_text(p)} | ({"width_cm": it.width_cm} if it.around else {})
     checks: list[sh.Msg] = []
     neck = None
     if "front" in done and "sleeve" in done and done["front"][3].preset_id == done["sleeve"][3].preset_id:
@@ -186,7 +205,10 @@ def pieces(body: PiecesIn) -> dict:
         checks += sh.seam_messages(front, sleeve, ms, r, m)
     if "front" in done and "back" in done and not done["front"][3].half:
         neck = sh.neck_opening_cm(done["front"][0], done["back"][0])
-    return {"pieces": out, "checks": [c.as_dict() for c in checks], "neck_opening_cm": neck}
+    # `at`: số thứ tự size của câu báo; một lỗi lặp ở nhiều size chỉ báo ở size đầu tiên gặp
+    pairs = [c.as_dict() | {"at": at} for at, b in bodies.items() if len(b) == 2 for c in sh.body_messages(b["front"], b["back"])]
+    first = {c["params"]["edge"]: c for c in reversed(pairs)}
+    return {"pieces": out, "checks": [*(c.as_dict() for c in checks), *(c for c in pairs if first[c["params"]["edge"]] is c)], "neck_opening_cm": neck}
 
 
 @router.post("/grade")

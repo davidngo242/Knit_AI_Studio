@@ -65,7 +65,7 @@ export interface Layers { bg: number; bands: { r0: number; r1: number; col: numb
 /** Một mảnh trong bộ: việc tính hình cho từng size. */
 export interface KitPart { id: string; n: string; piece: PieceId; gauge: GaugeId; reqs: ShapeReq[] }
 /** Hình mảnh do máy chủ tính từ số đo; giữ cả bộ để đổi size hoặc mở mảnh khác. neck: [hàng, kim trái, kim phải]; top: số hàng chừa đường may ở mép trên. */
-export interface PieceShape { part: string; size: number; sizes: string[]; parts: KitPart[]; neck: number[][]; top?: number }
+export interface PieceShape { part: string; size: number; sizes: string[]; parts: KitPart[]; neck: number[][]; top?: number; /** Dài bo cổ máy chủ tính theo vòng cổ, cm. */ fit?: number }
 
 export interface DesignSpec {
   motif: Motif;
@@ -92,7 +92,8 @@ export interface Project {
   names: string[];
   mask: boolean[][];
   sbase: number[][];
-  rib: "hem" | "edge";
+  /** hem: bo liền ở mép dưới, `ribN` hàng (0 = bo dệt rời). full: dải bo rời, bo 1×1 cả mảnh. edge: 2 hàng bo ở mép trên, dưới (khăn; bo rời lưu trước 26/12/2026). */
+  rib: "hem" | "edge" | "full";
   ribN: number;
   inside: number;
   origin: string;
@@ -149,6 +150,8 @@ export interface GridResult {
   maxc: number;
   adj: [number, number][];
   ribBad: number;
+  /** Mũi dệt trơn quanh hoa văn trên dải bo rời. */
+  ribPlain: number;
   /** Mũi kim dệt dưới mũi bắt sợi, gửi máy chủ làm base_stitches: lớp mũi gốc, hoặc mã sửa tay cùng giường với mũi bắt sợi. */
   U: number[][];
   /** Mũi bắt sợi khác giường với vòng của kim (AG-109). */

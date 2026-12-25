@@ -24,7 +24,7 @@ import { useLang, useT } from "@/lib/i18n";
 import { computeGrid } from "@/lib/knit/engine";
 import { neckText } from "@/lib/knit/checks";
 import { handKey, say } from "@/lib/knit/handwork";
-import { noDensity } from "@/lib/knit/pieceShape";
+import { checkText, noDensity } from "@/lib/knit/pieceShape";
 import { fillPins, pinDiff, pinned, pinsOf } from "@/lib/knit/pins";
 import type { BackStyle, GaugeId } from "@/lib/knit/types";
 import { BODY_SIZES, makeBody, sizeOf } from "@/lib/garment/body";
@@ -562,7 +562,7 @@ export default function GarmentView() {
                 <div><dt>{t("Vòng ngực áo / người")}</dt><dd>{num((set.m.chest_width * 2).toFixed(0))} / {num(b.chest)} cm</dd></div>
                 <div><dt>{t("Độ rộng")}</dt><dd className={ease < 2 ? "w" : "o"}>{ease < 0 ? t("chật, vải phải giãn") : ease < 2 ? t("ôm sát") : t("dư {n} cm", { n: ease.toFixed(0) })}</dd></div>
               </dl>}</div>
-            {set?.notes.map((n, i) => <div key={i} className="block warn"><Icon n="alert" /><span>{t(n.msg, n.params)}</span></div>)}
+            {set?.notes.map((n, i) => <div key={i} className="block warn"><Icon n="alert" /><span>{checkText(n, t)}</span></div>)}
           </>}
           {side === "motif" && <>
             <div><b className="a3-h">{t("Đang có trên áo")}</b>

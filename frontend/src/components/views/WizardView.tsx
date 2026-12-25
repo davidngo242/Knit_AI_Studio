@@ -7,12 +7,12 @@ import PieceFigure, { type Dim } from "../PieceFigure";
 import { tvi, useLang, type TFn } from "@/lib/i18n";
 import { freshWz, go, useApp, vn, type Wizard, type WzTask } from "../store";
 import { getMotif, getProject, imageAi, imageGenerate, listProjects, textCells, shapePieces, type DesignIntent, type ImageAi, type ProjectSummary, type ShapePieceOut, type ShapeSet, ApiError, errorText } from "@/lib/api";
-import { MOTN, PALN, PRODUCTS, SAMPLES, pieceOf } from "@/lib/knit/constants";
-import { BASE_SIZE, SIZES, activePart, freshKit, gaugeOf, measOf, measValue, productOf, visibleParts, type Kit } from "@/lib/knit/kit";
+import { MOTN, PALN, PRODUCTS, SAMPLES, pieceOf, type PartDef } from "@/lib/knit/constants";
+import { BASE_SIZE, SIZES, activePart, freshKit, gaugeOf, hasTrim, kitPartsOf, trimWidth, measOf, measValue, productOf, visibleParts, type Kit, type Meas } from "@/lib/knit/kit";
 import { drawDesign } from "@/lib/knit/design";
 import { gridSize, recolorCanvas, type Source } from "@/lib/knit/engine";
 import { docFromRecord, defaultRatio } from "@/lib/knit/docio";
-import { frameOf, kitParts, kitShape } from "@/lib/knit/pieceShape";
+import { checkText, frameOf, kitParts, kitShape } from "@/lib/knit/pieceShape";
 import { localParse } from "@/lib/knit/localParse";
 import type { BlockGrid, GaugeId, GaugeInfo, KitPart } from "@/lib/knit/types";
 import IntentPanel from "./IntentPanel";
@@ -141,6 +141,8 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
   }, [partsKey, online]);
   const shapeNow = shapes?.key === partsKey ? shapes.set : null;
   const shapeOf = (partId: string, i: number = BASE_SIZE) => shapeNow?.pieces[`${partId}.${i}`] ?? null;
+  /** Số đo đang dùng; dài bo cổ lấy số máy chủ tính theo vòng cổ. */
+  const measNow = (pt: PartDef, m: Meas, i: number): number => { const o = m.k === "w" ? shapeOf(pt.id, i) : null; return (o && !("error" in o) && o.width_cm) || ((m.k === "w" ? trimWidth(kit, prod, pt, i) : null) ?? measValue(kit.ov, pt, m, i)); };
   const actOut = act ? shapeOf(act.pt.id) : null;
   const actShape: ShapePieceOut | null = actOut && !("error" in actOut) ? actOut : null;
   const actErr = actOut && "error" in actOut ? actOut.error : actShape?.messages.filter((m) => m.level === "error").map((m) => t(m.msg, m.params))[0] ?? "";
@@ -256,7 +258,7 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
   /* mũi tên đang sáng trên hình số đo, và số của từng mũi tên ở size gốc */
   const [dim, setDim] = useState<Dim | null>(null);
   const figKind = act ? act.pt.id === "front" || act.pt.id === "back" ? act.pt.id : act.pt.piece === "sleeve" ? "sleeve" as const : "band" as const : null;
-  const figVals: Partial<Record<Dim, string>> = act ? Object.fromEntries(measOf(act.pt).map((m) => [m.k, num(measValue(kit.ov, act.pt, m, BASE_SIZE))])) : {};
+  const figVals: Partial<Record<Dim, string>> = act ? Object.fromEntries(measOf(act.pt).map((m) => [m.k, num(measNow(act.pt, m, BASE_SIZE))])) : {};
   const editRow = (key: string) => editKit((k) => ({ ...k, edit: { ...k.edit, [key]: true } }));
   const resetRow = (key: string) => {
     editKit((k) => ({ ...k, edit: Object.fromEntries(Object.entries(k.edit).filter(([x]) => x !== key)), ov: Object.fromEntries(Object.entries(k.ov).filter(([x]) => !x.startsWith(key + "."))) }));
@@ -598,8 +600,13 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
         {step === 2 && (
           <div>
             <h2 className="step-t">{t("Bộ mảnh và số đo theo size")} <InfoTip text={t("Bỏ tick mảnh không làm, ví dụ khách chỉ đặt thân.") + " " + t("Bấm một mảnh để chọn mảnh vẽ hoa văn trước.")} /></h2>
+            {hasTrim(prod) && <div className="row" style={{ gap: 10, marginBottom: 10, alignItems: "center" }}>
+              <span id="ribway">{t("Bo tay, bo gấu")}</span>
+              <div className="seg" role="group" aria-labelledby="ribway">{([[false, "Dệt liền"], [true, "Dệt rời"]] as const).map(([v, n]) => <button key={n} type="button" aria-pressed={!!kit.apart === v} onClick={() => editKit((k) => ({ ...k, apart: v }))}>{t(n)}</button>)}</div>
+              <InfoTip text={t("Dệt liền: bo nằm ngay trên thân và tay, như các mẫu của xưởng. Dệt rời: thân và tay không có bo, bo là mảnh riêng may ráp vào; tổng dài áo giữ nguyên.")} />
+            </div>}
             <div className="kitcards">
-              {prod.parts.map((pt) => {
+              {kitPartsOf(kit, prod).map((pt) => {
                 const pc = pieceOf(pt.piece), hid = !!kit.hidden[pt.id], g = gaugeOf(pt, wz.gauge), on = pt.id === act?.pt.id, out = shapeOf(pt.id);
                 return (
                   <div key={pt.id} className={"kitc" + (hid ? " off" : "") + (on ? " on" : "")}>
@@ -635,7 +642,7 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
                               <td key={sz}>
                                 <input id={i === BASE_SIZE ? "mc-" + key : undefined} className={"mcell" + (kit.ov[cell] != null ? " man" : "")} inputMode="decimal"
                                   onFocus={(e) => { setDim(m.k as Dim); if (!ed) editRow(key); e.currentTarget.select(); }}
-                                  value={cells[cell] ?? num(measValue(kit.ov, pt, m, i))}
+                                  value={cells[cell] ?? num(measNow(pt, m, i))}
                                   aria-label={t("{p}, {m}, size {s}", { p: t(pt.n), m: t(m.n), s: sz })}
                                   onChange={(e) => { const v = e.target.value; setCells((c) => ({ ...c, [cell]: v })); }}
                                   onBlur={() => commitCell(cell)} onKeyDown={(e) => { if (e.key === "Enter") commitCell(cell); }} />
@@ -671,15 +678,15 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
                   ))}</tbody>
                 </table></div>
                 <ul className="wz-checks">
-                  {shapeNow.checks.map((c, i) => <li key={i} className={c.level}><Icon n={c.level === "info" ? "check" : "alert"} />{t(c.msg, c.params)}</li>)}
-                  {shapeNow.neck_opening_cm != null && <li className="info"><Icon n="info" />{t("Vòng cổ trên hai thân dài khoảng {n} cm, dùng để chọn độ dài bo cổ.", { n: num(shapeNow.neck_opening_cm) })}</li>}
+                  {shapeNow.checks.map((c, i) => <li key={i} className={c.level}><Icon n={c.level === "info" ? "check" : "alert"} />{c.at !== undefined && c.at !== String(BASE_SIZE) ? `Size ${SIZES[Number(c.at)] ?? ""}: ` : ""}{checkText(c, t)}</li>)}
+                  {shapeNow.neck_opening_cm != null && <li className="info"><Icon n="info" />{t("Vòng cổ trên hai thân dài khoảng {n} cm; bo cổ dài bằng 0,9 vòng cổ.", { n: num(shapeNow.neck_opening_cm) })}</li>}
                 </ul>
                 {actErr && <p className="field-err" role="alert"><Icon n="alert" />{actErr}</p>}
               </>
             )}
             <div className="sec">{t("Khổ lưới mảnh vẽ trước (size M) và tên mẫu")}</div>
             <div className="dims">
-              <div className="field"><label htmlFor="wcm">{t("Rộng")}</label><div className="unit"><input className="input mono" id="wcm" readOnly value={act ? num(act.wcm) : ""} aria-invalid={!okW} /><span>cm</span></div></div>
+              <div className="field"><label htmlFor="wcm">{t("Rộng")}</label><div className="unit"><input className="input mono" id="wcm" readOnly value={act ? num(measNow(act.pt, measOf(act.pt).find((m) => m.k === "w")!, BASE_SIZE)) : ""} aria-invalid={!okW} /><span>cm</span></div></div>
               <div className="field"><label htmlFor="hcm">{t("Cao")}</label><div className="unit"><input className="input mono" id="hcm" readOnly value={act ? num(act.hcm) : ""} aria-invalid={!okH} /><span>cm</span></div></div>
               <div className="field"><label htmlFor="pname">{t("Tên mẫu")}</label><input className="input" id="pname" autoComplete="off" maxLength={120} value={name} onChange={(e) => { const v = e.target.value; setWz((w) => ({ ...w, name: v, nameTouched: true, err: {} })); }} /></div>
               <div className="field"><label htmlFor="pcust">{t("Khách hàng (không bắt buộc)")}</label><input className="input" id="pcust" autoComplete="off" maxLength={120} value={wz.customer} onChange={(e) => { const v = e.target.value; setWz((w) => ({ ...w, customer: v })); }} /></div>

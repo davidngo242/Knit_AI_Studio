@@ -1409,7 +1409,7 @@ export const EN: Record<string, string> = {
   "bông tuyết đỏ trắng kiểu Noel": "red and white Christmas snowflakes",
   "họa tiết thoi xanh navy": "navy diamond pattern",
   "bo cổ polo 12G sọc ngang tông biển": "12G polo collar, horizontal stripes in sea tones",
-  "chữ “AN PHAT” trên nền navy": "text “AN PHAT” on navy",
+  "chữ “KNIT” trên nền navy": "text “KNIT” on navy",
   "thân áo 7G caro nâu đất 50x60 cm": "7G body, earth-brown check, 50x60 cm",
   "bo cổ polo 12G, sọc ngang xanh navy viền vàng": "12G polo collar, navy horizontal stripes with yellow edge",
   "Chưa kết nối máy chủ KnitAI nên chưa đọc và ghi được file .DAT. Mở lại KnitAI Studio trên máy này rồi bấm Thử lại ở thanh trên cùng.": "The KnitAI server is not connected, so .DAT files cannot be read or written yet. Reopen KnitAI Studio on this computer, then press Retry in the top bar.",

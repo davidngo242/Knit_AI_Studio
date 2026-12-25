@@ -39,7 +39,8 @@ COLOR_PHRASES: dict[str, str] = {
     # tả màu bằng vật quen
     "lá chuối non": "xanh lá", "lá mạ non": "xanh lá", "màu lá cây": "màu xanh lá", "da trời": "xanh dương", "màu trời": "màu xanh dương",
     "nước biển": "xanh dương", "trời khuya": "xanh navy", "trời đêm": "xanh navy", "bạc hà": "xanh ngọc", "nền rêu": "nền xanh rêu", "màu rêu": "màu xanh rêu", "màu ngọc": "màu xanh ngọc",
-    "rượu vang": "đỏ đô", "tro bếp": "xám", "xi măng": "xám", "màu than": "màu đen", "màu đất": "màu nâu", "màu nghệ": "màu vàng", "nghệ tươi": "vàng", "màu mơ": "màu cam",
+    "rượu vang": "đỏ đô", "tro bếp": "xám", "xi măng": "xám", "xanh đít chai": "xanh rêu", "đít chai": "xanh rêu", "tím cà": "tím", "màu bộ đội": "màu xanh rêu", "màu củ dền": "màu đỏ đô", "cốt dừa": "kem", "màu mỡ gà": "màu vàng",
+    "nước biển ban đêm": "xanh navy", "nước biển đêm": "xanh navy", "màu than": "màu đen", "màu đất": "màu nâu", "màu nghệ": "màu vàng", "nghệ tươi": "vàng", "màu mơ": "màu cam",
     "cam mật ong": "cam", "màu mật ong": "màu vàng", "mật ong": "vàng", "màu gỗ": "màu nâu", "màu kem": "màu kem", "màu cỏ": "màu xanh lá", "màu lúa chín": "màu vàng",
     # vàng, nâu, be, kem
     "vàng mù tạt": "vàng", "màu mù tạt": "màu vàng", "vàng nghệ": "vàng", "vàng chanh": "vàng", "vàng mỡ gà": "vàng",
@@ -352,7 +353,7 @@ STEPS: list[tuple[tuple[bool, ...], str, str | None]] = [
     (_ACC, r"(?<!\w)đầu tay áo(?!\w)", "bo tay"),
     (_ACC, r"(?<!\w)kẽ(?=\s+(?:sọc|ngang|dọc|ô|ca))", "kẻ"),  # "xen kẽ" thì đúng rồi
     (_BOTH, "@abbrev", None),
-    (_BOTH, r"(?<!\w)ghi\s+(?=(?:chữ|tên|dòng|số|câu|chiều|lại|rõ|chú|nhận|giùm|giúp|vào|vô|cho|xuống|sổ|phiếu)(?!\w))", ""),  # "ghi chữ" là viết, không phải màu ghi
+    (_BOTH, r"(?<!\w)ghi\s+(?=(?:chữ|tên|dòng|số|câu|chiều|lại|rõ|chú|nhận|giùm|giúp|vào|vô|cho|xuống|sổ|phiếu|code|mã)(?!\w))", ""),  # "ghi chữ" là viết, không phải màu ghi
     (_BOTH, r"(?<!\w)ghi\s+(?=MASK)", "chữ "),
     (_BOTH, r"(?<!\w)(?:cảm ơn|cám ơn|hoa cả mắt|hoa mắt)(?!\w)", " "),
     (_BOTH, _EN_PLURAL, r"\1"),

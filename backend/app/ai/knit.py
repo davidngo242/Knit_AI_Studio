@@ -40,27 +40,27 @@ _NOT = r"(?:khoi|khong|ko|k|hong|dung|chang|boo|chua|tranh|chu dung|cho dung)"
 
 # Mẫu từ, so trên câu không dấu
 K: dict[str, str] = {
-    "gauge": r"(?<!\w)(?:may|con|co kim|len|xuong|qua|sang|chay|kim|det)\s+(?:may\s+|con\s+|so\s+)*(7|12)(?:\s*(?:kim|g|gg))?(?![\w.,/]*\d)(?!\s*(?:mui|hang|cm|phan|mau|co|cai|con|ngay|x|cuon|lan|gio|nguoi)(?!\w))|(?<![\w.,])(7|12)\s*(?:g|gg|gauge)(?!\w)",
+    "gauge": r"(?<!\w)(?:may|con|co kim|len|xuong|qua|sang|chay|kim|det)\s+(?:may\s+|con\s+|so\s+)*(7|12)(?:\s*(?:kim|g|gg))?(?![\w.,/]*\d)(?!\s*(?:mui|hang|cm|phan|mau|co|cai|con|ngay|x|cuon|lan|gio|nguoi)(?!\w))|(?<![\w.,])(7|12)\s*(?:g|gg|ga|ghe|gauge)(?!\w)|(?<!\w)(?:gauge|ga)\s+(7|12)(?!\w)",
     "gauge_other": r"(?<!\w)(?:con|may|co)\s+(?:con lai|kia)(?!\w)",
     "back_float": r"(?<!\w)(?:tha|de|cho|chay)\s+(?:soi\s+|no\s+|nos\s+|cho\s+|chay\s+)*(?:noi|troi|tu do|float)(?!\w)|(?<!\w)tha\s+soi(?!\w)|(?<!\w)(?:soi noi|soi troi|mat sau noi|float|troi tu do)(?!\w)",
-    "back_birdseye": r"(?<!\w)(?:mat chim|(?:lam tam\s+)?so le\s+(?:tung|(?:1|mot))\s+mui(?:\s+(?:1|mot)\s+mui)?|bird'?s?\s*-?eye|birdeye)(?!\w)",
-    "back_ladder": r"(?<!\w)(?:mat sau|lung|sau lung|phia sau|mat trong|kieu|det|chay|lam|qua|sang)\s+(?:\w+\s+){0,3}?(?:bac\s+)?thang(?!\s+(?:\d|nay|sau|truoc|gieng))(?!\w)|(?<!\w)(?:ladder|bac thang)(?!\w)",
+    "back_birdseye": r"(?<!\w)(?:mat (?:con )?chim|(?:lam tam\s+)?so le\s+(?:tung|(?:1|mot))\s+mui(?:\s+(?:1|mot)\s+mui)?|bird'?s?\s*-?eye|birdeye)(?!\w)",
+    "back_ladder": r"(?<!\w)(?:mat sau|lung|sau lung|phia sau|mat trong|kieu|det|chay|lam|qua|sang)\s+(?:\w+\s+){0,3}?(?:(?:nhu|giong)\s+)?(?:cai\s+)?(?:bac\s+)?thang(?!\s+(?:\d|nay|sau|truoc|gieng))(?!\w)|(?<!\w)(?:ladder|bac thang|(?:nhu|giong|kieu)\s+(?:cai\s+)?thang)(?!\w)",
     "back_bag": r"(?<!\w)(?:bag|(?:hai|2)\s+lop|mat sau\s+(?:\w+\s+){0,2}(?:dac|kin)|(?:trong ngoai|hai mat|2 mat)\s+(?:deu\s+)?(?:kin|dac)|lung (?:dac|kin))(?!\w)",
-    "hole": r"(?<!\w)(?:trong|khoang|khoan|cach nhau|cach|doan|float|noi|vat|dai nhat|tha dai|chay ngam|soi ngam)(?!\w)",
+    "hole": r"(?<!\w)(?:nghi|bo cach|trong|khoang|khoan|cach nhau|cach|doan|float|noi|vat|dai nhat|tha dai|chay ngam|soi ngam)(?!\w)",
     "recount": r"(?<!\w)(?:ua|dem lai|nham|do lai|coi lai|chinh xac la|that ra)(?!\w)",
     "row_colours": rf"(?<!\w)(\d|{'|'.join(_WORDS)})\s+mau\s+(?:chung\s+|tren\s+|cho\s+|trong\s+|cung\s+)*(?:/|1|mot|moi|cung|tren)?\s*(?:mot\s+|1\s+)?hang(?!\w)|(?<!\w)(?:moi|mot|1|hang nao|hang)\s*(?:hang|\d+|nang nhat)?[^,.;]{{0,40}}?(?<!\w)(\d|{'|'.join(_WORDS)})\s+mau(?!\w)",
     "more_colours": rf"(?<!\w)(\d|{'|'.join(_WORDS)})\s+mau\s+(?:nua|khac|nua khong|ngoai nen)",
     "merge": r"(?<!\w)(?:gop|nhap|don)\s+[^,.;]{1,20}?\s+(?:vo|vao|voi|va)\s+[^,.;]{1,20}?(?:mot|lam 1|lai|roi|luon)(?!\w)",
     "carriers": r"(?<![\w.,])(\d{1,2})\s+(?:cai\s+)?co(?!\w)",
     "off_carriers": r"(?<!\w)(?:go|boo|bo bot|bot|rut|thao)\s+(?:ra\s+|bot\s+)*(\d{1,2})\s+(?:cai|co)(?!\w)",
-    "rib_words": r"(?<!\w)(mot|hai|1|2)\s+len\s+(mot|hai|1|2)\s+xuong(?!\w)",
+    "rib_words": r"(?<!\w)(mot|hai|1|2)\s+(?:len|phai)\s+(mot|hai|1|2)\s+(?:xuong|trai)(?!\w)|(?<![\w.,])([12])\s*[x×]\s*([12])(?![\w.,]|\s*(?:cm|phan|m)(?!\w))",
     "rib": r"(?<!\w)bo\s+(?:gan\s+|cao\s+|rib\s+)*(1|2|mot|hai)\s*(?:x|\*|×|-|/|\s)\s*(1|2|mot|hai)(?!\w)(?!\s*(?:cm|phan|hang|cai|mau))",
     "rib_again": r"(?<!\w)(?:xuong|qua|sang|doi|thanh|lay|lam|chay|doi)\s+(1|2|mot|hai)\s*(?:x|\*|×|-|\s)\s*(1|2|mot|hai)(?!\w)(?!\s*(?:cm|phan|hang|cai|mau|kim|mui))",
     "doubled": r"(?<!\w)(?:gap doi|gap 2|be doi|gap lai)(?!\w)",
-    "narrow": r"(?<!\w)(?:giam|an vo|an vao|siet|chiet|lay vo|bop|ha kim|vo nach|tang)(?!\w)",
-    "tuck": r"(?<!\w)(?:chap|cham|bat soi|tuck|ma\s*1[12]|ma so 1[12])(?!\w)",
-    "side_by_side": r"(?<!\w)(?:(?:hai|2|may)\s+mui\s+(?:chap|bat soi|tuck)\s+(?:\w+\s+){0,3}?(?:ke|sat|lien|canh)|(?:chap|bat soi|tuck)\s+(?:\w+\s+){0,3}?(?:ke|sat|lien|canh)\s+(?:nhau|ke|rit|sat))(?!\w)",
-    "gap": r"(?<!\w)(?:vat|bang|bay|bac cau|keo|chay)\s+(?:ngang\s+|qua\s+|dai\s+)*(?:khe\s+|khoang\s+|cho\s+)*(?:trong\s+)?(\d{1,3})\s+kim(?!\w)|(?<!\w)(?:khe|khoang|cho)\s+(?:kim\s+)?trong\s+(?:\w+\s+){0,3}?(\d{1,3})\s+kim(?!\w)|(?<![\w.,])(\d{1,3})\s+kim\s+(?:trong|(?:khong|ko)\s+(?:coo?\s+)?(?:vong|mui|det)|bo khong)(?!\w)",
+    "narrow": r"(?<!\w)(?:mo nach|bot|rut\s+\d|co (?:chu )?[vu]|co tron|giam|an vo|an vao|siet|chiet|lay vo|bop|ha kim|vo nach|tang)(?!\w)",
+    "tuck": r"(?<!\w)(?:om|gai|chap|cham|bat soi|tuck|ma\s*1[12]|ma so 1[12])(?!\w)",
+    "side_by_side": r"(?<!\w)(?:(?:hai|2|may)\s+mui\s+(?:chap|gai|om|bat soi|tuck)\s+(?:nam\s+)?(?:\w+\s+){0,3}?(?:ke|sat|lien|canh)|(?:chap|bat soi|tuck)\s+(?:\w+\s+){0,3}?(?:ke|sat|lien|canh)\s+(?:nhau|ke|rit|sat))(?!\w)",
+    "gap": r"(?<!\w)(?:vat|bang|bay|bac cau|keo|chay)\s+(?:ngang\s+|qua\s+|dai\s+)*(?:khe\s+|khoang\s+|cho\s+)*(?:trong\s+)?(\d{1,3})\s+kim(?!\w)|(?<!\w)(?:khe|khoang|cho)\s+(?:kim\s+)?trong\s+(?:\w+\s+){0,3}?(\d{1,3})\s+kim(?!\w)|(?<!\w)(?:khoang|quang|cho|khe)\s+(?:\w+\s+){0,2}?(?:rong|trong|ho)\s+(\d{1,3})\s+kim(?!\w)|(?<![\w.,])(\d{1,3})\s+kim\s+(?:trong|bo trong|cha\s+(?:coo?\s+)?mui|(?:khong|ko)\s+(?:coo?\s+)?(?:vong|mui|det)|bo khong)(?!\w)",
     "cluster": r"(?<!\w)(?:dom|cum|hat|cham|mat|net|oc)\s+(?:\w+\s+){0,4}?(\d)\s+mui(?!\w)",
     "tuck_in": r"(?<!\w)(?:chen|them|cai|nhet|gai|cho|moc|bat|dat|gan|cham)\s+(?:\w+\s+){0,4}?(?:bat soi|chap|tuck)(?!\w)",
     "cable": r"(?<!\w)(?:van thung|day xoan|xoan thung|cable|bim|\d\s*qua\s*\d)(?!\w)",
@@ -68,9 +68,9 @@ K: dict[str, str] = {
     "jacquard": r"(?<!\w)(?:jacquard|jacquad|jaca|giac ca|gia ca)(?!\w)",
     "plain": r"(?<!\w)(?:tron\s+(?:mot|1)\s+mau|(?:mot|1)\s+mau\s+tron|tron\s+\w+\s+mot mau)(?!\w)",
     "fault": r"(?<!\w)(?:loi|(?<!van )thung|bi xoan|lech|nhan|co rum|rut mep|queo|kep|hu|que quat|lung lo|bung|le)(?!\w)",
-    "broken": r"(?<!\w)(?:rot mui|rot|tuot mui|dut (?:soi|chi|hoai|lien)|bi dut|gay\s+(?:\d+\s+)?(?:cay\s+)?kim|ket xe|ket(?!\s+(?:hang|thuc|qua|hop|cau))|mat tieu|matz tieu|ho ra|hut mat|hut matz|lo thung|cuu sao|tong (?:nhau|cai|vo|vao|xe)|bao do|bao loi|bi loi|(?:khong|ko) cho xuat|bi kim|kim cap|xi mui|thung (?:lo|vai)|bi thung)(?!\w)",
+    "broken": r"(?<!\w)(?:rot mui|rot|tuot mui|dut (?:soi|chi|hoai|lien)|bi dut|gay\s+(?:\d+\s+)?(?:cay\s+)?kim|ket xe|ket(?!\s+(?:hang|thuc|qua|hop|cau))|fail|bung|noi cuc|mat tieu|matz tieu|ho ra|hut mat|hut matz|lo thung|cuu sao|tong (?:nhau|cai|vo|vao|xe)|bao do|bao loi|bi loi|(?:khong|ko) cho xuat|bi kim|kim cap|xi mui|thung (?:lo|vai)|bi thung)(?!\w)",
     "ask": r"\?|(?<!\w)(?:duoc (?:khong|ko|hong|hem|k|chua)|(?:khong|ko|(?<!mau )(?<!nen )hong|hem|chua|k|hay sao|sao day|sao ta|bi gi|cai gi|(?:vay|the|ky) sao)(?!\w)\s*(?:em|anh|e|a|chi|ta|day|vay|nhi|ha|ban)?(?:\s+(?:em|e|anh|a))?\s*(?=,|$)|(?:nao|bao nhieu)\s+(?:\w+\s+){0,4}(?:em|e|anh|a|chi)\s*(?=,|$)|ha (?:em|anh|e|a|chi)|sao ky|bao nhieu|may phan|tai sao|vi sao|(?:tinh|lam|chinh|sua) sao|hay phai|hay lo|vay co|co phai|co (?:sao|bi gi|lech|le|noi|on|dat))(?!\w)",
-    "fix": r"(?<!\w)(?:sua sao|sua ma|sua gi|chinh sao|lam sao het|cach sua|sua the nao|go .{0,12}duoc chua|xu ly sao|khac phuc|coi lai)(?!\w)",
+    "fix": r"(?<!\w)(?:fix|sua (?:huong|cho|the|kieu) nao|tai (?:nos|no|sao|gi) hay|sua sao|sua ma|sua gi|chinh sao|lam sao het|cach sua|sua the nao|go .{0,12}duoc chua|xu ly sao|khac phuc|coi lai)(?!\w)",
 }
 
 
@@ -95,6 +95,9 @@ _UNITS: list[tuple[str, object]] = [
     (r"(?<!\w)(?:mot\s+)?tac(?!\w)", lambda m: " 10 cm "),
     (r"(?<![\w.,])(\d+)\s*(?:phan|cm)\s*(?:ruoi)(?!\w)", lambda m: f" {int(m[1]) + 0.5:g} cm "),
     (rf"(?<![\w.,]){_N}\s*(?:phan|cm)(?!\w)", lambda m: f" {_num(m[1]):g} cm "),
+    # số viết bằng chữ: "mười sáu hàng", "hai mươi bốn kim" (phải đổi trước các số một chữ)
+    (r"(?<!\w)(?:(hai|ba|bon|nam|sau|bay|tam|chin)\s+)?muoi(?:\s+(mot|hai|ba|bon|tu|nam|lam|sau|bay|tam|chin))?(?=\s+(?:kim|hang|mui|co|phan|cm)(?!\w))",
+     lambda m: str(10 * _WORDS.get(m[1], 1) + ({"lam": 5}.get(m[2]) or _WORDS.get(m[2], 0)))),
     (rf"(?<!\w)(mot|hai|ba|bon|nam|sau|bay|tam|chin|muoi)\s+(?=(?:kim|hang|mui|co|phan|cm|inch)(?!\w))", lambda m: f"{_WORDS[m[1]]} "),
     (r"(?<!\w)(\d+) (?=phan(?!\w))", lambda m: f"{m[1]} "),
     (r"(?<=\d) phan(?!\w)", lambda m: " cm "),
@@ -102,8 +105,7 @@ _UNITS: list[tuple[str, object]] = [
 # Chữ có dấu mà bỏ dấu thì lẫn với từ kỹ thuật: đổi sang chữ khác trước khi bỏ dấu ("còn 7" không phải "con 7")
 _KEEP_APART = {"còn": "conn", "có": "coo", "cỡ": "cor", "cổ": "coor", "cố": "coos", "bỏ": "boo", "bò": "bof", "bó": "bos", "hạ": "haj", "thang máy": "thangmay",
                "tháng": "thangs", "thằng": "thangf", "thắng": "thangz", "đốm": "dom", "nó": "nos", "nổ": "nor", "mất": "matz", "thử": "thu", "thu": "thuz", "hông": "khong", "hổng": "khong", "hỏng": "hongr", "dụng": "dungj", "dùng": "dungf", "đúng": "dungs",
-               "dừng": "dungw", "đo": "ddo", "lại": "lai"}
-_FLAT_FIX = [(r"\bboo\b(?=\s+(?:hai hai|mot mot|[12]\s*x))", "bo")]
+               "dừng": "dungw", "đo": "ddo", "khởi": "khoiw", "khối": "khoiz", "khói": "khois", "rỗng": "trong", "rộng": "rong", "độ": "dow"}
 
 
 def _flat(clause: str) -> str:
@@ -150,8 +152,11 @@ def read(text: str) -> tuple[Knit, str, dict]:
         find = lambda n: _rx(n).search(s)  # noqa: B023, E731
 
         for m in _rx("gauge").finditer(s):
-            g = f"{m[1] or m[2]}G"
+            g = f"{m[1] or m[2] or m[3]}G"
             (denied_gauge if _denied(s, m.start()) or re.search(r"^\s*(?:\w+\s+)?(?:hu|hongr|sua|ban|ket)(?!\w)", s[m.end():]) else gauges).append(g)
+        if m := re.search(r"(?<!\w)(?:(?:con|may)\s+(?:kim\s+)?(?=min|thua)|may\s+(?:kim\s+)?|con\s+kim\s+)(tho|thua|min|nhuyen|day)(?!\w)", s):  # "con mịn" là 12G, "con kim thưa" là 7G
+            if not re.search(r"(?:hay|chiu sao|khong|hong|ko)(?!\w)", s[m.end():]) and "hay" not in s.split():
+                gauges.append("12G" if m[1] in ("min", "nhuyen", "day") else "7G")
         if find("gauge_other") and (seen := denied_gauge or gauges):
             gauges.append({"7G": "12G", "12G": "7G"}[seen[-1]])
 
@@ -175,14 +180,19 @@ def read(text: str) -> tuple[Knit, str, dict]:
         # bo: kiểu, cao mấy hàng hay cm
         rib = find("rib") or find("rib_words") or (find("rib_again") if k.bo else None)
         if rib and not _denied(s, rib.start()):
-            a, b = int(_num(rib[1])), int(_num(rib[2]))
+            last_rib = [m for m in _rx("rib_words").finditer(s) if not _denied(s, m.start())]
+            rib = last_rib[-1] if last_rib and last_rib[-1].start() > rib.start() else rib
+            a, b = (int(_num(x)) for x in [g for g in rib.groups() if g][:2])
             if (max(a, b), min(a, b)) in ((1, 1), (2, 1), (2, 2)):
                 k.bo, got = f"{max(a, b)}x{min(a, b)}", got + 1  # type: ignore[assignment]
                 more["rib_open"] = more.get("rib_open", True)
+        if re.search(r"(?<!\w)(?:bo|gau)(?!\w)", s) and rib:
+            s = re.sub(r"(?<!\w)gau(?!\w)", "bo", s)
         if re.search(r"(?<!\w)bo(?!\w)(?!.*\d\s*(?:cm\s*)?x\s*\d+\s*cm)", s) or more.get("rib_open"):
             area = s[re.search(r"(?<!\w)bo(?!\w)", s).start():] if re.search(r"(?<!\w)bo(?!\w)", s) else s
             if m := re.search(r"(?:cao\s+(?:\w+\s+)?)?(?<![\w.,x])(\d{1,3})\s+hang(?!\w)", area):
-                k.bo_hang, got = int(m[1]), got + 1
+                if not re.search(r"(?<!\w)(?:cu|moi|cach)\s+$", area[:m.start()]):
+                    k.bo_hang, got = int(m[1]), got + 1
             if m := re.search(rf"(?:cao|cao len|xuong|len|lay|con|thanh|det)\s+(?:\w+\s+)?{_N}\s+cm", area) or re.search(rf"(?<![\w.,x]){_N}\s+cm", area):
                 k.bo_cm, got = _num(m[1]), got + 1
             more["rib_open"] = not (k.bo_hang or k.bo_cm)
@@ -202,7 +212,10 @@ def read(text: str) -> tuple[Knit, str, dict]:
         got += _colours(s, k, more)
 
         if re.search(r"(?<!\w)(?:chung|cung)\s+(?:mot|1|mot cai)?\s*hang(?!\w)", s) and not k.mau_hang:  # "navy, kem, đỏ, cam chạy chung một hàng"
-            named = {c for w, c, _ in rules.COLOR_WORDS if re.search(rf"(?<!\w){re.escape(w)}(?!\w)", text.lower())}
+            left, named = text.lower(), set()
+            for w, c, _ in sorted(rules.COLOR_WORDS, key=lambda x: -len(x[0])):  # tên dài trước: "đỏ đô" không đếm thêm "đỏ"
+                left, n_ = re.subn(rf"(?<!\w){re.escape(w)}(?!\w)", " ", left)
+                named |= {c} if n_ else set()
             if len(named) > 1:
                 k.mau_hang, got = len(named), got + 1
 
@@ -231,20 +244,24 @@ def read(text: str) -> tuple[Knit, str, dict]:
                     if not re.search(r"(?:con lai|toi da|(?:khong|ko) qua|gioi han|muc)[^,]*$", s[:m.start()]):
                         floats.append(int(m[2]))
                         got += 1
-            if (m := re.search(rf"cach nhau\s+(?:\w+\s+){{0,3}}{_N}\s+cm", s)):
+            if (m := re.search(rf"(?<!\w)(?:cach nhau|vat|soi|khoang trong)\s+(?:\w+\s+){{0,8}}?{_N}\s+cm", s)) and not re.search(r"(?<!\w)(?:bo|than|kho|mieng)(?!\w)", s):
                 cm_gap, got = _num(m[1]), got + 1
 
         # kim, hàng của mảnh
+        if more.get("side") and not span_rows and (m := re.search(r"(?<!\w)(?:trong|conn|conn dung|sau|chi conn)\s+(?:\w+\s+)?(\d{2,3})\s+hang(?!\w)", s)):
+            span_rows = int(m[1])
         if m := re.search(r"(?<!\w)(?:rong|ngang)\s+(\d{1,3})\s+(?:mui|kim)\s+(?:\w+\s+)?(?:cao|doc|dai)\s+(\d{1,3})\s+hang", s):
             if not re.search(r"(?<!\w)(?:than|tam|manh|ao|khan|vai)(?!\w)", s[:m.start()]):  # "bông rộng 25 mũi cao 31 hàng": cỡ của hình
                 k.hinh_kim, k.hinh_hang, got = int(m[1]), int(m[2]), got + 1
+        if (m := re.search(r"(?<![\w.,])(\d{1,3})\s+kim\s+x\s+(\d{1,3})\s+hang", s)) and re.search(r"(?<!\w)(?:bong|hinh|con|cay|logo|qua|trai)\s+\w+\s*$", s[:m.start()]):
+            k.hinh_kim, k.hinh_hang, got = int(m[1]), int(m[2]), got + 1  # "bông tuyết 41 kim x 41 hàng"
         used = got
-        if m := re.search(r"moi ben\s+(?:\w+\s+){0,3}?(\d{1,3})\s+kim(?!\w)", s):  # "mỗi bên phải mất 24 kim"
-            if int(m[1]) >= 8:
+        if m := re.search(r"moi ben\s+(?:\w+\s+){0,4}?(\d{1,3})\s+kim(?!\w)", s):  # "mỗi bên phải mất 24 kim"
+            if int(m[1]) >= 8 and not re.search(r"(?<!\w)(?:bot|giam)\s+\d", s):
                 more["side"], more["narrow"], got = int(m[1]), True, got + 1
         for m in re.finditer(r"(?<![\w.,/-])(?<!giuong )(\d{2,3})\s+(?:cay\s+)?kim(?!\w)", s):
             v, before = int(m[1]), s[:m.start()]
-            if v < 24 or v in (k.khe, k.hinh_kim, more.get("side")) or more.get("swatch") or re.search(r"(?:giam|gap|moi lan|cach|ngang qua|dong|conn|xuong|toi|den|tong)\s*$", before) and not re.search(r"(?:len|giu)\s*$", before):
+            if v < 24 or v in (k.khe, k.hinh_kim, more.get("side")) or more.get("swatch") not in (None, "done") or "ra" in s.split() and " cm" in s or re.search(r"(?:giam|gap|moi lan|cach|ngang qua|dong|conn|xuong|toi|den|tong)\s*$", before) and not re.search(r"(?:len|giu)\s*$", before):
                 if re.search(r"(?:xuong|conn|toi|den)\s*$", before):
                     count_to = v
                 continue
@@ -259,7 +276,7 @@ def read(text: str) -> tuple[Knit, str, dict]:
             got += 1
         for m in re.finditer(r"(?<![\w.,/-])(\d{2,4})\s+hang(?!\w)(?!\s+\d)", s):
             v, before = int(m[1]), s[:m.start()]
-            if v in (k.bo_hang, k.hinh_hang) or more.get("courses") and " cm" in s or k.mat_do and v in k.mat_do or re.search(r"(?:moi|cu|cach|soc ngang|soc)\s*(?:\w+\s+)?$", before) or v < 30 or re.search(r"(?<!\w)(?:rai|trong|giam)\s+(?:\w+\s+)?$", before) or more.get("side") or more.get("swatch"):
+            if v in (k.bo_hang, k.hinh_hang) or more.get("courses") and " cm" in s or k.mat_do and v in k.mat_do or re.search(r"(?:moi|cu|cach|soc ngang|soc|di thang|thang)\s*(?:\w+\s+)?$", before) or v < 30 or re.search(r"(?<!\w)(?:rai|trong|giam)\s+(?:\w+\s+)?$", before) or more.get("side") or more.get("swatch") not in (None, "done") or "ra" in s.split() and " cm" in s:
                 if re.search(r"(?:rai|trong)\s+(?:\w+\s+)?$", before) or more.get("side"):
                     span_rows = v
                 continue
@@ -275,9 +292,11 @@ def read(text: str) -> tuple[Knit, str, dict]:
             more["swatch"] = swatch
         # chi số sợi
         if (m := re.search(rf"(?<!\w)nm\s*{_N}\s*(?:/\s*(\d))?(?!\w)", s) or re.search(rf"(?<!\w)(?:chi so soi|soi)\s*(?:nm\s*|la\s*)*{_N}\s*(?:/\s*(\d))?(?!\s*(?:mui|kim|cm|hang|mau|cuon|ky|kg|cai|co|lop)(?!\w))(?!\w)", s)
-                or re.search(rf"(?<![\w.,]){_N}\s*(?:/\s*(\d)\s*)?nm(?!\w)", s)):
+                or re.search(rf"(?<![\w.,]){_N}\s*(?:/\s*(\d)\s*)?nm(?!\w)", s)
+                or re.search(r"(?<![\w.,/-])(\d{2})\s*/\s*([234])(?![\w/])", s) and re.search(r"(?<!\w)(?:soi|ton|dau|cuon|cone|chap|kho)(?!\w)", s) and re.search(r"(?<![\w.,/-])(\d{2})\s*/\s*([234])(?![\w/])", s)):
             ply = m[2] or ("2" if re.search(r"(?:chap|xe|xoan)\s+(?:doi|hai|2|lai doi)|chap doi", s) else "3" if re.search(r"(?:chap|xe)\s+(?:ba|3)", s) else "1")
-            k.chi_so, got = round(_num(m[1]) / int(ply), 2), got + 1
+            ends = re.search(r"(?<!\w)(2|3|4|hai|ba|bon)\s+dau(?!\w)", s)  # "đút hai đầu chung một cò"
+            k.chi_so, got = round(_num(m[1]) / int(ply) / (int(_num(ends[1])) if ends else 1), 2), got + 1
         elif k.chi_so and (m := re.search(r"(?:chap|xe)\s+(doi|hai|2|ba|3)", s)) and not more.get("plied"):
             k.chi_so, more["plied"], got = round(k.chi_so / (3 if m[1] in ("ba", "3") else 2), 2), True, got + 1
 
@@ -318,7 +337,7 @@ def read(text: str) -> tuple[Knit, str, dict]:
         k.giam = (more["per_time"], more["every"])
     if floats:
         k.soi_dai = max(floats)
-    if k.kieu == "plain" and (k.mau_hang or 0) > 1 or _rx("plain").search(full) and _rx("jacquard").search(full):
+    if k.kieu == "plain" and ((k.mau_hang or 0) > 1 or re.search(r"(?<!\w)(?:[2-9]|hai|ba|bon)\s+mau(?!\w)", full)) or _rx("plain").search(full) and _rx("jacquard").search(full):
         k.kieu, more["plain_and_colours"] = None, True
     on_rib = re.search(r"(?<!\w)(?:hoa van|hinh|logo|chu|jacquard|\d mau|nhieu mau|bong tuyet|soc)\s+(?:\w+\s+){0,5}?(?:len|tren|ngay|trong|o|vo|vao|chay)\s+(?:\w+\s+){0,2}?bo(?!\w)|(?<!\w)bo\s+(?:\w+\s+){0,3}?(?:co|coo|chay|det)\s+(?:\w+\s+){0,3}?(?:hoa van|hinh|[234] mau|jacquard|nhieu mau)(?!\w)", full)
     if on_rib and (k.bo or k.mau_hang or "mat phai" in full or "lo" in full.split()):
@@ -328,10 +347,11 @@ def read(text: str) -> tuple[Knit, str, dict]:
     counts = re.search(r"(?<!\w)(?:bao nhieu|may|\d+)\s+(?:hang|kim|mui|co)(?!\w)|(?<!\w)(?:kim|mui) (?:voi|va) (?:hang|mui)(?!\w)", full)
     if not tech_words and counts and (_rx("broken").search(full) or _rx("ask").search(full) or re.search(r"(?<!\w)(?:quy|doi|tinh)\s+(?:\w+\s+)?(?:ra|sang|thanh)?", full)):
         tech_words = 1
-    more["convert"] = bool(counts and re.search(r"(?<!\w)(?:quy ra|tu quy|quy doi|tinh ra|doi ra|bao nhieu (?:hang|kim))(?!\w)", full))
+    more["convert"] = bool(counts and re.search(r"(?<!\w)(?:quy|tu quy|quy doi|tinh ra|doi ra|bao nhieu (?:hang|kim)|may (?:hang|kim))(?!\w)", full))
     more["hits"] = tech_words
     if tech_words or more.get("tuck") or k.co and gauges:
         fault, fix, ask = _rx("fault").search(full), _rx("fix").search(full), _rx("ask").search(full + ("?" if "?" in text else ""))
+        full = re.sub(r"(?<!\w)(?:dung|khoi|khong)\s+(?:coo?\s+)?bao (?:loi|do)|(?:con (?:7|12)|may)\s+(?:\w+\s+){0,2}ket(?!\w)|conn ket", " ", full)
         k.viec = "loi_may" if _rx("broken").search(full) or fix and (fault or more.get("tuck")) else "hoi_kt" if ask else None
     return k, " ".join("".join(rest).split()) if tech_words else text, more
 
@@ -357,12 +377,20 @@ def _narrow(s: str, k: Knit, more: dict) -> int:
         more["per_time"] = int(m[1])
     if m := re.search(r"(?<![\w.,])(\d{1,2})\s+hang\s+(?:moi|mot lan|1 lan|thi)?\s*(?:moi\s+)?giam(?!\w)", s):
         more["every"] = int(m[1])
+    if m := re.search(r"(?<!\w)(?:bot|giam|rut|an vao|an vo|lay|boo|cung)\s+(?:di\s+|them\s+)?(\d)\s+kim(?!\w)", s):
+        if int(m[1]) < 7:
+            more["per_time"] = int(m[1])
+    if m := re.search(r"(?<!\w)(?:cu|moi|cach)\s+(?:\w+\s+){0,3}?(\d{1,2})\s+hang(?!\w)|(?<![\w.,])(\d{1,2})\s+hang\s+(?:mot|1|moi)\s+(?:lan|ban|nhip|phat|bat)(?!\w)", s):
+        more["every"] = int(m[1] or m[2])
+        if k.giam and not re.search(r"\d\s+kim", s):  # "giãn ra 5 hàng một lần": chỉ đổi nhịp hàng
+            k.giam = (k.giam[0], more["every"])
+            return 1
     one = re.search(r"(?<![\w.,])(\d{1,2})\s+kim\s+(?:\w+\s+){0,3}?(\d{1,2})\s+hang(?!\w)", s)
     two = re.search(r"(?<![\w.,])(\d{1,2})\s+hang\s+(?:\w+\s+){0,3}?(\d{1,2})\s+kim(?!\w)", s)
     pick = (int(one[1]), int(one[2])) if one else (int(two[2]), int(two[1])) if two else None
     if not pick or pick[0] > 12 or pick[1] > 40:
         return int(bool(near))
-    if re.search(r"(?<!\w)(?:tang|no)(?!\w)", s) and not re.search(r"(?<!\w)giam", s):
+    if re.search(r"(?<!\w)(?:tang|no|them)(?!\w)", s) and not re.search(r"(?<!\w)giam", s):
         more["widen"] = pick
         return 1
     k.giam = pick
@@ -371,6 +399,16 @@ def _narrow(s: str, k: Knit, more: dict) -> int:
 
 def _density(s: str, k: Knit, more: dict) -> int:
     """Mật độ đo trên miếng thử, đổi về số kim và số hàng trên 10 cm."""
+    for key, w in (("wales", "kim|mui"), ("courses", "hang")):  # "60 kim ra 20 phân", "90 hàng ra 25 phân"
+        if m := re.search(rf"(?<![\w.,]){_N}\s+(?:{w})\s+(?:ra|duoc|do duoc|bang|dai|la)\s+(?:dung\s+)?{_N}\s+cm", s):
+            if 10 <= _num(m[1]) / _num(m[2]) * 10 <= 160 and (more.get("swatch") or "ra" in m[0].split()):
+                more[key], more["ratio"] = _num(m[1]) / _num(m[2]) * 10, True
+    if more.get("ratio"):
+        if more.get("wales") and more.get("courses") and not k.mat_do:
+            k.mat_do, more["swatch"] = (round(more["wales"]), round(more["courses"])), "done"
+            return 1
+        if re.search(r"(?:kim|mui|hang)\s+(?:ra|duoc|bang)", s):
+            return 1
     if re.search(r"(?<!\w)(?:mieng (?:thu|thur|do|ddo|mau|vuong)|cat vuong|o vuong|mieng vai)(?!\w)", s):
         more["swatch"] = True
     if more.get("swatch") and not k.mat_do:  # "cắt vuông 5 phân, đếm 15 kim 21 hàng"; "100 kim 100 hàng, đo ngang 21,5 cao 15"
@@ -421,7 +459,11 @@ def _density(s: str, k: Knit, more: dict) -> int:
 
 def _colours(s: str, k: Knit, more: dict) -> int:
     got = 0
-    if m := re.search(rf"(?<!\w)(\d{{1,2}}|{'|'.join(_WORDS)})\s+mau(?!\w)", s):
+    if more.get("row_open") and not re.search(r"(?<!\w)mau(?!\w)", s) or re.search(r"hang (?:\w+ )?(?:ngang )?.*(?:dong|nhieu|nang) nhat", s) and "mau" not in s.split():  # "chỗ đông nhất mới có ba thôi"
+        if m := re.search(rf"(?:coo?|la|moi|cung)\s+(\d|{'|'.join(_WORDS)})(?:\s+(?:thoi|a|ha))?\s*$", s):
+            k.mau_hang, more["row_open"] = int(_num(m[1])), False
+            return 1
+    if m := re.search(rf"(?<!\w)(\d{{1,2}}|{'|'.join(_WORDS)})\s+(?:mau|sac)(?!\w)", s):
         n = int(_num(m[1]))
         if re.search(r"(?<!\w)hang(?!\w)", s) and not re.search(r"(?<!\w)(?:lo|don|kho|ra|giao|nhap|may|len)\s+hang(?!\w)|hang\s+(?:loat|hoa)(?!\w)", s) or more.get("row_open"):
             if not _denied(s, m.start()) and not re.search(r"(?:thay|thay co|nhin)\s+(?:\w+\s+){0,2}$", s[:m.start()]):
@@ -439,14 +481,22 @@ def _colours(s: str, k: Knit, more: dict) -> int:
 
 
 def _tucks(s: str, more: dict) -> int:
-    code = re.search(r"(?<!\w)ma\s*(?:so\s*)?(1[12])(?!\w)", s)
+    code = re.search(r"(?<!\w)(?:ma|code)\s*(?:so\s*)?(1[12])(?!\w)", s)
     if code:
         more["code"] = code[1]
     bed = re.search(r"(?<!\w)(?:giuong|giuong kim|mat)\s+(truoc|sau)(?!\w)", s)
-    if bed and re.search(r"(?<!\w)(?:vong|giu|kim|mui)(?!\w)", s):
+    if bed and re.search(r"(?<!\w)(?:vong|giu|kim|mui|loop)(?!\w)", s):
         more["bed"] = bed[1]
     if _rx("tuck").search(s):
         more["tuck"] = True
+    if _rx("tuck").search(s) or more.get("tuck"):  # "kim 34 ôm sợi, kim 35 cũng ôm"
+        for m in re.finditer(r"(?<!\w)kim\s+(\d{1,3})(?!\w)", s):
+            if _rx("tuck").search(s):
+                near = more.setdefault("tucked", [])
+                more["adjacent"] = more.get("adjacent") or any(abs(int(m[1]) - n) == 1 for n in near)
+                near.append(int(m[1]))
+        if more.get("adjacent"):
+            return 1
     if (m := re.search(r"(?<!\w)(?:chap|bat soi|tuck)\s+(?:\w+\s+){0,3}?kim\s+(\d+)\s*(?:voi|va|,|roi)?\s*(?:kim\s+)?(\d+)", s)) and int(m[2]) - int(m[1]) == 1:
         more["adjacent"] = True
         return 1
@@ -482,13 +532,15 @@ def _size(s: str, k: Knit, more: dict) -> int:
     return 0
 
 
-_TECH = re.compile(r"(?<!\w)(?:đo(?=\s)|do(?=\s+(?:ngang|doc|cao|lai|duoc|xong|thu)(?!\w))|thả sợi|tha soi|để trôi|thả trôi|miếng thử|mieng thu|bị kẹt|\d+(?:[.,/]\d+)?\s*(?:kim|hàng|hang|mũi|mui|cò|phân|cm|tấc|nm|inch|g|gg)|(?:kim|hàng|hang|con|máy|may|mã|ma|nm|bo)\s*\d+(?:[x/]\d+)?|"
+_TECH = re.compile(r"(?<!\w)(?:thang|thước kẻ|kim thưa|(?<!bo )gấu(?=\s+(?:\d|thân|áo|tính|bung|hai|một|cao|bo))|đi thẳng|đo(?=\s)|do(?=\s+(?:ngang|doc|cao|lai|duoc|xong|thu)(?!\w))|thả sợi|tha soi|để trôi|thả trôi|miếng thử|mieng thu|bị kẹt|\d+(?:[.,/]\d+)?\s*(?:kim|hàng|hang|mũi|mui|cò|phân|cm|tấc|nm|inch|g|gg)|(?:kim|hàng|hang|con|máy|may|mã|ma|nm|bo)\s*\d+(?:[x/]\d+)?|"
                    r"mắt chim|mat chim|sợi nổi|soi noi|bag|jacquard|intarsia|(?:gộp|nhập|dồn)[^,.;]{1,20}?(?:vô|vào|với|và)[^,.;]{1,14}|sau lung|cò|mũi|giường|chập|kim|hàng|hang|lưng|mặt sau|mat sau|phía sau|sau lưng|mặt trong)(?!\w)", re.I)
 
 
 def _strip_tech(clause: str, row_colours: bool) -> str:
     """Vế kỹ thuật vẫn có thể kèm hình, màu: bỏ số và từ kỹ thuật, giữ phần còn lại."""
     s = _TECH.sub(" ", clause)
+    if not rules.VN_MARKS.search(clause.lower()):  # không dấu: "do" thường là đo, độ, đó; chỉ bỏ ở chỗ chắc chắn không phải màu đỏ
+        s = re.sub(r"(?<!\w)(?:(?<=mat )|(?<=bao )|(?<=cai )|(?<=cho )|(?<=thu ))do(?!\w)|(?<!\w)do(?=\s+(?:ra|duoc|lai|tam|dai|rong|kho|bi|nen)(?!\w))", " ", s, flags=re.I)
     return re.sub(r"(?<!\w)\d+\s*(?:màu|mau)(?!\w)", " ", s, flags=re.I) if row_colours else s
 
 

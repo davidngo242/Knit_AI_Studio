@@ -31,12 +31,12 @@ P: dict[str, str] = {
     "past": r"(?<!\w)(?:hôm trước|lần trước|đợt trước|năm ngoái|bên cũ|bản cũ|mẫu cũ|lô vừa rồi|lô trước|hồi trước|trước đây)(?!\w)",
     "now": r"(?<!\w)(?:lần này|bản này|giờ|năm nay|đợt này|mẫu này|bây giờ)(?!\w)",
     # chê ý vừa nói: chỉ là lý do, không phải ý mới
-    "complain": r"(?<!\w)(?:chê|quê|rối mắt|đụng hàng|cụt lủn|cụt|con nít quá|buồn quá|chật|nhàm|sến|không chịu|không thích|chìm mất|ai mặc|lần trước|dày quá|khó coi|đừng)(?!\w)",
+    "complain": r"(?<!\w)(?:chán|chê|quê|rối mắt|đụng hàng|cụt lủn|cụt|con nít quá|buồn quá|chật|nhàm|sến|không chịu|không thích|chìm mất|ai mặc|lần trước|dày quá|khó coi|đừng)(?!\w)",
     "wish_of_other": r"(?<!\w)(?:có người|người thì|đứa thì|chồng|vợ|mẹ|bố|ba|sếp|khách|phụ huynh)(?!\w)[^,.;]*(?<!\w)(?:đòi|bảo|muốn|chê)(?!\w)",
     "decide": r"(?<!\w)(?:chốt(?:\s+(?:lại|là))*|quyết định(?:\s+là)?|cuối cùng(?:\s+(?:là|thì))?|tóm lại(?:\s+là)?|nói chung(?:\s+là)?)\s*:?(?=\s*\S)",
     "undecided": r"(?<!\w)(?:chốt[^,.;]*sau|chưa chốt|chưa biết chọn|để (?:chị|anh|em|mình) nghĩ|chốt con nào|tính sau rồi báo)(?!\w)",
     # đổi ý
-    "turn": r"^\s*(?:(?:không|khong|à|á|ờ|ừ|ah|wen|quên|khoan|thôi|mà|hay là|hay|í|ấy|nhầm|xin lỗi)\s*)+",
+    "turn": r"^\s*(?:(?:ủa|vậy|không|khong|à|á|ờ|ừ|ah|wen|quên|khoan|thôi|mà|hay là|hay|í|ấy|nhầm|xin lỗi)\s*)+",
     "revert": r"(?<!\w)(?:quay (?:lại|về)|trở (?:lại|về)|về lại|lấy lại|giữ lại|dùng lại|như)\s+(?:với\s+)?(?:cái|câu|màu|hình|mẫu|ý|con|bản)?\s*(?:ban đầu|lúc đầu|đầu tiên|đầu|hồi nãy|lúc nãy)(?!\w)",
     "back_to": r"(?<!\w)(?:quay (?:lại|về)|trở (?:lại|về)|về lại|về|lấy lại|thả|giữ)(?!\w)",
     "drop": r"(?<!\w)(?:bỏ|bớt|xóa|xoá|gỡ|khỏi)(?!\w)(?!\s+(?:qua|vào|vô|lên)(?!\w))",
@@ -56,7 +56,7 @@ P: dict[str, str] = {
     "lighter": r"(?<!\w)nền(?:\s+\w+){0,3}?\s+(?:sáng|nhạt|lợt)\s+hơn(?!\w)",
     "darker": r"(?<!\w)nền(?:\s+\w+){0,3}?\s+(?:tối|đậm|sẫm)\s+hơn(?!\w)",
     # thứ nằm ngoài tin nhắn
-    "outside": r"(?<!\w)(?:y như|y chang|y hệt|y xì|giống|như|theo|lấy|làm lại|gấp \w+)(?!\w)[^,.;]*?(?<!\w)(?:mẫu trước|mẫu hôm|lần trước|hôm trước|hôm nọ|hôm qua|hôm bữa|bữa trước|bữa nọ|mẫu cũ|hình anh gửi|hình em gửi|hình chị gửi|đợt trước)(?!\w)",
+    "outside": r"(?<!\w)(?:y như|y chang|y hệt|y xì|giống|như|theo|lấy|làm lại|gấp \w+)(?!\w)[^,.;]*?(?<!\w)(?:mẫu trước|mẫu hôm|lần trước|hôm trước|hôm nọ|hôm qua|hôm bữa|bữa trước|bữa nọ|bữa qua|hồi sáng|hôm kia|mẫu cũ|hình anh gửi|hình em gửi|hình chị gửi|đợt trước)(?!\w)",
     # điều kiện
     "if": r"(?<!\w)(?:nếu|trường hợp|hễ)(?!\w)",
     "else": r"(?<!\w)(?:không thì|không \w+ thì|ngược lại|còn không)(?!\w)",
@@ -499,6 +499,10 @@ def _step(st: _State, s: str, a: int, b: int, k: int, turn: bool, accented: bool
         gone += [r for m, r in refs if r and drop.end() <= m.end() and m.start() < stop]
         if not objs and not gone and before and find("drop_last") and not re.search(r"(?<!\w)m[àa]u(?!\w)", s[a:b], re.I):
             gone.append(before[-1])
+    if m := re.search(r"(?<!\w)(?:thì\s+)?(?:khỏi|bỏ|thôi khỏi)\s*$", s[a:b]):  # "quân cờ thì khỏi"
+        for x in [x for x in new if x.kind in ("fig", "text") and s[x.b:a + m.start()].strip() == ""]:
+            new.remove(x)
+            gone += [o for o in st.alive(x.kind) if o.value == x.value]
     old: list[Said] = []
     if to and new:
         into = find("into", to.end())

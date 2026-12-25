@@ -1,6 +1,7 @@
 /* Vẽ lưới mũi thành mặt vải len: mỗi mũi hai chân sợi chữ V có khối sáng tối, mặt trái là gờ ngang, sợi đậm nhạt không đều.
    Chỉ là hình để nhìn; lưới, kiểm lỗi và file xuất không đọc gì ở đây. */
 import { hex2 } from "./engine";
+import { paintTiles } from "./tiles";
 import type { GridResult, Project } from "./types";
 
 type Kind = 0 | 1; // 0 mặt phải (chữ V), 1 mặt trái (gờ ngang)
@@ -73,17 +74,28 @@ function level(P: Project, r: number, c: number) {
   return Math.round(clamp((v - LO) / (HI - LO), 0, 1) * (LEVELS - 1));
 }
 
-/** Vẽ một mũi vào ô (c, r); ngoài hình mảnh thì để trống. */
-export function woolCell(x: CanvasRenderingContext2D, s: WoolSheet, P: Project, g: GridResult, r: number, c: number) {
+/** Ô trong bảng mũi của mũi (r, c): cột mức sáng và hàng màu × mặt vải; -1 = ngoài hình mảnh. */
+function slot(P: Project, g: GridResult, r: number, c: number) {
   const v = g.m[r][c];
-  if (v < 0) return;
-  x.drawImage(s.cv, level(P, r, c) * s.w, (v * 2 + (purl(g.S[r][c]) ? 1 : 0)) * s.h, s.w, s.h, c * s.w, r * s.h, s.w, s.h);
+  return v < 0 ? -1 : (v * 2 + (purl(g.S[r][c]) ? 1 : 0)) * LEVELS + level(P, r, c);
+}
+const put = (x: CanvasRenderingContext2D, s: WoolSheet, k: number, dx: number, dy: number) =>
+  x.drawImage(s.cv, (k % LEVELS) * s.w, Math.floor(k / LEVELS) * s.h, s.w, s.h, dx, dy, s.w, s.h);
+
+/** Vẽ một mũi vào ô (c, r); ngoài hình mảnh thì để trống. Dùng khi chỉ vài mũi đổi. */
+export function woolCell(x: CanvasRenderingContext2D, s: WoolSheet, P: Project, g: GridResult, r: number, c: number) {
+  const k = slot(P, g, r, c);
+  if (k >= 0) put(x, s, k, c * s.w, r * s.h);
+}
+
+/** Vẽ lại cả mảnh trên canvas đã đặt đúng cỡ. */
+export function woolAll(x: CanvasRenderingContext2D, s: WoolSheet, P: Project, g: GridResult) {
+  paintTiles(x, P.W, P.H, s.w, s.h, (r, c) => slot(P, g, r, c), (t, r, c) => put(t, s, slot(P, g, r, c), 0, 0));
 }
 
 /** Cả mảnh thành vải; `w` px cho một mũi, `px` như woolDetail. */
 export function woolTo(cv: HTMLCanvasElement, P: Project, g: GridResult, w: number, ratio: number, px = w) {
   const s = woolSheet(P.pal, w, Math.max(2, Math.round((w * ratio) / 100)), woolDetail(px));
   cv.width = P.W * s.w; cv.height = P.H * s.h;
-  const x = cv.getContext("2d")!;
-  for (let r = 0; r < P.H; r++) for (let c = 0; c < P.W; c++) woolCell(x, s, P, g, r, c);
+  woolAll(cv.getContext("2d")!, s, P, g);
 }

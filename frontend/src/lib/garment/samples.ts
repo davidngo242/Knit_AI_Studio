@@ -21,5 +21,5 @@ export async function sampleQuick(s: Sample, gauges: Record<GaugeId, GaugeInfo>)
   const q = freshQuick(), { ground, ink } = s;
   const g = withNeckKind({ ...q.g, id: newId("ao"), sex: s.sex, ground }, s.neck);
   const got = s.draw ? await drawn(s.draw, g, await setOf(g, gauges)) : { m: BUILTIN.find((b) => b.id === s.motif)!, unsaved: undefined };
-  return got && { ...q, step: 3, src: s.draw ? "draw:" + s.draw : s.motif, ink: [...ink], unsaved: got.unsaved, g: place(g, got.m, ink, BAND.has(s.motif) ? "band" : undefined) };
+  return got && { ...q, step: 2, src: s.draw ? "draw:" + s.draw : s.motif, ink: [...ink], unsaved: got.unsaved, g: place(g, got.m, ink, BAND.has(s.motif) ? "band" : undefined) };
 }

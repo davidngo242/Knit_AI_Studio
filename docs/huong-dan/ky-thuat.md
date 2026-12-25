@@ -1,6 +1,6 @@
 # Tài liệu kỹ thuật cho người mới và kỹ thuật viên
 
-Nguồn duy nhất của mục Hướng dẫn trong app (nút "Tài liệu kỹ thuật"). Sửa file này, app cập nhật khi build. Viết cho người xưởng đọc; bản đầy đủ cho nhà phát triển ở `docs/ky-thuat/` (01 đặc tả kỹ thuật dệt, 02 bảng mã, 03 định dạng file, 04 đặc tả phần mềm).
+Nguồn của tab "Kỹ thuật" trong popup Hướng dẫn (tab "Cách dùng" lấy từ `su-dung.md`). Sửa file này, app cập nhật khi build. Viết cho người xưởng đọc; bản đầy đủ cho nhà phát triển ở `docs/ky-thuat/` (01 đặc tả kỹ thuật dệt, 02 bảng mã, 03 định dạng file, 04 đặc tả phần mềm).
 
 ## Cách đọc {#doc}
 
@@ -83,13 +83,7 @@ Sổ tay Hengqiang có quy tắc riêng cho intarsia: cò sợi phải chạy xa
 
 Luồng ở xưởng: bản vẽ KnitPaint → KnitPaint (Auto, Execute, mô phỏng, Knitting Assist) → `.000` từng chi tiết → `.SEQ` ghép chi tiết → nạp máy Weihuan. Phần `.000` và `.SEQ` thấy trên ảnh máy; cổng nạp (USB, mạng, đĩa) chưa có ảnh xác nhận. [[xuong]] Bước đưa BMP 8-bit (mã từ 1) qua SDS-ONE Paint → Send to KnitPaint (Intarsia) → Save `.DAT` đã thử được ngày 09/12; KnitPaint cũng đã mở đúng `.DAT` do KnitAI ghi (12/12); phần chưa thử là xuất tiếp `.000` và dệt trên máy thật. [[tam]]
 
-Lỗi hay gặp, KnitAI báo ở bước "Kiểm tra" của Studio:
-
-- Float quá dài.
-- Quá nhiều màu trên một hàng so với giới hạn màu/hàng của hồ sơ máy (mặc định 3, tối đa 4).
-- Bo 1×1 lệch thứ tự mũi mặt phải/trái.
-- Hai mũi bắt sợi liền nhau, dễ thủng vải.
-- Lưới rộng hơn khổ máy.
+Những lỗi KnitAI tự kiểm và cách xử lý xem ở mục "Phần mềm kiểm những gì".
 
 Cụm 1–2 mũi lẻ được dọn bằng thanh "Xóa chấm lẻ" ở bước Họa tiết. Kéo sợi quá xa (quãng cò sợi intarsia) và nét chữ mảnh bị đứt do lọc nhiễu: KnitAI chưa kiểm.
 
@@ -99,11 +93,56 @@ Cụm 1–2 mũi lẻ được dọn bằng thanh "Xóa chấm lẻ" ở bước
 - Mẫu rất dài có thể tràn bộ nhớ điều khiển. Giới hạn của bo Weihuan chưa biết. [[hang]]
 - Đảo chiều xe dệt giữa các lượt liên tiếp dùng cùng cò sợi để sợi không bị kéo căng thành float dài. [[hang]]
 
+## Phần mềm kiểm những gì {#kiem}
+
+Một bộ luật dùng chung cho Studio, Áo 3D và Xuất xưởng. Máy chủ dựng đúng file sắp xuất rồi mới kiểm.
+
+- **Đỏ:** phải sửa. **Vàng:** sửa, hoặc ghi tên người chấp nhận và lý do (in lên phiếu; mẫu đổi thì ký lại). **Tin:** để biết.
+
+### Mục Đỏ {#kiem-do}
+
+| Mục | Nghĩa | Cách sửa |
+|---|---|---|
+| Khổ lưới với máy | Mảnh rộng hơn giường kim | Giảm số kim hoặc đổi cỡ kim |
+| Số màu mỗi hàng | Một hàng vượt số màu tối đa của máy | Giảm màu ở hàng đó |
+| Mã mũi | Có ô mang mã điều khiển hoặc mã dưới 100 không có trong bảng mã | Đổi sang mã đúng |
+| Cò sợi | Màu chưa gán được cò | Xem lại bảng sợi |
+
+### Mục Vàng {#kiem-vang}
+
+| Mục | Nghĩa | Cách sửa |
+|---|---|---|
+| Sợi dài mặt sau | Màu chạy ngầm quá ngưỡng | Chèn mũi bắt sợi |
+| Sợi lộ mặt phải | Sợi màu khác đi trước kim mã 2 trên hàng bo | Bỏ hoa văn nhiều màu ở hàng bo |
+| Mũi bắt sợi liền nhau, sai giường | Dễ thủng vải, hoặc đặt nhầm giường (kim mã 1 dùng 11, mã 2 dùng 12) | Đặt lại mũi bắt sợi |
+| Cổ cắt mất hình | Hình nằm trong phần bị cắt cổ | Dời hình xuống |
+| Giảm kim quá nhanh | Mép giảm tiếp khi chưa đủ 4 hàng | Giãn nhịp giảm |
+| Bội số kim của bo | Số kim không chia đúng cho kiểu bo 2×2, 2×1 | Thêm bớt kim |
+| Khe trống, kéo cò xa | Một sợi phải đi quãng quá rộng | Thu hẹp khoảng cách giữa các mảng |
+| Mã 2xx ngoài bảng | Nghĩa do KnitPaint của xưởng định nghĩa | Thợ kiểm khi chạy Auto Process |
+| Mặt sau chưa vẽ, khác bản đã lưu | File .DAT không chứa kiểu mặt sau đang chọn, hoặc lưới tính lại khác bản lưu | Thợ dựng trong KnitPaint, hoặc lưu lại |
+
+Các ngưỡng nhịp giảm kim, bội số bo lấy từ tài liệu hãng và nghiên cứu, chưa dệt thử ở xưởng. [[hang]]
+
+## Gói gửi thợ máy {#goi}
+
+| File | Dùng làm gì |
+|---|---|
+| `.DAT` | Bản vẽ KnitPaint của một mảnh. Mỗi màu một hàng vẽ, số cò ở cột R3 |
+| `.BMP` | Chỉ lớp màu, 1 điểm ảnh = 1 mũi |
+| `-mockup.png` | Ảnh gửi khách |
+| `-phieu-thong-so.pdf` | Phiếu in, số đọc lại từ file .DAT |
+| `-luoi.json` | Lưới và bảng màu để nạp lại |
+
+- Mỗi mảnh một file `.DAT`. Một áo là nhiều mảnh.
+- Cò sợi mặc định: màu nền dùng cò 5, rồi tới 4, 3, 2.
+- Thợ máy còn phải đặt Option Line, mặt sau (nếu khác sợi nổi) và chạy Auto Process trong KnitPaint. [[tam]]
+
 ## Bảng ngưỡng đang dùng {#nguong}
 
 | Đại lượng | Giá trị | Nhãn |
 |---|---|---|
-| Float tối đa | 7G: 3–5, 12G: 5–7 mũi, theo kiểu mặt sau | [[tam]] |
+| Float tối đa (mặc định) | 7G: 4 mũi, 12G: 6 mũi; chỉnh được trong khoảng 3–5 và 5–7 | [[tam]] |
 | Số màu tối đa mỗi hàng | 2–4 (mặc định 3) | [[tam]] |
 | Cụm nhiễu nhỏ nhất | hồ sơ máy 1–6 mũi (7G = 3, 12G = 2); thanh "Xóa chấm lẻ" trong Studio chạy 0–8, 0 = tắt | [[tam]] |
 | Số màu sau khi giảm | engine 2–8; thanh "Số màu sợi" trong Studio tối đa 4 | [[tam]] |

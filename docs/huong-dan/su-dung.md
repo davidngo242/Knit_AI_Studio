@@ -1,0 +1,115 @@
+# Hướng dẫn sử dụng KnitAI Studio
+
+Nguồn của tab "Cách dùng" trong popup Hướng dẫn. Viết cho người dùng phần mềm, không viết cho người lập trình. Ảnh chụp bằng `frontend/scripts/shoot-guide.mjs`; giao diện đổi thì chụp lại và sửa danh sách số bên dưới ảnh.
+
+## KnitAI làm được gì {#bat-dau}
+
+Bạn chọn áo, đặt hình, đổi màu, xem áo mặc trên người, rồi tải một gói file cho thợ máy. Không cần biết vẽ lưới.
+
+![Các mục ở thanh bên](bat-dau.jpg)
+
+1. **Thư viện mẫu:** mẫu đã lưu của xưởng.
+2. **Tạo mẫu mới:** bốn bước, bắt đầu từ ảnh, mẫu cũ hoặc câu mô tả.
+3. **Studio:** chỉnh từng mảnh dệt trên lưới mũi.
+4. **Áo 3D:** làm áo trên ma nơ canh.
+5. **Xuất xưởng:** kiểm lần cuối và tải gói cho thợ máy.
+6. **Cài đặt:** kết nối AI, bảng size, thư mục và máy.
+7. **Hướng dẫn:** mở popup này, đúng mục của màn đang xem.
+
+## Áo đầu tiên trong 5 phút {#ao-dau-tien}
+
+Vào **Áo 3D**, chọn **Từng bước**.
+
+1. **Chọn áo:** bấm một áo mẫu, hoặc **Tự chọn từ đầu** để chọn kiểu cổ, người mặc, size.
+2. **Chọn hình:** hình có sẵn, tả bằng lời, hoặc lấy từ ảnh.
+3. **Đổi màu:** bấm một bộ phối màu, hoặc đổi riêng màu áo, màu hình, màu cổ.
+4. **Mặc thử:** xoay áo, kéo hình cho đúng chỗ, rồi bấm **Lưu**. Áo đã lưu nằm trong Thư viện mẫu.
+
+## Thư viện mẫu {#thu-vien}
+
+Tìm lại mẫu cũ, sửa tiếp hoặc làm mẫu mới từ nó.
+
+![Màn Thư viện mẫu](thu-vien.jpg)
+
+1. **Tìm kiếm:** theo tên mẫu, khách hàng hoặc thẻ. Bên cạnh là bộ lọc nguồn và cỡ kim.
+2. **Sửa từ mẫu đã dệt đạt:** cách an toàn nhất để ra mẫu mới.
+3. **Nạp .DAT có sẵn:** đưa file KnitPaint cũ vào. File gốc được giữ nguyên.
+4. **Tạo mẫu mới.**
+5. **Kho họa tiết:** hình cắt từ file cũ hoặc thêm từ ảnh.
+
+Mỗi thẻ mẫu có nút **Mở**, **Biến tấu** và xóa. Xóa luôn hỏi lại trước.
+
+## Tạo mẫu mới {#tao-mau}
+
+Bốn bước: chọn áo và cỡ kim, chọn mảnh và số đo, chọn nguồn hoa văn, nạp hoa văn.
+
+![Bước 1 của Tạo mẫu mới](tao-mau.jpg)
+
+1. **Hôm nay làm gì:** chọn việc hoặc loại sản phẩm, rồi chọn cỡ kim cho thân.
+2. **Tiếp tục:** sang bước sau. Dùng mặc định thì chỉ cần bấm tiếp.
+
+Ở bước cuối, phần mềm đưa ra ba phương án lưới để bạn chọn: nhiều chi tiết hơn hay dễ dệt hơn.
+
+## Áo 3D (cách Chi tiết) {#ao-3d}
+
+Đặt hoa văn ngay trên áo đang mặc. Máy tính ra lưới mũi của từng mảnh.
+
+![Màn Áo 3D](ao-3d.jpg)
+
+1. **Từng bước / Chi tiết:** đổi cách làm, vẫn cùng một áo.
+2. **Trước, Bên, Sau:** xoay nhanh. Cũng có thể kéo chỗ trống để xoay.
+3. **Chọn mảnh:** thân trước, thân sau, tay, bo cổ.
+4. **Bốn tab:** Kiểu áo (màu, cổ, size), Hoa văn, Cách dệt, Người mặc.
+5. **Xuất cả áo:** một gói, mỗi mảnh một file, kèm bo cổ.
+
+Muốn sửa từng mũi thì bấm **Sửa ở Studio** trên đầu màn.
+
+## Studio {#studio}
+
+Chỉnh từng mảnh dệt trên lưới mũi, theo năm bước ở đầu màn:
+
+1. **Họa tiết:** chọn hình và màu, xóa chấm lẻ.
+2. **Bố trí:** đặt hình lên mảnh, xem bảng tăng giảm mũi.
+3. **Cách dệt:** kiểu mặt sau, sợi dài mặt sau tối đa.
+4. **Kiểm tra:** một câu kết luận; mỗi lỗi một thẻ, có nút sửa.
+5. **Xuất xưởng.**
+
+Chế độ **Cơ bản** chỉ hiện thứ bước đó cần. Chế độ **Chuyên sâu** cho sửa từng mũi bằng mã KnitPaint.
+
+## Xuất xưởng {#xuat-xuong}
+
+Bước cuối trước khi gửi thợ máy.
+
+![Màn Xuất xưởng](xuat-xuong.jpg)
+
+1. **Kiểm tra:** mục đạt gom một dòng, bấm để xem. Mục cần sửa hiện to, kèm nút sửa. Dòng có dấu ⓘ là điều nên đọc.
+2. **Phiếu thông số:** kích thước, số kim và hàng, mật độ, máy, và bảng sợi. Gõ mã sợi của kho vào đây.
+3. **Xem trước:** vải dệt hoặc lưới màu, kèm kích thước thật.
+4. **Máy, mã bài, loại sợi:** mã bài được ghép vào tên file.
+5. **Tạo gói .zip:** tải về bản vẽ .DAT, lớp màu .BMP, ảnh gửi khách, phiếu in và file lưới.
+
+| Mức | Nghĩa | Làm gì |
+|---|---|---|
+| Đỏ | Không dệt được hoặc không ghi được file | Phải sửa, nút tạo gói bị khóa |
+| Vàng | Có rủi ro | Sửa, hoặc ghi tên người chấp nhận và lý do |
+| Tin | Nên biết | Đọc rồi quyết |
+
+## Cài đặt {#cai-dat}
+
+![Màn Thư mục và máy](cai-dat.jpg)
+
+1. **Ba tab:** Kết nối AI, Bảng size xưởng, Thư mục và máy.
+2. **Thư mục thư viện:** nơi lưu mẫu, có thể là ổ máy, ổ mạng hoặc Google Drive.
+3. **Mật độ từ miếng thử:** nhập số đếm và số đo sau giặt để tính mật độ.
+
+Không kết nối AI nào thì phần mềm vẫn chạy bằng bộ luật tích hợp, miễn phí.
+
+## Hỏi nhanh {#hoi-nhanh}
+
+| Gặp gì | Làm gì |
+|---|---|
+| Báo "Chưa kết nối máy chủ KnitAI" | Mở lại KnitAI Studio trên máy, rồi bấm **Thử lại** |
+| Nút Tạo gói bị mờ | Đọc dòng ngay trên nút: còn mục Đỏ, hoặc còn mục Vàng chưa ký |
+| "Sợi dài mặt sau" | Một màu chạy ngầm quá xa ở mặt trái, dễ móc rách. Bấm **Tự chèn mũi bắt sợi** |
+| Kích thước ghi "(tạm)" | Xưởng chưa đo miếng thử. Dệt thử rồi nhập mật độ ở Cài đặt |
+| Sửa nhầm | Studio có nút **Hoàn tác** |

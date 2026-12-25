@@ -1,67 +1,154 @@
 {
- "sections": [
+ "books": [
   {
-   "id": "doc",
-   "title": "Cách đọc",
-   "subs": [],
-   "html": "<p>Mỗi ý có nhãn cho biết đáng tin tới đâu:</p><ul><li><span class=\"gl gl-ok\">Đã kiểm trên máy xưởng</span> Thấy tận mắt trên máy hoặc ảnh máy xưởng, hoặc phép tính đã kiểm.</li><li><span class=\"gl gl-rev\">Theo tài liệu hãng</span> Lấy từ tài liệu hãng hoặc nghiên cứu, chưa tự thử ở xưởng. Dùng để tham khảo, kiểm lại trước khi chạy hàng thật.</li><li><span class=\"gl gl-warn\">Tạm tính, chờ xưởng</span> Số do dự án tự đặt để chạy thử. Thợ máy xác nhận hoặc sửa được.</li><li><span class=\"gl gl-bad\">Chưa chắc</span> Chưa rõ hoặc mâu thuẫn. Đừng dựa vào.</li></ul>"
-  },
-  {
-   "id": "may",
-   "title": "Máy và cỡ kim",
-   "subs": [
+   "id": "dung",
+   "title": "Cách dùng",
+   "sections": [
     {
-     "id": "may-xuong",
-     "title": "Máy ở xưởng"
-    }
-   ],
-   "html": "<ul><li>Dệt ngang: mỗi kim làm việc riêng, một hàng do một sợi chạy qua khi xe dệt quét giường kim. Máy phẳng có hai giường kim đối nhau hình chữ V. <span class=\"gl gl-rev\">Theo tài liệu hãng</span></li><li>Xe dệt điều khiển kim dệt (knit), bắt sợi (tuck), chuyển mũi (transfer), bỏ qua (miss). Cò sợi chạy trên ray, vào và ra bằng lệnh Yarn In / Yarn Out. <span class=\"gl gl-rev\">Theo tài liệu hãng</span></li><li>Racking là giường sau trượt ngang so với giường trước, dùng cho chuyển mũi và vặn thừng. <span class=\"gl gl-rev\">Theo tài liệu hãng</span></li><li>Cỡ kim xưởng dùng: <b>7G</b> (sợi to, mảng màu lớn) và <b>12G</b> (sợi mảnh, giữ nét chữ nhỏ). Không có 14G. <span class=\"gl gl-ok\">Đã kiểm trên máy xưởng</span></li><li>Khe kim = 25,4 / cỡ kim: 7G ≈ 3,63 mm, 12G ≈ 2,12 mm. <span class=\"gl gl-ok\">Đã kiểm trên máy xưởng</span></li></ul><h3 id=\"g-may-xuong\">Máy ở xưởng</h3><div class=\"gt\"><table><thead><tr><th>Máy</th><th>Điều đã biết</th><th>Nhãn</th></tr></thead><tbody><tr><td>WEI HUAN WSG122SV</td><td>Bộ điều khiển Weihuan, 2 hệ thống đầu đan, 8 ray dẫn sợi (trái/phải). Chạy chuỗi <code>.SEQ</code> nối nhiều file <code>.000</code>.</td><td><span class=\"gl gl-ok\">Đã kiểm trên máy xưởng</span></td></tr><tr><td>JINHAO (Jomda) GD-H122S</td><td>Khổ 48 inch, 16 cò sợi, racking tối đa 2 inch (thông số hãng, chưa có bằng chứng cho WSG122SV).</td><td><span class=\"gl gl-rev\">Theo tài liệu hãng</span></td></tr><tr><td>Khổ 48 inch (122 cm)</td><td>Số kim giường suy ra: 7G = 336, 12G = 576. Chưa đếm trên máy.</td><td><span class=\"gl gl-warn\">Tạm tính, chờ xưởng</span></td></tr></tbody></table></div><ul><li><b>Vùng kim dùng được:</b> máy chỉ dệt trong một đoạn kim (ví dụ bảng PAT DEVELOPMENT của Weihuan ghi kim 85 đến 394, tức 310 kim). Khi hồ sơ máy có khai báo vùng kim dùng được, KnitAI kiểm khổ mẫu theo vùng đó; hiện hồ sơ máy chưa khai báo nên KnitAI đang kiểm theo số kim giường (7G = 336, 12G = 576). Vùng 85–394 hiện hiểu là vùng mẫu đang khai báo, chưa hỏi thợ. <span class=\"gl gl-warn\">Tạm tính, chờ xưởng</span></li><li>Số kim = khổ (inch) × cỡ kim. Kích thước thật = số mũi / mũi trên cm.</li></ul>"
-  },
-  {
-   "id": "kieu-det",
-   "title": "Kiểu dệt và mặt sau",
-   "subs": [
+     "id": "bat-dau",
+     "title": "KnitAI làm được gì",
+     "subs": [],
+     "html": "<p>Bạn chọn áo, đặt hình, đổi màu, xem áo mặc trên người, rồi tải một gói file cho thợ máy. Không cần biết vẽ lưới.</p><figure><button type=\"button\" class=\"guide-shot\"><img src=\"/huong-dan/bat-dau.jpg\" alt=\"Các mục ở thanh bên\" loading=\"lazy\"></button><figcaption>Các mục ở thanh bên</figcaption></figure><ol class=\"gn\"><li><b>Thư viện mẫu:</b> mẫu đã lưu của xưởng.</li><li><b>Tạo mẫu mới:</b> bốn bước, bắt đầu từ ảnh, mẫu cũ hoặc câu mô tả.</li><li><b>Studio:</b> chỉnh từng mảnh dệt trên lưới mũi.</li><li><b>Áo 3D:</b> làm áo trên ma nơ canh.</li><li><b>Xuất xưởng:</b> kiểm lần cuối và tải gói cho thợ máy.</li><li><b>Cài đặt:</b> kết nối AI, bảng size, thư mục và máy.</li><li><b>Hướng dẫn:</b> mở popup này, đúng mục của màn đang xem.</li></ol>"
+    },
     {
-     "id": "mat-sau",
-     "title": "Kiểu mặt sau (ô \"Kiểu mặt sau\" trong Studio)"
-    }
-   ],
-   "html": "<div class=\"gt\"><table><thead><tr><th>Kiểu</th><th>Ý chính</th></tr></thead><tbody><tr><td>Plain</td><td>Mọi mũi trên một giường. Nền của các kiểu khác.</td></tr><tr><td>Rib (bo)</td><td>Hai giường, cột trước và sau xen kẽ, co giãn tốt. Vặn thừng dùng chuyển mũi và racking.</td></tr><tr><td>Jacquard</td><td>2–4 màu trên một hàng. Màu không dệt ở mặt trước chạy ở mặt sau.</td></tr><tr><td>Intarsia</td><td>Mảng màu rời, mỗi mảng một cò sợi, không có sợi nổi mặt sau.</td></tr><tr><td>Bag intarsia</td><td>Mặt trước nền và họa tiết, mặt sau đặc đảo màu.</td></tr></tbody></table></div><h3 id=\"g-mat-sau\">Kiểu mặt sau (ô &quot;Kiểu mặt sau&quot; trong Studio)</h3><p>Jacquard xử lý mặt sau theo bốn cách và mỗi cách có ngưỡng float riêng:</p><ul><li><b>Sợi nổi:</b> màu không dùng chạy thẳng ở mặt sau. Dùng ngưỡng float chuẩn.</li><li><b>Mắt chim (birdseye)</b> và <b>thang (ladder):</b> mặt sau có mũi khóa sợi, ngưỡng khác sợi nổi. Hiện tạm dùng cùng ngưỡng sợi nổi, chờ thợ. <span class=\"gl gl-warn\">Tạm tính, chờ xưởng</span></li><li><b>Bag đặc:</b> mặt sau đặc nên không có float để kiểm. KnitAI tắt kiểm float.</li></ul><p>Chọn sai kiểu mặt sau thì cảnh báo float sai theo, nên chọn đúng kiểu xưởng sẽ dệt.</p>"
-  },
-  {
-   "id": "float",
-   "title": "Float",
-   "subs": [
+     "id": "ao-dau-tien",
+     "title": "Áo đầu tiên trong 5 phút",
+     "subs": [],
+     "html": "<p>Vào <b>Áo 3D</b>, chọn <b>Từng bước</b>.</p><ol class=\"gn\"><li><b>Chọn áo:</b> bấm một áo mẫu, hoặc <b>Tự chọn từ đầu</b> để chọn kiểu cổ, người mặc, size.</li><li><b>Chọn hình:</b> hình có sẵn, tả bằng lời, hoặc lấy từ ảnh.</li><li><b>Đổi màu:</b> bấm một bộ phối màu, hoặc đổi riêng màu áo, màu hình, màu cổ.</li><li><b>Mặc thử:</b> xoay áo, kéo hình cho đúng chỗ, rồi bấm <b>Lưu</b>. Áo đã lưu nằm trong Thư viện mẫu.</li></ol>"
+    },
     {
-     "id": "carrier",
-     "title": "Đừng nhầm với quãng chạy của cò sợi"
+     "id": "thu-vien",
+     "title": "Thư viện mẫu",
+     "subs": [],
+     "html": "<p>Tìm lại mẫu cũ, sửa tiếp hoặc làm mẫu mới từ nó.</p><figure><button type=\"button\" class=\"guide-shot\"><img src=\"/huong-dan/thu-vien.jpg\" alt=\"Màn Thư viện mẫu\" loading=\"lazy\"></button><figcaption>Màn Thư viện mẫu</figcaption></figure><ol class=\"gn\"><li><b>Tìm kiếm:</b> theo tên mẫu, khách hàng hoặc thẻ. Bên cạnh là bộ lọc nguồn và cỡ kim.</li><li><b>Sửa từ mẫu đã dệt đạt:</b> cách an toàn nhất để ra mẫu mới.</li><li><b>Nạp .DAT có sẵn:</b> đưa file KnitPaint cũ vào. File gốc được giữ nguyên.</li><li><b>Tạo mẫu mới.</b></li><li><b>Kho họa tiết:</b> hình cắt từ file cũ hoặc thêm từ ảnh.</li></ol><p>Mỗi thẻ mẫu có nút <b>Mở</b>, <b>Biến tấu</b> và xóa. Xóa luôn hỏi lại trước.</p>"
+    },
+    {
+     "id": "tao-mau",
+     "title": "Tạo mẫu mới",
+     "subs": [],
+     "html": "<p>Bốn bước: chọn áo và cỡ kim, chọn mảnh và số đo, chọn nguồn hoa văn, nạp hoa văn.</p><figure><button type=\"button\" class=\"guide-shot\"><img src=\"/huong-dan/tao-mau.jpg\" alt=\"Bước 1 của Tạo mẫu mới\" loading=\"lazy\"></button><figcaption>Bước 1 của Tạo mẫu mới</figcaption></figure><ol class=\"gn\"><li><b>Hôm nay làm gì:</b> chọn việc hoặc loại sản phẩm, rồi chọn cỡ kim cho thân.</li><li><b>Tiếp tục:</b> sang bước sau. Dùng mặc định thì chỉ cần bấm tiếp.</li></ol><p>Ở bước cuối, phần mềm đưa ra ba phương án lưới để bạn chọn: nhiều chi tiết hơn hay dễ dệt hơn.</p>"
+    },
+    {
+     "id": "ao-3d",
+     "title": "Áo 3D (cách Chi tiết)",
+     "subs": [],
+     "html": "<p>Đặt hoa văn ngay trên áo đang mặc. Máy tính ra lưới mũi của từng mảnh.</p><figure><button type=\"button\" class=\"guide-shot\"><img src=\"/huong-dan/ao-3d.jpg\" alt=\"Màn Áo 3D\" loading=\"lazy\"></button><figcaption>Màn Áo 3D</figcaption></figure><ol class=\"gn\"><li><b>Từng bước / Chi tiết:</b> đổi cách làm, vẫn cùng một áo.</li><li><b>Trước, Bên, Sau:</b> xoay nhanh. Cũng có thể kéo chỗ trống để xoay.</li><li><b>Chọn mảnh:</b> thân trước, thân sau, tay, bo cổ.</li><li><b>Bốn tab:</b> Kiểu áo (màu, cổ, size), Hoa văn, Cách dệt, Người mặc.</li><li><b>Xuất cả áo:</b> một gói, mỗi mảnh một file, kèm bo cổ.</li></ol><p>Muốn sửa từng mũi thì bấm <b>Sửa ở Studio</b> trên đầu màn.</p>"
+    },
+    {
+     "id": "studio",
+     "title": "Studio",
+     "subs": [],
+     "html": "<p>Chỉnh từng mảnh dệt trên lưới mũi, theo năm bước ở đầu màn:</p><ol class=\"gn\"><li><b>Họa tiết:</b> chọn hình và màu, xóa chấm lẻ.</li><li><b>Bố trí:</b> đặt hình lên mảnh, xem bảng tăng giảm mũi.</li><li><b>Cách dệt:</b> kiểu mặt sau, sợi dài mặt sau tối đa.</li><li><b>Kiểm tra:</b> một câu kết luận; mỗi lỗi một thẻ, có nút sửa.</li><li><b>Xuất xưởng.</b></li></ol><p>Chế độ <b>Cơ bản</b> chỉ hiện thứ bước đó cần. Chế độ <b>Chuyên sâu</b> cho sửa từng mũi bằng mã KnitPaint.</p>"
+    },
+    {
+     "id": "xuat-xuong",
+     "title": "Xuất xưởng",
+     "subs": [],
+     "html": "<p>Bước cuối trước khi gửi thợ máy.</p><figure><button type=\"button\" class=\"guide-shot\"><img src=\"/huong-dan/xuat-xuong.jpg\" alt=\"Màn Xuất xưởng\" loading=\"lazy\"></button><figcaption>Màn Xuất xưởng</figcaption></figure><ol class=\"gn\"><li><b>Kiểm tra:</b> mục đạt gom một dòng, bấm để xem. Mục cần sửa hiện to, kèm nút sửa. Dòng có dấu ⓘ là điều nên đọc.</li><li><b>Phiếu thông số:</b> kích thước, số kim và hàng, mật độ, máy, và bảng sợi. Gõ mã sợi của kho vào đây.</li><li><b>Xem trước:</b> vải dệt hoặc lưới màu, kèm kích thước thật.</li><li><b>Máy, mã bài, loại sợi:</b> mã bài được ghép vào tên file.</li><li><b>Tạo gói .zip:</b> tải về bản vẽ .DAT, lớp màu .BMP, ảnh gửi khách, phiếu in và file lưới.</li></ol><div class=\"gt\"><table><thead><tr><th>Mức</th><th>Nghĩa</th><th>Làm gì</th></tr></thead><tbody><tr><td>Đỏ</td><td>Không dệt được hoặc không ghi được file</td><td>Phải sửa, nút tạo gói bị khóa</td></tr><tr><td>Vàng</td><td>Có rủi ro</td><td>Sửa, hoặc ghi tên người chấp nhận và lý do</td></tr><tr><td>Tin</td><td>Nên biết</td><td>Đọc rồi quyết</td></tr></tbody></table></div>"
+    },
+    {
+     "id": "cai-dat",
+     "title": "Cài đặt",
+     "subs": [],
+     "html": "<figure><button type=\"button\" class=\"guide-shot\"><img src=\"/huong-dan/cai-dat.jpg\" alt=\"Màn Thư mục và máy\" loading=\"lazy\"></button><figcaption>Màn Thư mục và máy</figcaption></figure><ol class=\"gn\"><li><b>Ba tab:</b> Kết nối AI, Bảng size xưởng, Thư mục và máy.</li><li><b>Thư mục thư viện:</b> nơi lưu mẫu, có thể là ổ máy, ổ mạng hoặc Google Drive.</li><li><b>Mật độ từ miếng thử:</b> nhập số đếm và số đo sau giặt để tính mật độ.</li></ol><p>Không kết nối AI nào thì phần mềm vẫn chạy bằng bộ luật tích hợp, miễn phí.</p>"
+    },
+    {
+     "id": "hoi-nhanh",
+     "title": "Hỏi nhanh",
+     "subs": [],
+     "html": "<div class=\"gt\"><table><thead><tr><th>Gặp gì</th><th>Làm gì</th></tr></thead><tbody><tr><td>Báo &quot;Chưa kết nối máy chủ KnitAI&quot;</td><td>Mở lại KnitAI Studio trên máy, rồi bấm <b>Thử lại</b></td></tr><tr><td>Nút Tạo gói bị mờ</td><td>Đọc dòng ngay trên nút: còn mục Đỏ, hoặc còn mục Vàng chưa ký</td></tr><tr><td>&quot;Sợi dài mặt sau&quot;</td><td>Một màu chạy ngầm quá xa ở mặt trái, dễ móc rách. Bấm <b>Tự chèn mũi bắt sợi</b></td></tr><tr><td>Kích thước ghi &quot;(tạm)&quot;</td><td>Xưởng chưa đo miếng thử. Dệt thử rồi nhập mật độ ở Cài đặt</td></tr><tr><td>Sửa nhầm</td><td>Studio có nút <b>Hoàn tác</b></td></tr></tbody></table></div>"
     }
-   ],
-   "html": "<p>Float là đoạn sợi chạy ngang mặt sau qua các kim không dùng nó. Quá dài thì vải kém co giãn và dễ vướng. <span class=\"gl gl-rev\">Theo tài liệu hãng</span></p><ul><li>Ngưỡng KnitAI đang dùng: 7G khoảng 3–5 mũi, 12G khoảng 5–7 mũi. <span class=\"gl gl-warn\">Tạm tính, chờ xưởng</span></li><li>Đổi ra chiều dài: 5 mũi 7G ≈ 18 mm, 7 mũi 12G ≈ 15 mm, tức hai ngưỡng gần cùng một chiều dài sợi. Nếu xưởng đồng ý có thể đặt ngưỡng theo mm. <span class=\"gl gl-warn\">Tạm tính, chờ xưởng</span></li><li>Cách sửa: chèn mũi bắt sợi (tuck) giữa đoạn, thêm một mũi cùng màu, hoặc đổi kiểu mặt sau.</li></ul><h3 id=\"g-carrier\">Đừng nhầm với quãng chạy của cò sợi</h3><p>Sổ tay Hengqiang có quy tắc riêng cho intarsia: cò sợi phải chạy xa giữa hai mảng cùng màu thì dưới 30 giữ nguyên, 30–80 tự chèn edge tuck, trên 80 báo lỗi (đơn vị chưa rõ). Đây là việc khác với float mặt sau. <span class=\"gl gl-rev\">Theo tài liệu hãng</span> KnitAI chưa kiểm quy tắc này.</p>"
+   ]
   },
   {
-   "id": "soi",
-   "title": "Sợi và mật độ",
-   "subs": [],
-   "html": "<ul><li>Cỡ kim quyết định sợi: sợi quá to cho cỡ kim thì kẹt xe dệt, đứt sợi. <span class=\"gl gl-rev\">Theo tài liệu hãng</span></li><li>Độ chặt vải do độ dài vòng sợi quyết định. <span class=\"gl gl-rev\">Theo tài liệu hãng</span></li><li>Đổi sợi hoặc đổi cỡ kim: kích thước thật nhân theo tỉ lệ kích thước mũi, còn số mũi và số hàng nhân theo tỉ lệ ngược lại. <span class=\"gl gl-ok\">Đã kiểm trên máy xưởng</span></li><li>Mật độ thật (mũi và hàng trên 10 cm) của từng sợi và độ co sau giặt: <b>chưa có số đo miếng thử đã xác nhận</b> (khảo sát ban đầu 10/12 ghi máy 7G khoảng 3 kim/cm, 12G khoảng 6–7 kim/cm nhưng chưa rõ cột hay hàng, trước hay sau co nên chưa đổi preset). Cần dệt mẫu thử 7G và 12G để đo. <span class=\"gl gl-warn\">Tạm tính, chờ xưởng</span></li><li>Khi thu nhỏ ảnh về lưới mũi, KnitAI giữ biên nét, giảm màu và <b>tắt rải hạt (dithering)</b> vì hạt 1 pixel buộc đổi sợi liên tục khi dệt.</li></ul>"
-  },
-  {
-   "id": "file",
-   "title": "File và bảng mã",
-   "subs": [],
-   "html": "<ul><li><code>.dat</code>: file thiết kế của KnitPaint (đời cũ). <code>.000</code>: file chương trình nạp máy, đầu file ghi &quot;SHIMA SEIKI KNICAD&quot;. Chuỗi <code>.SEQ</code> nối các <code>.000</code> của một đơn (thân, tay…). <span class=\"gl gl-ok\">Đã kiểm trên máy xưởng</span></li><li>KnitAI xuất BMP và <code>.dat</code> (mỗi mảnh một file) để mở trong KnitPaint. KnitPaint xưởng đã mở đúng file <code>.dat</code> ghi thử (12/12); file xuất từ app chưa chạy Auto Process và chưa dệt. KnitAI <b>không tự biên dịch <code>.000</code></b>. <span class=\"gl gl-warn\">Tạm tính, chờ xưởng</span></li><li>BMP xuất ra không nén, 8-bit có bảng màu, 1 pixel = 1 mũi, mã bắt đầu từ 1 (mã 0 là ô trống), 256 màu RGB riêng biệt và không dùng mã từ 100 trở lên. Đã nạp thử thành công vào <b>SDS-ONE Paint → KnitPaint A-51 (SES122S)</b> ngày 09/12 (khi Send chọn <b>Type Intarsia</b> để giữ nguyên mã); <b>HQ-PDS và Raynen chưa nạp thử</b>, và mã màu vẫn có thể bị CAD hiểu thành lệnh mũi nên cần nạp thử một mẫu trước khi chạy hàng. <span class=\"gl gl-warn\">Tạm tính, chờ xưởng</span></li><li>Bảng mã mũi KnitPaint 0–255: đã đối chiếu với Help KnitPaint và 12 file <code>.DAT</code> 12G thật của xưởng (07/12). Loại máy chọn trong KnitPaint ở xưởng đã xác nhận là <b>SES122S</b> (SES 2 cam, Gauge 12, Bed Length 120, bản A-51); vẫn còn thiếu dữ liệu 7G và cặp <code>.DAT</code>/<code>.000</code> mẫu mới do thợ vẽ nên mã nâng cao và cột tùy chọn chưa thử trên máy. <span class=\"gl gl-warn\">Tạm tính, chờ xưởng</span></li><li>Hengqiang tự gán cò sợi theo mã màu khi không chỉ định: 231→1, 233→3, 235→5, 237→7, 241→9, 243→11, 245→13, 247→15; 211→1, 213→3, 215→5. Chỉ đúng nếu bo mạch máy thật là Hengqiang. Bo Weihuan chưa có bảng này. <span class=\"gl gl-rev\">Theo tài liệu hãng</span></li><li>Tên file gói: <code>&lt;7G|12G&gt;-&lt;mã bài&gt;-&lt;tên bài&gt;</code>, ví dụ <code>12G-A1-TAYTREN</code>. <span class=\"gl gl-ok\">Đã kiểm trên máy xưởng</span></li></ul>"
-  },
-  {
-   "id": "quy-trinh",
-   "title": "Từ thiết kế đến máy",
-   "subs": [],
-   "html": "<p>Luồng ở xưởng: bản vẽ KnitPaint → KnitPaint (Auto, Execute, mô phỏng, Knitting Assist) → <code>.000</code> từng chi tiết → <code>.SEQ</code> ghép chi tiết → nạp máy Weihuan. Phần <code>.000</code> và <code>.SEQ</code> thấy trên ảnh máy; cổng nạp (USB, mạng, đĩa) chưa có ảnh xác nhận. <span class=\"gl gl-ok\">Đã kiểm trên máy xưởng</span> Bước đưa BMP 8-bit (mã từ 1) qua SDS-ONE Paint → Send to KnitPaint (Intarsia) → Save <code>.DAT</code> đã thử được ngày 09/12; KnitPaint cũng đã mở đúng <code>.DAT</code> do KnitAI ghi (12/12); phần chưa thử là xuất tiếp <code>.000</code> và dệt trên máy thật. <span class=\"gl gl-warn\">Tạm tính, chờ xưởng</span></p><p>Lỗi hay gặp, KnitAI báo ở bước &quot;Kiểm tra&quot; của Studio:</p><ul><li>Float quá dài.</li><li>Quá nhiều màu trên một hàng so với giới hạn màu/hàng của hồ sơ máy (mặc định 3, tối đa 4).</li><li>Bo 1×1 lệch thứ tự mũi mặt phải/trái.</li><li>Hai mũi bắt sợi liền nhau, dễ thủng vải.</li><li>Lưới rộng hơn khổ máy.</li></ul><p>Cụm 1–2 mũi lẻ được dọn bằng thanh &quot;Xóa chấm lẻ&quot; ở bước Họa tiết. Kéo sợi quá xa (quãng cò sợi intarsia) và nét chữ mảnh bị đứt do lọc nhiễu: KnitAI chưa kiểm.</p><p>Điểm cơ khí cần canh:</p><ul><li>Chiều racking dương (giường sau sang trái hay phải) chưa chốt cho từng máy, cần kiểm khi thử. <span class=\"gl gl-bad\">Chưa chắc</span></li><li>Mẫu rất dài có thể tràn bộ nhớ điều khiển. Giới hạn của bo Weihuan chưa biết. <span class=\"gl gl-rev\">Theo tài liệu hãng</span></li><li>Đảo chiều xe dệt giữa các lượt liên tiếp dùng cùng cò sợi để sợi không bị kéo căng thành float dài. <span class=\"gl gl-rev\">Theo tài liệu hãng</span></li></ul>"
-  },
-  {
-   "id": "nguong",
-   "title": "Bảng ngưỡng đang dùng",
-   "subs": [],
-   "html": "<div class=\"gt\"><table><thead><tr><th>Đại lượng</th><th>Giá trị</th><th>Nhãn</th></tr></thead><tbody><tr><td>Float tối đa</td><td>7G: 3–5, 12G: 5–7 mũi, theo kiểu mặt sau</td><td><span class=\"gl gl-warn\">Tạm tính, chờ xưởng</span></td></tr><tr><td>Số màu tối đa mỗi hàng</td><td>2–4 (mặc định 3)</td><td><span class=\"gl gl-warn\">Tạm tính, chờ xưởng</span></td></tr><tr><td>Cụm nhiễu nhỏ nhất</td><td>hồ sơ máy 1–6 mũi (7G = 3, 12G = 2); thanh &quot;Xóa chấm lẻ&quot; trong Studio chạy 0–8, 0 = tắt</td><td><span class=\"gl gl-warn\">Tạm tính, chờ xưởng</span></td></tr><tr><td>Số màu sau khi giảm</td><td>engine 2–8; thanh &quot;Số màu sợi&quot; trong Studio tối đa 4</td><td><span class=\"gl gl-warn\">Tạm tính, chờ xưởng</span></td></tr><tr><td>Số kim giường 7G / 12G</td><td>336 / 576</td><td><span class=\"gl gl-warn\">Tạm tính, chờ xưởng</span></td></tr><tr><td>Vùng kim Weihuan</td><td>85–394 (310 kim) trên ảnh máy; cách hiểu chưa hỏi thợ, chưa khai báo trong hồ sơ máy</td><td><span class=\"gl gl-warn\">Tạm tính, chờ xưởng</span></td></tr><tr><td>Quãng cò sợi intarsia (Hengqiang)</td><td>dưới 30 / 30–80 / trên 80</td><td><span class=\"gl gl-rev\">Theo tài liệu hãng</span></td></tr><tr><td>Mật độ mũi và hàng trên cm</td><td>số tạm 7G 2,8 × 4,0; 12G 4,7 × 6,7 (khảo sát 10/12 ghi 7G 3 kim/cm, 12G 6–7 kim/cm nhưng chưa rõ cột/hàng và co giãn; chưa đo miếng thử)</td><td><span class=\"gl gl-warn\">Tạm tính, chờ xưởng</span></td></tr></tbody></table></div><p>Các số &quot;tạm&quot; chờ khảo sát xưởng. Khi xưởng xác nhận, người quản trị sửa file <code>presets/machines.json</code> trên máy chủ (app chưa có màn sửa hồ sơ máy).</p>"
+   "id": "kt",
+   "title": "Kỹ thuật",
+   "sections": [
+    {
+     "id": "doc",
+     "title": "Cách đọc",
+     "subs": [],
+     "html": "<p>Mỗi ý có nhãn cho biết đáng tin tới đâu:</p><ul><li><span class=\"gl gl-ok\">Đã kiểm trên máy xưởng</span> Thấy tận mắt trên máy hoặc ảnh máy xưởng, hoặc phép tính đã kiểm.</li><li><span class=\"gl gl-rev\">Theo tài liệu hãng</span> Lấy từ tài liệu hãng hoặc nghiên cứu, chưa tự thử ở xưởng. Dùng để tham khảo, kiểm lại trước khi chạy hàng thật.</li><li><span class=\"gl gl-warn\">Tạm tính, chờ xưởng</span> Số do dự án tự đặt để chạy thử. Thợ máy xác nhận hoặc sửa được.</li><li><span class=\"gl gl-bad\">Chưa chắc</span> Chưa rõ hoặc mâu thuẫn. Đừng dựa vào.</li></ul>"
+    },
+    {
+     "id": "may",
+     "title": "Máy và cỡ kim",
+     "subs": [
+      {
+       "id": "may-xuong",
+       "title": "Máy ở xưởng"
+      }
+     ],
+     "html": "<ul><li>Dệt ngang: mỗi kim làm việc riêng, một hàng do một sợi chạy qua khi xe dệt quét giường kim. Máy phẳng có hai giường kim đối nhau hình chữ V. <span class=\"gl gl-rev\">Theo tài liệu hãng</span></li><li>Xe dệt điều khiển kim dệt (knit), bắt sợi (tuck), chuyển mũi (transfer), bỏ qua (miss). Cò sợi chạy trên ray, vào và ra bằng lệnh Yarn In / Yarn Out. <span class=\"gl gl-rev\">Theo tài liệu hãng</span></li><li>Racking là giường sau trượt ngang so với giường trước, dùng cho chuyển mũi và vặn thừng. <span class=\"gl gl-rev\">Theo tài liệu hãng</span></li><li>Cỡ kim xưởng dùng: <b>7G</b> (sợi to, mảng màu lớn) và <b>12G</b> (sợi mảnh, giữ nét chữ nhỏ). Không có 14G. <span class=\"gl gl-ok\">Đã kiểm trên máy xưởng</span></li><li>Khe kim = 25,4 / cỡ kim: 7G ≈ 3,63 mm, 12G ≈ 2,12 mm. <span class=\"gl gl-ok\">Đã kiểm trên máy xưởng</span></li></ul><h3 id=\"g-may-xuong\">Máy ở xưởng</h3><div class=\"gt\"><table><thead><tr><th>Máy</th><th>Điều đã biết</th><th>Nhãn</th></tr></thead><tbody><tr><td>WEI HUAN WSG122SV</td><td>Bộ điều khiển Weihuan, 2 hệ thống đầu đan, 8 ray dẫn sợi (trái/phải). Chạy chuỗi <code>.SEQ</code> nối nhiều file <code>.000</code>.</td><td><span class=\"gl gl-ok\">Đã kiểm trên máy xưởng</span></td></tr><tr><td>JINHAO (Jomda) GD-H122S</td><td>Khổ 48 inch, 16 cò sợi, racking tối đa 2 inch (thông số hãng, chưa có bằng chứng cho WSG122SV).</td><td><span class=\"gl gl-rev\">Theo tài liệu hãng</span></td></tr><tr><td>Khổ 48 inch (122 cm)</td><td>Số kim giường suy ra: 7G = 336, 12G = 576. Chưa đếm trên máy.</td><td><span class=\"gl gl-warn\">Tạm tính, chờ xưởng</span></td></tr></tbody></table></div><ul><li><b>Vùng kim dùng được:</b> máy chỉ dệt trong một đoạn kim (ví dụ bảng PAT DEVELOPMENT của Weihuan ghi kim 85 đến 394, tức 310 kim). Khi hồ sơ máy có khai báo vùng kim dùng được, KnitAI kiểm khổ mẫu theo vùng đó; hiện hồ sơ máy chưa khai báo nên KnitAI đang kiểm theo số kim giường (7G = 336, 12G = 576). Vùng 85–394 hiện hiểu là vùng mẫu đang khai báo, chưa hỏi thợ. <span class=\"gl gl-warn\">Tạm tính, chờ xưởng</span></li><li>Số kim = khổ (inch) × cỡ kim. Kích thước thật = số mũi / mũi trên cm.</li></ul>"
+    },
+    {
+     "id": "kieu-det",
+     "title": "Kiểu dệt và mặt sau",
+     "subs": [
+      {
+       "id": "mat-sau",
+       "title": "Kiểu mặt sau (ô \"Kiểu mặt sau\" trong Studio)"
+      }
+     ],
+     "html": "<div class=\"gt\"><table><thead><tr><th>Kiểu</th><th>Ý chính</th></tr></thead><tbody><tr><td>Plain</td><td>Mọi mũi trên một giường. Nền của các kiểu khác.</td></tr><tr><td>Rib (bo)</td><td>Hai giường, cột trước và sau xen kẽ, co giãn tốt. Vặn thừng dùng chuyển mũi và racking.</td></tr><tr><td>Jacquard</td><td>2–4 màu trên một hàng. Màu không dệt ở mặt trước chạy ở mặt sau.</td></tr><tr><td>Intarsia</td><td>Mảng màu rời, mỗi mảng một cò sợi, không có sợi nổi mặt sau.</td></tr><tr><td>Bag intarsia</td><td>Mặt trước nền và họa tiết, mặt sau đặc đảo màu.</td></tr></tbody></table></div><h3 id=\"g-mat-sau\">Kiểu mặt sau (ô &quot;Kiểu mặt sau&quot; trong Studio)</h3><p>Jacquard xử lý mặt sau theo bốn cách và mỗi cách có ngưỡng float riêng:</p><ul><li><b>Sợi nổi:</b> màu không dùng chạy thẳng ở mặt sau. Dùng ngưỡng float chuẩn.</li><li><b>Mắt chim (birdseye)</b> và <b>thang (ladder):</b> mặt sau có mũi khóa sợi, ngưỡng khác sợi nổi. Hiện tạm dùng cùng ngưỡng sợi nổi, chờ thợ. <span class=\"gl gl-warn\">Tạm tính, chờ xưởng</span></li><li><b>Bag đặc:</b> mặt sau đặc nên không có float để kiểm. KnitAI tắt kiểm float.</li></ul><p>Chọn sai kiểu mặt sau thì cảnh báo float sai theo, nên chọn đúng kiểu xưởng sẽ dệt.</p>"
+    },
+    {
+     "id": "float",
+     "title": "Float",
+     "subs": [
+      {
+       "id": "carrier",
+       "title": "Đừng nhầm với quãng chạy của cò sợi"
+      }
+     ],
+     "html": "<p>Float là đoạn sợi chạy ngang mặt sau qua các kim không dùng nó. Quá dài thì vải kém co giãn và dễ vướng. <span class=\"gl gl-rev\">Theo tài liệu hãng</span></p><ul><li>Ngưỡng KnitAI đang dùng: 7G khoảng 3–5 mũi, 12G khoảng 5–7 mũi. <span class=\"gl gl-warn\">Tạm tính, chờ xưởng</span></li><li>Đổi ra chiều dài: 5 mũi 7G ≈ 18 mm, 7 mũi 12G ≈ 15 mm, tức hai ngưỡng gần cùng một chiều dài sợi. Nếu xưởng đồng ý có thể đặt ngưỡng theo mm. <span class=\"gl gl-warn\">Tạm tính, chờ xưởng</span></li><li>Cách sửa: chèn mũi bắt sợi (tuck) giữa đoạn, thêm một mũi cùng màu, hoặc đổi kiểu mặt sau.</li></ul><h3 id=\"g-carrier\">Đừng nhầm với quãng chạy của cò sợi</h3><p>Sổ tay Hengqiang có quy tắc riêng cho intarsia: cò sợi phải chạy xa giữa hai mảng cùng màu thì dưới 30 giữ nguyên, 30–80 tự chèn edge tuck, trên 80 báo lỗi (đơn vị chưa rõ). Đây là việc khác với float mặt sau. <span class=\"gl gl-rev\">Theo tài liệu hãng</span> KnitAI chưa kiểm quy tắc này.</p>"
+    },
+    {
+     "id": "soi",
+     "title": "Sợi và mật độ",
+     "subs": [],
+     "html": "<ul><li>Cỡ kim quyết định sợi: sợi quá to cho cỡ kim thì kẹt xe dệt, đứt sợi. <span class=\"gl gl-rev\">Theo tài liệu hãng</span></li><li>Độ chặt vải do độ dài vòng sợi quyết định. <span class=\"gl gl-rev\">Theo tài liệu hãng</span></li><li>Đổi sợi hoặc đổi cỡ kim: kích thước thật nhân theo tỉ lệ kích thước mũi, còn số mũi và số hàng nhân theo tỉ lệ ngược lại. <span class=\"gl gl-ok\">Đã kiểm trên máy xưởng</span></li><li>Mật độ thật (mũi và hàng trên 10 cm) của từng sợi và độ co sau giặt: <b>chưa có số đo miếng thử đã xác nhận</b> (khảo sát ban đầu 10/12 ghi máy 7G khoảng 3 kim/cm, 12G khoảng 6–7 kim/cm nhưng chưa rõ cột hay hàng, trước hay sau co nên chưa đổi preset). Cần dệt mẫu thử 7G và 12G để đo. <span class=\"gl gl-warn\">Tạm tính, chờ xưởng</span></li><li>Khi thu nhỏ ảnh về lưới mũi, KnitAI giữ biên nét, giảm màu và <b>tắt rải hạt (dithering)</b> vì hạt 1 pixel buộc đổi sợi liên tục khi dệt.</li></ul>"
+    },
+    {
+     "id": "file",
+     "title": "File và bảng mã",
+     "subs": [],
+     "html": "<ul><li><code>.dat</code>: file thiết kế của KnitPaint (đời cũ). <code>.000</code>: file chương trình nạp máy, đầu file ghi &quot;SHIMA SEIKI KNICAD&quot;. Chuỗi <code>.SEQ</code> nối các <code>.000</code> của một đơn (thân, tay…). <span class=\"gl gl-ok\">Đã kiểm trên máy xưởng</span></li><li>KnitAI xuất BMP và <code>.dat</code> (mỗi mảnh một file) để mở trong KnitPaint. KnitPaint xưởng đã mở đúng file <code>.dat</code> ghi thử (12/12); file xuất từ app chưa chạy Auto Process và chưa dệt. KnitAI <b>không tự biên dịch <code>.000</code></b>. <span class=\"gl gl-warn\">Tạm tính, chờ xưởng</span></li><li>BMP xuất ra không nén, 8-bit có bảng màu, 1 pixel = 1 mũi, mã bắt đầu từ 1 (mã 0 là ô trống), 256 màu RGB riêng biệt và không dùng mã từ 100 trở lên. Đã nạp thử thành công vào <b>SDS-ONE Paint → KnitPaint A-51 (SES122S)</b> ngày 09/12 (khi Send chọn <b>Type Intarsia</b> để giữ nguyên mã); <b>HQ-PDS và Raynen chưa nạp thử</b>, và mã màu vẫn có thể bị CAD hiểu thành lệnh mũi nên cần nạp thử một mẫu trước khi chạy hàng. <span class=\"gl gl-warn\">Tạm tính, chờ xưởng</span></li><li>Bảng mã mũi KnitPaint 0–255: đã đối chiếu với Help KnitPaint và 12 file <code>.DAT</code> 12G thật của xưởng (07/12). Loại máy chọn trong KnitPaint ở xưởng đã xác nhận là <b>SES122S</b> (SES 2 cam, Gauge 12, Bed Length 120, bản A-51); vẫn còn thiếu dữ liệu 7G và cặp <code>.DAT</code>/<code>.000</code> mẫu mới do thợ vẽ nên mã nâng cao và cột tùy chọn chưa thử trên máy. <span class=\"gl gl-warn\">Tạm tính, chờ xưởng</span></li><li>Hengqiang tự gán cò sợi theo mã màu khi không chỉ định: 231→1, 233→3, 235→5, 237→7, 241→9, 243→11, 245→13, 247→15; 211→1, 213→3, 215→5. Chỉ đúng nếu bo mạch máy thật là Hengqiang. Bo Weihuan chưa có bảng này. <span class=\"gl gl-rev\">Theo tài liệu hãng</span></li><li>Tên file gói: <code>&lt;7G|12G&gt;-&lt;mã bài&gt;-&lt;tên bài&gt;</code>, ví dụ <code>12G-A1-TAYTREN</code>. <span class=\"gl gl-ok\">Đã kiểm trên máy xưởng</span></li></ul>"
+    },
+    {
+     "id": "quy-trinh",
+     "title": "Từ thiết kế đến máy",
+     "subs": [],
+     "html": "<p>Luồng ở xưởng: bản vẽ KnitPaint → KnitPaint (Auto, Execute, mô phỏng, Knitting Assist) → <code>.000</code> từng chi tiết → <code>.SEQ</code> ghép chi tiết → nạp máy Weihuan. Phần <code>.000</code> và <code>.SEQ</code> thấy trên ảnh máy; cổng nạp (USB, mạng, đĩa) chưa có ảnh xác nhận. <span class=\"gl gl-ok\">Đã kiểm trên máy xưởng</span> Bước đưa BMP 8-bit (mã từ 1) qua SDS-ONE Paint → Send to KnitPaint (Intarsia) → Save <code>.DAT</code> đã thử được ngày 09/12; KnitPaint cũng đã mở đúng <code>.DAT</code> do KnitAI ghi (12/12); phần chưa thử là xuất tiếp <code>.000</code> và dệt trên máy thật. <span class=\"gl gl-warn\">Tạm tính, chờ xưởng</span></p><p>Những lỗi KnitAI tự kiểm và cách xử lý xem ở mục &quot;Phần mềm kiểm những gì&quot;.</p><p>Cụm 1–2 mũi lẻ được dọn bằng thanh &quot;Xóa chấm lẻ&quot; ở bước Họa tiết. Kéo sợi quá xa (quãng cò sợi intarsia) và nét chữ mảnh bị đứt do lọc nhiễu: KnitAI chưa kiểm.</p><p>Điểm cơ khí cần canh:</p><ul><li>Chiều racking dương (giường sau sang trái hay phải) chưa chốt cho từng máy, cần kiểm khi thử. <span class=\"gl gl-bad\">Chưa chắc</span></li><li>Mẫu rất dài có thể tràn bộ nhớ điều khiển. Giới hạn của bo Weihuan chưa biết. <span class=\"gl gl-rev\">Theo tài liệu hãng</span></li><li>Đảo chiều xe dệt giữa các lượt liên tiếp dùng cùng cò sợi để sợi không bị kéo căng thành float dài. <span class=\"gl gl-rev\">Theo tài liệu hãng</span></li></ul>"
+    },
+    {
+     "id": "kiem",
+     "title": "Phần mềm kiểm những gì",
+     "subs": [
+      {
+       "id": "kiem-do",
+       "title": "Mục Đỏ"
+      },
+      {
+       "id": "kiem-vang",
+       "title": "Mục Vàng"
+      }
+     ],
+     "html": "<p>Một bộ luật dùng chung cho Studio, Áo 3D và Xuất xưởng. Máy chủ dựng đúng file sắp xuất rồi mới kiểm.</p><ul><li><b>Đỏ:</b> phải sửa. <b>Vàng:</b> sửa, hoặc ghi tên người chấp nhận và lý do (in lên phiếu; mẫu đổi thì ký lại). <b>Tin:</b> để biết.</li></ul><h3 id=\"g-kiem-do\">Mục Đỏ</h3><div class=\"gt\"><table><thead><tr><th>Mục</th><th>Nghĩa</th><th>Cách sửa</th></tr></thead><tbody><tr><td>Khổ lưới với máy</td><td>Mảnh rộng hơn giường kim</td><td>Giảm số kim hoặc đổi cỡ kim</td></tr><tr><td>Số màu mỗi hàng</td><td>Một hàng vượt số màu tối đa của máy</td><td>Giảm màu ở hàng đó</td></tr><tr><td>Mã mũi</td><td>Có ô mang mã điều khiển hoặc mã dưới 100 không có trong bảng mã</td><td>Đổi sang mã đúng</td></tr><tr><td>Cò sợi</td><td>Màu chưa gán được cò</td><td>Xem lại bảng sợi</td></tr></tbody></table></div><h3 id=\"g-kiem-vang\">Mục Vàng</h3><div class=\"gt\"><table><thead><tr><th>Mục</th><th>Nghĩa</th><th>Cách sửa</th></tr></thead><tbody><tr><td>Sợi dài mặt sau</td><td>Màu chạy ngầm quá ngưỡng</td><td>Chèn mũi bắt sợi</td></tr><tr><td>Sợi lộ mặt phải</td><td>Sợi màu khác đi trước kim mã 2 trên hàng bo</td><td>Bỏ hoa văn nhiều màu ở hàng bo</td></tr><tr><td>Mũi bắt sợi liền nhau, sai giường</td><td>Dễ thủng vải, hoặc đặt nhầm giường (kim mã 1 dùng 11, mã 2 dùng 12)</td><td>Đặt lại mũi bắt sợi</td></tr><tr><td>Cổ cắt mất hình</td><td>Hình nằm trong phần bị cắt cổ</td><td>Dời hình xuống</td></tr><tr><td>Giảm kim quá nhanh</td><td>Mép giảm tiếp khi chưa đủ 4 hàng</td><td>Giãn nhịp giảm</td></tr><tr><td>Bội số kim của bo</td><td>Số kim không chia đúng cho kiểu bo 2×2, 2×1</td><td>Thêm bớt kim</td></tr><tr><td>Khe trống, kéo cò xa</td><td>Một sợi phải đi quãng quá rộng</td><td>Thu hẹp khoảng cách giữa các mảng</td></tr><tr><td>Mã 2xx ngoài bảng</td><td>Nghĩa do KnitPaint của xưởng định nghĩa</td><td>Thợ kiểm khi chạy Auto Process</td></tr><tr><td>Mặt sau chưa vẽ, khác bản đã lưu</td><td>File .DAT không chứa kiểu mặt sau đang chọn, hoặc lưới tính lại khác bản lưu</td><td>Thợ dựng trong KnitPaint, hoặc lưu lại</td></tr></tbody></table></div><p>Các ngưỡng nhịp giảm kim, bội số bo lấy từ tài liệu hãng và nghiên cứu, chưa dệt thử ở xưởng. <span class=\"gl gl-rev\">Theo tài liệu hãng</span></p>"
+    },
+    {
+     "id": "goi",
+     "title": "Gói gửi thợ máy",
+     "subs": [],
+     "html": "<div class=\"gt\"><table><thead><tr><th>File</th><th>Dùng làm gì</th></tr></thead><tbody><tr><td><code>.DAT</code></td><td>Bản vẽ KnitPaint của một mảnh. Mỗi màu một hàng vẽ, số cò ở cột R3</td></tr><tr><td><code>.BMP</code></td><td>Chỉ lớp màu, 1 điểm ảnh = 1 mũi</td></tr><tr><td><code>-mockup.png</code></td><td>Ảnh gửi khách</td></tr><tr><td><code>-phieu-thong-so.pdf</code></td><td>Phiếu in, số đọc lại từ file .DAT</td></tr><tr><td><code>-luoi.json</code></td><td>Lưới và bảng màu để nạp lại</td></tr></tbody></table></div><ul><li>Mỗi mảnh một file <code>.DAT</code>. Một áo là nhiều mảnh.</li><li>Cò sợi mặc định: màu nền dùng cò 5, rồi tới 4, 3, 2.</li><li>Thợ máy còn phải đặt Option Line, mặt sau (nếu khác sợi nổi) và chạy Auto Process trong KnitPaint. <span class=\"gl gl-warn\">Tạm tính, chờ xưởng</span></li></ul>"
+    },
+    {
+     "id": "nguong",
+     "title": "Bảng ngưỡng đang dùng",
+     "subs": [],
+     "html": "<div class=\"gt\"><table><thead><tr><th>Đại lượng</th><th>Giá trị</th><th>Nhãn</th></tr></thead><tbody><tr><td>Float tối đa (mặc định)</td><td>7G: 4 mũi, 12G: 6 mũi; chỉnh được trong khoảng 3–5 và 5–7</td><td><span class=\"gl gl-warn\">Tạm tính, chờ xưởng</span></td></tr><tr><td>Số màu tối đa mỗi hàng</td><td>2–4 (mặc định 3)</td><td><span class=\"gl gl-warn\">Tạm tính, chờ xưởng</span></td></tr><tr><td>Cụm nhiễu nhỏ nhất</td><td>hồ sơ máy 1–6 mũi (7G = 3, 12G = 2); thanh &quot;Xóa chấm lẻ&quot; trong Studio chạy 0–8, 0 = tắt</td><td><span class=\"gl gl-warn\">Tạm tính, chờ xưởng</span></td></tr><tr><td>Số màu sau khi giảm</td><td>engine 2–8; thanh &quot;Số màu sợi&quot; trong Studio tối đa 4</td><td><span class=\"gl gl-warn\">Tạm tính, chờ xưởng</span></td></tr><tr><td>Số kim giường 7G / 12G</td><td>336 / 576</td><td><span class=\"gl gl-warn\">Tạm tính, chờ xưởng</span></td></tr><tr><td>Vùng kim Weihuan</td><td>85–394 (310 kim) trên ảnh máy; cách hiểu chưa hỏi thợ, chưa khai báo trong hồ sơ máy</td><td><span class=\"gl gl-warn\">Tạm tính, chờ xưởng</span></td></tr><tr><td>Quãng cò sợi intarsia (Hengqiang)</td><td>dưới 30 / 30–80 / trên 80</td><td><span class=\"gl gl-rev\">Theo tài liệu hãng</span></td></tr><tr><td>Mật độ mũi và hàng trên cm</td><td>số tạm 7G 2,8 × 4,0; 12G 4,7 × 6,7 (khảo sát 10/12 ghi 7G 3 kim/cm, 12G 6–7 kim/cm nhưng chưa rõ cột/hàng và co giãn; chưa đo miếng thử)</td><td><span class=\"gl gl-warn\">Tạm tính, chờ xưởng</span></td></tr></tbody></table></div><p>Các số &quot;tạm&quot; chờ khảo sát xưởng. Khi xưởng xác nhận, người quản trị sửa file <code>presets/machines.json</code> trên máy chủ (app chưa có màn sửa hồ sơ máy).</p>"
+    }
+   ]
   }
  ]
 }

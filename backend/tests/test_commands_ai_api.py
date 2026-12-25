@@ -1,6 +1,8 @@
 import numpy as np
 import pytest
+from app import db
 from app.ai import commands_plan, providers
+from app.library import programs
 from app.main import app
 from engine.commands import Canvas
 from fastapi.testclient import TestClient
@@ -157,6 +159,63 @@ def test_llm_plan_still_fenced_by_mask(monkeypatch):
     ap = client.post("/api/commands/apply", json={"canvas": c.to_lists(), "steps": r["steps"], "n_colors": 4,
                                                   "mask": {"color": [3], "stitch": []}}).json()
     assert (np.array(ap["canvas"]["m"])[6:10, 8:14] == 3).all()
+
+
+# ---------- mẫu khách chỉ dùng model trên máy (A5 23/12) ----------
+
+UNCLEAR = "chuyển mấy cái kia thành màu vàng nhé"
+
+
+@pytest.fixture
+def cloud(monkeypatch):
+    """Gemini đang được chọn; trả danh sách những câu đã gửi ra ngoài."""
+    providers.update_provider("gemini", {"api_key": "k" * 12})
+    providers.set_tasks({"parse": "gemini"})
+    sent = []
+
+    def call(pid, system, user, model):
+        sent.append(user)
+        return {"steps": [{"op": "change", "layer": "color", "pairs": [[1, 2]]}], "unsupported": []}
+
+    monkeypatch.setattr(providers, "call_json", call)
+    return sent
+
+
+def _plan(**kw):
+    return client.post("/api/commands/plan", json={**body(shape(), UNCLEAR), **kw}).json()
+
+
+def _saved(customer=""):
+    return db.create_project({"name": "Mẫu", "customer": customer, "gauge": "12G", "piece": "body", "wcm": 50, "hcm": 60, "needles": 24, "rows": 20, "data": {}})["id"]
+
+
+def test_cloud_ai_gets_own_pattern(cloud):
+    assert _plan(customer="")["provider"] == "gemini"
+    assert _plan(customer="", project_id=_saved())["provider"] == "gemini" and len(cloud) == 2
+
+
+@pytest.mark.parametrize("kw", [{"customer": "Khách A"}, {}, {"customer": "", "project_id": "khong-co"}])
+def test_cloud_ai_never_gets_customer_or_unknown_pattern(cloud, kw):
+    r = _plan(**kw)
+    assert not cloud and r["provider"] == "rules" and "trên máy" in r["fallback_reason"]
+
+
+def test_cloud_ai_never_gets_saved_customer_pattern(cloud):
+    """Clearing the name on screen does not open a pattern saved for a customer."""
+    assert _plan(customer="", project_id=_saved("Khách A"))["provider"] == "rules" and not cloud
+
+
+def test_customer_pattern_still_uses_model_on_this_machine(monkeypatch, cloud):
+    providers.set_tasks({"parse": "ollama"})
+    assert _plan(customer="Khách A")["provider"] == "ollama"
+
+
+def test_own_choice_on_the_pattern_wins(cloud, monkeypatch):
+    pid = _saved("Khách A")
+    monkeypatch.setattr(programs, "_read", lambda folder: {"share": {"external_ai": True}, "source": {"kind": "app"}})
+    assert _plan(customer="Khách A", project_id=pid)["provider"] == "gemini"
+    monkeypatch.setattr(programs, "_read", lambda folder: {"share": {"external_ai": False}, "source": {"kind": "app"}})
+    assert _plan(customer="", project_id=pid)["provider"] == "rules" and len(cloud) == 1
 
 
 @pytest.mark.parametrize("text", ["ngắn bớt 6 hàng và hẹp bớt 4 kim", "ngan bot 6 hang va hep bot 4 kim"])

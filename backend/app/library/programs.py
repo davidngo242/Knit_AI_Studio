@@ -102,6 +102,23 @@ def view(pid: str) -> dict:
     }
 
 
+def external_ai_ok(pid: str | None, customer: str | None) -> bool:
+    """Câu gõ và tên màu của mẫu đang mở có được gửi ra AI ngoài máy không, theo ``program.external_ai_allowed``.
+
+    ``customer``: tên khách đang ghi trên màn hình, có thể chưa lưu. Không rõ mẫu của ai hay không đọc được hồ sơ thì không."""
+    if customer is None:
+        return False
+    if not pid:
+        return pg.external_ai_allowed({}, customer)
+    try:
+        rec, folder = _pattern(pid)
+        program = _read(folder)
+    except (KeyError, ProgramError):
+        return False
+    program = program or {"source": {"kind": rec.get("kind") or "app"}}
+    return pg.external_ai_allowed(program, (rec.get("customer") or "") + customer)
+
+
 def next_program(rec: dict, old: dict | None, *, version: int = 0, **change) -> dict:
     """Hồ sơ sau lần lưu này, tính trong bộ nhớ, chưa ghi gì. `rec`: bản ghi mẫu sẽ nằm cạnh hồ sơ."""
     kind = rec.get("kind") or "app"

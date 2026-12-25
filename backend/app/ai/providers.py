@@ -19,6 +19,7 @@ import shutil
 import threading
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 import httpx
 
@@ -39,10 +40,10 @@ CATALOG: dict[str, dict[str, Any]] = {
         "label": "Ollama (model mở trên máy)",
         "kind": "Chạy trên máy",
         "cost": "Miễn phí",
-        "privacy": "Chạy trên máy, không gửi dữ liệu ra Internet. Cần cài Ollama và tải model (ví dụ qwen2.5:7b).",
+        "privacy": "Chạy trên máy, không gửi dữ liệu ra Internet. Cần cài Ollama và tải model (ví dụ qwen3.5:4b).",
         "fields": [
             {"key": "url", "label": "Địa chỉ Ollama", "secret": False, "default": "http://127.0.0.1:11434"},
-            {"key": "model", "label": "Model", "secret": False, "default": "qwen2.5:7b"},
+            {"key": "model", "label": "Model", "secret": False, "default": "qwen3.5:4b"},
         ],
     },
     "gemini": {
@@ -211,8 +212,39 @@ class ProviderError(RuntimeError):
     pass
 
 
-def _timeout() -> float:
-    return float(os.environ.get("KNITAI_AI_TIMEOUT", "25"))
+LOOPBACK = ("127.0.0.1", "localhost", "::1")
+# Model trên máy: tắt suy nghĩ (Qwen3.5 mặc định suy nghĩ hàng nghìn token), giữ model 30 phút cho câu sau, chặn viết lan man.
+# presence_penalty: bản Qwen3.5 của Ollama để sẵn 1.5, phạt lặp số nên dễ hỏng dãy tọa độ và mã.
+OLLAMA_OPTIONS = {"temperature": 0, "presence_penalty": 0, "num_ctx": 4096, "num_predict": 1024}
+
+
+def _timeout(pid: str) -> float:
+    """Model trên máy được chờ lâu hơn: lượt đầu còn phải nạp model, máy không có card đọc chậm."""
+    return float(os.environ.get("KNITAI_AI_TIMEOUT") or (60 if pid == "ollama" else 25))
+
+
+def is_cloud_model(model: str) -> bool:
+    """Tên model Ollama chạy trên máy chủ của hãng: "kimi-k2.6:cloud", "gemma4:31b-cloud"."""
+    return model.strip().lower().endswith((":cloud", "-cloud"))
+
+
+def on_this_machine(pid: str) -> bool:
+    """Câu gõ có ở lại máy này không. Ollama hay LM Studio trỏ sang máy khác thì coi là bên ngoài."""
+    if pid == "rules":
+        return True
+    s = settings_of(pid)
+    url = s.get("url") or s.get("base_url")
+    if not url or is_cloud_model(s.get("model", "")):
+        return False
+    try:
+        return urlsplit(url).hostname in LOOPBACK
+    except ValueError:
+        return False
+
+
+def _first_json(text: str) -> dict:
+    """Khối JSON đầu tiên. Có bản Ollama không dừng sau dấu ngoặc đóng mà viết tiếp chữ thừa (ollama#19350)."""
+    return json.JSONDecoder().raw_decode(text[text.index("{"):])[0]
 
 
 def call_json(pid: str, system: str, user: str, schema_model) -> dict:
@@ -221,15 +253,18 @@ def call_json(pid: str, system: str, user: str, schema_model) -> dict:
     schema = schema_model.model_json_schema()
     try:
         if pid == "ollama":
-            r = httpx.post(f"{s['url'].rstrip('/')}/api/chat", timeout=_timeout(), json={
-                "model": s["model"], "stream": False, "format": schema, "options": {"temperature": 0},
+            if is_cloud_model(s["model"]):
+                raise ProviderError("Model này chạy trên máy chủ của Ollama, không phải trên máy. Chọn model tải về máy")
+            r = httpx.post(f"{s['url'].rstrip('/')}/api/chat", timeout=_timeout(pid), json={
+                "model": s["model"], "stream": False, "think": False, "keep_alive": "30m", "format": schema,
+                "options": OLLAMA_OPTIONS,
                 "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]})
             r.raise_for_status()
-            return json.loads(r.json()["message"]["content"])
+            return _first_json(r.json()["message"]["content"])
         if pid == "gemini":
             r = httpx.post(
                 f"https://generativelanguage.googleapis.com/v1beta/models/{s['model']}:generateContent",
-                headers={"x-goog-api-key": s["api_key"]}, timeout=_timeout(), json={
+                headers={"x-goog-api-key": s["api_key"]}, timeout=_timeout(pid), json={
                     "systemInstruction": {"parts": [{"text": system + "\nJSON schema: " + json.dumps(schema)}]},
                     "contents": [{"role": "user", "parts": [{"text": user}]}],
                     "generationConfig": {"responseMimeType": "application/json", "temperature": 0}})
@@ -237,7 +272,7 @@ def call_json(pid: str, system: str, user: str, schema_model) -> dict:
             return json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
         if pid == "openai":
             headers = {"Authorization": f"Bearer {s['api_key']}"} if s.get("api_key") else {}
-            r = httpx.post(f"{s['base_url'].rstrip('/')}/chat/completions", headers=headers, timeout=_timeout(), json={
+            r = httpx.post(f"{s['base_url'].rstrip('/')}/chat/completions", headers=headers, timeout=_timeout(pid), json={
                 "model": s["model"], "temperature": 0, "response_format": {"type": "json_object"},
                 "messages": [{"role": "system", "content": system + "\nJSON schema: " + json.dumps(schema)},
                              {"role": "user", "content": user}]})
@@ -257,7 +292,7 @@ def _claude_json(s: dict, system: str, user: str, schema_model) -> dict:
         import anthropic  # chỉ cần khi bật module Claude
     except ImportError as e:
         raise ProviderError("Chưa cài thư viện anthropic (pip install anthropic)") from e
-    client = anthropic.Anthropic(api_key=s["api_key"], timeout=_timeout(), max_retries=1)
+    client = anthropic.Anthropic(api_key=s["api_key"], timeout=_timeout("claude"), max_retries=1)
     try:
         resp = client.messages.parse(
             model=s["model"] or "claude-opus-5-5",

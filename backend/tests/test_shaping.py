@@ -4,12 +4,16 @@ from engine.shaping import (
     Density,
     Measurements,
     Rules,
+    Seam,
+    add_band_seam,
+    add_seam,
     armhole_cm,
     cap_cm,
     density_from_swatch,
     fit_schedule,
     grade,
     half_body,
+    plan_band,
     plan_body,
     plan_garment,
     plan_grading,
@@ -202,3 +206,83 @@ def test_api_defaults_plan_grade_density():
     assert client.post("/api/shaping/grade", json={"base_size": "Q"}).status_code == 422
     s = client.post("/api/shaping/density", json={"stitches": 28, "rows": 40, "width_cm": 10, "height_cm": 10})
     assert s.json() == {"wales": 28.0, "courses": 40.0}
+
+
+# ----------------------------------------------------------- chừa đường may
+
+
+def _drops(steps):
+    return sum(s["amount"] * s["times"] for s in steps)
+
+
+@pytest.mark.parametrize("seam", [Seam(), Seam(side=0.7, armhole=0.3), Seam(side=0.2, armhole=1, shoulder=0.3, neck=0), Seam(side=0)])
+@pytest.mark.parametrize(("d", "style"), [(D7, "gradual"), (Density(47, 67), "block")])
+def test_seam_keeps_the_sewn_size(d, style, seam):
+    m, r = Measurements(), Rules(style=style)
+    n, na = (max(1, round(x * d.wales / 10)) if x else 0 for x in (seam.side, seam.armhole))
+    for base in (plan_body(m, d, r, True), plan_body(m, d, r, False), plan_body(m, d, r, True, "v"), plan_sleeve(m, d, r)):
+        p = add_seam(base, seam)
+        f = p.finished
+        assert (f["w"], f["h"], f["dx"]) == (base.widest, base.total_rows, n)
+        assert f["span"] == [[s[0][0], s[-1][1]] for s in base.profile]
+        assert p.widest == base.widest + 2 * n and p.cast_on == base.cast_on + 2 * n
+        assert p.total_rows == len(p.profile) == base.total_rows + f["top"]
+        assert p.stitches_total == sum(b - a for s in p.profile for a, b in s) == int(p.mask().sum())
+        # hai bên đối xứng, vải đem dệt luôn trùm kín hình sau khi may
+        for r_, segs in enumerate(p.profile):
+            assert segs[0][0] == p.widest - segs[-1][1]
+            if r_ < base.total_rows:
+                assert segs[0][0] <= base.profile[r_][0][0] + n
+        # lịch giảm in cho thợ khớp với hình
+        curve = next(s for s in p.sections if s["name"] in ("Nách", "Mũ tay"))
+        steps = [s for s in curve["steps"] if s["kind"] != "bindoff_all"]
+        assert curve["needles_from"] - 2 * _drops(steps) == curve["needles_to"]
+        assert p.sections[-1]["row_to"] == p.total_rows
+        assert na or n or p is not base
+
+
+def test_seam_neck_hole_is_smaller_but_the_neck_line_stays():
+    base = plan_body(Measurements(), D7, Rules(), True)
+    p = add_seam(base, Seam())
+    kept = len(base.neck_line)
+    assert p.neck_line[:kept] == [[r, a + 1, b + 1] for r, a, b in base.neck_line]
+    assert [r for r, *_ in p.neck_line] == list(range(p.neck_line[0][0], p.total_rows))  # tới hết các hàng chừa ở vai
+    hole = [s[1][0] - s[0][1] for s in p.profile if len(s) == 2]
+    assert hole[-1] == base.neck_line[-1][2] - base.neck_line[-1][1] - 2
+    neck = next(s for s in p.sections if s["name"] == "Cổ")
+    assert neck["steps"][0]["amount"] + 2 * _drops(neck["steps"][1:]) == hole[-1]
+
+
+def test_no_seam_gives_the_same_piece():
+    p = plan_body(Measurements(), D7, Rules())
+    assert add_seam(p, Seam(0, 0, 0, 0)) is p
+
+
+def test_adjust_percent_and_limits():
+    assert Seam(width_pct=10, length_pct=-5).adjust(Density(50, 60)).needles(10) == 55
+    assert Seam().adjust(D7) is D7
+    for bad in ({"side": -1}, {"neck": 4}, {"width_pct": 80}):
+        with pytest.raises(ValueError):
+            Seam(**bad)
+
+
+def test_band_seam():
+    p = plan_band(40, 5, Density(47, 67))
+    one, two = add_band_seam(p, Seam()), add_band_seam(p, Seam(), folded=True)
+    assert (one.widest - p.widest, one.total_rows - p.total_rows, two.total_rows - p.total_rows) == (4, 3, 6)
+
+
+def test_api_seam_is_opt_in():
+    ask = {"id": "f", "kind": "front", "preset_id": "12G"}
+    get = lambda *items: client.post("/api/shaping/pieces", json={"items": list(items)}).json()  # noqa: E731
+    old = get(ask, {"id": "b", "kind": "back", "preset_id": "12G"}, {"id": "s", "kind": "sleeve", "preset_id": "12G"})
+    seam = {"seam": {"side": 0.5, "armhole": 0.5, "shoulder": 0.5, "neck": 0.5}}
+    new = get(ask | seam, {"id": "b", "kind": "back", "preset_id": "12G"} | seam, {"id": "s", "kind": "sleeve", "preset_id": "12G"} | seam)
+    assert "finished" not in old["pieces"]["f"]
+    assert (old["pieces"]["f"]["widest"], new["pieces"]["f"]["widest"]) == (236, 240)
+    assert (old["pieces"]["f"]["total_rows"], new["pieces"]["f"]["total_rows"]) == (415, 418)
+    # so đường ráp và vòng cổ theo hình sau khi may nên không đổi
+    assert old["checks"] == new["checks"] and old["neck_opening_cm"] == new["neck_opening_cm"]
+    half = get(ask | seam | {"half": True})["pieces"]["f"]
+    assert half["widest"] == 120 and half["finished"]["w"] == 118
+    assert "error" in get(ask | {"seam": {"side": 9}})["pieces"]["f"]

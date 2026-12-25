@@ -8,7 +8,7 @@ import { blankProject } from "@/lib/knit/pieceShape";
 import { pinned } from "@/lib/knit/pins";
 import type { Doc, GaugeInfo, KitPart, PieceId, PlacedMotif, Project } from "@/lib/knit/types";
 import { gridKey, motifsOf, newId, packRows, paintMotifs, ratios, strayHand, wales } from "./garment";
-import { PIECE_NAME, partOf, specOfShape, type PieceSet } from "./pieces";
+import { PIECE_NAME, partOf, specOfShape, topOf, type PieceSet } from "./pieces";
 import type { Garment, GarmentSpec, Item, PieceKey, Pt, VecMotif } from "./types";
 
 /** Mảnh của mẫu ở Studio ứng với mảnh nào của áo; null = không đưa lên áo được (bo cổ, khăn, nửa thân...). */
@@ -74,7 +74,7 @@ export function fromStudio(doc: Doc, set: PieceSet, into: Garment | null, t: (s:
   const place = (mo: PlacedMotif, grow: boolean): Pick<Item, "x" | "y" | "inst"> => {
     const y = ratios(set, key, grow), ps = placements(mo, W, H).filter(([r, c]) => r < H && r + mo.h > 0 && c < W && c + mo.w > 0), [r0, c0] = ps[0] ?? [mo.r, mo.c];
     const inst = ps.map(([r, c]): Pt => [(c - c0) / set.npc / y.x, (r - r0) / set.rpc / y.y]);
-    return { x: ((c0 + mo.w / 2) / set.npc - half) / y.x, y: (r0 + mo.h / 2) / set.rpc / y.y, inst: inst.length > 1 ? inst : undefined };
+    return { x: ((c0 + mo.w / 2) / set.npc - half) / y.x, y: ((r0 + mo.h / 2) / set.rpc - topOf(set, key)) / y.y, inst: inst.length > 1 ? inst : undefined };
   };
   const store = (name: string, cells: number[][], colors: string[], kind: VecMotif["kind"]) => {
     const id = newId("v");

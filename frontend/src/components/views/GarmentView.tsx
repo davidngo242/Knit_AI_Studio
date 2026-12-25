@@ -15,6 +15,7 @@ import KhoPanel from "../garment/KhoPanel";
 import PalettePicker from "../garment/PalettePicker";
 import PersonPanel from "../garment/PersonPanel";
 import { FIT_SIZE } from "@/lib/garment/fit";
+import SeamBox from "../SeamBox";
 import PhotoPanel from "../garment/PhotoPanel";
 import { BackPicker, NeckPicker } from "../garment/StylePanel";
 import { go, useApp, vn } from "../store";
@@ -36,7 +37,7 @@ import { applyPalette } from "@/lib/garment/palettes";
 import { copyGarment, isSaved, motifFromBlock, saveGarment, type Taken } from "@/lib/garment/kho";
 import { densityAsk, hemOnly, isSynced, openWorn, sendPiece, sentNote, specOf, strayNote } from "@/lib/garment/link";
 import { claimProject } from "@/lib/knit/lock";
-import { KEYS, PIECE_NAME, loadSet, neckOf, neckStyle, ownNeck, type PieceSet } from "@/lib/garment/pieces";
+import { KEYS, PIECE_NAME, loadSet, neckOf, neckStyle, ownNeck, topOf, type PieceSet } from "@/lib/garment/pieces";
 import type { GarmentScene, Point3, TapeId } from "@/lib/garment/scene";
 import type { Box } from "@/lib/garment/yarn";
 import type { Garment, GarmentSpec, Item, NeckKind, PieceKey, VecMotif } from "@/lib/garment/types";
@@ -123,16 +124,16 @@ export default function GarmentView() {
   }, [undo, redo]);
 
   /* ---------- hình mảnh từ máy chủ ---------- */
-  const { spec, fit, gauge, size, pins } = g, neck = neckOf(g), cutAs = g.neck?.kind;
+  const { spec, fit, gauge, size, pins, seam } = g, neck = neckOf(g), cutAs = g.neck?.kind;
   useEffect(() => {
     if (online === false) return;
     let off = false;
-    const load = async (ga: GaugeId) => { const s = await specOf({ spec, fit, gauge: ga, neck: { kind: cutAs } }), i = s.sizes.indexOf(size); return { s, set: await loadSet(s, i < 0 ? 0 : i, pinned(gauges[ga], pins), neck.cm, neck.kind) }; };
+    const load = async (ga: GaugeId) => { const s = await specOf({ spec, fit, seam, gauge: ga, neck: { kind: cutAs } }), i = s.sizes.indexOf(size); return { s, set: await loadSet(s, i < 0 ? 0 : i, pinned(gauges[ga], pins), neck.cm, neck.kind) }; };
     Promise.all([load(gauge), load(gauge === "7G" ? "12G" : "7G")])
       .then(([a, b]) => { if (!off) { setLoaded({ spec: a.s, set: a.set, other: b.set, size }); setErr(""); } })
       .catch((e) => { if (!off) setErr(errorText(e, t, t("Không tính được hình mảnh"))); });
     return () => { off = true; };
-  }, [spec, fit, gauge, size, pins, neck.cm, neck.kind, cutAs, gauges, online, t]);
+  }, [spec, fit, gauge, size, pins, seam, neck.cm, neck.kind, cutAs, gauges, online, t]);
   const set = loaded?.set ?? null, sizes = loaded?.spec.sizes ?? [...BODY_SIZES];
   const grids = useMemo(() => (set ? (Object.fromEntries(KEYS.map((k) => [k, compose(g, k, set)])) as Record<PieceKey, Grid>) : null), [g, set]);
   const cuts = useMemo(() => (set ? neckLoss(g, set) : []), [g, set]);
@@ -296,8 +297,8 @@ export default function GarmentView() {
     const p = dropAt(e), src = e.dataTransfer.getData(DRAG);
     if (!p || !src || !set) return scene?.mark(boxes(sel));
     const it = newItem(src, { piece: p.piece }), q = ratios(set, p.piece, it.grow);
-    if (src in GAP) Object.assign(it, { mode: "band", y: p.y - (p.piece === "sleeve" ? set.m.cap_height : set.m.armhole_depth) }); // zíc zắc, kẻ sọc luôn chạy vòng
-    else Object.assign(it, { x: (p.x - wales(set.out[p.piece], set) / 2) / q.x, y: p.y / q.y });
+    if (src in GAP) Object.assign(it, { mode: "band", y: p.y - topOf(set, p.piece) - (p.piece === "sleeve" ? set.m.cap_height : set.m.armhole_depth) }); // zíc zắc, kẻ sọc luôn chạy vòng
+    else Object.assign(it, { x: (p.x - wales(set.out[p.piece], set) / 2) / q.x, y: (p.y - topOf(set, p.piece)) / q.y });
     change((a) => ({ ...a, items: [...a.items, it] })); setSel(it.id); setPiece(p.piece); setTouched(true);
   };
   const down = (e: Ptr, p: Point3 | null) => {
@@ -323,7 +324,7 @@ export default function GarmentView() {
     if (!p || !set) return;
     if (d.it.mode === "band") { if (p.piece === d.from.piece) edit(d.it.id, { y: d.it.y + p.y - d.from.y }, false); return; }
     const q = ratios(set, p.piece, d.it.grow);
-    edit(d.it.id, { piece: p.piece, x: (p.x - d.ox - wales(set.out[p.piece], set) / 2) / q.x, y: (p.y - d.oy) / q.y }, false);
+    edit(d.it.id, { piece: p.piece, x: (p.x - d.ox - wales(set.out[p.piece], set) / 2) / q.x, y: (p.y - d.oy - topOf(set, p.piece)) / q.y }, false);
     if (p.piece !== piece) setPiece(p.piece);
   };
   const up = (e: Ptr) => {
@@ -470,7 +471,7 @@ export default function GarmentView() {
   };
 
   /* ---------- mật độ của áo khác hồ sơ máy hiện tại ---------- */
-  const now = gauges[g.gauge], older = online && set?.gauge === g.gauge ? pinDiff({ ...pinned(now, g.pins), npc: set.npc, rpc: set.rpc }, now, t) : null;
+  const now = gauges[g.gauge], older = online && set?.gauge === g.gauge ? pinDiff({ ...pinned(now, g.pins), ...set.own }, now, t) : null;
   const renumber = () => change((a) => ({ ...a, pins: pinsOf(gauges), spec: a.spec && { ...a.spec, parts: noDensity(a.spec.parts) } }));
   const dropStray = (k: PieceKey) => change((a) => ({ ...a, stitch: { ...a.stitch, [k]: undefined } }));
 
@@ -599,6 +600,7 @@ export default function GarmentView() {
           </div>
           {side === "knit" && <>
             <div className="a3-f"><b>{t("Cỡ kim")}</b>{seg(t("Cỡ kim"), GAUGES.map((x) => [x, x]), g.gauge, (x) => change((a) => ({ ...a, gauge: x })))}</div>
+            <SeamBox value={seam} busy={!set} onApply={(s) => change((a) => ({ ...a, seam: s }))} />
             <BackPicker value={g.back ?? "float"} ground={g.ground} yarn={grids?.front.pal.find((c, i) => i > 0 && c !== g.ground) ?? spareYarn(g.ground)} colors={sums?.colors ?? 0} onPick={pickBack} />
             {set && <CheckPanel parts={merged} fresh={known} unknown={!server.out} tuck={g.tuck !== false} onTuck={(on) => change((a) => ({ ...a, tuck: on }))} onGo={goSpot} onDrop={dropStray} onNeck={fixNeck}>
               {sums && <dl className="a3-dl"><div><dt>{t("Màu nhiều nhất trong một hàng")}</dt><dd className={sums.colors > gauges[g.gauge].colorsDefault ? "w" : undefined}>{sums.colors}</dd></div></dl>}

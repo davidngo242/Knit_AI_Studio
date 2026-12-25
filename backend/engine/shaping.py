@@ -240,6 +240,8 @@ class Plan:
     hem_rows: int = 0
     # đường cổ theo hàng [hàng, kim trái, kim phải]; kiểu block không cắt cổ trên máy nên chỉ là đường dẫn
     neck_line: list[list[int]] = field(default_factory=list)
+    # hình mảnh sau khi may (add_seam): phần chừa mỗi cạnh đã bỏ đi, để xếp hoa văn và mặc thử; None = không chừa
+    finished: dict | None = None
 
     def as_dict(self, with_profile: bool = True) -> dict:
         d = {
@@ -249,6 +251,8 @@ class Plan:
             "sections": self.sections, "messages": [m.as_dict() for m in self.messages],
             "density": {"wales": self.density.wales, "courses": self.density.courses, "provisional": self.density.provisional},
         }
+        if self.finished:
+            d["finished"] = self.finished
         if with_profile:
             d["profile"] = self.profile
         return d
@@ -428,7 +432,11 @@ def half_body(p: Plan) -> Plan:
         return dict(sec, name="Vai" if shoulder else sec["name"], steps=steps,
                     needles_from=sec["needles_from"] // k, needles_to=sec["needles_to"] // k)
 
-    return replace(p, label="Thân trước (mỗi bên)", cast_on=mid, widest=mid, profile=profile,
+    fin = p.finished
+    if fin:
+        w = fin["w"] // 2
+        fin = dict(fin, w=w, span=[[a, min(b, w)] for a, b in fin["span"]])
+    return replace(p, finished=fin, label="Thân trước (mỗi bên)", cast_on=mid, widest=mid, profile=profile,
                    stitches_total=sum(b - a for segs in profile for a, b in segs),
                    sections=[cut(s) for s in p.sections], neck_line=[[r, a, mid] for r, a, _ in p.neck_line])
 
@@ -504,6 +512,155 @@ def plan_sleeve(m: Measurements, d: Density, rules: Rules) -> Plan:
         piece="sleeve", label="Tay", cast_on=C, total_rows=total, widest=widest, stitches_total=sum(width),
         sections=sections, profile=profile, messages=msgs, density=d, final_needles=top, hem_rows=cuff,
     )
+
+
+# ----------------------------------------------------------- chừa đường may
+
+SEAM_MAX_CM = 3.0
+ADJUST_LIMIT = (-20.0, 30.0)
+
+
+@dataclass(frozen=True)
+class Seam:
+    """Phần vải nằm trong đường may (cm mỗi cạnh) và phần bù % khi dệt.
+
+    0,5 cm ở cổ, vai, nách theo Help KnitPaint (Size Input › Execute Seam Allowance); sườn không có trong Help nên tạm lấy bằng.
+    Số tạm, chờ xưởng. `width_pct`, `length_pct`: dệt to hơn (+) hay nhỏ hơn (-) số đo, như ADJUST % của KnitPaint."""
+
+    side: float = 0.5  # sườn thân, bụng tay
+    armhole: float = 0.5  # nách, mũ tay
+    shoulder: float = 0.5
+    neck: float = 0.5
+    width_pct: float = 0.0
+    length_pct: float = 0.0
+
+    def __post_init__(self) -> None:
+        for n in ("side", "armhole", "shoulder", "neck"):
+            if not 0 <= getattr(self, n) <= SEAM_MAX_CM:
+                raise ValueError(f"Chừa đường may phải từ 0 tới {SEAM_MAX_CM:g} cm")
+        lo, hi = ADJUST_LIMIT
+        for n in ("width_pct", "length_pct"):
+            if not lo <= getattr(self, n) <= hi:
+                raise ValueError(f"Phần bù phải từ {lo:g} tới {hi:g}%")
+
+    def adjust(self, d: Density) -> Density:
+        """Mật độ đã bù: mỗi cm số đo dệt thêm hay bớt bấy nhiêu %."""
+        if not (self.width_pct or self.length_pct):
+            return d
+        return replace(d, wales=d.wales * (1 + self.width_pct / 100), courses=d.courses * (1 + self.length_pct / 100))
+
+
+def _allow(cm: float, per10: float) -> int:
+    """Số kim hoặc hàng của phần chừa; có chừa thì ít nhất một."""
+    return max(1, round(cm * per10 / 10)) if cm > 0 else 0
+
+
+def _rest_steps(widths: list[int], kind: str) -> list[dict]:
+    """Đọc lại các lần giảm mỗi bên từ bề rộng từng hàng (hàng đầu là trước lần giảm đầu)."""
+    at = [(i, (a - b) // 2) for i, (a, b) in enumerate(zip(widths, widths[1:]), 1) if b < a]
+    out: list[dict] = []
+    for i, (r, amount) in enumerate(at):
+        every = at[i + 1][0] - r if i + 1 < len(at) else (r - at[i - 1][0] if i else 0)
+        if out and out[-1]["amount"] == amount and out[-1]["every"] == every:
+            out[-1]["times"] += 1
+        else:
+            out.append({"amount": amount, "every": every, "times": 1})
+    return [_step(kind, s["amount"], s["every"], s["times"]) for s in out]
+
+
+def _final_all(sec: dict, extra: int) -> dict:
+    """Lần gập hết cuối cùng của vai hoặc đỉnh mũ tay ôm thêm phần chừa."""
+    steps = [_step("bindoff_all", s["amount"] + extra, side=s["side"]) if s["kind"] == "bindoff_all" else s for s in sec["steps"]]
+    return dict(sec, steps=steps)
+
+
+def add_seam(p: Plan, seam: Seam) -> Plan:
+    """Mảnh thân hoặc tay cộng phần chừa đường may. Gấu không chừa. Hình sau khi may vẫn đúng bằng `p`.
+
+    Cạnh dọc rộng thêm kim, cạnh ngang (đầu nách, đỉnh vai, đáy cổ) cao thêm hàng, nên phần trên nách dời lên."""
+    d = p.density
+    sleeve = p.piece == "sleeve"
+    n, na, nk = (_allow(x, d.wales) for x in (seam.side, seam.armhole, seam.neck))
+    ka, ks, kk = (_allow(x, d.courses) for x in (seam.armhole, seam.shoulder, seam.neck))
+    if sleeve:
+        ks, nk, kk = ka, 0, 0
+    if not (n or na or nk or ka or ks or kk):
+        return p
+    H = p.total_rows
+    names = [s["name"] for s in p.sections]
+    curve = next(s for s in p.sections if s["name"] in ("Nách", "Mũ tay"))
+    a0 = curve["row_from"] - 1
+    slope = next((s["rows"] for s in p.sections if s["name"].startswith("Vai")), 0)
+    outer = [[segs[0][0], segs[-1][1]] for segs in p.profile]
+    has_hole = "Cổ" in names
+    W = p.widest + 2 * n
+    n0 = p.neck_line[0][0] if p.neck_line else H
+    profile: list[list[list[int]]] = []
+    for r in range(H + ks):
+        if r < a0 + ka:
+            (a, b), k = outer[min(r, a0 - 1)], n
+        elif r < H - slope + ks:
+            (a, b), k = outer[min(r - ka, H - slope - 1)], na
+        else:
+            (a, b), k = outer[r - ks], na
+        a, b = max(0, a + n - k), min(W, b + n + k)
+        segs = [[a, b]]
+        if has_hole and r - kk >= n0:
+            _, x, y = p.neck_line[min(r - kk - n0, len(p.neck_line) - 1)]
+            x, y = x + n + nk, y + n - nk
+            if y > x:
+                segs = [s for s in ([a, x], [y, b]) if s[1] > s[0]]
+        profile.append(segs)
+    total = len(profile)
+    width = [sum(b - a for a, b in segs) for segs in profile]
+    span = [segs[-1][1] - segs[0][0] for segs in profile]
+
+    sections: list[dict] = []
+    for s in p.sections:
+        if s is curve:
+            steps = s["steps"] if n == na else _rest_steps(span[a0 + ka - 1:H - slope + ks], s["steps"][0]["kind"] if s["steps"] else "dec")
+            if n != na and sleeve:
+                steps = steps + [x for x in s["steps"] if x["kind"] == "bindoff_all"]
+            s = dict(s, row_from=a0 + ka + 1, row_to=total, rows=total - a0 - ka, steps=steps,
+                     needles_from=s["needles_from"] + 2 * n, needles_to=s["needles_to"] + 2 * na)
+            if sleeve:
+                s = _final_all(s, 2 * na)
+        elif s["name"] == "Cổ":
+            gaps = [(segs[1][0] - segs[0][1]) if len(segs) > 1 else 0 for segs in profile]
+            first = next((r for r, g in enumerate(gaps) if g), total)
+            steps = _rest_steps([-g for g in gaps[first:]], "dec")
+            if first < total:
+                steps = [_step("bindoff", gaps[first], side=SIDE_CENTER), *steps]
+            s = dict(s, row_from=first + 1, row_to=total, rows=total - first, steps=steps,
+                     needles_from=s["needles_from"] + 2 * na, needles_to=s["needles_to"] + 2 * na)
+        elif s["name"].startswith("Vai"):
+            grow = na + nk
+            s = _final_all(dict(s, row_from=s["row_from"] + ks, row_to=total, needles_from=s["needles_from"] + grow), grow)
+        else:  # bo, thân thẳng, thân tay
+            end = s["row_to"] + (ka if s["row_to"] == a0 and s["name"] not in ("Bo gấu", "Bo tay") else 0)
+            s = dict(s, row_to=end, rows=end - s["row_from"] + 1, needles_from=s["needles_from"] + 2 * n, needles_to=s["needles_to"] + 2 * n)
+        sections.append(s)
+    note = Msg("info", "Đã chừa đường may (số tạm, chờ xưởng): cạnh dọc {n} kim, cạnh ngang {k} hàng.", n=max(n, na), k=max(ka, ks))
+    line = [[r, a + n, b + n] for r, a, b in p.neck_line]
+    if line:  # các hàng chừa ở vai: miệng cổ kéo thẳng lên mép trên
+        line += [[r, *line[-1][1:]] for r in range(line[-1][0] + 1, total)]
+    return replace(
+        p, cast_on=p.cast_on + 2 * n, total_rows=total, widest=W, stitches_total=sum(width), sections=sections, profile=profile,
+        messages=[*p.messages, note], final_needles=p.final_needles + (2 * na if sleeve or not slope else na + nk),
+        neck_line=line,
+        finished={"dx": n, "top": ks, "w": p.widest, "h": H, "span": outer},
+    )
+
+
+def add_band_seam(p: Plan, seam: Seam, folded: bool = False) -> Plan:
+    """Bo rời: hai đầu chừa như sườn, cạnh ráp chừa như cổ; bo gập đôi (`folded`) có cả hai cạnh dài nằm trong đường may."""
+    n, k = _allow(seam.side, p.density.wales), _allow(seam.neck, p.density.courses) * (2 if folded else 1)
+    if not (n or k):
+        return p
+    W, H = p.widest + 2 * n, p.total_rows + k
+    return replace(p, cast_on=W, total_rows=H, widest=W, stitches_total=W * H, final_needles=W,
+                   sections=[_section("Dệt thẳng", 0, H, W, W, [])], profile=[[[0, W]] for _ in range(H)],
+                   finished={"dx": n, "top": k, "w": p.widest, "h": p.total_rows, "span": [[0, p.widest]] * p.total_rows})
 
 
 SEAM_TOLERANCE_CM = 2.5  # lệch đường ráp tay và nách cho phép (số tạm)
@@ -652,6 +809,9 @@ __all__ = [
     "Msg",
     "Plan",
     "Rules",
+    "Seam",
+    "add_band_seam",
+    "add_seam",
     "armhole_cm",
     "cap_cm",
     "density_from_swatch",

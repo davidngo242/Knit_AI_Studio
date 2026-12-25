@@ -37,6 +37,17 @@ class GradeIn(PlanIn):
     overrides: dict[str, dict[str, float]] = {}
 
 
+class SeamIn(BaseModel):
+    """Chừa đường may, cm mỗi cạnh; `w`, `l`: bù ngang, bù dọc theo %."""
+
+    side: float = 0.5
+    armhole: float = 0.5
+    shoulder: float = 0.5
+    neck: float = 0.5
+    w: float = 0
+    l: float = 0  # noqa: E741
+
+
 class PieceIn(PlanIn):
     """Một mảnh cần tính. `front`/`back`/`sleeve` dùng `measurements`; `band` (bo, nẹp, khăn) dùng `width_cm`, `height_cm`."""
 
@@ -47,6 +58,8 @@ class PieceIn(PlanIn):
     width_cm: float = Field(default=0, ge=0, le=200)
     height_cm: float = Field(default=0, ge=0, le=200)
     with_profile: bool = True
+    seam: SeamIn | None = Field(default=None, description="Bỏ trống = không chừa đường may (mẫu lưu trước 25/12/2026)")
+    folded: bool = Field(default=False, description="Bo gập đôi: cả hai cạnh dài nằm trong đường may")
 
 
 class PiecesIn(BaseModel):
@@ -119,8 +132,13 @@ def plan(body: PlanIn) -> dict:
         raise HTTPException(422, str(e)) from e
 
 
-def _one_piece(it: PieceIn) -> tuple[sh.Plan, sh.Measurements, sh.Rules, int | None]:
+def _one_piece(it: PieceIn) -> tuple[sh.Plan, sh.Plan, sh.Measurements, sh.Rules, int | None]:
+    """(mảnh đem dệt, mảnh sau khi may, số đo, quy tắc, số kim của máy). Không chừa đường may thì hai mảnh là một."""
     preset, d, m, r = _setup(it)
+    s = it.seam
+    seam = sh.Seam(s.side, s.armhole, s.shoulder, s.neck, s.w, s.l) if s else None
+    if seam:
+        d = seam.adjust(d)
     size = (it.width_cm, it.height_cm) if it.kind == "band" else (
         max(m.chest_width, 2 * m.upper_arm_width, 2 * m.cuff_width), max(m.body_length, m.sleeve_length + m.cap_height))
     if max(d.needles(size[0]), d.rows(size[1])) > MAX_CELLS:
@@ -131,9 +149,12 @@ def _one_piece(it: PieceIn) -> tuple[sh.Plan, sh.Measurements, sh.Rules, int | N
         p = sh.plan_sleeve(m, d, r)
     else:
         p = sh.plan_body(m, d, r, it.kind == "front", it.neck if it.kind == "front" else "round")
-        if it.half:
-            p = sh.half_body(p)
-    return p, m, r, preset.max_pattern_needles
+    knit = p
+    if seam:
+        knit = sh.add_band_seam(p, seam, it.folded) if it.kind == "band" else sh.add_seam(p, seam)
+    if it.half and it.kind in ("front", "back"):
+        p, knit = sh.half_body(p), sh.half_body(knit)
+    return knit, p, m, r, preset.max_pattern_needles
 
 
 @router.post("/pieces")
@@ -145,7 +166,7 @@ def pieces(body: PiecesIn) -> dict:
     done: dict[str, tuple] = {}
     for it in body.items:
         try:
-            p, m, r, max_needles = _one_piece(it)
+            p, sewn, m, r, max_needles = _one_piece(it)
         except HTTPException as e:
             if e.status_code == 404:
                 raise
@@ -155,7 +176,7 @@ def pieces(body: PiecesIn) -> dict:
             out[it.id] = {"error": str(e)}
             continue
         p.messages += sh.machine_checks(p, max_needles)
-        done.setdefault(it.kind, (p, m, r, it))
+        done.setdefault(it.kind, (sewn, m, r, it))
         out[it.id] = p.as_dict(it.with_profile) | {"text": sh.render_text(p)}
     checks: list[sh.Msg] = []
     neck = None

@@ -54,13 +54,16 @@ const SLEEVE_KEYS = ["sleeve_length", "cap_height", "upper_arm_width", "cuff_wid
 export interface PieceSet {
   /** Khóa duy nhất theo việc tính hình; cùng khóa là cùng hình. */
   key: string;
+  /** Kim, hàng dệt cho mỗi cm áo, đã gồm phần bù % của áo. */
   gauge: GaugeId; npc: number; rpc: number;
+  /** Mật độ của áo, chưa bù. */
+  own: { npc: number; rpc: number };
   /** Cụm mũi nhỏ nhất dệt được của cỡ kim. */
   min?: number;
   m: Record<string, number>; base: Record<string, number>;
   sloped: boolean;
   out: Record<PieceKey, ShapePieceOut>;
-  collar: { w: number; h: number; /** Kiểu cổ. */ kind?: NeckKind; /** Hình bo cổ đủ để xuất file. */ out?: ShapePieceOut; /** Khổ dải bo gửi máy chủ tính. */ cm?: { width_cm: number; height_cm: number } };
+  collar: { w: number; h: number; /** Kiểu cổ. */ kind?: NeckKind; /** Hình bo cổ đủ để xuất file. */ out?: ShapePieceOut; /** Khổ dải bo gửi máy chủ tính. */ cm?: Pick<ShapeReq, "width_cm" | "height_cm" | "seam" | "folded"> };
   notes: ShapeMsg[];
 }
 
@@ -102,19 +105,25 @@ export async function loadSet(spec: GarmentSpec, size: number, G: GaugeInfo, nec
   return cached("p" + key, async () => {
     const d = await defaults(spec.gauge), res = await shapePieces(items), out = {} as PieceSet["out"];
     for (const k of KEYS) { const p = res.pieces[k]; if ("error" in p) throw new Error(p.error); out[k] = p; }
-    const dens = items[0].density!, npc = dens.wales / 10, rpc = dens.courses / 10;
-    const cm = { width_cm: Math.round((res.neck_opening_cm ?? 50) * COLLAR_EASE * 10) / 10, height_cm: neck * 2 }, band = (await shapePieces([{ id: "neck", kind: "band", preset_id: spec.gauge, density: dens, ...cm, with_profile: true }])).pieces.neck;
+    const dens = items[0].density!, seam = items[0].seam, raw = { npc: dens.wales / 10, rpc: dens.courses / 10 }, npc = raw.npc * (1 + (seam?.w ?? 0) / 100), rpc = raw.rpc * (1 + (seam?.l ?? 0) / 100);
+    const cm = { width_cm: Math.round((res.neck_opening_cm ?? 50) * COLLAR_EASE * 10) / 10, height_cm: neck * 2, ...(seam && { seam, folded: kind !== "turtle" }) }, band = (await shapePieces([{ id: "neck", kind: "band", preset_id: spec.gauge, density: dens, ...cm, with_profile: true }])).pieces.neck;
     if ("error" in band) throw new Error(band.error);
     const meas = (i: number): Record<string, number> => {
       const sl = req("sleeve", i).measurements ?? {}, own = Object.fromEntries(SLEEVE_KEYS.filter((k) => sl[k] !== undefined).map((k) => [k, sl[k]]));
       return { ...d.measurements, ...req("front", i).measurements, ...own };
     };
     const style = items[0].rules?.style ?? d.rules.style;
-    return { key, gauge: spec.gauge, npc, rpc, min: G.minCluster, m: meas(size), base: meas(baseIndex(spec.sizes)), sloped: style !== "block", out, collar: { w: band.widest, h: band.total_rows, out: band, cm, ...(kind === "round" ? {} : { kind }) }, notes: [...res.checks, ...KEYS.flatMap((k) => out[k].messages)].filter((x) => x.level !== "info") };
+    return { key, gauge: spec.gauge, npc, rpc, own: raw, min: G.minCluster, m: meas(size), base: meas(baseIndex(spec.sizes)), sloped: style !== "block", out, collar: { w: band.finished?.w ?? band.widest, h: band.finished?.h ?? band.total_rows, out: band, cm, ...(kind === "round" ? {} : { kind }) }, notes: [...res.checks, ...KEYS.flatMap((k) => out[k].messages)].filter((x) => x.level !== "info") };
   });
 }
 
+/** Phần chừa đường may ở mép trên của mảnh, cm. */
+export const topOf = (s: Pick<PieceSet, "out" | "rpc">, piece: PieceKey): number => (s.out[piece].finished?.top ?? 0) / s.rpc;
+
+/** Hình để mặc lên người: bỏ phần nằm trong đường may; `full` để lấy đúng mũi trên mảnh đem dệt. */
 function flat(o: ShapePieceOut): FlatPiece {
+  const f = o.finished;
+  if (f) return { w: f.w, h: f.h, hem: o.hem_rows, nl: o.neck_line.filter(([r]) => r < f.h).map(([r, a, b]) => [r, a - f.dx, b - f.dx]), span: f.span, full: { w: o.widest, h: o.total_rows, dx: f.dx } };
   return { w: o.widest, h: o.total_rows, hem: o.hem_rows, nl: o.neck_line, span: o.profile!.map((s) => (s.length ? [s[0][0], s[s.length - 1][1]] : [0, o.widest]) as [number, number]) };
 }
 export const clothSet = (s: PieceSet): ClothSet => ({ npc: s.npc, rpc: s.rpc, sloped: s.sloped, m: s.m, front: flat(s.out.front), back: flat(s.out.back), sleeve: flat(s.out.sleeve), collar: s.collar });

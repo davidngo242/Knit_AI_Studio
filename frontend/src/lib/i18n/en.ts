@@ -2301,4 +2301,12 @@ export const EN: Record<string, string> = {
   "Nội dung hiện chỉ có tiếng Việt.": "This guide is in Vietnamese only for now.",
   "Xem hình lớn": "View full-size image",
   "Đóng hình": "Close image",
+  "Chừa đường may": "Seam allowance",
+  "Phần vải mỗi cạnh nằm trong đường ráp, cộng thêm vào mảnh dệt. Cổ, vai, nách 0,5 cm theo Help KnitPaint; sườn Help không ghi, tạm lấy bằng. Bù %: dệt to hơn số đo để trừ co, nhập khi có số đo thật.": "Fabric on each edge that goes into the seam, added to the knitted piece. Neck, shoulder and armhole 0.5 cm come from KnitPaint Help; the side is not in Help, so the same value is used for now. Compensation %: knit larger than the measurements to offset shrinkage; enter it once you have real numbers.",
+  "Sườn": "Side",
+  "Bù ngang": "Width comp.",
+  "Bù dọc": "Length comp.",
+  "Nhập từ {a} đến {b}": "Enter a value from {a} to {b}",
+  "Chừa 0,5 cm mỗi cạnh": "Add 0.5 cm on every edge",
+  "Đã chừa đường may (số tạm, chờ xưởng): cạnh dọc {n} kim, cạnh ngang {k} hàng.": "Seam allowance added (provisional, awaiting workshop): {n} needles on side edges, {k} rows on top edges.",
 };

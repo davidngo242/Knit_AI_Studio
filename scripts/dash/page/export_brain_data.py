@@ -54,7 +54,8 @@ def export_phrases() -> dict:
     from app.ai import phrases as ph
 
     out: dict = {"quote": _js(ph._QUOTE), "title": _js(ph._TITLE), "caps": _js(ph._CAPS), "mask0": ph._MASK0,
-                 "fixable": list(ph._FIXABLE), "real": sorted(ph.REAL_WORDS), "flat_known": sorted(ph._flat_known())}
+                 "fixable": list(ph._FIXABLE), "real": sorted(ph.REAL_WORDS), "flat_known": sorted(ph._flat_known()),
+                 "vocab": sorted(ph._vocab())}
     for key, acc in (("accented", True), ("flat", False)):
         steps = []
         for modes, step, new in ph.STEPS:

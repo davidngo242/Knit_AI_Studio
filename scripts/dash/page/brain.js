@@ -131,6 +131,34 @@
     for (const t of [w, once, longer]) { const want = P.fixMap.get(strip(t)); if (want && !P.realSet.has(t) && (t === want || VN.test(t))) return want; }
     return w;
   }
+  /* Gõ Telex chưa ra dấu ("neenf trawngs"), lẫn l với n ("nền lâu") */
+  const TELEX2 = [['aa', 'â'], ['aw', 'ă'], ['ee', 'ê'], ['oo', 'ô'], ['ow', 'ơ'], ['uw', 'ư'], ['dd', 'đ']], TONE = {s: '\u0301', f: '\u0300', r: '\u0309', x: '\u0303', j: '\u0323'};
+  const vocab = () => M.phrases.vocabSet || (M.phrases.vocabSet = new Set(M.phrases.vocab));
+  function telexWord(w) {
+    let s = w.toLowerCase(), tone = '';
+    const m = s.length > 2 ? /(?<=[a-zăâêôơưđ])([sfrxj])(?=[a-z]{0,2}$)/.exec(s) : null;
+    if (m && /[aeiouy]/.test(s.slice(0, m.index))) { tone = TONE[m[1]]; s = s.slice(0, m.index) + s.slice(m.index + 1); }
+    for (const [k, v] of TELEX2) s = s.split(k).join(v);
+    s = s.split('uơ').join('ươ');
+    if (!tone) return s;
+    const V = 'aăâeêioôơuưy', vs = [];
+    for (let i = 0; i < s.length; i++) if (V.includes(s[i]) && !(i && ['qu', 'gi'].includes(s.slice(i - 1, i + 1)) && i + 1 < s.length && V.includes(s[i + 1]))) vs.push(i);
+    if (!vs.length) return w;
+    const marked = vs.filter((i) => 'ăâêôơư'.includes(s[i])), last = vs[vs.length - 1];
+    const at = marked.length ? marked[marked.length - 1] : vs.length > 1 && last < s.length - 1 ? last : vs[Math.max(0, vs.length - 2)];
+    return (s.slice(0, at + 1) + tone + s.slice(at + 1)).normalize('NFC');
+  }
+  function telex(s) {
+    const good = new Set((s.match(/[a-zA-Z]+/g) || []).filter((w) => w === w.toLowerCase() && telexWord(w) !== w && vocab().has(telexWord(w))));
+    return good.size >= 3 ? s.replace(/[a-zA-Z]+/g, (w) => (good.has(w) ? telexWord(w) : w)) : s;
+  }
+  function mixLN(s) {
+    if (!/(?<![\p{L}\p{N}_])(?:nàm|lền|lày|nấy|lhé|lữa|nên trên|nông|lâu đậm|nớn)(?![\p{L}\p{N}_])/iu.test(s)) return s;
+    const more = new Set(['lạc', 'làm', 'nền', 'nâu', 'lên']), keep = new Set(['nền', 'nâu', 'lên', 'len', 'làm', 'lá', 'nẹp']);
+    return s.replace(/(?<![\p{L}\p{N}_])[ln]hé(?![\p{L}\p{N}_])/gu, 'nhé')
+      .replace(/(?<![\p{L}\p{N}_])[ln]\p{L}+/gu, (w) => { const t = (w[0] === 'l' ? 'n' : 'l') + w.slice(1); return lower(w) && (vocab().has(t) || more.has(t)) && !keep.has(w) ? t : w; })
+      .replace(/(?<![\p{L}\p{N}_])cổ chòn(?![\p{L}\p{N}_])/gu, 'cổ tròn');
+  }
   function typos(s, acc) {
     const known = new Set(M.phrases.flat_known);
     return s.replace(/\p{L}+/gu, (w) => {
@@ -166,7 +194,7 @@
     });
   }
   function prepare(text) {
-    const P = M.phrases; const raw = String(text).normalize('NFC'); const acc = VN.test(raw.toLowerCase()); const R = P[acc ? 'accented' : 'flat'];
+    const P = M.phrases; const raw = mixLN(telex(String(text).normalize('NFC'))); const acc = VN.test(raw.toLowerCase()); const R = P[acc ? 'accented' : 'flat'];
     const kept = []; const hide = (m) => { kept.push(m); return String.fromCharCode(P.mask0 + kept.length - 1); };
     let s = raw.replace(rx(P.quote, 'gu'), hide);
     if (!(raw === raw.toUpperCase() && raw !== raw.toLowerCase())) s = s.replace(rx(P.title, 'gu'), hide).replace(rx(P.caps, 'gu'), hide);
@@ -179,7 +207,7 @@
       else s = s.replace(rx(st[1], 'giu'), (m) => { const k = m.toLowerCase().split(/\s+/).join(' '); return st[2][k] || m; });
     }
     for (let i = kept.length - 1; i >= 0; i--) s = s.split(String.fromCharCode(P.mask0 + i)).join(kept[i]);
-    return s.split(/\s+/).filter(Boolean).join(' ') || raw;
+    return s.split(/\s+/).filter(Boolean).join(' ') || text;
   }
   /* Câu hỏi, báo lỗi máy, chào hỏi: không phải mô tả hoa văn */
   function offTopic(text) {

@@ -1,6 +1,8 @@
 "use client";
 
 /* Trạng thái dùng chung của app: hồ sơ máy, kết nối máy chủ, mẫu đang mở, wizard, điều hướng. */
+import { setBodies, type BodyTable } from "@/lib/garment/body";
+import { getBodyTable } from "@/lib/api";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { aiStatus, fetchMachines, toGauge, unlockProject, type AiStatus, type SegResult } from "@/lib/api";
 import { FALLBACK_GAUGES } from "@/lib/knit/constants";
@@ -14,7 +16,7 @@ import type { Doc, GaugeId, GaugeInfo, Motif, PieceId, Project } from "@/lib/kni
 import type { Garment } from "@/lib/garment/types";
 import { useDrafts } from "./useDrafts";
 
-export const ROUTES = ["thu-vien", "tao-moi", "dang-tao", "phuong-an", "studio", "ao-3d", "xuat", "cai-dat", "bang-size", "thu-muc"] as const;
+export const ROUTES = ["thu-vien", "tao-moi", "dang-tao", "phuong-an", "studio", "ao-3d", "xuat", "cai-dat", "bang-size", "ma-no-canh", "thu-muc"] as const;
 export type Route = (typeof ROUTES)[number];
 
 function readHash(): string {
@@ -110,6 +112,8 @@ interface Ctx {
   ready: boolean;
   gauges: Record<GaugeId, GaugeInfo>;
   online: boolean | null;
+  /** Tăng mỗi khi bảng số đo ma nơ canh đổi: hình người phải dựng lại. */
+  bodyRev: number; applyBodies: (t: BodyTable) => void;
   ai: AiStatus | null;
   refreshAi: () => void;
   recheck: () => void;
@@ -172,6 +176,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (toastT.current) clearTimeout(toastT.current);
     toastT.current = setTimeout(() => setToastMsg(""), 2800);
   }, []);
+  const [bodyRev, setBodyRev] = useState(0);
+  const applyBodies = useCallback((t: BodyTable) => { setBodies(t); setBodyRev((n) => n + 1); }, []);
+  useEffect(() => { if (online) getBodyTable().then(applyBodies).catch(() => undefined); }, [online, applyBodies]); // không tải được thì dùng bảng chuẩn
   const refreshAi = useCallback(() => { aiStatus().then(setAi).catch(() => setAi(null)); }, []);
   const recheck = useCallback(() => {
     fetchMachines()
@@ -224,12 +231,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const ready = useDrafts({ doc, dirty, garment, wz, fresh: freshWz, restoreDoc, restoreWizard: setWzState, restoreGarment: setGarment, toast });
 
   const value = useMemo<Ctx>(() => ({
-    ready, gauges, online, ai, refreshAi, recheck,
+    ready, gauges, online, bodyRev, applyBodies, ai, refreshAi, recheck,
     doc, setDoc, updateDoc, garment, setGarment,
     dirty, setDirty, savedAt, setSavedAt, exportedAt, setExportedAt,
     wz, setWz: (fn) => setWzState((w) => fn(w)), job, setJob, toast, toastMsg, saveRef,
     setSaver: (fn) => { saveRef.current = fn; },
-  }), [ready, gauges, online, ai, refreshAi, recheck, doc, setDoc, updateDoc, garment, dirty, savedAt, exportedAt, wz, job, toast, toastMsg]);
+  }), [ready, gauges, online, bodyRev, applyBodies, ai, refreshAi, recheck, doc, setDoc, updateDoc, garment, dirty, savedAt, exportedAt, wz, job, toast, toastMsg]);
   return <C.Provider value={value}>{children}</C.Provider>;
 }
 

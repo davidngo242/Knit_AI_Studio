@@ -1,5 +1,6 @@
 /* Ma nơ canh nam, nữ size S–XL. Đơn vị cm, y hướng lên, y = 0 ở chân cổ (điểm vai trong).
    Nguồn số đo và phần nào còn ước lượng: docs/ky-thuat/17-ao-3d.md mục 2. */
+import { STANDARDS, type StdId } from "./standards";
 import type { BodySize, Person, Sex } from "./types";
 
 export const BODY_SIZES = ["S", "M", "L", "XL"] as const;
@@ -7,7 +8,7 @@ export const BODY_SIZES = ["S", "M", "L", "XL"] as const;
 const row = (height: number, chest: number, waist: number, hip: number, back: number, shoulder: number, neck: number, arm: number, wrist: number, armLen: number): BodySize => ({ height, chest, waist, hip, back, shoulder, neck, arm, wrist, armLen });
 /* Cao, ngực, mông: giữa khoảng của bảng size Canifa. Eo, dài lưng, vai, cổ, bắp tay, dài tay: tính từ bảng kích thước cơ thể của
    TCVN 5782:2009 (phụ lục 4, 5) theo chiều cao và vòng ngực đó; ngực trên 90 (nữ), 94 (nam) là kéo dài ra ngoài bảng. Cổ tay: ước lượng. */
-export const BODIES: Record<Sex, Record<string, BodySize>> = {
+export const STD_BODIES: Record<Sex, Record<string, BodySize>> = {
   nu: {
     S: row(153, 80.5, 66, 89, 38.7, 38.3, 33.5, 24, 14.8, 50.3), M: row(159, 84.5, 69, 92, 40, 39.2, 35.3, 25.4, 15.2, 52.3),
     L: row(162.5, 91, 73, 96, 41, 40.3, 36.7, 27, 15.7, 53.5), XL: row(164, 96.5, 76.5, 100, 41.7, 41.1, 37.5, 28.1, 16.2, 54),
@@ -23,7 +24,7 @@ export const LIMITS: Record<keyof BodySize, [min: number, max: number]> = { heig
 const inside = (k: keyof BodySize, v: number) => Math.min(LIMITS[k][1], Math.max(LIMITS[k][0], v));
 /** Đủ bộ số đo của một người: số nào chưa nhập thì suy từ bảng size, dài theo chiều cao, vòng theo vòng ngực (kéo dài ở hai đầu). */
 export function personSize(sex: Sex, p: Person["size"]): BodySize {
-  const T = BODY_SIZES.map((s) => BODIES[sex][s]), M = BODIES[sex].M, out = { height: p.height ?? M.height, chest: p.chest ?? M.chest } as BodySize;
+  const T = BODY_SIZES.map((s) => STD_BODIES[sex][s]), M = STD_BODIES[sex].M, out = { height: p.height ?? M.height, chest: p.chest ?? M.chest } as BodySize;
   const along = (by: "height" | "chest", k: keyof BodySize) => {
     let i = 0;
     while (i + 2 < T.length && T[i + 1][by] < out[by]) i++;
@@ -35,11 +36,29 @@ export function personSize(sex: Sex, p: Person["size"]): BodySize {
   }
   return out;
 }
+/** Chuẩn đang chọn và số xưởng tự sửa (chỉ các ô đã nhập), lưu riêng cho từng chuẩn. */
+export type BodyEdits = Record<Sex, Record<string, Partial<BodySize>>>;
+export type BodyTable = { std: StdId } & Record<StdId, BodyEdits>;
+/** Số của một chuẩn: đủ 10 số; `from` là các số nguồn có (số còn lại do app suy ra). */
+export function standardSize(std: StdId, sex: Sex, s: string): { size: BodySize; from: Set<keyof BodySize> } {
+  const rows = STANDARDS[std].rows, i = BODY_SIZES.indexOf(s as (typeof BODY_SIZES)[number]), vn = STD_BODIES[sex][s];
+  if (!rows) return { size: vn, from: new Set((Object.keys(LIMITS) as (keyof BodySize)[]).filter((k) => k !== "wrist")) };
+  const got = rows[sex][i], from = new Set(Object.keys(got) as (keyof BodySize)[]);
+  // Nguồn Nhật không có nam XL: ngoại suy một bước 8 cm ngực như từ S tới L
+  const basis = from.size ? got : { chest: rows[sex][i - 1].chest! + 8, waist: rows[sex][i - 1].waist! + 9, height: rows[sex][i - 1].height };
+  return { size: { ...personSize(sex, { height: vn.height, ...basis }), ...basis } as BodySize, from };
+}
+const withTable = (t?: BodyTable) => Object.fromEntries((["nu", "nam"] as const).map((x) => [x, Object.fromEntries(BODY_SIZES.map((s) => [s, { ...standardSize(t?.std ?? "vn", x, s).size, ...t?.[t.std]?.[x]?.[s] }]))])) as Record<Sex, Record<string, BodySize>>;
+/** Số "Phổ thông" đang dùng cho dáng ma nơ canh. Dáng gốc, số đo "Tùy chỉnh" và cách chọn size áo vẫn theo bảng Việt Nam. */
+export let BODIES = withTable();
+export let BODY_STD: StdId = "vn";
+export function setBodies(t: BodyTable) { BODIES = withTable(t); BODY_STD = t.std; }
+
 /** Số đo của người mặc áo này. */
 export const sizeOf = (g: { sex: Sex; body: string; person?: Person }): BodySize => (g.person ? personSize(g.sex, g.person.size) : BODIES[g.sex][g.body] ?? BODIES[g.sex].M);
 /** Size phổ thông gần người này nhất, theo số lớn hơn giữa vòng ngực và vòng mông. */
 export function nearSize(sex: Sex, b: BodySize): string {
-  const at = (k: "chest" | "hip") => { const i = BODY_SIZES.findIndex((s, j) => j + 1 === BODY_SIZES.length || b[k] <= (BODIES[sex][s][k] + BODIES[sex][BODY_SIZES[j + 1]][k]) / 2); return i; };
+  const at = (k: "chest" | "hip") => { const i = BODY_SIZES.findIndex((s, j) => j + 1 === BODY_SIZES.length || b[k] <= (STD_BODIES[sex][s][k] + STD_BODIES[sex][BODY_SIZES[j + 1]][k]) / 2); return i; };
   return BODY_SIZES[Math.max(at("chest"), at("hip"))];
 }
 
@@ -95,7 +114,7 @@ function tape(r: ArrayLike<number>, o = 0): number {
 
 export function makeBody(sex: Sex, of: string | BodySize): Body {
   const S = SHAPE[sex], size = typeof of === "string" ? BODIES[sex][of] ?? BODIES[sex].M : of, l = size.height / S.ref;
-  const top = S.rings[0][0] * l, bottom = S.rings[S.rings.length - 1][0] * l, chestY = S.chest * l, hipY = S.hip * l, waistY = Math.min(chestY - 7 * l, Math.max(hipY + 10 * l, S.waist * (size.back / BODIES[sex].M.back)));
+  const top = S.rings[0][0] * l, bottom = S.rings[S.rings.length - 1][0] * l, chestY = S.chest * l, hipY = S.hip * l, waistY = Math.min(chestY - 7 * l, Math.max(hipY + 10 * l, S.waist * (size.back / STD_BODIES[sex].M.back)));
   const real = (y: number) => (y === S.waist ? waistY : y > S.waist ? (y > S.chest ? y * l : lerp(chestY, waistY, (y - S.chest) / (S.waist - S.chest))) : y > S.hip ? lerp(waistY, hipY, (y - S.waist) / (S.hip - S.waist)) : y * l);
   const st = S.rings.map((r): Ring => [real(r[0]), r[1], r[2], r[3], r[4], r[5]]), bumps = S.bumps.map(([d, y, sd, sy, h]) => [(d * Math.PI) / 180, real(y), (sd * Math.PI) / 180, sy * l, h]);
   const smooth = (y: number): Ring => {
@@ -120,7 +139,7 @@ export function makeBody(sex: Sex, of: string | BodySize): Body {
     });
   };
   const fit = (y: number, girth: number) => girth / tape(radii(y));
-  const kn = fit(2 * l, size.neck), kc = fit(chestY, size.chest), kw = fit(waistY, size.waist), kh = fit(hipY, size.hip), ks = size.shoulder / BODIES[sex].M.shoulder;
+  const kn = fit(2 * l, size.neck), kc = fit(chestY, size.chest), kw = fit(waistY, size.waist), kh = fit(hipY, size.hip), ks = size.shoulder / STD_BODIES[sex].M.shoulder;
   const marks: [number, number, number][] = [[top, kn, kn], [.5 * l, kn, kn], [-4 * l, ks, (kn + kc) / 2], [-9 * l, ks, kc], [chestY, kc, kc], [waistY, kw, kw], [hipY, kh, kh], [bottom, kh, kh]];
   const k = (y: number, j: 1 | 2) => { let i = 0; while (i + 2 < marks.length && marks[i + 1][0] > y) i++; const p = marks[i], q = marks[i + 1], t = clamp((p[0] - y) / (p[0] - q[0])); return lerp(p[j], q[j], t * t * (3 - 2 * t)); };
 

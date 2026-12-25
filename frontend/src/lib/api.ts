@@ -1,3 +1,5 @@
+import type { BodyTable } from "./garment/body";
+import type { Known } from "./garment/people";
 import type { StitchInfo } from "./knit/datStitch";
 import { FALLBACK_GAUGES } from "./knit/constants";
 import type { BackStyle, GaugeId, GaugeInfo, Motif, PieceId } from "./knit/types";
@@ -297,6 +299,14 @@ export type SizeRow = "body" | "polo" | "cuff";
 export type SizeTable = Record<SizeRow, Record<SizeId, number | null>>;
 export const getSizeTable = () => req<SizeTable>("/api/settings/sizes");
 export const setSizeTable = (table: SizeTable) => req<SizeTable>("/api/settings/sizes", { method: "PUT", body: JSON.stringify(table) });
+
+export const getBodyTable = () => req<BodyTable>("/api/settings/bodies");
+export const setBodyTable = (table: BodyTable) => req<BodyTable>("/api/settings/bodies", { method: "PUT", body: JSON.stringify(table) });
+
+export const getPeople = () => req<Known[]>("/api/settings/people");
+export const rememberPerson = (p: Known) => req<Known[]>("/api/settings/people", { method: "POST", body: JSON.stringify(p) });
+export const adoptPeople = (people: Known[]) => req<Known[]>("/api/settings/people/adopt", { method: "POST", body: JSON.stringify(people) });
+export const forgetPerson = (name: string) => req<Known[]>("/api/settings/people/forget", { method: "POST", body: JSON.stringify({ name }) });
 
 /* ---------------- Xuất ---------------- */
 export interface NeckCutIn { name: string; stitches: number }

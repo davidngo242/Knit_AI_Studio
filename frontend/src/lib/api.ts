@@ -134,6 +134,8 @@ export interface DesignIntent {
   provider: string; provider_label: string; fallback_reason: string | null;
   /** Kho họa tiết: khối được chọn, các khối gợi ý, họa tiết kho chưa có, nhãn tin cậy (có thể thiếu ở bộ luật trình duyệt). */
   block_id?: string | null; blocks?: BlockMatch[]; missing?: string[]; trust_label?: string | null;
+  /** Câu Bộ não cần hỏi lại, và cảnh báo dệt theo bộ kiểm lỗi chung (presets/check_rules.json). */
+  asks?: string[]; warnings?: { rule: string; level: "error" | "warning" | "info"; text: string }[];
 }
 export interface Advice { title: string; why: string; fix: string[]; machine_note: string | null; provider: string; provider_label: string; fallback_reason: string | null }
 export type IssueKind = "float" | "adjacent_tuck" | "row_colors" | "rib" | "bed_width" | "small_cluster" | "bmp_untested";

@@ -98,3 +98,7 @@ Spec A1, A3, B1, B2, B4, hướng dẫn trong app, `ky-thuat/04` và README đã
 | Tri thức kỹ thuật (bản đọc) | Trang Claude https://claude.ai/artifact/LtFeQDGpUvvMacxuMxH53u, dựng từ `docs/ky-thuat/*.md` (nguồn, Bộ não đọc); HTML không còn commit (David 22/12); dựng bằng `scripts/docs/build_ky_thuat_html.py`. Script chấm điểm ở `scripts/eval/` |
 | Kỹ thuật `.DAT`, máy xưởng | `docs/ky-thuat/`, `docs/g0/`, `docs/thong-so-may/`, `presets/machines.json` |
 | Đồng bộ Dash Knit | `scripts/dash/README.md` |
+
+## Thử trải nghiệm 1.000 lượt (25/12)
+
+Lượt giả lập bằng script trình duyệt, không phải người thật: 10 kiểu khách, thư viện tạm. Sửa: ảnh mẫu Áo 3D chụp khi áo còn đang may; lỗi ở bước Mô tả hoa văn khuất dưới thanh nút. Còn: góp ý giao diện chờ David chọn; chưa thử trên laptop thật.

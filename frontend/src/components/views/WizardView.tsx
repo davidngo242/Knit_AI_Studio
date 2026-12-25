@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import Icon from "../Icon";
 import InfoTip from "../InfoTip";
 import PieceFigure, { type Dim } from "../PieceFigure";
@@ -393,7 +393,9 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
   const okW = !!act && act.wcm >= 5 && act.wcm <= 90, okH = !!act && act.hcm >= 3 && act.hcm <= 90;
   const grid = actShape ? { W: actShape.widest, H: actShape.total_rows } : act && okW && okH ? gridSize(G, act.wcm, act.hcm) : null;
 
-  const errLine = (k: string) => (err(k) ? <p className="field-err" role="alert"><Icon n="alert" />{err(k)}</p> : null);
+  /* Lỗi nằm cuối bước, màn thấp thì khuất dưới thanh nút: cuộn tới để bấm Tiếp không giống như không có gì xảy ra. */
+  const showErr = useCallback((el: HTMLParagraphElement | null) => el?.scrollIntoView({ block: "center" }), []);
+  const errLine = (k: string) => (err(k) ? <p key={err(k)} ref={showErr} className="field-err" role="alert"><Icon n="alert" />{err(k)}</p> : null);
 
   return (
     <section className="view page">

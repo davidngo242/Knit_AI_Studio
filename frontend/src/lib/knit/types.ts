@@ -64,8 +64,8 @@ export interface Layers { bg: number; bands: { r0: number; r1: number; col: numb
 
 /** Một mảnh trong bộ: việc tính hình cho từng size. */
 export interface KitPart { id: string; n: string; piece: PieceId; gauge: GaugeId; reqs: ShapeReq[] }
-/** Hình mảnh do máy chủ tính từ số đo; giữ cả bộ để đổi size hoặc mở mảnh khác. neck: [hàng, kim trái, kim phải]. */
-export interface PieceShape { part: string; size: number; sizes: string[]; parts: KitPart[]; neck: number[][] }
+/** Hình mảnh do máy chủ tính từ số đo; giữ cả bộ để đổi size hoặc mở mảnh khác. neck: [hàng, kim trái, kim phải]; top: số hàng chừa đường may ở mép trên. */
+export interface PieceShape { part: string; size: number; sizes: string[]; parts: KitPart[]; neck: number[][]; top?: number }
 
 export interface DesignSpec {
   motif: Motif;

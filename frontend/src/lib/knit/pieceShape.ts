@@ -5,6 +5,7 @@ import { autoTuck, colorName, computeGrid, hex2, isTuck, stitchBase } from "./en
 import { handCells } from "./handwork";
 import { withAnchor } from "./motif";
 import { pinOf } from "./pins";
+import { SEAM, sameSeam, seamParts } from "./seam";
 import { BASE_SIZE, SIZES, gaugeOf, measOf, measValue, visibleParts, type Kit } from "./kit";
 import type { PartDef, ProductDef } from "./constants";
 import type { Doc, Edit, GaugeId, GaugeInfo, KitPart, PieceId, PieceShape, Project, Settings } from "./types";
@@ -26,12 +27,12 @@ export function shapeReq(kit: Kit | null, prod: ProductDef, pt: PartDef, body: G
     if (ah !== undefined) m.armhole_depth = ah;
     if (nw !== undefined) m.neck_width = nw;
     if (nd !== undefined) m[isFront ? "neck_depth_front" : "neck_depth_back"] = nd;
-    return { id, kind: isFront ? "front" : "back", preset_id: g, neck: pt.piece === "vneck" ? "v" : pt.piece === "uneck" ? "u" : "round", half, measurements: m };
+    return { id, kind: isFront ? "front" : "back", preset_id: g, neck: pt.piece === "vneck" ? "v" : pt.piece === "uneck" ? "u" : "round", half, measurements: m, seam: SEAM };
   }
   if (pt.piece === "sleeve") {
     const cap = v(pt, "cap") ?? 10; // "Dài tay" gồm cả mũ tay
     const top: Record<string, number> = g === "12G" ? { cap_top_width: Math.round(2 * w * CAP_TOP_12G * 10) / 10 } : {};
-    return { id, kind: "sleeve", preset_id: g, measurements: { sleeve_length: Math.round((h - cap) * 10) / 10, cap_height: cap, upper_arm_width: w, cuff_width: v(pt, "cw") ?? w * 0.6, cuff_height: HEM_CM, ...top } };
+    return { id, kind: "sleeve", preset_id: g, measurements: { sleeve_length: Math.round((h - cap) * 10) / 10, cap_height: cap, upper_arm_width: w, cuff_width: v(pt, "cw") ?? w * 0.6, cuff_height: HEM_CM, ...top }, seam: SEAM };
   }
   return { id, kind: "band", preset_id: g, width_cm: w, height_cm: h };
 }
@@ -46,7 +47,8 @@ export const kitShape = (parts: KitPart[], part: string): Omit<PieceShape, "neck
 export function editReq(parts: KitPart[], part: string, size: number, req: ShapeReq): KitPart[] {
   const old = parts.find((p) => p.id === part)!.reqs[size], isBody = (r: ShapeReq) => r.kind === "front" || r.kind === "back";
   const changed = Object.entries(req.measurements ?? {}).filter(([k, v]) => old.measurements?.[k] !== v && k !== "neck_depth_front" && k !== "neck_depth_back");
-  return parts.map((p) => ({ ...p, reqs: p.reqs.map((r, i) => {
+  const all = req.seam && !sameSeam(req.seam, old.seam) ? seamParts(parts, req.seam) : parts; // phần chừa là của cả bộ
+  return all.map((p) => ({ ...p, reqs: p.reqs.map((r, i) => {
     if (i !== size) return r;
     if (p.id === part) return req;
     return isBody(req) && isBody(r) && changed.length ? { ...r, measurements: { ...r.measurements, ...Object.fromEntries(changed) } } : r;
@@ -82,32 +84,37 @@ export function maskOf(out: Pick<ShapePieceOut, "widest" | "total_rows" | "profi
   });
 }
 
-type Frame = Pick<Project, "W" | "H" | "mask" | "ribN" | "inside" | "wcm" | "hcm"> & { neck: number[][] };
+type Frame = Pick<Project, "W" | "H" | "mask" | "ribN" | "inside" | "wcm" | "hcm"> & Pick<PieceShape, "neck" | "top">;
 export function frameOf(out: ShapePieceOut, G: GaugeInfo, rib: Project["rib"]): Frame {
   const mask = maskOf(out), H = out.total_rows, r1 = (v: number) => Math.round(v * 10) / 10;
   return {
     W: out.widest, H, mask, ribN: rib === "hem" ? out.hem_rows : 2, inside: out.stitches_total,
     wcm: r1(out.widest / G.npc), hcm: r1(H / G.rpc), neck: out.neck_line.map(([r, a, b]) => [H - 1 - r, a, b]),
+    ...(out.finished?.top ? { top: out.finished.top } : {}),
   };
 }
 
+/** Bộ mảnh kèm đường cổ và số hàng chừa ở vai của hình vừa tính. */
+const shapeOf = (shape: Omit<PieceShape, "neck">, { neck, top }: Pick<Frame, "neck" | "top">): PieceShape => ({ part: shape.part, size: shape.size, sizes: shape.sizes, parts: shape.parts, neck, ...(top ? { top } : {}) });
+
 /** Mảnh trơn đúng hình, sẵn để đặt hoa văn. */
 export function blankProject(o: { name: string; customer: string; gauge: GaugeInfo; piece: PieceId; rib: Project["rib"]; pal: string[]; out: ShapePieceOut; shape: Omit<PieceShape, "neck">; origin: string }): Project {
-  const { neck, ...f } = frameOf(o.out, o.gauge, o.rib);
+  const { neck, top, ...f } = frameOf(o.out, o.gauge, o.rib);
   const P: Project = {
     name: o.name, customer: o.customer, gauge: o.gauge.id, piece: o.piece, ...f, rib: o.rib,
     base: Array.from({ length: f.H }, () => new Array<number>(f.W).fill(0)),
-    rgb: o.pal.map(hex2), pal: o.pal, names: o.pal.map((h) => colorName(hex2(h))), sbase: [], origin: o.origin, motifs: [], shape: { ...o.shape, neck }, pins: pinOf(o.gauge),
+    rgb: o.pal.map(hex2), pal: o.pal, names: o.pal.map((h) => colorName(hex2(h))), sbase: [], origin: o.origin, motifs: [], shape: shapeOf(o.shape, { neck, top }), pins: pinOf(o.gauge),
   };
   P.sbase = stitchBase(P);
   return P;
 }
 
 /** Đặt mẫu đang vẽ lên hình mới (đổi size, đổi số đo): căn giữa ngang, giữ khoảng cách tới mép trên.
+ *  Mép trên là đỉnh vai sau khi may: phần chừa ở vai đổi thì hoa văn dời theo.
  *  Bo gấu giữ theo mép dưới, kể cả mũi sửa tay ở bo; phần mảnh rộng thêm được nối tiếp theo nhịp lặp của hoa văn nền (không có nhịp thì để màu nền).
  *  Mẫu đã chèn mũi bắt sợi tự động thì hàng nào đổi hình được chèn lại theo hình mới; mũi đặt tay được giữ. `dropped` = số mũi sửa tay nằm ngoài hình mới nên bị bỏ. */
 export function refit(P: Project, set: Settings, edits: Edit[], sedits: Edit[], out: ShapePieceOut, G: GaugeInfo, shape: Omit<PieceShape, "neck">): Pick<Doc, "P" | "edits" | "sedits"> & { dropped: number } {
-  const { neck, ...f } = frameOf(out, G, P.rib), dc = Math.floor((f.W - P.W) / 2);
+  const { neck, top: topNew, ...f } = frameOf(out, G, P.rib), dr = (topNew ?? 0) - (P.shape?.top ?? 0), dc = Math.floor((f.W - P.W) / 2);
   const ground = commonest(P);
   const hem = hemOf(P, ground), top = P.H - hem, dh = f.H - P.H;
   // Bo cổ dệt rời là bo 1×1 cả mảnh; máy chủ tính dải thẳng nên không trả số hàng bo
@@ -116,28 +123,29 @@ export function refit(P: Project, set: Settings, edits: Edit[], sedits: Edit[], 
   // Hàng đi theo mép dưới: mũi sửa tay ở bo gấu luôn đi cùng bo; màu sửa tay ở bo cũng vậy, trừ khi bo mang hình nền (hình giữ theo mép trên)
   const rib = P.rib === "hem" && !allRib ? P.ribN : 0, low = Math.max(hem, rib);
   const plainRib = P.base.slice(P.H - rib).every((row, i) => row.every((v, c) => v === ground || !P.mask[P.H - rib + i][c]));
-  const grows = f.mask.some((row, r) => r < f.H - hem && row.some((on, c) => on && !(r < top && P.mask[r]?.[c - dc])));
+  const grows = f.mask.some((row, r) => r < f.H - hem && row.some((on, c) => on && !(r - dr < top && P.mask[r - dr]?.[c - dc])));
   const steps = grows ? latticeOf(P, ground, top) : [];
   const base = f.mask.map((row, r) => row.map((on, c) => {
     const c0 = c - dc;
     if (!on) return -1;
     if (r >= f.H - hem) return P.mask[r - dh]?.[c0] ? P.base[r - dh][c0] : commonIn(P.base[r - dh], ground);
-    if (r < top && P.mask[r]?.[c0]) return P.base[r][c0];
-    const s = steps.find(([a, b]) => r + a < top && P.mask[r + a]?.[c0 + b]);
-    return s ? P.base[r + s[0]][c0 + s[1]] : ground;
+    const r0 = r - dr;
+    if (r0 < top && P.mask[r0]?.[c0]) return P.base[r0][c0];
+    const s = steps.find(([a, b]) => r0 + a < top && P.mask[r0 + a]?.[c0 + b]);
+    return s ? P.base[r0 + s[0]][c0 + s[1]] : ground;
   }));
   const move = (l: Edit[], foot: number) => l.flatMap((e): Edit[] => {
-    const under = e[0] >= P.H - foot, r = under ? e[0] + dh : e[0], c = e[1] + dc;
+    const under = e[0] >= P.H - foot, r = e[0] + (under ? dh : dr), c = e[1] + dc;
     if (!f.mask[r]?.[c] || (!under && r >= f.H - foot)) return []; // mảnh ngắn lại: mũi của thân không rơi xuống bo
     return [e[3] ? [r, c, e[2], 1] : [r, c, e[2]]];
   });
-  const P2: Project = { ...P, ...f, base, sbase: [], motifs: (P.motifs ?? []).map((m) => withAnchor(m, m.r, m.c + dc)), layers: dh ? undefined : P.layers, shape: { ...shape, neck }, pins: { ...P.pins, ...pinOf(G) } };
+  const P2: Project = { ...P, ...f, base, sbase: [], motifs: (P.motifs ?? []).map((m) => withAnchor(m, m.r + dr, m.c + dc)), layers: dh || dr ? undefined : P.layers, shape: shapeOf(shape, { neck, top: topNew }), pins: { ...P.pins, ...pinOf(G) } };
   P2.sbase = stitchBase(P2);
   const e2 = move(edits, plainRib ? low : hem), s2 = move(sedits, low);
   const auto = (e: Edit) => isTuck(e[2]) && !e[3];
   let s3 = s2;
   if (set.back !== "bag" && sedits.some(auto)) {
-    const rows = changedRows(P, P2, computeGrid(P, set, edits, []).m, computeGrid(P2, set, e2, []).m, P.H - low, dh, dc);
+    const rows = changedRows(P, P2, computeGrid(P, set, edits, []).m, computeGrid(P2, set, e2, []).m, P.H - low, dh, dc, dr);
     const kept = s2.filter((e) => !(auto(e) && rows.has(e[0])));
     s3 = [...kept, ...autoTuck(P2, set, e2, kept).filter((e) => rows.has(e[0]))];
   }
@@ -149,10 +157,10 @@ export function refit(P: Project, set: Settings, edits: Edit[], sedits: Edit[], 
 export function dress(P: Project, set: Settings, out: ShapePieceOut, G: GaugeInfo, shape: Omit<PieceShape, "neck">): Project {
   const motifs = (P.motifs ?? []).filter((m) => !m.hidden && m.rep !== "one" && (m.rep !== "orig" || (m.inst?.length ?? 0) > 1));
   const { P: N } = refit({ ...P, motifs }, set, [], [], out, G, shape);
-  const ground = commonest(P), hem = hemOf(P, ground), top = P.H - hem, dc = Math.floor((N.W - P.W) / 2), dh = N.H - P.H;
+  const ground = commonest(P), hem = hemOf(P, ground), top = P.H - hem, dc = Math.floor((N.W - P.W) / 2), dh = N.H - P.H, dr = (N.shape?.top ?? 0) - (P.shape?.top ?? 0);
   const at = tileOf(P, ground, top);
   const base = N.mask.map((row, r) => {
-    if (r < N.H - hem) return row.map((on, c) => (on ? at(r, c - dc) : -1));
+    if (r < N.H - hem) return row.map((on, c) => (on ? at(r - dr, c - dc) : -1));
     const src = P.base[r - dh], per = rowPeriod(src), mid = Math.floor((src.length - per) / 2); // viền chấm trên bo lặp theo nhịp riêng của hàng
     return row.map((on, c) => (on ? (per ? src[mid + mod(c - dc - mid, per)] : commonIn(src, ground)) : -1));
   });
@@ -200,10 +208,10 @@ function tileOf(P: Project, ground: number, top: number): (r: number, c: number)
 }
 
 /** Hàng của hình mới có màu, bề rộng hoặc mũi nền khác hàng cũ tương ứng (bo 1×1 dời lẻ kim thì đổi giường). */
-function changedRows(P: Project, P2: Project, m: number[][], m2: number[][], top: number, dh: number, dc: number): Set<number> {
+function changedRows(P: Project, P2: Project, m: number[][], m2: number[][], top: number, dh: number, dc: number, dr: number): Set<number> {
   const rows = new Set<number>(), from = Math.min(0, dc), to = Math.max(P2.W, P.W + dc);
   for (let r = 0; r < P2.H; r++) {
-    const r0 = r >= top + dh ? r - dh : r < top ? r : -1;
+    const r0 = r >= top + dh ? r - dh : r - dr < top ? r - dr : -1;
     for (let c = from; c < to; c++) {
       const v = m2[r][c] ?? -1;
       if (v !== (m[r0]?.[c - dc] ?? -1) || (v >= 0 && P2.sbase[r][c] !== P.sbase[r0][c - dc])) { rows.add(r); break; }

@@ -76,6 +76,8 @@ Chỉnh từng mảnh dệt trên hình vải. Làm lần lượt năm bước �
 
 Đổi số đo hoặc cỡ áo ở **Phiếu dệt**: bấm vào số trên hình mảnh áo, gõ số mới rồi bấm **Tính lại mảnh**.
 
+**Chừa đường may** (ở Phiếu dệt, hoặc Áo 3D › Cách dệt): phần vải mỗi cạnh nằm trong đường ráp, máy cộng thêm vào mảnh. Áo mới để sẵn 0,5 cm mỗi cạnh, là số tạm. **Bù ngang**, **Bù dọc** dệt to hơn số đo theo %, để trừ co.
+
 Chế độ **Cơ bản** đủ cho người mới. Chế độ **Chuyên sâu** hiện lưới số và cho sửa từng mũi bằng mã KnitPaint.
 
 ## Xuất xưởng {#xuat-xuong}

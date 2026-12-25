@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import Icon from "./Icon";
 import InfoTip from "./InfoTip";
 import PieceFigure, { DIM_OF, type Dim } from "./PieceFigure";
+import SeamBox from "./SeamBox";
 import SizeGrade from "./SizeGrade";
 import YarnBall from "./YarnBall";
 import { pct, shareOf } from "./YarnDock";
@@ -58,6 +59,8 @@ export default function PieceSheet(p: Props) {
         // eslint-disable-next-line @next/next/no-img-element
         : <figure className="sh-pic"><img src={thumbDataUrl(P, g, G, 220)} alt="" /><figcaption className="h"><span>{vn(P.hcm)}</span></figcaption><figcaption className="w"><span>{vn(P.wcm)}</span></figcaption></figure>}
       {err && <p className="field-err" role="alert"><Icon n="alert" />{err}</p>}
+
+      {req && (req.kind !== "band" || req.seam) && <div className="sh-sec"><SeamBox key={shape!.part + shape!.size} value={req.seam} busy={busy} onApply={(seam) => run(() => p.refit({ ...req, seam }))} /></div>}
 
       <section className="sh-sec sh-dens" aria-labelledby="sh-dens">
         <Swatch color={P.pal[ground]} wales={Math.round(G.npc * 10)} rows={Math.round(G.rpc * 10)} />

@@ -56,7 +56,7 @@ test("Áo lửng tay ngắn may theo người vẫn lửng, tay ngắn", () => {
 });
 
 test("Thêm size Đo riêng ở cuối, size cũ và size gốc giữ nguyên", async () => {
-  const g = tailored(), spec = await specOf(g), std = await specOf({ gauge: "12G" });
+  const g = tailored(), spec = await specOf(g), std = await specOf({ gauge: "12G", seam: g.seam });
   assert.deepEqual(spec.sizes, [...std.sizes, FIT_SIZE]);
   assert.equal(baseIndex(spec.sizes), baseIndex(std.sizes));
   assert.equal(baseIndex(["A", "B", "C", "D", FIT_SIZE]), baseIndex(["A", "B", "C", "D"]));

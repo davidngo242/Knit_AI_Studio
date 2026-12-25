@@ -38,9 +38,9 @@ async function shoot(name, marks) {
 }
 
 await go("ao-3d/nhanh/1", 9000);
-await shoot("bat-dau", [[nav("thu-vien")], [nav("tao-moi")], [nav("studio")], [nav("ao-3d")], [nav("xuat")], [nav("cai-dat")], [".rail-foot button.ghost"]]);
+await shoot("bat-dau", [[nav("thu-vien")], [nav("studio")], [nav("ao-3d")], [nav("xuat")], [nav("cai-dat")], [".rail-foot button.ghost"]]);
 await go("thu-vien", 4000);
-await shoot("thu-vien", [['input[type="search"], input[placeholder^="Tìm"]'], [btn("Đã dệt đạt"), true], [btn("Sửa từ mẫu đã dệt đạt") + ', a:has-text("Sửa từ mẫu đã dệt đạt")'], [btn("Nạp .DAT có sẵn") + ', label:has-text("Nạp .DAT có sẵn")'], [':is(button,a):text-is("Kho họa tiết")']]);
+await shoot("thu-vien", [['input[type="search"], input[placeholder^="Tìm"]'], [btn("Đã dệt đạt"), true], [btn("Tạo mẫu mới")], [':is(button,a):text-is("Kho họa tiết")']]);
 await go("tao-moi", 3000);
 await shoot("tao-mau", [['h2:has-text("Hôm nay làm gì?")', true], [btn("Tiếp tục")]]);
 await go("ao-3d", 8000);

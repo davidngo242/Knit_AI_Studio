@@ -2,6 +2,7 @@
    Kết quả là một áo 3D bình thường, nên mở tiếp được ở Áo 3D và Studio. Ở đây chỉ có phần tính, không có giao diện. */
 import { aiParse, drawMotif, getMotif, textCells, type DesignIntent, type DrawResult } from "@/lib/api";
 import { denoise } from "@/lib/knit/engine";
+import { SEAM } from "@/lib/knit/seam";
 import type { Motif } from "@/lib/knit/types";
 import { BUILTIN, GAP, motifOf, newId, newItem } from "./garment";
 import { motifFromBlock } from "./kho";
@@ -28,7 +29,7 @@ export const DRAWN = ["mèo", "gấu", "thỏ", "khủng long", "cá heo", "bư�
 
 export const freshQuick = (): Quick => ({
   v: 1, step: 1, src: "", ink: [...START.ink],
-  g: { v: 1, id: newId("ao"), name: "", size: "M", sex: "nu", body: "M", gauge: "12G", ground: START.ground, lib: {}, items: [] },
+  g: { v: 1, id: newId("ao"), name: "", size: "M", sex: "nu", body: "M", gauge: "12G", ground: START.ground, lib: {}, items: [], seam: SEAM },
 });
 /** Đã làm gì đó đáng giữ. */
 export const quickStarted = (q: Quick) => q.step > 1 || !!q.src || !!q.g.sid;

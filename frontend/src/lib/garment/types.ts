@@ -1,4 +1,5 @@
 /* Cái áo là bản gốc: hoa văn vector đặt bằng cm. Lưới mũi của từng mảnh được tính ra theo size và cỡ kim. */
+import type { Seam } from "@/lib/knit/seam";
 import type { BackStyle, Edit, GaugeId, Kept, KitPart, Pins } from "@/lib/knit/types";
 
 export type Pt = [number, number];
@@ -68,6 +69,8 @@ export interface Garment extends Kept {
   back?: BackStyle;
   items: Item[];
   lib: Record<string, VecMotif>;
+  /** Chừa đường may của cả áo; thiếu = không chừa (áo lưu trước 25/12/2026). */
+  seam?: Seam;
   /** Số đo lấy từ mẫu ở Studio; thiếu = bảng size mặc định của máy chủ. */
   spec?: GarmentSpec;
   /** Mật độ và ngưỡng của áo ở từng cỡ kim (lib/knit/pins.ts); thiếu = áo vừa vẽ khi chưa kết nối máy chủ. */

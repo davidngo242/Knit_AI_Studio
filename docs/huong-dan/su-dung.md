@@ -9,12 +9,11 @@ Bạn chọn áo, đặt hình, đổi màu, xem áo mặc trên người, rồi
 ![Các mục ở thanh bên](bat-dau.jpg)
 
 1. **Thư viện mẫu:** mẫu đã lưu của xưởng.
-2. **Tạo mẫu mới:** bốn bước, bắt đầu từ ảnh, mẫu cũ hoặc câu mô tả.
-3. **Studio:** chỉnh từng mảnh dệt trên lưới mũi.
-4. **Áo 3D:** làm áo trên ma nơ canh.
-5. **Xuất xưởng:** kiểm lần cuối và tải gói cho thợ máy.
-6. **Cài đặt:** kết nối AI, bảng size, số đo ma nơ canh, thư mục và máy.
-7. **Hướng dẫn:** mở popup này, đúng mục của màn đang xem.
+2. **Studio:** chỉnh từng mảnh dệt trên lưới mũi.
+3. **Áo 3D:** làm áo trên ma nơ canh.
+4. **Xuất xưởng:** kiểm lần cuối và tải gói cho thợ máy.
+5. **Cài đặt:** kết nối AI, bảng size, số đo ma nơ canh, thư mục và máy.
+6. **Hướng dẫn:** mở popup này, đúng mục của màn đang xem.
 
 ## Áo đầu tiên trong 5 phút {#ao-dau-tien}
 
@@ -32,10 +31,8 @@ Tìm lại mẫu cũ, sửa tiếp hoặc làm mẫu mới từ nó.
 ![Màn Thư viện mẫu](thu-vien.jpg)
 
 1. **Tìm kiếm:** theo tên mẫu, khách hàng hoặc thẻ. Bên cạnh là bộ lọc nguồn và cỡ kim.
-2. **Sửa từ mẫu đã dệt đạt:** cách an toàn nhất để ra mẫu mới.
-3. **Nạp .DAT có sẵn:** đưa file KnitPaint cũ vào. File gốc được giữ nguyên.
-4. **Tạo mẫu mới.**
-5. **Kho họa tiết:** hình cắt từ file cũ hoặc thêm từ ảnh.
+2. **Tạo mẫu mới:** bấm rồi chọn **Vẽ mới** (bốn bước, từ ảnh, mẫu cũ hoặc câu mô tả), **Từ mẫu đã dệt đạt** (cách an toàn nhất) hoặc **Nạp file .DAT** (đưa file KnitPaint cũ vào, file gốc giữ nguyên).
+3. **Kho họa tiết:** hình cắt từ file cũ hoặc thêm từ ảnh.
 
 Mỗi thẻ mẫu có nút **Mở**, **Biến tấu** và xóa. Xóa luôn hỏi lại trước.
 
@@ -78,6 +75,8 @@ Chỉnh từng mảnh dệt trên hình vải. Làm lần lượt năm bước �
 6. **Bảng của bước:** Bố trí là kệ **Thêm vào vải**, Cách dệt là **Phiếu dệt**, Kiểm tra là danh sách lỗi cần sửa.
 
 Đổi số đo hoặc cỡ áo ở **Phiếu dệt**: bấm vào số trên hình mảnh áo, gõ số mới rồi bấm **Tính lại mảnh**.
+
+**Chừa đường may** (ở Phiếu dệt, hoặc Áo 3D › Cách dệt): phần vải mỗi cạnh nằm trong đường ráp, máy cộng thêm vào mảnh. Áo mới để sẵn 0,5 cm mỗi cạnh, là số tạm. **Bù ngang**, **Bù dọc** dệt to hơn số đo theo %, để trừ co.
 
 Chế độ **Cơ bản** đủ cho người mới. Chế độ **Chuyên sâu** hiện lưới số và cho sửa từng mũi bằng mã KnitPaint.
 

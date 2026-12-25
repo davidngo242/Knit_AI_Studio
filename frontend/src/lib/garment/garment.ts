@@ -5,9 +5,10 @@ import { handCells } from "@/lib/knit/handwork";
 import { eachCell, renderMotif } from "@/lib/knit/motif";
 import { neckCuts, type NeckCut } from "@/lib/knit/neckCut";
 import { maskOf } from "@/lib/knit/pieceShape";
+import { SEAM } from "@/lib/knit/seam";
 import type { PlacedMotif, Project } from "@/lib/knit/types";
 import type { ShapePieceOut } from "@/lib/api";
-import type { PieceSet } from "./pieces";
+import { topOf, type PieceSet } from "./pieces";
 import type { Garment, Item, PieceKey, Pt, VecLayer, VecMotif } from "./types";
 
 const star = (n: number, R: number, r: number) => Array.from({ length: n * 2 }, (_, i): Pt => { const a = (i * Math.PI) / n - Math.PI / 2, q = i % 2 ? r : R; return [Math.cos(a) * q, Math.sin(a) * q]; });
@@ -34,6 +35,7 @@ export const newId = (p: string) => p + Date.now().toString(36) + (seq++).toStri
 export const motifOf = (g: Pick<Garment, "lib">, src: string): VecMotif | undefined => g.lib[src] ?? BUILTIN.find((m) => m.id === src);
 export const newItem = (src: string, o: Partial<Item> = {}): Item => ({ id: newId("i"), src, mode: "one", piece: "front", x: 0, y: 25, scale: 1, gap: GAP[src] ?? 1.1, grow: true, colors: [], ...o });
 export const freshGarment = (): Garment => ({
+  seam: SEAM,
   v: 1, id: newId("ao"), name: "Áo 3D", size: "M", sex: "nu", body: "M", gauge: "12G", ground: "#8e2430", lib: {},
   items: [newItem("sao", { mode: "band", y: 14, scale: 1.1 }), newItem("tram", { mode: "band", y: 20, scale: .6, gap: .3 })],
 });
@@ -130,23 +132,24 @@ export function ratios(set: PieceSet, piece: PieceKey, grow: boolean) {
 
 /** Tâm (cm từ mép trái, từ hàng trên cùng) của mọi bản trên một mảnh. */
 export function centers(it: Item, m: VecMotif, piece: PieceKey, set: PieceSet): { at: Pt[]; scale: number } {
-  const W = wales(set.out[piece], set);
+  const W = wales(set.out[piece], set), top = topOf(set, piece); // cm trên mảnh đem dệt, kể cả phần chừa đường may
   if (it.mode === "band") { // chạy vòng: giữ cỡ hoa văn, đổi số lần lặp để khớp ở đường may
     if (it.off?.includes(piece)) return { at: [], scale: it.scale };
-    const sleeve = piece === "sleeve", full = sleeve ? W : wales(set.out.front, set), cy = (sleeve ? set.m.cap_height : set.m.armhole_depth) + it.y;
+    const sleeve = piece === "sleeve", fin = set.out[sleeve ? piece : "front"].finished, full = fin ? fin.w / set.npc : sleeve ? W : wales(set.out.front, set), x0 = (fin?.dx ?? 0) / set.npc;
+    const cy = top + (sleeve ? set.m.cap_height : set.m.armhole_depth) + it.y, over = fin && it.gap <= 0 ? 1 : 0; // hình chạy liền thì vẽ cả vào phần chừa, may ăn ít hơn dự tính cũng không hở
     const n = Math.max(1, Math.round(full / (m.w * it.scale + it.gap))), pitch = full / n, at: Pt[] = [];
-    if (sleeve) { const k = Math.ceil(n / 2) + 1; for (let i = -k; i <= k; i++) at.push([W / 2 + i * pitch, cy]); } else for (let i = 0; i < n; i++) at.push([(i + .5) * pitch, cy]);
+    if (sleeve) { const k = Math.ceil(n / 2) + 1; for (let i = -k; i <= k; i++) at.push([W / 2 + i * pitch, cy]); } else for (let i = -over; i < n + over; i++) at.push([x0 + (i + .5) * pitch, cy]);
     return { at, scale: it.scale };
   }
   if (it.piece !== piece) return { at: [], scale: it.scale };
-  const q = ratios(set, piece, it.grow), x = W / 2 + it.x * q.x, y = it.y * q.y;
+  const q = ratios(set, piece, it.grow), x = W / 2 + it.x * q.x, y = top + it.y * q.y;
   return { at: (it.inst ?? [[0, 0]]).map(([dx, dy]): Pt => [x + dx * q.x, y + dy * q.y]), scale: it.scale * q.k };
 }
 
 /** Độ cao (cm dưới nách) còn trống cho một vòng hoa văn mới, để hình mới không đè hình đang có. */
 export function freeBand(g: Garment, m: VecMotif, scale: number, set: PieceSet): number {
-  const o = set.out.front, hits = motifsOf(g, "front", set).hits, half = (m.h * scale) / 2, end = (o.total_rows - o.hem_rows) / set.rpc - set.m.armhole_depth - half - .5;
-  for (let y = 4; y <= end; y++) if (hits.every((h) => Math.abs(h.y - set.m.armhole_depth - y) > h.h / 2 + half + .6)) return y;
+  const o = set.out.front, hits = motifsOf(g, "front", set).hits, half = (m.h * scale) / 2, top = topOf(set, "front"), end = (o.total_rows - o.hem_rows) / set.rpc - top - set.m.armhole_depth - half - .5;
+  for (let y = 4; y <= end; y++) if (hits.every((h) => Math.abs(h.y - top - set.m.armhole_depth - y) > h.h / 2 + half + .6)) return y;
   return 4;
 }
 

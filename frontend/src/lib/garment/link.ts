@@ -11,7 +11,8 @@ import { fromStudio, keyOf, lean, type Import } from "./bridge";
 import { collarDoc, pieceDoc, type PartKey } from "./fabric";
 import { backNeck, withFit } from "./fit";
 import { gridKey, paintMotifs, strayHand } from "./garment";
-import { COLLAR, defaultSpec, loadSet, neckOf, regauge, specOfShape, withCollar, withNeck } from "./pieces";
+import { COLLAR, defaultSpec, loadSet, neckOf, partOf, regauge, specOfShape, withCollar, withNeck } from "./pieces";
+import { seamParts } from "@/lib/knit/seam";
 import type { Garment, GarmentSpec } from "./types";
 
 type T = (s: string) => string;
@@ -20,7 +21,10 @@ const synced = new WeakMap<Doc, number>();
 export const isSynced = (d: Doc) => synced.has(d);
 export const hemOnly = (d: Doc) => synced.get(d) ?? 0;
 
-export const specOf = async (g: Pick<Garment, "spec" | "gauge" | "neck" | "fit">): Promise<GarmentSpec> => backNeck(await withNeck(withFit(g.spec ? regauge(g.spec, g.gauge) : await defaultSpec(g.gauge), g.fit), g.neck?.kind), g.fit);
+export const specOf = async (g: Pick<Garment, "spec" | "gauge" | "neck" | "fit" | "seam">): Promise<GarmentSpec> => {
+  const spec = backNeck(await withNeck(withFit(g.spec ? regauge(g.spec, g.gauge) : await defaultSpec(g.gauge), g.fit), g.neck?.kind), g.fit);
+  return g.seam ? { ...spec, parts: seamParts(spec.parts, g.seam) } : spec;
+};
 
 /** Mảnh này của bộ là mảnh nào của áo 3D; null = áo không giữ (bo tay, nẹp, nửa thân...). */
 export function wornPart(part: KitPart, size: number): PartKey | null {
@@ -111,9 +115,11 @@ export async function sendPiece(doc: Doc, into: Garment | null, G: GaugeInfo, t:
   if (o.widest !== P.W || o.total_rows !== P.H) throw new Error(t("Hình mảnh không còn khớp số đo hiện tại. Vào thẻ Mảnh, bấm tính lại rồi thử lại."));
   const res = fromStudio(doc, set, into, t);
   // Số đo vẫn như lúc áo gửi sang (bảng mặc định hoặc số riêng, cộng kiểu cổ) thì áo giữ nguyên cách ghi cũ
-  const was = P.garment, now = JSON.stringify(spec.parts), same = async (g: Pick<Garment, "spec" | "neck" | "fit">) => JSON.stringify((await specOf({ ...g, gauge: P.gauge })).parts) === now;
+  const seam = partOf(spec, "front")!.reqs[P.shape!.size].seam; // phần chừa là mục riêng của áo, sửa nó không phải là sửa số đo
+  if (seam) res.garment.seam = seam; else delete res.garment.seam;
+  const was = P.garment && { ...P.garment, seam }, now = JSON.stringify(spec.parts), same = async (g: Pick<Garment, "spec" | "neck" | "fit" | "seam">) => JSON.stringify((await specOf({ ...g, gauge: P.gauge })).parts) === now;
   if ((was?.neck?.kind || was?.fit) && await same(was)) Object.assign(res.garment, { spec: was.spec, fit: was.fit, ...(was.neck?.kind ? { neck: { ...res.garment.neck, kind: was.neck.kind } } : {}) });
-  else if (await same({})) { res.garment.fit = undefined; res.garment.spec = undefined; plainNeck(res.garment); }
+  else if (await same({ seam })) { res.garment.fit = undefined; res.garment.spec = undefined; plainNeck(res.garment); }
   else { res.garment.fit = undefined; plainNeck(res.garment); } // số đo đã sửa ở Studio: kiểu cổ theo số đo đó
   // Mẫu vẽ từ Studio: nhớ áo, chưa có hoa văn nào "đã gửi" để so
   const d: Doc = P.garment ? { ...doc } : { ...doc, P: { ...P, garment: { ...res.garment, items: [], stitch: undefined } } };

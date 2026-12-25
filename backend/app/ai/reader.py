@@ -206,6 +206,8 @@ def _figures(s: str, accented: bool) -> list[tuple[str, int, int]]:
             part = " ".join(w for w, *_ in ws[i:i + n])
             if part not in names or not glued(i, n):
                 continue
+            if part.endswith((" bông", " bong")) and i + n < len(ws) and ws[i + n][0] in ("tuyết", "tuyet"):
+                continue  # "bo gấu bông tuyết" là bo gấu có bông tuyết
             before = ws[i - 1][0] if i and glued(i - 1, 2) else ""
             if not accented and n > 1 and len(part) < 7 and before not in cues and not part.startswith("con "):
                 continue  # "co le" không dấu là có lẻ, không phải cờ lê
@@ -235,7 +237,7 @@ def _figures(s: str, accented: bool) -> list[tuple[str, int, int]]:
         while a and ws[a - 1][0] in cues and glued(a - 1, 2) and not (a > 1 and rules.strip_accents(ws[a - 2][0]) in ("nguc", "ben", "phia")):  # "ngực trái quả dâu"
             a -= 1
         name = re.sub(r"^(?:con|chú|cái|chiếc|ông)\s+", "", name)
-        name = SHORT.get(name, name)
+        name = SHORT.get(name, re.sub(r"^(cây thông|cay thong) noel$", r"\1", name))
         out.append((re.sub(r"^bông (?=(?:" + "|".join(SPECIES) + r")$)", "hoa ", name), ws[a][1], ws[i + hit[1] - 1][2]))
         i += hit[1]
     return out

@@ -398,7 +398,7 @@ def _run(s: str, accented: bool, steps: list | None = None) -> str:
 
 _QUOTE = "[\"“”'‘’«](.+?)[\"“”'‘’»]"
 _TITLE = rf"(?<=chữ |tên |ogo |chu |ten )(?![VU](?!\w))[{rules.UPPER}][\w&]*(?:\.\w+)*(?: [{rules.UPPER}0-9][\w&]*(?:\.\w+)*)*"  # "chữ Hà Nội 1954"
-_CAPS = rf"(?<!\w)(?!(?:KHÔNG|KHONG|KO|ĐỪNG|NOT|NO|GG|CM|NM|QC|KCS|OK|HD|SL|VIP|ASAP|PO|MS|DAT|BMP|KP)(?!\w))[{rules.UPPER}]{{2,}}(?!\w)(?: (?:[{rules.UPPER}]{{2,}}|\d+[{rules.UPPER}]?)(?!\w)(?!\s*(?:màu|mau|cm|cái|x\d|%)))*"
+_CAPS = rf"(?<!\w)(?!(?:(?<!chữ )(?<!logo )(?<!chu )(?:POLO|NOEL)|KHÔNG|KHONG|KO|ĐỪNG|NOT|NO|GG|CM|NM|QC|KCS|OK|HD|SL|VIP|ASAP|PO|MS|DAT|BMP|KP)(?!\w))[{rules.UPPER}]{{2,}}(?!\w)(?: (?:[{rules.UPPER}]{{2,}}|\d+[{rules.UPPER}]?)(?!\w)(?!\s*(?:màu|mau|cm|cái|x\d|%)))*"
 
 
 def _mask(raw: str) -> tuple[str, list[str]]:
@@ -447,8 +447,15 @@ def understand(text: str, whole: bool = False) -> tuple[str, "reader.Reading"]:
 
 
 def prepare(text: str) -> str:
-    """Câu đã viết lại bằng từ bộ luật hiểu. Câu bộ luật vốn hiểu được thì giữ nguyên."""
-    return understand(text)[0] or text
+    """Câu đã viết lại bằng từ bộ luật hiểu, chỉ qua các bước thay chữ (không đọc theo lượt nói như ``understand``).
+
+    Câu bộ luật vốn hiểu được thì giữ nguyên. Tab Bộ não AI trên Dash Knit chạy đúng hàm này bằng JavaScript."""
+    raw = _l_n(_telex(unicodedata.normalize("NFC", text)))
+    accented = bool(rules.VN_MARKS.search(raw.lower()))
+    s, kept = _mask(raw)
+    if len(kept) > 0xFF:
+        return raw
+    return " ".join(_unmask(_run(_typos(s, accented), accented, STEPS), kept).split()) or text
 
 
 # ---------------- câu không xin hoa văn ----------------

@@ -36,7 +36,7 @@ def machine() -> dict[str, dict]:
 CARRIERS = 8       # số cò của máy ảo xưởng (engine/dat_check.Limits.max_carrier)
 _N = r"(\d+(?:[.,]\d+)?)"
 _WORDS = {"mot": 1, "hai": 2, "ba": 3, "bon": 4, "tu": 4, "nam": 5, "sau": 6, "bay": 7, "tam": 8, "chin": 9, "muoi": 10}
-_NOT = r"(?:khoi|khong|ko|k|hong|dung|chang|boo|chua|tranh|chu dung|cho dung)"
+_NOT = r"(?:khoi|khong|ko|k|dung|chang|boo|chua|tranh|chu dung|cho dung)"
 
 # Mẫu từ, so trên câu không dấu
 K: dict[str, str] = {

@@ -57,6 +57,13 @@ export const HELP: Record<Route, { t: string; p: string; c: string[]; ai: string
     ai: ["Không có AI ở màn này."],
     o: ["Chưa có bảng thật của xưởng.", "Tính dáng & nhảy size (số đo) chưa dùng bảng này."],
   },
+  "ma-no-canh": {
+    t: "Cài đặt › Số đo ma nơ canh",
+    p: "Chọn chuẩn số đo người cho size Phổ thông ở Áo 3D.",
+    c: ["Chọn Việt Nam, Châu Âu hoặc Nhật", "Sửa từng số, hoặc về số chuẩn"],
+    ai: [],
+    o: ["Chỉ đổi dáng ma nơ canh, không đổi mảnh dệt"],
+  },
   "thu-muc": {
     t: "Cài đặt › Thư mục và máy",
     p: "Nơi lưu thư viện mẫu và máy dệt mặc định.",

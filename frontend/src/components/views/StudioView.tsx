@@ -8,20 +8,20 @@ import CodePalette, { StitchLegend } from "../CodePalette";
 import CommandsPanel from "../CommandsPanel";
 import MotifPanel from "../MotifPanel";
 import ParamField from "../ParamField";
-import PiecePanel from "../PiecePanel";
+import PieceSheet from "../PieceSheet";
 import PieceRail, { sourceFor } from "../PieceRail";
-import MotifShelf from "../MotifShelf";
 import Pop from "../Pop";
 import StampSwatch from "../StampSwatch";
+import ViewPicker, { type View } from "../ViewPicker";
 import YarnBall from "../YarnBall";
-import { go, hhmm, startNewWizard, useApp, vn } from "../store";
+import YarnDock from "../YarnDock";
+import { go, hhmm, startNewWizard, useApp } from "../store";
 import { planOfDoc, useServerCheck } from "../useServerCheck";
 import { aiExplain, type Advice, errorText, listProjects, shapePieces, updateProject, type ShapePieceOut, type ProjectSummary, type ShapeReq } from "@/lib/api";
 import type { PartKey } from "@/lib/garment/fabric";
 import { isSaved } from "@/lib/garment/kho";
 import { AUTO_TUCK_LABEL, CODES, pieceOf, stitchNameT } from "@/lib/knit/constants";
 import { floodFill, lineCells } from "@/lib/knit/paint";
-import { OPTION_LINES } from "@/lib/knit/stitchCodes";
 import { stitchSymbol } from "@/lib/knit/stitchSymbol";
 import { autoTuck, colorName, computeGrid, fixTucks, hex2, isRibRow, retuck } from "@/lib/knit/engine";
 import { byHand, gone, handCells, overNote, say } from "@/lib/knit/handwork";
@@ -33,13 +33,14 @@ import { historyShelf, type PieceHistory } from "@/lib/knit/pieceHistory";
 import { claimProject } from "@/lib/knit/lock";
 import { editReq, lostCells, noDensity, refit } from "@/lib/knit/pieceShape";
 import { densityOf, pinDiff, pinned } from "@/lib/knit/pins";
-import { neckCut, neckGuide } from "@/lib/knit/render";
-import { woolCell, woolDetail, woolSheet, woolTo } from "@/lib/knit/wool";
+import { neckCut, neckGuide, thumbDataUrl } from "@/lib/knit/render";
+import { paintTiles } from "@/lib/knit/tiles";
+import { woolAll, woolCell, woolDetail, woolSheet, woolTo } from "@/lib/knit/wool";
 import { defaultRatio, openDoc, saveDoc, settle } from "@/lib/knit/docio";
 import { StaleError } from "@/lib/knit/keep";
 import { type Area, type Lock, type Step, NO_LOCK, applyCommands, diffEdits, planCommands, toCanvas } from "@/lib/knit/commands";
 import { shiftLines } from "@/lib/knit/lines";
-import { originText, tvi, useLang } from "@/lib/i18n";
+import { tvi, useLang } from "@/lib/i18n";
 import { checkGrid, rowNo, type Issue, type Level } from "@/lib/knit/checks";
 import { belowNeck, neckCutsOf } from "@/lib/knit/neckCut";
 import { mergeServer } from "@/lib/knit/serverIssues";
@@ -56,34 +57,28 @@ const ZLEVELS = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 7.5, 10, 12.5, 15, 20, 24];
 const zpct = (z: number) => Math.round((z / Z100) * 100);
 const zstep = (z: number, dir: 1 | -1) => dir > 0 ? ZLEVELS.find((l) => l > z + 0.01) ?? ZMAX : [...ZLEVELS].reverse().find((l) => l < z - 0.01) ?? ZMIN;
 type Mode = "basic" | "expert";
-type View = "grid" | "wool" | "stitch" | "float" | "split";
 type Tool = "move" | "pen" | "bucket" | "pick" | "hand" | "stamp" | "sel";
-type Tab = "motif" | "piece" | "quick" | "cfg" | "ai" | "prop" | "cmd";
+type Tab = "motif" | "quick" | "cfg" | "ai" | "cmd";
 /* Studio theo 5 bước (bản vẽ 21/12, David: "không biết phải làm gì trước gì sau"): mỗi bước chỉ hiện bảng và công cụ cần cho bước đó. */
 type SStep = 1 | 2 | 3 | 4 | 5;
+/* Mỗi bước một việc, một bảng; `sub` là tên bảng. Chỉ bước Cách dệt ở Chuyên sâu có thêm bảng Lệnh. */
 const SSTEPS: { n: SStep; t: string; sub: string; tabs: Tab[]; tools: Tool[]; xtools?: Tool[] }[] = [
-  { n: 1, t: "Họa tiết", sub: "Màu và nét vẽ", tabs: ["quick", "motif"], tools: ["pen", "bucket", "pick", "hand", "stamp"] },
-  { n: 2, t: "Bố trí", sub: "Thêm hoa văn, đặt chỗ, chỉnh to nhỏ", tabs: ["motif", "piece"], tools: ["move", "hand", "stamp"] },
-  { n: 3, t: "Cách dệt", sub: "Thông số đã điền sẵn", tabs: ["cfg", "prop", "cmd"], tools: ["hand", "pick"], xtools: ["pen", "bucket", "sel"] },
-  { n: 4, t: "Kiểm tra", sub: "Kết quả kiểm", tabs: ["ai", "prop"], tools: ["hand"], xtools: ["pick"] },
+  { n: 1, t: "Họa tiết", sub: "Màu và nét vẽ", tabs: ["quick"], tools: ["pen", "bucket", "pick", "hand", "stamp"] },
+  { n: 2, t: "Bố trí", sub: "Thêm vào vải", tabs: ["motif"], tools: ["move", "hand", "stamp"] },
+  { n: 3, t: "Cách dệt", sub: "Phiếu dệt", tabs: ["cfg", "cmd"], tools: ["hand", "pick"], xtools: ["pen", "bucket", "sel"] },
+  { n: 4, t: "Kiểm tra", sub: "Kết quả kiểm", tabs: ["ai"], tools: ["hand"], xtools: ["pick"] },
   { n: 5, t: "Xuất xưởng", sub: "Kiểm lần cuối và tải gói cho xưởng", tabs: [], tools: [] },
 ];
-/* Cơ bản: bỏ bảng dành cho thợ (từng mũi, lệnh) và bảng Hoa văn ở bước 1 (đã có ở bước 2), để mỗi bước chỉ còn một việc. */
-const tabsOf = (n: SStep, md: Mode, shape: boolean): Tab[] => SSTEPS[n - 1].tabs.filter((x) => (x !== "piece" || shape) && (md === "expert" || (x !== "cmd" && x !== "prop" && !(n === 1 && x === "motif"))));
+const tabsOf = (n: SStep, md: Mode): Tab[] => SSTEPS[n - 1].tabs.filter((x) => md === "expert" || x !== "cmd");
 const toolsOf = (n: SStep, md: Mode): Tool[] => { const st = SSTEPS[n - 1]; return md === "expert" && st.xtools ? [...st.tools, ...st.xtools] : st.tools; };
 const TN: Record<Tool, string> = { move: "Chọn hoa văn", pen: "Bút chấm", bucket: "Tô vùng", pick: "Hút màu/mũi", hand: "Kéo khung nhìn", stamp: "Mẫu con", sel: "Chọn vùng" };
 /* tên ngắn dưới biểu tượng công cụ */
 const TS: Record<Tool, string> = { move: "Chọn", pen: "Vẽ", bucket: "Tô", pick: "Lấy màu", hand: "Kéo", stamp: "Mẫu", sel: "Vùng" };
-/* Mỗi kiểu xem có một hình nhỏ (d = nét vẽ trong khung 24×24) */
-const VIEWS: [View, string, string][] = [
-  ["wool", "Vân sợi", "M4 5l4 5 4-5 4 5 4-5M4 10.5l4 5 4-5 4 5 4-5M4 16l4 5 4-5 4 5 4-5"], ["grid", "Lưới màu", "M4 4h16v16H4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"],
-  ["stitch", "Lớp mũi", "M4 5l3 5 3-5M14 8h6M4 17h6M14 14l3 5 3-5"], ["float", "Sợi dài", "M3 8c4 0 3 6 7 6h4c4 0 3-6 7-6M4 19h16"], ["split", "Song song", "M4 4h7v16H4zM13 4h7v16h-7z"],
-];
 /* Màu len hay dùng khi thêm một sợi mới */
 const YARNS = ["#f2ead9", "#d8c3a0", "#a06a43", "#6f7f5a", "#2f5d4c", "#26406b", "#7ea3bf", "#a3243b", "#d98c8c", "#e0a63a", "#8d8b88", "#1f1d1c"];
 const yarnName = (hex: string) => colorName(hex2(hex));
-/** Bảng sửa mở sẵn ở bước mà nội dung chính nằm trong bảng (Cách dệt, Kiểm tra) và ở Chuyên sâu; hai bước vẽ thì đợi chọn một thứ. */
-const panelOpen = (n: SStep, md: Mode) => md === "expert" || n > 2;
+/** Bảng bên mở sẵn khi việc chính của bước nằm trong bảng; bước vẽ thì nhường chỗ cho vải. */
+const panelOpen = (n: SStep, md: Mode) => md === "expert" || n > 1;
 type Snap = Pick<Doc, "P" | "set" | "edits" | "sedits">;
 /* k: e = màu, s = mũi, b = cả hai (n màu + ns mũi), snap = lệnh đổi kích thước (lưu trạng thái trước/sau) */
 interface Hist { k: "e" | "s" | "b" | "snap"; n: number; ns?: number; prev?: Snap; next?: Snap }
@@ -114,8 +109,6 @@ const PIECE_HIST = historyShelf<Hist, Redo>();
 const BACK = new Map<number, PieceHistory<Hist, Redo>>();
 /* Mảnh vừa dựng, người dùng chưa đụng tới: rời đi thì không cần lưu, mở lại dựng được y vậy. */
 const FRESH = new WeakSet<Project>();
-
-const ViewIcon = ({ d }: { d: string }) => <svg className="i" viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
 
 function Empty() {
   const app = useApp();
@@ -175,12 +168,16 @@ function Studio() {
   const [rclosed, setRclosed] = useState(() => !panelOpen(sstep, mode));
   /** Vừa chọn một hoa văn: mở bảng sửa (màn hẹp thì bảng đè lên vải nên để người dùng tự mở). */
   const showEdit = () => { if (window.innerWidth > 900) setRclosed(false); };
+  /** Màn hẹp: bảng che vải, nên vừa chọn thứ để đặt thì cất bảng cho thấy vải. */
+  const seeCloth = () => { if (window.innerWidth <= 900) setRclosed(true); };
   const dropEdit = () => { if (!panelOpen(sstep, mode)) setRclosed(true); };
   const [drag, setDrag] = useState(false); // đang kéo một mẫu con: vùng thả sáng lên, bảng Thêm tự ẩn
   /* Bước Kiểm tra: mục đang mở (undefined = mở sẵn mục đầu cần xem, null = người dùng đã đóng) và vùng đang xem của mục đó. */
   const [openKey, setOpenKey] = useState<string | null | undefined>(undefined);
   const [regAt, setRegAt] = useState(0);
   const [hover, setHover] = useState<[number, number] | null>(null);
+  const [hit, setHit] = useState(0); // số lần vừa lấy màu: đổi thì cuộn len nảy lên
+  const drawWith = useRef<Tool>("pen"); // lấy màu xong thì quay về Vẽ hoặc Tô đang dùng dở
   // Thông báo lưu kèm ngôn ngữ lúc báo: đổi Việt/Anh thì câu cũ tự ẩn thay vì hiện sai ngôn ngữ (AG-101)
   const [said, setSaid] = useState({ lang, text: "" });
   const setStatus = (text: string) => setSaid({ lang, text });
@@ -396,7 +393,7 @@ function Studio() {
     // khối nhỏ phóng nguyên lần cho dễ thấy (khoảng 6 cm), không méo nét
     const n = Math.max(1, Math.round((6 * G.npc) / m0.w)), mo = resize(m0, m0.w * n, m0.h * n);
     putMotif({ ...mo, c: Math.floor((W - mo.w) / 2), r: Math.max(0, Math.min(H - mo.h, r0)) });
-    toMove(); showEdit();
+    toMove(); showEdit(); seeCloth();
   };
   const dupMotif = () => { if (moCur) putMotif({ ...withAnchor(moCur, Math.min(H - 3, moCur.r + 4), Math.min(W - 3, moCur.c + moCur.w + 2)), id: newMotifId(), name: moCur.name, hidden: false }); };
   const addColor = (hex: string) => {
@@ -494,6 +491,7 @@ function Studio() {
     if (!got) return;
     const { note, ...next } = got;
     if ((app.dirty || !doc.serverId) && !(await save())) throw new Error(t("Chưa lưu được bản đang mở nên chưa chuyển."));
+    STEP_MEM.set(keyOf(next.P), [sstep, smax]); LOOK_MEM.set(keyOf(next.P), [mode, view]); // đứng nguyên ở bước đang làm
     app.setDoc({ ...doc, ...next, serverId: null, status: "Nháp" });
     app.setDirty(true); app.setSavedAt(null);
     if (note) app.toast(note);
@@ -617,7 +615,7 @@ function Studio() {
     c.style.imageRendering = wool || (z < CELL && view !== "grid") ? "auto" : "";
     const o = ov.current!; o.width = W * CELL; o.height = H * ch; o.style.width = c.style.width; o.style.height = c.style.height;
     const hatch = cbg === "dark" ? "#322f2c" : "#d9d5ce";
-    const symbol = (t: number, x: number, y: number) => {
+    const symbol = (ctx: CanvasRenderingContext2D, t: number, x: number, y: number) => {
       const sym = stitchSymbol(t);
       const cx = x + CELL / 2, cy = y + ch / 2;
       if (mode === "expert" && CODES[t]) { ctx.fillStyle = CODES[t][1]; ctx.globalAlpha = 0.55; ctx.fillRect(x, y, CELL, ch); ctx.globalAlpha = 1; }
@@ -646,16 +644,19 @@ function Studio() {
       ctx.stroke(); ctx.lineWidth = 1;
     };
     if (wool) {
-      for (let r = 0; r < H; r++) for (let q = 0; q < W; q++) if (!was || was.g.m[r][q] !== g.m[r][q] || was.g.S[r][q] !== g.S[r][q]) woolCell(ctx, woolWas.current!.sheet, P, g, r, q);
+      const sheet = woolWas.current!.sheet;
+      if (!was) woolAll(ctx, sheet, P, g);
+      else for (let r = 0; r < H; r++) for (let q = 0; q < W; q++) if (was.g.m[r][q] !== g.m[r][q] || was.g.S[r][q] !== g.S[r][q]) woolCell(ctx, sheet, P, g, r, q);
       if (mode === "basic") neckCut(ctx, P, cw, rh); // cổ đã cắt: thấy nền bày vải phía sau
-    } else for (let r = 0; r < H; r++) for (let c2 = 0; c2 < W; c2++) {
-      const x = c2 * CELL, y = r * ch, v = g.m[r][c2];
-      if (v < 0 && mode === "basic") continue; // Cơ bản: ngoài hình mảnh để trống, thấy đúng dáng miếng vải
-      if (v < 0) { ctx.fillStyle = hatch; ctx.fillRect(x, y, CELL, ch); if (z < 4) continue; ctx.strokeStyle = "rgba(120,130,150,.22)"; ctx.beginPath(); ctx.moveTo(x, y + ch); ctx.lineTo(x + CELL, y); ctx.stroke(); continue; }
-      ctx.fillStyle = P.pal[v]; ctx.fillRect(x, y, CELL, ch);
-      if (view === "stitch") { ctx.fillStyle = "rgba(255,255,255,.62)"; ctx.fillRect(x, y, CELL, ch); symbol(g.S[r][c2], x, y); }
-      else if (z >= 4) { ctx.strokeStyle = "rgba(0,0,0,.12)"; ctx.strokeRect(x + 0.5, y + 0.5, CELL - 1, ch - 1); }
-    }
+    } else paintTiles(ctx, W, H, CELL, ch,
+      (r, c2) => { const v = g.m[r][c2]; return v < 0 ? (mode === "basic" ? -1 : -2) : (view === "stitch" ? g.S[r][c2] * 256 : 0) + v; },
+      (ctx, r, c2) => {
+        const v = g.m[r][c2];
+        if (v < 0) { ctx.fillStyle = hatch; ctx.fillRect(0, 0, CELL, ch); if (z < 4) return; ctx.strokeStyle = "rgba(120,130,150,.22)"; ctx.beginPath(); ctx.moveTo(0, ch); ctx.lineTo(CELL, 0); ctx.stroke(); return; }
+        ctx.fillStyle = P.pal[v]; ctx.fillRect(0, 0, CELL, ch);
+        if (view === "stitch") { ctx.fillStyle = "rgba(255,255,255,.62)"; ctx.fillRect(0, 0, CELL, ch); symbol(ctx, g.S[r][c2], 0, 0); }
+        else if (z >= 4) { ctx.strokeStyle = "rgba(0,0,0,.12)"; ctx.strokeRect(0.5, 0.5, CELL - 1, ch - 1); }
+      }); // Cơ bản: ngoài hình mảnh để trống, thấy đúng dáng miếng vải
     if (view === "float") {
       ctx.globalCompositeOperation = "source-atop"; ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.fillRect(0, 0, c.width, c.height); ctx.globalCompositeOperation = "source-over";
       for (const s of g.list) { ctx.fillStyle = "rgba(235,40,30,.92)"; ctx.fillRect(s[1] * CELL, s[0] * ch, (s[2] - s[1] + 1) * CELL, ch); }
@@ -821,13 +822,14 @@ function Studio() {
   }, []);
 
   const stepTools = (n: SStep, md: Mode = mode): Tool[] => toolsOf(n, md);
+  const has = (tl: Tool) => stepTools(sstep).includes(tl);
   const goStep = (n: SStep, unlock = false) => {
     if (n === 5) { setSmax(5); go("xuat"); return; }
     if (n > smax && !unlock) return;
     if (unlock && n > smax) setSmax(n);
     setSstepS(n);
-    if (window.innerWidth > 900) setRclosed(!panelOpen(n, mode) && !(n === 2 && moCur));
-    const tabs = tabsOf(n, mode, !!P.shape);
+    if (window.innerWidth > 900) setRclosed(!panelOpen(n, mode));
+    const tabs = tabsOf(n, mode);
     if (!tabs.includes(tab)) setTab(tabs[0]);
     const tl = stepTools(n);
     if (!tl.includes(tool)) setTool(tl[0]);
@@ -837,11 +839,11 @@ function Studio() {
     if (m === "expert") setView("stitch");
     else if (view === "stitch") setView("wool");
     if (window.innerWidth > 900) setRclosed(!panelOpen(sstep, m));
-    if (!tabsOf(sstep, m, !!P.shape).includes(tab)) setTab(tabsOf(sstep, m, !!P.shape)[0]);
+    if (!tabsOf(sstep, m).includes(tab)) setTab(tabsOf(sstep, m)[0]);
     const tl = stepTools(sstep, m);
     if (!tl.includes(tool)) setTool(tl[0]);
   };
-  const chooseTool = (t: Tool) => { setTool(t); setStamp(null); setStatus(""); };
+  const chooseTool = (t: Tool) => { if (t === "pen" || t === "bucket") drawWith.current = t; setTool(t); setStamp(null); setStatus(""); };
 
   /* ---------- thao tác trên lưới ---------- */
   const cellAt = (e: { clientX: number; clientY: number }): [number, number] => {
@@ -897,7 +899,10 @@ function Studio() {
     else if (tool === "stamp" && first && stamp) stampAt(stamp, p);
     else if (tool === "pick" && first) {
       if (layerS) { setPen(g.S[p[0]][p[1]]); setStatus(t("Đã hút: {name}", { name: stitchNameT(g.S[p[0]][p[1]], t) })); }
-      else { setPaint(g.m[p[0]][p[1]]); setStatus(t("Đã hút: {name}", { name: t(P.names[g.m[p[0]][p[1]]]) })); }
+      else { const v = g.m[p[0]][p[1]];
+        setPaint(v); setHit((n) => n + 1); if (has("pen")) { setTool(drawWith.current); down.current = false; } // còn giữ chuột thì không vẽ lây
+        setStatus(t("Đã lấy màu {name}", { name: t(P.names[v]) }));
+      }
     }
   };
   const centerOn = (r: number, c: number) => {
@@ -915,6 +920,14 @@ function Studio() {
   useEffect(() => () => { if (flash.current) clearInterval(flash.current); }, []);
 
   useEffect(() => { endStrokeRef.current = endStroke; });
+
+  /* Kệ thêm hoa văn chỉ có một nơi: bảng bên của bước Bố trí. Nút Thêm mở kệ, bấm lần nữa thì cất. */
+  const shelfOn = sstep === 2 && !rclosed && !moCur;
+  const openShelf = () => {
+    if (shelfOn) { setRclosed(true); return; }
+    if (sstep !== 2) goStep(2, true);
+    setMoSel(null); setRclosed(false);
+  };
 
   /* phím tắt */
   const keyRef = useRef<(e: KeyboardEvent) => void>(() => {});
@@ -996,31 +1009,37 @@ function Studio() {
     : server.err ? ["warn", t("Chưa kiểm được file xuất"), t("Máy chủ chưa trả lời. Kết quả bên dưới mới kiểm trên lưới.")]
     : cnt.warn && checked?.signed ? ["ok", t("Đã ký nhận, xuất được"), t("{n} điểm Vàng đã có người chấp nhận.", { n: cnt.warn })]
     : cnt.warn ? ["warn", t("Nên xem lại {n} điểm", { n: cnt.warn }), t("Đây là các mục Vàng. Muốn giữ nguyên thì ký nhận ở bước Xuất xưởng.")]
-    : found ? ["ok", t("Mẫu sẵn sàng xuất"), t("Phần mềm không thấy lỗi nào.")]
+    : found ? ["ok", t("Mẫu sẵn sàng xuất"), t("Không có lỗi nào. Bấm Tiếp để xuất cho xưởng.")]
     : ["warn", t("Mới kiểm trên lưới"), t("Kết nối máy chủ để kiểm đúng file sẽ gửi xưởng.")];
   const editStitch = mode === "expert" && stepTools(sstep).includes("pen");
   const usedCodes = useMemo(() => [...new Set(g.S.flatMap((row, r) => row.filter((_, c) => P.mask[r][c])))].sort((a, b) => a - b), [g, P]);
 
-  /* ---------- thuộc tính ô đang rê ---------- */
-  const prop: [string, string][] = (() => {
-    const pos = (r: number, c: number) => t("Kim {c}, hàng {r}", { c: c + 1, r: H - r });
-    if (!hover) return [[t("Vị trí"), "–"]];
-    const [r, c] = hover; if (r < 0 || c < 0 || r >= H || c >= W) return [[t("Vị trí"), "–"]];
-    if (!P.mask[r][c]) return [[t("Vị trí"), pos(r, c)], [t("Vùng"), t("Ngoài hình mảnh (cổ/nách), không dệt")]];
+  /* Soi mũi: ô đang trỏ, hiện ở chân bảng của hai bước Cách dệt và Kiểm tra (Chuyên sâu), không phải đổi tab. */
+  const probe: { name: string; at?: string; col?: number } | null = (() => {
+    if (mode !== "expert" || sstep < 3) return null;
+    const [r, c] = hover ?? [-1, -1];
+    if (r < 0 || c < 0 || r >= H || c >= W) return { name: t("Rê chuột lên lưới để soi từng mũi") };
+    if (!P.mask[r][c]) return { name: t("Ngoài hình mảnh (cổ/nách), không dệt") };
     const col = g.m[r][c], used = new Set(g.m[r].filter((v) => v >= 0));
-    return [[t("Vị trí"), pos(r, c)], [t("Mũi"), stitchNameT(g.S[r][c], t)], [t("Màu sợi"), `${col} · ${t(P.names[col])}`], [t("Cò sợi"), t("Cò {n}", { n: col + 1 })],
-      [t("Vùng"), isRibRow(P, r) ? t("Bo 1×1") : t("Thân")], [t("Chiều chạy hàng"), (H - r) % 2 ? t("trái → phải") : t("phải → trái")], [t("Màu trong hàng"), t("{n} màu", { n: used.size })]];
+    return { col, name: stitchNameT(g.S[r][c], t), at: [t("Kim {c}, hàng {r}", { c: c + 1, r: H - r }), t(P.names[col]), isRibRow(P, r) ? t("Bo 1×1") : t("Thân"), (H - r) % 2 ? t("trái → phải") : t("phải → trái"), t("{n} màu", { n: used.size })].join(" · ") };
   })();
+  /* Màu nền, và trên lưới có hình liền nền (chưa tách thành họa tiết) hay không */
+  const ground = useMemo(() => groundOf(g), [g]);
+  const art = useMemo(() => {
+    if (tab !== "motif") return false;
+    const m = P.motifs?.length ? computeGrid({ ...P, motifs: [] }, set, doc.edits, doc.sedits).m : g.m, seen = new Set<number>();
+    for (const row of m) for (const v of row) if (v >= 0) seen.add(v);
+    return seen.size > 1;
+  }, [tab, P, set, doc.edits, doc.sedits, g]);
+  const pic = useMemo(() => (tab === "ai" ? thumbDataUrl(P, g, G, 160) : ""), [tab, P, g, G]);
   const pc = pieceOf(P.piece), mostColors = Math.max(2, Math.min(P.pal.length, G.maxColors));
   const savedNow = app.dirty ? t("Có thay đổi chưa lưu") : app.savedAt ? t("Đã lưu {time}", { time: app.savedAt }) : t("Chưa lưu");
   /* Tên áo đứng riêng, tên mảnh và cỡ xuống dòng dưới */
   const partN = P.shape && openPart(P.shape).n, tail = partN ? [t(partN), partN].map((n) => ` · ${n}`).find((n) => baseName.endsWith(n)) : undefined;
   const title = tail ? baseName.slice(0, -tail.length) : baseName;
   const titleMeta = [partN ? t(partN) : t(pc.n), P.shape && P.shape.sizes.length > 1 && t("cỡ {s}", { s: P.shape.sizes[P.shape.size] }), mode === "expert" && `${P.gauge} · ${W}×${H}`, savedNow].filter(Boolean).join(" · ");
-  const has = (tl: Tool) => stepTools(sstep).includes(tl), canPaint = has("pen") || has("stamp");
+  const canPaint = has("pen") || has("stamp");
   const TOOLS: [Tool, string, string][] = [["move", "Chọn, kéo, phóng hoa văn (V)", "move"], ["pen", "Bút chấm (P)", "pen"], ["bucket", "Tô vùng cùng màu/mũi (B)", "bucket"], ["pick", "Hút màu / mũi (I)", "pick"], ["hand", "Kéo khung nhìn (H)", "hand"], ["sel", "Chọn vùng cho lệnh (M)", "sel"]];
-  /* Cơ bản, hai bước vẽ: Lấy màu và Kéo nằm trong nút Thêm; đang dùng thì vẫn hiện ra cột để thấy mình đang ở công cụ nào. */
-  const tucked = (tl: Tool) => mode === "basic" && has("stamp") && (tl === "pick" || tl === "hand");
   const toolBtn = ([tl, ti, ic]: [Tool, string, string]) => <button key={tl} type="button" className="tool named" aria-pressed={tool === tl} title={t(ti)} aria-label={t(ti)} onClick={() => chooseTool(tl)}><Icon n={ic} /><small aria-hidden="true">{t(TS[tl])}</small></button>;
 
   return (
@@ -1073,34 +1092,18 @@ function Studio() {
                 <button aria-pressed={mode === "basic"} onClick={() => setMode("basic")}>{t("Cơ bản")}</button><button aria-pressed={mode === "expert"} onClick={() => setMode("expert")}>{t("Chuyên sâu")}</button>
               </div>
               <span className="sp" />
-              <Pop face={<><ViewIcon d={VIEWS.find(([v]) => v === view)![2]} />{t(VIEWS.find(([v]) => v === view)![1])}<Icon n="caret" size={14} /></>} label={t("Chế độ xem")} box="menu right">{(close) => VIEWS.map(([v, lb, d]) => (
-                <button key={v} type="button" aria-pressed={view === v} onClick={() => { setView(v); close(); }}><ViewIcon d={d} />{t(lb)}</button>
-              ))}</Pop>
-              {rclosed && <button type="button" className="btn sm" onClick={() => setRclosed(false)}><Icon n="gear" />{t("Tùy chỉnh")}</button>}
+              <ViewPicker view={view} setView={setView} pal={P.pal.slice(0, g.k)} ground={ground} />
+              {rclosed && <button type="button" className="btn sm ropen" onClick={() => setRclosed(false)}><Icon n="panel" />{t(SSTEPS[sstep - 1].sub)}</button>}
             </div>
             {editStitch && <div className="banner">{t("Chế độ Chuyên sâu: sửa trực tiếp từng mũi bằng mã 0–255 ở thanh dưới. Sửa sai có thể gây lỗi máy; phần mềm kiểm lại sau mỗi lần sửa và khi xuất.")}</div>}
             <div className={"cad-split" + (view === "split" ? " on" : "") + (view === "wool" && z <= 8 ? " cloth" : "")}>
           <div className="cad-tools" role="toolbar" aria-label={t("Công cụ")} aria-orientation="vertical"><div className="toolcard">
-            {TOOLS.filter(([tl]) => stepTools(sstep).includes(tl)).filter(([tl]) => !tucked(tl) || tool === tl).map(toolBtn)}
+            {TOOLS.filter(([tl]) => stepTools(sstep).includes(tl)).map(toolBtn)}
             <i className="cut" />
             <button type="button" className="tool named" title={t("Hoàn tác (Ctrl+Z)")} aria-label={t("Hoàn tác")} disabled={hc.u === 0} onClick={undo}><Icon n="undo" /><small aria-hidden="true">{t("Hoàn tác")}</small></button>
             {hc.r > 0 && <button type="button" className="tool named" title={t("Làm lại (Ctrl+Y)")} aria-label={t("Làm lại")} onClick={redo}><Icon n="redo" /><small aria-hidden="true">{t("Làm lại")}</small></button>}
             {has("stamp") && <><i className="cut" />
-              <Pop face={<><Icon n="plus" /><small aria-hidden="true">{t("Thêm")}</small></>} label={t("Thêm hoa văn, mẫu dệt")} cls="tool named add" side box={"adds" + (drag ? " away" : "")}>{(close) => <>
-                {mode === "basic" && <div className="add-tools">
-                  {TOOLS.filter(([tl]) => tucked(tl)).map(([tl, ti, ic]) => <button key={tl} type="button" className="btn sm" aria-pressed={tool === tl} title={t(ti)} onClick={() => { chooseTool(tl); close(); }}><Icon n={ic} />{t(TS[tl])}</button>)}
-                </div>}
-                <h2>{t("Mẫu dệt")} <InfoTip text={t("Kéo thả lên lưới, hoặc bấm rồi bấm vào lưới")} /></h2>
-                <div className="swatches">
-                  {Object.entries(STAMPS).map(([id, s]) => (
-                    <button key={id} type="button" className="stamp" draggable aria-pressed={tool === "stamp" && stamp === id} title={t("Kéo thả lên lưới, hoặc bấm rồi bấm vào lưới")}
-                      onDragStart={(e) => { e.dataTransfer.setData("text/plain", id); setDrag(true); }} onDragEnd={() => { setDrag(false); close(); }}
-                      onClick={() => { setTool("stamp"); setStamp(id); setStatus(t("Mẫu con: {name} (bấm vào lưới để đặt)", { name: t(s[0]) })); close(); }}><StampSwatch id={id} pal={P.pal} /><span>{t(s[0])}</span></button>
-                  ))}
-                </div>
-                <h2>{t("Hoa văn")}</h2>
-                <MotifShelf online={app.online} add={(b) => { close(); addMotif(b); }} />
-              </>}</Pop></>}
+              <button type="button" className="tool named add" aria-pressed={shelfOn} title={t("Thêm hoa văn, mẫu dệt")} aria-label={t("Thêm hoa văn, mẫu dệt")} onClick={openShelf}><Icon n="plus" /><small aria-hidden="true">{t("Thêm")}</small></button></>}
           </div></div>
             <div className="scroller" ref={sc}>
               <div className="gridwrap">
@@ -1146,7 +1149,8 @@ function Studio() {
               <canvas ref={simRef} />
             </div>
             <div className="cad-foot">
-              <button type="button" className={"pill " + (g.list.length ? "warn" : "ok")} title={t("Xem chỗ sợi dài trên lưới")} aria-pressed={view === "float"} onClick={() => setView(view === "float" ? "wool" : "float")}>{g.list.length ? t("{n} chỗ sợi dài mặt sau", { n: g.list.length }) : t("Mặt sau ổn")}</button>
+              {g.list.length > 0 && <button type="button" className="pill warn" title={t("Xem chỗ sợi dài trên lưới")} aria-pressed={view === "float"} onClick={() => setView(view === "float" ? "wool" : "float")}>{t("{n} chỗ sợi dài mặt sau", { n: g.list.length })}</button>}
+              {!g.list.length && view === "float" && <span className={"pill " + (set.back === "bag" ? "info" : "ok")}>{set.back === "bag" ? t("Mặt sau bag đặc: chưa kiểm sợi dài") : t("Mặt sau không có sợi nào dài quá {n} mũi", { n: set.fl })}</span>}
               <div className="cad-say" role="status">
                 {mode === "expert" && <><span>{hover ? t("Kim {c} · Hàng {r}", { c: hover[1] + 1, r: H - hover[0] }) : t("Kim – · Hàng –")}</span><span>{t("Tối đa {n} màu/hàng", { n: g.maxc })}{g.maxc > G.maxColors ? " " + t("(vượt)") : ""}</span></>}
                 {(status || mode === "expert") && <span>{status || t(TN[tool])}</span>}
@@ -1161,21 +1165,15 @@ function Studio() {
             </div>
             <div className="cad-dock">
               {P.shape && P.shape.parts.length > 1 && <PieceRail doc={doc} shape={P.shape} g={g} G={G} busy={swap} onPick={(id) => void pickPart(id)} />}
-              <div className="yarns" role="group" aria-label={t("Bảng màu sợi")}>
-                {P.pal.slice(0, g.k).map((c, i) => {
-                  const face = <><YarnBall color={c} /><span>{mode === "expert" ? `${i + 1} · ` : ""}{t(P.names[i])}</span></>;
-                  return canPaint ? (
-                    <button key={i} type="button" className="yarnb" aria-pressed={i === paint} title={`${t("Cò {n}", { n: i + 1 })} · ${t(P.names[i])}`}
-                      onClick={() => { setPaint(i); if (view === "stitch") setView(mode === "expert" ? "grid" : "wool"); if (has("pen") && (tool === "hand" || tool === "pick")) chooseTool("pen"); }}>{face}</button>
-                  ) : <span key={i} className="yarnb" title={`${t("Cò {n}", { n: i + 1 })} · ${t(P.names[i])}`}>{face}</span>;
-                })}
+              <YarnDock pal={P.pal.slice(0, g.k)} names={P.names} g={g} numbered={mode === "expert"} hit={hit} on={canPaint || has("pick") ? paint : null} aim={tool === "pick" && !layerS && hover ? g.m[hover[0]]?.[hover[1]] ?? null : null}
+                onPick={canPaint ? (i) => { setPaint(i); if (view === "stitch") setView(mode === "expert" ? "grid" : "wool"); if (has("pen") && (tool === "hand" || tool === "pick")) chooseTool("pen"); } : undefined}>
                 {canPaint && g.k < G.maxColors && (
                   <Pop face={<><i className="yadd"><Icon n="plus" /></i><span>{t("Thêm sợi")}</span></>} label={t("Thêm màu sợi")} cls="yarnb" box="yarnpick" up>{(close) => <>
                     <div className="yarngrid">{YARNS.filter((c) => !P.pal.slice(0, g.k).includes(c)).map((c) => <button key={c} type="button" title={t(yarnName(c))} aria-label={t(yarnName(c))} onClick={() => { addColor(c); setPaint(g.k); close(); }}><YarnBall color={c} size={38} /></button>)}</div>
                     <label className="yarnown">{t("Màu khác")}<input type="color" value={newYarn} onChange={(e) => setNewYarn(e.target.value)} /><button type="button" className="btn sm" onClick={() => { addColor(newYarn); setPaint(g.k); close(); }}>{t("Thêm")}</button></label>
                   </>}</Pop>
                 )}
-              </div>
+              </YarnDock>
             </div>
             {(editStitch || view === "stitch") && <div className="cad-pal">
               {editStitch ? <CodePalette pen={pen} onPen={(k) => { setPen(k); if (view !== "stitch") setView("stitch"); }} group={codeGroup} onGroup={setCodeGroup} used={usedCodes} /> : <StitchLegend codes={usedCodes} />}
@@ -1183,17 +1181,23 @@ function Studio() {
           </div>
           <aside className="cad-right" aria-label={t("Bảng thuộc tính")}>
             <button type="button" className="tool rclose" title={t("Đóng bảng")} aria-label={t("Đóng bảng")} onClick={() => setRclosed(true)}><Icon n="close" /></button>
-            {tabsOf(sstep, mode, !!P.shape).length < 2 ? sstep !== 4 && <h2 className="rhead">{t(SSTEPS[sstep - 1].sub)}</h2> : <div className="rtabs" role="tablist">
-              {([["motif", "Hoa văn"], ...(P.shape ? [["piece", "Mảnh"]] : []), ["quick", "Chỉnh nhanh"], ["cfg", "Cấu hình"], ["ai", "Kết quả kiểm"], ["prop", "Soi mũi"], ...(mode === "expert" ? [["cmd", "Lệnh"]] : [])] as [Tab, string][]).filter(([tb]) => SSTEPS[sstep - 1].tabs.includes(tb)).filter(([tb]) => tabsOf(sstep, mode, !!P.shape).includes(tb)).map(([tb, l]) => (
-                <button key={tb} role="tab" aria-selected={tab === tb} onClick={() => setTab(tb)}>{t(l)}{tb === "ai" && cnt.err + cnt.warn > 0 && <span className={"tabn " + (cnt.err ? "err" : "warn")} aria-label={t("{n} mục cần xem", { n: cnt.err + cnt.warn })}>{cnt.err + cnt.warn}</span>}</button>
+            {tabsOf(sstep, mode).length > 1 ? <div className="rtabs" role="tablist">
+              {([["cfg", "Phiếu dệt"], ["cmd", "Lệnh"]] as [Tab, string][]).filter(([tb]) => tabsOf(sstep, mode).includes(tb)).map(([tb, l]) => (
+                <button key={tb} role="tab" aria-selected={tab === tb} onClick={() => setTab(tb)}>{t(l)}</button>
               ))}
-            </div>}
+            </div> : tab === "motif" && moCur ? <button type="button" className="rback" onClick={() => { setMoSel(null); setRclosed(false); }}><Icon n="back" />{t("Xong, về kệ hoa văn")}</button>
+              : sstep !== 4 && <h2 className="rhead">{t(SSTEPS[sstep - 1].sub)}</h2>}
             {tab === "motif" && (
-              <MotifPanel P={P} G={G} k={g.k} online={app.online} sel={ghost ?? moCur} onSelect={(id) => { setMoSel(id); if (id) toMove(); else dropEdit(); }} change={putMotif} remove={() => moCur && putMotif(null, moCur.id)}
-                duplicate={dupMotif} center={() => moCur && putMotif(withAnchor(moCur, moCur.r, Math.floor((W - moCur.w) / 2)))} add={addMotif}
+              <MotifPanel P={P} G={G} k={g.k} online={app.online} sel={ghost ?? moCur} onSelect={(id) => { setMoSel(id); if (id) toMove(); else dropEdit(); }} change={putMotif} preview={setGhost} remove={() => moCur && putMotif(null, moCur.id)}
+                duplicate={dupMotif} center={() => moCur && putMotif(withAnchor(moCur, moCur.r, Math.floor((W - moCur.w) / 2)))} add={addMotif} art={art} stamps={<div className="stamps">
+                  {Object.entries(STAMPS).map(([id, s]) => { const lack = s[1] === "e" && g.k < 2; return (
+                    <button key={id} type="button" className="stamp" draggable={!lack} disabled={lack} aria-pressed={tool === "stamp" && stamp === id} title={lack ? t("Cần từ 2 cuộn len. Bấm Thêm sợi ở hàng cuộn len.") : t("Kéo thả lên lưới, hoặc bấm rồi bấm vào lưới")}
+                      onDragStart={(e) => { e.dataTransfer.setData("text/plain", id); setDrag(true); }} onDragEnd={() => setDrag(false)}
+                      onClick={() => { setTool("stamp"); setStamp(id); seeCloth(); setStatus(t("Bấm vào vải để đặt {name}", { name: t(s[0]) })); }}><StampSwatch id={id} pal={P.pal} /><span>{t(s[0])}</span></button>
+                  ); })}
+                </div>}
                 detect={detectAll} cleanHem={cleanHem} setList={setMotifs} />
             )}
-            {tab === "piece" && P.shape && <PiecePanel key={P.shape.part + P.shape.size} P={P} shape={P.shape} older={older} refit={refitPiece} renew={(req) => refitPiece(req, true)} toSize={toSize} />}
             {tab === "quick" && (
               <div className="rpane" role="tabpanel">
                 <section className="pgroup" aria-labelledby="pg-color">
@@ -1227,33 +1231,9 @@ function Studio() {
                 </details>
               </div>
             )}
-            {tab === "cfg" && (
-              <div className="rpane" role="tabpanel">
-                <ul className="cfg">
-                  <li><span className="k">{t("Hình mảnh")}</span><span className="v">{t(pc.n)}</span></li>
-                  <li><span className="k">{t("Cỡ kim")}</span><span className="v">{P.gauge}</span></li>
-                  <li><span className="k">{t("Khổ rộng")}</span><span className="v">{vn(P.wcm)} cm = {W} {t("kim")}</span></li>
-                  <li><span className="k">{t("Số hàng")}</span><span className="v">{H} {t("hàng")} (~{vn(P.hcm)} cm) {G.pending && <i className="tmp">{t("số tạm, chờ xưởng")}</i>}</span></li>
-                  <li><span className="k">{t("Bo")}</span><span className="v">{P.rib === "hem" ? t("Bo 1×1 gấu áo, {n} hàng", { n: P.ribN }) : t("Bo 1×1, 2 hàng trên và dưới")}</span></li>
-                  <li><span className="k">{t("Số màu và cò sợi")}</span><span className="v">{t("{k} màu, {k} cò sợi", { k: g.k })}</span></li>
-                  <li><span className="k">{t("Mật độ hàng")}</span><span className="v">{vn(G.rpc.toFixed(1))} {t("hàng/cm")} {G.pending && <i className="tmp">{t("số tạm, chờ xưởng")}</i>}</span></li>
-                  {older && <li><span className="k">{t("Hồ sơ máy hiện tại")}</span><span className="v">{older.now}</span></li>}
-                  <li><span className="k">{t("Nguồn")}</span><span className="v">{originText(P.origin, t)}</span></li>
-                </ul>
-                <details style={{ marginTop: 12, fontSize: 13 }}><summary style={{ cursor: "pointer", fontWeight: 600, minHeight: 32 }}>{t("Nâng cao (dành cho thợ máy)")}</summary>
-                  <ul className="cfg" style={{ marginTop: 8 }}><li><span className="k">{t("Tốc độ xe dệt")}</span><span className="v">{t("theo mẫu máy")} <i className="tmp">{t("chờ xưởng")}</i></span></li><li><span className="k">{t("Độ chặt từng cò")}</span><span className="v">{t("mặc định")} <i className="tmp">{t("chờ xưởng")}</i></span></li><li><span className="k">{t("Hướng chạy hàng đầu")}</span><span className="v">{t("trái → phải")}</span></li></ul>
-                  <h4 style={{ margin: "14px 0 4px", fontSize: 13 }}>{t("Option Line (cột chức năng L/R)")} <i className="tmp">{t("chưa kiểm chứng")}</i></h4>
-                  <p className="muted" style={{ margin: "0 0 6px", fontSize: 12 }}>{t("Các cột chức năng hai bên lưới trong file .dat. Chưa kiểm chứng với file .dat thật; ưu tiên kiểm R3, R6, L10.")}</p>
-                  <div className="tw"><table className="loc"><thead><tr><th>{t("Cột")}</th><th>{t("Chức năng")}</th><th>{t("Ưu tiên kiểm")}</th></tr></thead><tbody>
-                    {OPTION_LINES.map((o) => (
-                      <tr key={o.side + o.n} title={`${t("Tài liệu KnitPaint")}: ${o.doc || "–"}\nknitout_to_dat_python: ${o.ref || "–"}`}><td className="mono">{o.side}{o.n}</td><td>{t(o.vi)}{o.status === "conflict" && <i className="tmp">{t("hai nguồn lệch nhau")}</i>}</td><td>{o.p1 ? o.p1 : ""}</td></tr>
-                    ))}
-                  </tbody></table></div>
-                </details>
-              </div>
-            )}
+            {tab === "cfg" && <PieceSheet P={P} g={g} G={G} ground={ground} older={older} refit={refitPiece} renew={(req) => refitPiece(req, true)} toSize={toSize} />}
             {tab === "ai" && (
-              <CheckReview tone={verdict[0]} title={verdict[1]} sub={verdict[2]} items={review.filter((x) => edited || x.it.t !== t("Sửa tay"))}
+              <CheckReview pic={pic} tone={verdict[0]} title={verdict[1]} sub={verdict[2]} items={review.filter((x) => edited || x.it.t !== t("Sửa tay"))}
                 open={opened?.key ?? null} setOpen={(k) => { setOpenKey(k); setRegAt(0); }} regions={regions} at={regNow} goTo={goRegion} rowNo={(r) => rowNo(P, r)}
                 actions={(it) => <>
                   {fixesOf(it).map(([fix, label], i) => <button key={fix} type="button" className={"btn sm" + (i ? "" : " primary")} onClick={() => runFix(fix)}>{fix === "tuck" ? <>{t(AUTO_TUCK_LABEL)}</> : label}</button>)}
@@ -1288,12 +1268,9 @@ function Studio() {
             {tab === "cmd" && mode === "expert" && (
               <CommandsPanel P={P} g={g} G={G} lock={lock} setLock={setLock} sel={selA} setSel={setSelA} baseArea={baseArea} setBaseArea={setBaseArea} run={runCommands} plan={planFn} />
             )}
-            {tab === "prop" && (
-              <div className="rpane" role="tabpanel">
-                <p className="muted" style={{ margin: "0 0 10px", fontSize: 12.5 }}>{t("Rê chuột (hoặc chạm) lên lưới để xem từng mũi.")}</p>
-                <ul className="cfg">{prop.map(([k, v]) => <li key={k}><span className="k">{k}</span><span className="v">{v}</span></li>)}</ul>
-              </div>
-            )}
+            {probe && <div className="probe" aria-label={t("Soi mũi")}>
+              {probe.col === undefined ? <p>{probe.name}</p> : <><i style={{ background: P.pal[probe.col] }} /><div><b>{probe.name}</b><small>{probe.at}</small></div></>}
+            </div>}
           </aside>
         </div>
         <Coach />

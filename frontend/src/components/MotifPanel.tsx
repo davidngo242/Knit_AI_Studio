@@ -1,5 +1,6 @@
 "use client";
-/* Tab "Hoa văn" của Studio: engine nhận diện từng họa tiết trên mảnh (lớp nền bo, nền, sọc không kéo), mỗi họa tiết
+/* Bảng của bước Bố trí. Chưa chọn hình nào: hình đang có trên mảnh, rồi kệ mẫu dệt và hoa văn để thêm. Đã chọn một hình: chỉ còn phần chỉnh hình đó.
+   Engine nhận diện từng họa tiết trên mảnh (lớp nền bo, nền, sọc không kéo), mỗi họa tiết
    đặt, cỡ, kéo riêng với gợi ý riêng; Gộp, Tách, Ẩn, Nhận diện lại; báo chồng lấn. Thêm hoa văn từ kho như trước.
    Mọi thay đổi đi qua `change` / `setList`, Studio lo hoàn tác, chèn lại mũi bắt sợi và kiểm lại float. */
 import { useEffect, useRef, useState } from "react";
@@ -17,8 +18,15 @@ import type { GaugeInfo, MotifRep, PlacedMotif, Project } from "@/lib/knit/types
 interface Props {
   P: Project; G: GaugeInfo; k: number; online: boolean | null;
   sel: PlacedMotif | null; onSelect: (id: string | null) => void;
-  change: (next: PlacedMotif) => void; remove: () => void; duplicate: () => void; center: () => void;
+  change: (next: PlacedMotif) => void;
+  /** Vẽ thử trên vải, chưa ghi vào mẫu; null = thôi. */
+  preview: (next: PlacedMotif | null) => void;
+  remove: () => void; duplicate: () => void; center: () => void;
   add: (b: { name: string; cells: number[][] }) => void;
+  /** Kệ mẫu dệt con (bo, vặn thừng, sọc), Studio dựng vì việc đặt lên lưới nằm ở đó. */
+  stamps: React.ReactNode;
+  /** Trên lưới có hình vẽ liền nền, tách ra được thành từng họa tiết. */
+  art: boolean;
   /** Nhận diện (lại) mọi họa tiết trên lưới đang thấy. */
   detect: () => void;
   /** Làm trơn bo gấu (bỏ phần hình của ảnh nằm trong bo). */
@@ -44,7 +52,7 @@ function Thumb({ mo, pal, bg, ratio }: { mo: PlacedMotif; pal: string[]; bg: str
   return <canvas ref={ref} className="othumb" style={{ background: bg }} aria-hidden="true" />;
 }
 
-export default function MotifPanel({ P, G, k, online, sel, onSelect, change, remove, duplicate, center, add, detect, cleanHem, setList }: Props) {
+export default function MotifPanel({ P, G, k, online, sel, onSelect, change, preview, remove, duplicate, center, add, stamps, art, detect, cleanHem, setList }: Props) {
   const { t, lang } = useLang();
   const [lockRatio, setLockRatio] = useState(true);
   const [marked, setMarked] = useState<string[]>([]);
@@ -68,12 +76,16 @@ export default function MotifPanel({ P, G, k, online, sel, onSelect, change, rem
   const list = P.motifs ?? [], L = P.layers;
   const picked = marked.filter((id) => list.some((x) => x.id === id));
   const clash = clashes(P), hem = L ? onHem(P) : [], hemPix = !!L && hemDrawn(P);
-  /** Mảnh chỉ có một họa tiết và đang chỉnh chính nó: danh sách không nói thêm gì, chỉ hiện phần chỉnh. */
-  const solo = !!sel && !L && list.length === 1;
   const byId = (id: string) => list.find((x) => x.id === id);
   const colN = (v: number) => t(P.names[v] ?? "") || t("màu {n}", { n: v });
   const adv = sel ? adviceFor(P, sel) : null;
-  const scale = sel ? Math.round((sel.w / (sel.cells[0]?.length || sel.w)) * 100) : 100;
+  /* Thanh Cỡ chạy theo bề rộng thật. Tỷ lệ lấy từ hình gốc để kéo tới kéo lui không méo dần; hình đã cố ý kéo méo thì giữ như đang có. */
+  const wide = sel ? Math.min(MOTIF_MAX, Math.max(P.W, sel.w)) : 0, tall = sel ? sel.h / sel.w : 1, drawn = sel ? (sel.cells.length || sel.h) / (sel.cells[0]?.length || sel.w) : 1;
+  const keep = Math.abs(tall / drawn - 1) < 0.15 ? drawn : tall;
+
+  /** Đang kéo thanh Cỡ thì chỉ xem trước trên vải; thả tay mới ghi, thành một bước hoàn tác. */
+  const sizing = useRef(false);
+  const sized = () => { if (sizing.current && sel) { sizing.current = false; change(sel); preview(null); } };
 
   const doMerge = () => {
     const r = mergeMotifs(P, picked); if (!r) return;
@@ -99,38 +111,39 @@ export default function MotifPanel({ P, G, k, online, sel, onSelect, change, rem
     setList(r.list.map((x) => (x.id === sel.id && at ? withAnchor(x, at.r, at.c) : x)), t("Đã dùng gợi ý: {s}", { s: t(REP_N[adv.rep]) }), sel.id);
   };
 
-  return (
+  const warns = (
+    <>
+      {clash.slice(0, 3).map(([a, b]) => { const A = byId(a), B = byId(b); return A && B ? (
+        <div key={a + b} className="block warn" style={{ marginTop: 8 }}><Icon n="alert" /><span>{t("{b} đang chồng lên {a}. Kéo ra chỗ khác, giảm cỡ hoặc tăng khoảng cách.", { a: label(A.name), b: label(B.name) })}</span></div>
+      ) : null; })}
+      {(hem.length > 0 || hemPix) && <div className="block warn" style={{ marginTop: 8 }}><Icon n="alert" /><span>
+        {hem.length > 0 && <>{t("{s} chạm bo gấu: hoa văn không dệt trong bo. Kéo lên trên bo để thấy đủ hình.", { s: hem.slice(0, 3).map((id) => label(byId(id)!.name)).join(", ") + (hem.length > 3 ? "…" : "") })} </>}
+        {hemPix && <>{t("Bo gấu còn hình của ảnh gốc.")} <button className="linkb" onClick={cleanHem}>{t("Làm trơn bo")}</button></>}
+      </span></div>}
+    </>
+  );
+  if (!sel) return (
     <div className="rpane" role="tabpanel">
-      <section className="pgroup" aria-label={t("Họa tiết trên mảnh")}>
-        {!solo && <div className="row" style={{ justifyContent: "space-between", gap: 6, marginBottom: 6 }}>
-          <h3 id="mo-layers" style={{ margin: 0 }}>{t("Họa tiết trên mảnh")}{L && <> <InfoTip text={<>{t("Tách được {n} họa tiết · nền {c}", { n: list.length, c: colN(L.bg) })}{L.bands.length ? " · " + t("{n} dải sọc", { n: L.bands.length }) : ""}{L.kept ? " · " + t("{n} đốm lẻ giữ trên nền", { n: L.kept }) : ""}{L.left ? " · " + t("{n} nhóm nhỏ ngoài danh sách, giữ trên nền", { n: L.left }) : ""}</>} /></>}</h3>
-          <button className={"btn sm" + (L || list.length ? "" : " primary")} onClick={() => { setMarked([]); setNote(""); detect(); }} title={t("Tách lưới thành bo, nền, sọc và từng họa tiết. Gộp hoặc tách khi AI nhận sai.")}>{L ? t("Nhận diện lại") : t("Tách họa tiết để chỉnh")}</button>
-        </div>}
-        {!solo && list.length > 0 && <div className="olist" role="list">
+      {(list.length > 0 || L || art) && <section className="pgroup" aria-labelledby="mo-layers">
+        <h3 id="mo-layers">{t("Đang có trên mảnh")}{L && <> <InfoTip text={<>{t("Tách được {n} họa tiết · nền {c}", { n: list.length, c: colN(L.bg) })}{L.bands.length ? " · " + t("{n} dải sọc", { n: L.bands.length }) : ""}{L.kept ? " · " + t("{n} đốm lẻ giữ trên nền", { n: L.kept }) : ""}{L.left ? " · " + t("{n} nhóm nhỏ ngoài danh sách, giữ trên nền", { n: L.left }) : ""}</>} /></>}</h3>
+        {list.length > 0 && <div className="olist" role="list">
           {list.map((x) => (
-            <div key={x.id} role="listitem" className={"orow" + (x.id === sel?.id ? " on" : "") + (x.hidden ? " off" : "")}>
+            <div key={x.id} role="listitem" className={"orow" + (x.hidden ? " off" : "")}>
               {list.length > 1 && <input type="checkbox" checked={marked.includes(x.id)} aria-label={t("Chọn {s} để gộp", { s: label(x.name) })} onChange={(e) => setMarked(e.target.checked ? [...marked, x.id] : marked.filter((y) => y !== x.id))} />}
-              <button className="osel" aria-pressed={x.id === sel?.id} onClick={() => onSelect(x.id === sel?.id ? null : x.id)}>
+              <button className="osel" onClick={() => onSelect(x.id)}>
                 <Thumb mo={x} pal={P.pal} bg={P.pal[L?.bg ?? 0]} ratio={G.npc / G.rpc} />
                 <span><span><b>{label(x.name)}</b>{x.rep === "orig" && (x.inst?.length ?? 1) > 1 && <span className="muted"> ×{x.inst!.length}</span>}</span>
-                  <small className="muted mono">{x.w}×{x.h} · {t(REP_N[x.rep])}{x.hidden ? " · " + t("ẩn") : ""}</small></span>
+                  <small className="muted">{cm(x.w / G.npc)} × {cm(x.h / G.rpc)} cm{x.hidden ? " · " + t("ẩn") : ""}</small></span>
               </button>
-              <button className="btn sm" onClick={() => toggleHide(x)} aria-label={(x.hidden ? t("Hiện") : t("Ẩn")) + " " + label(x.name)}>{x.hidden ? t("Hiện") : t("Ẩn")}</button>
+              <button className="btn sm quiet" onClick={() => toggleHide(x)} aria-label={(x.hidden ? t("Hiện") : t("Ẩn")) + " " + label(x.name)}>{x.hidden ? t("Hiện") : t("Ẩn")}</button>
             </div>
           ))}
         </div>}
-        {list.length > 0 && (list.length > 1 || (sel && canSplit(P, sel))) && <div className="row" style={{ gap: 6, marginTop: 8 }}>
-          <button className="btn sm" disabled={picked.length < 2} onClick={doMerge}>{picked.length >= 2 ? t("Gộp {n}", { n: picked.length }) : t("Gộp")}</button>
-          <button className="btn sm" disabled={!sel || !canSplit(P, sel)} onClick={doSplit}>{t("Tách")}</button>
+        {(picked.length >= 2 || art || L) && <div className="row" style={{ gap: 6, marginTop: 8 }}>
+          {picked.length >= 2 && <button className="btn sm" onClick={doMerge}>{t("Gộp {n}", { n: picked.length })}</button>}
+          {(art || L) && <button className="btn sm" onClick={() => { setMarked([]); setNote(""); detect(); }} title={t("Tách lưới thành bo, nền, sọc và từng họa tiết. Gộp hoặc tách khi AI nhận sai.")}><Icon n="spark" />{L ? t("Nhận diện lại") : t("Tách họa tiết để chỉnh")}</button>}
         </div>}
-        {note && <p className="muted" role="status" style={{ fontSize: 12.5, margin: "6px 0 0" }}>{note}</p>}
-        {clash.slice(0, 3).map(([a, b]) => { const A = byId(a), B = byId(b); return A && B ? (
-          <div key={a + b} className="block warn" style={{ marginTop: 8 }}><Icon n="alert" /><span>{t("{b} đang chồng lên {a}. Kéo ra chỗ khác, giảm cỡ hoặc tăng khoảng cách.", { a: label(A.name), b: label(B.name) })}</span></div>
-        ) : null; })}
-        {(hem.length > 0 || hemPix) && <div className="block warn" style={{ marginTop: 8 }}><Icon n="alert" /><span>
-          {hem.length > 0 && <>{t("{s} chạm bo gấu: hoa văn không dệt trong bo. Kéo lên trên bo để thấy đủ hình.", { s: hem.slice(0, 3).map((id) => label(byId(id)!.name)).join(", ") + (hem.length > 3 ? "…" : "") })} </>}
-          {hemPix && <>{t("Bo gấu còn hình của ảnh gốc.")} <button className="linkb" onClick={cleanHem}>{t("Làm trơn bo")}</button></>}
-        </span></div>}
+        {warns}
         {L && <details style={{ marginTop: 8, fontSize: 13 }}>
           <summary style={{ cursor: "pointer", fontWeight: 600, minHeight: 32 }}>{t("Lớp nền (không kéo)")}</summary>
           <ul className="cfg" style={{ marginTop: 6 }}>
@@ -139,75 +152,80 @@ export default function MotifPanel({ P, G, k, online, sel, onSelect, change, rem
             <li><span className="k">{t("Bo")}</span><span className="v">{P.rib === "hem" ? t("Bo gấu, {n} hàng", { n: P.ribN }) : t("Bo mép trên, dưới")}</span></li>
           </ul>
         </details>}
+      </section>}
+      <section className="pgroup" aria-labelledby="mo-knit">
+        <h3 id="mo-knit">{t("Mẫu dệt")} <InfoTip text={t("Kéo thả lên lưới, hoặc bấm rồi bấm vào lưới")} /></h3>
+        {stamps}
       </section>
-      {sel && (
-        <>
-          <section className="pgroup mo-sel" aria-labelledby="mo-sel">
-            <div className="row" style={{ justifyContent: "space-between", marginBottom: 8 }}>
-              <h3 id="mo-sel" style={{ margin: 0, fontSize: 15 }}>{label(sel.name)}{sel.rep === "orig" && (sel.inst?.length ?? 1) > 1 ? ` ×${sel.inst!.length}` : ""}</h3>
-              <button className="btn sm" onClick={() => onSelect(null)}>{t("Xong")}</button>
-            </div>
-            <div className="pfield" style={{ marginTop: 4 }}>
-              <label htmlFor="moSc" style={{ fontSize: 13, fontWeight: 600 }}>{t("Cỡ")} <output>{scale}%</output> <small className="muted" style={{ fontWeight: 400 }}>{cm(sel.w / G.npc)} × {cm(sel.h / G.rpc)} cm</small></label>
-              <input id="moSc" type="range" min={50} max={200} step={10} value={Math.max(50, Math.min(200, scale))} style={{ width: "100%" }}
-                onChange={(e) => { const f = +e.target.value / 100, sw = sel.cells[0]?.length || sel.w, sh = sel.cells.length || sel.h; change(resize(sel, sw * f, sh * f, { center: true })); }} />
-            </div>
-            {sel.rep !== "orig" && <div className="pfield" style={{ marginTop: 10 }}>
-              <span style={{ fontSize: 13, fontWeight: 600 }}>{t("Vị trí")}</span>
-              <div className="picks four">
-                {quickSpots(P).map(([n, cx, cy]) => <button key={n} type="button" title={t(n)} onClick={() => { const at = placeAt(P, sel, cx, P.rib === "edge" ? undefined : cy); change(withAnchor(sel, at.r, at.c)); }}><SpotIcon cx={cx} cy={cy} flat={P.rib === "edge"} /><span>{t(n)}</span></button>)}
-              </div>
-            </div>}
-            <div className="pfield" style={{ marginTop: 10 }}>
-            <span style={{ fontSize: 13, fontWeight: 600 }}>{t("Kiểu lặp")}</span>
-            <div className="picks" role="group" aria-label={t("Cách đặt")}>
-              {REPS.map(([id, n]) => (
-                <button key={id} type="button" aria-pressed={sel.rep === id} title={adv && id === adv.rep ? t("AI gợi ý") + ": " + t(adv.text) : undefined} onClick={() => pickRep(id)}>
-                  <RepIcon rep={id} /><span>{t(n)}</span>{adv && id === adv.rep && <i className="ai" aria-label={t("AI gợi ý")}><Icon n="spark" /></i>}
-                </button>
-              ))}
-            </div>
-            {adv && (sel.rep !== adv.rep || adv.at) && <button className="btn sm" style={{ marginTop: 8 }} title={t(adv.text)} onClick={useAdvice}><Icon n="spark" />{t("Dùng gợi ý")}: {t(REP_N[adv.rep])}</button>}
-            {repeats && <div style={{ display: "grid", gap: 8, marginTop: 8 }}>
-              {(sel.rep === "row" || sel.rep === "fill") && <div {...lit("gx")}><ParamField id="moGx" label={t("Cách ngang")} value={sel.gx} min={0} max={60} unit={t("mũi")} onChange={(v) => change({ ...sel, gx: v })} /></div>}
-              {(sel.rep === "col" || sel.rep === "fill") && <div {...lit("gy")}><ParamField id="moGy" label={t("Cách dọc")} value={sel.gy} min={0} max={60} unit={t("hàng")} onChange={(v) => change({ ...sel, gy: v })} /></div>}
-            </div>}
-            </div>
-          </section>
-          <section className="pgroup" aria-labelledby="mo-col">
-            <h3 id="mo-col">{t("Màu hoa văn")}</h3>
-            {sel.colors.map((c, i) => i > 0 && sel.cells.some((r) => r.includes(i)) && (
-              <div className="row" key={i} style={{ gap: 6, marginBottom: 6 }} role="group" aria-label={t("Màu {n} của hoa văn", { n: i })}>
-                {P.pal.slice(0, k).map((hex, j) => (
-                  <button key={j} className="mo-sw" aria-pressed={c === j} title={t(P.names[j])} aria-label={t(P.names[j])} style={{ background: hex }} onClick={() => change({ ...sel, colors: sel.colors.map((x, y) => (y === i ? j : x)) })} />
-                ))}
-              </div>
+      <section className="pgroup" aria-labelledby="mo-lib">
+        <h3 id="mo-lib">{t("Hoa văn")}</h3>
+        <MotifShelf online={online} add={add} />
+      </section>
+    </div>
+  );
+  return (
+    <div className="rpane" role="tabpanel">
+      <section className="pgroup mo-sel" aria-labelledby="mo-sel">
+        <div className="mo-name">
+          <Thumb mo={sel} pal={P.pal} bg={P.pal[L?.bg ?? 0]} ratio={G.npc / G.rpc} />
+          <h3 id="mo-sel">{label(sel.name)}{sel.rep === "orig" && (sel.inst?.length ?? 1) > 1 ? ` ×${sel.inst!.length}` : ""}</h3>
+          <button className="tool" title={t("Bỏ hoa văn này")} aria-label={t("Bỏ hoa văn này")} onClick={remove}><Icon n="trash" /></button>
+        </div>
+        {warns}
+        <div className="pfield" style={{ marginTop: 4 }}>
+          <label htmlFor="moSc" style={{ fontSize: 13, fontWeight: 600 }}>{t("Cỡ")} <output>{cm(sel.w / G.npc)} × {cm(sel.h / G.rpc)} cm</output></label>
+          <input id="moSc" type="range" min={MOTIF_MIN} max={wide} value={sel.w} style={{ "--p": ((sel.w - MOTIF_MIN) / Math.max(1, wide - MOTIF_MIN)) * 100 + "%", width: "100%" } as React.CSSProperties}
+            onChange={(e) => { const w = +e.target.value; sizing.current = true; preview(resize(sel, w, w * keep, { center: true })); }} onPointerUp={sized} onKeyUp={sized} onBlur={sized} />
+        </div>
+        {sel.rep !== "orig" && <div className="pfield" style={{ marginTop: 10 }}>
+          <span style={{ fontSize: 13, fontWeight: 600 }}>{t("Vị trí")}</span>
+          <div className="picks four">
+            {quickSpots(P).map(([n, cx, cy]) => <button key={n} type="button" title={t(n)} onClick={() => { const at = placeAt(P, sel, cx, P.rib === "edge" ? undefined : cy); change(withAnchor(sel, at.r, at.c)); }}><SpotIcon cx={cx} cy={cy} flat={P.rib === "edge"} /><span>{t(n)}</span></button>)}
+          </div>
+        </div>}
+        <div className="pfield" style={{ marginTop: 10 }}>
+        <span style={{ fontSize: 13, fontWeight: 600 }}>{t("Kiểu lặp")}</span>
+        <div className="picks" role="group" aria-label={t("Cách đặt")}>
+          {REPS.map(([id, n]) => (
+            <button key={id} type="button" aria-pressed={sel.rep === id} title={adv && id === adv.rep ? t("AI gợi ý") + ": " + t(adv.text) : undefined} onClick={() => pickRep(id)}>
+              <RepIcon rep={id} /><span>{t(n)}</span>{adv && id === adv.rep && <i className="ai" aria-label={t("AI gợi ý")}><Icon n="spark" /></i>}
+            </button>
+          ))}
+        </div>
+        {adv && (sel.rep !== adv.rep || adv.at) && <button className="btn sm" style={{ marginTop: 8 }} title={t(adv.text)} onClick={useAdvice}><Icon n="spark" />{t("Dùng gợi ý")}: {t(REP_N[adv.rep])}</button>}
+        {repeats && <div style={{ display: "grid", gap: 8, marginTop: 8 }}>
+          {(sel.rep === "row" || sel.rep === "fill") && <div {...lit("gx")}><ParamField id="moGx" label={t("Cách ngang")} value={sel.gx} min={0} max={60} unit={t("mũi")} onChange={(v) => change({ ...sel, gx: v })} /></div>}
+          {(sel.rep === "col" || sel.rep === "fill") && <div {...lit("gy")}><ParamField id="moGy" label={t("Cách dọc")} value={sel.gy} min={0} max={60} unit={t("hàng")} onChange={(v) => change({ ...sel, gy: v })} /></div>}
+        </div>}
+        </div>
+      </section>
+      <section className="pgroup" aria-labelledby="mo-col">
+        <h3 id="mo-col">{t("Màu hoa văn")}</h3>
+        {sel.colors.map((c, i) => i > 0 && sel.cells.some((r) => r.includes(i)) && (
+          <div className="row" key={i} style={{ gap: 6, marginBottom: 6 }} role="group" aria-label={t("Màu {n} của hoa văn", { n: i })}>
+            {P.pal.slice(0, k).map((hex, j) => (
+              <button key={j} className="mo-sw" aria-pressed={c === j} title={t(P.names[j])} aria-label={t(P.names[j])} style={{ background: hex }} onClick={() => change({ ...sel, colors: sel.colors.map((x, y) => (y === i ? j : x)) })} />
             ))}
-          </section>
-          <details className="more mo-more"><summary>{t("Chỉnh thêm")}</summary>
-            <div className="mo-acts">
-              <button className="btn sm" onClick={duplicate}>{t("Nhân đôi")}</button>
-              <button className="btn sm" onClick={center}>{t("Giữa mảnh")}</button>
-              <button className="btn sm" aria-pressed={!!sel.flipX} onClick={() => change({ ...sel, flipX: !sel.flipX })}>{t("Lật ngang")}</button>
-              <button className="btn sm" aria-pressed={!!sel.flipY} onClick={() => change({ ...sel, flipY: !sel.flipY })}>{t("Lật dọc")}</button>
-            </div>
-            <GapFigure on={gap} row={sel.rep === "row" || sel.rep === "fill"} col={sel.rep === "col" || sel.rep === "fill"} stagger={sel.rep === "fill" && !!sel.stagger} label={t("Hình cỡ và khoảng cách")} />
-            <div style={{ display: "grid", gap: 8 }}>
-              <div {...lit("w")}><ParamField id="moW" label={t("Rộng")} value={sel.w} min={MOTIF_MIN} max={Math.min(MOTIF_MAX, Math.max(P.W, sel.w))} unit={t("mũi")} onChange={(v) => change(resize(sel, v, lockRatio ? (sel.h * v) / sel.w : sel.h, { center: true }))} /></div>
-              <div {...lit("h")}><ParamField id="moH" label={t("Cao")} value={sel.h} min={MOTIF_MIN} max={Math.min(MOTIF_MAX, Math.max(P.H, sel.h))} unit={t("hàng")} onChange={(v) => change(resize(sel, lockRatio ? (sel.w * v) / sel.h : sel.w, v, { center: true }))} /></div>
-              <label style={{ fontSize: 13 }}><input type="checkbox" checked={lockRatio} onChange={(e) => setLockRatio(e.target.checked)} /> {t("Giữ tỷ lệ")}</label>
-              {sel.rep === "fill" && <label style={{ fontSize: 13 }}><input type="checkbox" checked={!!sel.stagger} onChange={(e) => change({ ...sel, stagger: e.target.checked })} /> {t("Xếp so le")}</label>}
-            </div>
-          </details>
-          <button className="btn sm" style={{ marginTop: 8 }} onClick={remove}><Icon n="trash" />{t("Bỏ hoa văn này")}</button>
-        </>
-      )}
-      {!sel && (
-        <section className="pgroup" aria-labelledby="mo-lib">
-          <h3 id="mo-lib">{t("Thêm hoa văn từ kho")}</h3>
-          <MotifShelf online={online} add={add} />
-        </section>
-      )}
+          </div>
+        ))}
+      </section>
+      <details className="more mo-more"><summary>{t("Chỉnh thêm")}</summary>
+        <div className="mo-acts">
+          {canSplit(P, sel) && <button className="btn sm" onClick={doSplit}>{t("Tách")}</button>}
+          <button className="btn sm" onClick={duplicate}>{t("Nhân đôi")}</button>
+          <button className="btn sm" onClick={center}>{t("Giữa mảnh")}</button>
+          <button className="btn sm" aria-pressed={!!sel.flipX} onClick={() => change({ ...sel, flipX: !sel.flipX })}>{t("Lật ngang")}</button>
+          <button className="btn sm" aria-pressed={!!sel.flipY} onClick={() => change({ ...sel, flipY: !sel.flipY })}>{t("Lật dọc")}</button>
+        </div>
+        <GapFigure on={gap} row={sel.rep === "row" || sel.rep === "fill"} col={sel.rep === "col" || sel.rep === "fill"} stagger={sel.rep === "fill" && !!sel.stagger} label={t("Hình cỡ và khoảng cách")} />
+        <div style={{ display: "grid", gap: 8 }}>
+          <div {...lit("w")}><ParamField id="moW" label={t("Rộng")} value={sel.w} min={MOTIF_MIN} max={Math.min(MOTIF_MAX, Math.max(P.W, sel.w))} unit={t("mũi")} onChange={(v) => change(resize(sel, v, lockRatio ? (sel.h * v) / sel.w : sel.h, { center: true }))} /></div>
+          <div {...lit("h")}><ParamField id="moH" label={t("Cao")} value={sel.h} min={MOTIF_MIN} max={Math.min(MOTIF_MAX, Math.max(P.H, sel.h))} unit={t("hàng")} onChange={(v) => change(resize(sel, lockRatio ? (sel.w * v) / sel.h : sel.w, v, { center: true }))} /></div>
+          <label style={{ fontSize: 13 }}><input type="checkbox" checked={lockRatio} onChange={(e) => setLockRatio(e.target.checked)} /> {t("Giữ tỷ lệ")}</label>
+          {sel.rep === "fill" && <label style={{ fontSize: 13 }}><input type="checkbox" checked={!!sel.stagger} onChange={(e) => change({ ...sel, stagger: e.target.checked })} /> {t("Xếp so le")}</label>}
+        </div>
+      </details>
+      {note && <p className="muted" role="status" style={{ fontSize: 12.5, margin: "6px 0 0" }}>{note}</p>}
     </div>
   );
 }

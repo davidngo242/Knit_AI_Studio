@@ -6,7 +6,7 @@ import { docFromRecord } from "@/lib/knit/docio";
 import { kitOf } from "@/lib/knit/kitSet";
 import { pinned } from "@/lib/knit/pins";
 import type { Doc, GaugeId, GaugeInfo } from "@/lib/knit/types";
-import { BODY_SIZES, makeBody } from "./body";
+import { BODIES, BODY_SIZES, makeBody } from "./body";
 import { fromStudio, keyOf } from "./bridge";
 import { compose, newItem, type Grid } from "./garment";
 import { garmentFromRecord, motifFromDoc } from "./kho";
@@ -113,7 +113,7 @@ async function run<T>(mode: IDBTransactionMode, op: (s: IDBObjectStore) => IDBRe
 }
 
 export const lookKey = (rows: ProjectSummary[]) => (rows.length > 1 ? "kit:" + kitOf(rows[0].tags)!.kit : rows[0].id);
-export const lookStamp = (rows: ProjectSummary[]) => [LOOK_V, rows.length, Math.max(...rows.map((r) => r.updated))].join(":");
+export const lookStamp = (rows: ProjectSummary[]) => [LOOK_V, rows.length, Math.max(...rows.map((r) => r.updated)), JSON.stringify(BODIES)].join(":");
 
 async function keptAt(key: string, stamp: string): Promise<Kept | null> {
   const had = mem.get(key) ?? ((await run("readonly", (s) => s.get(key)).catch(() => undefined)) as Kept | undefined);

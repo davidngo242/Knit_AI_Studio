@@ -29,7 +29,9 @@ function Figure({ rule }: { rule: string }) {
   return body && <svg className="rvfig" viewBox="0 0 280 72" aria-hidden="true">{body}</svg>;
 }
 
-export default function CheckReview({ tone, title, sub, items, open, setOpen, regions, at, goTo, rowNo, actions, more, table }: {
+export default function CheckReview({ pic, tone, title, sub, items, open, setOpen, regions, at, goTo, rowNo, actions, more, table }: {
+  /** Ảnh nhỏ của mảnh đang kiểm. */
+  pic: string;
   tone: Tone; title: string; sub: string; items: ReviewItem[];
   open: string | null; setOpen: (key: string | null) => void;
   /** Các vùng của mục đang mở, vùng đang xem, và nhảy tới vùng. */
@@ -79,6 +81,10 @@ export default function CheckReview({ tone, title, sub, items, open, setOpen, re
   return (
     <div className="rpane rv" role="tabpanel">
       <div className={"rvtop " + tone} aria-live="polite">
+        {pic && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={pic} alt="" />
+        )}
         <span className="rvtop-i" aria-hidden="true">{tone === "wait" ? <span className="spin" /> : <Icon n={tone === "ok" ? "check" : "alert"} />}</span>
         <div><h2>{title}</h2><p>{sub}</p></div>
       </div>
@@ -91,7 +97,9 @@ export default function CheckReview({ tone, title, sub, items, open, setOpen, re
       )}
       {info.length > 0 && (
         <details className="rvmore"><summary><i className="rvdot info" aria-hidden="true" />{t("{n} lưu ý thêm", { n: info.length })}</summary>
-          <ul className="rvlist">{info.map(card)}</ul>
+          <ul className="rvlist flat">{info.map((x) => (x.it.act || x.it.at || x.it.params ? card(x) : (
+            <li key={x.key} className="rvnote"><b>{x.it.t}</b><p>{x.it.d}</p>{actions(x.it)}</li>
+          )))}</ul>
         </details>
       )}
       {table}

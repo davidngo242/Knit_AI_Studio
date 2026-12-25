@@ -6,7 +6,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from app import db
-from app.library import sizes
+from app.library import bodies, people, sizes
 
 router = APIRouter(prefix="/api/settings", tags=["settings"])
 
@@ -61,3 +61,45 @@ def set_sizes(body: SizeTableIn) -> dict:
         return sizes.save(body.model_dump())
     except OSError as exc:
         raise HTTPException(400, f"Không ghi được bảng size: {exc.strerror or exc}") from exc
+
+
+@router.get("/bodies")
+def get_bodies() -> dict:
+    return bodies.load()
+
+
+@router.put("/bodies")
+def set_bodies(table: dict) -> dict:
+    """Mannequin standard and edited measurements; unknown keys and out-of-range numbers are dropped."""
+    try:
+        return bodies.save(table)
+    except OSError as exc:
+        raise HTTPException(400, f"Không ghi được bảng số đo: {exc.strerror or exc}") from exc
+
+
+def _people(run) -> list:
+    try:
+        return run()
+    except (OSError, ValueError) as exc:
+        raise HTTPException(400, f"Không đọc hoặc ghi được danh sách người đã lưu: {exc}") from exc
+
+
+@router.get("/people")
+def get_people() -> list:
+    return _people(people.load)
+
+
+@router.post("/people")
+def remember_person(person: dict) -> list:
+    return _people(lambda: people.remember(person))
+
+
+@router.post("/people/adopt")
+def adopt_people(items: list[dict]) -> list:
+    """Move a browser's own list into the library folder."""
+    return _people(lambda: people.adopt(items))
+
+
+@router.post("/people/forget")
+def forget_person(body: dict) -> list:
+    return _people(lambda: people.forget(str(body.get("name") or "")))

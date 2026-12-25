@@ -1,6 +1,6 @@
 "use client";
-/* Kho hoa văn bày bằng hình: bấm một hình là đặt lên mảnh. Dùng ở nút Thêm và bảng Hoa văn. */
-import { useEffect, useState } from "react";
+/* Kho hoa văn bày bằng hình: bấm một hình là đặt lên mảnh. Chỉ nằm ở bảng Thêm hoa văn của Studio. */
+import { useEffect, useRef, useState } from "react";
 import Icon from "./Icon";
 import { errorText, getMotif, listMotifs, type MotifBlock } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
@@ -21,12 +21,15 @@ export default function MotifShelf({ online, add }: { online: boolean | null; ad
     return () => { alive = false; };
   }, [online, t]);
 
+  /* Hình tải xong khi người dùng đã sang bước khác thì thôi, không tự đặt lên vải. */
+  const here = useRef(true);
+  useEffect(() => { here.current = true; return () => { here.current = false; }; }, []);
   const pick = async (b: MotifBlock) => {
     setBusy(b.id); setErr("");
     try {
       const full = await getMotif(b.id);
       if (!full.cells?.length) throw new Error(t("Khối này không có lưới mũi."));
-      add({ name: full.name, cells: full.cells });
+      if (here.current) add({ name: full.name, cells: full.cells });
     } catch (e) { setErr(errorText(e, t, t("Không lấy được hoa văn"))); } finally { setBusy(null); }
   };
   const found = (lib ?? []).filter((b) => !q.trim() || [b.name, ...b.aliases].some((n) => plain(n).includes(plain(q.trim()))));

@@ -34,7 +34,8 @@ import { claimProject } from "@/lib/knit/lock";
 import { editReq, lostCells, noDensity, refit } from "@/lib/knit/pieceShape";
 import { densityOf, pinDiff, pinned } from "@/lib/knit/pins";
 import { neckCut, neckGuide, thumbDataUrl } from "@/lib/knit/render";
-import { woolCell, woolDetail, woolSheet, woolTo } from "@/lib/knit/wool";
+import { paintTiles } from "@/lib/knit/tiles";
+import { woolAll, woolCell, woolDetail, woolSheet, woolTo } from "@/lib/knit/wool";
 import { defaultRatio, openDoc, saveDoc, settle } from "@/lib/knit/docio";
 import { StaleError } from "@/lib/knit/keep";
 import { type Area, type Lock, type Step, NO_LOCK, applyCommands, diffEdits, planCommands, toCanvas } from "@/lib/knit/commands";
@@ -614,7 +615,7 @@ function Studio() {
     c.style.imageRendering = wool || (z < CELL && view !== "grid") ? "auto" : "";
     const o = ov.current!; o.width = W * CELL; o.height = H * ch; o.style.width = c.style.width; o.style.height = c.style.height;
     const hatch = cbg === "dark" ? "#322f2c" : "#d9d5ce";
-    const symbol = (t: number, x: number, y: number) => {
+    const symbol = (ctx: CanvasRenderingContext2D, t: number, x: number, y: number) => {
       const sym = stitchSymbol(t);
       const cx = x + CELL / 2, cy = y + ch / 2;
       if (mode === "expert" && CODES[t]) { ctx.fillStyle = CODES[t][1]; ctx.globalAlpha = 0.55; ctx.fillRect(x, y, CELL, ch); ctx.globalAlpha = 1; }
@@ -643,16 +644,19 @@ function Studio() {
       ctx.stroke(); ctx.lineWidth = 1;
     };
     if (wool) {
-      for (let r = 0; r < H; r++) for (let q = 0; q < W; q++) if (!was || was.g.m[r][q] !== g.m[r][q] || was.g.S[r][q] !== g.S[r][q]) woolCell(ctx, woolWas.current!.sheet, P, g, r, q);
+      const sheet = woolWas.current!.sheet;
+      if (!was) woolAll(ctx, sheet, P, g);
+      else for (let r = 0; r < H; r++) for (let q = 0; q < W; q++) if (was.g.m[r][q] !== g.m[r][q] || was.g.S[r][q] !== g.S[r][q]) woolCell(ctx, sheet, P, g, r, q);
       if (mode === "basic") neckCut(ctx, P, cw, rh); // cổ đã cắt: thấy nền bày vải phía sau
-    } else for (let r = 0; r < H; r++) for (let c2 = 0; c2 < W; c2++) {
-      const x = c2 * CELL, y = r * ch, v = g.m[r][c2];
-      if (v < 0 && mode === "basic") continue; // Cơ bản: ngoài hình mảnh để trống, thấy đúng dáng miếng vải
-      if (v < 0) { ctx.fillStyle = hatch; ctx.fillRect(x, y, CELL, ch); if (z < 4) continue; ctx.strokeStyle = "rgba(120,130,150,.22)"; ctx.beginPath(); ctx.moveTo(x, y + ch); ctx.lineTo(x + CELL, y); ctx.stroke(); continue; }
-      ctx.fillStyle = P.pal[v]; ctx.fillRect(x, y, CELL, ch);
-      if (view === "stitch") { ctx.fillStyle = "rgba(255,255,255,.62)"; ctx.fillRect(x, y, CELL, ch); symbol(g.S[r][c2], x, y); }
-      else if (z >= 4) { ctx.strokeStyle = "rgba(0,0,0,.12)"; ctx.strokeRect(x + 0.5, y + 0.5, CELL - 1, ch - 1); }
-    }
+    } else paintTiles(ctx, W, H, CELL, ch,
+      (r, c2) => { const v = g.m[r][c2]; return v < 0 ? (mode === "basic" ? -1 : -2) : (view === "stitch" ? g.S[r][c2] * 256 : 0) + v; },
+      (ctx, r, c2) => {
+        const v = g.m[r][c2];
+        if (v < 0) { ctx.fillStyle = hatch; ctx.fillRect(0, 0, CELL, ch); if (z < 4) return; ctx.strokeStyle = "rgba(120,130,150,.22)"; ctx.beginPath(); ctx.moveTo(0, ch); ctx.lineTo(CELL, 0); ctx.stroke(); return; }
+        ctx.fillStyle = P.pal[v]; ctx.fillRect(0, 0, CELL, ch);
+        if (view === "stitch") { ctx.fillStyle = "rgba(255,255,255,.62)"; ctx.fillRect(0, 0, CELL, ch); symbol(ctx, g.S[r][c2], 0, 0); }
+        else if (z >= 4) { ctx.strokeStyle = "rgba(0,0,0,.12)"; ctx.strokeRect(0.5, 0.5, CELL - 1, ch - 1); }
+      }); // Cơ bản: ngoài hình mảnh để trống, thấy đúng dáng miếng vải
     if (view === "float") {
       ctx.globalCompositeOperation = "source-atop"; ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.fillRect(0, 0, c.width, c.height); ctx.globalCompositeOperation = "source-over";
       for (const s of g.list) { ctx.fillStyle = "rgba(235,40,30,.92)"; ctx.fillRect(s[1] * CELL, s[0] * ch, (s[2] - s[1] + 1) * CELL, ch); }

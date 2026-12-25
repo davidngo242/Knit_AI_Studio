@@ -38,7 +38,7 @@
      "id": "studio",
      "title": "Studio",
      "subs": [],
-     "html": "<p>Chỉnh từng mảnh dệt trên lưới mũi, theo năm bước ở đầu màn:</p><ol class=\"gn\"><li><b>Họa tiết:</b> chọn hình và màu, xóa chấm lẻ.</li><li><b>Bố trí:</b> đặt hình lên mảnh, xem bảng tăng giảm mũi.</li><li><b>Cách dệt:</b> kiểu mặt sau, sợi dài mặt sau tối đa.</li><li><b>Kiểm tra:</b> một câu kết luận; mỗi lỗi một thẻ, có nút sửa.</li><li><b>Xuất xưởng.</b></li></ol><p>Chế độ <b>Cơ bản</b> chỉ hiện thứ bước đó cần. Chế độ <b>Chuyên sâu</b> cho sửa từng mũi bằng mã KnitPaint.</p>"
+     "html": "<p>Chỉnh từng mảnh dệt trên hình vải. Làm lần lượt năm bước ở đầu màn: Họa tiết, Bố trí, Cách dệt, Kiểm tra, Xuất xưởng.</p><figure><button type=\"button\" class=\"guide-shot\"><img src=\"/huong-dan/studio.jpg\" alt=\"Màn Studio\" loading=\"lazy\"></button><figcaption>Màn Studio</figcaption></figure><ol class=\"gn\"><li><b>Tiếp:</b> sang bước sau. Bước đang làm được tô đậm.</li><li><b>Công cụ:</b> vẽ, tô, hoàn tác, thêm. Mỗi bước chỉ hiện thứ cần dùng.</li><li><b>Cách xem:</b> vân sợi hoặc lưới, và bảng tùy chỉnh.</li><li><b>Các mảnh của áo:</b> bấm để chuyển mảnh.</li><li><b>Cuộn sợi:</b> chọn màu đang vẽ, hoặc thêm sợi.</li></ol><p>Chế độ <b>Cơ bản</b> đủ cho người mới. Chế độ <b>Chuyên sâu</b> hiện lưới số và cho sửa từng mũi bằng mã KnitPaint.</p>"
     },
     {
      "id": "xuat-xuong",

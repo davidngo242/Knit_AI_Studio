@@ -82,9 +82,9 @@ function Shell() {
 
   const studioActive = route === "studio" && parts[1] !== "dat" && !!app.doc;
   const nav: [Route, string, string, string][] = [
-    ["thu-vien", "lib", t("Thư viện mẫu"), t("Mẫu của xưởng")],
+    ["thu-vien", "hanger", t("Thư viện mẫu"), t("Mẫu của xưởng")],
     ["tao-moi", "plus", t("Tạo mẫu mới"), route === "tao-moi" || app.wz.src || app.wz.step > 1 ? t("Đang ở bước {n}/4", { n: app.wz.step }) : t("4 bước, AI gợi ý")],
-    ["studio", "pen", "Studio", app.doc ? app.doc.P.name : t("Chưa mở mẫu")],
+    ["studio", "yarn", "Studio", app.doc ? app.doc.P.name : t("Chưa mở mẫu")],
     ["ao-3d", "shirt", t("Áo 3D"), t("Thử áo, kéo hoa văn")],
     ["xuat", "down", t("Xuất xưởng"), app.exportedAt ? t("Đã tạo gói lúc {t}", { t: app.exportedAt }) : t("Kiểm tra và tải gói")],
   ];
@@ -104,22 +104,25 @@ function Shell() {
   };
 
   return (
-    <div className="app">
+    <div className={"app" + (studioActive ? " slim" : "")}>
       <aside className="rail" aria-label={t("Điều hướng chính")}>
         <div className="brand"><BrandMark /><span><b>KnitAI Studio</b></span></div>
         <nav className="nav" aria-label={t("Màn hình")}>
           {nav.map(([r, ic, label, sub], i) => (
             <Fragment key={r}>
               {grp(r, i === 0)}
-              <a href={"#" + r} onClick={r === "ao-3d" ? toGarment : undefined} title={sub} aria-current={navKey === r ? "page" : undefined}><Icon n={ic} /><span>{label}{live[r] && <small>{sub}</small>}</span></a>
+              <a href={"#" + r} onClick={r === "ao-3d" ? toGarment : undefined} title={sub} aria-current={navKey === r ? "page" : undefined}><Icon n={ic} /><span>{studioActive ? bnavLabel[r] : label}{live[r] && !studioActive && <small>{sub}</small>}</span></a>
             </Fragment>
           ))}
           <div className="navgrp sep" aria-hidden="true" />
           <a href="#cai-dat" title={SETTINGS.map((s) => t(s[2])).join(" · ")} aria-current={SETTINGS.some((s) => s[0] === navKey) ? "page" : undefined}><Icon n="gear" /><span>{t("Cài đặt")}</span></a>
         </nav>
         <div className="rail-foot">
-          <button className="ghost" onClick={guideAt}><Icon n="book" />{t("Hướng dẫn")}</button>
-          <div className="rail-set">
+          <button className="ghost" title={t("Hướng dẫn")} aria-label={t("Hướng dẫn")} onClick={guideAt}><Icon n="book" /><span>{t("Hướng dẫn")}</span></button>
+          {studioActive ? <>
+            <button className="ghost" title={t("Đổi giao diện sáng tối")} aria-label={t("Đổi giao diện sáng tối")} onClick={() => setTheme(nextTheme)}><Icon n={THEME_ICON[theme]} /></button>
+            <button className="ghost" title={t("Ngôn ngữ")} aria-label={t("Ngôn ngữ")} onClick={() => setLang(lang === "vi" ? "en" : "vi")}>{lang === "vi" ? "VI" : "EN"}</button>
+          </> : <div className="rail-set">
             <div className="lang" role="group" aria-label={t("Giao diện")}>
               {THEMES.map(([k, l]) => <button key={k} className="btn sm" aria-pressed={theme === k} aria-label={t(l)} title={t(l)} onClick={() => setTheme(k)}><Icon n={THEME_ICON[k]} /></button>)}
             </div>
@@ -127,7 +130,7 @@ function Shell() {
               <button className="btn sm" aria-pressed={lang === "vi"} aria-label="Tiếng Việt" title="Tiếng Việt" onClick={() => setLang("vi")}>VI</button>
               <button className="btn sm" aria-pressed={lang === "en"} aria-label="English" title="English" onClick={() => setLang("en")}>EN</button>
             </div>
-          </div>
+          </div>}
         </div>
       </aside>
       <header className="appbar">

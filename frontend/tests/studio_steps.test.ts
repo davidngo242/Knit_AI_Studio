@@ -31,11 +31,19 @@ test("đặt họa tiết thì sang Bố trí, nơi có công cụ kéo", () => 
 test("đặt mẫu con ở bước 1 thì sang Bố trí; dải Mẫu con chỉ hiện ở bước có công cụ đó (AG-100)", () => {
   const at = studio.indexOf("const stampAt = "), body = studio.slice(at, studio.indexOf("const act = ", at));
   assert.ok(body.includes("if (sstep === 1) goStep(2, true);"));
-  assert.ok(studio.includes('mode === "basic" ? stepTools(sstep).includes("stamp") && ('), "ẩn dải Mẫu con ở bước 3, 4");
+  assert.ok(studio.includes("const has = (tl: Tool) => stepTools(sstep).includes(tl)"));
+  assert.match(studio, /\{has\("stamp"\) && <><i className="cut" \/>\s*<Pop [^\n]*t\("Thêm"\)/, "ẩn nút Thêm (có Mẫu dệt) ở bước 3, 4");
+  assert.equal(studio.split("Object.entries(STAMPS)").length, 2, "Mẫu dệt chỉ nằm trong nút Thêm");
   assert.ok(studio.includes('inb(p) && stepTools(sstep).includes("stamp")) stampAt(id, p)'), "không thả được ở bước 3, 4");
 });
 
 test("quay lại từ Xuất xưởng thì giữ bước đang đứng và các bước đã mở", () => {
   assert.ok(studio.includes("STEP_MEM.set(stepKey, [sstep, smax])"));
   assert.ok(studio.includes("STEP_MEM.get(stepKey)?.[1] ?? 1"));
+});
+
+test("Lấy màu, Kéo, làm lại không mất khi cột trái gọn lại: nằm trong nút Thêm, hiện ra khi đang dùng", () => {
+  assert.ok(studio.includes('.filter(([tl]) => !tucked(tl) || tool === tl).map(toolBtn)'), "công cụ đang dùng luôn thấy");
+  assert.ok(studio.includes('TOOLS.filter(([tl]) => tucked(tl)).map('), "công cụ đã gom có trong nút Thêm");
+  assert.ok(studio.includes('mode === "basic" && has("stamp") && (tl === "pick" || tl === "hand")'), "chỉ gom ở bước có nút Thêm");
 });

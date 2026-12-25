@@ -8,6 +8,7 @@ Thủ tục theo từng việc ở `docs/agent/`, chỉ đọc khi làm việc �
 - Thực thi: làm đúng phạm vi, không refactor lan. Thấy lỗi, rủi ro ngoài phạm vi: báo riêng, không tự sửa.
 - Commit và tên biến tiếng Anh. Comment trong code tiếng Việt hoặc Anh, không dịch lại comment cũ.
 - Một việc một phiên. Mở phiên đọc `docs/STATE.md`, rồi chỉ đọc file việc đó cần. Xong việc sửa `docs/STATE.md` (dưới khoảng 60 dòng) trong cùng PR. Phiên dài thì ghi phần dở vào `docs/STATE.md` rồi `/compact` hoặc mở phiên mới.
+- Xong việc: tin cuối ghi đã làm gì, lợi ích, việc còn lại; không còn việc thì đóng luồng luôn, không chờ David hỏi. Không gọi lại luồng đã nghỉ quá 1 giờ (phải nạp lại toàn bộ ngữ cảnh): hỏi ở chat chính, việc mới mở luồng mới.
 - Sau mọi merge vào `main` (kể cả PR Antigravity, David): nhờ luồng Dash Knit cập nhật ngay, không chờ nhắc (`docs/agent/pr-va-antigravity.md`).
 - Tìm code: tra bản đồ Graphify trước (`.claude/CLAUDE.md`), rồi mới grep hoặc đọc file.
 

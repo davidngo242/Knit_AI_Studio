@@ -47,6 +47,9 @@ await go("ao-3d", 8000);
 await shoot("ao-3d", [[btn("Từng bước"), true], ['button:text-is("Trước"):visible', true], [btn("Bo cổ"), true], ['[role="tab"]:has-text("Kiểu áo")', true], [btn("Xuất cả áo")]]);
 await page.locator('button:text-is("Thân trước"):visible').first().click(); await page.waitForTimeout(1500);
 await page.locator(btn("Sửa thân trước ở Studio")).first().click(); await page.waitForTimeout(3000);
+const skip = page.locator(btn("Bỏ qua")); // lời chỉ dẫn lần đầu che lưới
+if (await skip.count()) { await skip.first().click(); await page.waitForTimeout(500); }
+await shoot("studio", [[".cad-top .ssteps-next"], [".toolcard"], [".cad-view"], [".cad-dock .prail"], [".cad-dock .yarns"]]);
 await page.evaluate(() => { location.hash = "#xuat"; }); await page.waitForTimeout(6000);
 await shoot("xuat-xuong", [[".xp-checks", true], [".xp-tiles", true], [".xp-view"], [".xp-form"], [btn("Tạo gói .zip")]]);
 await go("thu-muc", 3000);

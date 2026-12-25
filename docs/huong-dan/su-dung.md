@@ -66,15 +66,17 @@ Muốn sửa từng mũi thì bấm **Sửa ở Studio** trên đầu màn.
 
 ## Studio {#studio}
 
-Chỉnh từng mảnh dệt trên lưới mũi, theo năm bước ở đầu màn:
+Chỉnh từng mảnh dệt trên hình vải. Làm lần lượt năm bước ở đầu màn: Họa tiết, Bố trí, Cách dệt, Kiểm tra, Xuất xưởng.
 
-1. **Họa tiết:** chọn hình và màu, xóa chấm lẻ.
-2. **Bố trí:** đặt hình lên mảnh, xem bảng tăng giảm mũi.
-3. **Cách dệt:** kiểu mặt sau, sợi dài mặt sau tối đa.
-4. **Kiểm tra:** một câu kết luận; mỗi lỗi một thẻ, có nút sửa.
-5. **Xuất xưởng.**
+![Màn Studio](studio.jpg)
 
-Chế độ **Cơ bản** chỉ hiện thứ bước đó cần. Chế độ **Chuyên sâu** cho sửa từng mũi bằng mã KnitPaint.
+1. **Tiếp:** sang bước sau. Bước đang làm được tô đậm.
+2. **Công cụ:** vẽ, tô, hoàn tác, thêm. Mỗi bước chỉ hiện thứ cần dùng.
+3. **Chế độ và cách xem:** Cơ bản hoặc Chuyên sâu, vân sợi hoặc lưới, và bảng tùy chỉnh.
+4. **Các mảnh của áo:** bấm để chuyển mảnh.
+5. **Cuộn sợi:** chọn màu đang vẽ, hoặc thêm sợi.
+
+Chế độ **Cơ bản** đủ cho người mới. Chế độ **Chuyên sâu** hiện lưới số và cho sửa từng mũi bằng mã KnitPaint.
 
 ## Xuất xưởng {#xuat-xuong}
 

@@ -86,9 +86,11 @@ export function pieceFrame(o: Pick<BuildInput, "gauge" | "piece" | "wcm" | "hcm"
 /** Dựng dự án. Nguồn ảnh cần `colors` do máy chủ tách (photoGrid.ts); hình AI vẽ thì tách màu ngay trên trình duyệt. */
 export function buildProject(o: BuildInput, colors?: ColorGrid): Project {
   const G = o.gauge, pc = pieceOf(o.piece), { W, H, mask } = pieceFrame(o);
-  const q = colors ?? designColors(o, W, H, mask);
+  const q = { ...(colors ?? designColors(o, W, H, mask)) };
   const ribN = o.frame ? o.frame.ribN : pc.rib === "hem" ? Math.round(4 * G.rpc) : 2;
   const base = { rib: pc.rib, ribN, H, W, mask };
+  // Hình tự vẽ dừng ở mép bo gấu như hoa văn đặt tay: bo 1×1 có kim giường sau, sợi bỏ qua ở đó lộ ra mặt phải
+  if (o.src.kind === "design" && pc.rib === "hem" && ribN < H) q.base = q.base.map((row, r) => (r >= H - ribN ? plainRow(row, mask[r]) : row));
   const blk = o.src.kind === "design" ? o.src.spec.block : null;
   return {
     name: o.name, customer: o.customer, gauge: G.id, piece: pc.id, wcm: o.wcm, hcm: o.hcm, W, H,
@@ -97,6 +99,12 @@ export function buildProject(o: BuildInput, colors?: ColorGrid): Project {
     origin: o.src.label, motif: o.src.kind === "design" ? o.src.spec.motif : undefined,
     motifs: blk ? [blk.once ? onceFromBlock(blk, base, q.pal.length) : fillFromBlock(blk, W, q.pal.length)] : [], shape: o.shape, pins: pinOf(G),
   };
+}
+
+/** Hàng một màu (sọc ngang) giữ nguyên; hàng có hình về màu nền, là màu số 0 vì bảng màu xếp theo số mũi. */
+function plainRow(row: number[], inside: boolean[]): number[] {
+  const used = new Set(row.filter((_, c) => inside[c]));
+  return used.size > 1 ? row.map(() => 0) : row;
 }
 
 function designColors(o: BuildInput, W: number, H: number, mask: boolean[][]): ColorGrid {

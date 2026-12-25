@@ -79,7 +79,7 @@ export function motifFromBlock(b: Pick<MotifBlock, "name" | "cells" | "colors">,
   return { id: newId("k"), name: b.name, w: cells[0].length / set.npc, h: cells.length / set.rpc, rows: packRows(cells), kind: "kho", layers: Array.from({ length: top }, (_, i) => ({ color: (b.colors[i + 1] ?? "#efe6d2").toLowerCase(), loops: [] })) };
 }
 
-export interface Taken { motif: VecMotif; /** Mảnh gốc của mẫu, null = mảnh khác loại (bo cổ, khăn...). */ piece: PieceKey | null; /** cm: lệch tâm mảnh, từ mép trên */ x: number; y: number }
+export interface Taken { motif: VecMotif; /** Mảnh gốc của mẫu, null = mảnh khác loại (bo cổ, khăn...). */ piece: PieceKey | null; /** cm: lệch tâm mảnh, từ mép trên */ x: number; y: number; /** Màu nền của mẫu. */ ground: string }
 /** Hoa văn của một mẫu vẽ kỹ thuật: mọi mũi khác màu nền, trừ phần bo; cỡ cm theo mật độ của mẫu. null = mẫu trơn. */
 export function motifFromDoc(doc: Doc, now: GaugeInfo): Taken | null {
   const { P } = doc, G = pinned(now, P.pins), m = computeGrid(P, doc.set, doc.edits, doc.sedits).m, H = P.H - (P.rib === "hem" ? P.ribN : 0), count: number[] = [];
@@ -91,6 +91,6 @@ export function motifFromDoc(doc: Doc, now: GaugeInfo): Taken | null {
   const cells = m.slice(r0, r1 + 1).map((row) => row.slice(c0, c1 + 1).map((v) => used.indexOf(v) + 1)), w = cells[0].length, h = cells.length;
   return {
     motif: { id: newId("k"), name: P.name, w: w / G.npc, h: h / G.rpc, rows: packRows(cells), kind: "kho", layers: used.map((v) => ({ color: P.pal[v].toLowerCase(), loops: [] })) },
-    piece: keyOf(P), x: (c0 + w / 2 - P.W / 2) / G.npc, y: (r0 + h / 2) / G.rpc,
+    piece: keyOf(P), x: (c0 + w / 2 - P.W / 2) / G.npc, y: (r0 + h / 2) / G.rpc, ground: P.pal[ground].toLowerCase(),
   };
 }

@@ -12,6 +12,8 @@ import { LIB_SEEDS, PIECES, PRODUCTS, locatePiece, pieceOf } from "@/lib/knit/co
 import { useLang } from "@/lib/i18n";
 import MotifKho from "./MotifKho";
 import DatImport from "./DatImport";
+import ShelfCard from "../library/ShelfCard";
+import GarmentCard from "../library/GarmentCard";
 
 const fmtDate = (ts: number, loc = "vi-VN") => new Date(ts * 1000).toLocaleDateString(loc, { day: "2-digit", month: "2-digit", year: "numeric" });
 
@@ -51,6 +53,7 @@ export default function LibraryView({ kho = false, ao = false }: { kho?: boolean
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [del, setDel] = useState<ProjectSummary | null>(null);
+  const [share, setShare] = useState<{ rows: ProjectSummary[]; name: string } | null>(null); // thẻ giới thiệu đang mở
   const [openKit, setOpenKit] = useState<string | null>(null); // đang xem các mảnh của một áo
   const [reload, setReload] = useState(0);
   const seeded = useRef(false);
@@ -155,6 +158,7 @@ export default function LibraryView({ kho = false, ao = false }: { kho?: boolean
   };
 
   const newDesign = () => startNewWizard(app, t);
+  const shareBtn = (rows: ProjectSummary[], name: string) => <button className="btn sm quiet" aria-label={t("Tải ảnh giới thiệu {name}", { name })} title={t("Tải ảnh giới thiệu")} onClick={() => setShare({ rows, name })}>{t("Tải ảnh")}</button>;
   /* Nút chính: lọc về mẫu đã dệt đạt, đưa con trỏ tới nút Mở đầu tiên (prototype 22/12). */
   const editKnitted = () => {
     setView("mau"); setSrc("ok"); setGf("all"); setQ("");
@@ -211,45 +215,33 @@ export default function LibraryView({ kho = false, ao = false }: { kho?: boolean
               <b>{kitName(shelve(inKit)[0].rows)}</b><span className="muted" style={{ fontSize: 13 }}>{t("{n} mảnh", { n: inKit.length })}</span>
             </div>
           ) : <p className="muted" style={{ fontSize: 13, margin: "0 0 10px" }}>{cards.length ? (filtered ? t("{n} mẫu khớp bộ lọc", { n: cards.length }) : t("{n} mẫu", { n: cards.length })) : ""}</p>}
-          <div className="lib">
+          <div className="lib lk-shelf">
             {cards.map(({ kit, rows }) => {
               const it = rows[0];
               if (kit) {
-                const name = kitName(rows), see = () => setOpenKit(kit);
-                const gaugesIn = [...new Set(rows.map((r) => r.gauge))].join(" + ");
+                const name = kitName(rows), see = () => setOpenKit(kit), sent = rows.every((r) => r.status === "Đã xuất");
                 return (
-                  <article className="card kit" key={"bo:" + kit}>
-                    <button className="thumbbtn" aria-label={t("Xem các mảnh của {name}", { name })} onClick={see}>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img className="thumb" src={it.thumb} alt="" />
-                    </button>
-                    <div className="body">
-                      <div className="card-h"><b>{name}</b><span className={"pill " + (rows.every((r) => r.status === "Đã xuất") ? "ok" : "info")}>{rows.every((r) => r.status === "Đã xuất") ? t("Đã xuất") : t("Nháp")}</span></div>
-                      <span className="meta one" title={it.customer || undefined}>{it.customer ? it.customer + " · " : ""}{t("{n} mảnh", { n: rows.length })}</span>
-                      <span className="meta">{gaugesIn} · {fmtDate(Math.max(...rows.map((r) => r.updated)), loc)}</span>
-                      <div className="acts"><button className="btn sm primary" onClick={see}>{t("Xem các mảnh")}</button></div>
-                    </div>
-                  </article>
+                  <ShelfCard key={"bo:" + kit} kit rows={rows} gauges={app.gauges} name={name} label={t("Xem các mảnh của {name}", { name })} onOpen={see}
+                    pill={<span className={"pill " + (sent ? "ok" : "info")}>{sent ? t("Đã xuất") : t("Nháp")}</span>}
+                    meta={<>{it.customer ? it.customer + " · " : ""}{t("{n} mảnh", { n: rows.length })} · {[...new Set(rows.map((r) => r.gauge))].join(" + ")} · {fmtDate(Math.max(...rows.map((r) => r.updated)), loc)}</>}
+                    actions={(own) => <>
+                      <button className="btn sm primary" onClick={see}>{t("Xem các mảnh")}</button>
+                      {own && shareBtn(rows, name)}
+                    </>} />
                 );
               }
               return (
-              <article className="card" key={it.id}>
-                <button className="thumbbtn" aria-label={it.kind === "garment" ? t("Mở {name} ở Áo 3D", { name: it.name }) : t("Mở {name} trong Studio", { name: it.name })} onClick={() => open(it, false)} disabled={busy === it.id}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img className="thumb" src={it.thumb} alt="" />
-                </button>
-                <div className="body">
-                  <div className="card-h"><b>{it.name}</b>{it.kind === "dat" ? (it.verified ? <span className="pill ok">{t("Đã dệt đạt")}</span> : <span className="pill warn">{t("Chưa dệt thử")}</span>) : <span className={"pill " + (it.status === "Đã xuất" ? "ok" : "info")}>{it.status === "Đã xuất" ? t("Đã xuất") : t("Nháp")}</span>}</div>
-                  <span className="meta one" title={it.customer || undefined}>{it.customer ? it.customer + " · " : ""}{it.kind === "dat" ? t("mảnh lớn nhất") : it.kind === "garment" ? t("Cả áo") : t(pieceOf(it.piece).n)}</span>
-                  <span className="meta">{it.gauge} · <span className="mono">{it.needles}×{it.rows}</span> · {fmtDate(it.updated, loc)}</span>
-                  {(it.kind === "dat" || it.tags.some((tg) => shownTag(tg))) && <span className="tags">{it.kind === "dat" && <span className="chip">.DAT</span>}{it.tags.filter((tg) => shownTag(tg) && tg !== ".DAT").map((tg) => <span className="chip" key={tg}>{tg}</span>)}</span>}
-                  <div className="acts">
+                <ShelfCard key={it.id} rows={rows} gauges={app.gauges} name={it.name} disabled={busy === it.id} onOpen={() => open(it, false)}
+                  label={it.kind === "garment" ? t("Mở {name} ở Áo 3D", { name: it.name }) : t("Mở {name} trong Studio", { name: it.name })}
+                  pill={it.kind === "dat" ? (it.verified ? <span className="pill ok">{t("Đã dệt đạt")}</span> : <span className="pill warn">{t("Chưa dệt thử")}</span>) : <span className={"pill " + (it.status === "Đã xuất" ? "ok" : "info")}>{it.status === "Đã xuất" ? t("Đã xuất") : t("Nháp")}</span>}
+                  meta={<>{it.customer ? it.customer + " · " : ""}{it.kind === "dat" ? t("mảnh lớn nhất") : it.kind === "garment" ? t("Cả áo") : t(pieceOf(it.piece).n)} · {it.gauge} · {fmtDate(it.updated, loc)}</>}
+                  tags={(it.kind === "dat" || it.tags.some((tg) => shownTag(tg))) && <span className="tags">{it.kind === "dat" && <span className="chip">.DAT</span>}{it.tags.filter((tg) => shownTag(tg) && tg !== ".DAT").map((tg) => <span className="chip" key={tg}>{tg}</span>)}</span>}
+                  actions={(own) => <>
                     <button className="btn sm primary" onClick={() => open(it, false)} disabled={busy === it.id}>{busy === it.id ? t("Đang mở…") : t("Mở")}</button>
                     {it.kind !== "dat" && <button className="btn sm" onClick={() => open(it, true)} disabled={busy === it.id}>{t("Biến tấu")}</button>}
+                    {own && shareBtn(rows, it.name)}
                     <button className="btn sm quiet" aria-label={t("Xóa {name}", { name: it.name })} title={t("Xóa mẫu")} onClick={() => setDel(it)}><Icon n="trash" /></button>
-                  </div>
-                </div>
-              </article>
+                  </>} />
               );
             })}
           </div>
@@ -272,6 +264,8 @@ export default function LibraryView({ kho = false, ao = false }: { kho?: boolean
           onDone={(rec) => { setImporting(false); toast(t("Đã nạp “{name}” vào kho", { name: rec.name })); go("studio/dat/" + encodeURIComponent(rec.id)); }}
         />
       )}
+
+      {share && <GarmentCard rows={share.rows} name={share.name} gauges={app.gauges} onClose={() => setShare(null)} />}
 
       {del && (
         <div className="modal-back" role="presentation" onClick={() => setDel(null)}>

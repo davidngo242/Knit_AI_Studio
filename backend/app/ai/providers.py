@@ -40,10 +40,10 @@ CATALOG: dict[str, dict[str, Any]] = {
         "label": "Ollama (model mở trên máy)",
         "kind": "Chạy trên máy",
         "cost": "Miễn phí",
-        "privacy": "Chạy trên máy, không gửi dữ liệu ra Internet. Cần cài Ollama và tải model (ví dụ qwen3.5:4b).",
+        "privacy": "Chạy trên máy, không gửi dữ liệu ra Internet. Cần cài Ollama và tải model (ví dụ qwen3.5:9b).",
         "fields": [
             {"key": "url", "label": "Địa chỉ Ollama", "secret": False, "default": "http://127.0.0.1:11434"},
-            {"key": "model", "label": "Model", "secret": False, "default": "qwen3.5:4b"},
+            {"key": "model", "label": "Model", "secret": False, "default": "qwen3.5:9b"},
         ],
     },
     "gemini": {

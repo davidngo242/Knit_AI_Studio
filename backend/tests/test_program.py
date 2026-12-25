@@ -399,11 +399,11 @@ def test_a_dat_stays_a_drawing_and_exports_each_piece_cell_for_cell():
     assert client.post(f"/api/projects/{pid}/program/check", json={}).status_code == 422
 
 
-def test_external_ai_is_closed_for_customers_and_dat():
+def test_external_ai_is_closed_until_opened():
     p = pg.empty("app")
-    assert pg.external_ai_allowed(p, "") and not pg.external_ai_allowed(p, "Khách A") and not pg.external_ai_allowed(pg.empty("dat"), "")
+    assert not pg.external_ai_allowed(p) and not pg.external_ai_allowed(pg.empty("dat")) and not pg.external_ai_allowed({})
     p["share"]["external_ai"] = True
-    assert pg.external_ai_allowed(p, "Khách A")
+    assert pg.external_ai_allowed(p)
 
 
 # --------------------------------------------------------------------------- màn hình lưu cả mẫu lẫn hồ sơ (bước 3)

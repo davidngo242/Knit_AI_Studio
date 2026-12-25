@@ -188,7 +188,7 @@ def test_ollama_call_does_not_think_and_stops(monkeypatch):
     monkeypatch.delenv("KNITAI_AI_TIMEOUT", raising=False)
     sent = _ollama_says(monkeypatch, '{"motif": "heart"}')
     assert providers.call_json("ollama", "s", "u", service.LlmIntent) == {"motif": "heart"}
-    assert sent["think"] is False and sent["keep_alive"] == "30m" and sent["timeout"] == 60 and sent["model"] == "qwen3.5:4b"
+    assert sent["think"] is False and sent["keep_alive"] == "30m" and sent["timeout"] == 60 and sent["model"] == "qwen3.5:9b"
     assert sent["options"] == {"temperature": 0, "presence_penalty": 0, "num_ctx": 4096, "num_predict": 1024}
 
 

@@ -161,7 +161,7 @@ def test_llm_plan_still_fenced_by_mask(monkeypatch):
     assert (np.array(ap["canvas"]["m"])[6:10, 8:14] == 3).all()
 
 
-# ---------- mẫu khách chỉ dùng model trên máy (A5 23/12) ----------
+# ---------- AI ngoài máy chỉ nhận mẫu đã được mở quyền (David 25/12) ----------
 
 UNCLEAR = "chuyển mấy cái kia thành màu vàng nhé"
 
@@ -185,37 +185,31 @@ def _plan(**kw):
     return client.post("/api/commands/plan", json={**body(shape(), UNCLEAR), **kw}).json()
 
 
-def _saved(customer=""):
-    return db.create_project({"name": "Mẫu", "customer": customer, "gauge": "12G", "piece": "body", "wcm": 50, "hcm": 60, "needles": 24, "rows": 20, "data": {}})["id"]
+def _saved(monkeypatch, **share):
+    pid = db.create_project({"name": "Mẫu", "gauge": "12G", "piece": "body", "wcm": 50, "hcm": 60, "needles": 24, "rows": 20, "data": {}})["id"]
+    if share:
+        monkeypatch.setattr(programs, "_read", lambda folder: {"share": share, "source": {"kind": "app"}})
+    return pid
 
 
-def test_cloud_ai_gets_own_pattern(cloud):
-    assert _plan(customer="")["provider"] == "gemini"
-    assert _plan(customer="", project_id=_saved())["provider"] == "gemini" and len(cloud) == 2
+@pytest.mark.parametrize("share", [{}, {"external_ai": None}, {"external_ai": False}])
+def test_cloud_ai_never_gets_a_pattern_nobody_opened(cloud, monkeypatch, share):
+    r = _plan(project_id=_saved(monkeypatch, **share))
+    assert not cloud and r["provider"] == "rules" and "chưa mở quyền" in r["fallback_reason"]
 
 
-@pytest.mark.parametrize("kw", [{"customer": "Khách A"}, {}, {"customer": "", "project_id": "khong-co"}])
-def test_cloud_ai_never_gets_customer_or_unknown_pattern(cloud, kw):
-    r = _plan(**kw)
-    assert not cloud and r["provider"] == "rules" and "trên máy" in r["fallback_reason"]
+@pytest.mark.parametrize("kw", [{}, {"project_id": None}, {"project_id": "khong-co"}])
+def test_cloud_ai_never_gets_unsaved_or_unknown_pattern(cloud, kw):
+    assert _plan(**kw)["provider"] == "rules" and not cloud
 
 
-def test_cloud_ai_never_gets_saved_customer_pattern(cloud):
-    """Clearing the name on screen does not open a pattern saved for a customer."""
-    assert _plan(customer="", project_id=_saved("Khách A"))["provider"] == "rules" and not cloud
+def test_cloud_ai_gets_an_opened_pattern(cloud, monkeypatch):
+    assert _plan(project_id=_saved(monkeypatch, external_ai=True))["provider"] == "gemini" and len(cloud) == 1
 
 
-def test_customer_pattern_still_uses_model_on_this_machine(monkeypatch, cloud):
+def test_closed_pattern_still_uses_model_on_this_machine(cloud):
     providers.set_tasks({"parse": "ollama"})
-    assert _plan(customer="Khách A")["provider"] == "ollama"
-
-
-def test_own_choice_on_the_pattern_wins(cloud, monkeypatch):
-    pid = _saved("Khách A")
-    monkeypatch.setattr(programs, "_read", lambda folder: {"share": {"external_ai": True}, "source": {"kind": "app"}})
-    assert _plan(customer="Khách A", project_id=pid)["provider"] == "gemini"
-    monkeypatch.setattr(programs, "_read", lambda folder: {"share": {"external_ai": False}, "source": {"kind": "app"}})
-    assert _plan(customer="", project_id=pid)["provider"] == "rules" and len(cloud) == 1
+    assert _plan()["provider"] == "ollama"
 
 
 @pytest.mark.parametrize("text", ["ngắn bớt 6 hàng và hẹp bớt 4 kim", "ngan bot 6 hang va hep bot 4 kim"])

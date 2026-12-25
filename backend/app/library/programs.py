@@ -98,25 +98,17 @@ def view(pid: str) -> dict:
         # app cũ đã ghi vào pattern.json sau lần lưu hồ sơ: người dùng chọn lấy bản nào
         "pattern_changed": bool(saved and program["source"].get("hash") != now),
         "pattern_hash": now,  # để biết pattern.json có bị ghi ở nơi khác từ lúc mở không, kể cả khi chưa có hồ sơ
-        "external_ai": bool(program) and pg.external_ai_allowed(program, rec.get("customer") or ""),
+        "external_ai": bool(program) and pg.external_ai_allowed(program),
     }
 
 
-def external_ai_ok(pid: str | None, customer: str | None) -> bool:
-    """Câu gõ và tên màu của mẫu đang mở có được gửi ra AI ngoài máy không, theo ``program.external_ai_allowed``.
-
-    ``customer``: tên khách đang ghi trên màn hình, có thể chưa lưu. Không rõ mẫu của ai hay không đọc được hồ sơ thì không."""
-    if customer is None:
-        return False
-    if not pid:
-        return pg.external_ai_allowed({}, customer)
+def external_ai_ok(pid: str | None) -> bool:
+    """Câu gõ và tên màu của mẫu đang mở có được gửi ra AI ngoài máy không. Chưa lưu hay không đọc được hồ sơ thì không."""
     try:
-        rec, folder = _pattern(pid)
-        program = _read(folder)
+        program = _read(_pattern(pid)[1]) if pid else None
     except (KeyError, ProgramError):
         return False
-    program = program or {"source": {"kind": rec.get("kind") or "app"}}
-    return pg.external_ai_allowed(program, (rec.get("customer") or "") + customer)
+    return bool(program) and pg.external_ai_allowed(program)
 
 
 def next_program(rec: dict, old: dict | None, *, version: int = 0, **change) -> dict:

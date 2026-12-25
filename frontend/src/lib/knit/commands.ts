@@ -35,7 +35,7 @@ export const planCommands = (text: string, c: CanvasJson, P: Project, G: GaugeIn
   req<PlanResult>("/api/commands/plan", {
     method: "POST",
     body: JSON.stringify({
-      text, canvas: c, mask, project_id: projectId, customer: P.customer, // máy chủ xét mẫu khách trước khi gửi ra AI ngoài máy
+      text, canvas: c, mask, project_id: projectId, // máy chủ xét quyền của mẫu trước khi gửi ra AI ngoài máy
       context: {
         colors: P.pal.slice(0, k).map((hex, code) => ({ code, name: P.names[code] ?? `Màu ${code}`, hex })),
         regions: regionsOf(P), rows_per_cm: G.rpc, needles_per_cm: G.npc, density_provisional: G.pending,

@@ -80,7 +80,6 @@ class PlanRequest(BaseModel):
     context: commands_plan.PlanContext
     mask: MaskIn = Field(default_factory=MaskIn)
     project_id: str | None = Field(None, max_length=80, description="Mã mẫu trong thư viện, trống khi chưa lưu")
-    customer: str | None = Field(None, max_length=120, description="Tên khách đang ghi trên màn hình; không gửi thì coi như mẫu khách")
 
 
 @router.post("/plan")
@@ -88,7 +87,7 @@ def plan(req: PlanRequest) -> dict:
     """AI hiểu câu → danh sách lệnh + chạy thử (không đổi gì, client bấm áp dụng mới gọi /apply)."""
     canvas, mask = req.canvas.to_canvas(), req.mask.to_mask()
     p = commands_plan.plan(req.text, canvas, req.context, mask,
-                           external_ok=programs.external_ai_ok(req.project_id, req.customer))
+                           external_ok=programs.external_ai_ok(req.project_id))
     preview: list[dict] = []
     error = ""
     if p.steps:

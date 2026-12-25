@@ -264,8 +264,24 @@ export class GarmentScene {
     return N;
   }
 
+  /** May cho xong ngay: bấm Lưu khi áo còn đang may thì ảnh mẫu chỉ có người mẫu trần hoặc áo cũ. */
+  private settle() {
+    const n = this.next;
+    if (n) {
+      while (n.left > 0) { stepCloth(n.sim); n.left--; }
+      this.next = null;
+      this.swap({ ...n, start: matchMedia("(prefers-reduced-motion: reduce)").matches ? SETTLE : 70 });
+    }
+    if (this.sim && this.left > 0) {
+      while (this.left > 0) { stepCloth(this.sim); this.left--; }
+      this.sync();
+      this.onReady(true);
+    }
+  }
+
   /** Ảnh PNG của áo nhìn từ trước, để làm ảnh mẫu trong thư viện và gói xuất. */
   shot(w: number, h: number, back = "#f3f0ea", far = 180): string {
+    this.settle();
     const cv = document.createElement("canvas"), x = cv.getContext("2d")!, o = { ...this.orbit }, pin = this.pin.visible;
     cv.width = w; cv.height = h;
     this.pin.visible = false;

@@ -19,7 +19,7 @@ Một câu Đạt khi mọi điều sau đều đúng; điều câu không nói 
 
 Kỹ thuật dệt (nhóm T, phần ``sk2`` xem lỗi để sửa, ``sk3`` giữ lại không xem): ``mat_sau``, ``bo``, ``giam``, ``mat_do``...
 so với ``knit``; ``loi`` là đúng tập cảnh báo theo ``presets/check_rules.json`` và ngưỡng ở ``presets/machines.json``, thiếu
-hay thừa một cảnh báo đều là sai.
+hay thừa một cảnh báo đều là sai. Hai phần này không chấm ``bang``, ``so_mau`` vì người viết câu không được đưa hai ô đó.
 
 Bố cục (``vi_tri``, ``co_hinh``, ``so_hinh`` của hình chính) chấm cột riêng, không tính vào Đạt. Phần ``sk1``, ``sk2``, ``sk3`` là
 câu siêu khó, do người viết không được xem code hay luật; điểm để riêng, không cộng với các phần khác.
@@ -116,7 +116,7 @@ def judge(m: dict, r, rules, fold, tech: bool = False) -> list[str]:
         near = min(rules.COLOR_WORDS, key=lambda c: rules._dist(c[2], r.colors[0]))[1]
         if near not in m["nen"].split("|"):
             bad.append("nen")
-    if not one(m.get("bang"), None if r.palette_id in PALETTE_AS_NAMES else r.palette_id):
+    if not tech and not one(m.get("bang"), None if r.palette_id in PALETTE_AS_NAMES else r.palette_id):
         bad.append("bang")
     if not one(m.get("manh"), r.piece):
         bad.append("manh")
@@ -126,12 +126,12 @@ def judge(m: dict, r, rules, fold, tech: bool = False) -> list[str]:
     big = getattr(knit, "co", None)  # khổ ngoài mức ô nhập của app vẫn phải hiểu đúng để cảnh báo
     if (m.get("co") or None) != ([r.width_cm, r.height_cm] if r.width_cm else list(big) if big else None):
         bad.append("co")
-    for k in KNIT if tech else ("loi", "viec"):
+    for k in KNIT if tech else ("loi",):
         got = sorted({w.rule for w in getattr(r, "warnings", [])}) if k == "loi" else getattr(knit, k, None)
         want = sorted(m.get("loi", [])) if k == "loi" else m.get(k)
         if (list(got) if isinstance(got, tuple) else got or None) != (want or None) and (got or want):
             bad.append(k)
-    if m.get("so_mau") != r.n_colors:
+    if not tech and m.get("so_mau") != r.n_colors:
         bad.append("so_mau")
     return bad
 

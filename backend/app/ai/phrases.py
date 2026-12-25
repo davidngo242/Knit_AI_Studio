@@ -301,7 +301,7 @@ STEPS: list[tuple[tuple[bool, ...], str, str | None]] = [
     (_ACC, r"(?<!\w)đầu tay áo(?!\w)", "bo tay"),
     (_ACC, r"(?<!\w)kẽ(?=\s+(?:sọc|ngang|dọc|ô|ca))", "kẻ"),  # "xen kẽ" thì đúng rồi
     (_BOTH, "@abbrev", None),
-    (_BOTH, r"(?<!\w)ghi\s+(?=(?:chữ|tên|dòng|số|câu)(?!\w))", ""),  # "ghi chữ" là viết, không phải màu ghi
+    (_BOTH, r"(?<!\w)ghi\s+(?=(?:chữ|tên|dòng|số|câu|chiều|lại|rõ|chú|nhận|giùm|giúp|vào|vô|cho|xuống|sổ|phiếu)(?!\w))", ""),  # "ghi chữ" là viết, không phải màu ghi
     (_BOTH, r"(?<!\w)ghi\s+(?=MASK)", "chữ "),
     (_BOTH, r"(?<!\w)(?:cảm ơn|cám ơn|hoa cả mắt|hoa mắt)(?!\w)", " "),
     (_BOTH, _EN_PLURAL, r"\1"),

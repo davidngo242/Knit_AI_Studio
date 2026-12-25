@@ -109,19 +109,19 @@ PLACES = ("at_left", "at_right", "at_row", "at_all", "at_hem", "at_middle", "at_
 PLACE_ID = {"at_left": "nguc_trai", "at_right": "nguc_phai", "at_row": "hang_ngang", "at_all": "rai_kin", "at_hem": "tren_gau",
             "at_middle": "giua_than", "at_chest": "giua_nguc"}
 # Tên một chữ còn nghĩa khác: chỉ là hình khi đứng sau "con", "cái", "hình"...
-AMBIGUOUS = frozenset("bò cây móc nhà cân cặp kéo trống thang quạt tàu bơ phao cúp khóa nho dù quà ghe bow box cap cd ring key pen seal slide "
+AMBIGUOUS = frozenset("bông bò cây móc nhà cân cặp kéo trống thang quạt tàu bơ phao cúp khóa nho dù quà ghe bow box cap cd ring key pen seal slide "
                       "spiral target train tower window wave wheel home present hen nai cu hoa tim sao gương giỏ rổ lửa tháp heart star cáo cua "
                       "trăng cú chuối búa dứa nơ báo ong".split())
 SHORT = {"sao": "ngôi sao", "tim": "trái tim", "hoa": "bông hoa", "cú": "cú mèo", "hình tim": "trái tim", "hình sao": "ngôi sao"}
 CUES = frozenset("con cái chiếc chú hình ông ngôi trái quả cây bông cục logo đôi".split())
 SPECIES = "mai cúc sen lan ly đào súng sứ sữa tulip lavender".split()
-NOT_BEAST = frozenset("mắt mũi thú vật kéo nữa nọ chật kế lắm hết rồi cưng nào ấy khác thì cũng to nhỏ lớn bự nằm đứng chạy là có hay sau thôi vẫn trai gái nít em anh chị nhỏ mình tôi bé nhà gì vật người này kia đó số hôm sau trước đầu cuối thứ giữa nào một mẫu ở mấy vừa đường".split())
+NOT_BEAST = frozenset("màu lại duy mới còn số máy giường mắt mũi thú vật kéo nữa nọ chật kế lắm hết rồi cưng nào ấy khác thì cũng to nhỏ lớn bự nằm đứng chạy là có hay sau thôi vẫn trai gái nít em anh chị nhỏ mình tôi bé nhà gì vật người này kia đó số hôm sau trước đầu cuối thứ giữa nào một mẫu ở mấy vừa đường".split())
 GARMENT_BEFORE = frozenset("bo lai sát trên dưới gần cổ quanh xuống tới".split())   # "bo gấu", "sát gấu", "cổ tim": không phải con gấu, trái tim
 EXTRA_NAMES = ("bông lúa", "chuồn chuồn", "ốc sên", "con ốc", "dơi", "nhím", "cá chép", "con công", "dãy núi", "bò cạp", "bọ rùa", "cà kheo",
                "chiếc lá", "cá sấu", "hà mã", "tê giác", "báo", "chim én", "chim bồ câu", "phượng hoàng", "sư tử", "gấu trúc", "cú mèo", "mặt nạ", "đầu lâu", "xe đạp", "cối xay gió", "con diều", "cánh diều", "nón lá", "đèn ông sao",
                "ông già noel", "thiên thần", "con mực", "bạch tuộc", "cá ngựa", "sao biển", "con công", "hải mã", "chuồn chuồn kim", "bọ cánh cứng", "con dế", "châu chấu",
                "con tằm", "bông gòn", "cây tre", "cây dừa", "lá dừa", "lá phong", "lá me", "chùm nho", "trái ớt", "bông súng", "tia chớp", "vương miện", "mặt cười", "bàn chân", "bàn tay",
-               "chữ v", "mái nhà", "cầu vồng", "ngọn núi", "chong chóng", "cánh chim", "đôi cánh", "móng ngựa", "bánh lái", "con sứa")
+               "mái nhà", "cầu vồng", "ngọn núi", "chong chóng", "cánh chim", "đôi cánh", "móng ngựa", "bánh lái", "con sứa")
 
 
 @dataclass
@@ -177,7 +177,7 @@ def _names(accented: bool) -> dict[str, str]:
     flat_colours = {rules.strip_accents(w) for w, *_ in rules.COLOR_WORDS}
     out: dict[str, str] = {}
     words = [w for w, m in rules.MOTIF_WORDS if m != "text" and w not in ("vằn", "hoa tuyết", "tuyết")] + ["hoa tuyết"]
-    words += [w for w in rules.UNSUPPORTED_MOTIFS if w != "con vật"] + rules.WHOLE_MOTIFS + [f"hoa {x}" for x in SPECIES] + [f"bông {x}" for x in SPECIES] + [n for _, n, *_ in motifs.GRID_SEEDS] + list(EXTRA_NAMES)
+    words += [w for w in rules.UNSUPPORTED_MOTIFS if w != "con vật"] + rules.WHOLE_MOTIFS + ["bông"] + [f"hoa {x}" for x in SPECIES] + [f"bông {x}" for x in SPECIES] + [n for _, n, *_ in motifs.GRID_SEEDS] + list(EXTRA_NAMES)
     words += [a for p in motif_draw.PICTOGRAMS for a in p.aliases] + [a for i in motif_icons.all_icons() for a in i.aliases]
     words += [a for g in motifs.CONCEPTS if any(w in g for w in ("ngôi sao", "zigzag", "chấm bi", "chữ thập", "cây thông")) for a in g]
     colours = {w for w, *_ in rules.COLOR_WORDS} | {w for w, _ in rules.PALETTE_WORDS} | {w for w, _ in rules.PIECE_WORDS}
@@ -205,11 +205,16 @@ def _figures(s: str, accented: bool) -> list[tuple[str, int, int]]:
             if part not in names or not glued(i, n):
                 continue
             before = ws[i - 1][0] if i and glued(i - 1, 2) else ""
+            if not accented and n > 1 and len(part) < 7 and before not in cues and not part.startswith("con "):
+                continue  # "co le" không dấu là có lẻ, không phải cờ lê
             near = s[ws[i][2]:ws[i][2] + 30] if n == 1 else ""
             if n == 1 and accented and part in ("hoa", "tim", "sao") and before not in cues and before != "cổ" and (
                     part == "tim" or _colour_at(near.lstrip(), 0, accented) or part == "hoa" and before in ("", "có", "in", "dệt", "thêu", "bông")
                     and not re.match(r"\s*(?:văn|tiết|mắt|cả|hồng)", near)):
                 hit = (SHORT[part], n)
+                break
+            if n == 1 and part == "bông" and re.match(r"\s*(?:to|bự|lớn|nhỏ|màu|năm cánh|bốn cánh)(?!\w)", near):
+                hit = ("bông hoa", n)
                 break
             if n == 1 and _rx("wool", accented).search(s[:ws[i][1]]) or part == "gấu" and re.match(r"\s*(?:áo|tay|quần)(?!\w)", near):
                 continue
@@ -312,7 +317,7 @@ def _blank(s: str, a: int, b: int) -> str:
 
 def _story(s: str, accented: bool) -> str:
     """Bỏ các vế ngoài lề: giao hàng, giá, chuyện cũ, lời chê ý vừa nói, ý của người khác đã bị gạt."""
-    has = lambda n, t: bool(_rx(n, accented).search(t))  # noqa: E731
+    has = lambda n, t: bool(_rx(n, accented).search(t)) and (accented or n != "business" or bool(re.search(r"(?<!\w)(?:ship|bao gia|chuyen khoan|dat coc|hoa don)(?!\w)", t)))  # noqa: E731
     for name in ("proper", "naming"):  # "quán Vàng Anh", "đặt tên là Đen"
         for m in _rx(name, accented).finditer(s):
             for g in range(1, (m.lastindex or 0) + 1):
@@ -690,7 +695,7 @@ def read(s: str, accented: bool, kept: list[str], whole: bool = False) -> Readin
         if not st.changed and not said_no:
             asks.append(f"Vừa bảo trơn vừa có {figs[-1].value}: mình dệt hình này hay để trơn?")
         plain_at = None
-    out = _finish(st, s, original, figs, plain_at is not None and not figs, accented, asks, s_allowed if allowed else None)
+    out = _finish(st, s, original, figs, plain_at is not None and not figs, accented, asks, s_allowed if allowed else None, whole)
     out.active = out.active or cut != raw or bool(allowed) or whole or len(_clauses(s)) >= LONG
     if not figs and not asks and plain_at is None:  # hỏi khi cuối cùng vẫn không biết dệt gì (service xem lại)
         if _rx("text_wanted", accented).search(s):
@@ -700,7 +705,7 @@ def read(s: str, accented: bool, kept: list[str], whole: bool = False) -> Readin
     return out
 
 
-def _finish(st: _State, s: str, raw: str, figs: list[Said], plain: bool, accented: bool, asks: list[str], allowed: set[str] | None) -> Reading:
+def _finish(st: _State, s: str, raw: str, figs: list[Said], plain: bool, accented: bool, asks: list[str], allowed: set[str] | None, whole: bool = False) -> Reading:
     """Chọn hình chính, xếp màu, viết lại câu gọn cho bộ luật, kiểm các chỗ mâu thuẫn."""
     from app.ai import phrases
 
@@ -763,16 +768,20 @@ def _finish(st: _State, s: str, raw: str, figs: list[Said], plain: bool, accente
     if out.place == "rai_kin" and out.count == 1:
         asks.append("Phủ kín áo hay chỉ một hình thôi?")
 
+    if whole and not main:
+        out.place = out.size = out.cm = out.count = None
     out.active = bool(st.changed or len(gauges) > 1 or out.extras and _rx("main", accented).search(s))
-    if True:
-        piece = ", ".join(dict.fromkeys(m.value for m in st.alive("piece")))
-        bits = [piece, gauges[0] if len(gauges) == 1 else "", f"nền {ground}" if ground else "", " ".join(colours)]
-        bits += [m.group() for m in re.finditer(r"(?<!\w)(?:noel|giáng sinh|pastel|giang sinh)(?!\w)", s, re.I)][:1]
-        bits += [m.group() for m in [_rx("n_colours", accented).search(s)] if m]
-        bits += [f"{width:g}x{height:g} cm"] if width and height else []
-        plant = bool(main and re.search(r"cây|lá|thông|rừng", main.value))
-        bits = [re.sub(r"(?<!\w)xanh(?=$| (?!lá|biển|dương|navy|rêu|ngọc|la\b|bien|duong|reu|ngoc))", "xanh lá" if plant else "xanh dương", b) for b in bits]
-        out.text = ", ".join(b if accented else rules.strip_accents(b) for b in bits if b)
+    worn_on = list(dict.fromkeys(m.value for m in st.alive("piece")))
+    if any(rules.strip_accents(x) == "tay ao" for x in worn_on):  # "tay áo đi từ cổ tay lên"
+        worn_on = [x for x in worn_on if rules.strip_accents(x) != "co tay"]
+    piece = ", ".join(worn_on)
+    bits = [piece, gauges[0] if len(gauges) == 1 else "", f"nền {ground}" if ground else "", " ".join(colours)]
+    bits += [m.group() for m in re.finditer(r"(?<!\w)(?:noel|giáng sinh|pastel|giang sinh)(?!\w)", s, re.I)][:1]
+    bits += [m.group() for m in [_rx("n_colours", accented).search(s)] if m]
+    bits += [f"{width:g}x{height:g} cm"] if width and height else []
+    plant = bool(main and re.search(r"cây|lá|thông|rừng", main.value))
+    bits = [re.sub(r"(?<!\w)xanh(?=$| (?!lá|biển|dương|navy|rêu|ngọc|la\b|bien|duong|reu|ngoc))", "xanh lá" if plant else "xanh dương", b) for b in bits]
+    out.text = ", ".join(b if accented else rules.strip_accents(b) for b in bits if b)
     return out
 
 

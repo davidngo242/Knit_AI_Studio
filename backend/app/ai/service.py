@@ -173,7 +173,12 @@ def _rule_base(text: str, base_motif: str | None) -> DesignIntent:
     if not more["hits"]:
         out = _pattern_base(text, None)
         out.gauge = more["gauge"] or out.gauge
-        return out
+        exact = out.motif_found and not any(u.field == "motif" and "(sửa lỗi gõ)" in u.label for u in out.understood)
+        if exact or not (spec.co and out.gauge):
+            if spec.co and out.gauge:
+                out.warnings, _ = knit.warn(spec, out.gauge, more, text)
+                out.knit = spec if out.warnings else None
+            return out
     out = _pattern_base(rest, None, whole=True) if rest.strip() else DesignIntent(colors=list(rules.PALETTES["navy"][1]))
     gauge = more["gauge"] or out.gauge
     out.gauge, out.knit, out.n_colors = gauge, spec, None if spec.mau_hang else out.n_colors
@@ -190,7 +195,7 @@ def _rule_base(text: str, base_motif: str | None) -> DesignIntent:
 
 def _pattern_base(text: str, base_motif: str | None, whole: bool = False) -> DesignIntent:
     """Phần hình và màu, sau khi đưa câu nói đời thường về từ bộ luật biết (``phrases.prepare``)."""
-    if base_motif is None and phrases.off_topic(text):
+    if base_motif is None and not whole and phrases.off_topic(text):
         return _frame_only(phrases.prepare(text))
     text, said = phrases.understand(text, whole)
     if said.active and base_motif is None:

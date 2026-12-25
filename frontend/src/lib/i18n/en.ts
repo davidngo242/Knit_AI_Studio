@@ -328,7 +328,7 @@ export const EN: Record<string, string> = {
   "Tùy chọn": "Optional",
   "Tùy nơi cung cấp": "Depends on provider",
   "Chạy trên máy, không gửi dữ liệu đi đâu.": "Runs locally; no data is sent anywhere.",
-  "Chạy trên máy, không gửi dữ liệu ra Internet. Cần cài Ollama và tải model (ví dụ qwen2.5:7b).": "Runs locally; no data goes to the Internet. Requires installing Ollama and downloading a model (for example qwen2.5:7b).",
+  "Chạy trên máy, không gửi dữ liệu ra Internet. Cần cài Ollama và tải model (ví dụ qwen3.5:9b).": "Runs locally; no data goes to the Internet. Requires installing Ollama and downloading a model (for example qwen3.5:9b).",
   "Có gói miễn phí giới hạn lượt": "Free tier with usage limits",
   "Gửi mô tả lên Google. Ở gói miễn phí, Google có thể dùng dữ liệu để cải thiện sản phẩm: không gõ thông tin bí mật của khách vào mô tả.": "Sends the description to Google. On the free tier Google may use the data to improve its products: do not type confidential customer information into descriptions.",
   "Trả phí theo lượng dùng": "Pay per use",

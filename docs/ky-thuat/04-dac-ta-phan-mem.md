@@ -161,7 +161,9 @@ Cột "Web UI gọi" đối chiếu `frontend/src/lib/api.ts` ngày 09/12 (AG-03
 
 ## 11. Lớp AI (`backend/app/ai/`)
 
-- Văn bản (`service.py`, `rules.py`, `providers.py`): bộ luật tiếng Việt tích hợp luôn chạy trước và là mặc định; module ngoài (Ollama, Gemini free tier, Claude API, dịch vụ tương thích OpenAI) chỉ bổ sung trường bộ luật chưa hiểu, qua kiểm schema; lỗi, hết giờ, JSON sai thì giữ kết quả bộ luật. Chọn module riêng cho "hiểu mô tả" và "giải thích lỗi". Ollama hoãn tới sau G0.
+- Văn bản (`service.py`, `rules.py`, `providers.py`): bộ luật tiếng Việt tích hợp luôn chạy trước và là mặc định; module ngoài (Ollama, Gemini free tier, Claude API, dịch vụ tương thích OpenAI) chỉ bổ sung trường bộ luật chưa hiểu, qua kiểm schema; lỗi, hết giờ, JSON sai thì giữ kết quả bộ luật. Chọn module riêng cho "hiểu mô tả" và "giải thích lỗi".
+- Ollama: mặc định `qwen3.5:9b` (David chọn 25/12), luôn gửi `think: false`, giữ model 30 phút, chờ tối đa 60 giây (lượt đầu phải nạp model); tên model có đuôi `cloud` bị từ chối vì chạy ngoài máy. Chưa đo trên máy xưởng.
+- Ô nhờ AI ở Studio (`POST /api/commands/plan`): chỉ mẫu đã lưu có `share.external_ai: true` mới gửi ra module ngoài máy; còn lại dùng bộ luật và báo lý do (`programs.external_ai_ok`, theo `external_ai_allowed`; David chốt 25/12: chưa chọn là đóng). App chưa có nút mở quyền nên hiện mọi mẫu đều đóng. Ollama hay LM Studio trỏ sang máy khác cũng là ngoài máy. Bước Mô tả hoa văn (`/api/ai/parse`, `/api/motifs/draw`) chưa có rào này.
 - Ảnh (`image.py`): khe riêng, mặc định Không dùng; ComfyUI trên máy, Recraft, Gemini tạo ảnh (nhãn trả phí). Gửi lên đám mây phải xác nhận, chỉ gửi mô tả và bảng màu; giới hạn 20 lượt/ngày. Ảnh AI luôn qua engine lưới.
 - Tách vùng trang phục (`segment.py`): SegFormer clothes bản ONNX lượng tử (~28 MB), onnxruntime CPU; tải khi người dùng bấm, lưu `%AppData%\KnitAI\models`; ảnh không ra Internet.
 - Khóa và cấu hình AI ở `%AppData%\KnitAI`, không trả về trình duyệt, không đồng bộ.

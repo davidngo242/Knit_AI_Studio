@@ -323,7 +323,7 @@ function Studio() {
     if (note) app.toast(note.note);
     return true;
   };
-  const planFn = (text: string) => planCommands(text, toCanvas(P, g), P, G, g.k, selA, lock);
+  const planFn = (text: string) => planCommands(text, toCanvas(P, g), P, G, g.k, selA, lock, serverId ?? null);
 
   /* ---------- hoa văn đặt trên mảnh ---------- */
   /** Ghi hoa văn mới (null = bỏ). Ô sửa tay trong khung cũ đi theo (chỉ đổi màu thì nằm yên tại chỗ); mũi bắt sợi ở hàng bị đụng được chèn lại. */

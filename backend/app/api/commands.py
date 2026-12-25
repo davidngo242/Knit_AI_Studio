@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field, model_validator
 
 from app.ai import commands_plan
 from app.commands_schema import MAX_STEPS, Step, StepList, step_dicts
+from app.library import programs
 
 router = APIRouter(prefix="/api/commands", tags=["commands"])
 
@@ -78,13 +79,15 @@ class PlanRequest(BaseModel):
     canvas: CanvasIn
     context: commands_plan.PlanContext
     mask: MaskIn = Field(default_factory=MaskIn)
+    project_id: str | None = Field(None, max_length=80, description="Mã mẫu trong thư viện, trống khi chưa lưu")
 
 
 @router.post("/plan")
 def plan(req: PlanRequest) -> dict:
     """AI hiểu câu → danh sách lệnh + chạy thử (không đổi gì, client bấm áp dụng mới gọi /apply)."""
     canvas, mask = req.canvas.to_canvas(), req.mask.to_mask()
-    p = commands_plan.plan(req.text, canvas, req.context, mask)
+    p = commands_plan.plan(req.text, canvas, req.context, mask,
+                           external_ok=programs.external_ai_ok(req.project_id))
     preview: list[dict] = []
     error = ""
     if p.steps:

@@ -5,7 +5,7 @@ Tài liệu thiết kế, **chưa có code**. Cập nhật 25/12/2026, đối ch
 > **Ý chính**
 > - Claude trên máy anh gọi được 11 công cụ của KnitAI: xem, thử trên bản sao, gửi đề xuất. Không có công cụ ghi, xóa, xuất file, ký mục Vàng, đổi ngưỡng hay mật độ.
 > - Đề xuất hiện trong app, tô sẵn chỗ sẽ đổi. Người bấm **Nhận** thì mẫu mới đổi. Hoàn tác được ngay, và sau khi đóng app vẫn quay về được.
-> - Mẫu của khách bị chặn ở máy chủ, không dựa vào việc AI có nghe lời hay không. Cách suy ra "mẫu khách" hiện nay còn sót (mục 5.1), phải sửa trước khi nối.
+> - Mẫu của khách bị chặn ở máy chủ, không dựa vào việc AI có nghe lời hay không. Mẫu chưa ai mở quyền thì đóng (mục 5.1).
 > - David chốt 4 điểm còn mở ngày 25/12 (mục 13). Không còn câu nào chặn việc bắt đầu.
 
 ## 1. Đã chốt gì
@@ -145,9 +145,9 @@ Bấm Nhận là lưu luôn (mục 13, điểm 2), trong một lần khóa ghi (
 
 ### 5.1 Mẫu nào AI bên ngoài được xem
 
-Hàm có sẵn: `program.external_ai_allowed`. Người dùng đã chọn thì theo lựa chọn; chưa chọn thì **đóng** khi có tên khách hoặc mở từ `.DAT`, còn lại **mở**. Hiện chưa chỗ nào trong app dùng kết quả này.
+Hàm có sẵn: `program.external_ai_allowed`, chỉ trả đúng khi `share.external_ai` là `true`. Ô Nhờ AI ở Studio đã theo hàm này; app chưa có nút để mở.
 
-Đối chiếu code thấy cách suy ra này để lọt mẫu khách:
+Trước 25/12 mẫu chưa chọn mà không có tên khách thì **mở**. Cách suy ra đó để lọt mẫu khách:
 
 - **Áo 3D không có ô khách hàng.** `garmentInput` luôn ghi `customer: ""`, nên áo làm cho khách vẫn được coi là mở.
 - **Studio để ô khách hàng là "không bắt buộc".** Quên ghi là mẫu mở.
@@ -165,7 +165,7 @@ Mẫu khách thì dùng bộ luật tích hợp, và model trên máy khi đạt
 | Khối cắt từ `.DAT` của khách trong Kho họa tiết | Chỉ khối đã có người đặt tên; bỏ `source` và lưới |
 | Thư mục `.context/` của thư viện lẫn vào `search_knowledge` | Lời gọi từ ngoài chỉ tìm trong tài liệu của repo |
 | Câu báo lỗi chứa tên hoa văn | Chỉ trả cho mẫu đang mở quyền |
-| Ô Nhờ AI trong app khi chọn Gemini hay Claude API | Hôm nay `POST /api/commands/plan` gửi câu gõ, tên màu, khổ và vùng ra ngoài mà không biết mẫu của ai. Phải gửi kèm mã mẫu và áp cùng luật |
+| Ô Nhờ AI trong app khi chọn Gemini hay Claude API | Đã làm 25/12: `POST /api/commands/plan` nhận mã mẫu và áp cùng luật; mẫu chưa mở quyền dùng bộ luật. Bước Mô tả hoa văn (`/api/ai/parse`, `/api/motifs/draw`) chưa có rào |
 | **AI có quyền đọc file hoặc chạy lệnh trên máy** (Claude Code, Antigravity) | **MCP không chặn được**: nó đọc thẳng thư mục thư viện, `customer/`, hoặc tự gọi API. Chỉ dùng với thư viện thử (mục 13, điểm 4) |
 
 ### 5.3 Mức quyền của cầu nối

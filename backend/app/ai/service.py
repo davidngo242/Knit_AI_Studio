@@ -7,6 +7,7 @@ và ghi lý do. AI không sinh lưới và không chấm lỗi: phần đó là 
 
 from __future__ import annotations
 
+import re
 import time
 from typing import Literal, Optional
 
@@ -172,7 +173,7 @@ def _rule_base(text: str, base_motif: str | None) -> DesignIntent:
     spec, rest, more = knit.read(text)
     if not more["hits"]:
         out = _pattern_base(text, None)
-        out.gauge = more["gauge"] or out.gauge
+        out.gauge = None if any("7G hay 12G" in a for a in out.asks) else more["gauge"] or out.gauge
         exact = out.motif_found and not any(u.field == "motif" and "(sửa lỗi gõ)" in u.label for u in out.understood)
         if exact or not (spec.co and out.gauge):
             if spec.co and out.gauge:
@@ -181,13 +182,15 @@ def _rule_base(text: str, base_motif: str | None) -> DesignIntent:
             return out
     out = _pattern_base(rest, None, whole=True) if rest.strip() else DesignIntent(colors=list(rules.PALETTES["navy"][1]))
     gauge = more["gauge"] or out.gauge
+    if any("7G hay 12G" in a for a in out.asks):
+        gauge = None  # câu nói cả hai cỡ kim: chờ hỏi lại
     out.gauge, out.knit, out.n_colors = gauge, spec, None if spec.mau_hang else out.n_colors
     size = rules.parse(phrases.prepare(text))
     out.width_cm, out.height_cm = (None, None) if spec.co else (size.width_cm, size.height_cm)
     if spec.co and 5 <= spec.co[0] <= 90 and 3 <= spec.co[1] <= 90:
         out.width_cm, out.height_cm = spec.co
     out.warnings, asks = knit.warn(spec, gauge, more, text)
-    out.asks = [*asks, *(a for a in out.asks if a not in asks and not a.startswith("Dệt hình gì"))]
+    out.asks = [*asks, *(a for a in out.asks if a not in asks and not a.startswith("Dệt hình gì") or re.search(r"(?<!\w)h[iì]nh\s+(?:cao|to|nhỏ|nằm|đặt|rộng|nho|dat)", text, re.I))]
     if gauge and not any(u.field == "gauge" for u in out.understood):
         out.understood.append(Understood(field="gauge", label=f"Cỡ kim {gauge}", source=""))
     return out
@@ -196,7 +199,10 @@ def _rule_base(text: str, base_motif: str | None) -> DesignIntent:
 def _pattern_base(text: str, base_motif: str | None, whole: bool = False) -> DesignIntent:
     """Phần hình và màu, sau khi đưa câu nói đời thường về từ bộ luật biết (``phrases.prepare``)."""
     if base_motif is None and not whole and phrases.off_topic(text):
-        return _frame_only(phrases.prepare(text))
+        out = _frame_only(phrases.prepare(text))
+        if re.search(r"(?<!\w)(?:cho (?:chị|anh|em|mình|cô|tui)|làm(?: gấp)?|đặt|may|dệt)\s+(?:\w+\s+){0,2}(?:cái\s+)?(?:áo|khăn|mũ)(?!\w)", text, re.I):
+            out.asks = ["Dệt hình gì, nền màu gì?"]  # có đặt hàng mà chưa nói hoa văn
+        return out
     text, said = phrases.understand(text, whole)
     if said.active and base_motif is None:
         return _asks(_figure_colour(said.main or text, _from_reading(text, said)), said)
@@ -207,6 +213,16 @@ def _pattern_base(text: str, base_motif: str | None, whole: bool = False) -> Des
             base = freeform._confidence(base)
         elif not base.text:
             base = _icon_subject(text, base)
+        ours = {reader._kind(said.main)} | {reader._kind(e.name) for e in said.extras} if said.main else set()
+        block = motifs.get(base.block_id) if base.block_id else None
+        theirs = {freeform.fold(a) for a in motifs.expand_aliases(block["name"], block.get("aliases", []))} if block else {base.motif}
+        if said.main and not base.text and (  # hình bộ luật chọn không có trong các hình câu nói: đoán nhầm từ chữ khác
+                base.motif_found and not theirs & (ours | {freeform.fold(x) for x in ours})
+                or base.missing and any(f" {freeform.fold(x)} " in f" {freeform.fold(said.main)} " and freeform.fold(x) != freeform.fold(said.main) for x in base.missing)):
+            base.motif, base.motif_found, base.block_id, base.blocks, base.missing, base.unknown = "diamond", False, None, [], [], []
+            base.understood = [u for u in base.understood if u.field != "motif"]
+        if said.place == "tren_gau" and base.piece == "hemband" and "bo gau" not in freeform.fold(text):
+            base.piece, base.understood = None, [u for u in base.understood if u.field != "piece"]  # "con gấu nằm ở gấu áo": chỗ đặt, không phải mảnh
         guessed = any(u.field == "motif" and "(sửa lỗi gõ)" in u.label for u in base.understood)  # kho đoán gần đúng trong câu dài
         if guessed and said.main:
             base.motif, base.motif_found, base.block_id, base.blocks, base.missing, base.unknown = "diamond", False, None, [], [], []
@@ -246,6 +262,13 @@ def _from_reading(text: str, said: reader.Reading) -> DesignIntent:
     out = rules.parse(text)
     out.understood = [u for u in out.understood if u.field != "motif"]
     out.motif, out.motif_found, out.unknown = "snow" if out.palette_id == "noel" else "diamond", False, []
+    named = [(n, h) for c in said.colours for w, n, h in rules.COLOR_WORDS if w == c or rules.strip_accents(w) == c][:8]
+    named = list(dict.fromkeys(named))
+    if named and (len(named) > 4 or out.palette_id == "noel"):  # nói rõ từng màu thì lấy đúng màu đã nói
+        out.color_names = [n for n, _ in named]
+        out.colors = [h for _, h in named[:4]] + [h for h in out.colors if h not in [x for _, x in named]][:max(0, 4 - len(named))]
+        out.understood = [u for u in out.understood if not u.label.startswith("Màu:")]
+        out.understood.append(Understood(field="colors", label="Màu: " + ", ".join(out.color_names) + (" (bảng màu của mẫu nhận 4 màu đầu)" if len(named) > 4 else ""), source=""))
     name = said.main or ""
     if name and name in said.quoted:
         out.motif, out.motif_found, out.text = "text", True, name[:rules.MAX_TEXT].upper()

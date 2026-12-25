@@ -38,8 +38,8 @@ COLOR_PHRASES: dict[str, str] = {
     "hồng đào": "hồng", "hồng đất": "hồng", "da cam": "cam", "cam đất": "cam", "cam cháy": "cam",
     # tả màu bằng vật quen
     "lá chuối non": "xanh lá", "lá mạ non": "xanh lá", "màu lá cây": "màu xanh lá", "da trời": "xanh dương", "màu trời": "màu xanh dương",
-    "nước biển": "xanh dương", "trời khuya": "xanh navy", "trời đêm": "xanh navy", "bạc hà": "xanh ngọc", "màu rêu": "màu xanh rêu", "màu ngọc": "màu xanh ngọc",
-    "rượu vang": "đỏ đô", "tro bếp": "xám", "xi măng": "xám", "màu đất": "màu nâu", "màu nghệ": "màu vàng", "nghệ tươi": "vàng", "màu mơ": "màu cam",
+    "nước biển": "xanh dương", "trời khuya": "xanh navy", "trời đêm": "xanh navy", "bạc hà": "xanh ngọc", "nền rêu": "nền xanh rêu", "màu rêu": "màu xanh rêu", "màu ngọc": "màu xanh ngọc",
+    "rượu vang": "đỏ đô", "tro bếp": "xám", "xi măng": "xám", "màu than": "màu đen", "màu đất": "màu nâu", "màu nghệ": "màu vàng", "nghệ tươi": "vàng", "màu mơ": "màu cam",
     "cam mật ong": "cam", "màu mật ong": "màu vàng", "mật ong": "vàng", "màu gỗ": "màu nâu", "màu kem": "màu kem", "màu cỏ": "màu xanh lá", "màu lúa chín": "màu vàng",
     # vàng, nâu, be, kem
     "vàng mù tạt": "vàng", "màu mù tạt": "màu vàng", "vàng nghệ": "vàng", "vàng chanh": "vàng", "vàng mỡ gà": "vàng",
@@ -166,6 +166,57 @@ def _fix_word(w: str) -> str:
         if want and t not in REAL_WORDS and (t == want or rules.VN_MARKS.search(t)):
             return want
     return w
+
+
+# ---------------- gõ Telex mà máy chưa bật dấu, lẫn l với n ----------------
+
+_TELEX2 = {"aa": "â", "aw": "ă", "ee": "ê", "oo": "ô", "ow": "ơ", "uw": "ư", "dd": "đ"}
+_TONE = {"s": "\u0301", "f": "\u0300", "r": "\u0309", "x": "\u0303", "j": "\u0323"}
+
+
+@lru_cache(maxsize=1)
+def _vocab() -> frozenset[str]:
+    """Mọi từ có dấu app biết, để xem giải mã Telex hay đổi l/n có ra từ thật không."""
+    names = reader._names(True)
+    src = [*names, *COLOR_PHRASES, *PIECE_PHRASES, *(w for w, *_ in rules.COLOR_WORDS), *(w for w, _ in rules.PIECE_WORDS), *_FIXABLE, *REAL_WORDS,
+           "ở", "phải", "trái", "ngực", "giữa", "hình", "màu", "nhé", "mẫu", "dệt", "chữ", "làm", "đừng", "không", "được", "viền", "gấu", "hàng", "mũi"]
+    return frozenset(w for x in src for w in x.split() if rules.VN_MARKS.search(w))
+
+
+def _telex_word(w: str) -> str:
+    """"neenf" → "nền", "nguwcj" → "ngực"; không ra được thì trả nguyên."""
+    s, tone = w.lower(), ""
+    if len(s) > 2 and (m := re.search(r"(?<=[a-zăâêôơưđ])([sfrxj])(?=[a-z]{0,2}$)", s)) and re.search(r"[aeiouy]", s[:m.start()]):
+        tone, s = _TONE[m.group(1)], s[:m.start()] + s[m.end():]
+    for k, v in _TELEX2.items():
+        s = s.replace(k, v)
+    s = s.replace("uơ", "ươ")
+    if tone:
+        vs = [i for i, c in enumerate(s) if c in "aăâeêioôơuưy" and not (i and s[i - 1:i + 1] in ("qu", "gi") and i + 1 < len(s) and s[i + 1] in "aăâeêioôơuưy")]
+        if not vs:
+            return w
+        marked = [i for i in vs if s[i] in "ăâêôơư"]
+        at = marked[-1] if marked else vs[-1] if len(vs) > 1 and vs[-1] < len(s) - 1 else vs[max(0, len(vs) - 2)]
+        s = unicodedata.normalize("NFC", s[:at + 1] + tone + s[at + 1:])
+    return s
+
+
+def _telex(s: str) -> str:
+    """Cả câu gõ kiểu Telex mà không ra dấu ("neenf trawngs"): từ ba từ trở lên giải được thì giải cả câu."""
+    words = re.findall(r"[a-zA-Z]+", s)
+    good = {w for w in words if w.islower() and _telex_word(w) != w and _telex_word(w) in _vocab()}
+    return re.sub(r"[a-zA-Z]+", lambda m: _telex_word(m.group()) if m.group() in good else m.group(), s) if len(good) >= 3 else s
+
+
+def _l_n(s: str) -> str:
+    """Lẫn l với n ("nền lâu", "nàm cho", "nạc đà"): chỉ đổi khi câu có từ sai chắc chắn ("nàm", "lền"), và đổi xong ra từ app biết."""
+    if not re.search(r"(?<!\w)(?:nàm|lền|lày|nấy|lhé|lữa|nên trên|nông|lâu đậm|nớn)(?!\w)", s, re.I):
+        return s
+    turn = lambda w: ("n" if w[0] == "l" else "l") + w[1:]  # noqa: E731
+    s = re.sub(r"(?<!\w)([ln])hé(?!\w)", "nhé", s)
+    s = re.sub(r"(?<!\w)[ln][^\W\d_]+", lambda m: turn(m.group()) if m.group().islower() and turn(m.group()) in (_vocab() | {"lạc", "làm", "nền", "nâu", "lên"})
+               and m.group() not in ("nền", "nâu", "lên", "len", "làm", "lá", "nẹp") else m.group(), s)
+    return re.sub(r"(?<!\w)cổ chòn(?!\w)", "cổ tròn", s)
 
 
 def _typos(s: str, accented: bool) -> str:
@@ -375,6 +426,7 @@ def understand(text: str, whole: bool = False) -> tuple[str, "reader.Reading"]:
 
     ``whole``: câu kỹ thuật dệt, luôn đọc theo ý đã tách, không cho kho hình đoán gần đúng."""
     raw = unicodedata.normalize("NFC", text)
+    raw = _l_n(_telex(raw))
     accented = bool(rules.VN_MARKS.search(raw.lower()))
     s, kept = _mask(raw)
     if len(kept) > 0xFF:

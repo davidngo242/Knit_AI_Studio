@@ -69,7 +69,7 @@ P: dict[str, str] = {
     "at_right": r"(?<!\w)(?:(?:bên\s+)?ngực\s+(?:bên\s+)?phải|bên phải ngực)(?!\w)",
     "at_row": r"(?<!\w)(?:một hàng(?:\s+ngang)?|hàng ngang|chạy ngang|xếp ngang|thành hàng|một dãy|dãy|vắt qua ngực)(?!\w)",
     "at_all": r"(?<!\w)(?:(?:rải|phủ|kín|dày|trải)\s*(?:đều|kín|khắp|hết|cả|toàn)?(?:\s+(?:hết|cả|khắp))?\s+(?:áo|thân|mặt|người|vải|khăn|từ)|rải kín|rải đều|phủ kín|phủ đều|khắp (?:áo|thân)|kín (?:áo|cả áo)|all over|toàn thân|lặp kín)(?!\w)",
-    "at_hem": r"(?<!\w)(?:(?:ngay\s+)?(?:trên|sát|gần|dưới)\s+(?:gấu|lai)(?:\s+áo)?)(?!\w)",
+    "at_hem": r"(?<!\w)(?:(?:ngay\s+)?(?:trên|sát|gần|dưới)\s+(?:gấu|lai)(?:\s+áo)?|(?:nằm|đặt|để)\s+(?:ở\s+)?gấu áo)(?!\w)",
     "at_middle": r"(?<!\w)(?:(?:chính\s+)?giữa\s+(?:lưng|thân|khăn|tay|mảnh)|chính giữa(?!\s+ngực))(?!\w)",
     "at_chest": r"(?<!\w)(?:(?:chính\s+|ngay\s+)?giữa\s+ngực|trước ngực|ngay ngực|ngực áo)(?!\w)",
     # cỡ, số
@@ -135,6 +135,7 @@ class Said:
     clause: int
     alive: bool = True
     owner: "Said | None" = None    # màu của hình nào
+    lost: bool = False             # màu bỏ theo hình, không phải tự bị bỏ
 
 
 @dataclass
@@ -155,6 +156,7 @@ class Reading:
     cm: float | None = None
     count: int | None = None
     asks: list[str] = field(default_factory=list)
+    colours: list[str] = field(default_factory=list)  # mọi màu còn muốn, nền trước
     vague: str = ""                 # câu hỏi khi không biết dệt gì
     quoted: list[str] = field(default_factory=list)  # chữ cần dệt có trong câu
 
@@ -218,7 +220,7 @@ def _figures(s: str, accented: bool) -> list[tuple[str, int, int]]:
                 break
             if n == 1 and _rx("wool", accented).search(s[:ws[i][1]]) or part == "gấu" and re.match(r"\s*(?:áo|tay|quần)(?!\w)", near):
                 continue
-            if n == 1 and (part in weak or not accented and len(part) < 6) and before not in cues or before in {f(w) for w in GARMENT_BEFORE} and n == 1:
+            if n == 1 and (part in weak or not accented and len(part) < 6) and before not in cues and rules.strip_accents(before) not in ("thanh", "bang", "thay") or before in {f(w) for w in GARMENT_BEFORE} and n == 1:
                 continue
             hit = (names[part], n)
             break
@@ -230,7 +232,7 @@ def _figures(s: str, accented: bool) -> list[tuple[str, int, int]]:
             i += 1
             continue
         a, name = i, hit[0]
-        while a and ws[a - 1][0] in cues and glued(a - 1, 2):
+        while a and ws[a - 1][0] in cues and glued(a - 1, 2) and not (a > 1 and rules.strip_accents(ws[a - 2][0]) in ("nguc", "ben", "phia")):  # "ngực trái quả dâu"
             a -= 1
         name = re.sub(r"^(?:con|chú|cái|chiếc|ông)\s+", "", name)
         name = SHORT.get(name, name)
@@ -275,7 +277,7 @@ def _mentions(s: str, a: int, b: int, k: int, accented: bool) -> list[Said]:
         add("text", m.group(), a + m.start(), a + m.end())
     for name, x, y in _figures(cut[a:], accented):
         add("fig", name, a + x, a + y)
-    for m in phrases._rx(r"(?<!\w)nền(?:\s+(?:đổi|qua|sang|thành|thì|là|vẫn|để|lấy|chọn|dùng|làm|đậm|chắc|chắn|len|vải|áo|màu)){0,4}\s+(CW)", accented).finditer(cut, a):
+    for m in phrases._rx(r"(?<!\w)nền(?:\s+(?:đổi|qua|sang|thành|thì|là|vẫn|để|lấy|chọn|dùng|làm|đậm|chắc|chắn|len|vải|áo|màu|trời|tông)){0,4}\s+(CW)", accented).finditer(cut, a):
         add("ground", m.group(1).lower(), *m.span())
     for m in _piece_rx(accented).finditer(cut, a):
         add("piece", m.group().lower(), *m.span())
@@ -433,8 +435,8 @@ class _State:
                 if c.kind == "col" and c.owner is x:
                     if keep_colour:
                         c.owner = keep_colour
-                    else:
-                        c.alive = False
+                    elif c.alive:
+                        c.alive, c.lost = False, True
         self.changed, self.last = True, m.kind
 
     def of(self, m: Said) -> dict:
@@ -546,6 +548,13 @@ def _step(st: _State, s: str, a: int, b: int, k: int, turn: bool, accented: bool
                     gone = [g for g in gone if g.value != prev.value]
                     st.focus = m
                     continue
+            if not has_colour and not any(o.value == m.value and o.alive for o in st.all):  # nhắc lại hình đã bỏ: lấy lại màu của nó
+                for c in st.all:
+                    if c.kind == "col" and c.owner and c.owner.value == m.value and c.lost:
+                        c.alive, c.lost = True, False
+            if has_colour and turn:  # "à quên, con heo màu đen mới đúng"
+                for c in st.colours(m):
+                    c.alive = False
             if only and only.end() <= m.a:
                 for o in others:
                     st.kill(o)
@@ -768,9 +777,11 @@ def _finish(st: _State, s: str, raw: str, figs: list[Said], plain: bool, accente
     if out.place == "rai_kin" and out.count == 1:
         asks.append("Phủ kín áo hay chỉ một hình thôi?")
 
-    if whole and not main:
+    if whole and not main and not re.search(r"(?<!\w)h[iì]nh\s+(?:cao|to|nhỏ|nằm|đặt|rộng|nho|dat)", s, re.I):
         out.place = out.size = out.cm = out.count = None
-    out.active = bool(st.changed or len(gauges) > 1 or out.extras and _rx("main", accented).search(s))
+    out.colours = [c for c in [ground, *colours] if c]
+    same = bool(ground) and not grounds and not worn  # màu nền suy ra từ hình khác hay từ độ sáng
+    out.active = bool(st.changed or same or len(gauges) > 1 or out.extras)
     worn_on = list(dict.fromkeys(m.value for m in st.alive("piece")))
     if any(rules.strip_accents(x) == "tay ao" for x in worn_on):  # "tay áo đi từ cổ tay lên"
         worn_on = [x for x in worn_on if rules.strip_accents(x) != "co tay"]

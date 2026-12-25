@@ -318,7 +318,10 @@ def parse(text: str, base_motif: str | None = None) -> DesignIntent:
             inside_color = any(
                 len(cw) > len(word) and c.start() <= m.start() and m.end() <= c.end()
                 for cw, _, _ in COLOR_WORDS for c in t.find_all(cw)
-            ) or word in ("navy", "xanh rêu", "nâu đất") and _other_colours(t, m)  # "nền navy, bi trắng": navy là một màu trong câu
+            )
+            if inside_color and pid == "sea":
+                continue  # "xanh biển" là một màu, không phải tông biển
+            inside_color = inside_color or word in ("navy", "xanh rêu", "nâu đất") and _other_colours(t, m)  # "nền navy, bi trắng": navy là một màu trong câu
             src = m.group(0) if inside_color else t.take(m)
             exact_colors = inside_color
             und.append(Understood(field="colors", label=f"Bảng màu {PALETTES[pid][0]}", source=src))

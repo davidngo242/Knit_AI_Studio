@@ -80,7 +80,7 @@ Ngưỡng chỉnh trên chính 12 file này, chưa thử trên file khác.
 
 | Chỗ | Số đo trên file | Cách `engine/shaping.py` dùng (`style="block"`) |
 |---|---|---|
-| Nách | 2 nấc, mỗi nấc 10–12 kim một bên, cách nhau khoảng 24–28 hàng, rồi đi thẳng tới vai | 2 nấc chia đều số kim cần bỏ, cách 26 hàng |
+| Nách | 2 nấc, mỗi nấc 10–12 kim một bên, cách nhau khoảng 24–28 hàng, rồi đi thẳng; gần 50 hàng cuối tăng lại 20–36 kim mỗi bên (đo lại 25/12, `18` mục 1, chưa rõ để làm gì) | 2 nấc chia đều số kim cần bỏ, cách 26 hàng |
 | Vai | ngang, rộng khoảng 0,83–0,855 khổ ngực | ngang, theo số đo rộng vai |
 | Cổ | không tạo dáng, chỉ có dấu mở cổ; cổ cắt khi may | dệt liền tới vai, đường cổ chỉ vẽ làm mốc |
 | Tay | khổ bắp tay bằng 0,68–0,79 khổ thân; tăng 1 kim mỗi bên sau 8–10 hàng | khổ mảnh = 2 × số đo bắp tay phẳng; lịch tăng tính từ số đo |

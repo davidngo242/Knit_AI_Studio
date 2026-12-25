@@ -44,7 +44,7 @@ def test_limits_come_from_the_machine_presets():
 
 def test_clean_drawing_has_no_red_or_yellow():
     rep = check_bytes(drawing(bed(), rib()), LIMITS)
-    assert rep.ok and not rep.findings and len(rep.pieces) == 2
+    assert rep.ok and {f.check for f in rep.findings} <= {"baseline"} and len(rep.pieces) == 2
     assert rep.not_run == {"option_line": "không có file gốc để so"}
 
 
@@ -132,7 +132,7 @@ def test_change_outside_the_pieces_palette_header_and_size_are_red():
 @pytest.mark.parametrize("gap, check", [(7, None), (13, None), (14, "gap"), (29, "gap"), (30, "k11"), (81, "k11")])
 def test_gap_between_knitted_needles_is_only_a_warning(gap, check):
     rep = check_bytes(edit(drawing(bed()), (30, slice(70, 70 + gap)), 0), LIMITS)
-    assert rep.ok and [f.check for f in rep.findings] == ([check] if check else [])
+    assert rep.ok and [f.check for f in rep.findings if f.check != "baseline"] == ([check] if check else [])
     if check:
         assert rep.findings[0].level == WARNING and f"{gap} kim, ở x=70, y=30" in rep.findings[0].message
 
@@ -192,7 +192,8 @@ def test_piece_without_its_right_block_is_red_not_silent():
 def test_block_too_narrow_to_be_a_piece_is_reported():
     rep = check_bytes(drawing(bed(), bed(60, 20)), LIMITS)
     assert rep.ok and "20 kim, 60 hàng" in found(rep, WARNING, "option_line")[0].message
-    assert not check_bytes(drawing(bed(), bed(10, 20)), LIMITS).findings  # package base pattern
+    rep = check_bytes(drawing(bed(), bed(10, 20)), LIMITS)
+    assert not [f for f in rep.findings if f.check != "baseline"]  # package base pattern
 
 
 @pytest.mark.parametrize("code", [20, 30, 41, 42, 88, 91, 95])

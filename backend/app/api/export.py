@@ -31,6 +31,7 @@ from urllib.parse import quote
 import cv2
 import numpy as np
 from engine import rules
+from engine.baseline import kind_of_name
 from engine.bmp_export import EXPORT_PROFILES, BmpExportError, encode_bmp
 from engine.dat_check import Finding, load_limits
 from engine.dat_layers import DatLayersError, PieceFile, write_piece
@@ -151,7 +152,7 @@ def _piece_file(req: PackageRequest, g: np.ndarray, base: str, known: Sequence[F
         stitches = np.where(g < 0, 0, 1)
     try:
         out = write_piece(g, stitches, load_limits(req.gauge), base=_layer("Lớp mũi nền", req.base_stitches, g),
-                          float_limit=req.float_limit, name=f"{base}.DAT", carriers=req.carriers)
+                          float_limit=req.float_limit, name=f"{base}.DAT", carriers=req.carriers, kind=kind_of_name(req.piece))
     except DatLayersError as exc:
         raise HTTPException(422, str(exc)) from exc
     out.report.findings += known

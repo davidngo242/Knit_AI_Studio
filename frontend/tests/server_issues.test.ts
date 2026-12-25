@@ -27,6 +27,16 @@ test("Mục hai bên cùng báo chỉ hiện một lần và còn nút sửa; m�
   assert.deepEqual(mergeServer([okFloat], [f("float", msg)], tvi, "vi").map((i) => i.l), ["warn"]);
 });
 
+test("So với mẫu đã dệt đạt: nhiều chỗ khác gộp một mục Tin, không thêm mục Vàng, có bản tiếng Anh", () => {
+  const far = [f("baseline", "870 mũi bắt sợi: chưa mẫu đạt nào có", "info"), f("baseline", "Nấc giảm nhiều kim cách 8 hàng: mẫu đạt cách từ 16 hàng", "info")];
+  const out = mergeServer([okFloat], far, tvi, "vi");
+  assert.deepEqual(out.map((i) => [i.l, i.check ?? i.rule]), [["ok", "float"], ["info", "baseline"]]);
+  assert.equal(out[1].d, "870 mũi bắt sợi: chưa mẫu đạt nào có. Nấc giảm nhiều kim cách 8 hàng: mẫu đạt cách từ 16 hàng. Khác chưa phải là lỗi.");
+  assert.match(mergeServer([], far, tvi, "en")[0].d, /^870 catch tucks: .+\. Bigger decrease steps are 8 rows apart: at least 16 /);
+  const body = "Thân đi thẳng từ nách lên vai: mẫu đạt tăng lại 20–36 kim mỗi bên ở 41–51 hàng cuối, hỏi thợ lý do";
+  assert.match(mergeServer([], [f("baseline", body, "info")], tvi, "en")[0].d, /add 20–36 needles per side again over the last 41–51 rows/);
+});
+
 test("Lỗi Đỏ của màn hình luôn giữ, không đếm thêm câu 'không xuất được' của máy chủ", () => {
   const red: Issue = { l: "err", rule: "codes", t: "Mã điều khiển", d: "" };
   assert.deepEqual(mergeServer([red], [f("export", "Lớp mũi có mã điều khiển 101", "error")], tvi, "vi"), [red]);

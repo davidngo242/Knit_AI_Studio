@@ -24,6 +24,7 @@ Các từ MVP, G0, G1, G2, v1.5 trong tài liệu này hiểu theo bảng "Thu�
 | 15 | [WG Sweater FIRST 1x1: bảng mã từng bước](15-wholegarment-sweater-first1x1-bang-ma-tung-buoc.md) | Connect, cổ V/U, mũ tay phẳng, vai trước/sau 14 kiểu, bind off, cổ cao |
 | 16 | [Đặc tả đầu vào tính dáng (đề xuất)](16-dac-ta-dau-vao-tinh-dang.md) | Số đo, mật độ theo vùng, co rút, kiểu áo, kiểu đường giảm, bảng size, luật kiểm, câu hỏi xưởng |
 | 17 | [Áo 3D](17-ao-3d.md) | Mặc thử trên ma nơ canh, bảng số đo người và nguồn, nối hai chiều với Studio, đọc ảnh, giới hạn |
+| 18 | [Mẫu đã dệt đạt làm chuẩn](18-mau-da-det-dat.md) | Số chung của 12 mẫu 12G đã dệt đạt, khung hàng gầy, hàng kết, cột máy, cách app so mẫu mới |
 | 05 | [Câu hỏi chờ chốt](05-cau-hoi-chot.md) | Xem câu hỏi kỹ thuật còn mở (để cuối cùng; 06–16 là tài liệu tham chiếu nên đặt trước) |
 
 Bản đọc dễ: trang Claude [Tài liệu kỹ thuật KnitAI](https://claude.ai/artifact/LtFeQDGpUvvMacxuMxH53u), dựng từ các file `.md` bằng `python scripts/docs/build_ky_thuat_html.py`; sửa `.md`, chạy lại rồi đăng đè lên trang đó. File HTML sinh ra không commit. Hình ở `hinh/`: ảnh máy thật lấy từ `docs/thong-so-may/`, hình dữ liệu do engine chạy thật, sơ đồ có ghi rõ là sơ đồ; sinh lại bằng `python scripts/docs/build_ky_thuat_figures.py` (cần cài `backend/requirements.txt`).

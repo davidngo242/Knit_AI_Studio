@@ -7,6 +7,12 @@ import { datCheckLabel } from "./datCheck";
 
 const PLACE = /, ở hàng (\d+), kim (\d+)(?: \(|$)/;
 
+/** Các chỗ mảnh khác 12 mẫu đã dệt đạt (backend/engine/baseline.py), gộp một mục Tin: khác chưa phải là lỗi, không cần ký. */
+export function baselineIssue(found: DatCheckFinding[] | undefined, t: TFn, lang: Lang): Issue[] {
+  const far = (found ?? []).filter((f) => f.check === "baseline");
+  return far.length ? [{ l: "info", check: "baseline", t: t(datCheckLabel("baseline")), d: `${far.map((f) => datText(f.message, lang)).join(". ")}. ${t("Khác chưa phải là lỗi.")}` }] : [];
+}
+
 /** Mục cả hai bên cùng báo thì giữ bản của màn hình (có nút sửa); mục chỉ máy chủ thấy thì thêm lên đầu; mục máy chủ đo mà không thấy thì bỏ. */
 export function mergeServer(local: Issue[], found: DatCheckFinding[], t: TFn, lang: Lang): Issue[] {
   const real = found.filter((f) => f.level !== "info"), lv = (f: DatCheckFinding) => (f.level === "error" ? "err" as const : "warn" as const);
@@ -20,5 +26,5 @@ export function mergeServer(local: Issue[], found: DatCheckFinding[], t: TFn, la
     const at = PLACE.exec(f.message);
     return { l: lv(f), check: f.check, t: t(datCheckLabel(f.check)), d: datText(f.message, lang), ...(at ? { params: { row: Number(at[1]), needle: Number(at[2]) } } : {}) };
   });
-  return [...extra, ...kept];
+  return [...extra, ...kept, ...baselineIssue(found, t, lang)];
 }

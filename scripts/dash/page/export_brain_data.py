@@ -8,6 +8,8 @@ hai bên không lệch nhau:
   float theo cỡ kim (``engine.motif_blocks.float_limit``, số tạm của presets/machines.json).
 * ``kb`` → ``brain_kb.json``: toàn bộ đoạn của kho tri thức kỹ thuật (``app.knowledge``: cắt đoạn, nguồn,
   nhãn tin cậy), từ điển đồng nghĩa và các tham số tìm kiếm (``app.search``).
+* ``fit`` → ``brain_fit.json``: số chung của các mẫu đã dệt đạt (``engine.baseline``, chỉ có số) và kết quả so
+  vài mảnh app tự sinh trong ``tests/shared/golden``. Không có tên, hình hay file của mẫu xưởng.
 
 Chạy trong ``backend/`` của nhánh có code đó (sau khi PR #229 và #227 vào main thì chạy trên main)::
 
@@ -83,14 +85,60 @@ def export_kb() -> dict:
     }
 
 
+FIT_ROWS = [  # trait, tên, đơn vị, lấy số nhỏ nhất hay lớn nhất của mảnh
+    ("float_bare", "Sợi thả sau vải một mặt", "kim", max), ("float_backed", "Sợi thả giữa hai mặt vải", "kim", max),
+    ("tuck", "Mũi bắt sợi", "mũi", sum), ("yarns_row", "Sợi trên một hàng", "sợi", max),
+    ("block_step", "Nấc giảm một lần", "kim", max), ("block_gap", "Khoảng cách hai nấc giảm", "hàng", min),
+    ("widen_gap", "Khoảng cách hai lần tăng", "hàng", min), ("top_widen", "Tăng lại từ nách lên vai", "kim mỗi bên", max),
+    ("rib_rows", "Bo gấu", "hàng", max), ("needles", "Khổ rộng nhất", "kim", max),
+]
+FIT_SAMPLES = [("garment_12g_default", 0, "Thân trước, hoa văn 2 màu"), ("garment_12g_default", 2, "Tay áo, hoa văn 2 màu"),
+               ("garment_12g_own_sizes", 1, "Thân sau, số đo riêng"), ("studio_12g_collar_text", 0, "Bo cổ có chữ")]
+
+
+def export_fit() -> dict:
+    import gzip
+
+    import numpy as np
+    from engine import baseline, passes
+    from engine.dat_check import load_limits
+    from engine.dat_io import read_dat
+    from engine.dat_layers import write_piece
+    from engine.dat_text import find_pieces
+
+    ref, limits = baseline.load(), load_limits("12G")
+    golden = Path(__file__).resolve().parents[3] / "tests" / "shared" / "golden"
+    samples = []
+    for file, at, name in FIT_SAMPLES:
+        req = json.loads(gzip.decompress((golden / f"{file}.json.gz").read_bytes()))["request"]
+        p = req.get("pieces", [req])[at]
+        grid, kind = np.array(p["grid"]), baseline.kind_of_name(p["piece"])
+        data = write_piece(grid, np.array(p["stitches"]), limits, base=np.array(p["base_stitches"]) if p.get("base_stitches") else None,
+                           float_limit=p.get("float_limit"), carriers=[5, 4, 3, 2][:int(grid.max()) + 1], kind=kind).data
+        img = read_dat(data)
+        traits = baseline.measure(passes.from_drawing(img, find_pieces(img, (1, 1))[0]), kind, one_loop=True)
+        said = {d.trait: d for d in baseline.differences(traits, kind, ref)}
+        rows = []
+        for key, _, _, pick in FIT_ROWS:
+            got = [n for c, n in traits["code"].items() if c in (11, 12)] if key == "tuck" else list(traits.get(key, {}))
+            if got:
+                name_ref = f"{key}_{kind}" if key in ("rib_rows", "needles") else key
+                usual = sorted(v for v in ref.usual(name_ref) if v) if key != "tuck" else []
+                d = said.get(key)
+                rows.append({"key": key, "value": int(pick(got)), "state": "same" if d is None else "none" if d.new else "far", "usual": usual})
+        samples.append({"name": name, "rows": rows})
+    return {"drawings": ref.drawings, "pieces": ref.pieces, "gauge": baseline.GAUGE,
+            "rows": {k: {"label": label, "unit": unit} for k, label, unit, _ in FIT_ROWS}, "samples": samples}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("parts", nargs="+", choices=["motifs", "kb"])
+    ap.add_argument("parts", nargs="+", choices=["motifs", "kb", "fit"])
     ap.add_argument("--out", type=Path, default=Path(__file__).resolve().parent)
     a = ap.parse_args()
     sys.path.insert(0, str(Path.cwd()))
     for part in a.parts:
-        data = export_motifs() if part == "motifs" else export_kb()
+        data = {"motifs": export_motifs, "kb": export_kb, "fit": export_fit}[part]()
         p = a.out / f"brain_{part}.json"
         p.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         print(f"{p}: {p.stat().st_size} B")

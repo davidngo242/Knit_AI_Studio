@@ -27,7 +27,8 @@
     "design_drift": "warning",
     "row_colors_many": "info",
     "small_cluster": "info",
-    "yarn_count": "info"
+    "yarn_count": "info",
+    "baseline": "info"
   },
   "stitch_codes": { "value": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18, 20, 30, 41, 42, 51, 52, 61, 71, 80, 88, 90, 91, 92, 93, 94, 95, 99, 101, 102, 116, 117, 118, 119, 121, 122, 123, 124, 150, 216, 217, 231, 232, 243], "source": "Mã có tên trong frontend/src/lib/knit/stitch-codes.json (backend/tests/test_rules.py so hai bên). Lớp mũi của app: mã 200 trở lên ngoài bảng là Vàng (AG-111, David 23/12), mã dưới 100 ngoài bảng là Đỏ. Bản vẽ .DAT có sẵn không bị chặn vì mã dưới 100 ngoài bảng: 12 mẫu đã dệt đạt có mã 21, 24, 31, 34" },
   "narrowing": { "min_rows": 4, "max_needles": 2, "bindoff_needles": 7, "pending_workshop": true, "source": "Power & Almond (eprints.whiterose.ac.uk/141682, máy Stoll 10G): giảm cách từ 4 hàng thì mép đạt 98% chiều dài tính, cách 2-3 hàng còn 83-86%, mỗi hàng 54%; tối đa 2 kim một lần. Từ 7 kim coi là nấc chiết mũi, không đo nhịp (app tự tăng tới 6 kim một lần khi thiếu hàng, engine/shaping.py MAX_AUTO_STEP)" },

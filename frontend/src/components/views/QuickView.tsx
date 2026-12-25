@@ -66,16 +66,16 @@ function Flow({ q, g, setQ, want }: { q: Quick; /** Áo kèm mật độ của h
   const [loaded, setLoaded] = useState<{ spec: GarmentSpec; set: PieceSet } | null>(null);
   const [err, setErr] = useState("");
   const [tries, setTries] = useState(0);
-  const { gauge, size, pins } = g, cut = g.neck?.kind;
+  const { gauge, size, pins, seam } = g, cut = g.neck?.kind;
   useEffect(() => {
     if (online !== true) return;
     let off = false;
     (async () => {
-      const spec = await specOf({ gauge, neck: { kind: cut } }), i = spec.sizes.indexOf(size);
+      const spec = await specOf({ gauge, seam, neck: { kind: cut } }), i = spec.sizes.indexOf(size);
       return { spec, set: await loadSet(spec, Math.max(0, i), pinned(gauges[gauge], pins), neck.cm, neck.kind) };
     })().then((a) => { if (!off) { setLoaded(a); setErr(""); } }).catch((e) => { if (!off) setErr(errorText(e, t, t("Không tính được hình mảnh"))); });
     return () => { off = true; };
-  }, [gauge, size, pins, neck.cm, neck.kind, cut, gauges, online, tries, t]);
+  }, [gauge, size, pins, seam, neck.cm, neck.kind, cut, gauges, online, tries, t]);
   const set = loaded?.set ?? null;
 
   /* ---------- bước 2: chọn hình ---------- */

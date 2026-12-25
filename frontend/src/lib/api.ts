@@ -2,6 +2,7 @@ import type { BodyTable } from "./garment/body";
 import type { Known } from "./garment/people";
 import type { StitchInfo } from "./knit/datStitch";
 import { FALLBACK_GAUGES } from "./knit/constants";
+import type { Seam } from "./knit/seam";
 import type { BackStyle, GaugeId, GaugeInfo, Motif, PieceId } from "./knit/types";
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
@@ -443,8 +444,12 @@ export interface ShapeReq {
   id: string; kind: "front" | "back" | "sleeve" | "band"; preset_id: GaugeId; neck?: "round" | "u" | "v"; half?: boolean;
   density?: { wales: number; courses: number }; measurements?: Record<string, number>; rules?: Record<string, number | boolean | string>;
   width_cm?: number; height_cm?: number; with_profile?: boolean;
+  /** Chừa đường may; thiếu = không chừa. `folded`: bo gập đôi, cả hai cạnh dài nằm trong đường may. */
+  seam?: Seam; folded?: boolean;
 }
-export type ShapePieceOut = ShapePiece & { hem_rows: number; neck_line: number[][]; text: string };
+/** Hình sau khi may: bớt `dx` kim mỗi bên, `top` hàng trên cùng; span[hàng từ dưới lên] = [kim trái, kim phải]. */
+export interface Finished { dx: number; top: number; w: number; h: number; span: [number, number][] }
+export type ShapePieceOut = ShapePiece & { hem_rows: number; neck_line: number[][]; text: string; finished?: Finished };
 export interface ShapeSet { pieces: Record<string, ShapePieceOut | { error: string }>; checks: ShapeMsg[]; neck_opening_cm: number | null }
 export const shapePieces = (items: ShapeReq[]) => req<ShapeSet>("/api/shaping/pieces", { method: "POST", body: JSON.stringify({ items }) });
 export const shapeDefaults = (preset_id: string) => req<ShapeDefaults>(`/api/shaping/defaults?preset_id=${encodeURIComponent(preset_id)}`);

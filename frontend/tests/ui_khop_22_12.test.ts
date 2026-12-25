@@ -13,10 +13,11 @@ import { FILL_MAX, floodFill, lineCells } from "@/lib/knit/paint";
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../src");
 const read = (rel: string) => fs.readFileSync(path.join(SRC, rel), "utf8");
 
-test("22/12: Thư viện có nút chính Sửa từ mẫu đã dệt đạt, nguồn mặc định Đã dệt đạt", () => {
+test("25/12: Thư viện gom ba cách bắt đầu vào một nút Tạo mẫu mới, nguồn mặc định Đã dệt đạt", () => {
   const lib = read("components/views/LibraryView.tsx");
-  assert.match(lib, /className="btn primary" onClick=\{editKnitted\}/);
-  assert.match(lib, /<button className="btn" onClick=\{newDesign\}><Icon n="plus" \/>\{t\("Tạo mẫu mới"\)\}/, "Tạo mẫu mới là nút phụ");
+  assert.match(lib, /<Pop cls="btn primary"[^>]*label=\{t\("Tạo mẫu mới"\)\}/);
+  for (const act of ["newDesign()", "editKnitted()", "setImporting(true)"]) assert.ok(lib.includes(`close(); ${act}; }}`), act);
+  assert.doesNotMatch(read("components/KnitApp.tsx"), /\["tao-moi", "plus"/, "thanh bên không còn mục Tạo mẫu mới");
   assert.match(lib, /useState<LibSource>\(ao \? "garment" : "ok"\)/);
   assert.ok(lib.indexOf('{ id: "ok", label: "Đã dệt đạt" }') < lib.indexOf('{ id: "all", label: "Tất cả" }'));
 });

@@ -6,6 +6,7 @@ import { neckCutIn, sheetDensity } from "@/lib/knit/package";
 import { blankProject } from "@/lib/knit/pieceShape";
 import { neckCutsOf } from "@/lib/knit/neckCut";
 import { pinned } from "@/lib/knit/pins";
+import { seamNote } from "@/lib/knit/seam";
 import { tvi, type TFn } from "@/lib/i18n";
 import type { PackageIn } from "@/lib/api";
 import type { Doc, GaugeInfo, GridResult } from "@/lib/knit/types";
@@ -79,7 +80,8 @@ const NAMES: Record<PartKey, string> = { front: "Thân trước", back: "Thân s
 export function packageOf(f: Fabric, g: Garment, code: string, machine: string, count = COUNT[f.key] ?? 1): PackageIn & { count: number } {
   const { P, set, yarn } = f.doc, { calc } = f, k = calc.k, { kind } = neckOf(g);
   const uncut = P.shape?.neck?.some(([r, a, b]) => P.mask[r]?.[(a + b) >> 1]); // kiểu khối (12G) để nguyên cổ, chỉ có đường khoét
-  const notes = [...(count > 1 ? [`Dệt ${count} chiếc.`] : []), ...(f.key === "collar" ? ["Bo cổ: bo 1×1 dệt phẳng, cỡ và cách ráp là số tạm, chờ xưởng.", ...(COLLAR_NOTE[kind] ? [COLLAR_NOTE[kind]] : [])] : uncut ? ["Cổ chưa khoét trong file .DAT: khoét theo đường cổ của mảnh khi ráp (số tạm)."] : []),
+  const req = P.shape?.parts.find((p) => p.id === P.shape!.part)?.reqs[P.shape!.size], allow = seamNote(req?.seam ?? (f.key === "collar" ? g.seam : undefined), req?.kind ?? "band");
+  const notes = [...(allow ? [allow] : []), ...(count > 1 ? [`Dệt ${count} chiếc.`] : []), ...(f.key === "collar" ? ["Bo cổ: bo 1×1 dệt phẳng, cỡ và cách ráp là số tạm, chờ xưởng.", ...(COLLAR_NOTE[kind] ? [COLLAR_NOTE[kind]] : [])] : uncut ? ["Cổ chưa khoét trong file .DAT: khoét theo đường cổ của mảnh khi ráp (số tạm)."] : []),
     ...(f.key !== "collar" && (set.back ?? "float") !== "float" && k > 1 ? ["Lưới trong file vẽ kiểu sợi nổi có mũi bắt sợi: dệt thẳng file này thì mặt sau là sợi nổi."] : [])];
   return {
     project_id: null, name: `${g.name.trim().slice(0, 22) || "Áo 3D"} ${g.size} ${NAMES[f.key]}`, customer: P.customer, yarn_type: "", code, piece: NAMES[f.key], gauge: P.gauge, density: f.density, machine, count,

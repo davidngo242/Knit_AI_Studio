@@ -44,7 +44,7 @@ Ranh giới với spec: spec ghi **cần gì và đã chốt gì** (yêu cầu, 
 
 ## 2b. Đặc tả MCP server
 
-`mcp/knitai-mcp-server.md`: đặc tả KnitAI MCP Server (công cụ cho AI gọi, dry-run, nhãn tin cậy). Chỉ thiết kế, chưa có code; xếp sau G2 (v1.5).
+`mcp/knitai-mcp-server.md`: đặc tả KnitAI MCP Server (công cụ cho AI gọi, đề xuất và nút Nhận, quyền với mẫu khách, ca kiểm thử, thứ tự làm). Chỉ thiết kế, chưa có code; làm sau G1 (David 23/12).
 
 ## 2c. Bộ bài thử hộp đen KnitPaint
 

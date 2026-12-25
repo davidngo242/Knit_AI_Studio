@@ -88,6 +88,9 @@ class Rules:
                 raise ValueError(f"{n} phải nằm trong 0..1")
 
 
+ZERO_OK = ("shoulder_slope", "hem_height", "cuff_height")  # cao bo bằng 0: bo dệt rời, mảnh bắt đầu thẳng từ thân
+
+
 @dataclass(frozen=True)
 class Measurements:
     """Số đo áo len chui đầu, tay set-in (cm, khổ phẳng). Mặc định = size M tạm, chờ bảng size xưởng."""
@@ -111,7 +114,7 @@ class Measurements:
     def __post_init__(self) -> None:
         for f in fields(self):
             v = getattr(self, f.name)
-            if not isinstance(v, (int, float)) or v != v or v < 0 or (v == 0 and f.name != "shoulder_slope"):
+            if not isinstance(v, (int, float)) or v != v or v < 0 or (v == 0 and f.name not in ZERO_OK):
                 raise ValueError(f"Số đo {f.name} phải > 0")
 
     def check(self) -> list[Msg]:
@@ -318,7 +321,7 @@ def plan_body(m: Measurements, d: Density, rules: Rules, front: bool = True, nec
 
     L = [0] * total
     R = [W] * total
-    sections = [_section("Bo gấu", 0, hem, W, W, [])]
+    sections = [_section("Bo gấu", 0, hem, W, W, [])] if hem else []
     if straight > 0:
         sections.append(_section("Thân thẳng", hem, a0, W, W, []))
 
@@ -501,7 +504,7 @@ def plan_sleeve(m: Measurements, d: Density, rules: Rules) -> Plan:
     top = half[-1] * 2
     esteps: list[dict] = _steps_from(sch, kind)
     sections = [
-        _section("Bo tay", 0, cuff, C, C, []),
+        *([_section("Bo tay", 0, cuff, C, C, [])] if cuff else []),
         _section("Thân tay (tăng)" if kind == "inc" else "Thân tay (giảm)", cuff, length, C, 2 * u_half, esteps),
     ]
     cs = ([_step("bindoff", b)] if b > 0 else []) + _steps_from(csch, "block" if rules.style == "block" else "dec")
@@ -656,15 +659,25 @@ def add_seam(p: Plan, seam: Seam) -> Plan:
     )
 
 
-def add_band_seam(p: Plan, seam: Seam, folded: bool = False) -> Plan:
-    """Bo rời: hai đầu chừa như sườn, cạnh ráp chừa như cổ; bo gập đôi (`folded`) có cả hai cạnh dài nằm trong đường may."""
-    n, k = _allow(seam.side, p.density.wales), _allow(seam.neck, p.density.courses) * (2 if folded else 1)
+def add_band_seam(p: Plan, seam: Seam, folded: bool = False, upright: bool = False) -> Plan:
+    """Bo rời, nẹp: hai đầu chừa như sườn, cạnh ráp chừa như cổ; bo gập đôi (`folded`) có cả hai cạnh dài nằm trong đường may.
+
+    `upright`: dải dệt đứng (nẹp), chiều dài theo hàng dệt nên cạnh ráp là cạnh dọc, hai đầu là hàng đầu và hàng cuối."""
+    d, times = p.density, 2 if folded else 1
+    if upright:
+        left, n = _allow(seam.neck, d.wales), _allow(seam.neck, d.wales) * times
+        top = _allow(seam.side, d.courses)
+        k = 2 * top
+    else:
+        left = _allow(seam.side, d.wales)
+        n, top = 2 * left, _allow(seam.neck, d.courses) * times
+        k = top
     if not (n or k):
         return p
-    W, H = p.widest + 2 * n, p.total_rows + k
+    W, H = p.widest + n, p.total_rows + k
     return replace(p, cast_on=W, total_rows=H, widest=W, stitches_total=W * H, final_needles=W,
                    sections=[_section("Dệt thẳng", 0, H, W, W, [])], profile=[[[0, W]] for _ in range(H)],
-                   finished={"dx": n, "top": k, "w": p.widest, "h": p.total_rows, "span": [[0, p.widest]] * p.total_rows})
+                   finished={"dx": left, "top": top, "w": p.widest, "h": p.total_rows, "span": [[0, p.widest]] * p.total_rows})
 
 
 SEAM_TOLERANCE_CM = 2.5  # lệch đường ráp tay và nách cho phép (số tạm)
@@ -701,6 +714,29 @@ def neck_opening_cm(front: Plan, back: Plan) -> float:
             out += (bottom[2] - bottom[1]) * 10 / p.density.wales
             out += 2 * _edge_cm([h[1] for h in p.neck_line], p.density)
     return round(out, 1)
+
+
+COLLAR_EASE = 0.9  # bo cổ ngắn hơn vòng cổ 10% để ôm (số tạm); Áo 3D dùng cùng số ở lib/garment/pieces.ts
+
+
+def collar_cm(front: Plan, back: Plan) -> float:
+    """Dài bo cổ (cm, sau khi may) theo vòng cổ đo trên hai thân."""
+    return round(neck_opening_cm(front, back) * COLLAR_EASE, 1)
+
+
+BODY_TOLERANCE_CM = 0.5  # hai thân lệch nhau quá mức này thì đường ráp phải dồn hoặc kéo (số tạm)
+
+
+def body_messages(front: Measurements, back: Measurements) -> list[Msg]:
+    """So các cạnh ráp của thân trước với thân sau: đường vai, đường sườn, cao nách. Rộng ngực hai thân được phép khác nhau."""
+    pairs = (
+        ("Đường vai", (front.shoulder_width - front.neck_width) / 2, (back.shoulder_width - back.neck_width) / 2, "rộng vai, rộng cổ"),
+        ("Đường sườn", front.body_length - front.armhole_depth, back.body_length - back.armhole_depth, "dài thân"),
+        ("Cao nách", front.armhole_depth, back.armhole_depth, "hạ nách"),
+    )
+    return [Msg("warn", "{edge} thân trước {a} cm, thân sau {b} cm: ráp bị lệch. Chỉnh {what} của hai thân cho bằng nhau.",
+                edge=edge, a=round(a, 1), b=round(b, 1), what=what)
+            for edge, a, b, what in pairs if abs(a - b) > BODY_TOLERANCE_CM + 1e-9]
 
 
 def seam_messages(body: Plan, sleeve: Plan, m: Measurements, rules: Rules, body_m: Measurements | None = None) -> list[Msg]:
@@ -818,7 +854,9 @@ __all__ = [
     "add_band_seam",
     "add_seam",
     "armhole_cm",
+    "body_messages",
     "cap_cm",
+    "collar_cm",
     "density_from_swatch",
     "fit_schedule",
     "grade",

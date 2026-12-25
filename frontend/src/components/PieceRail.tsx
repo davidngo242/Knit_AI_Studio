@@ -2,14 +2,16 @@
 /* Cột các mảnh của áo ở Studio: thấy đủ mảnh, bấm để chuyển. Mảnh đã lưu hiện ảnh của nó; mảnh chưa vẽ hiện trước bản sẽ mở ra. */
 import { useEffect, useMemo, useState } from "react";
 import Icon from "./Icon";
+import InfoTip from "./InfoTip";
 import { useApp } from "./store";
-import { getProject, listProjects, shapePieces, type ProjectSummary, type ShapePieceOut } from "@/lib/api";
+import { getProject, listProjects, shapePieces, type ProjectSummary, type ShapeMsg, type ShapePieceOut } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import { pieceOf } from "@/lib/knit/constants";
 import { docFromRecord } from "@/lib/knit/docio";
 import { computeGrid } from "@/lib/knit/engine";
 import { isBand, kitOf, kitQuery, newPiece, openPart, savedParts, type PieceSource } from "@/lib/knit/kitSet";
 import { isSynced, openPiece, sendWorn, wornKey, wornPart } from "@/lib/garment/link";
+import { checkText } from "@/lib/knit/pieceShape";
 import { densityOf, pinned } from "@/lib/knit/pins";
 import { thumbDataUrl } from "@/lib/knit/render";
 import type { Doc, GaugeInfo, GridResult, KitPart, PieceShape } from "@/lib/knit/types";
@@ -44,11 +46,11 @@ export default function PieceRail({ doc, shape, g, G, busy, onPick }: {
 
   /* Hình của mọi mảnh ở size đang mở */
   const ask = JSON.stringify(shape.parts.map((p) => ({ ...p.reqs[size], id: p.id, with_profile: true, density: p.reqs[size].density ?? densityOf(pinned(gauges[p.gauge], P.pins)) })));
-  const [outs, setOuts] = useState<{ ask: string; by: Record<string, ShapePieceOut | { error: string }> } | null>(null);
+  const [outs, setOuts] = useState<{ ask: string; by: Record<string, ShapePieceOut | { error: string }>; warn: ShapeMsg[] } | null>(null);
   useEffect(() => {
     if (!online) return;
     let alive = true;
-    shapePieces(JSON.parse(ask)).then((r) => { if (alive) setOuts({ ask, by: r.pieces }); }).catch(() => { /* còn hình biểu tượng */ });
+    shapePieces(JSON.parse(ask)).then((r) => { if (alive) setOuts({ ask, by: r.pieces, warn: r.checks.filter((c) => c.level !== "info") }); }).catch(() => { /* còn hình biểu tượng */ });
     return () => { alive = false; };
   }, [ask, online]);
 
@@ -109,10 +111,11 @@ export default function PieceRail({ doc, shape, g, G, busy, onPick }: {
               {busy === p.id && <span className="spin" />}
               {!on && saved.has(p.id) && <i><Icon n="check" size={11} sw={3} /></i>}
             </span>
-            <span>{name}{(p.reqs[size].kind === "sleeve" || p.piece === "cuff") && " ×2"}</span>
+            <span>{name}{(p.reqs[size].kind === "sleeve" || p.piece === "cuff" || (p.id === "hem" && !shape.parts.some((x) => x.id === "hemf"))) && " ×2"}</span>
           </button>
         );
       })}
+      {outs?.ask === ask && outs.warn.length > 0 && <span className="prail-warn" role="status"><Icon n="alert" />{t("Ráp lệch")} <InfoTip text={outs.warn.map((c) => checkText(c, t)).join(" ")} /></span>}
     </nav>
   );
 }

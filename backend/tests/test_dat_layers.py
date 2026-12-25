@@ -170,3 +170,13 @@ def test_html_sheet_lists_the_file():
     _, _, sheet = package()
     html = _sheet_html(sheet, "00:00")
     assert "12G-SOC.DAT" in html and "Hàng vẽ trong file" in html and "80 (mỗi màu" in html and "160 đoạn" in html
+
+
+def test_repeat_check_reuses_the_drawing_but_not_the_findings():
+    from app.api.export import _drawn
+    _drawn.cache_clear()
+    grid = [[r // 2 % 2] * 30 for r in range(40)]
+    ask = {"pieces": [{"name": "a", "gauge": "12G", "grid": grid, "palette": ["#ffffff", "#000000"]}]}
+    first, second = (client.post("/api/export/check", json=ask).json() for _ in range(2))
+    assert first == second
+    assert _drawn.cache_info().hits >= 1

@@ -34,7 +34,7 @@ import numpy as np
 
 from engine import dat_check, passes, rules
 from engine.dat2png import PACKAGE_FROM, SPECIAL_FROM
-from engine.dat_io import DatImage, new_dat, read_dat, write_checked
+from engine.dat_io import DatImage, new_dat, read_dat, write_checked, write_dat
 from engine.dat_text import OL_WIDTH, DatTextError, find_pieces
 from engine.passes import MISS, MISS_CODE, TUCK
 
@@ -210,14 +210,23 @@ def _expected(colors: np.ndarray, stitches: np.ndarray) -> tuple[np.ndarray, np.
 
 @dataclass
 class PieceFile:
-    data: bytes
-    layers: Layers                  # read back from ``data``
-    report: dat_check.CheckReport   # P5 check of ``data``
+    drawing: DatImage
+    layers: Layers                  # read back from ``drawing``
+    report: dat_check.CheckReport   # P5 check of ``drawing``
+    _packed: list[bytes] = field(default_factory=list, repr=False)  # shared by copies of this result
+
+    @property
+    def data(self) -> bytes:
+        """The file. Packed on first use, because a check needs the drawing only and packing takes half of the time;
+        :func:`engine.dat_io.write_checked` decodes the bytes again and requires the same cells."""
+        if not self._packed:
+            self._packed.append(write_checked(self.drawing))
+        return self._packed[0]
 
 
 def write_piece(colors, stitches, limits: dat_check.Limits, *, base=None, float_limit: int | None = None,
                 name: str = "", carriers: Sequence[int] | None = None) -> PieceFile:
-    """File bytes of one piece. The bytes are decoded again and must give both layers back; codes that
+    """The drawing of one piece. It goes through the file layout and back and must give both layers again; codes that
     cannot leave KnitPaint and red findings of the pre-machine check raise :class:`DatLayersError`."""
     colors, stitches = np.asarray(colors), np.asarray(stitches)
     if colors.shape != stitches.shape:
@@ -235,8 +244,8 @@ def write_piece(colors, stitches, limits: dat_check.Limits, *, base=None, float_
     limit = limits.max_float if float_limit is None else float_limit
     if float_limit is not None and limits.max_float_hard:  # a looser limit of the pattern does not hide a finding
         limits = replace(limits, max_float=min(float_limit, limits.max_float_hard))
-    data = write_checked(develop(colors, stitches, base, limit, carriers))
-    img = read_dat(data)
+    img = read_dat(write_dat(replace(develop(colors, stitches, base, limit, carriers), compressed=False)))
+    img.compressed = True
     layers = read_layers(img, carriers)
     want = _expected(colors, stitches)
     if not (np.array_equal(layers.colors, want[0]) and np.array_equal(layers.stitches, want[1])):
@@ -247,4 +256,4 @@ def write_piece(colors, stitches, limits: dat_check.Limits, *, base=None, float_
     red = [f.message for f in report.findings if f.level == dat_check.ERROR]
     if red:
         raise DatLayersError(f"File .DAT chưa đạt kiểm trước khi lên máy: {red[0]}")
-    return PieceFile(data, layers, report)
+    return PieceFile(img, layers, report)

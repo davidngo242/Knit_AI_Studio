@@ -12,6 +12,7 @@ import { collarDoc, pieceDoc, type PartKey } from "./fabric";
 import { backNeck, withFit } from "./fit";
 import { gridKey, paintMotifs, strayHand } from "./garment";
 import { COLLAR, defaultSpec, loadSet, neckOf, partOf, regauge, specOfShape, withCollar, withNeck } from "./pieces";
+import { syncAround } from "@/lib/knit/pieceShape";
 import { seamParts } from "@/lib/knit/seam";
 import type { Garment, GarmentSpec } from "./types";
 
@@ -23,7 +24,7 @@ export const hemOnly = (d: Doc) => synced.get(d) ?? 0;
 
 export const specOf = async (g: Pick<Garment, "spec" | "gauge" | "neck" | "fit" | "seam">): Promise<GarmentSpec> => {
   const spec = backNeck(await withNeck(withFit(g.spec ? regauge(g.spec, g.gauge) : await defaultSpec(g.gauge), g.fit), g.neck?.kind), g.fit);
-  return g.seam ? { ...spec, parts: seamParts(spec.parts, g.seam) } : spec;
+  return { ...spec, parts: syncAround(g.seam ? seamParts(spec.parts, g.seam) : spec.parts) };
 };
 
 /** Mảnh này của bộ là mảnh nào của áo 3D; null = áo không giữ (bo tay, nẹp, nửa thân...). */

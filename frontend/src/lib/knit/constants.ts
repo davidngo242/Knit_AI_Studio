@@ -5,10 +5,10 @@ import { CODE_LIST } from "./stitchCodes";
 
 export const PIECES: {
   id: PieceId; n: string; g: "7G" | "12G"; w: number; h: number;
-  shape: "rect" | "round" | "vest" | "u" | "v"; rib: "edge" | "hem"; svg: string;
+  shape: "rect" | "round" | "vest" | "u" | "v"; rib: "edge" | "hem" | "full"; svg: string;
 }[] = [
-  { id: "polo", n: "Bo cổ polo", g: "12G", w: 40, h: 8, shape: "rect", rib: "edge", svg: '<rect x="6" y="22" width="48" height="16" rx="3"/><path d="M6 26h48M6 34h48"/>' },
-  { id: "cuff", n: "Bo tay", g: "12G", w: 22, h: 6, shape: "rect", rib: "edge", svg: '<path d="M14 18h32l-3 26H17z"/><path d="M15 24h30"/>' },
+  { id: "polo", n: "Bo cổ polo", g: "12G", w: 40, h: 8, shape: "rect", rib: "full", svg: '<rect x="6" y="22" width="48" height="16" rx="3"/><path d="M6 26h48M6 34h48"/>' },
+  { id: "cuff", n: "Bo tay", g: "12G", w: 22, h: 6, shape: "rect", rib: "full", svg: '<path d="M14 18h32l-3 26H17z"/><path d="M15 24h30"/>' },
   { id: "body", n: "Thân áo cổ tròn", g: "7G", w: 50, h: 62, shape: "round", rib: "hem", svg: '<path d="M18 8c4 6 20 6 24 0l10 6v42H8V14z"/><path d="M8 50h44"/>' },
   { id: "vest", n: "Áo sát nách", g: "7G", w: 46, h: 60, shape: "vest", rib: "hem", svg: '<path d="M20 8c3 7 17 7 20 0l4 2c-2 10 2 16 6 18v28H10V28c4-2 8-8 6-18z"/><path d="M10 50h40"/>' },
   { id: "uneck", n: "Thân cổ U", g: "7G", w: 50, h: 62, shape: "u", rib: "hem", svg: '<path d="M18 8l-10 6v42h44V14l-10-6c0 14-24 14-24 0z"/><path d="M8 50h44"/>' },
@@ -19,31 +19,32 @@ PIECES.push(
   { id: "front", n: "Thân trước", g: "7G", w: 50, h: 62, shape: "rect", rib: "hem", svg: '<path d="M8 14l10-6h24l10 6v42H8z"/><path d="M8 50h44"/>' },
   { id: "back", n: "Thân sau", g: "7G", w: 50, h: 62, shape: "rect", rib: "hem", svg: '<path d="M8 14l10-6h24l10 6v42H8z"/><path d="M8 50h44M18 8v6h24V8"/>' },
   { id: "sleeve", n: "Tay áo", g: "7G", w: 20, h: 50, shape: "rect", rib: "hem", svg: '<path d="M18 6h24l6 48H12z"/><path d="M12 46h36"/>' },
-  { id: "placket", n: "Nẹp", g: "12G", w: 5, h: 55, shape: "rect", rib: "edge", svg: '<rect x="24" y="6" width="12" height="48" rx="2"/><path d="M24 14h12M24 46h12"/>' },
-  { id: "hemband", n: "Bo gấu", g: "12G", w: 50, h: 8, shape: "rect", rib: "edge", svg: '<rect x="6" y="22" width="48" height="16" rx="3"/><path d="M6 30h48"/>' },
+  { id: "placket", n: "Nẹp", g: "12G", w: 5, h: 55, shape: "rect", rib: "full", svg: '<rect x="24" y="6" width="12" height="48" rx="2"/><path d="M24 14h12M24 46h12"/>' },
+  { id: "hemband", n: "Bo gấu", g: "12G", w: 50, h: 8, shape: "rect", rib: "full", svg: '<rect x="6" y="22" width="48" height="16" rx="3"/><path d="M6 30h48"/>' },
   { id: "scarf", n: "Khăn quàng", g: "7G", w: 20, h: 90, shape: "rect", rib: "edge", svg: '<rect x="22" y="4" width="16" height="52" rx="2"/><path d="M22 10h16M22 50h16"/>' },
   { id: "free", n: "Tự đặt khổ", g: "7G", w: 30, h: 30, shape: "rect", rib: "edge", svg: '<rect x="10" y="10" width="40" height="40" rx="3" stroke-dasharray="4 3"/>' },
 );
 export const pieceOf = (id: string) => PIECES.find((p) => p.id === id) ?? PIECES[0];
 
 /** Một chi tiết của sản phẩm: dùng hình/khoét của `piece`, kích thước mặc định riêng (cm, gợi ý, sửa được). */
-export interface PartDef { id: string; n: string; piece: PieceId; w: number; h: number; g?: "7G" | "12G"; /** Thân mở giữa: rộng ngực, vai, gia số size tính cho một bên. */ half?: boolean; /** Rộng vai, khi không lấy 0,8 rộng ngực. */ sh?: number }
+export interface PartDef { id: string; n: string; piece: PieceId; w: number; h: number; g?: "7G" | "12G"; /** Thân mở giữa: rộng ngực, vai, gia số size tính cho một bên. */ half?: boolean; /** Rộng vai, khi không lấy 0,8 rộng ngực. */ sh?: number; /** Bo thay cho bo liền của thân hoặc tay: chỉ có trong bộ khi áo chọn bo rời. */ trim?: "hem" | "cuff"; /** Bo dệt cao gấp đôi rồi gập khi may. */ folded?: boolean }
 export interface ProductDef { id: string; n: string; g: "7G" | "12G"; parts: PartDef[] }
 const SLV: PartDef = { id: "sleeve", n: "Tay", piece: "sleeve", w: 18, h: 50 };
-const CUFF: PartDef = { id: "cuff", n: "Bo tay", piece: "cuff", w: 22, h: 6 };
+const CUFF: PartDef = { id: "cuff", n: "Bo tay", piece: "cuff", w: 22, h: 6, trim: "cuff" };
 const NECK: PartDef = { id: "neck", n: "Bo cổ", piece: "polo", w: 40, h: 8 };
-const HEM: PartDef = { id: "hem", n: "Bo gấu", piece: "hemband", w: 50, h: 8 };
-/* Hai thân của một áo phải cùng rộng vai ở mọi size thì vai mới ráp khớp; bo cổ dài khoảng 0,9 vòng cổ như Áo 3D. */
+const HEM: PartDef = { id: "hem", n: "Bo gấu", piece: "hemband", w: 50, h: 8, trim: "hem" };
+/* Hai thân của một áo phải cùng rộng vai ở mọi size thì vai mới ráp khớp. Dài bo cổ máy chủ tính theo vòng cổ thật; số ở đây chỉ dùng khi chưa nối máy chủ. */
+const CREW: PartDef = { ...NECK, folded: true };
 const BACK: PartDef = { id: "back", n: "Thân sau", piece: "back", w: 50, h: 62 };
 /* Kích thước tạm, chưa có số xưởng (câu hỏi trong Phiếu chốt). Bộ mới xếp theo sản phẩm, mỗi sản phẩm nhiều chi tiết. */
 export const PRODUCTS: ProductDef[] = [
   { id: "collar", n: "Bo cổ polo", g: "12G", parts: [{ ...NECK }] },
-  { id: "round", n: "Áo len cổ tròn", g: "7G", parts: [{ id: "front", n: "Thân trước", piece: "body", w: 50, h: 62 }, BACK, SLV, CUFF, NECK, HEM] },
-  { id: "polo", n: "Áo polo", g: "12G", parts: [{ id: "front", n: "Thân trước", piece: "front", w: 48, h: 62, g: "12G" }, { ...BACK, w: 48, g: "12G" }, { ...SLV, g: "12G" }, { ...CUFF }, { ...NECK }, { id: "placket", n: "Nẹp", piece: "placket", w: 5, h: 55 }] },
-  { id: "vneck", n: "Áo cổ V", g: "7G", parts: [{ id: "front", n: "Thân trước", piece: "vneck", w: 50, h: 62 }, BACK, SLV, CUFF, { ...NECK, w: 56 }, HEM] },
-  { id: "uneck", n: "Áo cổ U", g: "7G", parts: [{ id: "front", n: "Thân trước", piece: "uneck", w: 50, h: 62 }, BACK, SLV, CUFF, { ...NECK, w: 50 }, HEM] },
-  { id: "vest", n: "Áo sát nách", g: "7G", parts: [{ id: "front", n: "Thân trước", piece: "vest", w: 46, h: 60 }, { ...BACK, w: 46, h: 60 }, NECK, HEM] },
-  { id: "cardigan", n: "Áo cardigan", g: "7G", parts: [{ id: "front", n: "Thân trước (mỗi bên)", piece: "front", w: 26, h: 62, half: true, sh: 20 }, BACK, SLV, CUFF, { id: "placket", n: "Nẹp", piece: "placket", w: 5, h: 62, g: "7G" }, HEM] },
+  { id: "round", n: "Áo len cổ tròn", g: "7G", parts: [{ id: "front", n: "Thân trước", piece: "body", w: 50, h: 62 }, BACK, SLV, CUFF, CREW, HEM] },
+  { id: "polo", n: "Áo polo", g: "12G", parts: [{ id: "front", n: "Thân trước", piece: "front", w: 48, h: 62, g: "12G" }, { ...BACK, w: 48, g: "12G" }, { ...SLV, g: "12G" }, { ...CUFF }, { ...NECK }, { id: "placket", n: "Nẹp", piece: "placket", w: 5, h: 55 }, { ...HEM, w: 48 }] },
+  { id: "vneck", n: "Áo cổ V", g: "7G", parts: [{ id: "front", n: "Thân trước", piece: "vneck", w: 50, h: 62 }, BACK, SLV, CUFF, { ...CREW, w: 56 }, HEM] },
+  { id: "uneck", n: "Áo cổ U", g: "7G", parts: [{ id: "front", n: "Thân trước", piece: "uneck", w: 50, h: 62 }, BACK, SLV, CUFF, { ...CREW, w: 50 }, HEM] },
+  { id: "vest", n: "Áo sát nách", g: "7G", parts: [{ id: "front", n: "Thân trước", piece: "vest", w: 46, h: 60 }, { ...BACK, w: 46, h: 60 }, CREW, { ...HEM, w: 46 }] },
+  { id: "cardigan", n: "Áo cardigan", g: "7G", parts: [{ id: "front", n: "Thân trước (mỗi bên)", piece: "front", w: 26, h: 62, half: true, sh: 20 }, BACK, SLV, CUFF, { id: "placket", n: "Nẹp", piece: "placket", w: 5, h: 62, g: "7G" }, { ...HEM, id: "hemf", n: "Bo gấu trước (mỗi bên)", w: 26, half: true }, { ...HEM, n: "Bo gấu sau" }] },
   { id: "other", n: "Khăn, khác", g: "7G", parts: [{ id: "scarf", n: "Khăn quàng", piece: "scarf", w: 20, h: 90 }, { id: "free", n: "Tự đặt khổ", piece: "free", w: 30, h: 30 }, { id: "neckband", n: "Bo cổ rời", piece: "polo", w: 40, h: 8, g: "12G" }] },
 ];
 /** Sản phẩm và chi tiết đầu tiên khớp một hình mảnh cũ (AI hoặc mẫu cũ chỉ biết `piece`). */

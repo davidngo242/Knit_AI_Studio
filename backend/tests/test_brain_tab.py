@@ -170,3 +170,32 @@ def test_brain_icons_match_list():
     rows = [ln.split("|") for ln in (icons / "icons.txt").read_text(encoding="utf-8").splitlines() if ln and ln[0] != "#"]
     assert data["license"] == "OFL-1.1" and "Noto Emoji" in data["credit"]
     assert [(r[1].split(",")[0].strip(" !"), r[2] == "7") for r in rows] == [(i["name"], "7G" in i) for i in data["icons"]]
+
+
+NODE_PHRASES = r"""
+const fs = require('fs'); const src = fs.readFileSync(process.argv[1], 'utf-8');
+const between = (a, b) => src.slice(src.indexOf(a), src.indexOf(b));
+const code = between('const VN =', '/* app.search.text.fold_words') + between('/* ---------- 0. ', '/* ---------- 1. ') + '; return {prepare, offTopic};';
+const T = new Function('M', code)(JSON.parse(fs.readFileSync(process.argv[2], 'utf-8')));
+const lines = JSON.parse(fs.readFileSync(0, 'utf-8'));
+console.log(JSON.stringify(lines.map((s) => [T.prepare(s), Boolean(T.offTopic(s))])));
+"""
+
+
+def test_brain_phrases_match_app():
+    """Tab Bộ não AI viết lại câu nói đời thường giống hệt app, trên cả bộ câu khó."""
+    import shutil
+    import subprocess
+
+    import pytest
+    from app.ai import phrases
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("không có node")
+    page = ROOT / "scripts" / "dash" / "page"
+    lines = [d["cau"] for d in json.loads((ROOT / "scripts" / "eval" / "cau_kho.json").read_text(encoding="utf-8"))]
+    out = subprocess.run([node, "-e", NODE_PHRASES, str(page / "brain.js"), str(page / "brain_motifs.json")],
+                         input=json.dumps(lines), capture_output=True, text=True, encoding="utf-8", check=True).stdout
+    for line, (said, off) in zip(lines, json.loads(out), strict=True):
+        assert said == phrases.prepare(line), line
+        assert off == phrases.off_topic(line), line

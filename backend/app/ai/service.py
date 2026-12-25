@@ -12,7 +12,7 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, Field, ValidationError, create_model
 
-from app.ai import freeform, providers, rules
+from app.ai import freeform, phrases, providers, rules
 from app.library import motifs
 from app.ai.intent import (
     MOTIF_LABEL,
@@ -104,7 +104,7 @@ def _icon_subject(text: str, base: DesignIntent) -> DesignIntent:
     """Tên hình trong kho biểu tượng dài hơn chữ đã hiểu ("hoa hướng dương" > "hoa") hoặc có chữ màu ("hồng hạc"):
     đọc phần câu còn lại; kho đã có tên đó thì chọn khối ấy, chưa có thì để vào ``missing`` cho Bộ não vẽ."""
     found = motif_icons.find(text)
-    if not found:
+    if not found or freeform.is_garment(found.text):
         return base
     kept = next(((h, r) for h, r in motifs.search(found.text, k=1, min_score=freeform.AUTO, semantic=False)
                  if r.get("cells")), None)
@@ -115,6 +115,9 @@ def _icon_subject(text: str, base: DesignIntent) -> DesignIntent:
         return base
     out = freeform.enrich(found.rest, rules.parse(found.rest))
     out.understood = [u for u in out.understood if u.field != "motif"]
+    if out.piece and not base.piece:  # khăn của người tuyết: cả câu đã biết không phải khăn quàng
+        out.piece = None
+        out.understood = [u for u in out.understood if u.field != "piece"]
     out.motif, out.motif_found, out.block_id, out.blocks = base.motif, False, None, []
     out.unknown, out.missing = [found.text], [found.text]
     if kept:  # thợ đã duyệt hình này: chọn luôn
@@ -134,6 +137,8 @@ def _figure_colour(text: str, it: DesignIntent) -> DesignIntent:
     """Nói đúng một màu. Đứng ngay sau tên hình hay chữ ("con rùa đỏ", "chữ ABC vàng") thì là màu hình, nền tự chọn cho nổi;
     còn lại là màu nền ("logo KNIT nền đỏ"), màu hình tự chọn cho nổi."""
     hexv = it.colors[0]
+    if set(it.missing) & {"vặn thừng", "cable", "cable knit"}:
+        return it  # vân nổi dệt một màu: màu đó là màu cả mảnh
     if len(it.color_names) != 1 or COLOR_HEX.get(it.color_names[0]) != hexv or not (it.text or it.missing or it.block_id or it.motif in FIGURES):
         return it
     said = next((u.source for f in ("text", "motif") for u in it.understood if u.field == f), "")
@@ -151,7 +156,19 @@ def _figure_colour(text: str, it: DesignIntent) -> DesignIntent:
     return out
 
 
-def parse(text: str, base_motif: str | None = None, provider: str | None = None) -> DesignIntent:
+def _frame_only(text: str) -> DesignIntent:
+    """Câu hỏi, báo lỗi máy, chào hỏi: chỉ giữ hình mảnh, cỡ kim, khổ; không chọn họa tiết hay màu."""
+    out = rules.parse(text)
+    keep = [u for u in out.understood if u.field in ("piece", "gauge", "size")]
+    return DesignIntent(piece=out.piece, gauge=out.gauge, width_cm=out.width_cm, height_cm=out.height_cm, understood=keep,
+                        colors=list(rules.PALETTES["navy"][1]))
+
+
+def _rule_base(text: str, base_motif: str | None) -> DesignIntent:
+    """Phần bộ luật hiểu, sau khi đưa câu nói đời thường về từ bộ luật biết (``phrases.prepare``)."""
+    if base_motif is None and phrases.off_topic(text):
+        return _frame_only(phrases.prepare(text))
+    text = phrases.prepare(text)
     base = freeform.enrich(text, rules.parse(text, base_motif), base_motif)
     if base_motif is None:
         if base.motif == "text" and not base.text and not base.block_id:
@@ -160,6 +177,11 @@ def parse(text: str, base_motif: str | None = None, provider: str | None = None)
         elif not base.text:
             base = _icon_subject(text, base)
         base = _figure_colour(text, base)
+    return base
+
+
+def parse(text: str, base_motif: str | None = None, provider: str | None = None) -> DesignIntent:
+    base = _rule_base(text, base_motif)
     pid = provider or providers.load_config()["tasks"]["parse"]
     if pid == "rules":
         return base

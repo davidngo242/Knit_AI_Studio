@@ -38,6 +38,21 @@ MOTIF_WORDS: list[tuple[str, str]] = [
     ("hoa nhí", "flower"), ("bông hoa", "flower"), ("hoa", "flower"), ("flower", "flower"),
     ("logo", "text"), ("chữ", "text"),
 ]
+_VN_LOWER = "àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ"
+UPPER = "A-Z" + _VN_LOWER.upper()   # dải "À-Ỹ" lẫn cả chữ thường có dấu nên phải liệt kê
+
+
+def strip_accents(s: str) -> str:
+    s = unicodedata.normalize("NFD", s)
+    s = "".join(c for c in s if unicodedata.category(c) != "Mn")
+    return s.replace("đ", "d").replace("Đ", "D")
+
+
+ROSE = "hoa hồng"
+_ROSE = re.compile(r"(?<!\w)(?:(?:hình|họa tiết|có|bó|cành|đóa|đoá|những|mấy|vài)\s+(?:bông\s+)?(?=hoa hồng))?(hoa hồng)(?!\w)"
+                   r"(?:(?<=hình hoa hồng)|(?<=tiết hoa hồng)|(?<=có hoa hồng)|(?<=bó hoa hồng)|(?<=cành hoa hồng)|(?<=đóa hoa hồng)"
+                   r"|(?=\s+(?:màu\s+)?(?:đỏ|trắng|vàng|đen|cam|tím|nhung|xanh)(?!\w)))")
+_ROSE_FLAT = re.compile(strip_accents(_ROSE.pattern))
 MAX_TEXT = 24
 PALETTE_WORDS: list[tuple[str, str]] = [
     ("giáng sinh", "noel"), ("noel", "noel"), ("christmas", "noel"),
@@ -76,15 +91,14 @@ PIECE_WORDS: list[tuple[str, str]] = [
 # Họa tiết người dùng hay nhắc nhưng engine chưa vẽ được: báo lại, không đoán bừa
 UNSUPPORTED_MOTIFS = ["tuần lộc", "rồng", "con vật", "chim", "mèo", "chó", "cây thông", "người tuyết",
                       "zigzag", "ziczac", "chữ thập", "vặn thừng", "lá cây", "ngôi sao", "sao"]
+# Kiểu hoa văn chưa có mà tên lại chứa từ của họa tiết khác ("sọc dọc" không phải sọc ngang, "vảy cá" không phải cá):
+# đọc trước, báo đúng tên, không thay bằng họa tiết gần giống
+WHOLE_MOTIFS = ["kẻ sọc dọc", "sọc dọc", "kẻ dọc", "sọc chéo", "kẻ chéo", "vertical stripes", "vertical stripe", "vảy cá", "da báo", "da beo",
+                "da hổ", "da rắn", "leopard", "rằn ri", "camo", "thổ cẩm", "trống đồng", "chim lạc", "sóng nước", "răng sói",
+                "houndstooth", "paisley", "fair isle", "nordic", "cable knit", "cable", "loang màu", "ombre"]
 
 NUMBER_WORDS = {"hai": 2, "ba": 3, "bốn": 4, "bon": 4, "2": 2, "3": 3, "4": 4}
 VN_MARKS = re.compile(r"[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]")
-
-
-def strip_accents(s: str) -> str:
-    s = unicodedata.normalize("NFD", s)
-    s = "".join(c for c in s if unicodedata.category(c) != "Mn")
-    return s.replace("đ", "d").replace("Đ", "D")
 
 
 class _Text:
@@ -127,13 +141,20 @@ class _Text:
 
 
 # Chữ đứng sau "chữ", "logo", "tên" mà không có ngoặc: đọc tới từ nói về màu, vị trí, mảnh.
-_TEXT_CUE = re.compile(r"(?<!\w)(?:chữ|chu|logo|tên|ten)(?!\w)", re.I)
+_TEXT_CUE = re.compile(r"(?<!\w)(?:chữ|chu|logo|tên|ten|nội dung|slogan|khẩu hiệu)(?!\w)", re.I)
 _NOT_TEXT_AFTER = {"thập", "thap", "nhật", "nhat", "ký"}                 # "chữ thập" là tên hình
 _TEXT_STYLE = {"màu", "to", "lớn", "nhỏ", "đậm", "nổi", "đẹp", "in", "hoa", "thường", "là", "mau", "lon", "nho", "dam", "noi", "dep", "la"}
 _TEXT_END = {"nền", "trên", "màu", "viền", "và", "với", "nen", "tren", "mau", "vien", "va", "voi", "on", "with"}
 _TEXT_END_SOFT = {"ở", "cho", "in", "dệt", "thêu", "kiểu", "có", "áo", "khăn", "thân", "bo", "cổ", "tay", "nẹp", "dưới", "giữa",
                   "hình", "họa", "hoạ", "hoa", "lặp", "to", "nhỏ", "det", "theu", "kieu", "co", "ao", "khan", "than", "nep", "duoi",
-                  "giua", "hinh", "lap", "nho", "kim", "7g", "12g", "background"}
+                  "giua", "hinh", "lap", "nho", "kim", "7g", "12g", "background",
+                  "lên", "vào", "vô", "quanh", "bên", "sau", "trước", "góc", "ngay", "phía", "cao", "rộng", "dài", "cỡ", "khổ", "ngực", "lưng", "gấu", "vao",
+                  "quanh", "ben", "phia", "rong", "nguc", "lung", "gau"}
+# Lời dẫn trước tên cần dệt: "tên bé Minh Anh", "logo công ty Thành Đạt"
+_TEXT_LEAD = {"bé", "cháu", "em", "anh", "chị", "mình", "tôi", "tui", "shop", "xưởng", "công", "ty", "cty", "của", "cái", "đầu", "con", "trai", "gái",
+              "nhà", "nhóm", "đội", "lớp", "tắt", "viết"}
+_TEXT_IS = re.compile(r"(?<!\w)(?:chữ|chu|tên|ten|logo)(?!\w)[^,.;:\"“”]{0,40}?(?<!\w)(?:là|la)\s+(?=[" + UPPER + "0-9])")
+_NUMBER = re.compile(r"(?<!\w)(?<!cò )(?<!mẫu )(?<!hàng )(?<!máy )(?<!kim )(?<!sợi )(?:số áo|số)\s+(\d{1,2})(?!\w)(?=.*(?<!\w)(?:lưng|ngực|áo|thân|nền)(?!\w))", re.I)
 _COLOR_STARTS = {w.split()[0] for w, _, _ in COLOR_WORDS} | {"xanh"}
 
 
@@ -144,6 +165,10 @@ def _is_color(tok: str) -> bool:
 
 def _spoken_text(raw: str) -> tuple[int, int] | None:
     shouting = raw.isupper()  # cả câu viết hoa: chữ hoa không còn báo tên riêng
+    if not shouting and (said := _TEXT_IS.search(raw)):  # "chữ cái đầu tên em là T"
+        words = re.match(rf"[{UPPER}0-9][\w&.\-]*(?:\s+[{UPPER}0-9][\w&.\-]*)*", raw[said.end():])
+        if words:
+            return said.end(), said.end() + words.end()
     for cue in _TEXT_CUE.finditer(raw):
         if re.search(r"(?<!\w)c[ổo]\s+$", raw[:cue.start()].lower()):
             continue  # "cổ chữ V"
@@ -151,8 +176,13 @@ def _spoken_text(raw: str) -> tuple[int, int] | None:
         if toks and toks[0].group().lower() in _NOT_TEXT_AFTER:
             continue
         i = 0
-        while i < len(toks) and not toks[i].group().isupper() and (toks[i].group().lower() in _TEXT_STYLE or toks[i].group()[0].islower() and _is_color(toks[i].group())):
+        while i < len(toks) and not toks[i].group().isupper() and (toks[i].group().lower() in _TEXT_STYLE and (shouting or toks[i].group()[0].islower()) or toks[i].group()[0].islower() and _is_color(toks[i].group())):
             i += 1
+        j = i
+        while j < len(toks) and not toks[j].group()[0].isupper() and toks[j].group().lower() in _TEXT_LEAD:
+            j += 1
+        if j > i and (j == len(toks) or toks[j].group()[0].isupper() or toks[j].group().lower() in _TEXT_END | _TEXT_END_SOFT):
+            i = j  # có tên riêng ngay sau thì lấy tên; hết lời dẫn mà không có tên thì chưa biết nội dung
         first, skipped, case = i, i > 0, None
         while i < len(toks):
             tok = toks[i].group()
@@ -163,6 +193,8 @@ def _spoken_text(raw: str) -> tuple[int, int] | None:
                 break
             if not named and (tok.lower() in _TEXT_END_SOFT or _is_color(tok)):
                 break
+            if case and i > first and toks[first].group().isupper() and len(toks[first].group()) > 1 and tok.islower():
+                break  # "KNIT to giữa ngực": hết phần viết hoa là hết chữ
             if i == first and skipped and not (tok[0].isupper() or tok[0].isdigit()):
                 break  # "chữ đỏ dễ thương": không đoán
             if tok[0].isalpha():
@@ -179,6 +211,8 @@ def find_text(raw: str) -> tuple[int, int, int, int] | None:
     if m:
         return (*m.span(1), *m.span()) if m.group(1).strip() else None
     span = _spoken_text(raw)
+    if not span and (n := _NUMBER.search(raw)):  # "số 10 trắng sau lưng"
+        return (*n.span(1), *n.span())
     return (*span, *span) if span else None
 
 
@@ -190,7 +224,7 @@ def caps_text(raw: str) -> tuple[int, int] | None:
         return None
     known = {strip_accents(w) for words in (COLOR_WORDS, PALETTE_WORDS, MOTIF_WORDS, PIECE_WORDS) for w0 in words for w in w0[0].split()}
     known |= {strip_accents(w) for u in UNSUPPORTED_MOTIFS for w in u.split()} | {"ai", "7g", "12g", "cm"}
-    for m in re.finditer(r"(?<!\w)[^\W_a-zà-ỹđ]+(?:\s+[^\W_a-zà-ỹđ]+)*(?!\w)", raw):
+    for m in re.finditer(rf"(?<!\w)[{UPPER}0-9]+(?:\s+[{UPPER}0-9]+)*(?!\w)", raw):
         words = m.group().split()
         if not any(len(w) > 1 and w.isalpha() and w.isupper() for w in words) or any(strip_accents(w.lower()) in known for w in words):
             continue
@@ -211,12 +245,30 @@ def without_text(raw: str) -> str:
     return blank(raw, hit[2], hit[3]) if hit else raw
 
 
-_GROUND = re.compile(r"(?<!\w)(?:n[eề]n|áo|khăn|vải)(?:\s+(?:len|vải|màu|mau))*\s+$")
+_GROUND = re.compile(r"(?<!\w)(?:n[eề]n|áo|khăn|vải|thân|mũ|nón)(?:\s+(?:cổ|áo|trước|sau|len|vải|màu|mau))*\s+$")
+_NAMED_GROUND = re.compile(r"(?<!\w)n[eề]n(?:\s+(?:len|vải|màu|mau))*\s+$")
 
 
 def is_ground(before: str) -> bool:
     """Phần câu ngay trước tên màu nói màu này là nền: "nền đỏ", "nền màu đỏ", "áo len đỏ"."""
     return bool(_GROUND.search(before)) or bool(re.search(r"(?<!\w)n[eề]n(?!\w)", before[-6:]))
+
+
+# "·" là chỗ của chữ "bông": không phải gấu bông, len bông, bông tai, bông tuyết...
+_BLOOM = re.compile(r"(?<!gấu )(?<!len )(?<!khăn )(?<!vải )(?<!sợi )(?<!thú )(?<!gau )(?<!khan )(?<!vai )(?<!soi )(?<!thu )·"
+                    r"(?!\s*(?:tai|gòn|gon|lúa|lua|cải|cai|tuyết|tuyet|băng|bang|sen|mai|súng|sung|len)(?!\w))")
+
+
+_OTHER_FIGURES = ["hoa", "chấm bi", "zic zac", "con", *(w for w in UNSUPPORTED_MOTIFS if w not in ("chó", "sao"))]
+
+
+def _worn_by_figure(before: str) -> bool:
+    return bool(re.search(r"(?<!\w)(?:người tuyết|nguoi tuyet|snowman|con \w+|chú \w+)(?!\w)[^,.;]*$", before))
+
+
+def _other_colours(t: _Text, m: re.Match) -> bool:
+    """Ngoài cụm ``m`` câu còn nói tên màu nào khác không."""
+    return any(c.end() <= m.start() or c.start() >= m.end() for w in ["xanh", *(w for w, *_ in COLOR_WORDS)] for c in t.find_all(w))
 
 
 def parse(text: str, base_motif: str | None = None) -> DesignIntent:
@@ -233,9 +285,21 @@ def parse(text: str, base_motif: str | None = None) -> DesignIntent:
         out.motif, out.motif_found = "text", True
         und.append(Understood(field="text", label=f"Chữ “{out.text}”", source=quoted))
 
+    # hoa văn chưa có, tên dài: giữ nguyên cụm, không để "sọc dọc" thành sọc ngang
+    for word in WHOLE_MOTIFS:
+        if m := t.find(word):
+            t.take(m)
+            out.unknown.append(word)
+            break
+    if m := (_ROSE if t.accented else _ROSE_FLAT).search(t.hay):  # hoa hồng (loài hoa) khác hoa màu hồng: "hoa hồng đỏ", "hình hoa hồng"
+        t.used.append(m.span(1))
+        out.unknown.append(ROSE)
+
     # hình mảnh (tìm trước họa tiết để "cổ tròn" không lẫn vào chữ "tròn")
     for word, piece in PIECE_WORDS:
         m = t.find(word)
+        if m and piece == "scarf" and _worn_by_figure(t.hay[:m.start()]):
+            continue  # "người tuyết quàng khăn đỏ": khăn của hình, không phải mảnh cần dệt
         if m:
             out.piece = piece  # type: ignore[assignment]
             und.append(Understood(field="piece", label=PIECE_LABEL[piece], source=t.take(m)))
@@ -247,12 +311,14 @@ def parse(text: str, base_motif: str | None = None) -> DesignIntent:
     exact_colors = False
     for word, pid in PALETTE_WORDS:
         m = t.find(word)
+        if m and pid == "bw" and (_other_colours(t, m) or is_ground(t.hay[:m.start()])):
+            continue  # "đỏ đen trắng xám", "nền đen trắng": là từng màu, không phải bộ đen trắng
         if m:
             out.palette_id = pid
             inside_color = any(
                 len(cw) > len(word) and c.start() <= m.start() and m.end() <= c.end()
                 for cw, _, _ in COLOR_WORDS for c in t.find_all(cw)
-            )
+            ) or word in ("navy", "xanh rêu", "nâu đất") and _other_colours(t, m)  # "nền navy, bi trắng": navy là một màu trong câu
             src = m.group(0) if inside_color else t.take(m)
             exact_colors = inside_color
             und.append(Understood(field="colors", label=f"Bảng màu {PALETTES[pid][0]}", source=src))
@@ -265,10 +331,18 @@ def parse(text: str, base_motif: str | None = None) -> DesignIntent:
     if not out.motif_found:
         for word, motif in MOTIF_WORDS:
             m = t.find(word)
+            if m and word == "tim" and not t.accented and (any(t.find(w) for w in _OTHER_FIGURES) or re.search(r"(?:nen|mau)\s+$", t.hay[:m.start()])):
+                continue  # câu không dấu: "bong hoa tim", "nen tim" là màu tím
+            if m and motif == "text" and re.match(r"\s*(?:là\s+)?(?:hình|con|hinh)(?!\w)", t.hay[m.end():]):
+                continue  # "logo hình ngôi sao": là hình, không phải chữ
             if m:
                 out.motif, out.motif_found = motif, True  # type: ignore[assignment]
                 und.append(Understood(field="motif", label=MOTIF_LABEL[motif], source=t.take(m)))
                 break
+    m = next((b for b in t.find_all("bông") if _BLOOM.search(t.hay[:b.start()] + "·" + t.hay[b.end():])), None)
+    if not out.motif_found and m and not out.unknown:
+        out.motif, out.motif_found = "flower", True  # miền Nam: "bông đỏ" là hoa đỏ
+        und.append(Understood(field="motif", label=MOTIF_LABEL["flower"], source=t.take(m)))
     if not out.motif_found and not base_motif and (span := caps_text(text)):
         quoted = " ".join(text[slice(*span)].split())[:MAX_TEXT].strip()
         out.text, out.motif, out.motif_found = quoted, "text", True
@@ -282,16 +356,19 @@ def parse(text: str, base_motif: str | None = None) -> DesignIntent:
 
     # màu lẻ: "nền đỏ", "trắng", "viền vàng"
     picked: list[tuple[int, str, str, bool]] = []  # (vị trí, tên, hex, là nền)
+    named: set[str] = set()  # màu đứng sau chữ "nền": chắc hơn màu đứng sau "áo", "khăn"
     for word, name, hexv in COLOR_WORDS:
         while (m := t.find(word)) is not None:
             t.take(m)
             is_bg = is_ground(t.hay[:m.start()])
+            if _NAMED_GROUND.search(t.hay[:m.start()]):
+                named.add(hexv)
             dup = next((i for i, p in enumerate(picked) if p[2] == hexv), None)
             if dup is None:
                 picked.append((m.start(), name, hexv, is_bg))
             elif is_bg and not picked[dup][3]:
                 picked[dup] = (*picked[dup][:3], True)  # "trắng ..., nền trắng": later mention marks the background
-    picked.sort(key=lambda p: (not p[3], p[0]))
+    picked.sort(key=lambda p: (p[2] not in named, not p[3], p[0]))
 
     base = list(PALETTES[out.palette_id or "navy"][1])
     if picked:

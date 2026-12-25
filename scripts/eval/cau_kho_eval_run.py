@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Chấm bộ 210 câu khó (``cau_kho.json``) cho bước Mô tả hoa văn, bộ luật + kho họa tiết, không model.
+"""Chấm bộ 260 câu khó (``cau_kho.json``) cho bước Mô tả hoa văn, bộ luật + kho họa tiết, không model.
 
-Câu do Claude viết theo cách thợ và khách hay nói, không phải câu thu từ người thật. Mỗi nhóm 14 câu chia
+Câu do Claude viết theo cách thợ và khách hay nói, không phải câu thu từ người thật. Mỗi nhóm A đến O 14 câu chia
 sẵn theo mã băm của câu: 8 câu phần ``sua`` (được xem lỗi để sửa), 6 câu phần ``giu`` (chỉ chấm, mặc định
-không in chi tiết, để biết bộ luật có thật sự tốt lên hay chỉ học thuộc phần kia).
+không in chi tiết, để biết bộ luật có thật sự tốt lên hay chỉ học thuộc phần kia). Thêm 50 câu phần ``moi`` viết sau
+khi đã sửa xong, vì người viết 210 câu đầu cũng là người sửa nên phần ``giu`` không hoàn toàn khách quan.
 
 Một câu Đạt khi mọi điều sau đều đúng; điều câu không nói tới mà bộ luật tự nhận cũng tính là sai:
   hinh       họa tiết engine (snow, stripe...) hoặc khối dựng sẵn (seed-...), và không báo thừa "chưa hiểu"
@@ -14,7 +15,7 @@ Một câu Đạt khi mọi điều sau đều đúng; điều câu không nói 
   manh, kim, co, so_mau   hình mảnh, cỡ kim, khổ (rộng, cao cm), số màu
 "a|b" là nhận a hoặc b; "a|" là nhận a hoặc để trống.
 
-    backend/.venv/bin/python scripts/eval/cau_kho_eval_run.py [--phan sua|giu] [--chi-tiet-giu] [--md FILE]
+    backend/.venv/bin/python scripts/eval/cau_kho_eval_run.py [--phan sua|giu|moi] [--chi-tiet-giu] [--md FILE]
 
 Không import script vào app, không thêm vào CI.
 """
@@ -116,9 +117,9 @@ def short(r) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--phan", choices=["sua", "giu"])
+    ap.add_argument("--phan", choices=["sua", "giu", "moi"])
     ap.add_argument("--chi-tiet-giu", action="store_true", help="in cả câu sai của phần giu")
-    ap.add_argument("--md", help="ghi bảng kết quả ra file Markdown")
+    ap.add_argument("--md", help="ghi bảng kết quả vào file Markdown (giữ phần mở đầu)")
     a = ap.parse_args()
     parse, rules, fold = setup()
     rows = []
@@ -134,23 +135,25 @@ def main() -> int:
             score[key][1] += 1
         for b in bad:
             field[d["phan"], b] += 1
-        if bad and (d["phan"] == "sua" or a.chi_tiet_giu):
+        if bad and (d["phan"] != "giu" or a.chi_tiet_giu):
             print(f"{d['ma']} sai {', '.join(FIELDS[b] for b in bad)} | {d['cau']}\n     -> {_}")
     groups = ["Tổng", *dict.fromkeys(d["nhom"] for d, *_ in rows)]
     cell = lambda p, g: "{}/{}".format(*score[p, g]) if score[p, g][1] else "-"  # noqa: E731
-    print(f"\n{'Nhóm':<34} sửa      giữ lại")
+    print(f"\n{'Nhóm':<34} sửa      giữ lại  mới")
     for g in groups:
-        print(f"{g:<34} {cell('sua', g):<8} {cell('giu', g)}")
+        print(f"{g:<34} {cell('sua', g):<8} {cell('giu', g):<8} {cell('moi', g)}")
     print("Trường sai:", {f"{p}:{FIELDS[b]}": n for (p, b), n in sorted(field.items(), key=lambda x: -x[1])})
     if a.md:
         commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=REPO).stdout.strip()
         now = datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).strftime("%d/%m/%Y %H:%M")
-        md = [f"## Bảng điểm ({now} giờ VN, commit `{commit}`)", "", "| Nhóm | Phần sửa | Phần giữ lại |", "|---|---|---|"]
-        md += [f"| {g} | {cell('sua', g)} | {cell('giu', g)} |" for g in groups]
+        md = [f"## Bảng điểm ({now} giờ VN, commit `{commit}`)", "", "| Nhóm | Phần sửa | Phần giữ lại | Câu mới |", "|---|---|---|---|"]
+        md += [f"| {g} | {cell('sua', g)} | {cell('giu', g)} | {cell('moi', g)} |" for g in groups]
         md += ["", "## Từng câu", "", "| Mã | Phần | Câu | Kết quả | Máy hiểu |", "|---|---|---|---|---|"]
-        md += [f"| {d['ma']} | {'sửa' if d['phan'] == 'sua' else 'giữ'} | `{d['cau']}` | "
+        md += [f"| {d['ma']} | { {'sua': 'sửa', 'giu': 'giữ', 'moi': 'mới'}[d['phan']] } | `{d['cau']}` | "
                f"{'Đạt' if not bad else '**Sai** ' + ', '.join(FIELDS[b] for b in bad)} | {s} |" for d, bad, s in rows]
-        Path(a.md).write_text("\n".join(md) + "\n", encoding="utf-8")
+        out = Path(a.md)  # giữ phần mở đầu viết tay, chỉ thay từ "## Bảng điểm" trở xuống
+        head = out.read_text(encoding="utf-8").split("## Bảng điểm")[0] if out.exists() else ""
+        out.write_text(head + "\n".join(md) + "\n", encoding="utf-8")
     return 0
 
 

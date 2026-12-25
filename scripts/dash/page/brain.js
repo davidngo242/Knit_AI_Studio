@@ -117,6 +117,76 @@
     return hits.sort((a, b2) => b2.score - a.score || (a.id < b2.id ? -1 : 1)).slice(0, k);
   }
 
+  /* ---------- 0. Câu nói đời thường (app.ai.phrases): chạy đúng danh sách bước xuất từ code Python ---------- */
+  const RXC = new Map();
+  const rx = (p, f) => { const k = f + p; if (!RXC.has(k)) RXC.set(k, new RegExp(p, f)); const r = RXC.get(k); r.lastIndex = 0; return r; };
+  const undouble = (w) => [...w].reduce((o, c) => (o && strip(o.slice(-1)) === strip(c) ? o.slice(0, -1) + (VN.test(c) ? c : o.slice(-1)) : o + c), '');
+  const lower = (w) => w === w.toLowerCase() && w !== w.toUpperCase();
+  function fixWord(w) {
+    const P = M.phrases; if (!P.realSet) { P.realSet = new Set(P.real); P.fixMap = new Map(P.fixable.map((x) => [strip(x), x])); }
+    if (P.realSet.has(w)) return w;
+    const f = strip(w), once = undouble(w);
+    const longer = w.length > 2 && w.endsWith('g') && w[w.length - 2] !== 'n' ? w.slice(0, -1) + 'ng' : w;
+    if (w.length >= 4 && !P.fixMap.has(f)) for (const [k, want] of [...P.fixMap, ['navy', 'navy']]) if ([...f].sort().join('') === [...k].sort().join('') && f[0] === k[0] && f.slice(-1) === k.slice(-1)) return want;
+    for (const t of [w, once, longer]) { const want = P.fixMap.get(strip(t)); if (want && !P.realSet.has(t) && (t === want || VN.test(t))) return want; }
+    return w;
+  }
+  function typos(s, acc) {
+    const known = new Set(M.phrases.flat_known);
+    return s.replace(/\p{L}+/gu, (w) => {
+      if (!lower(w)) return w;
+      if (acc) return fixWord(w);
+      if (known.has(w)) return w;
+      const g = /[aeiou]g$/.test(w) && w.length > 2 ? w.slice(0, -1) + 'ng' : '', d = w.replace(/(.)\1+/g, '$1');
+      return known.has(g) ? g : known.has(d) && d.length > 2 ? d : w;
+    });
+  }
+  function saidValues(s, R) {
+    const out = [];
+    for (const [kind, p] of R.values) for (const m of s.matchAll(rx(p, 'giu'))) { const a = m.index, b = a + m[0].length; if (!out.some(([, x, y]) => x < b && a < y)) out.push([kind, a, b]); }
+    return out;
+  }
+  function corrections(s, R, acc) {
+    const m = rx(R.oops, 'iu').exec(s); if (!m) return s;
+    let before = s.slice(0, m.index), after = s.slice(m.index + m[0].length); if (!before.trim() || !after.trim()) return s;
+    const old = saidValues(before, R);
+    for (const kind of new Set(saidValues(after.split(/[,.;]/)[0], R).map((v) => v[0]))) {
+      const same = old.filter(([k]) => k === kind || (k === 'nền' && kind === 'màu') || (k === 'màu' && kind === 'nền')).sort((x, y) => x[1] - y[1] || x[2] - y[2]);
+      if (!same.length) continue;
+      const [k, a, b] = same[same.length - 1];
+      before = before.slice(0, a) + ' '.repeat(b - a) + before.slice(b);
+      if (k === 'nền' && kind === 'màu') after = (acc ? 'nền ' : 'nen ') + after;
+    }
+    return before + ', ' + after;
+  }
+  function swaps(s, R, acc) {
+    return s.replace(rx(R.swap, 'giu'), (...a) => {
+      const g = a[a.length - 1], kinds = saidValues(g.old, R).map((v) => v[0]); if (!kinds.length) return a[0];
+      return (kinds.includes('nền') && !'nen'.startsWith(strip(g.new).split(/\s+/)[0]) ? (acc ? 'nền ' : 'nen ') : '') + g.new;
+    });
+  }
+  function prepare(text) {
+    const P = M.phrases; const raw = String(text).normalize('NFC'); const acc = VN.test(raw.toLowerCase()); const R = P[acc ? 'accented' : 'flat'];
+    const kept = []; const hide = (m) => { kept.push(m); return String.fromCharCode(P.mask0 + kept.length - 1); };
+    let s = raw.replace(rx(P.quote, 'gu'), hide);
+    if (!(raw === raw.toUpperCase() && raw !== raw.toLowerCase())) s = s.replace(rx(P.title, 'gu'), hide).replace(rx(P.caps, 'gu'), hide);
+    if (kept.length > 255) return raw;
+    s = typos(s, acc);
+    for (const st of R.steps) {
+      if (st[0] === '@corrections') s = corrections(s, R, acc);
+      else if (st[0] === '@swaps') s = swaps(s, R, acc);
+      else if (st[0] === 'sub') s = s.replace(rx(st[1], 'giu'), st[2]);
+      else s = s.replace(rx(st[1], 'giu'), (m) => { const k = m.toLowerCase().split(/\s+/).join(' '); return st[2][k] || m; });
+    }
+    for (let i = kept.length - 1; i >= 0; i--) s = s.split(String.fromCharCode(P.mask0 + i)).join(kept[i]);
+    return s.split(/\s+/).filter(Boolean).join(' ') || raw;
+  }
+  /* Câu hỏi, báo lỗi máy, chào hỏi: không phải mô tả hoa văn */
+  function offTopic(text) {
+    const raw = String(text).normalize('NFC'); const R = M.phrases[VN.test(raw.toLowerCase()) ? 'accented' : 'flat']; const has = (p) => rx(p, 'iu').test(raw);
+    return has(R.broken) && !has(R.want) ? true : has(R.ask) && !has(R.design);
+  }
+
   /* ---------- 1. Bộ luật (app.ai.rules.parse, phần cần cho Recipe) ---------- */
   function makeText(raw) {
     const low = String(raw).normalize('NFC').toLowerCase(); const acc = VN.test(low);
@@ -320,8 +390,9 @@
   const PIECE_VN = {polo: 'Bo cổ polo', cuff: 'Bo tay', body: 'Thân áo', vest: 'Áo sát nách', uneck: 'Cổ U', vneck: 'Cổ V', front: 'Thân trước', back: 'Thân sau', sleeve: 'Tay áo', placket: 'Nẹp', hemband: 'Bo gấu', scarf: 'Khăn quàng', free: 'Tự đặt khổ'};
   const MOTIF_VN = {text: 'Chữ', snow: 'Bông tuyết', diamond: 'Thoi', stripe: 'Sọc ngang', check: 'Caro', heart: 'Trái tim', flower: 'Hoa nhí'};
   function think(raw, opts) {
-    const o = opts || {}; const said = o.text == null ? raw : o.text; /* câu đã bỏ tên hình, để "hồng hạc" không thành màu hồng */
+    const o = opts || {}; const said = prepare(o.text == null ? raw : o.text); /* câu đã bỏ tên hình, để "hồng hạc" không thành màu hồng */
     const it = enrich(said, rulesParse(said));
+    if (o.missing == null && offTopic(raw)) { it.motifFound = false; it.motif = null; it.blockId = null; it.missing = []; it.leftover = []; it.blocks = []; } /* "vải bị lỗi sọc ngang" không phải xin mẫu sọc */
     it.conf = confidence(it);
     if (o.missing) { it.missing = [o.missing]; it.leftover = []; it.motifFound = false; it.motif = null; } /* người dùng bảo vẽ từ chưa rõ */
     const gauge = it.gauge || '12G'; const W = 48, H = 24;
@@ -560,5 +631,5 @@
     $('.bn-upd').textContent = j.updated ? 'cập nhật ' + j.updated : '';
   }).catch(() => { /* giữ trống */ });
   setMode('draw'); $('.bn-q').value = MODES.draw.ex[0]; run({useModel: false}); /* mở sẵn một ví dụ, không gọi Claude */
-  window.__brain = {think: (q, o) => think(q, o), ready};
+  window.__brain = {think: (q, o) => think(q, o), prepare: (q) => prepare(q), ready};
 })();

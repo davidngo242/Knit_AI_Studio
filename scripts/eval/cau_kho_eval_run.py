@@ -37,6 +37,7 @@ REPO = Path(__file__).resolve().parents[2]
 DATA = Path(__file__).with_name("cau_kho.json")
 # bảng màu tương đương với một tên màu (bộ luật có thể trả bảng thay cho tên)
 PALETTE_AS_NAMES = {"bw": {"Đen", "Trắng"}, "navy": {"Xanh navy"}, "forest": {"Xanh rêu"}, "earth": {"Nâu"}}
+PARTS = {"sua": "sửa", "giu": "giữ lại", "moi": "mới", "l2": "lượt 2", "l3": "lượt 3", "l4": "lượt 4"}
 FIELDS = {"hinh": "hình", "bao": "báo ý thứ hai", "thua": "báo thừa", "chu": "chữ", "nen": "màu nền", "mau": "các màu",
           "bang": "bảng màu", "manh": "hình mảnh", "kim": "cỡ kim", "co": "kích thước", "so_mau": "số màu"}
 
@@ -62,8 +63,8 @@ def judge(m: dict, r, rules, fold) -> list[str]:
 
     chosen = r.block_id or (r.motif if r.motif_found else None)
     if "hinh" in m:
-        ok = chosen is not None and any(chosen in (h, f"{h}-nho") for h in m["hinh"].split("|"))
-        if m["hinh"] == "text":  # chữ chưa có nội dung: phải hỏi, không bịa
+        ok = any(chosen in (h, f"{h}-nho") if h else chosen is None for h in m["hinh"].split("|"))
+        if m["hinh"].startswith("text"):  # chữ chưa có nội dung: phải hỏi, không bịa
             ok = r.motif == "text" and not r.text
     elif "chu" in m:
         ok = r.motif == "text" and (r.text or "").upper() == m["chu"]
@@ -71,12 +72,12 @@ def judge(m: dict, r, rules, fold) -> list[str]:
             bad.append("chu")
         ok = True
     elif "thieu" in m:
-        ok = chosen is None and has(m["thieu"])
+        ok = chosen is None and any(map(has, m["thieu"].split("|")))
     else:
         ok = chosen is None
     if not ok:
         bad.append("hinh")
-    if any(not has(b) for b in m.get("bao", [])):
+    if any(not any(map(has, b.split("|"))) for b in m.get("bao", [])):
         bad.append("bao")
     if "thieu" not in m and "bao" not in m and said:
         bad.append("thua")
@@ -91,7 +92,7 @@ def judge(m: dict, r, rules, fold) -> list[str]:
         near = min(rules.COLOR_WORDS, key=lambda c: rules._dist(c[2], r.colors[0]))[1]
         if near not in m["nen"].split("|"):
             bad.append("nen")
-    if (m.get("bang") or None) != (None if r.palette_id in PALETTE_AS_NAMES else r.palette_id):
+    if not one(m.get("bang"), None if r.palette_id in PALETTE_AS_NAMES else r.palette_id):
         bad.append("bang")
     if not one(m.get("manh"), r.piece):
         bad.append("manh")
@@ -117,7 +118,7 @@ def short(r) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--phan", choices=["sua", "giu", "moi"])
+    ap.add_argument("--phan", choices=list(PARTS))
     ap.add_argument("--chi-tiet-giu", action="store_true", help="in cả câu sai của phần giu")
     ap.add_argument("--md", help="ghi bảng kết quả vào file Markdown (giữ phần mở đầu)")
     a = ap.parse_args()
@@ -139,17 +140,18 @@ def main() -> int:
             print(f"{d['ma']} sai {', '.join(FIELDS[b] for b in bad)} | {d['cau']}\n     -> {_}")
     groups = ["Tổng", *dict.fromkeys(d["nhom"] for d, *_ in rows)]
     cell = lambda p, g: "{}/{}".format(*score[p, g]) if score[p, g][1] else "-"  # noqa: E731
-    print(f"\n{'Nhóm':<34} sửa      giữ lại  mới")
+    used = [p for p in PARTS if score[p, "Tổng"][1]]
+    print(f"\n{'Nhóm':<52}" + "".join(f"{PARTS[p]:<9}" for p in used))
     for g in groups:
-        print(f"{g:<34} {cell('sua', g):<8} {cell('giu', g):<8} {cell('moi', g)}")
+        print(f"{g:<52}" + "".join(f"{cell(p, g):<9}" for p in used))
     print("Trường sai:", {f"{p}:{FIELDS[b]}": n for (p, b), n in sorted(field.items(), key=lambda x: -x[1])})
     if a.md:
         commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=REPO).stdout.strip()
         now = datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).strftime("%d/%m/%Y %H:%M")
-        md = [f"## Bảng điểm ({now} giờ VN, commit `{commit}`)", "", "| Nhóm | Phần sửa | Phần giữ lại | Câu mới |", "|---|---|---|---|"]
-        md += [f"| {g} | {cell('sua', g)} | {cell('giu', g)} | {cell('moi', g)} |" for g in groups]
+        md = [f"## Bảng điểm ({now} giờ VN, commit `{commit}`)", "", "| Nhóm | " + " | ".join(PARTS[p].capitalize() for p in used) + " |", "|---" * (len(used) + 1) + "|"]
+        md += [f"| {g} | " + " | ".join(cell(p, g) for p in used) + " |" for g in groups]
         md += ["", "## Từng câu", "", "| Mã | Phần | Câu | Kết quả | Máy hiểu |", "|---|---|---|---|---|"]
-        md += [f"| {d['ma']} | { {'sua': 'sửa', 'giu': 'giữ', 'moi': 'mới'}[d['phan']] } | `{d['cau']}` | "
+        md += [f"| {d['ma']} | {PARTS[d['phan']]} | `{d['cau']}` | "
                f"{'Đạt' if not bad else '**Sai** ' + ', '.join(FIELDS[b] for b in bad)} | {s} |" for d, bad, s in rows]
         out = Path(a.md)  # giữ phần mở đầu viết tay, chỉ thay từ "## Bảng điểm" trở xuống
         head = out.read_text(encoding="utf-8").split("## Bảng điểm")[0] if out.exists() else ""

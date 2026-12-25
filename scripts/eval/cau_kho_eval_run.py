@@ -17,11 +17,11 @@ Một câu Đạt khi mọi điều sau đều đúng; điều câu không nói 
   hoi        người cẩn thận cũng phải hỏi lại (thiếu ý, mâu thuẫn): phải có câu hỏi ở ``asks``, câu khác thì không hỏi thừa
 "a|b" là nhận a hoặc b; "a|" là nhận a hoặc để trống.
 
-Kỹ thuật dệt (nhóm T, phần ``sk2`` xem lỗi để sửa, ``sk3`` giữ lại không xem): ``mat_sau``, ``bo``, ``giam``, ``mat_do``...
+Kỹ thuật dệt (nhóm T; ``sk2``, ``sk3`` là hai nửa của một bộ, ``sk4`` là bộ viết sau khi đã sửa xong): ``mat_sau``, ``bo``, ``giam``, ``mat_do``...
 so với ``knit``; ``loi`` là đúng tập cảnh báo theo ``presets/check_rules.json`` và ngưỡng ở ``presets/machines.json``, thiếu
 hay thừa một cảnh báo đều là sai. Hai phần này không chấm ``bang``, ``so_mau`` vì người viết câu không được đưa hai ô đó.
 
-Bố cục (``vi_tri``, ``co_hinh``, ``so_hinh`` của hình chính) chấm cột riêng, không tính vào Đạt. Phần ``sk1``, ``sk2``, ``sk3`` là
+Bố cục (``vi_tri``, ``co_hinh``, ``so_hinh`` của hình chính) chấm cột riêng, không tính vào Đạt. Phần ``sk1`` đến ``sk4`` là
 câu siêu khó, do người viết không được xem code hay luật; điểm để riêng, không cộng với các phần khác.
 
     backend/.venv/bin/python scripts/eval/cau_kho_eval_run.py [--phan sua|giu|moi] [--chi-tiet-giu] [--md FILE]
@@ -46,7 +46,7 @@ REPO = Path(__file__).resolve().parents[2]
 DATA = Path(__file__).with_name("cau_kho.json")
 # bảng màu tương đương với một tên màu (bộ luật có thể trả bảng thay cho tên)
 PALETTE_AS_NAMES = {"bw": {"Đen", "Trắng"}, "navy": {"Xanh navy"}, "forest": {"Xanh rêu"}, "earth": {"Nâu"}}
-PARTS = {"sua": "sửa", "giu": "giữ lại", "moi": "mới", "l2": "lượt 2", "sk1": "siêu khó 1", "sk2": "dệt, sửa", "sk3": "dệt, giữ lại"}
+PARTS = {"sua": "sửa", "giu": "giữ lại", "moi": "mới", "l2": "lượt 2", "sk1": "siêu khó 1", "sk2": "dệt, sửa", "sk3": "dệt, nửa hai", "sk4": "dệt, bộ mới"}
 FIELDS = {"hinh": "hình", "bao": "báo ý thứ hai", "thua": "báo thừa", "chu": "chữ", "nen": "màu nền", "mau": "các màu",
           "bang": "bảng màu", "manh": "hình mảnh", "kim": "cỡ kim", "co": "kích thước", "so_mau": "số màu",
           "hinh2": "hình thứ hai", "hoi": "phải hỏi lại", "hoi_thua": "hỏi thừa"}
@@ -171,12 +171,12 @@ def main() -> int:
         if a.phan in (None, d["phan"]):
             r = parse(d["cau"])
             assert r.provider == "rules", r.provider
-            rows.append((d, judge(d["mong"], r, rules, fold, d["phan"] in ("sk2", "sk3")), short(r)))
+            rows.append((d, judge(d["mong"], r, rules, fold, d["phan"] in ("sk2", "sk3", "sk4")), short(r)))
             if set(LAYOUT) & set(d["mong"]):
                 off = judge_layout(d["mong"], r)
                 place[d["phan"]][0] += not off
                 place[d["phan"]][1] += 1
-                if off and (d["phan"] not in ("giu", "sk3") or a.chi_tiet_giu):
+                if off and (d["phan"] not in ("giu", "sk4") or a.chi_tiet_giu):
                     print(f"{d['ma']} bố cục sai {', '.join(LAYOUT[b] for b in off)} | {d['cau']}\n     -> {short(r)}")
     score, field = defaultdict(lambda: [0, 0]), defaultdict(int)
     for d, bad, _ in rows:
@@ -185,7 +185,7 @@ def main() -> int:
             score[key][1] += 1
         for b in bad:
             field[d["phan"], b] += 1
-        if bad and (d["phan"] not in ("giu", "sk3") or a.chi_tiet_giu):
+        if bad and (d["phan"] not in ("giu", "sk4") or a.chi_tiet_giu):
             print(f"{d['ma']} sai {', '.join(FIELDS[b] for b in bad)} | {d['cau']}\n     -> {_}")
     groups = ["Tổng", *dict.fromkeys(d["nhom"] for d, *_ in rows)]
     cell = lambda p, g: "{}/{}".format(*score[p, g]) if score[p, g][1] else "-"  # noqa: E731

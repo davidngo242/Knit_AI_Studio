@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import pytest
 from app.main import app
 from engine.shaping import (
@@ -8,6 +10,7 @@ from engine.shaping import (
     add_band_seam,
     add_seam,
     armhole_cm,
+    body_messages,
     cap_cm,
     density_from_swatch,
     fit_schedule,
@@ -314,3 +317,36 @@ def test_api_odd_sizes_give_an_answer_not_a_crash(it):
     assert r.status_code == 200
     piece = r.json()["pieces"]["x"]
     assert "error" in piece or piece["total_rows"] > 0
+
+
+def test_separate_rib_starts_at_the_body():
+    m, d = Measurements(hem_height=0, cuff_height=0), Density(47, 67)
+    for plan in (plan_body(m, d, Rules()), plan_sleeve(m, d, Rules())):
+        assert not any(s["name"] in ("Bo gấu", "Bo tay") for s in plan.sections)
+        assert plan.sections[0]["row_from"] == 1
+
+
+def test_band_seam_upright_swaps_edges():
+    p = plan_band(5, 60, Density(47, 67))
+    q = add_band_seam(p, Seam(side=1, neck=0.5), upright=True)
+    assert (q.widest - p.widest, q.total_rows - p.total_rows) == (2, 14)  # cạnh ráp 2 kim, hai đầu 7 hàng mỗi đầu
+    assert q.finished["w"] == p.widest and q.finished["h"] == p.total_rows
+
+
+def test_body_messages_names_each_edge():
+    a = Measurements()
+    assert body_messages(a, a) == []
+    b = replace(a, shoulder_width=a.shoulder_width - 2, armhole_depth=a.armhole_depth + 1, body_length=a.body_length + 1)
+    assert [x.params["edge"] for x in body_messages(a, b)] == ["Đường vai", "Cao nách"]
+    assert body_messages(a, replace(a, chest_width=a.chest_width + 4)) == []
+
+
+def test_api_collar_follows_the_neckline_and_reports_bodies():
+    f, b = {"id": "front.1", "kind": "front", "preset_id": "12G"}, {"id": "back.1", "kind": "back", "preset_id": "12G", "measurements": {"shoulder_width": 38}}
+    collar = {"id": "neck.1", "kind": "band", "preset_id": "12G", "width_cm": 99, "height_cm": 5, "around": [f, b]}
+    r = client.post("/api/shaping/pieces", json={"items": [f, b, collar]}).json()
+    assert r["pieces"]["neck.1"]["width_cm"] == pytest.approx(r["neck_opening_cm"] * 0.9, abs=0.1)
+    assert [c["at"] for c in r["checks"] if c["params"].get("edge") == "Đường vai"] == ["1"]
+    wide = [{**x, "measurements": {**x.get("measurements", {}), "neck_width": 22}} for x in (f, b)]
+    r2 = client.post("/api/shaping/pieces", json={"items": [{**collar, "around": wide}]}).json()
+    assert r2["pieces"]["neck.1"]["width_cm"] > r["pieces"]["neck.1"]["width_cm"]

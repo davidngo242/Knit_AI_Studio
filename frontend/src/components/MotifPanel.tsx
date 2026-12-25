@@ -149,7 +149,7 @@ export default function MotifPanel({ P, G, k, online, sel, onSelect, change, pre
           <ul className="cfg" style={{ marginTop: 6 }}>
             <li><span className="k">{t("Nền")}</span><span className="v">{colN(L.bg)}</span></li>
             {L.bands.map((b, i) => <li key={i}><span className="k">{t("Sọc {c}", { c: colN(b.col) })}</span><span className="v mono">{t("hàng {s}", { s: b.r0 === b.r1 ? String(rowNo(P, b.r0)) : `${rowNo(P, b.r1)}–${rowNo(P, b.r0)}` })}</span></li>)}
-            <li><span className="k">{t("Bo")}</span><span className="v">{P.rib === "hem" ? t("Bo gấu, {n} hàng", { n: P.ribN }) : t("Bo mép trên, dưới")}</span></li>
+            <li><span className="k">{t("Bo")}</span><span className="v">{P.rib === "full" ? t("Bo 1×1 cả dải") : P.rib === "hem" ? (P.ribN ? t("Bo gấu, {n} hàng", { n: P.ribN }) : t("Bo dệt rời")) : t("Bo mép trên, dưới")}</span></li>
           </ul>
         </details>}
       </section>}
@@ -180,7 +180,7 @@ export default function MotifPanel({ P, G, k, online, sel, onSelect, change, pre
         {sel.rep !== "orig" && <div className="pfield" style={{ marginTop: 10 }}>
           <span style={{ fontSize: 13, fontWeight: 600 }}>{t("Vị trí")}</span>
           <div className="picks four">
-            {quickSpots(P).map(([n, cx, cy]) => <button key={n} type="button" title={t(n)} onClick={() => { const at = placeAt(P, sel, cx, P.rib === "edge" ? undefined : cy); change(withAnchor(sel, at.r, at.c)); }}><SpotIcon cx={cx} cy={cy} flat={P.rib === "edge"} /><span>{t(n)}</span></button>)}
+            {quickSpots(P).map(([n, cx, cy]) => <button key={n} type="button" title={t(n)} onClick={() => { const at = placeAt(P, sel, cx, P.rib !== "hem" ? undefined : cy); change(withAnchor(sel, at.r, at.c)); }}><SpotIcon cx={cx} cy={cy} flat={P.rib === "edge"} /><span>{t(n)}</span></button>)}
           </div>
         </div>}
         <div className="pfield" style={{ marginTop: 10 }}>

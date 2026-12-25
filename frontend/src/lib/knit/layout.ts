@@ -3,7 +3,7 @@
    (8 hướng), đốm nhỏ dính vào họa tiết cùng màu gần đó, nét chữ cạnh nhau gộp thành một chữ, họa tiết giống
    nhau gom thành một nhóm ×N. Mỗi họa tiết thành một PlacedMotif "Giữ chỗ cũ" nên đặt, cỡ, kéo được riêng.
    Luật theo prototype 21/12 (objDetect); khác prototype: đốm lẻ đứng riêng được giữ nguyên trên nền, không xóa. */
-import { isRibRow } from "./engine";
+import { isTrimRow } from "./engine";
 import { newMotifId, placements, renderMotif } from "./motif";
 import type { Edit, GridResult, Layers, MotifKind, MotifRep, PlacedMotif, Project } from "./types";
 
@@ -27,10 +27,10 @@ const most = (n: Map<number, number>, def: number) => { let b = def, bn = -1; fo
 /** Màu nền và các hàng sọc của lưới đang thấy (bỏ hàng bo). */
 export function groundLayers(P: Project, m: number[][]): { bg: number; stripe: (number | undefined)[] } {
   const cnt = new Map<number, number>();
-  for (let r = 0; r < P.H; r++) if (!isRibRow(P, r)) for (let c = 0; c < P.W; c++) if (m[r][c] >= 0) cnt.set(m[r][c], (cnt.get(m[r][c]) ?? 0) + 1);
+  for (let r = 0; r < P.H; r++) if (!isTrimRow(P, r)) for (let c = 0; c < P.W; c++) if (m[r][c] >= 0) cnt.set(m[r][c], (cnt.get(m[r][c]) ?? 0) + 1);
   const bg = most(cnt, 0), stripe: (number | undefined)[] = new Array(P.H).fill(undefined);
   for (let r = 0; r < P.H; r++) {
-    if (isRibRow(P, r)) continue;
+    if (isTrimRow(P, r)) continue;
     const k = new Map<number, number>(); let n = 0;
     for (let c = 0; c < P.W; c++) if (m[r][c] >= 0) { k.set(m[r][c], (k.get(m[r][c]) ?? 0) + 1); n++; }
     const top = most(k, bg);
@@ -39,7 +39,7 @@ export function groundLayers(P: Project, m: number[][]): { bg: number; stripe: (
   return { bg, stripe };
 }
 
-const isHem = (P: Pick<Project, "rib" | "ribN" | "H">, r: number) => P.rib === "hem" && isRibRow(P, r);
+const isHem = (P: Pick<Project, "rib" | "ribN" | "H">, r: number) => P.rib === "hem" && isTrimRow(P, r);
 /** Màu nhiều mũi nhất của một hàng. */
 function rowTop(P: Project, m: number[][], r: number, def: number): number {
   const k = new Map<number, number>();
@@ -105,7 +105,7 @@ export function detectMotifs(P: Project, g: GridResult, flat: GridResult): { P: 
   const { bg, stripe } = groundLayers(P, m);
   // Bo gấu: màu chính của hàng bo là nền bo; phần còn lại chỉ lấy khi dính vào họa tiết ở thân, để họa tiết không bị cắt nửa (AG-099)
   const hemTop = Array.from({ length: H }, (_, r) => (isHem(P, r) ? rowTop(P, m, r, bg) : -1));
-  const isObj = (r: number, c: number) => m[r][c] >= 0 && m[r][c] !== bg && (isHem(P, r) ? m[r][c] !== hemTop[r] : !isRibRow(P, r) && stripe[r] === undefined);
+  const isObj = (r: number, c: number) => m[r][c] >= 0 && m[r][c] !== bg && (isHem(P, r) ? m[r][c] !== hemTop[r] : !isTrimRow(P, r) && stripe[r] === undefined);
   const comps = components(P, m, isObj).filter((cp) => !isHem(P, cp.r0)), col = (cp: Comp) => m[cp.cells[0][0]][cp.cells[0][1]];
 
   /* đốm nhỏ cạnh họa tiết lớn cùng màu đi theo họa tiết đó; đốm lẻ rất nhỏ đứng riêng thì giữ trên nền */
@@ -307,7 +307,7 @@ export type Advice = { rep: MotifRep; text: string; at?: { cx: number; cy?: numb
 
 /** Gợi ý cách đặt cho từng họa tiết (bộ luật, chưa gọi model). */
 export function adviceFor(P: Project, mo: PlacedMotif): Advice {
-  const edge = P.rib === "edge", n = mo.rep === "orig" ? mo.inst?.length ?? 1 : 1;
+  const edge = P.rib !== "hem", n = mo.rep === "orig" ? mo.inst?.length ?? 1 : 1;
   if (mo.kind === "text") return edge ? { rep: "one", text: "Chữ trên bo: đặt một lần ở giữa bo.", at: { cx: 0.5 } } : { rep: "one", text: "Chữ trên thân: đặt một lần ở ngực trái người mặc.", at: { cx: 0.68, cy: 0.3 } };
   if (mo.kind === "block") return { rep: "orig", text: "Hoa văn phủ gần cả mảnh: giữ chỗ cũ." };
   if (n >= 2 && n <= 4) return { rep: "orig", text: "Vài họa tiết giống nhau đặt đối xứng: giữ chỗ cũ. Muốn chia đều theo khổ thì chọn Lặp một hàng." };
@@ -316,7 +316,7 @@ export function adviceFor(P: Project, mo: PlacedMotif): Advice {
 }
 
 /** Vị trí nhanh (tỉ lệ theo khổ mảnh). Bo chỉ đổi theo ngang. */
-export const quickSpots = (P: Pick<Project, "rib">): [string, number, number][] => P.rib === "edge"
+export const quickSpots = (P: Pick<Project, "rib">): [string, number, number][] => P.rib !== "hem"
   ? [["Giữa", 0.5, 0.5], ["Lệch trái", 0.25, 0.5], ["Lệch phải", 0.75, 0.5]]
   : [["Giữa ngực", 0.5, 0.32], ["Ngực trái (người mặc)", 0.68, 0.3], ["Giữa thân", 0.5, 0.5], ["Trên gấu", 0.5, 0.76]];
 

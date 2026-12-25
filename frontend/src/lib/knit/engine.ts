@@ -49,7 +49,9 @@ export function gridSize(G: GaugeInfo, wcm: number, hcm: number) {
 }
 
 export const isRibRow = (P: Pick<Project, "rib" | "ribN" | "H">, r: number) =>
-  P.rib === "hem" ? r >= P.H - P.ribN : r < 2 || r >= P.H - 2;
+  P.rib === "full" || (P.rib === "hem" ? r >= P.H - P.ribN : r < 2 || r >= P.H - 2);
+/** Hàng bo không đặt hoa văn. Bo rời thì cả dải là chỗ đặt hoa văn. */
+export const isTrimRow = (P: Pick<Project, "rib" | "ribN" | "H">, r: number) => P.rib !== "full" && isRibRow(P, r);
 
 export function stitchBase(P: Pick<Project, "rib" | "ribN" | "H" | "W" | "mask">) {
   const out: number[][] = [];
@@ -59,6 +61,32 @@ export function stitchBase(P: Pick<Project, "rib" | "ribN" | "H" | "W" | "mask">
     out.push(row);
   }
   return out;
+}
+
+const RIB_JOIN = 4; // hàng một màu kẹp giữa hai phần hình ít hơn số này thì dệt trơn luôn
+
+/** Lớp mũi gốc theo hoa văn đang có. Bo rời dệt 1×1 cả dải; quanh hình nhiều màu thì dệt trơn mặt phải, vì sợi chạy sau kim giường sau sẽ lộ ra mặt phải.
+ *  `plain` = số mũi dệt trơn. */
+export function baseStitches(P: Pick<Project, "rib" | "W" | "H" | "mask" | "sbase">, m: number[][]): { S: number[][]; plain: number } {
+  if (P.rib !== "full") return { S: P.sbase, plain: 0 };
+  const span = m.map((row): [number, number] | null => {
+    const n = new Map<number, number>();
+    for (const v of row) if (v >= 0) n.set(v, (n.get(v) ?? 0) + 1);
+    if (n.size < 2) return null;
+    const ground = [...n].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0];
+    let a = P.W, b = -1;
+    row.forEach((v, c) => { if (v >= 0 && v !== ground) { a = Math.min(a, c); b = c; } });
+    return [Math.max(0, a - 1), Math.min(P.W - 1, b + 1)];
+  });
+  const S = P.sbase.slice();
+  let plain = 0;
+  for (let r = 0; r < P.H; r++) {
+    if (!span[r]) continue;
+    let end = r, [a, b] = span[r]!;
+    for (let q = r + 1; q < P.H && q - end <= RIB_JOIN; q++) { const s = span[q]; if (s) { end = q; a = Math.min(a, s[0]); b = Math.max(b, s[1]); } }
+    for (; r <= end; r++) S[r] = S[r].map((v, c) => { if (!v || c < a || c > b) return v; plain++; return 1; });
+  }
+  return { S, plain };
 }
 
 export type Source =
@@ -87,10 +115,10 @@ export function pieceFrame(o: Pick<BuildInput, "gauge" | "piece" | "wcm" | "hcm"
 export function buildProject(o: BuildInput, colors?: ColorGrid): Project {
   const G = o.gauge, pc = pieceOf(o.piece), { W, H, mask } = pieceFrame(o);
   const q = { ...(colors ?? designColors(o, W, H, mask)) };
-  const ribN = o.frame ? o.frame.ribN : pc.rib === "hem" ? Math.round(4 * G.rpc) : 2;
+  const ribN = o.frame ? o.frame.ribN : pc.rib === "hem" ? Math.round(4 * G.rpc) : pc.rib === "full" ? H : 2;
   const base = { rib: pc.rib, ribN, H, W, mask };
-  // Hình tự vẽ dừng ở mép bo gấu như hoa văn đặt tay: bo 1×1 có kim giường sau, sợi bỏ qua ở đó lộ ra mặt phải
-  if (o.src.kind === "design" && pc.rib === "hem" && ribN < H) q.base = q.base.map((row, r) => (r >= H - ribN ? plainRow(row, mask[r]) : row));
+  // Hình dừng ở mép bo gấu như hoa văn đặt tay: bo 1×1 có kim giường sau, sợi bỏ qua ở đó lộ ra mặt phải
+  if (pc.rib === "hem" && ribN < H) q.base = q.base.map((row, r) => (r >= H - ribN ? plainRow(row, mask[r], o.src.kind === "image") : row));
   const blk = o.src.kind === "design" ? o.src.spec.block : null;
   return {
     name: o.name, customer: o.customer, gauge: G.id, piece: pc.id, wcm: o.wcm, hcm: o.hcm, W, H,
@@ -101,10 +129,14 @@ export function buildProject(o: BuildInput, colors?: ColorGrid): Project {
   };
 }
 
-/** Hàng một màu (sọc ngang) giữ nguyên; hàng có hình về màu nền, là màu số 0 vì bảng màu xếp theo số mũi. */
-function plainRow(row: number[], inside: boolean[]): number[] {
-  const used = new Set(row.filter((_, c) => inside[c]));
-  return used.size > 1 ? row.map(() => 0) : row;
+/** Hàng một màu (sọc ngang) giữ nguyên; hàng có hình về màu nền, là màu số 0 vì bảng màu xếp theo số mũi. `own`: về màu nhiều mũi nhất
+ *  của chính hàng đó, để bo khác màu thân trên ảnh vẫn giữ màu. */
+function plainRow(row: number[], inside: boolean[], own: boolean): number[] {
+  const n = new Map<number, number>();
+  row.forEach((v, c) => { if (inside[c]) n.set(v, (n.get(v) ?? 0) + 1); });
+  if (n.size < 2) return row;
+  const v = own ? [...n].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0] : 0;
+  return row.map(() => v);
 }
 
 function designColors(o: BuildInput, W: number, H: number, mask: boolean[][]): ColorGrid {
@@ -272,7 +304,7 @@ export function computeGrid(P: Project, set: Settings, edits: Edit[], sedits: Ed
   if (set.clean > 0) denoise(m, W, H, set.clean);
   for (const mo of P.motifs ?? []) eachCell(mo, P, (r, c, v) => { m[r][c] = mm[v] ?? 0; });
   for (const e of edits) if (P.mask[e[0]]?.[e[1]] && e[2] < k) m[e[0]][e[1]] = e[2];
-  const S = P.sbase.map((x) => x.slice());
+  const { S: B, plain: ribPlain } = baseStitches(P, m), S = B.map((x) => x.slice());
   const hand = new Map<number, number>(); // mã sửa tay sau cùng dưới mũi bắt sợi máy chèn
   for (const e of sedits) if (P.mask[e[0]]?.[e[1]]) {
     const i = e[0] * W + e[1];
@@ -300,7 +332,7 @@ export function computeGrid(P: Project, set: Settings, edits: Edit[], sedits: Ed
   list.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
   const adj: [number, number][] = [];
   for (let r = 0; r < H; r++) for (let c = 1; c < W; c++) if (isTuck(S[r][c]) && isTuck(S[r][c - 1])) adj.push([r, c]);
-  const U = P.sbase.map((x) => x.slice()), bed: [number, number][] = [], lost: [number, number, number][] = [];
+  const U = B.map((x) => x.slice()), bed: [number, number][] = [], lost: [number, number, number][] = [];
   for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
     const v = S[r][c], h = hand.get(r * W + c);
     if (!isTuck(v)) continue;
@@ -309,8 +341,8 @@ export function computeGrid(P: Project, set: Settings, edits: Edit[], sedits: Ed
     if (tuckOn(U[r][c]) && tuckOn(U[r][c]) !== v) bed.push([r, c]);
   }
   let ribBad = 0;
-  for (let r = 0; r < H; r++) if (isRibRow(P, r)) for (let c = 0; c < W; c++) if (P.mask[r][c] && (isTuck(S[r][c]) ? U : S)[r][c] !== (c % 2 ? 2 : 1)) ribBad++;
-  return { m, S, U, list, maxc, adj, bed, lost, front: frontFloats(m, S), ribBad, k };
+  for (let r = 0; r < H; r++) if (isRibRow(P, r)) for (let c = 0; c < W; c++) if (P.mask[r][c] && (isTuck(S[r][c]) ? U : S)[r][c] !== B[r][c]) ribBad++;
+  return { m, S, U, list, maxc, adj, bed, lost, front: frontFloats(m, S), ribBad, ribPlain, k };
 }
 
 /** Đoạn sợi không dệt đi qua kim chỉ dệt giường sau: sợi nằm trước vòng nên có thể lộ ra mặt phải vải (AG-107). Máy chủ đo lại trên file. */

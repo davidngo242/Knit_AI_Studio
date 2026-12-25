@@ -13,7 +13,12 @@ Một câu Đạt khi mọi điều sau đều đúng; điều câu không nói 
   chu        chữ cần dệt;  bao  ý thứ hai phải được báo là chưa làm
   nen, mau   màu nền; đủ và đúng các màu đã nói;  bang  bảng màu theo chủ đề
   manh, kim, co, so_mau   hình mảnh, cỡ kim, khổ (rộng, cao cm), số màu
+  hinh2      các hình khác còn muốn: phải có trong ``extras`` hoặc được báo là chưa làm
+  hoi        người cẩn thận cũng phải hỏi lại (thiếu ý, mâu thuẫn): phải có câu hỏi ở ``asks``, câu khác thì không hỏi thừa
 "a|b" là nhận a hoặc b; "a|" là nhận a hoặc để trống.
+
+Bố cục (``vi_tri``, ``co_hinh``, ``so_hinh`` của hình chính) chấm cột riêng, không tính vào Đạt. Phần ``sk1``, ``sk2`` là
+câu siêu khó, do người viết không được xem code hay luật; điểm để riêng, không cộng với các phần khác.
 
     backend/.venv/bin/python scripts/eval/cau_kho_eval_run.py [--phan sua|giu|moi] [--chi-tiet-giu] [--md FILE]
 
@@ -37,9 +42,11 @@ REPO = Path(__file__).resolve().parents[2]
 DATA = Path(__file__).with_name("cau_kho.json")
 # bảng màu tương đương với một tên màu (bộ luật có thể trả bảng thay cho tên)
 PALETTE_AS_NAMES = {"bw": {"Đen", "Trắng"}, "navy": {"Xanh navy"}, "forest": {"Xanh rêu"}, "earth": {"Nâu"}}
-PARTS = {"sua": "sửa", "giu": "giữ lại", "moi": "mới", "l2": "lượt 2", "l3": "lượt 3", "l4": "lượt 4"}
+PARTS = {"sua": "sửa", "giu": "giữ lại", "moi": "mới", "l2": "lượt 2", "sk1": "siêu khó 1", "sk2": "siêu khó 2"}
 FIELDS = {"hinh": "hình", "bao": "báo ý thứ hai", "thua": "báo thừa", "chu": "chữ", "nen": "màu nền", "mau": "các màu",
-          "bang": "bảng màu", "manh": "hình mảnh", "kim": "cỡ kim", "co": "kích thước", "so_mau": "số màu"}
+          "bang": "bảng màu", "manh": "hình mảnh", "kim": "cỡ kim", "co": "kích thước", "so_mau": "số màu",
+          "hinh2": "hình thứ hai", "hoi": "phải hỏi lại", "hoi_thua": "hỏi thừa"}
+LAYOUT = {"vi_tri": "vị trí", "co_hinh": "cỡ hình", "so_hinh": "số hình"}
 
 
 def setup():
@@ -79,7 +86,16 @@ def judge(m: dict, r, rules, fold) -> list[str]:
         bad.append("hinh")
     if any(not any(map(has, b.split("|"))) for b in m.get("bao", [])):
         bad.append("bao")
-    if "thieu" not in m and "bao" not in m and said:
+    extras = [fold(e.name) for e in getattr(r, "extras", [])]
+    second = lambda x: has(x) or any(f" {fold(x)} " in f" {e} " or f" {e} " in f" {fold(x)} " for e in extras)  # noqa: E731
+    if any(not any(map(second, b.split("|"))) for b in m.get("hinh2", [])):
+        bad.append("hinh2")
+    asks = getattr(r, "asks", [])
+    if m.get("hoi") and not asks:
+        bad.append("hoi")
+    if asks and not m.get("hoi"):
+        bad.append("hoi_thua")
+    if not {"thieu", "bao", "hinh2", "hoi"} & set(m) and said:
         bad.append("thua")
 
     names = set(r.color_names)
@@ -105,6 +121,13 @@ def judge(m: dict, r, rules, fold) -> list[str]:
     return bad
 
 
+def judge_layout(m: dict, r) -> list[str]:
+    """Vị trí, cỡ, số hình của hình chính; máy tự nhận điều câu không nói cũng là sai."""
+    size = r.motif_cm if getattr(r, "motif_cm", None) else {"nho": "nho", "to": "to"}.get(getattr(r, "motif_size", None) or "")
+    got = {"vi_tri": getattr(r, "place", None), "co_hinh": size, "so_hinh": getattr(r, "motif_count", None)}
+    return [k for k in LAYOUT if m.get(k) != got[k]]
+
+
 def short(r) -> str:
     bits = [f"hình={r.block_id or r.motif}" if r.motif_found else "hình=không"]
     bits += [f"chữ={r.text}"] if r.text else []
@@ -113,6 +136,9 @@ def short(r) -> str:
     bits += [f"khổ={r.width_cm:g}x{r.height_cm:g}"] if r.width_cm else []
     bits += [f"thiếu={r.missing}"] if r.missing else []
     bits += [f"chưa hiểu={r.unknown}"] if r.unknown and r.unknown != r.missing else []
+    bits += [f"{k}={v}" for k, a in (("chỗ", "place"), ("cỡ hình", "motif_size"), ("cỡ hình cm", "motif_cm"), ("số hình", "motif_count")) if (v := getattr(r, a, None))]
+    bits += [f"hình khác={[e.name for e in r.extras]}"] if getattr(r, "extras", None) else []
+    bits += [f"hỏi={r.asks}"] if getattr(r, "asks", None) else []
     return ", ".join(bits)
 
 
@@ -123,12 +149,18 @@ def main() -> int:
     ap.add_argument("--md", help="ghi bảng kết quả vào file Markdown (giữ phần mở đầu)")
     a = ap.parse_args()
     parse, rules, fold = setup()
-    rows = []
+    rows, place = [], defaultdict(lambda: [0, 0])
     for d in json.loads(DATA.read_text(encoding="utf-8")):
         if a.phan in (None, d["phan"]):
             r = parse(d["cau"])
             assert r.provider == "rules", r.provider
             rows.append((d, judge(d["mong"], r, rules, fold), short(r)))
+            if set(LAYOUT) & set(d["mong"]):
+                off = judge_layout(d["mong"], r)
+                place[d["phan"]][0] += not off
+                place[d["phan"]][1] += 1
+                if off and (d["phan"] != "giu" or a.chi_tiet_giu):
+                    print(f"{d['ma']} bố cục sai {', '.join(LAYOUT[b] for b in off)} | {d['cau']}\n     -> {short(r)}")
     score, field = defaultdict(lambda: [0, 0]), defaultdict(int)
     for d, bad, _ in rows:
         for key in ((d["phan"], "Tổng"), (d["phan"], d["nhom"])):
@@ -144,14 +176,16 @@ def main() -> int:
     print(f"\n{'Nhóm':<52}" + "".join(f"{PARTS[p]:<9}" for p in used))
     for g in groups:
         print(f"{g:<52}" + "".join(f"{cell(p, g):<9}" for p in used))
+    print("Bố cục (chỉ câu có nói vị trí, cỡ, số hình):", {PARTS[p]: f"{x}/{y}" for p, (x, y) in place.items()})
     print("Trường sai:", {f"{p}:{FIELDS[b]}": n for (p, b), n in sorted(field.items(), key=lambda x: -x[1])})
     if a.md:
         commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=REPO).stdout.strip()
         now = datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).strftime("%d/%m/%Y %H:%M")
         md = [f"## Bảng điểm ({now} giờ VN, commit `{commit}`)", "", "| Nhóm | " + " | ".join(PARTS[p].capitalize() for p in used) + " |", "|---" * (len(used) + 1) + "|"]
         md += [f"| {g} | " + " | ".join(cell(p, g) for p in used) + " |" for g in groups]
+        md += ["", "Bố cục (chỉ câu có nói vị trí, cỡ, số hình): " + ", ".join(f"{PARTS[p]} {x}/{y}" for p, (x, y) in place.items())]
         md += ["", "## Từng câu", "", "| Mã | Phần | Câu | Kết quả | Máy hiểu |", "|---|---|---|---|---|"]
-        md += [f"| {d['ma']} | {PARTS[d['phan']]} | `{d['cau']}` | "
+        md += [f"| {d['ma']} | {PARTS[d['phan']]} | `{d['cau'].replace(chr(10), ' / ')}` | "
                f"{'Đạt' if not bad else '**Sai** ' + ', '.join(FIELDS[b] for b in bad)} | {s} |" for d, bad, s in rows]
         out = Path(a.md)  # giữ phần mở đầu viết tay, chỉ thay từ "## Bảng điểm" trở xuống
         head = out.read_text(encoding="utf-8").split("## Bảng điểm")[0] if out.exists() else ""

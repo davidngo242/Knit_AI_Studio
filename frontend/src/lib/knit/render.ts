@@ -8,11 +8,12 @@ export function renderGrid(cv: HTMLCanvasElement, P: Project, g: GridResult, G: 
   cv.height = Math.max(1, Math.round(P.H * rh));
   const x = cv.getContext("2d")!;
   x.clearRect(0, 0, cv.width, cv.height);
-  for (let r = 0; r < P.H; r++) for (let c = 0; c < P.W; c++) {
+  for (let r = 0; r < P.H; r++) for (let c = 0, end = 1; c < P.W; c = end++) {
     const v = g.m[r][c];
+    while (end < P.W && g.m[r][end] === v) end++; // cả đoạn cùng màu vẽ một lần: đỡ khựng khi lưu, chuyển mảnh
     if (v < 0) continue;
     x.fillStyle = P.pal[v];
-    x.fillRect(c * s, Math.floor(r * rh), s, Math.ceil(rh));
+    x.fillRect(c * s, Math.floor(r * rh), (end - c) * s, Math.ceil(rh));
   }
 }
 

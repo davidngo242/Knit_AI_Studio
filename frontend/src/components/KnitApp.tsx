@@ -21,6 +21,7 @@ import ExportView from "./views/ExportView";
 import SettingsView from "./views/SettingsView";
 import SizeTableView from "./views/SizeTableView";
 import PlacesView from "./views/PlacesView";
+import BodyTableView from "./views/BodyTableView";
 import { SETTINGS } from "./SetTabs";
 import Guide, { openGuide } from "./Guide";
 import { API_URL } from "@/lib/api";
@@ -29,7 +30,7 @@ import { setTheme, useTheme, type Theme } from "@/lib/theme";
 
 const TITLES: Record<Route, string> = {
   "thu-vien": "Thư viện", "tao-moi": "Tạo mẫu mới", "dang-tao": "AI đang dựng", "phuong-an": "Chọn phương án",
-  studio: "Studio", "ao-3d": "Áo 3D", xuat: "Xuất xưởng", "cai-dat": "Kết nối AI", "bang-size": "Bảng size xưởng", "thu-muc": "Thư mục và máy",
+  studio: "Studio", "ao-3d": "Áo 3D", xuat: "Xuất xưởng", "cai-dat": "Kết nối AI", "bang-size": "Bảng size xưởng", "ma-no-canh": "Số đo ma nơ canh", "thu-muc": "Thư mục và máy",
 };
 const THEMES: [Theme, string][] = [["auto", "Theo máy"], ["light", "Sáng"], ["dark", "Tối"]];
 const THEME_ICON: Record<Theme, string> = { auto: "screen", light: "sun", dark: "moon" };
@@ -38,7 +39,7 @@ const NAVMAP: Partial<Record<Route, Route>> = { "dang-tao": "tao-moi", "phuong-a
 /** Mục "Cách dùng" mở trước theo màn đang đứng. */
 const GUIDE_AT: Partial<Record<Route, string>> = {
   "thu-vien": "thu-vien", "tao-moi": "tao-mau", studio: "studio", "ao-3d": "ao-3d", xuat: "xuat-xuong",
-  "cai-dat": "cai-dat", "bang-size": "cai-dat", "thu-muc": "cai-dat",
+  "cai-dat": "cai-dat", "bang-size": "cai-dat", "ma-no-canh": "cai-dat", "thu-muc": "cai-dat",
 };
 
 const AO_WAY = "knitai.ao3d";
@@ -160,6 +161,7 @@ function Shell() {
           {route === "xuat" && <ExportView />}
           {route === "cai-dat" && <SettingsView />}
           {route === "bang-size" && <SizeTableView />}
+          {route === "ma-no-canh" && <BodyTableView />}
           {route === "thu-muc" && <PlacesView />}
         </>}
       </main>

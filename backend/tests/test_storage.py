@@ -206,3 +206,30 @@ def test_size_table_is_stored_with_the_library():
     assert sizes.ratios("cuff") is None  # not all four sizes
     assert client.put("/api/settings/sizes", json={"polo": {"M": -1}}).status_code == 422
     assert client.post("/api/settings/storage/reindex").json()["count"] == 0
+
+
+def test_mannequin_table_keeps_standard_and_entered_cells():
+    empty = client.get("/api/settings/bodies").json()
+    assert empty["std"] == "vn" and empty["eu"]["nu"]["M"] == {}
+
+    r = client.put("/api/settings/bodies", json={"std": "eu", "eu": {"nu": {"M": {"chest": 86, "waist": 500, "x": 1}}}})
+    assert r.status_code == 200 and r.json()["std"] == "eu" and r.json()["eu"]["nu"]["M"] == {"chest": 86}
+    assert (db.library_dir() / "body-table.json").exists()
+    assert client.get("/api/settings/bodies").json()["vn"]["nam"]["XL"] == {}
+    assert client.put("/api/settings/bodies", json={"std": "cn"}).json()["std"] == "vn"
+
+
+def test_saved_people_move_into_the_library_without_losing_anyone():
+    an = {"name": "An", "sex": "nu", "size": {"chest": 88}}
+    assert client.get("/api/settings/people").json() == []
+    assert client.post("/api/settings/people", json=an).json() == [an]
+
+    other = {**an, "size": {"chest": 92}}
+    got = client.post("/api/settings/people/adopt", json=[an, other]).json()
+    assert [p["name"] for p in got] == ["An", "An (2)"]
+    assert client.post("/api/settings/people/adopt", json=[an, other]).json() == got  # moving twice adds nothing
+    assert client.post("/api/settings/people/forget", json={"name": "An"}).json() == [got[1]]
+
+    (db.library_dir() / "people.json").write_text("{broken", encoding="utf-8")
+    assert client.post("/api/settings/people", json=an).status_code == 400
+    assert (db.library_dir() / "people.json").read_text(encoding="utf-8") == "{broken"

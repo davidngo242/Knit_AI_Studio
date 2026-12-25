@@ -6,18 +6,23 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const DOCS = resolve(here, "../../docs/huong-dan");
-const BOOKS = [{ id: "dung", title: "Cách dùng", file: "su-dung.md" }, { id: "kt", title: "Kỹ thuật", file: "ky-thuat.md" }];
+const BOOKS = [{ id: "dung", title: "Cách dùng", file: "su-dung.md", en: "su-dung.en.md" }, { id: "kt", title: "Kỹ thuật", file: "ky-thuat.md", en: "ky-thuat.en.md" }];
 const OUT = resolve(here, "../src/lib/guide/guide.generated.json");
-if (!BOOKS.every((b) => existsSync(resolve(DOCS, b.file)))) { console.log("guide: không thấy nguồn, giữ bản dựng sẵn"); process.exit(0); }
+if (!BOOKS.every((b) => [b.file, b.en].every((f) => existsSync(resolve(DOCS, f))))) { console.log("guide: không thấy nguồn, giữ bản dựng sẵn"); process.exit(0); }
 
-const LABELS = { xuong: ["ok", "Đã kiểm trên máy xưởng"], hang: ["rev", "Theo tài liệu hãng"], tam: ["warn", "Tạm tính, chờ xưởng"], nghi: ["bad", "Chưa chắc"] };
+const LABELS = {
+  vi: { xuong: ["ok", "Đã kiểm trên máy xưởng"], hang: ["rev", "Theo tài liệu hãng"], tam: ["warn", "Tạm tính, chờ xưởng"], nghi: ["bad", "Chưa chắc"] },
+  en: { xuong: ["ok", "Checked on the workshop machine"], hang: ["rev", "From maker documents"], tam: ["warn", "Provisional, awaiting workshop"], nghi: ["bad", "Not certain"] },
+};
+let labels = LABELS.vi;
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const inline = (s) => esc(s)
   .replace(/`([^`]+)`/g, "<code>$1</code>")
   .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
-  .replace(/\[\[(\w+)\]\]/g, (m, k) => LABELS[k] ? `<span class="gl gl-${LABELS[k][0]}">${LABELS[k][1]}</span>` : m);
+  .replace(/\[\[(\w+)\]\]/g, (m, k) => labels[k] ? `<span class="gl gl-${labels[k][0]}">${labels[k][1]}</span>` : m);
 
-function build(file) {
+function build(file, lang = "vi") {
+  labels = LABELS[lang];
   const lines = readFileSync(resolve(DOCS, file), "utf8").split(/\r?\n/);
   const sections = [];
   let cur = null, list = null, table = null, para = [], steps = null;
@@ -64,7 +69,12 @@ function build(file) {
   return sections.map((s) => ({ id: s.id, title: s.title, subs: s.subs, html: s.html.join("") }));
 }
 
-const books = BOOKS.map((b) => ({ id: b.id, title: b.title, sections: build(b.file) }));
+const books = BOOKS.map((b) => {
+  const sections = build(b.file), en = build(b.en, "en");
+  const ids = (l) => l.map((s) => [s.id, ...s.subs.map((x) => x.id)].join()).join(";");
+  if (ids(sections) !== ids(en)) throw new Error(`Mục của ${b.en} lệch ${b.file}`);
+  return { id: b.id, title: b.title, sections, en };
+});
 mkdirSync(dirname(OUT), { recursive: true });
 writeFileSync(OUT, JSON.stringify({ books }, null, 1) + "\n");
 console.log(`guide: ${books.map((b) => `${b.title} ${b.sections.length} mục`).join(", ")}`);

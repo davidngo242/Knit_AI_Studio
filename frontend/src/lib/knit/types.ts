@@ -70,6 +70,8 @@ export interface PieceShape { part: string; size: number; sizes: string[]; parts
 export interface DesignSpec {
   motif: Motif;
   pal: string[];
+  /** Không hoa văn: nền một màu (pal[0]), pal[1] là cuộn sợi để tự vẽ. */
+  plain?: boolean;
   block?: BlockGrid | null;
   text?: string | null;
   photo?: boolean;

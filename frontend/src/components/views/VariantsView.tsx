@@ -40,6 +40,25 @@ export function chooseSaveToast(
   return t("Đã tạo “{name}”, nhưng chưa lưu được: {err}", { name, err: detail });
 }
 
+/** Mở lưới vừa dựng thành mẫu mới ở Studio, lưu luôn nếu có máy chủ. false = người dùng giữ mẫu đang mở. */
+export async function openNewDoc(app: ReturnType<typeof useApp>, P: Doc["P"], set: Doc["set"], sedits: Doc["sedits"], productName: string | undefined, t: TFn): Promise<boolean> {
+  /* AG-086: không đè mẫu Studio chưa lưu khi chưa hỏi (như LibraryView.open). */
+  if (app.dirty && !window.confirm(t("Mẫu đang mở có thay đổi chưa lưu. Bỏ thay đổi và mở mẫu khác?"))) return false;
+  const doc: Doc = { P, set, edits: [], sedits, yarn: [], serverId: null, status: "Nháp", tags: [...(productName ? [productName] : []), pieceOf(P.piece).n, "Mới"] }; // nhãn lưu vào mẫu: giữ tiếng Việt
+  let saved = false;
+  let saveErr: unknown = null;
+  if (app.online) {
+    try { Object.assign(doc, await saveDoc(doc, app.gauges[P.gauge])); saved = true; } catch (e) { saveErr = e; }
+  }
+  app.setDoc(doc);
+  if (!saved) app.setDirty(true);
+  app.setSavedAt(saved ? hhmm() : null);
+  app.setWz(() => freshWz());
+  go("studio");
+  app.toast(chooseSaveToast(P.name, app.online, saved, saveErr, t));
+  return true;
+}
+
 export default function VariantsView() {
   const app = useApp();
   const { t } = useLang();
@@ -57,23 +76,10 @@ export default function VariantsView() {
   };
 
   const choose = async (v: Variant) => {
-    /* AG-086: không đè mẫu Studio chưa lưu khi chưa hỏi (như LibraryView.open). */
-    if (app.dirty && !window.confirm(t("Mẫu đang mở có thay đổi chưa lưu. Bỏ thay đổi và mở mẫu khác?"))) return;
     setBusy(v.id);
-    const doc: Doc = { P, set: { ...v.set }, edits: [], sedits: v.sedits.slice(), yarn: [], serverId: null, status: "Nháp", tags: [...(job.o.productName ? [job.o.productName] : []), pieceOf(P.piece).n, "Mới"] }; // nhãn lưu vào mẫu: giữ tiếng Việt
-    let saved = false;
-    let saveErr: unknown = null;
-    if (app.online) {
-      try { Object.assign(doc, await saveDoc(doc, app.gauges[P.gauge])); saved = true; } catch (e) { saveErr = e; }
-    }
-    app.setDoc(doc);
-    if (!saved) app.setDirty(true);
-    app.setSavedAt(saved ? hhmm() : null);
-    setJob(null);
-    app.setWz(() => freshWz());
+    const opened = await openNewDoc(app, P, { ...v.set }, v.sedits.slice(), job.o.productName, t);
+    if (opened) setJob(null);
     setBusy(null);
-    go("studio");
-    app.toast(chooseSaveToast(P.name, app.online, saved, saveErr, t));
   };
 
   return (

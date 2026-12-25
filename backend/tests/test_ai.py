@@ -326,3 +326,11 @@ def test_mixed_accent_nen_and_mau_without_accents():
     assert rules.parse("sọc đỏ, nen trắng").colors[0] == "#f6f5ef"
     # "nên" (should) is not a background marker
     assert rules.parse("sọc đỏ nên trắng").colors[0] != "#f6f5ef"
+
+
+def test_two_named_colours_are_the_only_colours():
+    from app.ai import service
+
+    for text in ("trái tim đỏ nền kem", "trai tim do nen kem"):
+        r = service.parse(text, provider="rules")
+        assert r.colors == ["#efe6d2", "#b3362f"], text

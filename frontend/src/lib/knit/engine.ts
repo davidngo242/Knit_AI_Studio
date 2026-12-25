@@ -124,7 +124,7 @@ export function buildProject(o: BuildInput, colors?: ColorGrid): Project {
     name: o.name, customer: o.customer, gauge: G.id, piece: pc.id, wcm: o.wcm, hcm: o.hcm, W, H,
     base: q.base, rgb: q.pal, pal: q.pal.map(rgb2hex), names: q.pal.map(colorName), mask,
     sbase: stitchBase(base), rib: pc.rib, ribN, inside: mask.flat().filter(Boolean).length,
-    origin: o.src.label, motif: o.src.kind === "design" ? o.src.spec.motif : undefined,
+    origin: o.src.label, motif: o.src.kind === "design" && !o.src.spec.plain ? o.src.spec.motif : undefined,
     motifs: blk ? [blk.once ? onceFromBlock(blk, base, q.pal.length) : fillFromBlock(blk, W, q.pal.length)] : [], shape: o.shape, pins: pinOf(G),
   };
 }
@@ -144,6 +144,7 @@ function designColors(o: BuildInput, W: number, H: number, mask: boolean[][]): C
   // Khối kho: nền trơn + hoa văn rải kín còn chỉnh được, không qua giảm màu (lưới khối đã là chỉ số màu sợi)
   const blk = o.src.spec.block;
   if (blk) return blockBase(blk.cells, W, H, o.src.spec.pal, o.maxColors);
+  if (o.src.spec.plain) return { base: Array.from({ length: H }, () => new Array<number>(W).fill(0)), pal: o.src.spec.pal.map(hex2) as RGB[] };
   const cw = Math.max(W * 3, Math.min(1200, Math.round(o.wcm * 22)));
   const ch = Math.max(H * 3, Math.round((cw * o.hcm) / o.wcm));
   const src = mk(cw, ch);
@@ -159,7 +160,7 @@ function designColors(o: BuildInput, W: number, H: number, mask: boolean[][]): C
   const sm = mk(W * F, H * F), smx = sm.getContext("2d", { willReadFrequently: true })!;
   smx.imageSmoothingQuality = "high"; smx.drawImage(cur, 0, 0, W * F, H * F);
   const data = smx.getImageData(0, 0, W * F, H * F).data;
-  return quantize(data, W, H, F, mask, o.maxColors);
+  return quantize(data, W, H, F, mask, Math.min(o.maxColors, new Set(o.src.spec.pal).size));
 }
 
 /** Nền trơn cho mẫu dựng từ khối kho; bảng màu cắt về số màu khối dùng, tối đa K màu. */
@@ -411,7 +412,8 @@ export function fixTucks(g: Pick<GridResult, "U" | "bed" | "lost">, sedits: Edit
 export function recolorCanvas(P: Project, colors: string[] | null) {
   const c = mk(P.W, P.H), x = c.getContext("2d")!;
   const img = x.createImageData(P.W, P.H);
-  const pal = P.pal.map((h, i) => hex2(colors && colors[i] ? colors[i] : h));
+  // ít màu hơn mẫu gốc: chỗ thừa dùng lại màu cuối, không giữ màu cũ
+  const pal = P.pal.map((h, i) => hex2(colors?.[Math.min(i, colors.length - 1)] ?? h));
   const base = P.base.map((row) => row.slice());
   for (const mo of P.motifs ?? []) eachCell(mo, P, (r, cc, v) => { base[r][cc] = v; });
   for (let r = 0; r < P.H; r++) for (let cc = 0; cc < P.W; cc++) {

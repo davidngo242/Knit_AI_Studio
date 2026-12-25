@@ -1,14 +1,15 @@
 /* Áo 3D trong Thư viện mẫu: lưu, mở lại, và lấy hoa văn từ mẫu vẽ kỹ thuật hoặc kho họa tiết đặt lên áo. */
 import { ApiError, type MotifBlock, type ProjectIn, type ProjectRecord } from "@/lib/api";
 import { openKept } from "@/lib/knit/docio";
-import { computeGrid } from "@/lib/knit/engine";
+import { colorName, computeGrid, hex2 } from "@/lib/knit/engine";
+import { tvi, type TFn } from "@/lib/i18n";
 import { handEdits, handOf, NO_HAND } from "@/lib/knit/handEdits";
 import { putPattern } from "@/lib/knit/keep";
 import { pinned, withOldPins } from "@/lib/knit/pins";
 import type { Doc, GaugeId, GaugeInfo } from "@/lib/knit/types";
 import { keyOf } from "./bridge";
 import { fabricsOf, type Fabric } from "./fabric";
-import { newId, packRows } from "./garment";
+import { motifOf, newId, packRows, YARNS } from "./garment";
 import { specOf } from "./link";
 import { loadSet, neckOf, type PieceSet } from "./pieces";
 import { PARTS, programOfGarment } from "./program";
@@ -24,6 +25,16 @@ export function markOf(g: Garment): string {
 }
 export const isSaved = (g: Garment) => !!g.sid && g.saved === markOf(g);
 
+/** Tên tự đặt cho áo chưa được đặt tên, theo hình, màu, size: "Trái tim, đỏ mận, size M". */
+export function garmentName(g: Garment, t: TFn): string {
+  const pics = [...new Set(g.items.flatMap((it) => motifOf(g, it.src)?.name ?? []))].slice(0, 2).map((n) => t(n));
+  const yarn = YARNS.find(([hex]) => hex === g.ground.toLowerCase())?.[1] ?? colorName(hex2(g.ground));
+  const name = [...(pics.length ? pics : [t("Áo trơn")]), t(yarn).toLowerCase(), `size ${g.size}`].join(", ");
+  return (name.charAt(0).toUpperCase() + name.slice(1)).slice(0, 120);
+}
+/** Áo lưu lần đầu mà còn tên mặc định thì được đặt tên; áo đã lưu giữ nguyên tên. */
+export const nameNew = (g: Garment): Garment => (g.sid || !["", "Áo 3D"].includes(g.name.trim()) ? g : { ...g, name: garmentName(g, tvi) });
+
 export function garmentInput(g: Garment, set: PieceSet, thumb: string): ProjectIn {
   const o = set.out.front, cm = (v: number) => Math.round(v * 10) / 10;
   return {
@@ -33,7 +44,9 @@ export function garmentInput(g: Garment, set: PieceSet, thumb: string): ProjectI
 }
 /** Lưu áo và hồ sơ bài dệt đủ 5 mảnh: đè bản đã lưu, hoặc tạo mẫu mới nếu chưa có hay mẫu cũ đã bị xóa. `now` = hồ sơ máy hiện tại;
  *  `parts` = các mảnh đã tính bằng tiếng Việt, nếu có sẵn. Áo đã bị lưu ở nơi khác thì báo StaleError, không ghi gì. */
-export async function saveGarment(g: Garment, set: PieceSet, spec: GarmentSpec, now: GaugeInfo, thumb: string, parts: Fabric[] = fabricsOf(g, set, spec, now)): Promise<Garment> {
+export async function saveGarment(g: Garment, set: PieceSet, spec: GarmentSpec, now: GaugeInfo, thumb: string, given?: Fabric[]): Promise<Garment> {
+  const named = nameNew(g), parts = named === g && given ? given : fabricsOf(named, set, spec, now); // đổi tên thì tên mảnh cũng đổi
+  g = named;
   const put = (id: string | null) => putPattern(id, g, garmentInput(g, set, thumb), programOfGarment(g, parts, now), (was) => garmentEdits(g, parts, was));
   let got: Awaited<ReturnType<typeof put>>;
   try { got = await put(g.sid ?? null); } catch (e) { if (!(g.sid && e instanceof ApiError && e.status === 404)) throw e; got = await put(null); }

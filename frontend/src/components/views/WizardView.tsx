@@ -10,7 +10,8 @@ import { getMotif, getProject, imageAi, imageGenerate, listProjects, textCells, 
 import { MOTN, PALN, PRODUCTS, SAMPLES, pieceOf, type PartDef } from "@/lib/knit/constants";
 import { BASE_SIZE, SIZES, activePart, freshKit, gaugeOf, hasTrim, kitPartsOf, trimWidth, measOf, measValue, productOf, visibleParts, type Kit, type Meas } from "@/lib/knit/kit";
 import { drawDesign } from "@/lib/knit/design";
-import { gridSize, recolorCanvas, type Source } from "@/lib/knit/engine";
+import { buildProject, gridSize, recolorCanvas, type Source } from "@/lib/knit/engine";
+import { openNewDoc } from "./VariantsView";
 import { docFromRecord, defaultRatio } from "@/lib/knit/docio";
 import { checkText, frameOf, kitParts, kitShape } from "@/lib/knit/pieceShape";
 import { localParse } from "@/lib/knit/localParse";
@@ -74,7 +75,8 @@ function defaultName(w: Wizard, libIntent: DesignIntent | null, aiIntent: Design
   const pc = { n: prod && part ? `${prod.n} · ${part.n}` : pieceOf(w.piece).n };
   if (!w.src) return t(pc.n).slice(0, 120);
   let what = "";
-  if (w.src === "image") what = w.imgLabel ? t(w.imgLabel.replace(/\.[a-z0-9]+$/i, "")) : t("ảnh");
+  if (w.src === "plain") what = t("trơn");
+  else if (w.src === "image") what = w.imgLabel ? t(w.imgLabel.replace(/\.[a-z0-9]+$/i, "")) : t("ảnh");
   else if (w.src === "lib") what = (w.libMotif ? t(MOTN[w.libMotif]) : t("biến tấu")) + (libIntent?.palette_id ? " " + t(PALN[libIntent.palette_id]) : "");
   else if (block) what = block.name;
   else if (aiIntent) what = t(MOTN[aiIntent.motif]) + (aiIntent.text ? " " + aiIntent.text : "");
@@ -83,6 +85,9 @@ function defaultName(w: Wizard, libIntent: DesignIntent | null, aiIntent: Design
 
 /** Mất kết nối thì chữ vẽ bằng nét phác: chữ và viền cùng màu hình, không lấy màu người dùng không nói. */
 const flatText = (it: DesignIntent) => (it.motif === "text" && it.color_names.length ? [it.colors[0], it.colors[1], it.colors[1], it.colors[0]] : it.colors);
+
+/** Áo trơn: nền kem, một cuộn xanh navy để vẽ. */
+const PLAIN_PAL = ["#efe6d2", "#1f3a5f"];
 
 /** Hình mảnh đã tính, vẽ đúng tỷ lệ vải. */
 function ShapeIcon({ out, G }: { out: ShapePieceOut; G: GaugeInfo }) {
@@ -206,7 +211,7 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
   // bước hiện tại lấy từ địa chỉ; chặn nhảy cóc khi bước trước chưa xong
   let step = Math.min(4, Math.max(1, Number(stepParam) || wz.step || 1));
   if (step >= 3 && kitError(wz, gauges, name, t)) step = 2;
-  if (step === 4 && !wz.src) step = 3;
+  if (step === 4 && (!wz.src || wz.src === "plain")) step = 3;
   // AG-091/AG-092: đồng bộ URL hash khi bị ghìm bước và đồng bộ wz.step khi Back/Forward.
   useEffect(() => {
     const [r, sp] = window.location.hash.slice(1).split("/");
@@ -321,7 +326,11 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
       setWz((w) => ({ ...w, kit, part: act!.pt.id, piece: act!.pt.piece, wcm: act!.wcm, hcm: act!.hcm }));
       return goStep(3);
     }
-    if (step === 3) { if (!wz.src) return setErr("e3", t("Chọn một cách bắt đầu.")); return goStep(4); }
+    if (step === 3) {
+      if (!wz.src) return setErr("e3", t("Chọn một cách bắt đầu."));
+      if (wz.src === "plain") return startJob({ ...wz, name, kit, part: act!.pt.id, piece: act!.pt.piece, wcm: act!.wcm, hcm: act!.hcm }); // không có gì để chọn thêm: mở thẳng Studio
+      return goStep(4);
+    }
     const e = srcError(wz, t) || (wz.src === "ai" ? aiError() : "");
     if (e) return setErr("e4", e);
     startJob({ ...wz, name, kit, part: act!.pt.id, piece: act!.pt.piece, wcm: act!.wcm, hcm: act!.hcm });
@@ -337,7 +346,7 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
     const gid: GaugeId = it.gauge ?? wz.gauge;
     setGenBusy(true);
     try {
-      const r = await imageGenerate({ prompt, palette: it.colors, preset_id: gid, needles: 80, n_colors: gauges[gid]?.maxColors ?? 4, confirm_cloud: st.active_cloud });
+      const r = await imageGenerate({ prompt, palette: it.colors, preset_id: gid, needles: 80, n_colors: it.color_names.length > 1 ? it.colors.length : gauges[gid]?.maxColors ?? 4, confirm_cloud: st.active_cloud });
       const im = new Image();
       im.onload = () => setWz((w) => ({ ...w, aiImg: im, aiImgLabel: r.source.label, err: {} }));
       im.src = r.image;
@@ -353,7 +362,8 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
     let src: Source;
     let aiNote: string | null = null;
     const segReg = w.segPick ? w.seg?.regions.find((g) => g.id === w.segPick) : null;
-    if (w.src === "image" && w.segImg && segReg) {
+    if (w.src === "plain") src = { kind: "design", label: tvi("Tự vẽ"), spec: { motif: "stripe", pal: PLAIN_PAL, plain: true } };
+    else if (w.src === "image" && w.segImg && segReg) {
       // Vùng trang phục do AI tách (chạy trên máy): engine chỉ lấy màu, họa tiết của vùng này
       src = { kind: "image", img: w.segImg, label: tvi("Ảnh: {s}", { s: tvi("{s} · vùng {r}", { s: w.imgLabel || "ảnh tải lên", r: segReg.label }) }) };
       aiNote = t("Vùng “{r}” do AI tách vùng (SegFormer, chạy trên máy) cắt ra; ảnh người mặc chỉ lấy cảm hứng màu và họa tiết, lưới mũi do phần mềm dựng lại.", { r: t(segReg.label) });
@@ -373,14 +383,18 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
       const bm = blockGrid && it.blocks?.find((b) => b.id === blockGrid.id);
       if (blockGrid) aiNote += " " + t("Họa tiết lặp từ kho: “{name}” ({label}).", { name: blockGrid.name, label: t(bm?.label_text || "kho họa tiết") });
     }
-    app.setWz(() => ({ ...w, step: 4 }));
+    const plain = w.src === "plain";
+    app.setWz(() => ({ ...w, step: plain ? 3 : 4 }));
     // Hình mảnh đã tính theo số đo; mất kết nối thì engine dùng hình gần đúng theo loại mảnh
     const fr = actShape ? frameOf(actShape, G, pieceOf(w.piece).rib) : null;
     const shape = fr ? { ...kitShape(parts, w.part), neck: fr.neck } : undefined;
-    app.setJob({
-      o: { name: w.name.trim(), customer: w.customer.trim(), gauge: G, piece: w.piece, wcm: fr?.wcm ?? w.wcm, hcm: fr?.hcm ?? w.hcm, frame: fr ?? undefined, shape, src, maxColors: G.maxColors, productName: PRODUCTS.find((p) => p.id === w.product)?.n },
-      P: null, variants: [], regen: 0, aiNote, done: false,
-    });
+    const o = { name: w.name.trim(), customer: w.customer.trim(), gauge: G, piece: w.piece, wcm: fr?.wcm ?? w.wcm, hcm: fr?.hcm ?? w.hcm, frame: fr ?? undefined, shape, src, maxColors: G.maxColors, productName: PRODUCTS.find((p) => p.id === w.product)?.n };
+    if (plain) { // lưới trơn dựng ngay, không qua bước tạo phương án
+      const P = buildProject(o);
+      void openNewDoc(app, P, { colors: P.pal.length, clean: 1, fl: G.fl, ratio: defaultRatio(G) }, [], o.productName, t);
+      return;
+    }
+    app.setJob({ o, P: null, variants: [], regen: 0, aiNote, done: false });
     go("dang-tao");
   };
 
@@ -421,6 +435,7 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
               {([
                 ["image", t("Chụp / Tải ảnh có sẵn"), t("Ảnh áo, mảnh vải, logo, phác thảo tay. AI tách màu và dựng lưới."), <><rect key="a" x="4" y="9" width="28" height="20" rx="3" /><circle key="b" cx="18" cy="19" r="5" /><path key="c" d="M13 9l2-3h6l2 3" /></>],
                 ["lib", t("Biến tấu từ kho mẫu cũ"), t("Chọn mẫu của xưởng, gõ “đổi màu Noel”."), <><rect key="a" x="5" y="5" width="11" height="11" rx="2" /><rect key="b" x="20" y="5" width="11" height="11" rx="2" /><rect key="c" x="5" y="20" width="11" height="11" rx="2" /><rect key="d" x="20" y="20" width="11" height="11" rx="2" /></>],
+                ["plain", t("Áo trơn / tự vẽ"), t("Không có hoa văn sẵn. Mở thẳng Studio để tự vẽ."), <><rect key="a" x="7" y="6" width="22" height="24" rx="3" /><path key="b" d="M13 6c1 5 9 5 10 0" /></>],
                 ["ai", t("Mô tả để AI vẽ mới"), t("Gõ tiếng Việt, AI dựng hoa văn lặp."), <><path key="a" d="M7 29l6-2 14-14-4-4L9 23z" /><path key="b" d="M24 7l2-2 4 4-2 2" /><path key="c" d="M27 27h4M29 25v4" /></>],
               ] as const).map(([id, tt, d, svg]) => (
                 <button key={id} className="choice shape big" title={d} aria-pressed={wz.src === id} onClick={() => setWz((w) => ({ ...w, src: id, err: {} }))}>
@@ -503,7 +518,7 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
                 <label htmlFor="aiPrompt">{t("Anh/chị muốn hoa văn thế nào?")} <InfoTip text={t("Gõ tự nhiên, có dấu hay không dấu, sai chính tả hay tiếng Anh đều được: họa tiết (bông tuyết, ngôi sao, cây thông, chữ “ABC”, hoặc mẫu trong kho họa tiết của xưởng), màu (Noel, navy, nền đỏ…). Áo, mảnh, cỡ kim và số đo đã chọn ở bước 1–2.")} /></label>
                 <textarea className="input" id="aiPrompt" maxLength={500} placeholder={t("Ví dụ: {s}", { s: t("sọc ngang xanh navy viền vàng") })} value={wz.aiPrompt}
                   onChange={(e) => { const v = e.target.value; setWz((w) => ({ ...w, aiPrompt: v, aiImg: null, aiImgLabel: "", blockPick: undefined, err: {} })); }} />
-                <div className="chips">{["bông tuyết đỏ trắng kiểu Noel", "họa tiết thoi xanh navy", "sọc ngang tông biển", "chữ “AN PHAT” trên nền navy", "caro nâu đất"].map((s) => <button key={s} className="sugg" lang="vi" title={t(s)} onClick={() => setWz((w) => ({ ...w, aiPrompt: s, aiImg: null, aiImgLabel: "", blockPick: undefined, err: {} }))}>{s}</button>)}</div>
+                <div className="chips">{["bông tuyết đỏ trắng kiểu Noel", "họa tiết thoi xanh navy", "sọc ngang tông biển", "chữ “KNIT” trên nền navy", "caro nâu đất"].map((s) => <button key={s} className="sugg" lang="vi" title={t(s)} onClick={() => setWz((w) => ({ ...w, aiPrompt: s, aiImg: null, aiImgLabel: "", blockPick: undefined, err: {} }))}>{s}</button>)}</div>
                 <IntentPanel intent={ai.intent} loading={ai.loading} empty={t("Gõ mô tả hoặc bấm một gợi ý để xem AI hiểu thế nào.")} hide={["piece", "gauge", "size"]} drawn={draft ? ai.intent?.missing?.[0] : undefined} />
                 {!!ai.intent?.blocks?.length && !wz.aiImg && (
                   <div style={{ marginTop: 8 }}>
@@ -707,7 +722,7 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
         <div className="wz-foot">
           <button className="btn" onClick={cancel}>{t("Hủy")}</button><span className="sp" />
           {step > 1 && <button className="btn" onClick={() => goStep(step - 1)}><Icon n="back" />{t("Quay lại")}</button>}
-          <button className="btn primary" onClick={next}>{step === 4 ? <><Icon n="spark" />{t("Tạo 3 phương án")}</> : <>{t("Tiếp tục")}<Icon n="next" /></>}</button>
+          <button className="btn primary" onClick={next}>{step === 4 ? <><Icon n="spark" />{t("Tạo 3 phương án")}</> : step === 3 && wz.src === "plain" ? <>{t("Mở Studio để tự vẽ")}<Icon n="next" /></> : <>{t("Tiếp tục")}<Icon n="next" /></>}</button>
         </div>
       </div>
     </section>

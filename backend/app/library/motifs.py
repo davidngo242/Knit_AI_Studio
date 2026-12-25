@@ -209,6 +209,25 @@ def _seeds() -> list[dict]:
     return out
 
 
+def _soften(cells: np.ndarray, colors: list[str]) -> np.ndarray:
+    """Chỉ cho ảnh nhỏ: mũi đứng riêng giữa một mảng cùng màu (mũi đỡ sợi) vẽ nhạt đi để thấy rõ dáng hình.
+
+    Lưới dệt không đổi. Trả về bản sao của ``cells``, thêm màu pha vào cuối ``colors``.
+    """
+    a = np.array(cells, dtype=np.int16)
+    n = [np.roll(a, s, axis) for s in (1, -1) for axis in (0, 1)]
+    speck = (n[0] == n[1]) & (n[0] == n[2]) & (n[0] == n[3]) & (a != n[0])
+    out, mixed = a.copy(), {}
+    for y, x in zip(*np.nonzero(speck)):
+        pair = (min(int(a[y, x]), len(colors) - 1), min(int(n[0][y, x]), len(colors) - 1))
+        if pair not in mixed:
+            own, around = (bytes.fromhex(colors[i].lstrip("#")) for i in pair)
+            mixed[pair] = len(colors)
+            colors.append("#" + "".join(f"{round(o * 0.3 + g * 0.7):02x}" for o, g in zip(own, around)))
+        out[y, x] = mixed[pair]
+    return out
+
+
 def _thumb(rec: dict, max_side: int = 480) -> str | None:
     """Ảnh thẻ trong kho: mỗi mũi rộng 10 x cao 7 (khoảng 1,43) theo tỉ lệ mũi trên vải, như khung xem trước."""
     if not rec.get("cells"):
@@ -216,8 +235,10 @@ def _thumb(rec: dict, max_side: int = 480) -> str | None:
     w, h = rec["width"], rec["height"]
     reps_x, reps_y = max(1, min(3, 48 // max(1, w))), max(1, min(3, 48 // max(1, h)))
     tiled = np.tile(np.asarray(rec["cells"]), (reps_y, reps_x))
+    colors = list(rec["colors"])
+    tiled = _soften(tiled, colors)
     tiled = np.repeat(np.repeat(tiled, 7, axis=0), 10, axis=1)
-    png = mb.preview_png(tiled, rec["colors"], scale=1)
+    png = mb.preview_png(tiled, colors, scale=1)
     if max(tiled.shape) > max_side:  # khối lớn: thu mịn để trình duyệt không rơi mất hàng, cột mũi
         im = Image.open(io.BytesIO(png))
         im.thumbnail((max_side, max_side), Image.BOX)

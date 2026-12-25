@@ -74,12 +74,12 @@ export async function seedLibrary(gauges: Record<GaugeId, GaugeInfo>) {
   for (const s of LIB_SEEDS) {
     const pc = pieceOf(s.piece), G = gauges[s.g];
     const P = buildProject({
-      name: s.n, customer: s.k, gauge: G, piece: s.piece, wcm: pc.w, hcm: pc.h, maxColors: G.maxColors,
+      name: s.n, customer: "", gauge: G, piece: s.piece, wcm: pc.w, hcm: pc.h, maxColors: G.maxColors,
       src: { kind: "design", label: "Kho mẫu: " + MOTN[s.motif], spec: { motif: s.motif, pal: PALS[s.pal], text: s.text } },
     });
     const set = { colors: Math.min(G.colorsDefault + 1, P.pal.length, G.maxColors), clean: 3, fl: G.fl, ratio: Math.round((G.npc / G.rpc) * 100) };
-    const sedits = s.exported ? autoTuck(P, set, [], []) : [];
-    const doc: Doc = { P, set, edits: [], sedits, yarn: [], serverId: null, status: s.exported ? "Đã xuất" : "Nháp", tags: s.t };
+    const sedits = s.tuck ? autoTuck(P, set, [], []) : [];
+    const doc: Doc = { P, set, edits: [], sedits, yarn: [], serverId: null, status: "Nháp", tags: s.t };
     await saveDoc(doc, G);
   }
 }

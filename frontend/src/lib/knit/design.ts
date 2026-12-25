@@ -2,7 +2,9 @@
 import type { DesignSpec } from "./types";
 
 export function drawDesign(cv: HTMLCanvasElement, spec: DesignSpec) {
-  const x = cv.getContext("2d")!, w = cv.width, h = cv.height, P = spec.pal, u = w / (spec.wcm || 40);
+  const x = cv.getContext("2d")!, w = cv.width, h = cv.height, u = w / (spec.wcm || 40);
+  // ít hơn 4 màu (người dùng chỉ nêu 2, 3 màu): chi tiết phụ dùng lại màu hình, không chêm màu khác
+  const P = [0, 1, 2, 3].map((i) => spec.pal[i] ?? spec.pal[spec.pal.length - 1]);
   x.fillStyle = P[0]; x.fillRect(0, 0, w, h);
   if (spec.block?.once) { drawOnce(x, w, h, spec.block.cells, P); return; }
   if (spec.block) { drawBlock(x, w, h, spec.block.cells, P); return; }
@@ -112,9 +114,14 @@ function drawOnce(x: CanvasRenderingContext2D, w: number, h: number, cells: numb
 export function drawBlock(x: CanvasRenderingContext2D, w: number, h: number, cells: number[][], pal: string[], cell?: number) {
   const bw = cells[0]?.length ?? 1, bh = cells.length || 1;
   const s = cell ?? Math.max(2, Math.floor(Math.min(w / (bw * 4), h / (bh * 2.5))));
+  const at = (r: number, c: number) => cells[(r + bh) % bh][(c + bw) % bw], col = (v: number) => pal[Math.min(v, pal.length - 1)] ?? pal[0];
   for (let y = 0; y * s < h; y++) for (let c = 0; c * s < w; c++) {
-    const v = cells[y % bh][c % bw];
-    x.fillStyle = pal[Math.min(v, pal.length - 1)] ?? pal[0];
+    const v = at(y % bh, c % bw), r = y % bh, k = c % bw, around = at(r - 1, k);
+    x.fillStyle = col(v);
     x.fillRect(c * s, y * s, s, s);
+    // mũi đứng riêng giữa một mảng cùng màu (mũi đỡ sợi): vẽ nhạt đi cho rõ dáng hình, lưới dệt không đổi
+    if (v !== around && at(r + 1, k) === around && at(r, k - 1) === around && at(r, k + 1) === around) {
+      x.globalAlpha = 0.7; x.fillStyle = col(around); x.fillRect(c * s, y * s, s, s); x.globalAlpha = 1;
+    }
   }
 }

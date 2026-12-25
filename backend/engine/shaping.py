@@ -311,6 +311,8 @@ def plan_body(m: Measurements, d: Density, rules: Rules, front: bool = True, nec
     N = d.rows(m.neck_depth_front if front else m.neck_depth_back)
     if hem + A >= total:
         raise ValueError("Cao bo gấu + cao nách không nhỏ hơn dài áo")
+    if N > total:
+        raise ValueError("Sâu cổ lớn hơn dài áo")
     a0 = total - A  # hàng đầu tiên của nách
     straight = a0 - hem
 
@@ -362,9 +364,9 @@ def plan_body(m: Measurements, d: Density, rules: Rules, front: bool = True, nec
     ratio = {"round": rules.neck_shaping_ratio, "u": U_NECK_RATIO, "v": 1.0}[neck]
     nrows = max(0, round(ratio * N) - 2)
     nsch = fit_schedule(td, nrows, rules.neck_dec_step, rules.even_rows)
-    if nsch["overflow"]:
-        msgs.append(Msg("warn", "Cổ: không đủ hàng để giảm {n} kim mỗi bên; thêm độ sâu cổ hoặc tăng số kim mỗi lần.", n=td))
     nbase = n0 + (2 if rules.even_rows else 1)
+    if nsch["overflow"] and nbase + nsch["offsets"][-1][0] >= total:  # tới hàng cuối vẫn chưa đủ rộng cổ
+        msgs.append(Msg("warn", "Cổ: không đủ hàng để giảm {n} kim mỗi bên; thêm độ sâu cổ hoặc tăng số kim mỗi lần.", n=td))
     hole: list[tuple[int, int] | None] = [None] * total
     if N > 0 and Nw > 0:
         for r in range(n0, total):
@@ -586,6 +588,8 @@ def add_seam(p: Plan, seam: Seam) -> Plan:
         ks, nk, kk = ka, 0, 0
     if not (n or na or nk or ka or ks or kk):
         return p
+    if not all(p.profile):  # có hàng không còn kim nào: không có cạnh để chừa
+        raise ValueError("Số đo không khớp nhau, có hàng hết kim: kiểm lại rộng ngực, vai, cổ, bắp tay")
     H = p.total_rows
     names = [s["name"] for s in p.sections]
     curve = next(s for s in p.sections if s["name"] in ("Nách", "Mũ tay"))
@@ -676,7 +680,8 @@ def _edge_cm(x: list[int], d: Density) -> float:
 def armhole_cm(body: Plan, m: Measurements) -> float:
     """Độ dài đường nách một bên, kể cả đoạn gập ở hàng đầu nách."""
     a0 = body.total_rows - body.density.rows(m.armhole_depth)
-    end = body.total_rows - (0 if body.neck_line and not any(len(s) > 1 for s in body.profile) else body.density.rows(m.shoulder_slope))
+    sloped = any(s["name"].startswith("Vai") for s in body.sections)  # thân mở giữa không có hàng hai đoạn nên không nhìn theo hình
+    end = body.total_rows - (body.density.rows(m.shoulder_slope) if sloped else 0)
     return _edge_cm([0] + [segs[0][0] for segs in body.profile[a0:max(a0 + 1, end)]], body.density)
 
 

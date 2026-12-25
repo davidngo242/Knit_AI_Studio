@@ -351,7 +351,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
 /* Nền bày vải */
 .cad-split{flex:1;min-height:0;display:flex;position:relative}
 .scroller{flex:1;min-width:0;min-height:120px;overflow:auto;display:flex}
-.gridwrap{display:grid;grid-template-columns:44px 34px max-content 70px;grid-template-rows:24px max-content;width:max-content;flex:none;margin:auto}
+.gridwrap{display:grid;grid-template-columns:44px 52px max-content 70px;grid-template-rows:24px max-content;width:max-content;flex:none;margin:auto}
 .basic .gridwrap{display:block;padding:24px 32px}
 .basic :is(.corner,.rulerc,.rulerr,.lfh,.lfc,.funch,.funcc){display:none}
 .basic .cvx:first-child{filter:drop-shadow(0 1px 1px rgba(40,30,20,.3)) drop-shadow(0 14px 18px rgba(40,30,20,.2))}

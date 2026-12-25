@@ -286,3 +286,31 @@ def test_api_seam_is_opt_in():
     half = get(ask | seam | {"half": True})["pieces"]["f"]
     assert half["widest"] == 120 and half["finished"]["w"] == 118
     assert "error" in get(ask | {"seam": {"side": 9}})["pieces"]["f"]
+
+
+def test_open_front_armhole_stops_at_the_shoulder():
+    m, d, rules = Measurements(), Density(28, 40), Rules()
+    whole = plan_body(m, d, rules)
+    assert armhole_cm(half_body(whole), m) == armhole_cm(whole, m)
+
+
+@pytest.mark.parametrize(("depth", "warned"), [(2.0, False), (0.8, True)])
+def test_neck_warns_only_when_the_width_is_not_reached(depth, warned):
+    m = Measurements(neck_width=19, neck_depth_back=depth)
+    p = plan_body(m, Density(28, 40), Rules(), front=False)
+    _, a, b = p.neck_line[-1]
+    assert (b - a < p.density.needles(m.neck_width)) is warned
+    assert any(x.level == "warn" and x.msg.startswith("Cổ:") for x in p.messages) is warned
+
+
+@pytest.mark.parametrize("it", [
+    {"kind": "back", "preset_id": "7G", "measurements": {"chest_width": 3, "cap_height": 1}},
+    {"kind": "front", "preset_id": "12G", "neck": "u", "measurements": {"neck_width": 60, "neck_depth_front": 180}},
+    {"kind": "front", "preset_id": "12G", "neck": "v", "measurements": {"chest_width": 42, "shoulder_width": 96, "armhole_depth": 49}},
+    {"kind": "sleeve", "preset_id": "7G", "measurements": {"upper_arm_width": 1, "cap_height": 1}},
+])
+def test_api_odd_sizes_give_an_answer_not_a_crash(it):
+    r = client.post("/api/shaping/pieces", json={"items": [{"id": "x", "seam": {}, **it}]})
+    assert r.status_code == 200
+    piece = r.json()["pieces"]["x"]
+    assert "error" in piece or piece["total_rows"] > 0

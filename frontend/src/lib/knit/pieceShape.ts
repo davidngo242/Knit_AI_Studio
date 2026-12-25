@@ -21,7 +21,7 @@ export function shapeReq(kit: Kit | null, prod: ProductDef, pt: PartDef, body: G
   const front = prod.parts.find((p) => p.id === "front");
   const isFront = pt.id === "front", isBack = pt.id === "back";
   if (isFront || isBack) {
-    const half = isFront && prod.id === "cardigan", k = half ? 2 : 1;
+    const half = isFront && !!pt.half, k = half ? 2 : 1;
     const m: Record<string, number> = { chest_width: w * k, body_length: h, hem_height: HEM_CM, shoulder_width: (v(pt, "sh") ?? w * 0.8) * k };
     const ah = v(front ?? pt, "ah"), nw = v(front ?? pt, "nw"), nd = v(pt, "nd");
     if (ah !== undefined) m.armhole_depth = ah;

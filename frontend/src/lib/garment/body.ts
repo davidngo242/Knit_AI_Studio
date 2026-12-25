@@ -1,5 +1,6 @@
 /* Ma nơ canh nam, nữ size S–XL. Đơn vị cm, y hướng lên, y = 0 ở chân cổ (điểm vai trong).
    Nguồn số đo và phần nào còn ước lượng: docs/ky-thuat/17-ao-3d.md mục 2. */
+import { STANDARDS, type StdId } from "./standards";
 import type { BodySize, Person, Sex } from "./types";
 
 export const BODY_SIZES = ["S", "M", "L", "XL"] as const;
@@ -18,13 +19,6 @@ export const STD_BODIES: Record<Sex, Record<string, BodySize>> = {
   },
 };
 
-/** Số xưởng tự sửa ở Cài đặt, chỉ các ô đã nhập; dùng cho size "Phổ thông". */
-export type BodyTable = Record<Sex, Record<string, Partial<BodySize>>>;
-const withTable = (t?: BodyTable) => Object.fromEntries((["nu", "nam"] as const).map((x) => [x, Object.fromEntries(BODY_SIZES.map((s) => [s, { ...STD_BODIES[x][s], ...t?.[x]?.[s] }]))])) as Record<Sex, Record<string, BodySize>>;
-/** Bảng size người đang dùng: bảng chuẩn đè số của xưởng. Dáng gốc và số đo "Theo người" vẫn tính từ bảng chuẩn. */
-export let BODIES = withTable();
-export function setBodies(t: BodyTable) { BODIES = withTable(t); }
-
 /** Khoảng nhận số đo riêng (cm): người lớn. Ngoài khoảng này hình dựng ra không còn ra dáng người. */
 export const LIMITS: Record<keyof BodySize, [min: number, max: number]> = { height: [140, 205], chest: [70, 140], waist: [52, 140], hip: [72, 150], back: [32, 52], shoulder: [32, 58], neck: [28, 54], arm: [18, 48], wrist: [12, 24], armLen: [42, 72] };
 const inside = (k: keyof BodySize, v: number) => Math.min(LIMITS[k][1], Math.max(LIMITS[k][0], v));
@@ -42,11 +36,29 @@ export function personSize(sex: Sex, p: Person["size"]): BodySize {
   }
   return out;
 }
+/** Chuẩn đang chọn và số xưởng tự sửa (chỉ các ô đã nhập), lưu riêng cho từng chuẩn. */
+export type BodyEdits = Record<Sex, Record<string, Partial<BodySize>>>;
+export type BodyTable = { std: StdId } & Record<StdId, BodyEdits>;
+/** Số của một chuẩn: đủ 10 số; `from` là các số nguồn có (số còn lại do app suy ra). */
+export function standardSize(std: StdId, sex: Sex, s: string): { size: BodySize; from: Set<keyof BodySize> } {
+  const rows = STANDARDS[std].rows, i = BODY_SIZES.indexOf(s as (typeof BODY_SIZES)[number]), vn = STD_BODIES[sex][s];
+  if (!rows) return { size: vn, from: new Set((Object.keys(LIMITS) as (keyof BodySize)[]).filter((k) => k !== "wrist")) };
+  const got = rows[sex][i], from = new Set(Object.keys(got) as (keyof BodySize)[]);
+  // Nguồn Nhật không có nam XL: ngoại suy một bước 8 cm ngực như từ S tới L
+  const basis = from.size ? got : { chest: rows[sex][i - 1].chest! + 8, waist: rows[sex][i - 1].waist! + 9, height: rows[sex][i - 1].height };
+  return { size: { ...personSize(sex, { height: vn.height, ...basis }), ...basis } as BodySize, from };
+}
+const withTable = (t?: BodyTable) => Object.fromEntries((["nu", "nam"] as const).map((x) => [x, Object.fromEntries(BODY_SIZES.map((s) => [s, { ...standardSize(t?.std ?? "vn", x, s).size, ...t?.[t.std]?.[x]?.[s] }]))])) as Record<Sex, Record<string, BodySize>>;
+/** Số "Phổ thông" đang dùng cho dáng ma nơ canh. Dáng gốc, số đo "Tùy chỉnh" và cách chọn size áo vẫn theo bảng Việt Nam. */
+export let BODIES = withTable();
+export let BODY_STD: StdId = "vn";
+export function setBodies(t: BodyTable) { BODIES = withTable(t); BODY_STD = t.std; }
+
 /** Số đo của người mặc áo này. */
 export const sizeOf = (g: { sex: Sex; body: string; person?: Person }): BodySize => (g.person ? personSize(g.sex, g.person.size) : BODIES[g.sex][g.body] ?? BODIES[g.sex].M);
 /** Size phổ thông gần người này nhất, theo số lớn hơn giữa vòng ngực và vòng mông. */
 export function nearSize(sex: Sex, b: BodySize): string {
-  const at = (k: "chest" | "hip") => { const i = BODY_SIZES.findIndex((s, j) => j + 1 === BODY_SIZES.length || b[k] <= (BODIES[sex][s][k] + BODIES[sex][BODY_SIZES[j + 1]][k]) / 2); return i; };
+  const at = (k: "chest" | "hip") => { const i = BODY_SIZES.findIndex((s, j) => j + 1 === BODY_SIZES.length || b[k] <= (STD_BODIES[sex][s][k] + STD_BODIES[sex][BODY_SIZES[j + 1]][k]) / 2); return i; };
   return BODY_SIZES[Math.max(at("chest"), at("hip"))];
 }
 

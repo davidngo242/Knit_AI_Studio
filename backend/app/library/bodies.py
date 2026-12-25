@@ -1,4 +1,4 @@
-"""Số đo ma nơ canh do xưởng sửa (cm), lưu trong thư mục thư viện để các máy dùng chung. Chỉ lưu các ô đã nhập."""
+"""Chuẩn ma nơ canh đang chọn và số xưởng tự sửa (cm), lưu trong thư mục thư viện để các máy dùng chung."""
 
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ from app import db
 
 FILE = "body-table.json"
 SEXES = ("nu", "nam")
+STANDARDS = ("vn", "eu", "jp")  # số của từng chuẩn nằm ở frontend/src/lib/garment/standards.ts
 SIZES = ("S", "M", "L", "XL")
 # Trùng LIMITS ở frontend/src/lib/garment/body.ts
 LIMITS = {
@@ -23,17 +24,21 @@ def _clean(raw: object) -> dict:
         got = obj.get(key) if isinstance(obj, dict) else None
         return got if isinstance(got, dict) else {}
 
-    return {
-        sex: {
-            size: {
-                k: float(v)
-                for k, v in pick(pick(raw, sex), size).items()
-                if k in LIMITS and isinstance(v, (int, float)) and LIMITS[k][0] <= v <= LIMITS[k][1]
+    def edits(table: object) -> dict:
+        return {
+            sex: {
+                size: {
+                    k: float(v)
+                    for k, v in pick(pick(table, sex), size).items()
+                    if k in LIMITS and isinstance(v, (int, float)) and LIMITS[k][0] <= v <= LIMITS[k][1]
+                }
+                for size in SIZES
             }
-            for size in SIZES
+            for sex in SEXES
         }
-        for sex in SEXES
-    }
+
+    std = raw.get("std") if isinstance(raw, dict) else None
+    return {"std": std if std in STANDARDS else STANDARDS[0], **{c: edits(pick(raw, c)) for c in STANDARDS}}
 
 
 def load() -> dict:

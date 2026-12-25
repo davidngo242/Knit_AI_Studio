@@ -21,7 +21,7 @@ Bản 1.0, 25/12/2026. David: phân tích và xử lý bài dệt là phần qua
 | Nách | mỗi bên 2 nấc, mỗi nấc 10 hoặc 12 kim, cách 22–26 hàng | thân cả 12 mẫu; một thân có nấc cách 12–16 hàng |
 | Từ nách lên vai | đi thẳng, rồi khoảng 41–51 hàng cuối tăng lại 20–36 kim mỗi bên | thân cả 12 mẫu |
 | Tay | tăng 1 kim, cách 4–24 hàng, thường 8–12 | 12 mẫu |
-| Mũ tay | nấc 4–8 kim, thường 8, cách 16–28 hàng | 12 mẫu |
+| Mũ tay | nấc 4–8 kim, thường 8, cách 16–30 hàng | 12 mẫu |
 | Bo gấu 1×1 | thân 61 hàng (có 64, 77), tay 27–29 hoặc 61 hàng | 12 mẫu |
 | Khổ rộng nhất | thân 332, tay 256, cổ 488 kim | |
 

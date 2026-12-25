@@ -202,6 +202,7 @@ def _pattern_base(text: str, base_motif: str | None, whole: bool = False) -> Des
         out = _frame_only(phrases.prepare(text))
         if re.search(r"(?<!\w)(?:cho (?:chị|anh|em|mình|cô|tui)|làm(?: gấp)?|đặt|may|dệt)\s+(?:\w+\s+){0,2}(?:cái\s+)?(?:áo|khăn|mũ)(?!\w)", text, re.I):
             out.asks = ["Dệt hình gì, nền màu gì?"]  # có đặt hàng mà chưa nói hoa văn
+        out.asks = phrases.understand(text)[1].asks or out.asks  # "làm y như cái hôm trước": cái nào?
         return out
     text, said = phrases.understand(text, whole)
     if said.active and base_motif is None:

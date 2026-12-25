@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Chấm bộ 260 câu khó (``cau_kho.json``) cho bước Mô tả hoa văn, bộ luật + kho họa tiết, không model.
+"""Chấm bộ 610 câu khó (``cau_kho.json``) cho bước Mô tả hoa văn, bộ luật + kho họa tiết, không model.
 
 Câu do Claude viết theo cách thợ và khách hay nói, không phải câu thu từ người thật. Mỗi nhóm A đến O 14 câu chia
 sẵn theo mã băm của câu: 8 câu phần ``sua`` (được xem lỗi để sửa), 6 câu phần ``giu`` (chỉ chấm, mặc định
@@ -21,10 +21,13 @@ Kỹ thuật dệt (nhóm T; ``sk2``, ``sk3`` là hai nửa của một bộ, ``
 so với ``knit``; ``loi`` là đúng tập cảnh báo theo ``presets/check_rules.json`` và ngưỡng ở ``presets/machines.json``, thiếu
 hay thừa một cảnh báo đều là sai. Hai phần này không chấm ``bang``, ``so_mau`` vì người viết câu không được đưa hai ô đó.
 
+Câu còn sai mang ô ``con_sai``: ``luat`` (thêm luật chung thì đọc được), ``app`` (app chưa có hình hay kiểu dệt đó), ``model`` (phải
+hiểu nghĩa, tính toán hay biết chuyện đời, để dành thử model trên máy). ``pytest`` bắt mọi câu không mang ô này phải đạt.
+
 Bố cục (``vi_tri``, ``co_hinh``, ``so_hinh`` của hình chính) chấm cột riêng, không tính vào Đạt. Phần ``sk1`` đến ``sk4`` là
 câu siêu khó, do người viết không được xem code hay luật; điểm để riêng, không cộng với các phần khác.
 
-    backend/.venv/bin/python scripts/eval/cau_kho_eval_run.py [--phan sua|giu|moi] [--chi-tiet-giu] [--md FILE]
+    backend/.venv/bin/python scripts/eval/cau_kho_eval_run.py [--phan sua|giu|moi|l2|sk1..sk4] [--chi-tiet-giu] [--md FILE]
 
 Không import script vào app, không thêm vào CI.
 """

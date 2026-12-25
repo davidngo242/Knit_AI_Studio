@@ -80,7 +80,7 @@ def test_text_to_knit(text, said):
 
 
 def test_hard_sentences_do_not_slip():
-    """Bộ 260 câu khó (scripts/eval/cau_kho.json) đang đạt hết; sửa luật mà tụt thì xem lại câu nào hỏng."""
+    """Bộ câu khó (scripts/eval/cau_kho.json): mọi câu không mang ``con_sai`` phải đạt, 260 câu đầu không câu nào được mang."""
     import importlib.util
     import json
     from pathlib import Path
@@ -92,5 +92,7 @@ def test_hard_sentences_do_not_slip():
     from app.ai import rules
     from app.search.text import fold_words
     rows = json.loads((folder / "cau_kho.json").read_text(encoding="utf-8"))
-    bad = [(d["ma"], d["cau"], b) for d in rows if (b := ev.judge(d["mong"], service.parse(d["cau"]), rules, fold_words))]
+    assert not [d["ma"] for d in rows if d["phan"] in ("sua", "giu", "moi") and "con_sai" in d]
+    bad = [(d["ma"], d["cau"], b) for d in rows if "con_sai" not in d
+           and (b := ev.judge(d["mong"], service.parse(d["cau"]), rules, fold_words, d["phan"] in ("sk2", "sk3", "sk4")))]
     assert not bad

@@ -6,7 +6,7 @@ Tài liệu thiết kế, **chưa có code**. Cập nhật 25/12/2026, đối ch
 > - Claude trên máy anh gọi được 11 công cụ của KnitAI: xem, thử trên bản sao, gửi đề xuất. Không có công cụ ghi, xóa, xuất file, ký mục Vàng, đổi ngưỡng hay mật độ.
 > - Đề xuất hiện trong app, tô sẵn chỗ sẽ đổi. Người bấm **Nhận** thì mẫu mới đổi. Hoàn tác được ngay, và sau khi đóng app vẫn quay về được.
 > - Mẫu của khách bị chặn ở máy chủ, không dựa vào việc AI có nghe lời hay không. Cách suy ra "mẫu khách" hiện nay còn sót (mục 5.1), phải sửa trước khi nối.
-> - Còn 4 câu chờ David (mục 13), mỗi câu có đề xuất.
+> - David chốt 4 điểm còn mở ngày 25/12 (mục 13). Không còn câu nào chặn việc bắt đầu.
 
 ## 1. Đã chốt gì
 
@@ -21,6 +21,7 @@ Tài liệu thiết kế, **chưa có code**. Cập nhật 25/12/2026, đối ch
 | Chừa chỗ trong `program.json` | Đã code. Thiết kế này dùng `rev`, `edits[].by`, `edits[].proposal`, `share.external_ai`, `locks` | A5 23/12 (7), `docs/ky-thuat/03` mục 2.9 |
 | MCP chỉ đọc và tra 3 thư viện (14/12) | Một nửa: phần đọc và tra vẫn đúng, "chỉ đọc" thay bằng xem, thử, đề xuất | A5 14/12 |
 | Train model chỉ trên máy xưởng; mẫu thật chỉ lên Drive của xưởng | Có, tài liệu này không đụng tới | A5 14/12 |
+| Mẫu chưa chọn thì đóng với AI bên ngoài; Nhận là lưu luôn; `.DAT` cũ ký Vàng lúc Nhận; Claude Code và Antigravity chỉ nối thư viện thử | Có, chi tiết ở mục 13 | A5 25/12 |
 | Mọi tính năng Bộ não thử trên tab Bộ não AI của Dash Knit trước | Có, là việc đầu tiên ở mục 12 | David 20/12 |
 
 **Ngoài phạm vi:** ghi `.DAT` hay `.000` từ AI, xóa mẫu, đổi cài đặt, dùng qua mạng, nhiều người dùng, tinh chỉnh model.
@@ -116,7 +117,7 @@ Khi nhận, mỗi lệnh thành một mục trong `edits[]` của `program.json`
 
 ### 4.3 Nhận làm gì
 
-Theo đề xuất ở câu 2 mục 13, bấm Nhận là lưu luôn, trong một lần khóa ghi (`db.program_lock`):
+Bấm Nhận là lưu luôn (mục 13, điểm 2), trong một lần khóa ghi (`db.program_lock`):
 
 1. Đang có phần sửa dở thì lưu phần đó trước, thành một lần lưu riêng. Nút ghi rõ "Nhận và lưu, kèm phần anh đang sửa".
 2. Chép `pattern.json` và `program.json` hiện tại vào `versions/` (một áo khoảng 28–68 KB).
@@ -152,7 +153,7 @@ Hàm có sẵn: `program.external_ai_allowed`. Người dùng đã chọn thì t
 - **Studio để ô khách hàng là "không bắt buộc".** Quên ghi là mẫu mở.
 - **Tên khách hay nằm trong tên mẫu**, hàm không nhìn tới.
 
-Đề xuất (câu 1 mục 13): mẫu nào chưa chọn thì **đóng**. Người dùng bấm một lần "Mẫu của xưởng, cho Claude xem" thì ghi `share.external_ai: true`. Công cụ của AI không bật được công tắc này. Mẫu có tên khách hoặc từ `.DAT` vẫn bật riêng được như đã duyệt, app hỏi lại một câu trước khi bật.
+David chốt 25/12 (mục 13, điểm 1): mẫu nào chưa chọn thì **đóng**. Người dùng bấm một lần "Mẫu của xưởng, cho Claude xem" thì ghi `share.external_ai: true`. Công cụ của AI không bật được công tắc này. Mẫu có tên khách hoặc từ `.DAT` vẫn bật riêng được như đã duyệt, app hỏi lại một câu trước khi bật.
 
 Mẫu khách thì dùng bộ luật tích hợp, và model trên máy khi đạt 4 ngưỡng ở SPEC-BONAO-01 mục 2.6.
 
@@ -165,7 +166,7 @@ Mẫu khách thì dùng bộ luật tích hợp, và model trên máy khi đạt
 | Thư mục `.context/` của thư viện lẫn vào `search_knowledge` | Lời gọi từ ngoài chỉ tìm trong tài liệu của repo |
 | Câu báo lỗi chứa tên hoa văn | Chỉ trả cho mẫu đang mở quyền |
 | Ô Nhờ AI trong app khi chọn Gemini hay Claude API | Hôm nay `POST /api/commands/plan` gửi câu gõ, tên màu, khổ và vùng ra ngoài mà không biết mẫu của ai. Phải gửi kèm mã mẫu và áp cùng luật |
-| **AI có quyền đọc file hoặc chạy lệnh trên máy** (Claude Code, Antigravity) | **MCP không chặn được**: nó đọc thẳng thư mục thư viện, `customer/`, hoặc tự gọi API. Chỉ dùng với thư viện thử (câu 4 mục 13) |
+| **AI có quyền đọc file hoặc chạy lệnh trên máy** (Claude Code, Antigravity) | **MCP không chặn được**: nó đọc thẳng thư mục thư viện, `customer/`, hoặc tự gọi API. Chỉ dùng với thư viện thử (mục 13, điểm 4) |
 
 ### 5.3 Mức quyền của cầu nối
 
@@ -192,7 +193,7 @@ Một bộ luật: `presets/check_rules.json`, `engine/rules.py`. AI thấy đú
 |---|---|---|---|
 | Đỏ mới | báo cho AI để tự sửa | **chưa nhận được**, nút khóa kèm lý do | không xuất |
 | Đỏ có từ trước | ghi "đã có từ trước" | nhận được | không xuất |
-| Vàng mới | báo | nhận được | người ký tên và lý do |
+| Vàng mới | báo | nhận được; riêng `.DAT` cũ phải ký ngay | người ký tên và lý do |
 | Vàng đã ký mà nội dung đổi | báo "chữ ký của … hết hiệu lực" | nhận được | ký lại |
 | Tin | đếm số | nhận được | – |
 
@@ -200,7 +201,7 @@ Một bộ luật: `presets/check_rules.json`, `engine/rules.py`. AI thấy đú
 - **Chữ ký tự hết hiệu lực** khi số trong câu báo đổi (`rules.finding_key`), nên đề xuất của AI không dùng ké được chữ ký cũ.
 - **AI không ký được:** không có công cụ ký, kết quả trả về không có `key`, và `sign` không nằm trong khuôn lệnh.
 - **AI không nới luật được:** `check_pattern` bỏ tham số ghi đè ngưỡng của bản cũ, để AI không báo "đạt" với ngưỡng tự đặt.
-- **`.DAT` cũ:** code hiện nay bắt ký mục Vàng ngay lúc lưu bản mới (`dat_items._signed`), khác thiết kế 23/12 là ký khi xuất. Xem câu 3 mục 13.
+- **`.DAT` cũ:** code hiện nay bắt ký mục Vàng ngay lúc lưu bản mới (`dat_items._signed`), khác thiết kế 23/12 là ký khi xuất. David chốt giữ như code: bấm Nhận thì hiện ô ký, ký xong mới lưu (mục 13, điểm 3).
 
 ## 7. Nhãn tin cậy
 
@@ -299,14 +300,16 @@ Mỗi dòng một PR, bắt đầu sau G1.
 
 Khác thứ tự 23/12 một chỗ: cầu nối (7) làm ngay sau Studio, không chờ Áo 3D và `.DAT` cũ (8), vì không phụ thuộc hai màn đó mà lại cho câu gõ thật sớm hơn. PR 1 và 2 không chờ gì ở G1, làm sớm được nếu David muốn.
 
-## 13. Câu chờ David
+## 13. David chốt 25/12/2026
 
-| # | Câu | Đề xuất | Nếu chọn khác |
+David trả lời 17:52: "ok. các việc ổn", đồng ý cả 4 đề xuất.
+
+| # | Câu | Chốt | Vì sao |
 |---|---|---|---|
-| 1 | Mẫu chưa ghi là của ai thì Claude có được xem không? | **Không**, tới khi bấm một lần "Mẫu của xưởng, cho Claude xem" | Mở sẵn như 23/12: đỡ một lần bấm, nhưng áo 3D làm cho khách và mẫu quên ghi tên khách sẽ ra ngoài máy |
-| 2 | Bấm Nhận có lưu luôn không? | **Có.** Bản trước vẫn giữ. Claude chỉ thấy bản đã lưu, nên không lưu thì câu sửa tiếp theo chạy trên bản cũ | Không lưu: giống các nút khác trong Studio, nhưng phải nhớ bấm Lưu trước khi nhờ Claude tiếp |
-| 3 | `.DAT` cũ có mục Vàng thì ký lúc Nhận hay lúc xuất? | **Lúc Nhận**, giữ như code đang chạy, vì mỗi bản lưu là một file có thể mang đi dệt | Lúc xuất: giống Studio, nhưng phải thêm bước chặn cho bản lưu chưa ký |
-| 4 | Claude Code và Antigravity được nối vào thư viện nào? | **Chỉ thư viện thử**, vì hai công cụ này đọc được file trên máy, MCP không chặn nổi. Mẫu thật thì dùng Claude Desktop | Nối thư viện thật: tiện hơn, nhưng mẫu khách trong cùng thư mục không còn được bảo vệ |
+| 1 | Mẫu chưa ghi là của ai thì Claude có được xem không? | **Không**, tới khi bấm một lần "Mẫu của xưởng, cho Claude xem". Đổi cách mở sẵn của 23/12 | Áo 3D làm cho khách và mẫu quên ghi tên khách sẽ ra ngoài máy |
+| 2 | Bấm Nhận có lưu luôn không? | **Có**, bản trước vẫn giữ | Claude chỉ thấy bản đã lưu, không lưu thì câu sửa tiếp theo chạy trên bản cũ |
+| 3 | `.DAT` cũ có mục Vàng thì ký lúc nào? | **Lúc Nhận**, như code đang chạy | Mỗi bản lưu là một file có thể mang đi dệt |
+| 4 | Claude Code và Antigravity nối vào thư viện nào? | **Chỉ thư viện thử**. Mẫu thật dùng Claude Desktop | Hai công cụ này đọc được file trên máy, MCP không chặn nổi |
 
 **Chưa rõ, không chặn việc bắt đầu:** cầu nối trên Windows và Claude Desktop thật (PR 7); PC xưởng chạy được model nào (x38); bộ nhớ lỗi dệt ai ghi, vì kết quả dệt đã ghi được vào nhật ký từ 23/12 nhưng chưa có công cụ cho AI đọc.
 
@@ -318,7 +321,7 @@ Khác thứ tự 23/12 một chỗ: cầu nối (7) làm ngay sau Studio, không
 | `check_pattern` | `POST /api/grid/check`, cho ghi đè ngưỡng | `POST …/program/check`, không ghi đè | Đường cũ kiểm trên lưới, không thấy lỗi chỉ có ở file xuất (cò, khe cổ, kéo cò) |
 | `propose_changes` | gửi lại danh sách lệnh | gửi `preview_id` | Khai báo giảm từ 20 KB còn 15 KB; không gửi được thứ chưa thử |
 | `/api/tools` | app và cầu nối dùng chung, cầu nối tự mang nhãn bên ngoài | luôn là bên ngoài | Quên gắn nhãn thì đóng, không phải mở |
-| Mẫu chưa chọn quyền | mở nếu không có tên khách | đóng (chờ câu 1) | Áo 3D không có ô khách hàng |
+| Mẫu chưa chọn quyền | mở nếu không có tên khách | đóng (David 25/12) | Áo 3D không có ô khách hàng |
 | Mức quyền | `read`, `dry_run`, `propose` | `read`, `propose` | Chạy thử không ghi gì |
 | Gói cài | `requirements-ai.txt` | `requirements-mcp.txt` | Máy chỉ cần MCP không phải cài thư viện Claude API |
 

@@ -12,7 +12,7 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, Field, ValidationError, create_model
 
-from app.ai import freeform, phrases, providers, rules
+from app.ai import freeform, knit, phrases, providers, reader, rules
 from app.library import motifs
 from app.ai.intent import (
     MOTIF_LABEL,
@@ -21,6 +21,7 @@ from app.ai.intent import (
     Advice,
     DesignIntent,
     ExplainRequest,
+    ExtraMotif,
     Piece,
     Understood,
 )
@@ -165,10 +166,35 @@ def _frame_only(text: str) -> DesignIntent:
 
 
 def _rule_base(text: str, base_motif: str | None) -> DesignIntent:
-    """Phần bộ luật hiểu, sau khi đưa câu nói đời thường về từ bộ luật biết (``phrases.prepare``)."""
+    """Phần bộ luật hiểu: kỹ thuật dệt đọc trước (``knit``), phần còn lại của câu đọc hình và màu."""
+    if base_motif is not None:
+        return _pattern_base(text, base_motif)
+    spec, rest, more = knit.read(text)
+    if not more["hits"]:
+        out = _pattern_base(text, None)
+        out.gauge = more["gauge"] or out.gauge
+        return out
+    out = _pattern_base(rest, None, whole=True) if rest.strip() else DesignIntent(colors=list(rules.PALETTES["navy"][1]))
+    gauge = more["gauge"] or out.gauge
+    out.gauge, out.knit, out.n_colors = gauge, spec, None if spec.mau_hang else out.n_colors
+    size = rules.parse(phrases.prepare(text))
+    out.width_cm, out.height_cm = (None, None) if spec.co else (size.width_cm, size.height_cm)
+    if spec.co and 5 <= spec.co[0] <= 90 and 3 <= spec.co[1] <= 90:
+        out.width_cm, out.height_cm = spec.co
+    out.warnings, asks = knit.warn(spec, gauge, more, text)
+    out.asks = [*asks, *(a for a in out.asks if a not in asks and not a.startswith("Dệt hình gì"))]
+    if gauge and not any(u.field == "gauge" for u in out.understood):
+        out.understood.append(Understood(field="gauge", label=f"Cỡ kim {gauge}", source=""))
+    return out
+
+
+def _pattern_base(text: str, base_motif: str | None, whole: bool = False) -> DesignIntent:
+    """Phần hình và màu, sau khi đưa câu nói đời thường về từ bộ luật biết (``phrases.prepare``)."""
     if base_motif is None and phrases.off_topic(text):
         return _frame_only(phrases.prepare(text))
-    text = phrases.prepare(text)
+    text, said = phrases.understand(text, whole)
+    if said.active and base_motif is None:
+        return _asks(_figure_colour(said.main or text, _from_reading(text, said)), said)
     base = freeform.enrich(text, rules.parse(text, base_motif), base_motif)
     if base_motif is None:
         if base.motif == "text" and not base.text and not base.block_id:
@@ -176,8 +202,77 @@ def _rule_base(text: str, base_motif: str | None) -> DesignIntent:
             base = freeform._confidence(base)
         elif not base.text:
             base = _icon_subject(text, base)
-        base = _figure_colour(text, base)
+        guessed = any(u.field == "motif" and "(sửa lỗi gõ)" in u.label for u in base.understood)  # kho đoán gần đúng trong câu dài
+        if guessed and said.main:
+            base.motif, base.motif_found, base.block_id, base.blocks, base.missing, base.unknown = "diamond", False, None, [], [], []
+            base.understood = [u for u in base.understood if u.field != "motif"]
+        if said.main and not base.motif_found and not base.missing and not base.text:
+            found = _from_reading("", said)  # "áo đen gấu trắng": bộ luật bỏ sót hình, đọc cả câu thì thấy
+            for k in ("motif", "motif_found", "block_id", "blocks", "trust_label", "missing"):
+                setattr(base, k, getattr(found, k))
+            base.unknown = list(dict.fromkeys([*base.unknown, *found.unknown]))
+            base.understood += [u for u in found.understood if u.field == "motif"]
+            base = freeform._confidence(base)
+        base = _figure_colour(text, _add_extras(base, said))
+        base = _asks(base, said)
     return base
+
+
+def _add_extras(it: DesignIntent, said: reader.Reading) -> DesignIntent:
+    """Hình phụ đọc được từ cả câu mà bộ luật chưa báo: ghi vào ``extras`` và ``unknown`` (lưới chưa vẽ)."""
+    if not (it.motif_found or it.missing):
+        return it
+    known = [freeform.fold(x) for x in [*it.missing, *it.unknown, *(u.source for u in it.understood if u.field in ("motif", "text"))]]
+    if it.block_id and (rec := motifs.get(it.block_id)):
+        known += [freeform.fold(a) for a in motifs.expand_aliases(rec["name"], rec.get("aliases", []))]
+    if it.motif_found:
+        known += [freeform.fold(w) for w, m in rules.MOTIF_WORDS if m == it.motif]
+    for e in [*([reader.Extra(said.main)] if said.main else []), *said.extras]:
+        f = freeform.fold(e.name)
+        if any(f" {f} " in f" {k} " or k and f" {k} " in f" {f} " for k in known) or it.text and freeform.fold(it.text) in f:
+            continue
+        it.unknown.append(e.name)
+        it.extras.append(ExtraMotif(name=e.name, place=e.place))  # type: ignore[arg-type]
+    return freeform._confidence(it)
+
+
+def _from_reading(text: str, said: reader.Reading) -> DesignIntent:
+    """Lời nhắn nhiều vế: màu, mảnh, kim, khổ lấy từ câu viết gọn; hình chính lấy đúng tên đã chọn."""
+    out = rules.parse(text)
+    out.understood = [u for u in out.understood if u.field != "motif"]
+    out.motif, out.motif_found, out.unknown = "snow" if out.palette_id == "noel" else "diamond", False, []
+    name = said.main or ""
+    if name and name in said.quoted:
+        out.motif, out.motif_found, out.text = "text", True, name[:rules.MAX_TEXT].upper()
+        out.understood.append(Understood(field="text", label=f"Chữ “{out.text}”", source=name))
+    elif name:
+        want = freeform.fold(name)
+        engine = next((m for w, m in rules.MOTIF_WORDS if m != "text" and freeform.fold(w) == want), None)
+        hits = motifs.search(name, k=5, min_score=freeform.AUTO, semantic=False)
+        rec = next(((h, r) for h, r in hits if r.get("cells")
+                    and want in {freeform.fold(a) for a in motifs.expand_aliases(r["name"], r.get("aliases", []))}), None)
+        if rec:
+            hit, block = rec
+            out.block_id, out.motif_found, out.trust_label = block["id"], True, block.get("label")
+            out.blocks = [freeform._match(hit, block, out.gauge or "12G")]
+            out.understood.append(Understood(field="motif", label=f"Họa tiết kho: {block['name']}", source=name))
+        elif engine:
+            out.motif, out.motif_found = engine, True  # type: ignore[assignment]
+            out.understood.append(Understood(field="motif", label=MOTIF_LABEL[engine], source=name))
+        else:
+            out.unknown, out.missing = [name], [name]
+    out.unknown += [e.name for e in said.extras]
+    out.extras = [ExtraMotif(name=e.name, place=e.place) for e in said.extras]  # type: ignore[arg-type]
+    return freeform._confidence(out)
+
+
+def _asks(it: DesignIntent, said: reader.Reading) -> DesignIntent:
+    """Chỗ đặt, cỡ, số hình và các câu cần hỏi lại."""
+    it.place, it.motif_size, it.motif_cm, it.motif_count = said.place, said.size, said.cm, said.count  # type: ignore[assignment]
+    it.asks = list(said.asks)
+    if said.vague and not it.motif_found and set(it.missing) <= {"con vật"}:
+        it.asks.append(said.vague)
+    return it
 
 
 def parse(text: str, base_motif: str | None = None, provider: str | None = None) -> DesignIntent:

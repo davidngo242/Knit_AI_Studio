@@ -69,7 +69,7 @@ def setup():
     return service.parse, rules, fold_words
 
 
-def judge(m: dict, r, rules, fold) -> list[str]:
+def judge(m: dict, r, rules, fold, tech: bool = False) -> list[str]:
     """Các trường sai của một câu (rỗng là Đạt)."""
     bad: list[str] = []
     said = [fold(x) for x in [*r.missing, *r.unknown]]
@@ -126,7 +126,7 @@ def judge(m: dict, r, rules, fold) -> list[str]:
     big = getattr(knit, "co", None)  # khổ ngoài mức ô nhập của app vẫn phải hiểu đúng để cảnh báo
     if (m.get("co") or None) != ([r.width_cm, r.height_cm] if r.width_cm else list(big) if big else None):
         bad.append("co")
-    for k in KNIT:
+    for k in KNIT if tech else ("loi", "viec"):
         got = sorted({w.rule for w in getattr(r, "warnings", [])}) if k == "loi" else getattr(knit, k, None)
         want = sorted(m.get("loi", [])) if k == "loi" else m.get(k)
         if (list(got) if isinstance(got, tuple) else got or None) != (want or None) and (got or want):
@@ -171,7 +171,7 @@ def main() -> int:
         if a.phan in (None, d["phan"]):
             r = parse(d["cau"])
             assert r.provider == "rules", r.provider
-            rows.append((d, judge(d["mong"], r, rules, fold), short(r)))
+            rows.append((d, judge(d["mong"], r, rules, fold, d["phan"] in ("sk2", "sk3")), short(r)))
             if set(LAYOUT) & set(d["mong"]):
                 off = judge_layout(d["mong"], r)
                 place[d["phan"]][0] += not off

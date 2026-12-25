@@ -16,7 +16,7 @@ import re
 import unicodedata
 from functools import lru_cache
 
-from app.ai import rules
+from app.ai import reader, rules
 
 # ---------------- bảng từ ----------------
 
@@ -36,6 +36,11 @@ COLOR_PHRASES: dict[str, str] = {
     "đỏ sẫm": "đỏ đô", "đỏ đậm": "đỏ đô", "đỏ thẫm": "đỏ đô", "đỏ tươi": "đỏ", "đỏ cờ": "đỏ", "đỏ gạch": "đỏ",
     "màu gạch": "màu đỏ", "hồng cánh sen": "hồng", "màu cánh sen": "màu hồng", "hồng sen": "hồng", "hồng phấn": "hồng",
     "hồng đào": "hồng", "hồng đất": "hồng", "da cam": "cam", "cam đất": "cam", "cam cháy": "cam",
+    # tả màu bằng vật quen
+    "lá chuối non": "xanh lá", "lá mạ non": "xanh lá", "màu lá cây": "màu xanh lá", "da trời": "xanh dương", "màu trời": "màu xanh dương",
+    "nước biển": "xanh dương", "trời khuya": "xanh navy", "trời đêm": "xanh navy", "bạc hà": "xanh ngọc", "màu rêu": "màu xanh rêu", "màu ngọc": "màu xanh ngọc",
+    "rượu vang": "đỏ đô", "tro bếp": "xám", "xi măng": "xám", "màu đất": "màu nâu", "màu nghệ": "màu vàng", "nghệ tươi": "vàng", "màu mơ": "màu cam",
+    "cam mật ong": "cam", "màu mật ong": "màu vàng", "mật ong": "vàng", "màu gỗ": "màu nâu", "màu kem": "màu kem", "màu cỏ": "màu xanh lá", "màu lúa chín": "màu vàng",
     # vàng, nâu, be, kem
     "vàng mù tạt": "vàng", "màu mù tạt": "màu vàng", "vàng nghệ": "vàng", "vàng chanh": "vàng", "vàng mỡ gà": "vàng",
     "vàng đồng": "vàng", "vàng cát": "be", "nâu da bò": "nâu", "màu da bò": "màu nâu", "nâu cánh gián": "nâu",
@@ -59,7 +64,7 @@ COLOR_PHRASES: dict[str, str] = {
 # Cách gọi khác của hình mảnh → từ bộ luật biết
 PIECE_PHRASES: dict[str, str] = {
     "cổ chữ v": "cổ v", "cổ chữ u": "cổ u", "cổ bẻ": "cổ polo", "cổ trụ": "cổ polo",
-    "bo lai tay": "bo tay", "bo lai": "bo gấu", "lai áo": "gấu áo", "ống tay áo": "tay áo", "ống tay": "tay áo",
+    "đầu tay": "tay áo", "bo lai tay": "bo tay", "bo lai": "bo gấu", "lai áo": "gấu áo", "ống tay áo": "tay áo", "ống tay": "tay áo",
     "cánh tay áo": "tay áo", "măng séc": "bo tay", "măng sét": "bo tay", "manchette": "bo tay",
     "mặt lưng áo": "thân sau", "mặt lưng": "thân sau", "sau lưng": "thân sau", "lưng áo": "thân sau", "giữa lưng": "thân sau",
     "ngực áo": "thân trước", "mặt trước áo": "thân trước", "mặt sau áo": "thân sau",
@@ -73,6 +78,8 @@ ABBREV = {"tt": "thân trước", "ts": "thân sau", "bc": "bo cổ"}
 _FIXABLE = ("áo len nền cổ sọc đỏ đen trắng vàng xám hồng nâu quàng khăn tuyết trám thỏ mèo vuông trước tròn chấm bông trái ngang gấu nẹp thân "
             "sát nách").split()
 REAL_WORDS = frozenset("""
+thò thỏa thoả thóc thòi thói thơm vườn vuốt trầu chọ đỏng
+
 nên nén nến nện kể kê kế kệ ké kè cô có cò cỏ cố cờ cỡ cớ cơ cọ cỏ cồ sóc sốc sộc đó đo độ đồ đổ đỗ đô dò dỗ dở dơ do đơ đờ đỡ dọ
 đến đèn đền đén trang tráng trạng tràng trăng vâng vắng vang vẳng váng vãng xạm xăm xâm xẩm hông hỏng họng hóng hống hổng nấu nẫu náu
 quảng quãng quăng quặng quang quẳng khán khản khẩn khan khàn khấn tuyệt trạm trảm trầm trâm trăm thơ thô thọ thờ thợ thở thổ mẹo méo
@@ -182,7 +189,7 @@ _STOP = r"(?=\s*(?:[,.;:!?\n]|$|(?<!\w)(?:mà|nhưng|chỉ|chứ|thay bằng|đ�
 _NEG = (r"(?<!\w)(?:"
         r"(?:chứ\s+)?(?:không|khong|ko|kg|hông|hổng|chẳng|chả)\s+(?:phải(?:\s+là)?|lấy|dùng|cần|muốn|thích|làm|có|in|dệt|để|xài|ưa|chọn|kèm|thêm)(?!\w)"
         r"|(?:chứ\s+)?(?:không|khong|ko|hông|hổng)(?=\s+(?:màu|nền|hình|họa tiết|hoạ tiết|hoa văn|chữ|logo|viền|sọc|caro|CW))"
-        r"|đừng(?:\s+(?:có|làm|dùng|lấy|cho|in|dệt|để|xài|thêm))*(?!\w)|khỏi(?:\s+(?:cần|làm|in|dệt))?(?!\w)"
+        r"|đừng(?:\s+(?:có|làm|dùng|lấy|cho|in|dệt|để|xài|thêm|nhầm(?:\s+(?:ra|sang|thành))?|lộn(?:\s+(?:ra|sang|thành))?|mang))*(?!\w)|khỏi(?:\s+(?:cần|làm|in|dệt))?(?!\w)"
         r"|trừ(?=\s+(?:màu|CW))|tránh(?!\w)|thay vì(?!\w)|thay cho(?!\w)|instead of|without|not|no(?=\s+\w)|don'?t(?:\s+\w+)?"
         r")(?:\s+(?!(?:mà|nhưng|chỉ|chứ|thay bằng|đổi thành|but|only)(?!\w))[^\s,.;:!?]+)+?" + _STOP)
 _NEG_FLAT = _NEG.replace("|kg|hông|hổng|chẳng|chả)", ")").replace("|hông|hổng)", ")").replace(r"|khỏi(?:\s+(?:cần|làm|in|dệt))?(?!\w)", "").replace(
@@ -270,6 +277,7 @@ _GROUND = [
     (r"(?<!\w)trên(?:\s+(?:một|cái|chiếc|áo|khăn|mũ|nón|vải|thân|len|nền|màu))*\s+(?=CW)", "nền "),
     (r"(?<!\w)on(?:\s+(?:a|an|the))?\s+(CW)(?:\s+(?:background|base|ground))?", r"nền \1"),
     (r"(?<!\w)(CW)\s+(?:background|base|ground)(?!\w)", r"nền \1"),
+    (r"(?<!\w)(CW)\s+nền(?=\s*(?:[,.;]|$))", r"nền \1"),
     (rf"(?<!\w)(CW)\s+(?=(?:{_GARMENT_EN})(?!\w))", r"nền \1 "),
 ]
 
@@ -279,6 +287,18 @@ _EN_PLURAL = r"(?<!\w)(star|heart|flower|tree|cat|dog|bird|cross(?=es)|stripe|ch
 # Các bước viết lại, theo thứ tự: (cho loại câu nào, tên bảng hoặc mẫu, chữ thay). Tab Bộ não AI trên Dash Knit
 # chạy đúng danh sách này (scripts/dash/page/export_brain_data.py xuất ra), nên thêm bước ở đây là đủ.
 STEPS: list[tuple[tuple[bool, ...], str, str | None]] = [
+    # tiếng địa phương, viết tắt khi nhắn tin
+    (_BOTH, r"(?<!\w)(?:hok|hk|hem|hăm|hong|kô|k)(?=\s+(?:phải|pải|lấy|có|cần|thích|muốn|dùng|làm|cho)(?!\w))", "không"),
+    (_FLAT, r"(?<!\w)be\s+(?=(?:ti|xiu|nho)(?!\w))", ""),
+    (_BOTH, r"(?<!\w)pải(?!\w)", "phải"), (_BOTH, r"(?<!\w)mún(?!\w)", "muốn"), (_ACC, r"(?<!\w)(?:mần|lm)(?!\w)", "làm"),
+    (_ACC, r"(?<!\w)con tru(?!\w)|(?<!\w)tru(?=\s+(?:chớ|chứ|đen))", "con trâu"), (_ACC, r"(?<!\w)chớ(?=\s+không)", "chứ"),
+    (_BOTH, r"(?<!\w)(?:gòi|gồi)(?!\w)", "rồi"),
+    (_BOTH, r"(?<!\w)(?:background|base|ground)\s+(?:(?:color|màu|là)\s+)*(?=(?:beige|cream|white|black|red|navy|grey|gray|brown|pink|green|blue|yellow|orange|purple)(?!\w))", "nền "),
+    # hình tả bằng lời: vuông đứng bằng góc là thoi, đường gấp khúc là zigzag
+    (_BOTH, r"(?<!\w)(?:hình\s+)?(?:ô\s+)?vuông(?:\s+\w+){0,3}\s+(?:xoay chéo|xoay nghiêng|đứng bằng (?:một\s+)?góc|dựng góc)(?!\w)", "quả trám"),
+    (_BOTH, r"(?<!\w)(?:đường|nét|vạch)(?:\s+\w+){0,2}\s+(?:gấp khúc|răng cưa|lên xuống như răng cưa)(?:(?:\s+\w+){0,3}\s+răng cưa)?(?!\w)", "zigzag"),
+    (_ACC, r"(?<!\w)(?<!thước )kẻ(?=\s+(?:(?:\w+\s+){0,3})?(?:CW|màu|đậm|nhạt|to|nhỏ))(?!\s+(?:ô|ca|caro|dọc|chéo|ngang|sọc|viền|vuông))", "sọc"),
+    (_ACC, r"(?<!\w)đầu tay áo(?!\w)", "bo tay"),
     (_ACC, r"(?<!\w)kẽ(?=\s+(?:sọc|ngang|dọc|ô|ca))", "kẻ"),  # "xen kẽ" thì đúng rồi
     (_BOTH, "@abbrev", None),
     (_BOTH, r"(?<!\w)ghi\s+(?=(?:chữ|tên|dòng|số|câu)(?!\w))", ""),  # "ghi chữ" là viết, không phải màu ghi
@@ -306,8 +326,11 @@ STEPS: list[tuple[tuple[bool, ...], str, str | None]] = [
 ]
 
 
-def _run(s: str, accented: bool) -> str:
-    for modes, step, new in STEPS:
+_AT = next(i for i, (_, step, _) in enumerate(STEPS) if step == "@corrections")  # chỗ chen reader.read vào
+
+
+def _run(s: str, accented: bool, steps: list | None = None) -> str:
+    for modes, step, new in STEPS if steps is None else steps:
         if accented not in modes:
             continue
         if step == "@corrections":
@@ -322,8 +345,8 @@ def _run(s: str, accented: bool) -> str:
 
 
 _QUOTE = "[\"“”'‘’«](.+?)[\"“”'‘’»]"
-_TITLE = rf"(?<=chữ |tên |ogo |chu |ten )(?![VU](?!\w))[{rules.UPPER}][\w&.]*(?: [{rules.UPPER}0-9][\w&.]*)*"  # "chữ Hà Nội 1954"
-_CAPS = rf"(?<!\w)(?!(?:KHÔNG|KHONG|KO|ĐỪNG|NOT|NO|GG|CM)(?!\w))[{rules.UPPER}]{{2,}}(?!\w)"
+_TITLE = rf"(?<=chữ |tên |ogo |chu |ten )(?![VU](?!\w))[{rules.UPPER}][\w&]*(?:\.\w+)*(?: [{rules.UPPER}0-9][\w&]*(?:\.\w+)*)*"  # "chữ Hà Nội 1954"
+_CAPS = rf"(?<!\w)(?!(?:KHÔNG|KHONG|KO|ĐỪNG|NOT|NO|GG|CM|NM|QC|KCS|OK|HD|SL|VIP|ASAP|PO|MS|DAT|BMP|KP)(?!\w))[{rules.UPPER}]{{2,}}(?!\w)(?: (?:[{rules.UPPER}]{{2,}}|\d+[{rules.UPPER}]?)(?!\w)(?!\s*(?:màu|mau|cm|cái|x\d|%)))*"
 
 
 def _mask(raw: str) -> tuple[str, list[str]]:
@@ -347,15 +370,32 @@ def _unmask(s: str, kept: list[str]) -> str:
     return s
 
 
-def prepare(text: str) -> str:
-    """Câu đã viết lại bằng từ bộ luật hiểu. Câu bộ luật vốn hiểu được thì giữ nguyên."""
+def understand(text: str, whole: bool = False) -> tuple[str, "reader.Reading"]:
+    """Câu đã viết lại bằng từ bộ luật hiểu, và những gì đọc được từ cả lời nhắn (hình chính, chỗ đặt, chỗ cần hỏi).
+
+    ``whole``: câu kỹ thuật dệt, luôn đọc theo ý đã tách, không cho kho hình đoán gần đúng."""
     raw = unicodedata.normalize("NFC", text)
     accented = bool(rules.VN_MARKS.search(raw.lower()))
     s, kept = _mask(raw)
     if len(kept) > 0xFF:
-        return raw
-    s = _run(_typos(s, accented), accented)
-    return " ".join(_unmask(s, kept).split()) or raw
+        return raw, reader.Reading(raw)
+    s = _run(_typos(s, accented), accented, STEPS[:_AT])
+    got = reader.read(s, accented, kept, whole)
+    if got.main:
+        got.main = _unmask(got.main, kept)
+    for e in got.extras:
+        e.name = f"chữ {_unmask(e.name, kept)}" if e.name != _unmask(e.name, kept) else e.name
+    got.quoted = [re.sub("[\"“”'‘’«»]", "", k).strip() for k in kept]
+    if got.main in kept:
+        got.main = got.quoted[kept.index(got.main)]
+    got.asks = [_unmask(a, kept) for a in got.asks]
+    s = _run(got.text if got.active else s, accented, STEPS[_AT:])
+    return " ".join(_unmask(s, kept).split()) or ("" if got.active else raw), got
+
+
+def prepare(text: str) -> str:
+    """Câu đã viết lại bằng từ bộ luật hiểu. Câu bộ luật vốn hiểu được thì giữ nguyên."""
+    return understand(text)[0] or text
 
 
 # ---------------- câu không xin hoa văn ----------------
@@ -367,7 +407,7 @@ _ASK_FLAT = (r"(?<!\w)(?:bi loi|bi hong|bi rot|bi xoan|gay kim|kim gay|dut soi|r
 _BROKEN = (r"(?<!\w)(?:bị\s+(?:lỗi|rớt|đứt|gãy|xoắn|hỏng|kẹt|tuột|co|nhăn|thủng|lệch|móc|bung)|do đâu|làm sao|tại sao|vì sao"
            r"|bi (?:loi|rot|dut|gay|xoan|hong|ket|tuot|thung|lech))(?!\w)")
 _WANT = r"(?<!\w)(?:muốn|cần|thích|đặt|vẽ|thiết kế|làm (?:cho|giúp|được)|hình|họa tiết|nền)(?!\w)"
-_DESIGN = r"(?<!\w)(?:(?<!màn )hình(?!\s+như)|họa tiết|hoạ tiết|hoa văn|nền|màu|chữ|logo|pattern|background|sọc|kẻ|caro|ca rô|zigzag|bông tuyết|trái tim|ngôi sao)(?!\w)"
+_DESIGN = r"(?<!\w)(?:(?<!màn )hình(?!\s+như)|tông|cái gì|họa tiết|hoạ tiết|hoa văn|nền|màu|chữ|logo|pattern|background|sọc|kẻ|caro|ca rô|zigzag|bông tuyết|trái tim|ngôi sao)(?!\w)"
 
 
 def off_topic(text: str) -> bool:

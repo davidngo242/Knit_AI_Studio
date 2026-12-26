@@ -4,7 +4,7 @@ import { checkGrid } from "./checks";
 import { pieceOf } from "./constants";
 import { neckCutsOf } from "./neckCut";
 import { densityOf, pinned } from "./pins";
-import { looseRib, seamNote } from "./seam";
+import { looseRib, seamNote, turnNote } from "./seam";
 import type { Doc, GaugeInfo, GridResult, Project } from "./types";
 
 /** Mật độ của mẫu để in lên phiếu. */
@@ -25,6 +25,6 @@ export function packageOfDoc(doc: Pick<Doc, "P" | "set" | "yarn">, g: GridResult
     ...o, name: P.name, customer: P.customer, piece: pieceOf(P.piece).n, gauge: P.gauge, density: sheetDensity(P, now),
     wcm: P.wcm, hcm: P.hcm, grid: g.m, stitches: g.S, base_stitches: g.U, back: set.back ?? "float", palette: P.pal.slice(0, k), color_names: P.names.slice(0, k),
     yarn_codes: Array.from({ length: k }, (_, i) => yarn[i] ?? ""), float_limit: set.fl, float_count: g.list.length,
-    warnings: [...(allow ? [allow] : []), ...warns.map((w) => `${w.t}: ${w.d}`)].slice(0, 20), origin: P.origin.slice(0, 300), ...neckCutIn(P),
+    warnings: [allow, turnNote(req)].filter(Boolean).concat(warns.map((w) => `${w.t}: ${w.d}`)).slice(0, 20), origin: P.origin.slice(0, 300), ...neckCutIn(P),
   };
 }

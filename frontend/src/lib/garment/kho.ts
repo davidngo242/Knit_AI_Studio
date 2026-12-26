@@ -8,7 +8,7 @@ import { putPattern } from "@/lib/knit/keep";
 import { pinned, withOldPins } from "@/lib/knit/pins";
 import type { Doc, GaugeId, GaugeInfo } from "@/lib/knit/types";
 import { keyOf } from "./bridge";
-import { fabricsOf, type Fabric } from "./fabric";
+import { fabricsOf, isPiece, type Fabric } from "./fabric";
 import { motifOf, newId, packRows, YARNS } from "./garment";
 import { specOf } from "./link";
 import { loadSet, neckOf, type PieceSet } from "./pieces";
@@ -42,7 +42,7 @@ export function garmentInput(g: Garment, set: PieceSet, thumb: string): ProjectI
     needles: o.widest, rows: o.total_rows, status: "Nháp", tags: ["Áo 3D", `Size ${g.size}`], origin: "Áo 3D", thumb, data: { v: 1, garment: strip(g) },
   };
 }
-/** Lưu áo và hồ sơ bài dệt đủ 5 mảnh: đè bản đã lưu, hoặc tạo mẫu mới nếu chưa có hay mẫu cũ đã bị xóa. `now` = hồ sơ máy hiện tại;
+/** Lưu áo và hồ sơ bài dệt đủ các mảnh: đè bản đã lưu, hoặc tạo mẫu mới nếu chưa có hay mẫu cũ đã bị xóa. `now` = hồ sơ máy hiện tại;
  *  `parts` = các mảnh đã tính bằng tiếng Việt, nếu có sẵn. Áo đã bị lưu ở nơi khác thì báo StaleError, không ghi gì. */
 export async function saveGarment(g: Garment, set: PieceSet, spec: GarmentSpec, now: GaugeInfo, thumb: string, given?: Fabric[]): Promise<Garment> {
   const named = nameNew(g), parts = named === g && given ? given : fabricsOf(named, set, spec, now); // đổi tên thì tên mảnh cũng đổi
@@ -57,10 +57,11 @@ export async function saveGarment(g: Garment, set: PieceSet, spec: GarmentSpec, 
 export function garmentEdits(g: Garment, parts: Fabric[], was: unknown) {
   const old = (was as { garment?: Garment } | null)?.garment;
   return parts.flatMap((f) => {
-    if (f.key === "collar") return [];
-    const { P } = f.doc, a = old?.stitch?.[f.key], same = a && old!.size === g.size && old!.gauge === g.gauge && (!g.stitch?.[f.key] || a.key === g.stitch[f.key]!.key);
+    const { key } = f;
+    if (!isPiece(key)) return []; // bo một màu, không sửa tay ở áo 3D
+    const { P } = f.doc, a = old?.stitch?.[key], same = a && old!.size === g.size && old!.gauge === g.gauge && (!g.stitch?.[key] || a.key === g.stitch[key]!.key);
     const now = handOf([], f.doc.sedits, P.pal), before = same ? handOf([], a.sedits, P.pal) : NO_HAND;
-    return PARTS.filter(([, key]) => key === f.key).flatMap(([id]) => handEdits(P, now, before, id, g.size));
+    return PARTS.filter(([, k]) => k === key).flatMap(([id]) => handEdits(P, now, before, id, g.size));
   });
 }
 /** Áo từ nháp của bản app cũ: ghi số cũ, áo đã lưu thì vẫn là đã lưu. */

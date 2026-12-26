@@ -2,6 +2,7 @@
    Số gợi ý là bộ luật tạm, chờ bảng size của xưởng; chỉ dùng để dựng khổ lưới mảnh vẽ trước.
    Bảng size chính thức và mật độ nằm ở màn Tính dáng & nhảy size; lịch tăng giảm mũi ở Studio, bước Bố trí, tab Mảnh. */
 import { PRODUCTS, pieceOf, type PartDef, type ProductDef } from "./constants";
+import type { RibWay, Trim } from "./seam";
 import type { GaugeId } from "./types";
 
 export const SIZES = ["S", "M", "L", "XL"] as const;
@@ -9,7 +10,7 @@ export const SIZES = ["S", "M", "L", "XL"] as const;
 export const BASE_SIZE = 1;
 
 /** Trạng thái bộ mảnh: mảnh ẩn, dòng đang sửa tay, số sửa tay theo khóa "mảnh.số đo.size". */
-export interface Kit { prod: string; hidden: Record<string, boolean>; edit: Record<string, boolean>; ov: Record<string, number>; /** Bo tay, bo gấu dệt rời rồi ráp; thiếu = dệt liền với tay, thân. */ apart?: boolean }
+export interface Kit { prod: string; hidden: Record<string, boolean>; edit: Record<string, boolean>; ov: Record<string, number>; /** Cách làm bo gấu, bo tay; thiếu = dệt liền. */ ribs?: Partial<Record<Trim, RibWay>>; /** Nháp trước 26/12/2026: cả hai chỗ dệt rời. */ apart?: boolean }
 export const freshKit = (prod: string): Kit => ({ prod, hidden: {}, edit: {}, ov: {} });
 
 /** Một số đo: khóa, tên, số gợi ý ở size gốc, gia số mỗi size. */
@@ -49,13 +50,14 @@ export function measValue(ov: Record<string, number>, pt: PartDef, m: Meas, i: n
   return r1((base ?? m.b) + m.g * (i - BASE_SIZE));
 }
 
-/** Áo này có chọn được bo liền hay bo rời không. */
-export const hasTrim = (prod: ProductDef): boolean => prod.parts.some((pt) => pt.trim);
-/** Mảnh của bộ theo kiểu bo đang chọn. Mỗi áo một kiểu: dệt liền thì không có bo tay, bo gấu rời. */
-export const kitPartsOf = (kit: Kit | null, prod: ProductDef): PartDef[] => prod.parts.filter((pt) => !pt.trim || !!kit?.apart);
+/** Các chỗ chọn được cách làm bo của áo này; bo cổ, khăn không có. */
+export const trimsOf = (prod: ProductDef): Trim[] => (["hem", "cuff"] as const).filter((k) => prod.parts.some((pt) => pt.trim === k));
+export const kitRib = (kit: Kit | null, trim: Trim): RibWay => kit?.ribs?.[trim] ?? (kit?.apart ? "apart" : "join");
+/** Mảnh của bộ theo cách làm bo đang chọn: chỉ dệt rời mới có mảnh bo. */
+export const kitPartsOf = (kit: Kit | null, prod: ProductDef): PartDef[] => prod.parts.filter((pt) => !pt.trim || kitRib(kit, pt.trim) === "apart");
 export const visibleParts = (kit: Kit | null, prod: ProductDef): PartDef[] => kitPartsOf(kit, prod).filter((pt) => !kit?.hidden[pt.id]);
 /** Cao bo dệt rời thay cho bo liền, cm; null = bo dệt liền. */
-export function apartRib(kit: Kit | null, prod: ProductDef, trim: "hem" | "cuff", i: number, half = false): number | null {
+export function apartRib(kit: Kit | null, prod: ProductDef, trim: Trim, i: number, half = false): number | null {
   const pt = visibleParts(kit, prod).find((p) => p.trim === trim && !!p.half === half), m = pt && measOf(pt).find((x) => x.k === "h");
   return pt && m ? measValue(kit?.ov ?? {}, pt, m, i) : null;
 }

@@ -20,11 +20,11 @@ import { fillPins, pinned } from "@/lib/knit/pins";
 import { BODY_SIZES } from "@/lib/garment/body";
 import { neckText } from "@/lib/knit/checks";
 import { BUILTIN, dropBelowNeck, fitOf, neckLoss } from "@/lib/garment/garment";
-import { collarDoc, inspect, pieceDoc, type Fabric } from "@/lib/garment/fabric";
+import { docOf, inspect, partsOf, type Fabric } from "@/lib/garment/fabric";
 import { copyGarment, garmentName, isSaved, saveGarment } from "@/lib/garment/kho";
 import { isSynced, openWorn, specOf } from "@/lib/garment/link";
 import { claimProject } from "@/lib/knit/lock";
-import { KEYS, NECK_STYLES, kindOf, loadSet, neckOf, type PieceSet } from "@/lib/garment/pieces";
+import { NECK_STYLES, kindOf, loadSet, neckOf, type PieceSet } from "@/lib/garment/pieces";
 import { DRAWN, colorsOf, drawn, freshQuick, pictureOf, place, quickStarted, reach, readSaid, recolor, wearPalette, withNeckKind, type Quick, type QuickStep, type Unsaved } from "@/lib/garment/quick";
 import { mergeParts, tally } from "@/lib/garment/verdict";
 import type { Garment, GarmentSpec, Item, Sex, VecMotif } from "@/lib/garment/types";
@@ -120,10 +120,10 @@ function Flow({ q, g, setQ, want }: { q: Quick; /** Áo kèm mật độ của h
     const G = gauges[g.gauge], { set, spec } = loaded;
     const run = async () => {
       const parts: Fabric[] = [];
-      for (const k of [...KEYS, "collar" as const]) {
+      for (const k of partsOf(set)) {
         await new Promise((r) => setTimeout(r)); // nhường màn hình giữa hai mảnh
         if (off) return;
-        const d = k === "collar" ? collarDoc(g, set, G, t) : pieceDoc(g, k, spec, set, G, null, t);
+        const d = docOf(g, k, spec, set, G, t);
         if (d) parts.push(inspect(k, d, G, t));
       }
       if (!off) setFound({ g, parts });

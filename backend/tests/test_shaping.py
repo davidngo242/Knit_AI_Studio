@@ -350,3 +350,24 @@ def test_api_collar_follows_the_neckline_and_reports_bodies():
     wide = [{**x, "measurements": {**x.get("measurements", {}), "neck_width": 22}} for x in (f, b)]
     r2 = client.post("/api/shaping/pieces", json={"items": [{**collar, "around": wide}]}).json()
     assert r2["pieces"]["neck.1"]["width_cm"] > r["pieces"]["neck.1"]["width_cm"]
+
+
+def test_api_low_edge_without_joined_rib():
+    """Bo rời chừa phần ráp, không bo thêm phần gập; bỏ phần đó đi thì mảnh đúng chiều dài đã nhập."""
+    seam = {"side": 0.5, "armhole": 0.5, "shoulder": 0.5, "neck": 0.5}
+    for kind, high, long in (("front", "hem_height", 56), ("sleeve", "cuff_height", 38)):
+        key = "body_length" if kind == "front" else "sleeve_length"
+        base = {"id": "p", "kind": kind, "preset_id": "12G", "measurements": {high: 0, key: long}}
+        low = lambda **x: client.post("/api/shaping/pieces", json={"items": [{**base, **x}]}).json()["pieces"]["p"]  # noqa: E731
+        bare, apart, none, raw_none = low(), low(seam=seam), low(seam=seam, turn_cm=2), low(turn_cm=2)
+        assert "finished" not in bare
+        d = apart["density"]["courses"] / 10
+        assert abs(apart["finished"]["bottom"] - 0.5 * d) <= 1
+        assert abs(none["finished"]["bottom"] - 2 * d) <= 1
+        for p in (apart, none):
+            assert p["finished"]["h"] - p["finished"]["bottom"] == bare["total_rows"]
+        assert raw_none["total_rows"] - raw_none["finished"]["bottom"] == bare["total_rows"]
+        assert any("gập vào trong" in m["text"] for m in none["messages"])
+        assert not any("gập vào trong" in m["text"] for m in apart["messages"])
+        joined = client.post("/api/shaping/pieces", json={"items": [{**base, "measurements": {}, "turn_cm": 2}]}).json()["pieces"]["p"]
+        assert "finished" not in joined  # có bo liền thì không gập

@@ -9,6 +9,7 @@ import InfoTip from "./InfoTip";
 import { GapFigure, RepIcon, SpotIcon, type Gap } from "./MotifFigures";
 import MotifShelf from "./MotifShelf";
 import ParamField from "./ParamField";
+import { ribWayOf } from "@/lib/knit/seam";
 import { useLang } from "@/lib/i18n";
 import { MOTIF_MAX, MOTIF_MIN, renderMotif, resize, withAnchor } from "@/lib/knit/motif";
 import { adviceFor, canSplit, clashes, hemDrawn, mergeMotifs, onHem, placeAt, quickSpots, setRep, splitMotif } from "@/lib/knit/layout";
@@ -149,7 +150,7 @@ export default function MotifPanel({ P, G, k, online, sel, onSelect, change, pre
           <ul className="cfg" style={{ marginTop: 6 }}>
             <li><span className="k">{t("Nền")}</span><span className="v">{colN(L.bg)}</span></li>
             {L.bands.map((b, i) => <li key={i}><span className="k">{t("Sọc {c}", { c: colN(b.col) })}</span><span className="v mono">{t("hàng {s}", { s: b.r0 === b.r1 ? String(rowNo(P, b.r0)) : `${rowNo(P, b.r1)}–${rowNo(P, b.r0)}` })}</span></li>)}
-            <li><span className="k">{t("Bo")}</span><span className="v">{P.rib === "full" ? t("Bo 1×1 cả dải") : P.rib === "hem" ? (P.ribN ? t("Bo gấu, {n} hàng", { n: P.ribN }) : t("Bo dệt rời")) : t("Bo mép trên, dưới")}</span></li>
+            <li><span className="k">{t("Bo")}</span><span className="v">{P.rib === "full" ? t("Bo 1×1 cả dải") : P.rib === "hem" ? (P.ribN ? t("Bo gấu, {n} hàng", { n: P.ribN }) : t(ribWayOf(P.shape?.parts.find((x) => x.id === P.shape!.part)?.reqs[P.shape!.size]) === "none" ? "Không bo, gập mép" : "Bo dệt rời")) : t("Bo mép trên, dưới")}</span></li>
           </ul>
         </details>}
       </section>}

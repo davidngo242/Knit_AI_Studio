@@ -17,8 +17,23 @@ const sewn = (r: ShapeReq) => r.kind !== "band" || !!r.seam;
 /** Ghi phần chừa cho mọi mảnh may, mọi size, để các cạnh ráp vẫn khớp nhau. */
 export const seamParts = (parts: KitPart[], seam: Seam): KitPart[] => parts.map((p) => ({ ...p, reqs: p.reqs.map((r) => (sewn(r) ? { ...r, seam } : r)) }));
 
-/** Thân, tay không có bo liền. */
-export const looseRib = (r?: ShapeReq): boolean => r?.measurements?.hem_height === 0 || r?.measurements?.cuff_height === 0;
+/** Bo gấu, bo tay của áo: dệt liền với thân, tay; mảnh rời may ráp vào; hoặc không bo, mép gập vào trong. */
+export type RibWay = "join" | "apart" | "none";
+export type Trim = "hem" | "cuff";
+export const RIB_WAYS: [RibWay, string][] = [["join", "Dệt liền"], ["apart", "Dệt rời"], ["none", "Không bo"]];
+export const TRIM_NAME: Record<Trim, string> = { hem: "Bo gấu", cuff: "Bo tay" };
+export const RIB_TIP = "Dệt liền: bo nằm ngay trên thân, tay, như các mẫu của xưởng. Dệt rời: bo là mảnh riêng may ráp vào. Không bo: dệt trơn, thêm 2 cm gập vào trong rồi may để mép không cuốn (số tạm). Kiểu nào thì tổng dài áo và tay cũng giữ nguyên.";
+/** Phần gấu, cửa tay gập vào trong khi không có bo, cm (số tạm, chờ xưởng). Mép dệt trơn để hở sẽ cuốn. */
+export const TURN_CM = 2;
+/** Cách làm bo ghi trong số đo của một mảnh thân hoặc tay. */
+export function ribWayOf(r?: ShapeReq): RibWay {
+  const h = r?.kind === "sleeve" ? r.measurements?.cuff_height : r?.measurements?.hem_height;
+  return h !== 0 ? "join" : r!.turn_cm ? "none" : "apart";
+}
+/** Thân, tay ráp với bo rời. */
+export const looseRib = (r?: ShapeReq): boolean => ribWayOf(r) === "apart";
+/** Ghi chú trên phiếu cho mảnh không bo; "" = mảnh có bo. */
+export const turnNote = (r?: ShapeReq): string => (ribWayOf(r) === "none" ? `Không bo: gập ${vn(r!.turn_cm!)} cm mép dưới vào trong rồi may, để mép không cuốn. Số tạm, chờ xưởng.` : "");
 const vn = (v: number) => String(v).replace(".", ",");
 /** Ghi chú trên phiếu cho thợ; "" = không chừa, không bù. */
 export function seamNote(s: Seam | undefined, kind: ShapeReq["kind"], /** Bo tay, bo gấu dệt rời: mép dưới cũng là cạnh ráp. */ loose = false): string {

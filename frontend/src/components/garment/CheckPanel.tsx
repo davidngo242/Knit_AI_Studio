@@ -1,17 +1,18 @@
 "use client";
 
-/* Kiểm cả áo: cùng bộ kiểm với Studio, chạy cho ba mảnh và bo cổ. Bấm một lỗi thì áo xoay tới đúng chỗ. */
+/* Kiểm cả áo: cùng bộ kiểm với Studio, chạy cho mọi mảnh dệt. Bấm một lỗi thì áo xoay tới đúng chỗ. */
 import { useState, type ReactNode } from "react";
 import Icon from "../Icon";
 import { useT } from "@/lib/i18n";
 import InfoTip from "../InfoTip";
-import type { Fabric, Finding, PartKey } from "@/lib/garment/fabric";
+import { isPiece, type Fabric, type Finding, type PartKey } from "@/lib/garment/fabric";
 import { PIECE_NAME } from "@/lib/garment/pieces";
 import type { PieceKey } from "@/lib/garment/types";
 import { causesOf, tally, type Cause } from "@/lib/garment/verdict";
 import { PLAIN_AWAY } from "@/lib/knit/plain";
+import { TRIM_NAME } from "@/lib/knit/seam";
 
-export const partName = (k: PartKey) => (k === "collar" ? "Bo cổ" : PIECE_NAME[k]);
+export const partName = (k: PartKey) => (isPiece(k) ? PIECE_NAME[k] : k === "collar" ? "Bo cổ" : TRIM_NAME[k]);
 export default function CheckPanel({ parts, fresh, unknown, tuck, onTuck, onGo, onDrop, onNeck, children }: { /** Số đo xem thêm. */ children?: ReactNode; parts: Fabric[] | null; /** Đã có kết quả của máy chủ cho đúng áo đang xem. */ fresh: boolean; /** Máy chủ không kiểm được: không được ghi Đạt. */ unknown: boolean; tuck: boolean; onTuck: (on: boolean) => void; onGo: (piece: PieceKey, r: number, c: number) => void; onDrop: (piece: PieceKey) => void; /** Dời hình bị cổ cắt xuống dưới cổ. */ onNeck: () => void }) {
   const t = useT();
   const [open, setOpen] = useState<boolean | null>(null); // null = tự mở khi có mục cần xem
@@ -29,7 +30,7 @@ export default function CheckPanel({ parts, fresh, unknown, tuck, onTuck, onGo, 
     const head = <b>{c.t}: {c.at.map(({ key }) => t(partName(key))).join(", ")}</b>;
     return <div className={"row0 " + c.l}>{head}
       {plain ? <span>{t(plain)} <InfoTip text={said.join(" ")} /></span> : same ? <span>{c.at[0].f.d}</span> : said.map((s) => <span key={s}>{s}</span>)}
-      {c.at.some(({ key, f }) => key !== "collar" && f.at.length) && <div className="a3-where">{c.at.map(({ key, f }) => key !== "collar" && f.at.length > 0 && (
+      {c.at.some(({ key, f }) => isPiece(key) && f.at.length) && <div className="a3-where">{c.at.map(({ key, f }) => isPiece(key) && f.at.length > 0 && (
         <button key={key} type="button" className="btn sm" title={where(c.id + key, f.at.length)} onClick={() => go(key, f, c.id + key)}><Icon n="search" size={14} />{t(partName(key))}{last?.id === c.id + key && f.at.length > 1 && ` ${last.i % f.at.length + 1}/${f.at.length}`}</button>))}</div>}
     </div>;
   };

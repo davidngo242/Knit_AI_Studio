@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useLayoutEffect, useRef } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Icon from "./Icon";
 
 // Logo chính thức (chữ K + ngôi sao AI); ảnh tĩnh nhỏ nên dùng <img> thường
@@ -88,6 +88,14 @@ function Shell() {
   useEffect(() => { if (route === "ao-3d") try { window.localStorage.setItem(AO_WAY, quick ? "nhanh" : "chi-tiet"); } catch { /* trình duyệt chặn lưu */ } }, [route, quick]);
   const toGarment = (e: React.MouseEvent) => { e.preventDefault(); if (route !== "ao-3d") go(garmentHome()); };
 
+  // Thanh bên luôn thu gọn; rê chuột (hoặc đi bằng phím Tab) thì mở ra, đè lên nội dung để vải không bị xô.
+  // Chờ một nhịp ngắn để chuột lướt ngang qua không làm bung thanh.
+  const [open, setOpen] = useState(false);
+  const railTimer = useRef<number | undefined>(undefined);
+  const railTo = (next: boolean, wait: number) => { window.clearTimeout(railTimer.current); railTimer.current = window.setTimeout(() => setOpen(next), wait); };
+  useEffect(() => () => window.clearTimeout(railTimer.current), []);
+  const themeName = t(THEMES.find(([k]) => k === theme)?.[1] ?? "Theo máy");
+
   const studioActive = route === "studio" && parts[1] !== "dat" && !!app.doc;
   const nav: [Route, string, string, string][] = [
     ["thu-vien", "hanger", t("Thư viện mẫu"), t("Mẫu của xưởng")],
@@ -111,14 +119,18 @@ function Shell() {
   };
 
   return (
-    <div className={"app" + (studioActive ? " slim" : "")}>
-      <aside className="rail" aria-label={t("Điều hướng chính")}>
+    <div className="app">
+      <aside className={"rail " + (open ? "open" : "slim")} aria-label={t("Điều hướng chính")}
+        onPointerEnter={(e) => { if (e.pointerType === "mouse") railTo(true, 150); }}
+        onPointerLeave={(e) => { if (e.pointerType === "mouse") railTo(false, 200); }}
+        onFocus={(e) => { if (e.target.matches(":focus-visible")) railTo(true, 0); }}
+        onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) railTo(false, 0); }}>
         <div className="brand"><BrandMark /><span><b>KnitAI Studio</b></span></div>
         <nav className="nav" aria-label={t("Màn hình")}>
           {nav.map(([r, ic, label, sub], i) => (
             <Fragment key={r}>
               {grp(r, i === 0)}
-              <a href={"#" + r} onClick={r === "ao-3d" ? toGarment : undefined} title={sub} aria-current={navKey === r ? "page" : undefined}><Icon n={ic} /><span>{studioActive ? bnavLabel[r] : label}{live[r] && !studioActive && <small>{sub}</small>}</span></a>
+              <a href={"#" + r} onClick={r === "ao-3d" ? toGarment : undefined} title={open ? undefined : sub} aria-current={navKey === r ? "page" : undefined}><Icon n={ic} /><span>{open ? label : bnavLabel[r]}{open && live[r] && <small>{sub}</small>}</span></a>
             </Fragment>
           ))}
           <div className="navgrp sep" aria-hidden="true" />
@@ -126,10 +138,7 @@ function Shell() {
         </nav>
         <div className="rail-foot">
           <button className="ghost" title={t("Hướng dẫn")} aria-label={t("Hướng dẫn")} onClick={guideAt}><Icon n="book" /><span>{t("Hướng dẫn")}</span></button>
-          {studioActive ? <>
-            <button className="ghost" title={t("Đổi giao diện sáng tối")} aria-label={t("Đổi giao diện sáng tối")} onClick={() => setTheme(nextTheme)}><Icon n={THEME_ICON[theme]} /></button>
-            <button className="ghost" title={t("Ngôn ngữ")} aria-label={t("Ngôn ngữ")} onClick={() => setLang(lang === "vi" ? "en" : "vi")}>{lang === "vi" ? "VI" : "EN"}</button>
-          </> : <div className="rail-set">
+          {open ? <div className="rail-set">
             <div className="lang" role="group" aria-label={t("Giao diện")}>
               {THEMES.map(([k, l]) => <button key={k} className="btn sm" aria-pressed={theme === k} aria-label={t(l)} title={t(l)} onClick={() => setTheme(k)}><Icon n={THEME_ICON[k]} /></button>)}
             </div>
@@ -137,7 +146,10 @@ function Shell() {
               <button className="btn sm" aria-pressed={lang === "vi"} aria-label="Tiếng Việt" title="Tiếng Việt" onClick={() => setLang("vi")}>VI</button>
               <button className="btn sm" aria-pressed={lang === "en"} aria-label="English" title="English" onClick={() => setLang("en")}>EN</button>
             </div>
-          </div>}
+          </div> : <>
+            <button className="ghost" title={t("Đổi giao diện sáng tối") + ": " + themeName} aria-label={t("Đổi giao diện sáng tối")} onClick={() => setTheme(nextTheme)}><Icon n={THEME_ICON[theme]} /></button>
+            <button className="ghost" title={t("Ngôn ngữ")} aria-label={t("Ngôn ngữ")} onClick={() => setLang(lang === "vi" ? "en" : "vi")}>{lang === "vi" ? "VI" : "EN"}</button>
+          </>}
         </div>
       </aside>
       <header className="appbar">

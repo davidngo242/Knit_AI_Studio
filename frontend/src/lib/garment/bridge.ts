@@ -97,7 +97,7 @@ export function fromStudio(doc: Doc, set: PieceSet, into: Garment | null, t: (s:
     if (unshaped && !moved) { mine.push({ ...it, colors: cols }); kept.add(mo.id); continue; } // vòng lặp đổi màu sợi: đổi cả vòng
     if (it?.mode === "band") detached.add(mo.id);
     mine.push({ id: it?.mode === "one" ? mo.id : newId("i"), src: store(mo.name, cells, cols, "studio"), mode: "one", piece: key, scale: 1, gap: 1, grow: false, colors: [], ...place(mo, false) });
-    if (it) kept.add(mo.id);
+    if (it && it.mode !== "band") kept.add(mo.id); // vòng lặp vẫn còn trên các mảnh khác, chỉ tắt ở mảnh này
   }
   // Vòng lặp hoặc hoa văn đã bỏ ở Studio
   for (const id of sent.keys()) if (!kept.has(id) && !isPatch(id)) detached.add(id);

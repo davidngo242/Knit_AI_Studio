@@ -108,7 +108,8 @@ function tag(from: Doc, to: Doc): Doc { if (from !== to && synced.has(from)) syn
 
 /** Mảnh đang mở tính theo mật độ khác với chính áo đó đang mở: câu hỏi trước khi đưa lên. null = không khác. */
 export function densityAsk({ P }: Doc, into: Garment | null, G: GaugeInfo, t: TFn): string | null {
-  const d = into && into.id === P.garment?.id ? pinDiff(pinned(G, P.pins), pinned(G, into.pins), t) : null;
+  // Bo cổ chỉ đưa màu lên áo, mật độ riêng của nó không đổi gì trên áo
+  const d = into && into.id === P.garment?.id && wornKey(P) !== "collar" ? pinDiff(pinned(G, P.pins), pinned(G, into.pins), t) : null;
   return d && t("Mảnh này tính theo {own}, áo đang mở theo {now}. Đưa lên thì cả áo đổi theo mảnh này. Tiếp tục?", d);
 }
 

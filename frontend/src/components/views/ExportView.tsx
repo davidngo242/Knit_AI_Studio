@@ -20,6 +20,7 @@ import { renderGrid, simTo } from "@/lib/knit/render";
 import { saveDoc } from "@/lib/knit/docio";
 import { oldWay } from "@/lib/knit/keep";
 import { checkGrid } from "@/lib/knit/checks";
+import { baselineIssue } from "@/lib/knit/serverIssues";
 import { originText, useLang } from "@/lib/i18n";
 import { datText } from "@/lib/i18n/dat";
 import { mustSign, redOf, signOf, signsOf, toSign, yellowOf, type SignText } from "@/lib/knit/sign";
@@ -119,8 +120,8 @@ function StudioExportPanel({ doc, g }: { doc: ExportDoc; g: ExportGrid }) {
   const reds = redOf(found), yellows = yellowOf(found), open = toSign(server.out), unsigned = open.length > 0 && mustSign(found, sign);
   const [wasOld] = useState(carriers === "old"); // mẫu cũ: cho đổi sang bảng sợi, và đổi lại khi chưa lưu
   const block = blockN > 0 || reds.length > 0;
-  const infoN = L.filter((c) => c.l === "info").length;
-  const okL = L.filter((c) => c.l === "ok"), badL = L.filter((c) => c.l === "err" || c.l === "warn"), infoL = L.filter((c) => c.l === "info");
+  const okL = L.filter((c) => c.l === "ok"), badL = L.filter((c) => c.l === "err" || c.l === "warn"), infoL = [...baselineIssue(found, t, lang), ...L.filter((c) => c.l === "info")];
+  const infoN = infoL.length;
   const badge: [string, string] = blockN || reds.length ? ["err", t("{n} lỗi phải sửa", { n: Math.max(blockN, reds.length) })]
     : yellows.length && !checked?.signed ? ["warn", t("{n} mục Vàng cần ký", { n: yellows.length })]
     : infoN ? ["info", t("{n} đạt · {m} nên đọc", { n: okL.length, m: infoN })] : ["ok", t("{n} đạt", { n: okL.length })];

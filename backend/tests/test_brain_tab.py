@@ -49,6 +49,17 @@ def test_brain_motifs_match_code():
     assert json.loads(json.dumps(ex.export_motifs(), ensure_ascii=False)) == saved
 
 
+def test_brain_fit_matches_engine():
+    """brain_fit.json là kết quả so thật của engine.baseline, và không có tên mẫu xưởng."""
+    import importlib.util as iu
+    page = ROOT / "scripts" / "dash" / "page"
+    spec = iu.spec_from_file_location("export_brain_data", page / "export_brain_data.py")
+    ex = iu.module_from_spec(spec)
+    spec.loader.exec_module(ex)
+    text = (page / "brain_fit.json").read_text(encoding="utf-8")
+    assert json.loads(json.dumps(ex.export_fit())) == json.loads(text) and "MAU" not in text
+
+
 NODE_DRAW = r"""
 global.window = {}; global.document = {readyState: 'complete', getElementById: () => null};
 global.localStorage = {getItem: () => null, setItem() {}};

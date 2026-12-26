@@ -20,6 +20,7 @@ export const DAT_CHECK_LABELS: Record<string, string> = {
   k11: "Kéo sợi giữa hai vùng (K11)",
   tuck_adjacent: "Mũi bắt sợi liền nhau",
   tuck_bed: "Mũi bắt sợi sai giường",
+  baseline: "So với mẫu đã dệt đạt",
   export: "Không xuất được",
   read: "Đọc file",
 };

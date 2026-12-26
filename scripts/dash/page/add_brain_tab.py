@@ -2,7 +2,7 @@
 
 Trang Dash Knit chỉ sống trong artifact (index.html, kd2.js... không có trong repo). Nguồn tab nằm ở
 scripts/dash/page/: brain_tab.html (nút trên thanh bên + khối section), brain.js, brain_kb.js,
-brain-draw.js, brain.css, brain.json (phần "Cần anh" và bảng khả năng), brain_motifs.json và brain_kb.json (xuất bằng export_brain_data.py).
+brain-draw.js, brain.css, brain.json (phần "Cần anh" và bảng khả năng), brain_motifs.json, brain_kb.json và brain_fit.json (xuất bằng export_brain_data.py).
 
     python scripts/dash/page/add_brain_tab.py INDEX_HTML_ĐANG_CÓ [--out .dash/page]
 
@@ -69,11 +69,11 @@ def main() -> None:
     (out / "index.html").write_text(patch(a.index.read_text(encoding="utf-8")), encoding="utf-8")
     for n in ("brain.js", "brain_kb.js", "brain-draw.js", "brain.css"):
         shutil.copyfile(HERE / n, out / n)
-    for n in ("brain.json", "brain_motifs.json", "brain_kb.json"):
+    for n in ("brain.json", "brain_motifs.json", "brain_kb.json", "brain_fit.json"):
         json.loads((HERE / n).read_text(encoding="utf-8"))  # kiểm JSON hợp lệ trước khi đăng
         shutil.copyfile(HERE / n, out / "data" / n)
     shutil.copyfile(ICONS, out / "data" / "brain_icons.json")
-    names = ("index.html", "brain.js", "brain_kb.js", "brain-draw.js", "brain.css", "data/brain.json", "data/brain_motifs.json", "data/brain_kb.json", "data/brain_icons.json")
+    names = ("index.html", "brain.js", "brain_kb.js", "brain-draw.js", "brain.css", "data/brain.json", "data/brain_motifs.json", "data/brain_kb.json", "data/brain_fit.json", "data/brain_icons.json")
     files = [{"as": n, "path": str(out / n)} for n in names]
     (out / "publish.json").write_text(json.dumps(files, ensure_ascii=False, indent=1), encoding="utf-8")
     print("\n".join(f"{f['as']}: {Path(f['path']).stat().st_size} B" for f in files))

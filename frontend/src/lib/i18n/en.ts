@@ -2057,6 +2057,8 @@ export const EN: Record<string, string> = {
   "Giảm kim quá dày": "Decreases too close together",
   "Số kim của bo": "Needles of the rib",
   "Chi số sợi": "Yarn count",
+  "So với mẫu đã dệt đạt": "Compared with patterns knitted OK",
+  "Khác chưa phải là lỗi.": "A difference is not a fault.",
   "Máy {gauge}: Nm {said}. Hai nguồn khác nhau, dệt miếng thử trước.": "{gauge} machine: Nm {said}. The two sources differ, so knit a swatch first.",
   "Mép áo bớt kim dày quá, dệt ra dễ ngắn hơn số tính. Tăng chiều cao đoạn giảm (sâu cổ, cao mũ tay, cao nách), hoặc giữ nguyên nếu thợ đồng ý.": "The edge loses needles too often and may come out shorter than planned. Make the shaped part taller (neck depth, cap height, armhole depth), or keep it if the technician agrees.",
   "Số kim không chia hết theo gân của bo nên hai mép không đều. Đổi bề rộng mảnh vài kim.": "The needles do not divide evenly into the rib, so the two edges differ. Change the piece width by a few needles.",

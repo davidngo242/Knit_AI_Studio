@@ -519,17 +519,40 @@
     } catch (e) { fail(e && e.code === 'not_granted' ? 'Trang chưa được phép gọi Claude.' : e && e.code === 'rate_limited' ? 'Claude báo hết lượt, thử lại sau.' : 'Claude chưa trả lời được.'); }
   }
 
-  /* ---------- Hai việc, một ô gõ ---------- */
+  /* ---------- So với mẫu đã dệt đạt (backend/engine/baseline.py) ----------
+     data/brain_fit.json: số chung của mẫu đã dệt đạt và kết quả so vài mảnh app sinh ra, xuất từ engine thật. */
+  let FIT = null;
+  const STATE = {same: ['ok', 'Giống mẫu đạt'], far: ['warn', 'Khác mẫu đạt'], none: ['', 'Chưa mẫu đạt nào có']};
+  function fitStrip(row) { /* chấm: số của mẫu đạt; vạch: mảnh này */
+    const top = Math.max(row.value, ...row.usual, 1) * 1.08, x = (v) => (4 + 192 * v / top).toFixed(1);
+    return '<svg class="bn-strip" viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path class="ax" d="M4 10H196"/>' +
+      row.usual.map((v) => '<circle cx="' + x(v) + '" cy="10" r="3.6"/>').join('') + '<path class="me ' + row.state + '" d="M' + x(row.value) + ' 1V19"/></svg>';
+  }
+  const span = (u) => (u.length > 1 ? u[0] + '–' + u[u.length - 1] : u.length ? String(u[0]) : 'chưa có');
+  async function fit3(name) {
+    const id = ++running;
+    if (!FIT) { busy('Đang nạp số đo…'); try { FIT = await fetch('data/brain_fit.json').then((r) => (r.ok ? r.json() : Promise.reject(r.status))); } catch (e) { if (id === running) busy('Chưa nạp được số đo, tải lại trang rồi thử lại.'); return; } }
+    if (id !== running) return;
+    const s = FIT.samples.find((x) => x.name === name) || FIT.samples[0]; const n = s.rows.filter((r) => r.state !== 'same').length;
+    $('.bn-exs').innerHTML = '<span>Mảnh:</span>' + FIT.samples.map((x) => '<button type="button" class="bn-lk" aria-pressed="' + (x === s) + '" data-f="' + esc(x.name) + '">' + esc(x.name) + '</button>').join('');
+    $out().innerHTML = '<p class="bn-say ' + (n ? 'warn' : 'ok') + '"><b>' + (n ? n + ' chỗ khác ' + FIT.drawings + ' mẫu đã dệt đạt' : 'Giống ' + FIT.drawings + ' mẫu đã dệt đạt') + '</b>Khác chưa phải là lỗi: thợ xem trước khi lên máy.</p>' +
+      '<div class="bn-fit">' + s.rows.slice().sort((a, b) => (a.state === 'same') - (b.state === 'same')).map((r) => { const c = FIT.rows[r.key], [cls, said] = STATE[r.state];
+        return '<div><span>' + esc(c.label) + '</span><b>' + r.value.toLocaleString('vi-VN') + ' ' + esc(c.unit) + '</b>' + fitStrip(r) + '<span class="mute">Mẫu đạt: ' + span(r.usual) + '</span><span class="pill ' + cls + '">' + said + '</span></div>'; }).join('') + '</div>' +
+      '<details><summary>So thế nào</summary><ul class="bn-how"><li>Chuẩn: ' + FIT.pieces + ' mảnh ' + esc(FIT.gauge) + ' trong ' + FIT.drawings + ' mẫu xưởng đã dệt đạt.</li><li>Chấm là số của mẫu đạt, vạch là mảnh đang xem.</li><li>Chưa so được cỡ 7G vì chưa có mẫu 7G đã dệt đạt.</li></ul></details>';
+  }
+
+  /* ---------- Ba việc, một khung ---------- */
   const MODES = {
     draw: {ph: 'Tả mẫu như nói với thợ, ví dụ: khăn 12G con rùa đỏ', go: 'Thử', ex: ['áo len 12G con mèo xanh navy nền kem', 'khăn 12G con hồng hạc trắng nền xanh navy', 'bo cổ 12G hình ngôi xao vàng nền đỏ', 'bo cổ polo 12G chữ "KNIT" nền trắng']},
     ask: {ph: 'Hỏi về mã mũi, Option Line, máy, sợi', go: 'Tìm', ex: ['mã 51 52 là gì', 'float tối đa máy 12G là bao nhiêu mũi', 'R11 bật tắt dùng giá trị mấy', 'WSG122SV có mấy ray dẫn sợi']},
   };
-  let mode = 'draw'; const typed = {draw: '', ask: ''};
+  let mode = 'draw'; const typed = {draw: '', ask: '', fit: ''};
   const isQuestion = (s) => /\?\s*$/.test(s) || /(^| )(la gi|bao nhieu|tai sao|vi sao|the nao|co may|gia tri may)( |$)/.test(fold(s));
   function setMode(m, keep) {
     if (m !== mode) { typed[mode] = keep ? '' : $('.bn-q').value; if (!keep) $('.bn-q').value = typed[m]; running++; $out().innerHTML = ''; }
-    mode = m; const c = MODES[m];
+    mode = m; const c = MODES[m] || {};
     root.querySelectorAll('.bn-mode button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === m)));
+    $('.bn-in').hidden = m === 'fit'; if (m === 'fit') { $('.bn-gal').hidden = true; $('.bn-exs').innerHTML = ''; return; }
     $('.bn-q').placeholder = c.ph; $('.bn-in .btn').textContent = c.go; $('.bn-gal').hidden = m !== 'draw';
     $('.bn-exs').innerHTML = '<span>Ví dụ:</span>' + c.ex.map((x) => '<button type="button" class="bn-lk" data-q="' + esc(x) + '">' + esc(x) + '</button>').join('');
   }
@@ -537,7 +560,8 @@
   root.addEventListener('submit', (e) => { e.preventDefault(); go(); });
   root.addEventListener('click', (e) => {
     const t = e.target.closest('button'); if (!t || !root.contains(t)) return;
-    if (t.dataset.m) { if (t.dataset.m !== mode) { setMode(t.dataset.m); if ($('.bn-q').value.trim()) go(); else $('.bn-q').focus(); } return; }
+    if (t.dataset.m) { if (t.dataset.m !== mode) { setMode(t.dataset.m); if (mode === 'fit') fit3(); else if ($('.bn-q').value.trim()) go(); else $('.bn-q').focus(); } return; }
+    if (t.dataset.f) { fit3(t.dataset.f); return; }
     if (t.dataset.q) { $('.bn-q').value = t.dataset.q; go(); if (t.classList.contains('bn-pic')) $('.bn-try').scrollIntoView({block: 'start'}); return; }
     if (t.dataset.a === 'redraw' && last) run({...last.o, useModel: true, preferModel: true});
     else if (t.dataset.a === 'left' && last) run({subject: last.r.it.leftover[0]});
@@ -560,5 +584,5 @@
     $('.bn-upd').textContent = j.updated ? 'cập nhật ' + j.updated : '';
   }).catch(() => { /* giữ trống */ });
   setMode('draw'); $('.bn-q').value = MODES.draw.ex[0]; run({useModel: false}); /* mở sẵn một ví dụ, không gọi Claude */
-  window.__brain = {think: (q, o) => think(q, o), ready};
+  window.__brain = {think: (q, o) => think(q, o), ready, fit: fit3};
 })();

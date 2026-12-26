@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import Icon from "../Icon";
 import InfoTip from "../InfoTip";
 import CheckReview, { type ReviewItem, type Tone } from "../CheckReview";
@@ -18,10 +19,12 @@ import ViewPicker, { type View } from "../ViewPicker";
 import YarnBall from "../YarnBall";
 import YarnDock from "../YarnDock";
 import { go, hhmm, startNewWizard, useApp } from "../store";
+import { useRise } from "../useRise";
 import { planOfDoc, useCarriers, useServerCheck } from "../useServerCheck";
 import { aiExplain, type Advice, errorText, getMeasured, listProjects, type RealMeasure, shapePieces, updateProject, type ShapePieceOut, type ProjectSummary, type ShapeReq } from "@/lib/api";
 import { isSaved } from "@/lib/garment/kho";
 import { AUTO_TUCK_LABEL, CODES, pieceOf, stitchNameT } from "@/lib/knit/constants";
+import { crossfade, glide, rise } from "@/lib/motion";
 import { floodFill, lineCells } from "@/lib/knit/paint";
 import { stitchSymbol } from "@/lib/knit/stitchSymbol";
 import { autoTuck, colorName, computeGrid, fixTucks, hex2, isRibRow, retuck } from "@/lib/knit/engine";
@@ -170,11 +173,14 @@ function Studio() {
     setTool("move");
   };
   const [rclosed, setRclosed] = useState(() => !panelOpen(sstep, mode));
+  const side = useRef<HTMLElement>(null), shut = useRef(rclosed);
+  useLayoutEffect(() => { if (shut.current === rclosed) return; shut.current = rclosed; if (!rclosed && side.current) rise(side.current, 28); }, [rclosed]);
+  useRise(side, tool === "ruler" ? "ruler" : tab, ":scope > :not(.rclose, .rtabs)");
   /** Vừa chọn một hoa văn: mở bảng sửa (màn hẹp thì bảng đè lên vải nên để người dùng tự mở). */
-  const showEdit = () => { if (window.innerWidth > 900) setRclosed(false); };
+  const showEdit = () => { if (window.innerWidth > 900 && rclosed) { hold(); setRclosed(false); } };
   /** Màn hẹp: bảng che vải, nên vừa chọn thứ để đặt thì cất bảng cho thấy vải. */
   const seeCloth = () => { if (window.innerWidth <= 900) setRclosed(true); };
-  const dropEdit = () => { if (!panelOpen(sstep, mode)) setRclosed(true); };
+  const dropEdit = () => { if (!rclosed && !panelOpen(sstep, mode)) { hold(); setRclosed(true); } };
   const [drag, setDrag] = useState(false); // đang kéo một mẫu con: vùng thả sáng lên, bảng Thêm tự ẩn
   /* Bước Kiểm tra: mục đang mở (undefined = mở sẵn mục đầu cần xem, null = người dùng đã đóng) và vùng đang xem của mục đó. */
   const [openKey, setOpenKey] = useState<string | null | undefined>(undefined);
@@ -594,9 +600,20 @@ function Studio() {
       if (was) { KEYS.set(next.P, was.key); BACK.set(was.key, was); } // cùng khóa với lúc rời đi, vì các bước "snap" giữ mẫu cũ
     }
     STEP_MEM.set(keyOf(next.P), [sstep, smax]); LOOK_MEM.set(keyOf(next.P), [mode, view]);
-    app.setDoc(next); app.setDirty(dirty);
+    fade(() => { app.setDoc(next); app.setDirty(dirty); });
     app.setSavedAt(row ? new Date(row.updated * 1000).toLocaleDateString(lang === "en" ? "en-GB" : "vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }) : null);
     if (note) app.toast(note);
+  };
+  /** Đổi hẳn hình trên lưới (mảnh khác, cách nhìn khác, khung quanh lưới giữ nguyên): hình cũ tan vào hình mới. Đang phóng to quá khung thì đổi ngay. */
+  const fade = (change: () => void) => {
+    const a = cv.current?.getBoundingClientRect(), b = sc.current?.getBoundingClientRect(), fits = a && b && a.left >= b.left - 1 && a.right <= b.right + 1 && a.top >= b.top - 1 && a.bottom <= b.bottom + 1;
+    if (fits) crossfade(() => flushSync(change)); else change();
+  };
+  /** Gọi trước khi đổi cỡ hay chỗ của vải: vải lướt từ chỗ đang đứng tới chỗ mới. */
+  const slideFrom = useRef<DOMRect | null>(null);
+  const hold = () => {
+    slideFrom.current = cv.current?.getBoundingClientRect() ?? null;
+    requestAnimationFrame(() => requestAnimationFrame(() => { slideFrom.current = null; })); // lưới vừa lại sau khi bảng mở nằm trong cùng khung hình
   };
   const [swap, setSwap] = useState<string | null>(null);
   /** Chuyển sang mảnh khác của áo: đã lưu thì mở bản đó, chưa có thì dựng mới. Mảnh đang mở được lưu trước. */
@@ -796,6 +813,8 @@ function Studio() {
     x.fillStyle = "rgba(11,87,208,.12)"; x.fillRect(0, r * ch, o.width, ch);
   }, [hover, ch, rowH, g, view, cbg, themeShown, z, lock, selA, baseArea, mode, P, H, W, tool, ghost, moCur, band, spots, region]);
 
+  useEffect(() => { if (slideFrom.current && cv.current) glide(cv.current.parentElement!, slideFrom.current); }); // sau khi lưới đã vẽ đúng cỡ mới
+
   /* thu phóng quanh một điểm (con trỏ chuột) để ô đang nhìn không chạy mất */
   const zoomAnchor = useRef<{ ax: number; ay: number; cx: number; cy: number } | null>(null);
   const zoomTo = useCallback((nz: number, at?: { clientX: number; clientY: number }) => {
@@ -844,9 +863,9 @@ function Studio() {
     nz = Math.max(ZMIN, Math.min(ZMAX, Math.floor(nz * 20) / 20));
     fitZ.current = nz; setZ(nz);
   }, [mode, W, H, set.ratio]);
-  useEffect(() => {
-    const t = requestAnimationFrame(() => { if (window.innerWidth <= 900) setRclosed(true); fit(); });
-    return () => cancelAnimationFrame(t);
+  useLayoutEffect(() => { // trước khi vẽ: không có khung hình nào vải còn ở cỡ cũ
+    if (window.innerWidth <= 900) setRclosed(true); // eslint-disable-line react-hooks/set-state-in-effect -- phải đo khung rồi mới biết cỡ vải
+    fit();
     // chỉ khi mở mẫu / đổi chế độ / mở hay đóng xem song song (khung lưới đổi bề ngang)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, view === "split"]);
@@ -854,7 +873,7 @@ function Studio() {
   useEffect(() => { refitRef.current = () => { if (z === fitZ.current) fit(); }; });
   useEffect(() => {
     const s = sc.current; if (!s) return;
-    const ro = new ResizeObserver(() => refitRef.current());
+    const ro = new ResizeObserver(() => flushSync(() => refitRef.current())); // vừa lại ngay trong khung hình này
     ro.observe(s);
     return () => ro.disconnect();
   }, []);
@@ -864,6 +883,7 @@ function Studio() {
   const goStep = (n: SStep, unlock = false) => {
     if (n === 5) { setSmax(5); go("xuat"); return; }
     if (n > smax && !unlock) return;
+    hold();
     if (unlock && n > smax) setSmax(n);
     setSstepS(n);
     if (window.innerWidth > 900) setRclosed(!panelOpen(n, mode));
@@ -872,7 +892,9 @@ function Studio() {
     const tl = stepTools(n);
     if (ruling || !tl.includes(tool)) setTool(tl[0]);
   };
-  const setMode = (m: Mode) => {
+  const setMode = (m: Mode) => { if (m !== mode) { hold(); toMode(m); } };
+  const seeAs = (v: View) => { if (v === view) return; if (v === "split" || view === "split") { hold(); setView(v); } else fade(() => setView(v)); };
+  const toMode = (m: Mode) => {
     setModeS(m);
     if (m === "expert") setView("stitch");
     else if (view === "stitch") setView("wool");
@@ -882,6 +904,7 @@ function Studio() {
     if (!tl.includes(tool)) setTool(tl[0]);
   };
   const chooseTool = (t: Tool) => {
+    if (ruling || t === "ruler") hold(); // cất hay mở thước thì bảng phải đổi, vải lướt tới chỗ mới
     if (t === "ruler" && !ruling) { beforeRuler.current = tool; setRclosed(window.innerWidth <= 900); }
     else if (t === "ruler") t = beforeRuler.current ?? stepTools(sstep)[0]; // bấm lần nữa là cất thước
     if (ruling) { setSeg(null); setFigure(null); if (window.innerWidth > 900) setRclosed(!panelOpen(sstep, mode)); }
@@ -991,6 +1014,7 @@ function Studio() {
   /* Kệ thêm hoa văn chỉ có một nơi: bảng bên của bước Bố trí. Nút Thêm mở kệ, bấm lần nữa thì cất. */
   const shelfOn = sstep === 2 && !rclosed && !moCur;
   const openShelf = () => {
+    hold();
     if (shelfOn) { setRclosed(true); return; }
     if (sstep !== 2) goStep(2, true);
     setMoSel(null); setRclosed(false);
@@ -1175,8 +1199,8 @@ function Studio() {
                 <button aria-pressed={mode === "basic"} onClick={() => setMode("basic")}>{t("Cơ bản")}</button><button aria-pressed={mode === "expert"} onClick={() => setMode("expert")}>{t("Chuyên sâu")}</button>
               </div>
               <span className="sp" />
-              <ViewPicker view={view} setView={setView} pal={P.pal.slice(0, g.k)} ground={ground} />
-              {rclosed && <button type="button" className="btn sm ropen" onClick={() => setRclosed(false)}><Icon n="panel" />{t(ruling ? "Thước" : SSTEPS[sstep - 1].sub)}</button>}
+              <ViewPicker view={view} setView={seeAs} pal={P.pal.slice(0, g.k)} ground={ground} />
+              {rclosed && <button type="button" className="btn sm ropen" onClick={() => { hold(); setRclosed(false); }}><Icon n="panel" />{t(ruling ? "Thước" : SSTEPS[sstep - 1].sub)}</button>}
             </div>
             {editStitch && <div className="banner">{t("Chế độ Chuyên sâu: sửa trực tiếp từng mũi bằng mã 0–255 ở thanh dưới. Sửa sai có thể gây lỗi máy; phần mềm kiểm lại sau mỗi lần sửa và khi xuất.")}</div>}
             <div className={"cad-split" + (view === "split" ? " on" : "") + (view === "wool" && z <= 8 ? " cloth" : "")}>
@@ -1235,7 +1259,7 @@ function Studio() {
               <canvas ref={simRef} />
             </div>
             <div className="cad-foot">
-              {g.list.length > 0 && <button type="button" className="pill warn" title={t("Xem chỗ sợi dài trên lưới")} aria-pressed={view === "float"} onClick={() => setView(view === "float" ? "wool" : "float")}>{t("{n} chỗ sợi dài mặt sau", { n: g.list.length })}</button>}
+              {g.list.length > 0 && <button type="button" className="pill warn" title={t("Xem chỗ sợi dài trên lưới")} aria-pressed={view === "float"} onClick={() => seeAs(view === "float" ? "wool" : "float")}>{t("{n} chỗ sợi dài mặt sau", { n: g.list.length })}</button>}
               {!g.list.length && view === "float" && <span className={"pill " + (set.back === "bag" ? "info" : "ok")}>{set.back === "bag" ? t("Mặt sau bag đặc: chưa kiểm sợi dài") : t("Mặt sau không có sợi nào dài quá {n} mũi", { n: set.fl })}</span>}
               <div className="cad-say" role="status">
                 {mode === "expert" && <><span>{hover ? t("Kim {c} · Hàng {r}", { c: hover[1] + 1, r: H - hover[0] }) : t("Kim – · Hàng –")}</span><span>{t("Tối đa {n} màu/hàng", { n: g.maxc })}{g.maxc > G.maxColors ? " " + t("(vượt)") : ""}</span></>}
@@ -1243,10 +1267,10 @@ function Studio() {
                 {(seg || figure) && <span className="sr">{marks.filter((m) => !m.soft).map((m) => m.text).join(", ")}</span>}
               </div>
               <div className="zoombar" role="group" aria-label={t("Thu phóng lưới")}>
-                <button title={t("Thu nhỏ lưới (Ctrl −)")} aria-label={t("Thu nhỏ")} disabled={z <= ZMIN} onClick={() => zoomTo(zstep(z, -1))}><Icon n="minus" /></button>
-                <button className="zpct" title={t("Về 100%")} aria-label={t("Mức phóng {n}%, bấm để về 100%", { n: zpct(z) })} onClick={() => zoomTo(Z100)}>{zpct(z)}%</button>
-                <button title={t("Phóng to lưới (Ctrl +)")} aria-label={t("Phóng to")} disabled={z >= ZMAX} onClick={() => zoomTo(zstep(z, 1))}><Icon n="plus" /></button>
-                <button className="zfit" title={t("Vừa màn")} aria-label={t("Vừa màn")} onClick={fit}><Icon n="frame" /></button>
+                <button title={t("Thu nhỏ lưới (Ctrl −)")} aria-label={t("Thu nhỏ")} disabled={z <= ZMIN} onClick={() => { hold(); zoomTo(zstep(z, -1)); }}><Icon n="minus" /></button>
+                <button className="zpct" title={t("Về 100%")} aria-label={t("Mức phóng {n}%, bấm để về 100%", { n: zpct(z) })} onClick={() => { hold(); zoomTo(Z100); }}>{zpct(z)}%</button>
+                <button title={t("Phóng to lưới (Ctrl +)")} aria-label={t("Phóng to")} disabled={z >= ZMAX} onClick={() => { hold(); zoomTo(zstep(z, 1)); }}><Icon n="plus" /></button>
+                <button className="zfit" title={t("Vừa màn")} aria-label={t("Vừa màn")} onClick={() => { hold(); fit(); }}><Icon n="frame" /></button>
               </div>
             </div>
             </div>
@@ -1266,8 +1290,8 @@ function Studio() {
               {editStitch ? <CodePalette pen={pen} onPen={(k) => { setPen(k); if (view !== "stitch") setView("stitch"); }} group={codeGroup} onGroup={setCodeGroup} used={usedCodes} /> : <StitchLegend codes={usedCodes} />}
             </div>}
           </div>
-          <aside className="cad-right" aria-label={t("Bảng thuộc tính")}>
-            <button type="button" className="tool rclose" title={t("Đóng bảng")} aria-label={t("Đóng bảng")} onClick={() => setRclosed(true)}><Icon n="close" /></button>
+          <aside className="cad-right" ref={side} aria-label={t("Bảng thuộc tính")}>
+            <button type="button" className="tool rclose" title={t("Đóng bảng")} aria-label={t("Đóng bảng")} onClick={() => { hold(); setRclosed(true); }}><Icon n="close" /></button>
             {ruling ? <h2 className="rhead">{t("Thước")} <InfoTip text={t("Mở thước là thấy rộng, cao của mảnh. Bấm một hoa văn để đo nó và khoảng cách tới các mép, kéo để đo hai điểm bất kỳ. Số ảo tính từ mật độ của mẫu, nên chỉ đúng khi mật độ đúng với vải thật.")} /></h2> : tabsOf(sstep, mode).length > 1 ? <div className="rtabs" role="tablist">
               {([["cfg", "Phiếu dệt"], ["cmd", "Lệnh"]] as [Tab, string][]).filter(([tb]) => tabsOf(sstep, mode).includes(tb)).map(([tb, l]) => (
                 <button key={tb} role="tab" aria-selected={tab === tb} onClick={() => setTab(tb)}>{t(l)}</button>

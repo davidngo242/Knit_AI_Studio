@@ -14,6 +14,7 @@ import { useLang } from "@/lib/i18n";
 import { MOTIF_MAX, MOTIF_MIN, renderMotif, resize, withAnchor } from "@/lib/knit/motif";
 import { adviceFor, canSplit, clashes, hemDrawn, mergeMotifs, onHem, placeAt, quickSpots, setRep, splitMotif } from "@/lib/knit/layout";
 import { rowNo } from "@/lib/knit/checks";
+import { yarnLabels } from "@/lib/knit/engine";
 import type { GaugeInfo, MotifRep, PlacedMotif, Project } from "@/lib/knit/types";
 
 interface Props {
@@ -78,7 +79,7 @@ export default function MotifPanel({ P, G, k, online, sel, onSelect, change, pre
   const picked = marked.filter((id) => list.some((x) => x.id === id));
   const clash = clashes(P), hem = L ? onHem(P) : [], hemPix = !!L && hemDrawn(P);
   const byId = (id: string) => list.find((x) => x.id === id);
-  const colN = (v: number) => t(P.names[v] ?? "") || t("màu {n}", { n: v });
+  const colN = (v: number) => t(yarnLabels(P.pal)[v] ?? "") || t("màu {n}", { n: v });
   const adv = sel ? adviceFor(P, sel) : null;
   /* Thanh Cỡ chạy theo bề rộng thật. Tỷ lệ lấy từ hình gốc để kéo tới kéo lui không méo dần; hình đã cố ý kéo méo thì giữ như đang có. */
   const wide = sel ? Math.min(MOTIF_MAX, Math.max(P.W, sel.w)) : 0, tall = sel ? sel.h / sel.w : 1, drawn = sel ? (sel.cells.length || sel.h) / (sel.cells[0]?.length || sel.w) : 1;
@@ -205,7 +206,7 @@ export default function MotifPanel({ P, G, k, online, sel, onSelect, change, pre
         {sel.colors.map((c, i) => i > 0 && sel.cells.some((r) => r.includes(i)) && (
           <div className="row" key={i} style={{ gap: 6, marginBottom: 6 }} role="group" aria-label={t("Màu {n} của hoa văn", { n: i })}>
             {P.pal.slice(0, k).map((hex, j) => (
-              <button key={j} className="mo-sw" aria-pressed={c === j} title={t(P.names[j])} aria-label={t(P.names[j])} style={{ background: hex }} onClick={() => change({ ...sel, colors: sel.colors.map((x, y) => (y === i ? j : x)) })} />
+              <button key={j} className="mo-sw" aria-pressed={c === j} title={t(yarnLabels(P.pal)[j])} aria-label={t(yarnLabels(P.pal)[j])} style={{ background: hex }} onClick={() => change({ ...sel, colors: sel.colors.map((x, y) => (y === i ? j : x)) })} />
             ))}
           </div>
         ))}

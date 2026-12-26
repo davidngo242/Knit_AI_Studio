@@ -391,7 +391,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
 .prail svg{fill:none;stroke:currentColor;stroke-width:2}.prail .pic>svg{width:40px;height:40px}
 .prail-warn{display:inline-flex;gap:6px;align-items:center;align-self:center;padding:0 8px;color:var(--warn);font-size:12.5px;white-space:nowrap}
 .prail .new img{opacity:.55}.prail .new:hover img{opacity:1}
-.prail .pic i{position:absolute;right:2px;bottom:-2px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--ok-soft);color:var(--ok)}
+.prail .pic i{position:absolute;right:6px;bottom:2px;width:8px;height:8px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 2px var(--surface)}
 .prail .spin{position:absolute}
 .yarnb .yball{transition:transform .2s cubic-bezier(.2,.8,.2,1)}
 .yball{display:block;overflow:visible}

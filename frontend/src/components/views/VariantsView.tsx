@@ -10,6 +10,7 @@ import { makeVariants, type Variant } from "@/lib/knit/variants";
 import { neckGuide, renderGrid } from "@/lib/knit/render";
 import { saveDoc, defaultRatio } from "@/lib/knit/docio";
 import { pieceOf } from "@/lib/knit/constants";
+import { yarnLabels } from "@/lib/knit/engine";
 import type { Doc, GaugeInfo, Project } from "@/lib/knit/types";
 
 function Preview({ P, v, G }: { P: Project; v: Variant; G: GaugeInfo }) {
@@ -100,7 +101,7 @@ export default function VariantsView() {
                 <p>{t(v.d)}</p>
                 {v.rec && <p style={{ fontSize: 13, color: "var(--accent)" }}><b>{t("Vì sao:")}</b> {t("Ít lỗi nhất ({f} chỗ sợi dài mặt sau, {a} lỗi mũi) mà vẫn giữ {k} màu.", { f: g.list.length, a: g.adj.length, k: g.k })}</p>}
                 <dl className="metrics">
-                  <dt>{t("Số màu sợi")}</dt><dd>{g.k} · {P.names.slice(0, g.k).map((n) => t(n)).join(", ")}</dd>
+                  <dt>{t("Số màu sợi")}</dt><dd>{g.k} · {yarnLabels(P.pal.slice(0, g.k)).map((n) => t(n)).join(", ")}</dd>
                   <dt>{t("Sợi dài mặt sau > {n} mũi", { n: v.set.fl })}</dt><dd className={fcls}>{g.list.length}{v.tuck && v.rawFloats ? " " + t("(đã chèn {n} mũi bắt sợi)", { n: v.sedits.length }) : ""}</dd>
                   <dt>{t("Màu tối đa mỗi hàng")}</dt><dd className={g.maxc > G.maxColors ? "bad" : "good"}>{g.maxc}</dd>
                   <dt>{t("Lỗi mũi")}</dt><dd className={g.adj.length ? "bad" : "good"}>{g.adj.length ? t("{n} chỗ", { n: g.adj.length }) : t("Không có")}</dd>

@@ -10,6 +10,7 @@ import SeamBox from "./SeamBox";
 import SizeGrade from "./SizeGrade";
 import YarnBall from "./YarnBall";
 import { pct, shareOf } from "./YarnDock";
+import { yarnLabels } from "@/lib/knit/engine";
 import { useApp, vn } from "./store";
 import { originText, useLang } from "@/lib/i18n";
 import { errorText, shapePieces, type ShapePieceOut, type ShapeReq } from "@/lib/api";
@@ -85,7 +86,7 @@ export default function PieceSheet(p: Props) {
       <section className="sh-sec" aria-labelledby="sh-yarn">
         <h3 id="sh-yarn">{t("Sợi")}</h3>
         <div className="sh-bar" aria-hidden="true">{share.map((v, i) => v > 0 && <i key={i} style={{ flexGrow: Math.max(v, 1.5), background: P.pal[i] }} />)}</div>
-        <ul className="sh-yarns">{P.pal.slice(0, g.k).map((c, i) => <li key={i} className={share[i] ? undefined : "off"}><YarnBall color={c} size={28} /><span>{t(P.names[i])}</span><b>{share[i] ? pct(share[i]) : t("không dùng")}</b></li>)}</ul>
+        <ul className="sh-yarns">{P.pal.slice(0, g.k).map((c, i) => <li key={i} className={share[i] ? undefined : "off"}><YarnBall color={c} size={28} /><span>{t(yarnLabels(P.pal)[i])}</span><b>{share[i] ? pct(share[i]) : t("không dùng")}</b></li>)}</ul>
       </section>
 
       <div className="sh-fold">

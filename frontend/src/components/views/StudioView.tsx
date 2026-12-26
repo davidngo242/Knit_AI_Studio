@@ -27,7 +27,7 @@ import { AUTO_TUCK_LABEL, CODES, pieceOf, stitchNameT } from "@/lib/knit/constan
 import { crossfade, glide, rise } from "@/lib/motion";
 import { floodFill, lineCells } from "@/lib/knit/paint";
 import { stitchSymbol } from "@/lib/knit/stitchSymbol";
-import { autoTuck, colorName, computeGrid, fixTucks, hex2, isRibRow, retuck } from "@/lib/knit/engine";
+import { autoTuck, colorName, computeGrid, fixTucks, hex2, isRibRow, retuck, yarnLabels } from "@/lib/knit/engine";
 import { byHand, gone, handCells, overNote, say } from "@/lib/knit/handwork";
 import { MOTIF_MIN, absorbEdits, eachCell, figureIn, fromBlock, groundOf, hitPlace, lift, moveInst, newMotifId, pickFigure, placements, resize, rowsOf, withAnchor } from "@/lib/knit/motif";
 import { detectMotifs, plainHem } from "@/lib/knit/layout";
@@ -991,7 +991,7 @@ function Studio() {
       if (layerS) { setPen(g.S[p[0]][p[1]]); setStatus(t("Đã hút: {name}", { name: stitchNameT(g.S[p[0]][p[1]], t) })); }
       else { const v = g.m[p[0]][p[1]];
         setPaint(v); setHit((n) => n + 1); if (has("pen")) { setTool(drawWith.current); down.current = false; } // còn giữ chuột thì không vẽ lây
-        setStatus(t("Đã lấy màu {name}", { name: t(P.names[v]) }));
+        setStatus(t("Đã lấy màu {name}", { name: t(yarnLabels(P.pal)[v]) }));
       }
     }
   };
@@ -1112,7 +1112,7 @@ function Studio() {
     if (r < 0 || c < 0 || r >= H || c >= W) return { name: t("Rê chuột lên lưới để soi từng mũi") };
     if (!P.mask[r][c]) return { name: t("Ngoài hình mảnh (cổ/nách), không dệt") };
     const col = g.m[r][c], used = new Set(g.m[r].filter((v) => v >= 0));
-    return { col, name: stitchNameT(g.S[r][c], t), at: [t("Kim {c}, hàng {r}", { c: c + 1, r: H - r }), t(P.names[col]), isRibRow(P, r) ? t("Bo 1×1") : t("Thân"), (H - r) % 2 ? t("trái → phải") : t("phải → trái"), t("{n} màu", { n: used.size })].join(" · ") };
+    return { col, name: stitchNameT(g.S[r][c], t), at: [t("Kim {c}, hàng {r}", { c: c + 1, r: H - r }), t(yarnLabels(P.pal)[col]), isRibRow(P, r) ? t("Bo 1×1") : t("Thân"), (H - r) % 2 ? t("trái → phải") : t("phải → trái"), t("{n} màu", { n: used.size })].join(" · ") };
   })();
   /* Màu nền, và trên lưới có hình liền nền (chưa tách thành họa tiết) hay không */
   const ground = useMemo(() => groundOf(g), [g]);
@@ -1276,7 +1276,7 @@ function Studio() {
             </div>
             <div className="cad-dock">
               {P.shape && P.shape.parts.length > 1 && <PieceRail doc={doc} shape={P.shape} g={g} G={G} busy={swap} onPick={(id) => void pickPart(id)} />}
-              <YarnDock pal={P.pal.slice(0, g.k)} names={P.names} g={g} numbered={mode === "expert"} hit={hit} on={canPaint || has("pick") ? paint : null} aim={tool === "pick" && !layerS && hover ? g.m[hover[0]]?.[hover[1]] ?? null : null}
+              <YarnDock pal={P.pal.slice(0, g.k)} names={yarnLabels(P.pal)} g={g} numbered={mode === "expert"} hit={hit} on={canPaint || has("pick") ? paint : null} aim={tool === "pick" && !layerS && hover ? g.m[hover[0]]?.[hover[1]] ?? null : null}
                 onPick={canPaint ? (i) => { setPaint(i); if (view === "stitch") setView(mode === "expert" ? "grid" : "wool"); if (has("pen") && (tool === "hand" || tool === "pick")) chooseTool("pen"); } : undefined}>
                 {canPaint && g.k < G.maxColors && (
                   <Pop face={<><i className="yadd"><Icon n="plus" /></i><span>{t("Thêm sợi")}</span></>} label={t("Thêm màu sợi")} cls="yarnb" box="yarnpick" up>{(close) => <>

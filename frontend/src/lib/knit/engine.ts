@@ -16,6 +16,8 @@ export function colorName(rgb: number[]) {
   for (const n of NAMED) { const d = d2(rgb, hex2(n[1])); if (d < bd) { bd = d; b = n; } }
   return b[0];
 }
+/** Tên để hiện trên màn, đọc theo màu: mẫu lưu trước có thể mang tên đặt sai (xanh bạc hà ghi "Be"). Gói xuất vẫn dùng tên đã lưu. */
+export const yarnLabels = (pal: string[]) => pal.map((h) => colorName(hex2(h)));
 export const isTuck = (v: number) => v === 11 || v === 12;
 /** Mã chỉ dệt giường trước, chỉ dệt giường sau: chỉ các kim này mới chèn mũi bắt sợi được. */
 const onFront = (v: number) => v === 1 || v === 51, onBack = (v: number) => v === 2 || v === 52;

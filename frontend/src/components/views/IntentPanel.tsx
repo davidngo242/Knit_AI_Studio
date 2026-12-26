@@ -29,6 +29,8 @@ export default function IntentPanel({ intent, loading, empty, extra, hide = [], 
         {drawn && <span className="chip">{drawn}</span>}
         {intent.unknown.filter((w) => w !== drawn).map((w) => <span key={w} className="chip warn" title={t("AI chưa hỗ trợ ý này, không đoán bừa")}>{t("Chưa hiểu: {w}", { w })}</span>)}
       </div>
+      {intent.asks?.map((q) => <div key={q} className="ailine"><Icon n="spark" /><span><b>{t("Cần hỏi lại:")}</b> {t(q)}</span></div>)}
+      {intent.warnings?.map((w) => <div key={w.rule} className="ailine"><Icon n="alert" /><span><b>{t("Lưu ý khi dệt:")}</b> {t(w.text)}</span></div>)}
       {!sure && <div className="ailine">
         <Icon n="spark" />
         <span>

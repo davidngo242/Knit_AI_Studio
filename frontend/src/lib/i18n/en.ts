@@ -430,6 +430,8 @@ export const EN: Record<string, string> = {
   "Chưa có mẫu ở cỡ kim này. Bỏ lọc hoặc tạo mẫu mới.": "No patterns at this gauge. Clear the filter or create a new pattern.",
   "Chưa có ảnh? Dùng ảnh mẫu": "No photo yet? Use a sample",
   "Chưa hiểu: {w}": "Not understood: {w}",
+  "Cần hỏi lại:": "Please clarify:",
+  "Lưu ý khi dệt:": "Knitting note:",
   "Chưa kết nối": "Not connected",
   "Chưa kết nối máy chủ KnitAI ({url}). Thư viện, lưu và xuất gói cần máy chủ. Mở lại KnitAI Studio trên máy này rồi bấm thử lại.": "The KnitAI server is not connected ({url}). The library, saving and export packages need it. Reopen KnitAI Studio on this computer, then press retry.",
   "Chưa kết nối máy chủ KnitAI. Gói cần máy chủ để ghi BMP và kiểm lại giới hạn máy.": "KnitAI server is not connected. The package needs the server to write BMP and re-check machine limits.",

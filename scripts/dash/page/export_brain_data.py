@@ -26,6 +26,58 @@ import sys
 from pathlib import Path
 
 
+def _js(rx) -> str:
+    """Mẫu của Python viết lại cho JavaScript (cờ ``giu``): ``\\w`` của JS không gồm chữ có dấu."""
+    import re
+
+    out, in_class, i, p = [], False, 0, rx if isinstance(rx, str) else rx.pattern
+    word = r"\p{L}\p{N}_"
+    while i < len(p):
+        two = p[i:i + 2]
+        if two in (r"\w", r"\W", r"\d", r"\s") or two[0] == "\\":
+            if two == r"\w":
+                out.append(word if in_class else f"[{word}]")
+            elif two in (r"\ ", r"\&", r"\-") and not in_class:
+                out.append(two[1])
+            else:
+                out.append(two)
+            i += 2
+            continue
+        in_class = p[i] == "[" or in_class and p[i] != "]"
+        out.append(p[i])
+        i += 1
+    return re.sub(r"\(\?P<", "(?<", "".join(out))
+
+
+def export_phrases() -> dict:
+    """Lớp viết lại câu (``app.ai.phrases``): đúng danh sách bước app đang chạy, cho câu có dấu và không dấu."""
+    import re
+
+    from app.ai import phrases as ph
+
+    out: dict = {"quote": _js(ph._QUOTE), "title": _js(ph._TITLE), "caps": _js(ph._CAPS), "mask0": ph._MASK0,
+                 "fixable": list(ph._FIXABLE), "real": sorted(ph.REAL_WORDS), "flat_known": sorted(ph._flat_known()),
+                 "vocab": sorted(ph._vocab())}
+    for key, acc in (("accented", True), ("flat", False)):
+        steps = []
+        for modes, step, new in ph.STEPS:
+            if acc not in modes:
+                continue
+            if step in ("@corrections", "@swaps"):
+                steps.append([step])
+            elif step.startswith("@"):
+                rx, conv = ph._table(step[1:], acc)
+                steps.append([step, _js(rx), conv])
+            else:
+                new = new if acc else ph._flat(new)
+                steps.append(["sub", _js(ph._rx(step, acc)), re.sub(r"\\(\d)", r"$\1", new)])
+        out[key] = {"steps": steps, "oops": _js(ph._rx(ph._OOPS, acc)), "swap": _js(ph._rx(ph._SWAP, acc)),
+                    "values": [[k, _js(rx)] for k, rx in ph._value_patterns(acc)],
+                    "ask": _js(ph._rx(ph._ASK if acc else ph._ASK_FLAT, acc)), "broken": _js(ph._rx(ph._BROKEN, acc)),
+                    "want": _js(ph._rx(ph._WANT, acc)), "design": _js(ph._rx(ph._DESIGN, acc))}
+    return out
+
+
 def export_motifs() -> dict:
     from app.ai import freeform, rules
     from app.library import motifs
@@ -51,6 +103,7 @@ def export_motifs() -> dict:
             "unsupported": rules.UNSUPPORTED_MOTIFS,
             "number_words": rules.NUMBER_WORDS,
         },
+        "phrases": export_phrases(),
         "freeform": {
             "auto": freeform.AUTO, "suggest": freeform.SUGGEST, "max_suggest": freeform.MAX_SUGGEST,
             "generic": freeform.GENERIC, "en_colors": freeform.EN_COLORS, "cues": list(freeform.CUES),

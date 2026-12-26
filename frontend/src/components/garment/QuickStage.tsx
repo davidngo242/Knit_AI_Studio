@@ -6,7 +6,7 @@ import { useT } from "@/lib/i18n";
 import { makeBody } from "@/lib/garment/body";
 import { useApp } from "../store";
 import { paintStitches } from "@/lib/garment/draw";
-import { centers, compose, motifOf, ratios, wales, type Grid } from "@/lib/garment/garment";
+import { centers, compose, motifOf, ratios, wales, wornGrid, type Grid } from "@/lib/garment/garment";
 import { KEYS, neckOf, type PieceSet } from "@/lib/garment/pieces";
 import type { GarmentScene, Point3 } from "@/lib/garment/scene";
 import type { Garment, Item, PieceKey } from "@/lib/garment/types";
@@ -44,7 +44,7 @@ export default function QuickStage({ g, set, hint, onMove, onShot }: { g: Garmen
   useEffect(() => {
     if (!scene || !set || !grids) return;
     const { w: W, h: H } = set.collar;
-    scene.paint({ ...grids, collar: { W, H: neck.kind === "turtle" ? H : Math.max(1, Math.round(H / 2)), hem: H, pal: [neck.color], g: new Uint8Array(W * H) } }, g.ground);
+    scene.paint({ ...(Object.fromEntries(KEYS.map((k) => [k, wornGrid(grids[k], set, k)])) as typeof grids), collar: { W, H: neck.kind === "turtle" ? H : Math.max(1, Math.round(H / 2)), hem: H, pal: [neck.color], g: new Uint8Array(W * H) } }, g.ground);
   }, [scene, set, grids, neck.kind, neck.color, g.ground, body]);
   useEffect(() => {
     const el = cv.current;

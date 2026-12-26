@@ -1,5 +1,5 @@
 /* Cái áo là bản gốc: hoa văn vector đặt bằng cm. Lưới mũi của từng mảnh được tính ra theo size và cỡ kim. */
-import type { Seam } from "@/lib/knit/seam";
+import type { RibWay, Seam, Trim } from "@/lib/knit/seam";
 import type { BackStyle, Edit, GaugeId, Kept, KitPart, Pins } from "@/lib/knit/types";
 
 export type Pt = [number, number];
@@ -67,6 +67,8 @@ export interface Garment extends Kept {
   neck?: { cm?: number; color?: string; kind?: NeckKind };
   /** Kiểu mặt sau của cả áo; thiếu = sợi nổi. Chỉ để xem và ghi phiếu: file .DAT vẫn vẽ sợi nổi. */
   back?: BackStyle;
+  /** Cách làm bo gấu, bo tay khi khác với số đo của áo; thiếu = theo số đo. */
+  ribs?: Partial<Record<Trim, RibWay>>;
   items: Item[];
   lib: Record<string, VecMotif>;
   /** Chừa đường may của cả áo; thiếu = không chừa (áo lưu trước 25/12/2026). */

@@ -55,9 +55,11 @@ Place motifs directly on the worn garment. The computer works out the stitch gri
 
 1. **Step by step / Detailed:** two ways of working on the same garment.
 2. **Front, Side, Back:** quick turns. You can also drag on empty space to rotate.
-3. **Pick a piece:** front, back, sleeve, collar.
-4. **Four tabs:** Sweater style (colour, neckline, size), Motifs, Knit structure, Wearer.
-5. **Export garment:** one package, one file per piece, collar included.
+3. **Pick a piece:** front, back, sleeve, collar (plus hem band and cuff rib when knitted separately).
+4. **Four tabs:** Sweater style (colour, neckline, hem band, cuff rib, size), Motifs, Knit structure, Wearer.
+5. **Export garment:** one package, one file per piece, ribs included.
+
+**Hem band and cuff rib** are set separately: **Knitted on**, **Separate** (adds a rib piece) or **No rib**. With no rib, 2 cm of extra fabric is knitted at the lower edge to turn in and sew, because a plain edge curls; 2 cm is a provisional figure. The garment length stays the same in all three.
 
 To edit single stitches, use the button that opens the garment in Studio, at the top of the screen.
 

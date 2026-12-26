@@ -55,9 +55,11 @@ Bốn bước: chọn áo và cỡ kim, chọn mảnh và số đo, chọn ngu�
 
 1. **Từng bước / Chi tiết:** đổi cách làm, vẫn cùng một áo.
 2. **Trước, Bên, Sau:** xoay nhanh. Cũng có thể kéo chỗ trống để xoay.
-3. **Chọn mảnh:** thân trước, thân sau, tay, bo cổ.
-4. **Bốn tab:** Kiểu áo (màu, cổ, size), Hoa văn, Cách dệt, Người mặc.
-5. **Xuất cả áo:** một gói, mỗi mảnh một file, kèm bo cổ.
+3. **Chọn mảnh:** thân trước, thân sau, tay, bo cổ (thêm bo gấu, bo tay khi dệt rời).
+4. **Bốn tab:** Kiểu áo (màu, cổ, bo gấu, bo tay, size), Hoa văn, Cách dệt, Người mặc.
+5. **Xuất cả áo:** một gói, mỗi mảnh một file, kèm các bo.
+
+**Bo gấu, bo tay** chọn riêng từng chỗ: **Dệt liền**, **Dệt rời** (ra thêm mảnh bo) hoặc **Không bo**. Không bo thì máy dệt thêm 2 cm ở mép dưới để gập vào trong rồi may, vì mép dệt trơn dễ cuốn; 2 cm là số tạm. Áo dài như cũ ở cả ba cách.
 
 Muốn sửa từng mũi thì bấm **Sửa ở Studio** trên đầu màn.
 

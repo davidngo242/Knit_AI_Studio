@@ -4,7 +4,7 @@ import test from "node:test";
 import type { ShapePieceOut, ShapeReq } from "@/lib/api";
 import { FALLBACK_GAUGES, PRODUCTS } from "@/lib/knit/constants";
 import { baseStitches, buildProject, computeGrid, stitchBase, type BuildInput } from "@/lib/knit/engine";
-import { freshKit, hasTrim, productOf, visibleParts } from "@/lib/knit/kit";
+import { freshKit, productOf, trimsOf, visibleParts } from "@/lib/knit/kit";
 import { fromBlock } from "@/lib/knit/motif";
 import { blankProject, checkText, editReq, fieldsOf, kitParts, kitShape } from "@/lib/knit/pieceShape";
 import { SEAM, seamNote } from "@/lib/knit/seam";
@@ -42,7 +42,7 @@ test("Bo đã lưu theo cách cũ giữ nguyên lưới", () => {
 });
 
 test("Mỗi áo một kiểu bo: dệt liền thì không có mảnh bo tay, bo gấu; dệt rời thì thân, tay không có bo, tổng dài giữ nguyên", () => {
-  for (const prod of PRODUCTS.filter(hasTrim)) {
+  for (const prod of PRODUCTS.filter((p) => trimsOf(p).length)) {
     const one = kitParts(freshKit(prod.id), prod, "12G"), two = kitParts({ ...freshKit(prod.id), apart: true }, prod, "12G");
     const trim = prod.parts.filter((p) => p.trim);
     assert.ok(trim.every((p) => !one.some((x) => x.id === p.id) && two.some((x) => x.id === p.id)), prod.id);

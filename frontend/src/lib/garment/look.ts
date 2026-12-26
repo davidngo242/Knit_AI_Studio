@@ -8,7 +8,7 @@ import { pinned } from "@/lib/knit/pins";
 import type { Doc, GaugeId, GaugeInfo } from "@/lib/knit/types";
 import { BODIES, BODY_SIZES, makeBody } from "./body";
 import { fromStudio, keyOf } from "./bridge";
-import { compose, newItem, type Grid } from "./garment";
+import { compose, newItem, wornGrid, type Grid } from "./garment";
 import { garmentFromRecord, motifFromDoc } from "./kho";
 import { specOf } from "./link";
 import { KEYS, loadSet, neckOf, specOfShape, type PieceSet } from "./pieces";
@@ -17,7 +17,7 @@ import type { GarmentScene } from "./scene";
 import type { Garment, NeckKind, PieceKey } from "./types";
 
 /** Tăng số này khi hình 3D của áo đổi để ảnh đã cất được dựng lại. */
-export const LOOK_V = 3;
+export const LOOK_V = 4;
 
 export interface Look {
   g: Garment;
@@ -82,7 +82,7 @@ export function renderLook(g: Garment, set: PieceSet, w = 690, h = 600, stop?: (
     const { GarmentScene: S } = await import("./scene");
     scene ??= new S(document.createElement("canvas"), (ok) => { if (ok) ready?.(true); });
     const sc = scene, neck = neckOf(g), { w: cw, h: ch } = set.collar;
-    const grids = Object.fromEntries(KEYS.map((k) => [k, compose(g, k, set)])) as Record<PieceKey, Grid>;
+    const grids = Object.fromEntries(KEYS.map((k) => [k, wornGrid(compose(g, k, set), set, k)])) as Record<PieceKey, Grid>;
     sc.paint({ ...grids, collar: { W: cw, H: neck.kind === "turtle" ? ch : Math.max(1, Math.round(ch / 2)), hem: ch, pal: [neck.color], g: new Uint8Array(cw * ch) } }, g.ground);
     await new Promise<void>((done, fail) => {
       const tm = setTimeout(() => { ready = null; drop(); fail(new Error("timeout")); }, 60000);

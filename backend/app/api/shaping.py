@@ -59,6 +59,7 @@ class PieceIn(PlanIn):
     height_cm: float = Field(default=0, ge=0, le=200)
     with_profile: bool = True
     seam: SeamIn | None = Field(default=None, description="Bỏ trống = không chừa đường may (mẫu lưu trước 25/12/2026)")
+    turn_cm: float = Field(default=0, ge=0, le=6, description="Không bo: phần gấu hoặc cửa tay dệt thêm để gập vào trong; chỉ dùng khi cao bo bằng 0")
     folded: bool = Field(default=False, description="Bo gập đôi: cả hai cạnh dài nằm trong đường may")
     upright: bool = Field(default=False, description="Dải dệt đứng (nẹp): dài theo hàng dệt, ráp ở cạnh dọc")
     around: list[PieceIn] | None = Field(default=None, min_length=2, max_length=2, description="Bo cổ: thân trước, thân sau; chiều dài tính theo vòng cổ, bỏ qua width_cm")
@@ -146,11 +147,13 @@ def _one_piece(it: PieceIn) -> tuple[sh.Plan, sh.Plan, sh.Measurements, sh.Rules
     """(mảnh đem dệt, mảnh sau khi may, số đo, quy tắc, số kim của máy). Không chừa đường may thì hai mảnh là một."""
     preset, d, m, r = _setup(it)
     s = it.seam
-    if s and it.kind != "band":  # bo dệt rời: mép dưới của thân, tay là cạnh ráp nên cũng chừa, tính luôn vào chiều dài
+    raw = m
+    if it.kind != "band":  # không có bo liền: mép dưới là cạnh ráp bo rời nên cũng chừa, hoặc gập vào trong; tính luôn vào chiều dài
+        low = it.turn_cm or (s.neck if s else 0)
         if m.hem_height == 0:
-            m = replace(m, body_length=m.body_length + s.neck)
+            m = replace(m, body_length=m.body_length + low)
         if m.cuff_height == 0:
-            m = replace(m, sleeve_length=m.sleeve_length + s.neck)
+            m = replace(m, sleeve_length=m.sleeve_length + low)
     seam = sh.Seam(s.side, s.armhole, s.shoulder, s.neck, s.w, s.l) if s else None
     if seam:
         d = seam.adjust(d)
@@ -167,6 +170,9 @@ def _one_piece(it: PieceIn) -> tuple[sh.Plan, sh.Plan, sh.Measurements, sh.Rules
     knit = p
     if seam:
         knit = sh.add_band_seam(p, seam, it.folded, it.upright) if it.kind == "band" else sh.add_seam(p, seam)
+    if it.kind != "band":
+        a, b = (raw.sleeve_length, m.sleeve_length) if it.kind == "sleeve" else (raw.body_length, m.body_length)
+        knit = sh.mark_bottom(knit, d.rows(b) - d.rows(a), turned=it.turn_cm > 0)
     if it.half and it.kind in ("front", "back"):
         p, knit = sh.half_body(p), sh.half_body(knit)
     return knit, p, m, r, preset.max_pattern_needles

@@ -5,7 +5,7 @@ import { buildCloth, stepCloth, strain, type Panel, type Sim } from "./cloth";
 import type { Swatch } from "./draw";
 import { foldsOf, raise, shade, type Folds } from "./folds";
 import { gridKey } from "./garment";
-import { clothSet, type PieceSet } from "./pieces";
+import { clothSet, wornRows, type PieceSet } from "./pieces";
 import { refine, wholeBody, type Fine } from "./surface";
 import type { PieceKey } from "./types";
 import { makeYarn, type Box, type Yarn } from "./yarn";
@@ -135,9 +135,10 @@ export class GarmentScene {
     this.scene.add((this.doll = this.mannequin(body)));
     for (const w of this.wear) this.drop(w.mesh);
     if (this.zip) this.drop(this.zip.mesh);
+    const cloth = clothSet(set);
     this.wear = sim.panels.map((p) => {
       const id = texOf(p), geo = new T.BufferGeometry(), f = refine(p), n = f.n, top = p.rows[p.nr - 1] / set.rpc;
-      const folds = foldsOf(p, f, sim, id === "sleeve" ? { hemCm: set.out.sleeve.hem_rows / set.rpc, pit: set.m.sleeve_length } : { hemCm: set.out.front.hem_rows / set.rpc, pit: top - set.m.armhole_depth });
+      const folds = foldsOf(p, f, sim, id === "sleeve" ? { hemCm: cloth.sleeve.hem / set.rpc, pit: cloth.m.sleeve_length } : { hemCm: cloth.front.hem / set.rpc, pit: top - set.m.armhole_depth });
       geo.setAttribute("position", new T.BufferAttribute(new Float32Array(n * 3), 3));
       geo.setAttribute("normal", new T.BufferAttribute(new Float32Array(n * 3), 3));
       geo.setAttribute("uv", new T.Float32BufferAttribute(f.uv, 2));
@@ -228,7 +229,8 @@ export class GarmentScene {
     this.boxes = boxes;
     for (const id of Object.keys(this.yarn) as TexId[]) {
       const b = boxes[id], o = this.flip && b && id !== "collar" && this.set?.out[id];
-      this.yarn[id].frame(b ? (o ? [o.widest - b[2], b[1], o.widest - b[0], b[3]] : b) : null);
+      const up = b && id !== "collar" && this.set ? wornRows(this.set, id) - this.set.out[id].total_rows : 0; // khung đo từ mép dưới mảnh đem dệt
+      this.yarn[id].frame(b ? [o ? o.widest - b[2] : b[0], b[1] + up, o ? o.widest - b[0] : b[2], b[3] + up] : null);
     }
     this.need = true;
   }
@@ -255,7 +257,7 @@ export class GarmentScene {
     const p = this.spot, w = p && this.wear.find((q) => q.id === p.piece);
     this.pin.visible = !!w;
     if (!p || !w || !this.set) return null;
-    const o = this.set.out[p.piece], u0 = (p.x * this.set.npc) / o.widest, u = this.flip ? 1 - u0 : u0, v = 1 - (p.y * this.set.rpc) / o.total_rows, { uv, position, normal } = w.mesh.geometry.attributes;
+    const o = this.set.out[p.piece], u0 = (p.x * this.set.npc) / o.widest, u = this.flip ? 1 - u0 : u0, v = 1 - (p.y * this.set.rpc) / wornRows(this.set, p.piece), { uv, position, normal } = w.mesh.geometry.attributes;
     let k = 0, best = 1e9;
     for (let i = 0; i < uv.count; i++) { const d = (uv.getX(i) - u) ** 2 + (uv.getY(i) - v) ** 2; if (d < best) { best = d; k = i; } }
     const N = [normal.getX(k), normal.getY(k), normal.getZ(k)], X = [position.getX(k), position.getY(k), position.getZ(k)];
@@ -314,7 +316,7 @@ export class GarmentScene {
     const h = this.hit(clientX, clientY);
     if (!h || h.id === "collar") return null;
     const o = this.set!.out[h.id];
-    return { piece: h.id, x: (h.uv.x * o.widest) / this.set!.npc, y: ((1 - h.uv.y) * o.total_rows) / this.set!.rpc };
+    return { piece: h.id, x: (h.uv.x * o.widest) / this.set!.npc, y: ((1 - h.uv.y) * wornRows(this.set!, h.id)) / this.set!.rpc };
   }
 
   private drop(o: T.Object3D) {

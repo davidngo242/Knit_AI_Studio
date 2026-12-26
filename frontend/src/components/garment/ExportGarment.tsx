@@ -12,16 +12,16 @@ import { datText } from "@/lib/i18n/dat";
 import { MACHINES } from "@/lib/knit/constants";
 import { oldWay } from "@/lib/knit/keep";
 import { redOf, signOf, signReady, signsOf, toSign, yellowCauses, type SignText } from "@/lib/knit/sign";
-import { fabricsOf, packageOf, type Fabric } from "@/lib/garment/fabric";
+import { TWICE, fabricsOf, packageOf, type Fabric } from "@/lib/garment/fabric";
 import { nameNew, saveGarment } from "@/lib/garment/kho";
-import { LOOSE_RIB, type PieceSet } from "@/lib/garment/pieces";
+import type { PieceSet } from "@/lib/garment/pieces";
 import type { Garment, GarmentSpec } from "@/lib/garment/types";
 import { partName } from "./CheckPanel";
 
-/** Hai tay giống hệt nhau thì gộp một dòng. */
+/** Hai tay, hai bo gấu, hai bo tay giống hệt nhau thì gộp một dòng. */
 function alike(list: CheckedProgramPiece[]): (CheckedProgramPiece & { names: string[] })[] {
   const out = new Map<string, CheckedProgramPiece & { names: string[] }>();
-  for (const p of list) { const k = JSON.stringify([p.findings, p.signed, p.id.replace(/_[lr]$/, "")]), had = out.get(k); if (had) had.names.push(p.piece); else out.set(k, { ...p, names: [p.piece] }); }
+  for (const p of list) { const k = JSON.stringify([p.findings, p.signed, p.id.replace(/_[lrfb]$/, "")]), had = out.get(k); if (had) had.names.push(p.piece); else out.set(k, { ...p, names: [p.piece] }); }
   return [...out.values()];
 }
 
@@ -74,7 +74,7 @@ export default function ExportGarment({ g, set, spec, parts, merged, plan, serve
         <h2 id="a3x">{t("Xuất cả áo")}</h2>
         <p>{t("Một gói .zip, mỗi mảnh một thư mục có file .DAT, BMP và phiếu riêng. Áo được lưu vào thư viện trước khi xuất.")}</p>
         <ul className="a3-parts">{merged.map((p) => (
-          <li key={p.key}><span>{t(partName(p.key))}{p.key === "sleeve" ? " · " + t("dệt 2 chiếc") : ""}<br /><small className="muted">{t("{w} kim × {h} hàng", { w: p.doc.P.W, h: p.doc.P.H })} · {lang === "vi" ? vn(p.doc.P.wcm) : p.doc.P.wcm} × {lang === "vi" ? vn(p.doc.P.hcm) : p.doc.P.hcm} cm</small></span>
+          <li key={p.key}><span>{t(partName(p.key))}{TWICE.includes(p.key) ? " · " + t("dệt 2 chiếc") : ""}<br /><small className="muted">{t("{w} kim × {h} hàng", { w: p.doc.P.W, h: p.doc.P.H })} · {lang === "vi" ? vn(p.doc.P.wcm) : p.doc.P.wcm} × {lang === "vi" ? vn(p.doc.P.hcm) : p.doc.P.hcm} cm</small></span>
             <span className={"pill " + pillOf(p)[0]} style={{ alignSelf: "center" }}>{t(pillOf(p)[1])}</span></li>
         ))}</ul>
         {yarns.size > 0 && <p className="row" style={{ gap: 8, flexWrap: "wrap", margin: "8px 0", fontSize: 13 }} aria-label={t("Cò của từng sợi")}>{[...yarns].map(([hex, cs]) => (
@@ -84,7 +84,6 @@ export default function ExportGarment({ g, set, spec, parts, merged, plan, serve
         <div className="field"><label htmlFor="a3code">{t("Mã bài (không bắt buộc)")}</label><input id="a3code" className="input" autoFocus maxLength={20} value={code} onChange={(e) => setCode(e.target.value)} /></div>
         <div className="field"><label htmlFor="a3mc">{t("Phần mềm máy")}</label><select id="a3mc" className="input" value={machine} onChange={(e) => setMachine(e.target.value)}>{MACHINES.map((m) => <option key={m.id} value={m.id}>{t(m.label)}</option>)}</select></div>
         <div className="block info" style={{ margin: "10px 0" }}><Icon n="info" /><span>{t("Mật độ, đường cong cổ và bo cổ là số tạm. Mở từng .DAT trong KnitPaint, dệt thử một mảnh trước.")}</span></div>
-        {set.notes.some((n) => n.msg === LOOSE_RIB) && <div className="block warn" role="status"><Icon n="alert" /><span>{t(LOOSE_RIB)}</span></div>}
         {stray.length > 0 && <div className="block warn" role="status"><Icon n="alert" /><span>{t("Gói không có {l}: lưới đã đổi nên mũi sửa ở Studio không còn đúng chỗ.", { l: stray.map((p) => t("{n} mũi sửa tay của {p}", { n: p.stray!, p: t(partName(p.key)).toLowerCase() })).join(", ") })}</span></div>}
         {bad.length > 0 && <div className="block err" role="alert"><Icon n="alert" /><span>{t("Còn lỗi đỏ ở {l}. Sửa xong mới xuất được.", { l: bad.map((p) => t(partName(p.key))).join(", ") })}</span></div>}
         {reds.length > 0 && <div className="block err" role="alert"><Icon n="alert" /><span>{reds.join(" ")}</span></div>}

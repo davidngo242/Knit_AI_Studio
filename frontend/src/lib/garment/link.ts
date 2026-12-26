@@ -8,13 +8,16 @@ import { kitOf, kitQuery, kitTags, savedParts } from "@/lib/knit/kitSet";
 import { pinDiff, pinned } from "@/lib/knit/pins";
 import type { Doc, GaugeId, GaugeInfo, KitPart, Project } from "@/lib/knit/types";
 import { fromStudio, keyOf, lean, type Import } from "./bridge";
-import { collarDoc, pieceDoc, type PartKey } from "./fabric";
+import { collarDoc, pieceDoc, type PartKey as AnyPart } from "./fabric";
 import { backNeck, withFit } from "./fit";
 import { gridKey, paintMotifs, strayHand } from "./garment";
-import { COLLAR, defaultSpec, loadSet, neckOf, partOf, regauge, specOfShape, withCollar, withNeck } from "./pieces";
+import { COLLAR, defaultSpec, loadSet, neckOf, partOf, regauge, specOfShape, withCollar, withNeck, withRibs } from "./pieces";
 import { syncAround } from "@/lib/knit/pieceShape";
-import { seamParts } from "@/lib/knit/seam";
+import { seamParts, type Trim } from "@/lib/knit/seam";
 import type { Garment, GarmentSpec } from "./types";
+
+/** Mảnh nối được hai chiều với Studio. Bo gấu, bo tay rời thì áo tự tính ra; ở Studio chúng là mẫu riêng. */
+export type PartKey = Exclude<AnyPart, Trim>;
 
 type T = (s: string) => string;
 /** Mẫu Studio đã khớp với áo 3D (vừa mở ra từ áo, hoặc vừa đưa lên áo), kèm số mũi ở bo gấu mà áo không giữ. */
@@ -22,8 +25,8 @@ const synced = new WeakMap<Doc, number>();
 export const isSynced = (d: Doc) => synced.has(d);
 export const hemOnly = (d: Doc) => synced.get(d) ?? 0;
 
-export const specOf = async (g: Pick<Garment, "spec" | "gauge" | "neck" | "fit" | "seam">): Promise<GarmentSpec> => {
-  const spec = backNeck(await withNeck(withFit(g.spec ? regauge(g.spec, g.gauge) : await defaultSpec(g.gauge), g.fit), g.neck?.kind), g.fit);
+export const specOf = async (g: Pick<Garment, "spec" | "gauge" | "neck" | "fit" | "seam" | "ribs">): Promise<GarmentSpec> => {
+  const spec = await withRibs(backNeck(await withNeck(withFit(g.spec ? regauge(g.spec, g.gauge) : await defaultSpec(g.gauge), g.fit), g.neck?.kind), g.fit), g.ribs, g.seam);
   return { ...spec, parts: syncAround(g.seam ? seamParts(spec.parts, g.seam) : spec.parts) };
 };
 
@@ -118,10 +121,10 @@ export async function sendPiece(doc: Doc, into: Garment | null, G: GaugeInfo, t:
   // Số đo vẫn như lúc áo gửi sang (bảng mặc định hoặc số riêng, cộng kiểu cổ) thì áo giữ nguyên cách ghi cũ
   const seam = partOf(spec, "front")!.reqs[P.shape!.size].seam; // phần chừa là mục riêng của áo, sửa nó không phải là sửa số đo
   if (seam) res.garment.seam = seam; else delete res.garment.seam;
-  const was = P.garment && { ...P.garment, seam }, now = JSON.stringify(spec.parts), same = async (g: Pick<Garment, "spec" | "neck" | "fit" | "seam">) => JSON.stringify((await specOf({ ...g, gauge: P.gauge })).parts) === now;
-  if ((was?.neck?.kind || was?.fit) && await same(was)) Object.assign(res.garment, { spec: was.spec, fit: was.fit, ...(was.neck?.kind ? { neck: { ...res.garment.neck, kind: was.neck.kind } } : {}) });
-  else if (await same({ seam })) { res.garment.fit = undefined; res.garment.spec = undefined; plainNeck(res.garment); }
-  else { res.garment.fit = undefined; plainNeck(res.garment); } // số đo đã sửa ở Studio: kiểu cổ theo số đo đó
+  const was = P.garment && { ...P.garment, seam }, now = JSON.stringify(spec.parts), same = async (g: Pick<Garment, "spec" | "neck" | "fit" | "seam" | "ribs">) => JSON.stringify((await specOf({ ...g, gauge: P.gauge })).parts) === now;
+  if ((was?.neck?.kind || was?.fit || was?.ribs) && await same(was)) Object.assign(res.garment, { spec: was.spec, fit: was.fit, ribs: was.ribs, ...(was.neck?.kind ? { neck: { ...res.garment.neck, kind: was.neck.kind } } : {}) });
+  else if (await same({ seam })) { res.garment.fit = undefined; res.garment.ribs = undefined; res.garment.spec = undefined; plainNeck(res.garment); }
+  else { res.garment.fit = undefined; res.garment.ribs = undefined; plainNeck(res.garment); } // số đo đã sửa ở Studio: kiểu cổ, cách làm bo theo số đo đó
   // Mẫu vẽ từ Studio: nhớ áo, chưa có hoa văn nào "đã gửi" để so
   const d: Doc = P.garment ? { ...doc } : { ...doc, P: { ...P, garment: { ...res.garment, items: [], stitch: undefined } } };
   synced.set(d, res.lost);

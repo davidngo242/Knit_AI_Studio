@@ -8,7 +8,8 @@ import { tvi, useLang, type TFn } from "@/lib/i18n";
 import { freshWz, go, useApp, vn, type Wizard, type WzTask } from "../store";
 import { getMotif, getProject, imageAi, imageGenerate, listProjects, textCells, shapePieces, type DesignIntent, type ImageAi, type ProjectSummary, type ShapePieceOut, type ShapeSet, ApiError, errorText } from "@/lib/api";
 import { MOTN, PALN, PRODUCTS, SAMPLES, pieceOf, type PartDef } from "@/lib/knit/constants";
-import { BASE_SIZE, SIZES, activePart, freshKit, gaugeOf, hasTrim, kitPartsOf, trimWidth, measOf, measValue, productOf, visibleParts, type Kit, type Meas } from "@/lib/knit/kit";
+import { BASE_SIZE, SIZES, activePart, freshKit, gaugeOf, kitPartsOf, kitRib, trimsOf, trimWidth, measOf, measValue, productOf, visibleParts, type Kit, type Meas } from "@/lib/knit/kit";
+import { RIB_TIP, RIB_WAYS, TRIM_NAME } from "@/lib/knit/seam";
 import { drawDesign } from "@/lib/knit/design";
 import { buildProject, gridSize, recolorCanvas, type Source } from "@/lib/knit/engine";
 import { openNewDoc } from "./VariantsView";
@@ -615,11 +616,11 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
         {step === 2 && (
           <div>
             <h2 className="step-t">{t("Bộ mảnh và số đo theo size")} <InfoTip text={t("Bỏ tick mảnh không làm, ví dụ khách chỉ đặt thân.") + " " + t("Bấm một mảnh để chọn mảnh vẽ hoa văn trước.")} /></h2>
-            {hasTrim(prod) && <div className="row" style={{ gap: 10, marginBottom: 10, alignItems: "center" }}>
-              <span id="ribway">{t("Bo tay, bo gấu")}</span>
-              <div className="seg" role="group" aria-labelledby="ribway">{([[false, "Dệt liền"], [true, "Dệt rời"]] as const).map(([v, n]) => <button key={n} type="button" aria-pressed={!!kit.apart === v} onClick={() => editKit((k) => ({ ...k, apart: v }))}>{t(n)}</button>)}</div>
-              <InfoTip text={t("Dệt liền: bo nằm ngay trên thân và tay, như các mẫu của xưởng. Dệt rời: thân và tay không có bo, bo là mảnh riêng may ráp vào; tổng dài áo giữ nguyên.")} />
-            </div>}
+            {trimsOf(prod).map((k, i) => <div key={k} className="row" style={{ gap: 10, marginBottom: 10, alignItems: "center" }}>
+              <span id={"rib-" + k} style={{ minWidth: 56 }}>{t(TRIM_NAME[k])}</span>
+              <div className="seg" role="group" aria-labelledby={"rib-" + k}>{RIB_WAYS.map(([v, n]) => <button key={v} type="button" aria-pressed={kitRib(kit, k) === v} onClick={() => editKit((q) => ({ ...q, apart: undefined, ribs: { hem: kitRib(q, "hem"), cuff: kitRib(q, "cuff"), [k]: v } }))}>{t(n)}</button>)}</div>
+              {i === 0 && <InfoTip text={t(RIB_TIP)} />}
+            </div>)}
             <div className="kitcards">
               {kitPartsOf(kit, prod).map((pt) => {
                 const pc = pieceOf(pt.piece), hid = !!kit.hidden[pt.id], g = gaugeOf(pt, wz.gauge), on = pt.id === act?.pt.id, out = shapeOf(pt.id);
@@ -636,7 +637,7 @@ export default function WizardView({ stepParam }: { stepParam?: string }) {
             </div>
             <div className="sec">{measFull || !act ? t("Số đo theo mảnh") : t("Số đo {p} (cm)", { p: t(act.pt.n).toLowerCase() })} <InfoTip text={t("Số đang hiện là gợi ý theo loại áo và bảng nhảy size (số tạm, chờ xưởng). Bấm vào ô để sửa, Về gợi ý để bỏ. Sửa size gốc M thì các size khác tự nhảy theo.")} /></div>
             <div className={"meas-fig" + (measFull ? " full" : "")}>
-            {!measFull && act && figKind && <PieceFigure kind={figKind} neck={act.pt.piece === "vneck" ? "v" : act.pt.piece === "uneck" ? "u" : "round"} half={act.pt.id === "front" && prod.id === "cardigan"} tall={act.hcm > act.wcm} values={figVals} on={dim} label={t("Hình số đo: {p}", { p: t(act.pt.n) })}
+            {!measFull && act && figKind && <PieceFigure kind={figKind} neck={act.pt.piece === "vneck" ? "v" : act.pt.piece === "uneck" ? "u" : "round"} half={act.pt.id === "front" && prod.id === "cardigan"} tall={act.hcm > act.wcm} bare={figKind !== "band" && kitRib(kit, figKind === "sleeve" ? "cuff" : "hem") !== "join"} values={figVals} on={dim} label={t("Hình số đo: {p}", { p: t(act.pt.n) })}
               onPick={(d) => { const k = `${act.pt.id}.${d}`; editRow(k); setDim(d); document.getElementById("mc-" + k)?.focus(); }} />}
             <div>
             <div className={"tw" + (measFull ? "" : " meas-one")}>

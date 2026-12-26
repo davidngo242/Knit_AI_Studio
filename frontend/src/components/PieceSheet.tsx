@@ -1,6 +1,7 @@
 "use client";
 /* Phiếu dệt của mảnh ở Studio: hình áo ghi số đo (bấm số để sửa), mật độ đo trên miếng 10 × 10 cm, sợi, rồi tới phần của thợ máy.
    Hình mảnh do máy chủ tính lại. Mảnh không có bộ số đo (ảnh, khổ tự chọn) thì phiếu chỉ để xem. */
+import { ribWayOf } from "@/lib/knit/seam";
 import { useEffect, useRef, useState } from "react";
 import Icon from "./Icon";
 import InfoTip from "./InfoTip";
@@ -69,7 +70,7 @@ export default function PieceSheet(p: Props) {
           <h3 id="sh-dens">{t("Mật độ")} {G.pending && <InfoTip text={t("Số tạm, chờ xưởng đo trên miếng dệt thật.")} />}</h3>
           <dl>
             <div><dt>{t("Cỡ kim")}</dt><dd>{P.gauge}</dd></div>
-            <div><dt>{t("Bo")}</dt><dd>{P.rib === "full" ? t("Bo 1×1 cả dải") : P.rib === "hem" ? (P.ribN ? t("1×1, {n} hàng", { n: P.ribN }) : t("Bo dệt rời")) : t("1×1, 2 hàng mỗi mép")}{P.rib === "edge" && pieceOf(P.piece).rib === "full" && <> <InfoTip text={t("Mẫu này chỉ có 2 hàng bo ở mỗi mép, phần giữa dệt trơn nên dễ cuốn. Muốn bo 1×1 cả dải thì tạo lại mảnh bo này từ Tạo mẫu mới.")} /></>}</dd></div>
+            <div><dt>{t("Bo")}</dt><dd>{P.rib === "full" ? t("Bo 1×1 cả dải") : P.rib === "hem" ? (P.ribN ? t("1×1, {n} hàng", { n: P.ribN }) : t(ribWayOf(req) === "none" ? "Không bo, gập mép" : "Bo dệt rời")) : t("1×1, 2 hàng mỗi mép")}{P.rib === "edge" && pieceOf(P.piece).rib === "full" && <> <InfoTip text={t("Mẫu này chỉ có 2 hàng bo ở mỗi mép, phần giữa dệt trơn nên dễ cuốn. Muốn bo 1×1 cả dải thì tạo lại mảnh bo này từ Tạo mẫu mới.")} /></>}</dd></div>
           </dl>
         </div>
       </section>
@@ -116,7 +117,7 @@ function Measures({ req, fit, name, busy, apply, fail }: { req: ShapeReq; fit?: 
   const pick = (d: Dim) => { setKey(keys.find((k) => DIM_OF[k] === d)!); requestAnimationFrame(() => { input.current?.focus(); input.current?.select(); }); };
   return (
     <section className="sh-meas" aria-label={t("Số đo")}>
-      <PieceFigure kind={req.kind} neck={req.neck} tall={(req.height_cm ?? 0) > (req.width_cm ?? 0)} on={DIM_OF[key]} changed={changed.map((k) => DIM_OF[k])} label={t("Hình số đo: {p}", { p: name })}
+      <PieceFigure kind={req.kind} neck={req.neck} tall={(req.height_cm ?? 0) > (req.width_cm ?? 0)} bare={(req.kind === "sleeve" ? req.measurements?.cuff_height : req.measurements?.hem_height) === 0} on={DIM_OF[key]} changed={changed.map((k) => DIM_OF[k])} label={t("Hình số đo: {p}", { p: name })}
         names={Object.fromEntries(keys.map((k) => [DIM_OF[k], t(MEAS_LABEL[k])]))} values={Object.fromEntries(keys.map((k) => [DIM_OF[k], shown(k)]))} onPick={pick} />
       <label className="sh-edit">
         <span>{t(MEAS_LABEL[key])}{(req.kind === "front" || req.kind === "back") && !key.startsWith("neck_depth") && <> <InfoTip text={t("Ngực, dài, nách, vai và rộng cổ dùng chung cho thân trước và thân sau.")} /></>}{req.around && key === "width_cm" && <> <InfoTip text={t("Tính từ vòng cổ của hai thân, ngắn hơn 10% để ôm cổ (số tạm). Đổi số đo cổ thì bo cổ đổi theo; tự nhập thì giữ số đã nhập.")} /></>}</span>

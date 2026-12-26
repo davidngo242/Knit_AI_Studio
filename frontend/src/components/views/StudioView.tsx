@@ -18,7 +18,6 @@ import YarnDock from "../YarnDock";
 import { go, hhmm, startNewWizard, useApp } from "../store";
 import { planOfDoc, useCarriers, useServerCheck } from "../useServerCheck";
 import { aiExplain, type Advice, errorText, listProjects, shapePieces, updateProject, type ShapePieceOut, type ProjectSummary, type ShapeReq } from "@/lib/api";
-import type { PartKey } from "@/lib/garment/fabric";
 import { isSaved } from "@/lib/garment/kho";
 import { AUTO_TUCK_LABEL, CODES, pieceOf, stitchNameT } from "@/lib/knit/constants";
 import { floodFill, lineCells } from "@/lib/knit/paint";
@@ -27,7 +26,7 @@ import { autoTuck, colorName, computeGrid, fixTucks, hex2, isRibRow, retuck } fr
 import { byHand, gone, handCells, overNote, say } from "@/lib/knit/handwork";
 import { MOTIF_MIN, absorbEdits, eachCell, figureIn, fromBlock, groundOf, hitPlace, lift, moveInst, newMotifId, pickFigure, placements, resize, rowsOf, withAnchor } from "@/lib/knit/motif";
 import { detectMotifs, plainHem } from "@/lib/knit/layout";
-import { densityAsk, hemOnly, isSynced, kitId, openWorn, sendWorn, strayNote, wornKey, wornPart } from "@/lib/garment/link";
+import { densityAsk, hemOnly, isSynced, kitId, openWorn, sendWorn, strayNote, wornKey, wornPart, type PartKey } from "@/lib/garment/link";
 import { kitOf, kitQuery, kitTags, newKitId, newPiece, noKit, openPart, savedParts } from "@/lib/knit/kitSet";
 import { historyShelf, type PieceHistory } from "@/lib/knit/pieceHistory";
 import { claimProject } from "@/lib/knit/lock";

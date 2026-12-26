@@ -47,8 +47,10 @@ const arrow = ([x1, y1, x2, y2]: Line): string => {
     : `M${x1} ${y1} V${y2} M${x1 - s} ${y1 + s} L${x1} ${y1} L${x1 + s} ${y1 + s} M${x2 - s} ${y2 - s} L${x2} ${y2} L${x2 + s} ${y2 - s}`;
 };
 
-export default function PieceFigure({ kind, neck, half = false, tall = false, values, names, changed, on, onPick, label }: {
+export default function PieceFigure({ kind, neck, half = false, tall = false, bare = false, values, names, changed, on, onPick, label }: {
   kind: ShapeReq["kind"]; neck?: string; half?: boolean; tall?: boolean;
+  /** Thân, tay không có bo liền: không vẽ vạch bo ở mép dưới. */
+  bare?: boolean;
   /** Số đang có của từng mũi tên; chỉ mũi tên có số mới hiện. */
   values: Partial<Record<Dim, string>>;
   /** Tên từng số đo: có thì mỗi số là một nút, Tab và Enter dùng được. */
@@ -61,7 +63,7 @@ export default function PieceFigure({ kind, neck, half = false, tall = false, va
   return (
     <svg className="pfig" viewBox={kind === "band" && !tall ? "24 84 232 116" : "24 0 232 252"} role={names ? "group" : "img"} aria-label={label}>
       <path className="pfig-b" d={f.d} />
-      <g className="pfig-r">{f.ribs.map((l, i) => <line key={i} x1={l[0]} y1={l[1]} x2={l[2]} y2={l[3]} />)}</g>
+      {!bare && <g className="pfig-r">{f.ribs.map((l, i) => <line key={i} x1={l[0]} y1={l[1]} x2={l[2]} y2={l[3]} />)}</g>}
       {shown.map((k) => {
         const l = f.dims[k]!, flat = l[1] === l[3], mx = (l[0] + l[2]) / 2, my = (l[1] + l[3]) / 2, w = Math.max(20, values[k]!.length * 6.4 + 8);
         // số đo ngắn thì đặt số cạnh mũi tên thay vì đè lên

@@ -1,6 +1,7 @@
 /* May theo người: số đo người cộng độ rộng muốn có ra số đo áo. Tỷ lệ và phần cộng thêm là số tạm, chờ xưởng
    (docs/ky-thuat/17-ao-3d.md mục 2.0a). Số đo áo tính xong được ghi vào áo, nên đổi công thức sau này không đổi áo đã lưu. */
 import { sizeOf } from "./body";
+import { followEdges } from "@/lib/knit/pieceShape";
 import type { BodySize, Fit, FitKey, Garment, GarmentSpec } from "./types";
 
 /** Tên size của áo may theo người, luôn đứng cuối bảng size. */
@@ -63,10 +64,11 @@ export function withFit(spec: GarmentSpec, fit: Fit | undefined): GarmentSpec {
     const m = { ...BASE_M, ...m0 }, to = (k: string, by: FitKey) => Math.round(m[k] * fit.m[by] / m[by] * 10) / 10;
     return { ...m, ...f, cap_height: cap, sleeve_length: Math.max(f.sleeve_length + f.cap_height - cap, m.cuff_height + 3), neck_width: to("neck_width", "shoulder_width"), neck_depth_front: to("neck_depth_front", "armhole_depth") };
   };
-  return { ...spec, sizes: [...sizes, FIT_SIZE], parts: spec.parts.map((p) => {
+  const parts = spec.parts.map((p) => {
     const reqs = drop(p.reqs), r = reqs[i];
     return { ...p, reqs: [...reqs, { ...r, id: `${p.id}.${sizes.length}`, ...(r.kind === "band" ? {} : { measurements: own(r.measurements, (r.rules?.style ?? (spec.gauge === "12G" ? "block" : "gradual")) === "block") }) }] };
-  }) };
+  });
+  return { ...spec, sizes: [...sizes, FIT_SIZE], parts: followEdges(spec.parts.map((p) => ({ ...p, reqs: drop(p.reqs) })), parts, (j) => (j < sizes.length ? j : i)) };
 }
 
 /** Vai rộng hơn size có sẵn thì cổ sau sâu thêm cho đủ hàng giảm kim. Làm sau khi chọn kiểu cổ, vì kiểu cổ đặt lại độ sâu này. */

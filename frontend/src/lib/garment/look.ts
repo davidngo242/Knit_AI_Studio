@@ -87,8 +87,9 @@ export function renderLook(g: Garment, set: PieceSet, w = 690, h = 600, stop?: (
     await new Promise<void>((done, fail) => {
       const tm = setTimeout(() => { ready = null; drop(); fail(new Error("timeout")); }, 60000);
       ready = () => { ready = null; clearTimeout(tm); done(); };
-      sc.dress(set, makeBody(g.sex, g.body));
+      sc.dress(set, makeBody(g.sex, g.body), true);
     });
+    await new Promise<void>((go) => (typeof requestIdleCallback === "function" ? requestIdleCallback(() => go(), { timeout: 1500 }) : setTimeout(go, 60))); // chụp lúc rảnh, không chen vào lúc đang chuyển màn
     const url = sc.shot(w, h, "rgba(0,0,0,0)", FAR); // lùi xa hơn khung lưu áo để đủ hai bàn tay và chân giá
     idle = setTimeout(drop, 15000);
     return url;

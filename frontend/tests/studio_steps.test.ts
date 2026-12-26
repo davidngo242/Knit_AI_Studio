@@ -34,7 +34,7 @@ test("đặt mẫu con ở bước 1 thì sang Bố trí; kệ Mẫu dệt chỉ
   assert.ok(studio.includes("const has = (tl: Tool) => stepTools(sstep).includes(tl)"));
   assert.match(studio, /\{has\("stamp"\) && <><i className="cut" \/>\s*<button [^\n]*onClick=\{openShelf\}[^\n]*t\("Thêm"\)/, "ẩn nút Thêm ở bước 3, 4");
   assert.equal(studio.split("Object.entries(STAMPS)").length, 2, "Mẫu dệt chỉ nằm ở kệ của bước Bố trí");
-  assert.match(studio, /\{tab === "motif" && \([\s\S]{0,700}stamps=\{<div className="stamps">\s*\{Object\.entries\(STAMPS\)/, "kệ nằm trong bảng của bước Bố trí");
+  assert.match(studio, /\{pane === "motif" && \([\s\S]{0,700}stamps=\{<div className="stamps">\s*\{Object\.entries\(STAMPS\)/, "kệ nằm trong bảng của bước Bố trí");
   assert.ok(studio.includes('inb(p) && stepTools(sstep).includes("stamp")) stampAt(id, p)'), "không thả được ở bước 3, 4");
 });
 
@@ -45,7 +45,7 @@ test("quay lại từ Xuất xưởng thì giữ bước đang đứng và các 
 
 test("mọi công cụ của bước hiện thẳng ở cột trái, không giấu trong nút Thêm", () => {
   assert.ok(studio.includes("{TOOLS.filter(([tl]) => stepTools(sstep).includes(tl)).map(toolBtn)}"));
-  assert.match(studio, /n: 1, [^\n]*tools: \["pen", "bucket", "pick", "hand", "stamp"\]/);
+  assert.match(studio, /n: 1, [^\n]*tools: \["pen", "bucket", "pick", "hand", "ruler", "stamp"\]/);
 });
 
 test("nút Thêm mở kệ của bước Bố trí; hoa văn không bày ở nơi thứ hai", () => {

@@ -157,6 +157,7 @@ Cột "Web UI gọi" đối chiếu `frontend/src/lib/api.ts` ngày 09/12 (AG-03
 | Tính dáng | `/api/shaping` (mục 7) | Có |
 | AI | `/api/ai/status`, `/parse`, `/explain`, `/providers...`, `/tasks`, `/image...`, `/segment...` | Có (ảnh AI: chỉ lấy `image`, bỏ trường `engine`) |
 | Cài đặt | `/api/settings/storage`, `/storage/reindex` | Có |
+| Số đo thật | `GET`, `POST /api/settings/measured`; `POST /api/settings/measured/forget` | Có |
 | Sức khỏe | `GET /api/health` | Có |
 
 ## 11. Lớp AI (`backend/app/ai/`)
@@ -172,6 +173,8 @@ Cột "Web UI gọi" đối chiếu `frontend/src/lib/api.ts` ngày 09/12 (AG-03
 ## 12. Lưu trữ (`backend/app/db.py`, `app/library/store.py`)
 
 Local-first: mỗi mẫu một thư mục là dữ liệu gốc (`pattern.json`; mẫu đã lưu theo khuôn mới thêm hồ sơ bài dệt `program.json` và nhật ký `log.jsonl`, file 03 mục 2.9); SQLite chỉ là chỉ mục trên từng máy (`%AppData%\KnitAI\index.db`), hỏng thì quét thư mục dựng lại; không đặt SQLite trong thư mục đồng bộ. Thư mục thư viện chọn được (ổ máy, ổ mạng, Google Drive for Desktop), mặc định `Documents\KnitAI Library`. Khóa mẫu bằng file `.lock`. Xóa mẫu là xóa mềm: thư mục mẫu được chuyển vào `<thư viện>/.trash/<thư mục>-<thời điểm>` (`db.delete_project`), khôi phục bằng cách chép lại ra thư viện rồi quét lại chỉ mục.
+
+Số đo thật của mảnh đã dệt (Studio › Thước) nằm ở `real-measures.json` ngay trong thư mục thư viện (`app/library/measured.py`), tối đa 500 lần đo, mới nhất đứng đầu. Mỗi lần ghi cỡ kim, kiểu dệt (vải trơn, hoa văn nhiều màu, bo 1×1), trước hay sau giặt, số kim, số hàng, rộng, cao; app suy ra mật độ mỗi 10 cm. Mẫu khác cùng cỡ kim và kiểu dệt dùng lại lần đo mới nhất. Mẫu chỉ đổi số kim, số hàng khi người dùng bấm **Tính lại mảnh theo số thật**. File hỏng thì báo lỗi, không ghi đè.
 
 ## 13. Kiểm thử và quy tắc
 

@@ -70,13 +70,23 @@ Chỉnh từng mảnh dệt trên hình vải. Làm lần lượt năm bước �
 ![Màn Studio](studio.jpg)
 
 1. **Tiếp:** sang bước sau. Bước đang làm được tô đậm.
-2. **Công cụ:** vẽ, tô, lấy màu, kéo vải, hoàn tác. Mỗi bước chỉ hiện thứ cần dùng. **Thêm** mở kệ mẫu dệt và hoa văn.
+2. **Công cụ:** vẽ, tô, lấy màu, kéo vải, thước, hoàn tác. Mỗi bước chỉ hiện thứ cần dùng. **Thêm** mở kệ mẫu dệt và hoa văn.
 3. **Cách nhìn:** vân sợi, lưới màu, lớp mũi, sợi dài hoặc song song.
 4. **Các mảnh của áo:** bấm để chuyển mảnh.
 5. **Cuộn sợi:** bấm để chọn màu đang vẽ, rê chuột để xem mã màu. Lấy màu trên vải thì cuộn đó được chọn luôn.
 6. **Bảng của bước:** Bố trí là kệ **Thêm vào vải**, Cách dệt là **Phiếu dệt**, Kiểm tra là danh sách lỗi cần sửa.
 
 Đổi số đo hoặc cỡ áo ở **Phiếu dệt**: bấm vào số trên hình mảnh áo, gõ số mới rồi bấm **Tính lại mảnh**.
+
+**Thước** (phím R): bật lên là thấy ngay chiều rộng, chiều cao của mảnh.
+
+- Bấm vào hoa văn để xem cỡ hoa văn và khoảng cách tới các mép.
+- Kéo để đo chỗ khác; thước tự dính vào mép và giữ thẳng.
+
+**Số đo thật** (bảng của Thước): dệt xong, trải phẳng mảnh, đo theo hai đường trên hình rồi gõ hai số. Chọn đo trước hay sau giặt, bấm **Lưu số đo thật**. App hiện lệch bao nhiêu % và nhớ riêng theo cỡ kim, kiểu dệt.
+
+- **Thước theo số thật:** chỉ đổi số trên thước, mẫu giữ nguyên.
+- **Tính lại mảnh theo số thật:** đổi số kim, số hàng để mảnh dệt ra đúng số đo.
 
 **Chừa đường may** (ở Phiếu dệt, hoặc Áo 3D › Cách dệt): phần vải mỗi cạnh nằm trong đường ráp, máy cộng thêm vào mảnh. Áo mới để sẵn 0,5 cm mỗi cạnh, là số tạm. **Bù ngang**, **Bù dọc** dệt to hơn số đo theo %, để trừ co.
 

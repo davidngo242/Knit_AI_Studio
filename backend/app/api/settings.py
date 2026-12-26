@@ -6,7 +6,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from app import db
-from app.library import bodies, people, sizes
+from app.library import bodies, measured, people, sizes
 
 router = APIRouter(prefix="/api/settings", tags=["settings"])
 
@@ -103,3 +103,26 @@ def adopt_people(items: list[dict]) -> list:
 @router.post("/people/forget")
 def forget_person(body: dict) -> list:
     return _people(lambda: people.forget(str(body.get("name") or "")))
+
+
+def _measured(run) -> list:
+    try:
+        return run()
+    except (OSError, ValueError) as exc:
+        raise HTTPException(400, f"Không đọc hoặc ghi được số đo thật: {exc}") from exc
+
+
+@router.get("/measured")
+def get_measured() -> list:
+    return _measured(measured.load)
+
+
+@router.post("/measured")
+def add_measured(row: dict) -> list:
+    """One knitted piece laid flat: needles, rows and its real width and height in cm."""
+    return _measured(lambda: measured.add(row))
+
+
+@router.post("/measured/forget")
+def forget_measured(body: dict) -> list:
+    return _measured(lambda: measured.forget(str(body.get("id") or "")))

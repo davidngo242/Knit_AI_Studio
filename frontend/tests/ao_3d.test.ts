@@ -67,6 +67,16 @@ test("Sửa vòng lặp trên một mảnh chỉ tách mảnh đó; đổi màu 
   assert.deepEqual(back(e, g).garment.items.find((i) => i.id === band)!.colors, ["#27406b"]);
 });
 
+test("Dời vòng lặp trên thân trước (như lúc tính lại mảnh): các mảnh khác vẫn còn hoa văn", () => {
+  const g = design(), d = open(g, "front"), band = g.items[1].id;
+  d.P.motifs = d.P.motifs!.map((m) => (m.id === band ? withAnchor(m, m.r - 3, m.c + 2) : m));
+  const res = back(d, g).garment;
+  assert.deepEqual(res.items.find((i) => i.id === band)!.off, ["front"]);
+  assert.equal(hexGrid(res, "back"), hexGrid(g, "back"));
+  assert.equal(hexGrid(res, "sleeve"), hexGrid(g, "sleeve"));
+  assert.equal(hexGrid(res, "front"), docGrid(d));
+});
+
 test("Nhập vào áo đang mở: phần vừa sửa trên 3D ở mảnh khác không mất", () => {
   const g = design(), d = open(g, "front"), later: Garment = { ...g, items: [...g.items, newItem("tim", { piece: "back", y: 40 })] };
   d.edits = [[70, 70, 1]];

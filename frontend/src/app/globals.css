@@ -467,6 +467,26 @@ canvas.cvx{display:block;image-rendering:pixelated;touch-action:none}
 .sh-fold{border-top:1px solid var(--line)}.sh-fold details{margin:0;border-bottom:1px solid var(--line)}.sh-fold details[open]{padding-bottom:14px}
 .sh-fold summary{display:flex;align-items:center;min-height:44px;cursor:pointer;list-style:none}.sh-fold summary::-webkit-details-marker{display:none}.sh-fold summary::after{content:"";margin:0 4px 0 auto;width:7px;height:7px;border:solid var(--muted);border-width:0 1.6px 1.6px 0;transform:rotate(-45deg)}.sh-fold [open]>summary::after{transform:rotate(45deg)}
 .sh-h4{margin:14px 0 6px;font-size:var(--t-sm);font-weight:600}.sh-opt{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:var(--t-xs)}.sh-opt li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:8px;align-items:baseline}.sh-opt code{padding:1px 0;border-radius:var(--r-s);background:var(--surface-2);font:500 11.5px var(--mono);text-align:center}
+.sh-real{margin-top:12px}.cad-say .sr{position:absolute;width:1px;height:1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%)}
+/* Thước: nét đen viền trắng, nhãn trắng, để đọc được trên mọi màu len và cả hai nền; đoạn tới mép nét đứt */
+.ruler{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.ruler path,.rulerp figure line{fill:none;stroke:#1b1917;stroke-width:2}.ruler .halo,.rulerp figure .halo line{stroke:#fff;stroke-width:4.5}
+.ruler .soft path:not(.halo){stroke-dasharray:5 4}
+.ruler .box{fill:none;stroke:#fff;stroke-width:1.5;stroke-dasharray:4 3}
+.ruler circle{fill:#fff;stroke:#1b1917;stroke-width:2.5}
+.ruler g rect{fill:#fff;stroke:#1b1917}.ruler text{fill:#1b1917;font-size:12.5px;font-weight:600;text-anchor:middle;font-variant-numeric:tabular-nums}
+.ruler .soft rect{stroke:rgba(27,25,23,.35)}.ruler .soft text{font-weight:500}
+.rulerp figure{margin:0;display:grid;gap:8px;justify-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.rulerp figure div{position:relative;max-width:100%}.rulerp figure img{display:block;max-width:100%;max-height:112px}.rulerp figure svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.rulerp figcaption{font-size:var(--t-xs);line-height:1.45;color:var(--muted);text-align:center}
+.rulert{width:100%;border-collapse:collapse;font-size:var(--t-sm);font-variant-numeric:tabular-nums}
+.rulert th,.rulert td{padding:6px 4px;text-align:right;font-weight:500}.rulert :is(th,td):first-child{text-align:left}.rulert thead :is(th,td){font-size:var(--t-xs);font-weight:400;color:var(--muted)}
+.rulert tbody tr{border-top:1px solid var(--line)}.rulert td{font-weight:600}.rulert .off{color:var(--warn)}
+.rulert input{width:74px;height:36px;padding:0 10px;border:1px solid var(--line-strong);border-radius:var(--r-m);background:var(--surface);font-weight:600;text-align:right}.rulert input::placeholder{font-weight:400;color:var(--muted)}
+.sheet.rulerp{gap:12px}.rulerp .seg{display:flex}.rulerp .seg button{flex:1}.rulerp .sh-sec{display:grid;gap:12px}
+.rulerp .phelp{margin:0}.rulerp .phelp.ok{display:flex;gap:6px;align-items:center;color:var(--ok)}
+.rulergo{display:flex;gap:8px;align-items:center}.rulergo .btn{flex:1}
+.rulerl{list-style:none;margin:0;padding:0;display:grid;font-size:var(--t-sm)}.rulerl li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0}.rulerl small{display:block;color:var(--muted);font-size:var(--t-xs);overflow-wrap:anywhere}.rulerl .tool{color:var(--muted)}
 .sh-src{margin:0;font-size:var(--t-xs);color:var(--muted)}
 .rhead+.rpane{padding-top:4px}
 .rhead{margin:0;padding:14px 16px 12px;font-size:var(--t-lg);flex:none}

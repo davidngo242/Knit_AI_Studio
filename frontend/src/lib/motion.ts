@@ -12,6 +12,9 @@ export function enter(el: Element | null) {
   if (el && !calm()) el.animate([{ opacity: .25 }, { opacity: 1 }], { duration: 280, easing: SOFT });
 }
 
+/** Vật vừa vẽ xong hiện lên. */
+export function appear(el: Element) { if (!calm()) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: SOFT }); }
+
 /** Phần nhỏ trong bảng vừa đổi nội dung; `dx` khác 0 thì trượt vào từ bên phải. */
 export function rise(el: Element, dx = 0) {
   if (!calm()) el.animate([{ opacity: 0, transform: `translate(${dx}px,${dx ? 0 : 6}px)` }, { opacity: 1, transform: "none" }], { duration: dx ? 300 : 220, easing: SOFT });

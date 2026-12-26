@@ -112,8 +112,17 @@ function tape(r: ArrayLike<number>, o = 0): number {
   return h.reduce((s, q, i) => { const n = h[(i + 1) % h.length]; return s + Math.hypot(q[0] - n[0], q[1] - n[1]); }, 0);
 }
 
+const made = new Map<string, Body>();
+/** Người theo số đo; vài người gần nhất được nhớ lại để vào màn Áo 3D khỏi dựng lại. */
 export function makeBody(sex: Sex, of: string | BodySize): Body {
-  const S = SHAPE[sex], size = typeof of === "string" ? BODIES[sex][of] ?? BODIES[sex].M : of, l = size.height / S.ref;
+  const size = { ...(typeof of === "string" ? BODIES[sex][of] ?? BODIES[sex].M : of) }, key = sex + JSON.stringify([size, STD_BODIES[sex].M]);
+  const b = made.get(key) ?? shapeBody(sex, size);
+  made.delete(key); made.set(key, b);
+  if (made.size > 6) made.delete(made.keys().next().value!);
+  return b;
+}
+function shapeBody(sex: Sex, size: BodySize): Body {
+  const S = SHAPE[sex], l = size.height / S.ref;
   const top = S.rings[0][0] * l, bottom = S.rings[S.rings.length - 1][0] * l, chestY = S.chest * l, hipY = S.hip * l, waistY = Math.min(chestY - 7 * l, Math.max(hipY + 10 * l, S.waist * (size.back / STD_BODIES[sex].M.back)));
   const real = (y: number) => (y === S.waist ? waistY : y > S.waist ? (y > S.chest ? y * l : lerp(chestY, waistY, (y - S.chest) / (S.waist - S.chest))) : y > S.hip ? lerp(waistY, hipY, (y - S.waist) / (S.hip - S.waist)) : y * l);
   const st = S.rings.map((r): Ring => [real(r[0]), r[1], r[2], r[3], r[4], r[5]]), bumps = S.bumps.map(([d, y, sd, sy, h]) => [(d * Math.PI) / 180, real(y), (sd * Math.PI) / 180, sy * l, h]);

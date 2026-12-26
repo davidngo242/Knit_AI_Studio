@@ -3,11 +3,14 @@
 
 /** `keyOf` = -1 thì để trống; `draw` vẽ ô (r, c) tại gốc (0, 0), chỉ được gọi cho ô đầu tiên của mỗi kiểu.
     Ghi đè cả canvas từ góc trái trên, không hoà với hình đang có. */
-export function paintTiles(
+export function paintTiles(...a: Parameters<typeof tileRows>) { for (const row of tileRows(...a)) void row; }
+
+/** Như paintTiles nhưng nghỉ sau mỗi hàng, để chia việc ra nhiều khung hình (soon). */
+export function* tileRows(
   x: CanvasRenderingContext2D, W: number, H: number, w: number, h: number,
   keyOf: (r: number, c: number) => number,
   draw: (t: CanvasRenderingContext2D, r: number, c: number) => void,
-) {
+): Generator<void> {
   const one = document.createElement("canvas"); one.width = w; one.height = h;
   const t = one.getContext("2d", { willReadFrequently: true })!;
   const tiles = new Map<number, Uint32Array>();
@@ -25,5 +28,19 @@ export function paintTiles(
       for (let y = 0, i = 0, o = c * w; y < h; y++, o += line) for (let k = 0; k < w; k++) px[o + k] = tile[i++];
     }
     x.putImageData(band, 0, r * h);
+    yield;
   }
+}
+
+const SLICE = 7; // ms mỗi khung hình: còn chỗ cho chuyển động khác
+/** Làm `work` từng chút một, phần đầu làm ngay; xong thì gọi `done(late)`, late = đã phải sang khung hình sau. Trả về hàm bỏ dở. */
+export function soon(work: Iterator<void>, done: (late: boolean) => void): () => void {
+  let raf = 0;
+  const step = (late: boolean) => {
+    const t0 = performance.now();
+    while (performance.now() - t0 < SLICE) if (work.next().done) { done(late); return; }
+    raf = requestAnimationFrame(() => step(true));
+  };
+  step(false);
+  return () => cancelAnimationFrame(raf);
 }

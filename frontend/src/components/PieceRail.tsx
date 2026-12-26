@@ -77,6 +77,7 @@ export default function PieceRail({ doc, shape, g, G, busy, onPick }: {
           if (!alive) return;
           const d = await openPiece({ ...g3, size: shape.sizes[size] }, key, gauges[g3.gauge], null, t).then((r) => r.doc, () => null);
           if (!alive || !d) continue;
+          await new Promise((ok) => setTimeout(ok)); // dựng mảnh và vẽ ảnh ở hai nhịp
           const url = thumbDataUrl(d.P, computeGrid(d.P, d.set, d.edits, d.sedits), pinned(gauges[d.P.gauge], d.P.pins), THUMB);
           setNext((m) => ({ ...m, [p.id]: url }));
         }

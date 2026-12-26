@@ -1,7 +1,7 @@
 /* Vẽ lưới mũi thành mặt vải len: mỗi mũi hai chân sợi chữ V có khối sáng tối, mặt trái là gờ ngang, sợi đậm nhạt không đều.
    Chỉ là hình để nhìn; lưới, kiểm lỗi và file xuất không đọc gì ở đây. */
 import { hex2 } from "./engine";
-import { paintTiles } from "./tiles";
+import { tileRows } from "./tiles";
 import type { GridResult, Project } from "./types";
 
 type Kind = 0 | 1; // 0 mặt phải (chữ V), 1 mặt trái (gờ ngang)
@@ -66,12 +66,20 @@ export function woolSheet(pal: string[], w: number, h: number, detail = 1): Wool
 
 const purl = (st: number) => st === 2 || st === 12 || st === 52;
 /** Mức sáng của một mũi: sợi không đều, vải gợn nhẹ, mép cuộn vào trong. */
-function level(P: Project, r: number, c: number) {
+function shadeAt(P: Project, r: number, c: number) {
   const on = (y: number, x: number) => !!P.mask[y]?.[x];
   let v = 0.97 + (hash(r, c) - 0.5) * 0.09 + (soft(r, c, 5) - 0.5) * 0.05 + (soft(r + 90, c * 1.4, 60) - 0.5) * 0.07;
   for (let k = 1; k <= 4; k++) if (!on(r, c - k) || !on(r, c + k)) { v -= 0.045 * (5 - k); break; }
   if (!on(r + 1, c) || !on(r - 1, c)) v -= 0.08;
   return Math.round(clamp((v - LO) / (HI - LO), 0, 1) * (LEVELS - 1));
+}
+/** Mức sáng chỉ theo hình mảnh, không theo màu: tính một lần cho mỗi hình (0 = chưa tính). */
+const levels = new WeakMap<Project["mask"], Uint8Array>();
+function level(P: Project, r: number, c: number) {
+  let a = levels.get(P.mask);
+  if (!a) levels.set(P.mask, (a = new Uint8Array(P.W * P.H)));
+  const i = r * P.W + c;
+  return (a[i] ||= shadeAt(P, r, c) + 1) - 1;
 }
 
 /** Ô trong bảng mũi của mũi (r, c): cột mức sáng và hàng màu × mặt vải; -1 = ngoài hình mảnh. */
@@ -89,9 +97,10 @@ export function woolCell(x: CanvasRenderingContext2D, s: WoolSheet, P: Project, 
 }
 
 /** Vẽ lại cả mảnh trên canvas đã đặt đúng cỡ. */
-export function woolAll(x: CanvasRenderingContext2D, s: WoolSheet, P: Project, g: GridResult) {
-  paintTiles(x, P.W, P.H, s.w, s.h, (r, c) => slot(P, g, r, c), (t, r, c) => put(t, s, slot(P, g, r, c), 0, 0));
-}
+export function woolAll(x: CanvasRenderingContext2D, s: WoolSheet, P: Project, g: GridResult) { for (const row of woolRows(x, s, P, g)) void row; }
+/** Như woolAll, từng hàng một. */
+export const woolRows = (x: CanvasRenderingContext2D, s: WoolSheet, P: Project, g: GridResult) =>
+  tileRows(x, P.W, P.H, s.w, s.h, (r, c) => slot(P, g, r, c), (t, r, c) => put(t, s, slot(P, g, r, c), 0, 0));
 
 /** Cả mảnh thành vải; `w` px cho một mũi, `px` như woolDetail. */
 export function woolTo(cv: HTMLCanvasElement, P: Project, g: GridResult, w: number, ratio: number, px = w) {

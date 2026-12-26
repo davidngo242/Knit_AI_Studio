@@ -43,13 +43,16 @@ export function paintStitches(cv: HTMLCanvasElement, gr: Swatch, cw: number, ch:
     const p = hex2(h);
     return sh.map(({ lum }) => Uint32Array.from({ length: n }, (_, i) => { const q = p.map((c) => Math.min(255, c * lum[i])); return ((255 << 24) | (q[2] << 16) | (q[1] << 8) | q[0]) >>> 0; }));
   });
-  const at = (R: number, Q: number) => (R < 0 || Q < 0 || R >= gr.H || Q >= gr.W ? 255 : gr.g[R * gr.W + Q]);
+  const at = (R: number, Q: number) => (R < 0 || Q < 0 || R >= gr.H || Q >= gr.W ? 255 : gr.g[R * gr.W + Q]), tiles = new Map<number, Uint32Array>();
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
     const R = r + r0, Q = c + c0;
     let g = at(R, Q);
     if (g === 255) { if (fill < 0) continue; g = fill; }
     const p = isPurl(gr, R, Q) ? 1 : 0, { dy } = sh[p], up = at(R - 1, Q), dn = at(R + 1, Q), near = [up === 255 ? g : up, g, dn === 255 ? g : dn];
-    for (let y = 0; y < ch; y++) { let q = (r * ch + y) * cv.width + c * cw; for (let i = 0; i < cw; i++) { const k = y * cw + i; d[q++] = lut[near[dy[k] + 1]][p][k]; } }
+    const id = (((near[0] << 8) | near[1]) * 256 + near[2]) * 2 + p;
+    let tile = tiles.get(id); // cả nghìn mũi chỉ có vài kiểu: mỗi kiểu ghép một lần rồi chép
+    if (!tile) { tile = new Uint32Array(n); for (let k = 0; k < n; k++) tile[k] = lut[near[dy[k] + 1]][p][k]; tiles.set(id, tile); }
+    for (let y = 0, k = 0, q = r * ch * cv.width + c * cw; y < ch; y++, q += cv.width) for (let i = 0; i < cw; i++) d[q + i] = tile[k++];
   }
   x.putImageData(im, 0, 0);
 }
@@ -60,7 +63,7 @@ export function paintBack(cv: HTMLCanvasElement, gr: Swatch, cw: number, ch: num
   if (!x) return;
   cv.width = cols * cw; cv.height = rows * ch;
   const { d } = backOf(gr, gr.back), im = x.createImageData(cv.width, cv.height), px = new Uint32Array(im.data.buffer), pal = gr.pal.map(hex2), knit = shapeOf(cw, ch, false), purl = shapeOf(cw, ch, true);
-  const ink = (v: number, l: number) => { const q = pal[v].map((c) => Math.min(255, c * l)); return ((255 << 24) | (q[2] << 16) | (q[1] << 8) | q[0]) >>> 0; };
+  const ink = (v: number, l: number) => { const [a, b, c] = pal[v], q0 = Math.min(255, a * l), q1 = Math.min(255, b * l), q2 = Math.min(255, c * l); return ((255 << 24) | (q2 << 16) | (q1 << 8) | q0) >>> 0; };
   const at = (R: number, Q: number) => (R < 0 || Q < 0 || R >= gr.H || Q >= gr.W ? 255 : gr.g[R * gr.W + Q]), over = (R: number, Q: number) => (at(R, Q) === 255 ? 0 : d[(R * gr.W + Q) * 4 + 2]);
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
     const R = r + r0, Q = c0 + cols - 1 - c, own = at(R, Q);

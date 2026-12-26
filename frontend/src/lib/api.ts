@@ -410,8 +410,14 @@ export const checkProgram = (id: string, pick: ProgramPick = {}) => req<CheckedP
 /** Mẫu mới vào thư viện kèm hồ sơ, trong một lượt. */
 export const createWithProgram = (record: ProjectIn, program: ProgramBody) => req<ProgramView & { id: string }>("/api/programs", { method: "POST", body: JSON.stringify({ record, program }) });
 /** Kiểm bản đang mở như thể vừa lưu: máy chủ không ghi gì. */
-export const tryProgram = (body: { project_id: string | null; kind: "app" | "garment"; name: string; size?: string; program: ProgramBody }) =>
-  req<CheckedProgram>("/api/programs/check", { method: "POST", body: JSON.stringify(body) });
+export const tryProgram = async (body: { project_id: string | null; kind: "app" | "garment"; name: string; size?: string; program: ProgramBody }) =>
+  req<CheckedProgram>("/api/programs/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: await bigBody(body) });
+/** Bản vẽ cả áo dài cỡ 2 MB: ghép chữ xong thì nhường một nhịp rồi mới gửi, gửi bằng Blob để màn hình không khựng lúc chép. */
+async function bigBody(body: unknown): Promise<Blob> {
+  const text = JSON.stringify(body);
+  await new Promise((r) => setTimeout(r));
+  return new Blob([text]);
+}
 /** Một dòng nhật ký của mẫu (log.jsonl). `files`: tên file .DAT và mã băm. */
 export type ProgramLogLine =
   | { event: "save"; at: number; rev: number; pieces: string[] }

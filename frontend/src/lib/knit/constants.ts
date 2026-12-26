@@ -75,6 +75,7 @@ export const NAMED: [string, string][] = [
   ["Đen", "#1d1d1f"], ["Xanh lá", "#2f6b3a"], ["Xanh biển", "#1d4e89"], ["Xanh ngọc", "#58a4b0"], ["Hồng", "#e9b8c8"],
   ["Xám", "#8a8f98"], ["Nâu", "#6b4226"], ["Cam", "#e07b39"], ["Tím", "#9b7fcf"], ["Xanh rêu", "#2f5d50"],
   ["Be", "#d8c3a5"], ["Đỏ đô", "#8a1f2b"],
+  ["Xanh bạc hà", "#b9d3c5"], ["Xanh xám", "#7f9a86"], ["Xanh trời", "#7ba0c4"], ["Tím nhạt", "#cbc1de"],
 ];
 
 /* Mã màu lệnh mũi theo quy ước KnitPaint (TẠM, chờ bảng mã của xưởng): lấy từ stitch-codes.json qua stitchCodes.ts. */

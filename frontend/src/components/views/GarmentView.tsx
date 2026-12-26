@@ -21,13 +21,13 @@ import PhotoPanel from "../garment/PhotoPanel";
 import { BackPicker, NeckPicker } from "../garment/StylePanel";
 import { go, useApp, vn } from "../store";
 import { errorText, lockProject, unlockProject, type MotifBlock } from "@/lib/api";
-import { useLang, useT } from "@/lib/i18n";
+import { useLang, useT, type TFn } from "@/lib/i18n";
 import { computeGrid } from "@/lib/knit/engine";
 import { neckText } from "@/lib/knit/checks";
 import { handKey, say } from "@/lib/knit/handwork";
 import { checkText, noDensity } from "@/lib/knit/pieceShape";
 import { fillPins, pinDiff, pinned, pinsOf } from "@/lib/knit/pins";
-import type { BackStyle, GaugeId } from "@/lib/knit/types";
+import type { BackStyle, GaugeId, GaugeInfo } from "@/lib/knit/types";
 import { BODY_SIZES, makeBody, sizeOf } from "@/lib/garment/body";
 import { keyOf } from "@/lib/garment/bridge";
 import { paintBack, paintStitches } from "@/lib/garment/draw";
@@ -67,6 +67,9 @@ const inHit = (g: Grid, p: Point3) => g.hits.findLast((h) => Math.abs(p.x - h.x)
 
 /** Lịch sử hoàn tác còn giữ khi sang Studio rồi về; `now` = áo lúc rời màn. */
 let trail: { now: Garment; past: Garment[]; future: Garment[] } | null = null;
+/** Lần kiểm gần nhất: rời màn rồi quay lại mà áo không đổi thì khỏi chèn mũi đỡ và kiểm lại từng mảnh. */
+type Checked = { g: Garment; set: PieceSet; parts: Fabric[] };
+let lastCheck: { of: Checked; G: GaugeInfo; t: TFn; memo: Map<string, Fabric> } | null = null;
 
 export default function GarmentView() {
   const { t, lang } = useLang(), num = useCallback((n: number | string) => (lang === "vi" ? vn(n) : String(n)), [lang]);
@@ -97,7 +100,8 @@ export default function GarmentView() {
   const [settled, setSettled] = useState(false);
   const [touched, setTouched] = useState(false);
   const [no3d, setNo3d] = useState(false);
-  const [checked, setChecked] = useState<{ g: Garment; set: PieceSet; parts: Fabric[] } | null>(null);
+  const [back] = useState(() => (lastCheck?.of.g === g && lastCheck.G === gauges[g.gauge] && lastCheck.t === t ? lastCheck : null));
+  const [checked, setChecked] = useState<Checked | null>(back?.of ?? null);
   const [spot, setSpot] = useState<{ piece: PieceKey; r: number; c: number } | null>(null);
   const [exporting, setExporting] = useState(false);
   const [scene, setScene] = useState<GarmentScene | null>(null);
@@ -154,7 +158,7 @@ export default function GarmentView() {
   }, [set, g.ground]);
 
   /* ---------- luật dệt: chèn mũi đỡ, kiểm từng mảnh sau khi ngừng tay ---------- */
-  const memo = useRef(new Map<string, Fabric>());
+  const memo = useRef(back?.memo ?? new Map<string, Fabric>());
   useEffect(() => {
     if (!loaded || !grids || loaded.set.gauge !== g.gauge) return;
     let off = false;
@@ -173,12 +177,14 @@ export default function GarmentView() {
       await once(["collar", set.key, neckOf(g).color, neckOf(g).kind, t("Tay")].join("|"), () => { const d = collarDoc(g, set, G, t); return d && inspect("collar", d, G, t); });
       for (const k of TRIMS) if (set.bands?.[k]) await once([k, set.key, g.ground, t("Tay")].join("|"), () => { const d = trimDoc(g, k, set, G, t); return d && inspect(k, d, G, t); });
       if (off) return;
-      memo.current = next; setChecked({ g, set, parts });
+      memo.current = next;
+      setChecked((c) => (c?.g === g && c.set === set && c.parts.length === parts.length && parts.every((p, i) => p === c.parts[i]) ? c : { g, set, parts }));
     };
     const tm = setTimeout(() => { run().catch((e) => { if (!off) setErr(errorText(e, t, t("Không kiểm được áo"))); }); }, 300);
     return () => { off = true; clearTimeout(tm); };
   }, [g, loaded, grids, gauges, t]);
   const fresh = !!checked && checked.g === g && checked.set === set;
+  useEffect(() => { if (checked && fresh) lastCheck = { of: checked, G: gauges[g.gauge], t, memo: memo.current }; }, [checked, fresh, gauges, g.gauge, t]);
   /* Máy chủ đo tiếp trên đúng file sẽ xuất: giảm kim, bo, khe cổ chỉ thấy ở đó. */
   const plan = useMemo(() => (fresh && checked ? planOfGarment(g, checked.parts, gauges[g.gauge]) : null), [fresh, checked, g, gauges]);
   const server = useServerCheck(plan, online, 300), known = fresh && !server.checking;
@@ -384,10 +390,11 @@ export default function GarmentView() {
   useEffect(() => {
     const cv = c2.current, gr = part === "hem" || part === "cuff" ? bands[part] : flats?.[part];
     if (!cv || !gr || !set) return;
+    const hit = gr.hits.find((h) => h.id === sel), hw = 1 / set.npc, hh = 1 / set.rpc;
     const draw = () => {
     const cell: [number, number] = set.npc < 3.5 ? [10, 7] : [6, 4];
     paintStitches(cv, gr, ...cell, { fill: -1 });
-    const x = cv.getContext("2d")!, kx = cell[0], ky = cell[1], hit = gr.hits.find((h) => h.id === sel), hw = 1 / set.npc, hh = 1 / set.rpc;
+    const x = cv.getContext("2d")!, kx = cell[0], ky = cell[1];
     if (hit) {
       const b = [((hit.x - hit.w / 2) / hw - 1) * kx, ((hit.y - hit.h / 2) / hh - 1) * ky, (hit.w / hw + 2) * kx, (hit.h / hh + 2) * ky] as const;
       x.lineWidth = 6; x.strokeStyle = "#fff"; x.strokeRect(...b); x.setLineDash([18, 12]); x.strokeStyle = "#2159c9"; x.strokeRect(...b); x.setLineDash([]);
@@ -398,6 +405,9 @@ export default function GarmentView() {
       { const [r, a, b] = set.out[piece].neck_line[0]; x.beginPath(); x.moveTo(a * kx, (gr.H - r) * ky); x.lineTo(b * kx, (gr.H - r) * ky); x.stroke(); }
       x.setLineDash([]);
     }
+    if (mark?.piece === part) { x.lineWidth = 12; for (const [c, w] of [["#fff", 14], ["#2159c9", 7]] as [string, number][]) { x.lineWidth = w; x.strokeStyle = c; x.beginPath(); x.arc((mark.c + .5) * kx, (mark.r + .5) * ky, 34, 0, 7); x.stroke(); } }
+    };
+    const zoomIn = () => { // ô soi mũi
     const L = lens.current, I = lensIn.current;
     if (L) {
       const z: [number, number] = set.npc < 3.5 ? [26, 18] : [20, 14], cols = Math.ceil((L.clientWidth || 360) / z[0]), rows = Math.ceil(168 / z[1]);
@@ -408,10 +418,9 @@ export default function GarmentView() {
       if (S) for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const v = S[r + r0]?.[c + c0]; if (v === 11 || v === 12) { y.beginPath(); y.arc((c + .5) * z[0], (r + .5) * z[1], z[1] * .3, 0, 7); y.fillStyle = "#fff"; y.fill(); y.lineWidth = 2; y.strokeStyle = "#14213a"; y.stroke(); } }
       if (at) { y.lineWidth = 3; y.strokeStyle = "#2159c9"; y.strokeRect((at.c - c0) * z[0] - 3, (at.r - r0) * z[1] - 3, z[0] + 6, z[1] + 6); }
     }
-    if (mark?.piece === part) { x.lineWidth = 12; for (const [c, w] of [["#fff", 14], ["#2159c9", 7]] as [string, number][]) { x.lineWidth = w; x.strokeStyle = c; x.beginPath(); x.arc((mark.c + .5) * kx, (mark.r + .5) * ky, 34, 0, 7); x.stroke(); } }
     };
-    if (onFlat.current) { draw(); return; } // đang kéo trên mảnh phẳng thì vẽ ngay; kéo trên áo thì đợi ngừng tay để áo chạy mượt
-    const tm = setTimeout(draw, 130);
+    if (onFlat.current) { draw(); zoomIn(); return; } // đang kéo trên mảnh phẳng thì vẽ ngay; kéo trên áo thì đợi ngừng tay để áo chạy mượt
+    let tm = setTimeout(() => { draw(); tm = setTimeout(zoomIn, 20); }, 130); // hai hình, hai khung hình
     return () => clearTimeout(tm);
   }, [flats, bands, part, piece, sel, set, mark, checked, fresh]);
   const cmp = g.items.find((i) => i.id === sel) ?? g.items[0] ?? null;

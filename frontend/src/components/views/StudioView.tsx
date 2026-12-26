@@ -24,10 +24,10 @@ import { planOfDoc, useCarriers, useServerCheck } from "../useServerCheck";
 import { aiExplain, type Advice, errorText, getMeasured, listProjects, type RealMeasure, shapePieces, updateProject, type ShapePieceOut, type ProjectSummary, type ShapeReq } from "@/lib/api";
 import { isSaved } from "@/lib/garment/kho";
 import { AUTO_TUCK_LABEL, CODES, pieceOf, stitchNameT } from "@/lib/knit/constants";
-import { crossfade, glide, rise } from "@/lib/motion";
+import { appear, crossfade, glide, rise } from "@/lib/motion";
 import { floodFill, lineCells } from "@/lib/knit/paint";
 import { stitchSymbol } from "@/lib/knit/stitchSymbol";
-import { autoTuck, colorName, computeGrid, fixTucks, hex2, isRibRow, retuck } from "@/lib/knit/engine";
+import { autoTuck, colorName, computeGrid, fixTucks, hex2, isRibRow, retuck, yarnLabels } from "@/lib/knit/engine";
 import { byHand, gone, handCells, overNote, say } from "@/lib/knit/handwork";
 import { MOTIF_MIN, absorbEdits, eachCell, figureIn, fromBlock, groundOf, hitPlace, lift, moveInst, newMotifId, pickFigure, placements, resize, rowsOf, withAnchor } from "@/lib/knit/motif";
 import { detectMotifs, plainHem } from "@/lib/knit/layout";
@@ -38,8 +38,8 @@ import { claimProject } from "@/lib/knit/lock";
 import { editReq, lostCells, noDensity, refit, withReal } from "@/lib/knit/pieceShape";
 import { dense, densityOf, pinDiff, pinned } from "@/lib/knit/pins";
 import { neckCut, neckGuide, thumbDataUrl } from "@/lib/knit/render";
-import { paintTiles } from "@/lib/knit/tiles";
-import { woolAll, woolCell, woolDetail, woolSheet, woolTo } from "@/lib/knit/wool";
+import { paintTiles, soon } from "@/lib/knit/tiles";
+import { woolAll, woolCell, woolDetail, woolRows, woolSheet, woolTo } from "@/lib/knit/wool";
 import { rowColors } from "@/lib/knit/carriers";
 import { defaultRatio, openDoc, saveDoc, settle } from "@/lib/knit/docio";
 import { StaleError } from "@/lib/knit/keep";
@@ -116,6 +116,26 @@ const PIECE_HIST = historyShelf<Hist, Redo>();
 const BACK = new Map<number, PieceHistory<Hist, Redo>>();
 /* Mảnh vừa dựng, người dùng chưa đụng tới: rời đi thì không cần lưu, mở lại dựng được y vậy. */
 const FRESH = new WeakSet<Project>();
+/* Rời Studio rồi quay lại: lưới, kết quả kiểm và vải đã vẽ dùng lại, không tính lại từ đầu. */
+type Wool = { key: string; mask: boolean[][]; g: GridResult; sheet: ReturnType<typeof woolSheet> };
+let leftWool: (Wool & { cv: HTMLCanvasElement }) | null = null;
+const GRIDS = new WeakMap<Project, { of: unknown[]; g: GridResult }>();
+const CHECKS = new WeakMap<GridResult, { of: unknown[]; items: Issue[] }>();
+const alike = (a: unknown[], b: unknown[]) => a.every((v, i) => v === b[i]);
+function gridOf(P: Project, set: Doc["set"], edits: Edit[], sedits: Edit[]): GridResult {
+  const of = [set, edits, sedits], had = GRIDS.get(P);
+  if (had && alike(of, had.of)) return had.g;
+  const g = computeGrid(P, set, edits, sedits);
+  GRIDS.set(P, { of, g });
+  return g;
+}
+function checksOf(...a: Parameters<typeof checkGrid>): Issue[] {
+  const had = CHECKS.get(a[1]);
+  if (had && alike(a, had.of)) return had.items;
+  const items = checkGrid(...a);
+  CHECKS.set(a[1], { of: a, items });
+  return items;
+}
 
 function Empty() {
   const app = useApp();
@@ -225,7 +245,9 @@ function Studio() {
   const cv = useRef<HTMLCanvasElement>(null), ov = useRef<HTMLCanvasElement>(null), sc = useRef<HTMLDivElement>(null);
   const rc = useRef<HTMLCanvasElement>(null), rr = useRef<HTMLCanvasElement>(null), lf = useRef<HTMLCanvasElement>(null), fc = useRef<HTMLCanvasElement>(null);
   const simRef = useRef<HTMLCanvasElement>(null);
-  const woolWas = useRef<{ key: string; mask: boolean[][]; g: GridResult; sheet: ReturnType<typeof woolSheet> } | null>(null); // lần vẽ vải trước
+  const woolWas = useRef<Wool | null>(null); // lần vẽ vải trước
+  const drawn = useRef(false); // đã hiện vải lần đầu chưa
+  const fitZ = useRef(0), begun = useRef(false); // mức phóng vừa màn gần nhất; đã vẽ lượt nào chưa
   const [back] = useState(() => BACK.get(keyOf(P)));
   const hist = useRef<Hist[]>(back ? [...back.hist] : []), redoS = useRef<Redo[]>(back ? [...back.redo] : []);
   useEffect(() => { BACK.delete(stepKey); }, [stepKey]); // chỉ dùng một lần, lúc vừa chuyển về mảnh
@@ -242,7 +264,7 @@ function Studio() {
   const set = doc.set;
   // Đang kéo thì bỏ hoa văn đó khỏi lưới nền một lần; bản kéo vẽ ở lớp phủ nên kéo vẫn nhẹ với lưới lớn.
   const hideId = ghost?.id ?? null;
-  const g: GridResult = useMemo(() => computeGrid(hideId ? { ...P, motifs: P.motifs?.filter((m) => m.id !== hideId) } : P, set, doc.edits, doc.sedits), [P, set, doc.edits, doc.sedits, hideId]);
+  const g: GridResult = useMemo(() => (hideId ? computeGrid({ ...P, motifs: P.motifs?.filter((m) => m.id !== hideId) }, set, doc.edits, doc.sedits) : gridOf(P, set, doc.edits, doc.sedits)), [P, set, doc.edits, doc.sedits, hideId]);
   const moCur: PlacedMotif | null = ghost ?? P.motifs?.find((m) => m.id === moSel) ?? null;
   /* Bước Kiểm tra hỏi máy chủ trên đúng file sẽ xuất, như Xuất xưởng: khe cổ, kéo cò chỉ đo được trên file. */
   const { edits, sedits, serverId, carriers } = doc, clean = !app.dirty && !!doc.rev, asking = tab === "ai" && !hideId && !!app.online;
@@ -250,7 +272,7 @@ function Studio() {
   const server = useServerCheck(plan, app.online, 300), checked = server.out?.[0], found = checked?.findings;
   const feeders = useCarriers(doc, g, now, clean, app.online, mode === "expert" && !hideId);
   const edited = doc.edits.length + doc.sedits.length;
-  const early = useMemo(() => checkGrid(P, g, set, now, mode === "expert", edited, t), [P, g, set, now, mode, edited, t]);
+  const early = useMemo(() => checksOf(P, g, set, now, mode === "expert", edited, t), [P, g, set, now, mode, edited, t]);
   const items = useMemo(() => (found ? mergeServer(early, found, t, lang) : early), [early, found, t, lang]);
   const review = useMemo(() => {
     // Đỏ trước, rồi Vàng; cùng mức thì mục có nút tự sửa lên đầu
@@ -647,14 +669,17 @@ function Studio() {
 
   /* ---------- vẽ ---------- */
   useEffect(() => {
-    const c = cv.current; if (!c) return;
+    const c = cv.current; if (!c || (!begun.current && z !== fitZ.current)) return; // vừa mở: chờ đo khung xong rồi vẽ một lần đúng cỡ
+    begun.current = true;
     const ctx = c.getContext("2d")!, wool = view === "wool";
     // Vải: phóng to thì vẽ mũi to gấp đôi cho nét, trừ mảnh quá lớn. Chỉ vẽ lại mũi vừa đổi để bút không khựng.
     const cw = wool && z > CELL && W * H * 256 * (set.ratio / 100) < 24e6 ? 2 * CELL : CELL, rh = cw === CELL ? ch : Math.round((cw * set.ratio) / 100);
     const detail = woolDetail(z * (window.devicePixelRatio || 1)), key = wool ? [cw, rh, detail, P.pal.join(), mode, JSON.stringify(P.shape?.neck ?? 0)].join("|") : "";
-    const was = wool && woolWas.current?.key === key && woolWas.current.mask === P.mask ? woolWas.current : null;
-    woolWas.current = wool ? { key, mask: P.mask, g, sheet: was?.sheet ?? woolSheet(P.pal, cw, rh, detail) } : null;
+    const fits = (w: Wool | null) => !!w && w.key === key && w.mask === P.mask;
+    let was = wool && fits(woolWas.current) ? woolWas.current : null, stop: (() => void) | undefined;
     if (!was) { c.width = W * cw; c.height = H * rh; }
+    if (!was && wool && leftWool?.g === g && fits(leftWool)) { ctx.drawImage(leftWool.cv, 0, 0); was = leftWool; }
+    const next = (woolWas.current = wool ? { key, mask: P.mask, g, sheet: was?.sheet ?? woolSheet(P.pal, cw, rh, detail) } : null);
     c.style.width = W * z + "px"; c.style.height = Math.round(H * rowH) + "px";
     // Thu nhỏ dưới cỡ vẽ: nét trong ô (len, ký hiệu) cần làm mịn, không thì vỡ thành sọc
     c.style.imageRendering = wool || (z < CELL && view !== "grid") ? "auto" : "";
@@ -689,10 +714,14 @@ function Studio() {
       ctx.stroke(); ctx.lineWidth = 1;
     };
     if (wool) {
-      const sheet = woolWas.current!.sheet;
-      if (!was) woolAll(ctx, sheet, P, g);
-      else for (let r = 0; r < H; r++) for (let q = 0; q < W; q++) if (was.g.m[r][q] !== g.m[r][q] || was.g.S[r][q] !== g.S[r][q]) woolCell(ctx, sheet, P, g, r, q);
-      if (mode === "basic") neckCut(ctx, P, cw, rh); // cổ đã cắt: thấy nền bày vải phía sau
+      const { sheet } = next!, cut = () => { if (mode === "basic") neckCut(ctx, P, cw, rh); }; // cổ đã cắt: thấy nền bày vải phía sau
+      if (was) { if (was.g !== g) for (let r = 0; r < H; r++) for (let q = 0; q < W; q++) if (was.g.m[r][q] !== g.m[r][q] || was.g.S[r][q] !== g.S[r][q]) woolCell(ctx, sheet, P, g, r, q); if (was !== leftWool) cut(); } // bản cất đã cắt cổ rồi, cắt lần nữa thì mép bị mỏng
+      else if (drawn.current || "vai" in document.documentElement.dataset) { woolAll(ctx, sheet, P, g); cut(); }
+      else { // vừa vào màn: vẽ dần từng dải rồi vải hiện lên, màn hình không đứng chờ
+        woolWas.current = null; c.style.opacity = "0";
+        stop = soon(woolRows(ctx, sheet, P, g), (late) => { cut(); woolWas.current = next; drawn.current = true; c.style.opacity = ""; if (late) appear(c); });
+      }
+      if (woolWas.current) drawn.current = true;
     } else paintTiles(ctx, W, H, CELL, ch,
       (r, c2) => { const v = g.m[r][c2]; return v < 0 ? (mode === "basic" ? -1 : -2) : (view === "stitch" ? g.S[r][c2] * 256 : 0) + v; },
       (ctx, r, c2) => {
@@ -736,7 +765,12 @@ function Studio() {
       woolTo(simRef.current, P, g, CELL, set.ratio, Math.min(b.width / W, (b.height / H) * (100 / set.ratio)) * (window.devicePixelRatio || 1));
       neckCut(simRef.current.getContext("2d")!, P, simRef.current.width / W, simRef.current.height / H);
     }
+    return () => { stop?.(); c.style.opacity = ""; };
   }, [g, view, mode, z, rowH, ch, W, H, P, set.ratio, themeShown, cbg]);
+  useEffect(() => {
+    const c = cv.current;
+    return () => { if (c && woolWas.current) leftWool = { ...woolWas.current, cv: c }; };
+  }, []);
 
   // Cột Cò: mọi cò chạy ở hàng, số lấy từ máy chủ nên đúng như file .DAT; chưa có số thì chỉ hiện màu
   useEffect(() => {
@@ -855,7 +889,7 @@ function Studio() {
   }, [zoomTo]);
 
   /* vừa màn khi mở / đổi chế độ; mở, đóng bảng sửa hay đổi cỡ cửa sổ thì vừa lại nếu người dùng chưa tự phóng */
-  const fitZ = useRef(0), refitRef = useRef(() => {});
+  const refitRef = useRef(() => {});
   const fit = useCallback(() => {
     const s = sc.current; if (!s) return;
     const wide = window.innerWidth > 900, [px, py] = mode === "expert" ? [150, 30] : wide ? [64, 48] : [32, 32];  // thước ở Chuyên sâu, lề quanh vải ở Cơ bản
@@ -991,7 +1025,7 @@ function Studio() {
       if (layerS) { setPen(g.S[p[0]][p[1]]); setStatus(t("Đã hút: {name}", { name: stitchNameT(g.S[p[0]][p[1]], t) })); }
       else { const v = g.m[p[0]][p[1]];
         setPaint(v); setHit((n) => n + 1); if (has("pen")) { setTool(drawWith.current); down.current = false; } // còn giữ chuột thì không vẽ lây
-        setStatus(t("Đã lấy màu {name}", { name: t(P.names[v]) }));
+        setStatus(t("Đã lấy màu {name}", { name: t(yarnLabels(P.pal)[v]) }));
       }
     }
   };
@@ -1112,7 +1146,7 @@ function Studio() {
     if (r < 0 || c < 0 || r >= H || c >= W) return { name: t("Rê chuột lên lưới để soi từng mũi") };
     if (!P.mask[r][c]) return { name: t("Ngoài hình mảnh (cổ/nách), không dệt") };
     const col = g.m[r][c], used = new Set(g.m[r].filter((v) => v >= 0));
-    return { col, name: stitchNameT(g.S[r][c], t), at: [t("Kim {c}, hàng {r}", { c: c + 1, r: H - r }), t(P.names[col]), isRibRow(P, r) ? t("Bo 1×1") : t("Thân"), (H - r) % 2 ? t("trái → phải") : t("phải → trái"), t("{n} màu", { n: used.size })].join(" · ") };
+    return { col, name: stitchNameT(g.S[r][c], t), at: [t("Kim {c}, hàng {r}", { c: c + 1, r: H - r }), t(yarnLabels(P.pal)[col]), isRibRow(P, r) ? t("Bo 1×1") : t("Thân"), (H - r) % 2 ? t("trái → phải") : t("phải → trái"), t("{n} màu", { n: used.size })].join(" · ") };
   })();
   /* Màu nền, và trên lưới có hình liền nền (chưa tách thành họa tiết) hay không */
   const ground = useMemo(() => groundOf(g), [g]);
@@ -1276,7 +1310,7 @@ function Studio() {
             </div>
             <div className="cad-dock">
               {P.shape && P.shape.parts.length > 1 && <PieceRail doc={doc} shape={P.shape} g={g} G={G} busy={swap} onPick={(id) => void pickPart(id)} />}
-              <YarnDock pal={P.pal.slice(0, g.k)} names={P.names} g={g} numbered={mode === "expert"} hit={hit} on={canPaint || has("pick") ? paint : null} aim={tool === "pick" && !layerS && hover ? g.m[hover[0]]?.[hover[1]] ?? null : null}
+              <YarnDock pal={P.pal.slice(0, g.k)} names={yarnLabels(P.pal)} g={g} numbered={mode === "expert"} hit={hit} on={canPaint || has("pick") ? paint : null} aim={tool === "pick" && !layerS && hover ? g.m[hover[0]]?.[hover[1]] ?? null : null}
                 onPick={canPaint ? (i) => { setPaint(i); if (view === "stitch") setView(mode === "expert" ? "grid" : "wool"); if (has("pen") && (tool === "hand" || tool === "pick")) chooseTool("pen"); } : undefined}>
                 {canPaint && g.k < G.maxColors && (
                   <Pop face={<><i className="yadd"><Icon n="plus" /></i><span>{t("Thêm sợi")}</span></>} label={t("Thêm màu sợi")} cls="yarnb" box="yarnpick" up>{(close) => <>

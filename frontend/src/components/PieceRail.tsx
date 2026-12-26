@@ -42,6 +42,7 @@ export default function PieceRail({ doc, shape, g, G, busy, onPick }: {
     listProjects(kitQuery(kit)).then((r) => { if (alive) setRows({ kit, rows: r }); }).catch(() => { /* mất kết nối: dải báo chung đã hiện */ });
     return () => { alive = false; };
   }, [online, kit, serverId, rev]);
+  const known = online && (!kit || rows?.kit === kit);  // chưa đọc được thư viện thì không đoán mảnh nào chưa lưu
   const saved = useMemo(() => (kit && rows?.kit === kit ? savedParts(rows.rows, kit, size) : new Map<string, ProjectSummary>()), [rows, kit, size]);
 
   /* Hình của mọi mảnh ở size đang mở */
@@ -76,6 +77,7 @@ export default function PieceRail({ doc, shape, g, G, busy, onPick }: {
           if (!alive) return;
           const d = await openPiece({ ...g3, size: shape.sizes[size] }, key, gauges[g3.gauge], null, t).then((r) => r.doc, () => null);
           if (!alive || !d) continue;
+          await new Promise((ok) => setTimeout(ok)); // dựng mảnh và vẽ ảnh ở hai nhịp
           const url = thumbDataUrl(d.P, computeGrid(d.P, d.set, d.edits, d.sedits), pinned(gauges[d.P.gauge], d.P.pins), THUMB);
           setNext((m) => ({ ...m, [p.id]: url }));
         }
@@ -102,14 +104,15 @@ export default function PieceRail({ doc, shape, g, G, busy, onPick }: {
     <nav className="prail" aria-label={t("Các mảnh của áo")}>
       {shape.parts.map((p) => {
         const on = p.id === shape.part, drawn = on || saved.has(p.id) || worn(p), pic = picOf(p), name = t(p.n);
-        const say = t(on ? "{p}: đang mở" : drawn ? "{p}: đã vẽ, bấm để mở" : "{p}: chưa vẽ, bấm để mở", { p: name });
+        const unsaved = known && !saved.has(p.id) && !(on && serverId);
+        const say = t(on ? "{p}: đang mở" : drawn ? "{p}: đã vẽ, bấm để mở" : "{p}: chưa vẽ, bấm để mở", { p: name }) + (unsaved ? ` · ${t("Chưa lưu")}` : "");
         return (
           <button key={p.id} type="button" className={drawn ? undefined : "new"} aria-current={on ? "true" : undefined} aria-label={say} title={say} disabled={!!busy} onClick={() => !on && onPick(p.id)}>
             <span className="pic">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {pic ? <img src={pic} alt="" /> : <svg viewBox="0 0 60 60" aria-hidden="true" dangerouslySetInnerHTML={{ __html: pieceOf(p.piece).svg }} />}
               {busy === p.id && <span className="spin" />}
-              {!on && saved.has(p.id) && <i><Icon n="check" size={11} sw={3} /></i>}
+              {unsaved && <i />}
             </span>
             <span>{name}{(p.reqs[size].kind === "sleeve" || p.piece === "cuff" || (p.id === "hem" && !shape.parts.some((x) => x.id === "hemf"))) && " ×2"}</span>
           </button>

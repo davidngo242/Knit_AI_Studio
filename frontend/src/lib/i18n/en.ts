@@ -422,6 +422,8 @@ export const EN: Record<string, string> = {
   "chỉ lớp màu · BMP 8-bit · {w}×{h} · ô ngoài mảnh = mã {k} (trắng)": "colour layer only · BMP 8-bit · {w}×{h} · cells outside the piece = code {k} (white)",
   "Ba bước, mỗi bước một quyết định. Phần mềm dựng lưới mũi và đưa 3 phương án ở cuối.": "Three steps, one decision each. The app builds the stitch grid and offers 3 options at the end.",
   "Be": "Beige",
+  "Xanh bạc hà": "Mint",
+  "Tím nhạt": "Lavender",
   "Biến thể của hình Image AI, đã qua bước dựng lưới": "Variant of the Image AI picture, processed by the grid step",
   "Biến thể tự động (Bộ luật)": "Automatic variant (Rules)",
   "Biến tấu": "Remix",

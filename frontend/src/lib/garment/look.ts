@@ -90,6 +90,7 @@ export function renderLook(g: Garment, set: PieceSet, w = 690, h = 600, stop?: (
       sc.dress(set, makeBody(g.sex, g.body), true);
     });
     await new Promise<void>((go) => (typeof requestIdleCallback === "function" ? requestIdleCallback(() => go(), { timeout: 1500 }) : setTimeout(go, 60))); // chụp lúc rảnh, không chen vào lúc đang chuyển màn
+    if (stop?.()) throw new Error("stopped"); // đã rời màn cần ảnh: lần sau dựng lại
     const url = sc.shot(w, h, "rgba(0,0,0,0)", FAR); // lùi xa hơn khung lưu áo để đủ hai bàn tay và chân giá
     idle = setTimeout(drop, 15000);
     return url;

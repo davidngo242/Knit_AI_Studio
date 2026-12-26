@@ -24,6 +24,20 @@ function rest(key: string, s: Sim) {
   if (RESTED.size > 8) RESTED.delete(RESTED.keys().next().value!);
 }
 
+/** Lưới mịn và nếp của từng mảnh, chỉ theo áo và người: tính sẵn từng mảnh trong lúc chờ vải rơi, áo cũ thì dùng lại. */
+type Cut = { f: Fine; folds?: Folds };
+const CUTS = new Map<string, Cut[]>();
+function cutsOf(key: string): Cut[] {
+  const had = CUTS.get(key) ?? [];
+  CUTS.delete(key); CUTS.set(key, had);
+  if (CUTS.size > 3) CUTS.delete(CUTS.keys().next().value!);
+  return had;
+}
+function foldsFor(p: Panel, f: Fine, sim: Sim, set: PieceSet): Folds {
+  const cloth = clothSet(set), top = p.rows[p.nr - 1] / set.rpc;
+  return foldsOf(p, f, sim, texOf(p) === "sleeve" ? { hemCm: cloth.sleeve.hem / set.rpc, pit: cloth.m.sleeve_length } : { hemCm: cloth.front.hem / set.rpc, pit: top - set.m.armhole_depth });
+}
+
 /** Một bước của lò xo tắt dần: bắt đầu êm, dừng êm, bấm giữa chừng thì đổi hướng không giật. Trả về [vị trí, vận tốc]. */
 export function ease(x: number, v: number, to: number, dt: number, w = 9): [number, number] {
   const d = x - to, k = (v + w * d) * dt, e = Math.exp(-w * dt);
@@ -96,6 +110,8 @@ export class GarmentScene {
   /** Kết quả mới nhất của luồng riêng, chờ khung hình kế tiếp. */
   private got: ClothFrame | null = null;
   private key = "";
+  /** Việc chuẩn bị áo mới, mỗi khung hình làm một ít; xong hết mới đụng tới vải. */
+  private jobs: (() => void)[] = [];
   /** Đang chờ card đồ họa chuẩn bị cách vẽ: chưa vẽ khung nào, để màn hình không đứng. */
   private cold = true;
   private gone = false;
@@ -141,7 +157,7 @@ export class GarmentScene {
 
   dispose() {
     cancelAnimationFrame(this.raf); this.gone = true; delete this.canvas.dataset.on;
-    this.fire();
+    this.fire(); this.jobs = [];
     this.scene.traverse((o) => { if (o instanceof T.Mesh) { o.geometry.dispose(); (o.material as T.Material).dispose(); } });
     Object.values(this.yarn).forEach((t) => t.dispose());
     this.ren.dispose();
@@ -149,18 +165,24 @@ export class GarmentScene {
 
   /** Mặc áo mới lên người: may lại và thả cho vải rơi. `still` = chỉ cần áo đã nằm yên (chụp ảnh). */
   dress(set: PieceSet, body: Body, still = false) {
-    const sim = buildCloth(clothSet(set), body), key = restKey(set, body), had = RESTED.get(key), start = still || calm() ? SETTLE : START;
+    const key = restKey(set, body), had = RESTED.get(key), start = still || calm() ? SETTLE : START;
     this.fire(); this.key = key;
-    if (had) { sim.X.set(had.X); sim.Q.set(had.Q); sim.t = SETTLE; }
-    this.next = { set, body, sim, left: had ? 0 : start };
     if (!had) this.hire({ set: clothSet(set), sex: body.sex, size: body.size, skip: start, steps: SETTLE });
-    if (!this.doll) { this.body = body; this.scene.add((this.doll = this.mannequin(body))); }
+    const cuts = cutsOf(key);
+    this.next = null;
+    this.jobs = [() => {
+      const sim = buildCloth(clothSet(set), body);
+      if (had) { sim.X.set(had.X); sim.Q.set(had.Q); sim.t = SETTLE; }
+      this.next = { set, body, sim, left: had ? 0 : start };
+      this.jobs.push(...sim.panels.flatMap((p, i) => [() => { cuts[i] ??= { f: refine(p) }; }, () => { cuts[i].folds ??= foldsFor(p, cuts[i].f, sim, set); }]));
+    }];
+    if (!this.doll) { this.body = body; this.jobs.unshift(() => { if (!this.doll) this.scene.add((this.doll = this.mannequin(body))); }); }
     else if (this.bare && body !== this.body) { // đang xem người: đổi dáng ngay, áo tính sau
       this.body = body; this.drop(this.doll); if (this.tapes) this.drop(this.tapes);
       this.scene.add((this.doll = this.mannequin(body)), (this.tapes = this.measure(body)));
     }
     this.onReady(false); this.need = true;
-    if (this.cold) this.warm();
+    if (this.cold) this.jobs.splice(-1, 0, () => { if (this.cold) this.warm(); });
   }
   /** Dịch shader ở nền; người và vải dùng hai kiểu chất liệu nên thêm sẵn một mẩu vải. */
   private warm() {
@@ -199,10 +221,9 @@ export class GarmentScene {
     this.set = set; this.body = body; this.sim = sim;
     for (const w of this.wear) this.drop(w.mesh);
     if (this.zip) this.drop(this.zip.mesh);
-    const cloth = clothSet(set);
-    this.wear = sim.panels.map((p) => {
-      const id = texOf(p), geo = new T.BufferGeometry(), f = refine(p), n = f.n, top = p.rows[p.nr - 1] / set.rpc;
-      const folds = foldsOf(p, f, sim, id === "sleeve" ? { hemCm: cloth.sleeve.hem / set.rpc, pit: cloth.m.sleeve_length } : { hemCm: cloth.front.hem / set.rpc, pit: top - set.m.armhole_depth });
+    const cuts = cutsOf(this.key);
+    this.wear = sim.panels.map((p, i) => {
+      const id = texOf(p), geo = new T.BufferGeometry(), { f } = (cuts[i] ??= { f: refine(p) }), folds = (cuts[i].folds ??= foldsFor(p, f, sim, set)), n = f.n;
       geo.setAttribute("position", new T.BufferAttribute(new Float32Array(n * 3), 3));
       geo.setAttribute("normal", new T.BufferAttribute(new Float32Array(n * 3), 3));
       geo.setAttribute("uv", new T.Float32BufferAttribute(f.uv, 2));
@@ -332,6 +353,7 @@ export class GarmentScene {
 
   /** May cho xong ngay: bấm Lưu khi áo còn đang may thì ảnh mẫu chỉ có người mẫu trần hoặc áo cũ. */
   private settle() {
+    while (this.jobs.length) this.jobs.shift()!();
     this.take(); this.fire();
     const n = this.next;
     if (n) {
@@ -517,7 +539,8 @@ export class GarmentScene {
     this.raf = requestAnimationFrame(this.frame);
     const t0 = performance.now(), dt = Math.min(.1, (t0 - this.tick) / 1000), budget = Math.min(60, Math.max(9, dt * 700)); // máy chậm vẫn xoay, phóng đúng tốc độ
     this.tick = t0;
-    if (this.next && !this.next.left) { const n = this.next; this.next = null; this.swap({ ...n, start: SETTLE }); } // áo vừa mặc lúc nãy
+    if (this.jobs.length) do this.jobs.shift()!(); while (this.jobs.length && performance.now() - t0 < 5);
+    else if (this.next && !this.next.left) { const n = this.next; this.next = null; this.swap({ ...n, start: SETTLE }); } // áo vừa mặc lúc nãy
     else if (this.hand) this.take();
     else if (this.next) { // tính áo mới từng chút một, màn hình không đứng
       const n = this.next;

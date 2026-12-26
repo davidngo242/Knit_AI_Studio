@@ -308,6 +308,11 @@ export const getPeople = () => req<Known[]>("/api/settings/people");
 export const rememberPerson = (p: Known) => req<Known[]>("/api/settings/people", { method: "POST", body: JSON.stringify(p) });
 export const adoptPeople = (people: Known[]) => req<Known[]>("/api/settings/people/adopt", { method: "POST", body: JSON.stringify(people) });
 export const forgetPerson = (name: string) => req<Known[]>("/api/settings/people/forget", { method: "POST", body: JSON.stringify({ name }) });
+/** Số đo thật của một mảnh đã dệt (backend/app/library/measured.py). wales, courses: kim, hàng trên 10 cm, máy chủ tính. */
+export interface RealMeasure { id: string; at: number; name: string; gauge: GaugeId; knit: "plain" | "color" | "rib"; state: "washed" | "raw"; needles: number; rows: number; width_cm: number; height_cm: number; wales: number; courses: number }
+export const getMeasured = () => req<RealMeasure[]>("/api/settings/measured");
+export const addMeasured = (m: Omit<RealMeasure, "id" | "at" | "wales" | "courses">) => req<RealMeasure[]>("/api/settings/measured", { method: "POST", body: JSON.stringify(m) });
+export const forgetMeasured = (id: string) => req<RealMeasure[]>("/api/settings/measured/forget", { method: "POST", body: JSON.stringify({ id }) });
 
 /* ---------------- Xuất ---------------- */
 export interface NeckCutIn { name: string; stitches: number }

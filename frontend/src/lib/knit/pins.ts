@@ -35,6 +35,12 @@ export function pinned(G: GaugeInfo, pins?: Pins): GaugeInfo {
   return { ...G, ...(same ? {} : { npc: p.wales / 10, rpc: p.courses / 10, pending: p.pending }), fl: p.fl, minCluster: p.min };
 }
 
+/** Hồ sơ máy với mật độ riêng của một mảnh (đo trên vải thật); không có thì giữ nguyên. */
+export function dense(G: GaugeInfo, d?: { wales: number; courses: number }): GaugeInfo {
+  const own = densityOf(G);
+  return !d || (d.wales === own.wales && d.courses === own.courses) ? G : { ...G, npc: d.wales / 10, rpc: d.courses / 10, pending: false };
+}
+
 /** Chỗ số của mẫu (`own`) khác số hiện tại (`now`), viết ra cho người dùng; null = không khác. */
 export function pinDiff(own: GaugeInfo, now: GaugeInfo, t: TFn): { own: string; now: string } | null {
   const a = densityOf(own), b = densityOf(now), out: [string, string][] = [];

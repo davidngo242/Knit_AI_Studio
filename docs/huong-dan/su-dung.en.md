@@ -70,13 +70,23 @@ Edit each knitted piece on a picture of the fabric. Work through the five steps 
 ![The Studio screen](studio.jpg)
 
 1. **Next:** go to the next step. The current step is highlighted.
-2. **Tools:** draw, fill, pick colour, drag fabric, undo. Each step shows only what it needs. **More** opens the shelf of stitch patterns and motifs.
+2. **Tools:** draw, fill, pick colour, drag fabric, ruler, undo. Each step shows only what it needs. **More** opens the shelf of stitch patterns and motifs.
 3. **Views:** yarn texture, colour grid, stitch layer, floats, or side by side.
 4. **Garment pieces:** click to switch piece.
 5. **Yarn cones:** click to choose the drawing colour, hover to see the colour code. Picking a colour from the fabric selects that cone.
 6. **Step panel:** Layout has the **Add to the fabric** shelf, Knit structure has the **Knitting sheet**, Check lists what to fix.
 
 Change measurements or size on the **Knitting sheet**: click a number on the piece drawing, type the new value, then **Recalculate piece**.
+
+**Ruler** (key R): switch it on to see the width and height of the piece at once.
+
+- Click a motif to see its size and its distance to the edges.
+- Drag to measure anywhere else; the ruler snaps to edges and stays straight.
+
+**Real measurements** (Ruler panel): once knitted, lay the piece flat, measure along the two lines in the picture and type the two numbers. Choose before or after washing, then **Save real measurement**. The app shows the difference in % and remembers it by gauge and knit type.
+
+- **Ruler: real:** changes only the figures on the ruler; the design stays as it is.
+- **Recalculate from real size:** changes needles and rows so the piece knits to the size you asked for.
 
 **Seam allowance** (Knitting sheet, or 3D garment › Knit structure): fabric on each edge that sits inside the seam; the computer adds it to the piece. New garments start at 0.5 cm per edge, a provisional figure. **Width comp.** and **Length comp.** knit a percentage larger than measured, to allow for shrinkage.
 

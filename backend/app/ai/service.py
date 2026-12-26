@@ -194,7 +194,7 @@ def parse(text: str, base_motif: str | None = None, provider: str | None = None)
     colors = [c for c in getattr(llm, "colors", []) if c in COLOR_HEX]
     if colors and not base.color_names and not base.palette_id:
         hexes = list(dict.fromkeys(COLOR_HEX[c] for c in colors))[:4]
-        out.colors = hexes + [h for h in rules.PALETTES["navy"][1] if h not in hexes][: max(0, 4 - len(hexes))]
+        out.colors = hexes if len(hexes) > 1 else hexes + [h for h in rules.PALETTES["navy"][1] if h not in hexes][: 4 - len(hexes)]
         out.color_names = list(dict.fromkeys(colors))[:4]
         und = [u for u in und if not (u.field == "colors" and u.source == "")]
         und.append(Understood(field="colors", label="Màu: " + ", ".join(out.color_names), source=src))

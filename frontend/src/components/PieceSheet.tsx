@@ -33,8 +33,9 @@ interface Props {
   toSize: (size: number) => Promise<void>;
 }
 
-const valuesOf = (r: ShapeReq): Record<string, number> =>
-  r.kind === "band" ? { width_cm: r.width_cm ?? 0, height_cm: r.height_cm ?? 0 } : r.measurements ?? {};
+/** `fit`: dài bo cổ máy chủ tính theo vòng cổ. */
+const valuesOf = (r: ShapeReq, fit?: number): Record<string, number> =>
+  r.kind === "band" ? { width_cm: (r.around && fit) || (r.width_cm ?? 0), height_cm: r.height_cm ?? 0 } : r.measurements ?? {};
 
 export default function PieceSheet(p: Props) {
   const { P, g, G, ground, older, renew } = p;
@@ -55,7 +56,7 @@ export default function PieceSheet(p: Props) {
           {shape.sizes.map((s, i) => <button key={s} aria-pressed={i === shape.size} disabled={busy} onClick={() => i !== shape.size && run(() => p.toSize(i))}>{s}</button>)}
         </div>}
       </div>
-      {shape && req ? <Measures key={shape.part + shape.size} req={req} name={t(part!.n)} busy={busy} apply={(r, done) => run(async () => { await p.refit(r); done(); })} fail={setErr} />
+      {shape && req ? <Measures key={shape.part + shape.size} req={req} fit={shape.fit} name={t(part!.n)} busy={busy} apply={(r, done) => run(async () => { await p.refit(r); done(); })} fail={setErr} />
         // eslint-disable-next-line @next/next/no-img-element
         : <figure className="sh-pic"><img src={thumbDataUrl(P, g, G, 220)} alt="" /><figcaption className="h"><span>{vn(P.hcm)}</span></figcaption><figcaption className="w"><span>{vn(P.wcm)}</span></figcaption></figure>}
       {err && <p className="field-err" role="alert"><Icon n="alert" />{err}</p>}
@@ -68,7 +69,7 @@ export default function PieceSheet(p: Props) {
           <h3 id="sh-dens">{t("Mật độ")} {G.pending && <InfoTip text={t("Số tạm, chờ xưởng đo trên miếng dệt thật.")} />}</h3>
           <dl>
             <div><dt>{t("Cỡ kim")}</dt><dd>{P.gauge}</dd></div>
-            <div><dt>{t("Bo")}</dt><dd>{P.rib === "hem" ? t("1×1, {n} hàng", { n: P.ribN }) : t("1×1, 2 hàng mỗi mép")}</dd></div>
+            <div><dt>{t("Bo")}</dt><dd>{P.rib === "full" ? t("Bo 1×1 cả dải") : P.rib === "hem" ? (P.ribN ? t("1×1, {n} hàng", { n: P.ribN }) : t("Bo dệt rời")) : t("1×1, 2 hàng mỗi mép")}{P.rib === "edge" && pieceOf(P.piece).rib === "full" && <> <InfoTip text={t("Mẫu này chỉ có 2 hàng bo ở mỗi mép, phần giữa dệt trơn nên dễ cuốn. Muốn bo 1×1 cả dải thì tạo lại mảnh bo này từ Tạo mẫu mới.")} /></>}</dd></div>
           </dl>
         </div>
       </section>
@@ -94,9 +95,9 @@ export default function PieceSheet(p: Props) {
 }
 
 /** Hình áo ghi số đo: bấm một số thì sửa số đó ở ô bên dưới. Sửa mấy số rồi tính lại một lần. */
-function Measures({ req, name, busy, apply, fail }: { req: ShapeReq; name: string; busy: boolean; apply: (r: ShapeReq, done: () => void) => void; fail: (m: string) => void }) {
+function Measures({ req, fit, name, busy, apply, fail }: { req: ShapeReq; fit?: number; name: string; busy: boolean; apply: (r: ShapeReq, done: () => void) => void; fail: (m: string) => void }) {
   const { t, lang } = useLang();
-  const now = valuesOf(req), keys = fieldsOf(req).filter((k) => now[k] !== undefined);
+  const now = valuesOf(req, fit), keys = fieldsOf(req).filter((k) => now[k] !== undefined);
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [key, setKey] = useState(keys[0]);
   const input = useRef<HTMLInputElement>(null);
@@ -110,7 +111,7 @@ function Measures({ req, name, busy, apply, fail }: { req: ShapeReq; name: strin
       if (!(v > 0)) { setKey(k); fail(t("Số đo phải lớn hơn 0")); return; }
       next[k] = v;
     }
-    apply(req.kind === "band" ? { ...req, ...next } : { ...req, measurements: next }, () => setDraft({}));
+    apply(req.kind === "band" ? { ...req, ...next, ...(changed.includes("width_cm") && { around: undefined }) } : { ...req, measurements: next }, () => setDraft({}));
   };
   const pick = (d: Dim) => { setKey(keys.find((k) => DIM_OF[k] === d)!); requestAnimationFrame(() => { input.current?.focus(); input.current?.select(); }); };
   return (
@@ -118,7 +119,7 @@ function Measures({ req, name, busy, apply, fail }: { req: ShapeReq; name: strin
       <PieceFigure kind={req.kind} neck={req.neck} tall={(req.height_cm ?? 0) > (req.width_cm ?? 0)} on={DIM_OF[key]} changed={changed.map((k) => DIM_OF[k])} label={t("Hình số đo: {p}", { p: name })}
         names={Object.fromEntries(keys.map((k) => [DIM_OF[k], t(MEAS_LABEL[k])]))} values={Object.fromEntries(keys.map((k) => [DIM_OF[k], shown(k)]))} onPick={pick} />
       <label className="sh-edit">
-        <span>{t(MEAS_LABEL[key])}{(req.kind === "front" || req.kind === "back") && !key.startsWith("neck_depth") && <> <InfoTip text={t("Ngực, dài, nách, vai và rộng cổ dùng chung cho thân trước và thân sau.")} /></>}</span>
+        <span>{t(MEAS_LABEL[key])}{(req.kind === "front" || req.kind === "back") && !key.startsWith("neck_depth") && <> <InfoTip text={t("Ngực, dài, nách, vai và rộng cổ dùng chung cho thân trước và thân sau.")} /></>}{req.around && key === "width_cm" && <> <InfoTip text={t("Tính từ vòng cổ của hai thân, ngắn hơn 10% để ôm cổ (số tạm). Đổi số đo cổ thì bo cổ đổi theo; tự nhập thì giữ số đã nhập.")} /></>}</span>
         <input ref={input} inputMode="decimal" value={shown(key)} onChange={(e) => { const s = e.target.value; setDraft((d) => ({ ...d, [key]: s })); }} onKeyDown={(e) => { if (e.key === "Enter") send(); }} />
         <i>cm</i>
       </label>

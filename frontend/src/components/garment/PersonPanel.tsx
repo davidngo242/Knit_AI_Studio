@@ -12,6 +12,7 @@ import { STANDARDS } from "@/lib/garment/standards";
 import { EASES, EASE_LIMIT, FIT_SIZE, minRound, refit } from "@/lib/garment/fit";
 import { forget, loadPeople, remember, type Known } from "@/lib/garment/people";
 import type { TapeId } from "@/lib/garment/scene";
+import { checkText } from "@/lib/knit/pieceShape";
 import { errorText, type ShapeMsg } from "@/lib/api";
 import type { BodySize, Garment, Person, Sex } from "@/lib/garment/types";
 
@@ -117,7 +118,7 @@ export default function PersonPanel({ g, b, bare, tape, sizes, ease, notes, chan
               <Cm key={"ease" + g.id} lim={EASE_LIMIT} name={t("Dư ngực")} own={g.fit!.ease} auto={EASES[1][1]} on={false} onSet={(v) => sew(v ?? EASES[1][1])} /></div>
             <FitSketch m={g.fit!.m} num={num} t={t} />
             {minRound(b) > b.chest + g.fit!.ease && <p className="a3-s">{t("Thân áo lấy theo vòng mông, eo vì lớn hơn ngực.")}</p>}
-            {notes.map((n, i) => <div key={i} className={"block " + (n.level === "error" ? "err" : "warn")}><Icon n="alert" /><span>{t(n.msg, n.params)}</span></div>)}
+            {notes.map((n, i) => <div key={i} className={"block " + (n.level === "error" ? "err" : "warn")}><Icon n="alert" /><span>{checkText(n, t)}</span></div>)}
           </>}
         </div>
         {!fitted && ease !== null && ease < 0 && <div className="block warn"><Icon n="alert" /><span>{t("Áo size {s} hẹp hơn vòng ngực {n} cm.", { s: g.size, n: num(-ease) })}</span></div>}

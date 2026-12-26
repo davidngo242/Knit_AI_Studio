@@ -26,9 +26,11 @@ export interface RegionJson { id: string; label: string; areas: number[][] }
 
 /** Vùng bo (hàng bo gấu hoặc hai hàng đầu/cuối bo cổ) và vùng thân. Nhãn tiếng Việt, AI đọc. */
 export function regionsOf(P: Project): RegionJson[] {
-  const rib: number[][] = P.rib === "hem" ? [[P.H - P.ribN, 0, P.H - 1, P.W - 1]] : [[0, 0, 1, P.W - 1], [P.H - 2, 0, P.H - 1, P.W - 1]];
-  const body: number[][] = P.rib === "hem" ? [[0, 0, P.H - P.ribN - 1, P.W - 1]] : [[2, 0, P.H - 3, P.W - 1]];
-  return [{ id: "rib", label: P.rib === "hem" ? "vùng bo gấu" : "vùng bo", areas: rib }, { id: "body", label: "thân", areas: body }];
+  const all = [[0, 0, P.H - 1, P.W - 1]];
+  const rib: number[][] = P.rib === "full" ? all : P.rib === "hem" ? [[P.H - P.ribN, 0, P.H - 1, P.W - 1]] : [[0, 0, 1, P.W - 1], [P.H - 2, 0, P.H - 1, P.W - 1]];
+  const body: number[][] = P.rib === "full" ? all : P.rib === "hem" ? [[0, 0, P.H - P.ribN - 1, P.W - 1]] : [[2, 0, P.H - 3, P.W - 1]];
+  const some = (l: number[][]) => l.filter(([r0, , r1]) => r1 >= r0); // bo dệt rời: thân không có hàng bo
+  return [{ id: "rib", label: P.rib === "hem" ? "vùng bo gấu" : "vùng bo", areas: some(rib) }, { id: "body", label: "thân", areas: some(body) }];
 }
 
 export const planCommands = (text: string, c: CanvasJson, P: Project, G: GaugeInfo, k: number, sel: Area | null, mask: Lock, projectId: string | null) =>

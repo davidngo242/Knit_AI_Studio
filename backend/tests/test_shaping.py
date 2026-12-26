@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import pytest
 from app.main import app
 from engine.shaping import (
@@ -8,6 +10,7 @@ from engine.shaping import (
     add_band_seam,
     add_seam,
     armhole_cm,
+    body_messages,
     cap_cm,
     density_from_swatch,
     fit_schedule,
@@ -286,3 +289,64 @@ def test_api_seam_is_opt_in():
     half = get(ask | seam | {"half": True})["pieces"]["f"]
     assert half["widest"] == 120 and half["finished"]["w"] == 118
     assert "error" in get(ask | {"seam": {"side": 9}})["pieces"]["f"]
+
+
+def test_open_front_armhole_stops_at_the_shoulder():
+    m, d, rules = Measurements(), Density(28, 40), Rules()
+    whole = plan_body(m, d, rules)
+    assert armhole_cm(half_body(whole), m) == armhole_cm(whole, m)
+
+
+@pytest.mark.parametrize(("depth", "warned"), [(2.0, False), (0.8, True)])
+def test_neck_warns_only_when_the_width_is_not_reached(depth, warned):
+    m = Measurements(neck_width=19, neck_depth_back=depth)
+    p = plan_body(m, Density(28, 40), Rules(), front=False)
+    _, a, b = p.neck_line[-1]
+    assert (b - a < p.density.needles(m.neck_width)) is warned
+    assert any(x.level == "warn" and x.msg.startswith("Cổ:") for x in p.messages) is warned
+
+
+@pytest.mark.parametrize("it", [
+    {"kind": "back", "preset_id": "7G", "measurements": {"chest_width": 3, "cap_height": 1}},
+    {"kind": "front", "preset_id": "12G", "neck": "u", "measurements": {"neck_width": 60, "neck_depth_front": 180}},
+    {"kind": "front", "preset_id": "12G", "neck": "v", "measurements": {"chest_width": 42, "shoulder_width": 96, "armhole_depth": 49}},
+    {"kind": "sleeve", "preset_id": "7G", "measurements": {"upper_arm_width": 1, "cap_height": 1}},
+])
+def test_api_odd_sizes_give_an_answer_not_a_crash(it):
+    r = client.post("/api/shaping/pieces", json={"items": [{"id": "x", "seam": {}, **it}]})
+    assert r.status_code == 200
+    piece = r.json()["pieces"]["x"]
+    assert "error" in piece or piece["total_rows"] > 0
+
+
+def test_separate_rib_starts_at_the_body():
+    m, d = Measurements(hem_height=0, cuff_height=0), Density(47, 67)
+    for plan in (plan_body(m, d, Rules()), plan_sleeve(m, d, Rules())):
+        assert not any(s["name"] in ("Bo gấu", "Bo tay") for s in plan.sections)
+        assert plan.sections[0]["row_from"] == 1
+
+
+def test_band_seam_upright_swaps_edges():
+    p = plan_band(5, 60, Density(47, 67))
+    q = add_band_seam(p, Seam(side=1, neck=0.5), upright=True)
+    assert (q.widest - p.widest, q.total_rows - p.total_rows) == (2, 14)  # cạnh ráp 2 kim, hai đầu 7 hàng mỗi đầu
+    assert q.finished["w"] == p.widest and q.finished["h"] == p.total_rows
+
+
+def test_body_messages_names_each_edge():
+    a = Measurements()
+    assert body_messages(a, a) == []
+    b = replace(a, shoulder_width=a.shoulder_width - 2, armhole_depth=a.armhole_depth + 1, body_length=a.body_length + 1)
+    assert [x.params["edge"] for x in body_messages(a, b)] == ["Đường vai", "Cao nách"]
+    assert body_messages(a, replace(a, chest_width=a.chest_width + 4)) == []
+
+
+def test_api_collar_follows_the_neckline_and_reports_bodies():
+    f, b = {"id": "front.1", "kind": "front", "preset_id": "12G"}, {"id": "back.1", "kind": "back", "preset_id": "12G", "measurements": {"shoulder_width": 38}}
+    collar = {"id": "neck.1", "kind": "band", "preset_id": "12G", "width_cm": 99, "height_cm": 5, "around": [f, b]}
+    r = client.post("/api/shaping/pieces", json={"items": [f, b, collar]}).json()
+    assert r["pieces"]["neck.1"]["width_cm"] == pytest.approx(r["neck_opening_cm"] * 0.9, abs=0.1)
+    assert [c["at"] for c in r["checks"] if c["params"].get("edge") == "Đường vai"] == ["1"]
+    wide = [{**x, "measurements": {**x.get("measurements", {}), "neck_width": 22}} for x in (f, b)]
+    r2 = client.post("/api/shaping/pieces", json={"items": [{**collar, "around": wide}]}).json()
+    assert r2["pieces"]["neck.1"]["width_cm"] > r["pieces"]["neck.1"]["width_cm"]

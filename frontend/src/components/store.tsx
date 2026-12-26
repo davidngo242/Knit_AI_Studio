@@ -37,7 +37,7 @@ export const go = (hash: string, replace = false) => {
   else window.location.hash = hash;
 };
 
-export type WzSrc = "image" | "lib" | "ai";
+export type WzSrc = "image" | "lib" | "ai" | "plain";
 /** Việc chọn ở bước 1 "Hôm nay làm gì?" (prototype 22/12): sửa mẫu đã dệt đạt, bo cổ polo 12G, áo cổ tròn 12G, sản phẩm khác. */
 export type WzTask = "fix" | "collar" | "round" | "other";
 export interface Wizard {

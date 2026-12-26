@@ -31,7 +31,7 @@ Tìm lại mẫu cũ, sửa tiếp hoặc làm mẫu mới từ nó.
 ![Màn Thư viện mẫu](thu-vien.jpg)
 
 1. **Tìm kiếm:** theo tên mẫu, khách hàng hoặc thẻ. Bên cạnh là bộ lọc nguồn và cỡ kim.
-2. **Tạo mẫu mới:** bấm rồi chọn **Vẽ mới** (bốn bước, từ ảnh, mẫu cũ hoặc câu mô tả), **Từ mẫu đã dệt đạt** (cách an toàn nhất) hoặc **Nạp file .DAT** (đưa file KnitPaint cũ vào, file gốc giữ nguyên).
+2. **Tạo mẫu mới:** bấm rồi chọn **Vẽ mới** (bốn bước, từ ảnh, mẫu cũ, câu mô tả hoặc áo trơn), **Từ mẫu đã dệt đạt** (cách an toàn nhất) hoặc **Nạp file .DAT** (đưa file KnitPaint cũ vào, file gốc giữ nguyên).
 3. **Kho họa tiết:** hình cắt từ file cũ hoặc thêm từ ảnh.
 
 Mỗi thẻ mẫu có nút **Mở**, **Biến tấu** và xóa. Xóa luôn hỏi lại trước.
@@ -45,7 +45,7 @@ Bốn bước: chọn áo và cỡ kim, chọn mảnh và số đo, chọn ngu�
 1. **Hôm nay làm gì:** chọn việc hoặc loại sản phẩm, rồi chọn cỡ kim cho thân.
 2. **Tiếp tục:** sang bước sau. Dùng mặc định thì chỉ cần bấm tiếp.
 
-Ở bước cuối, phần mềm đưa ra ba phương án lưới để bạn chọn: nhiều chi tiết hơn hay dễ dệt hơn.
+Ở bước 3, **Áo trơn / tự vẽ** bỏ qua bước 4 và mở thẳng Studio với mảnh trơn. Các cách còn lại: ở bước cuối, phần mềm đưa ra ba phương án lưới để bạn chọn: nhiều chi tiết hơn hay dễ dệt hơn.
 
 ## Áo 3D (cách Chi tiết) {#ao-3d}
 

@@ -20,7 +20,7 @@ test("Bộ mảnh ra việc tính hình: kiểu cổ, thân sau theo thân trư�
   assert.equal(by.back.reqs[2].measurements!.armhole_depth, 26); // nhảy size theo gia số
   const s = by.sleeve.reqs[1].measurements!;
   assert.equal(s.sleeve_length + s.cap_height, 50);
-  assert.deepEqual([by.neck.reqs[1].kind, by.neck.reqs[1].preset_id, by.neck.reqs[1].width_cm], ["band", "12G", 40]);
+  assert.deepEqual([by.neck.reqs[1].kind, by.neck.reqs[1].preset_id, by.neck.reqs[1].width_cm], ["band", "12G", 56]);
   const c = productOf("cardigan"), f = shapeReq(null, c, c.parts[0], "7G", 1);
   assert.ok(f.half && f.measurements!.chest_width === 52);
 });

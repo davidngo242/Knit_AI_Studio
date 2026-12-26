@@ -351,7 +351,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
 /* Nền bày vải */
 .cad-split{flex:1;min-height:0;display:flex;position:relative}
 .scroller{flex:1;min-width:0;min-height:120px;overflow:auto;display:flex}
-.gridwrap{display:grid;grid-template-columns:44px 34px max-content 70px;grid-template-rows:24px max-content;width:max-content;flex:none;margin:auto}
+.gridwrap{display:grid;grid-template-columns:44px 52px max-content 70px;grid-template-rows:24px max-content;width:max-content;flex:none;margin:auto}
 .basic .gridwrap{display:block;padding:24px 32px}
 .basic :is(.corner,.rulerc,.rulerr,.lfh,.lfc,.funch,.funcc){display:none}
 .basic .cvx:first-child{filter:drop-shadow(0 1px 1px rgba(40,30,20,.3)) drop-shadow(0 14px 18px rgba(40,30,20,.2))}
@@ -388,6 +388,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
 .prail .pic{position:relative;display:grid;place-items:center;width:64px;height:48px}
 .prail img{max-width:64px;max-height:48px;object-fit:contain;filter:drop-shadow(0 1px 2px rgba(40,30,20,.35))}
 .prail svg{fill:none;stroke:currentColor;stroke-width:2}.prail .pic>svg{width:40px;height:40px}
+.prail-warn{display:inline-flex;gap:6px;align-items:center;align-self:center;padding:0 8px;color:var(--warn);font-size:12.5px;white-space:nowrap}
 .prail .new img{opacity:.55}.prail .new:hover img{opacity:1}
 .prail .pic i{position:absolute;right:2px;bottom:-2px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--ok-soft);color:var(--ok)}
 .prail .spin{position:absolute}
@@ -701,7 +702,6 @@ table.loc tbody tr{cursor:pointer}table.loc tbody tr:hover{background:var(--acce
 /* Hướng dẫn kỹ thuật (popup) */
 .modal.guide{max-width:920px;width:100%;max-height:88vh;display:flex;flex-direction:column;padding:18px}
 .guide-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.guide-note{margin:2px 0 10px!important;font-size:13px!important}
 .guide-grid{display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px;min-height:0;flex:1}
 .guide-toc{display:flex;flex-direction:column;gap:2px;overflow:auto}
 .guide-toc button{text-align:left;background:none;border:0;border-left:3px solid transparent;padding:8px 10px;font:inherit;font-size:14px;color:var(--muted);cursor:pointer;border-radius:0 6px 6px 0}

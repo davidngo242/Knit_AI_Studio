@@ -314,3 +314,15 @@ def test_approved_icon_is_picked_next_time_without_colouring_it():
     motifs._index_cache = None
     out = service.parse("khăn hình con hồng hạc trắng nền xanh navy", provider="rules")
     assert out.block_id == rec["id"] and not out.missing and out.color_names == ["Xanh navy", "Trắng"]
+
+
+def test_thumb_softens_lone_tie_stitches_only():
+    from app.library import motifs
+
+    cells = np.zeros((5, 5), dtype=np.int16)
+    cells[2, 2] = 1          # mũi đỡ đứng riêng
+    cells[:, 4] = 1          # nét dọc thật
+    colors = ["#ffffff", "#000000"]
+    out = motifs._soften(cells, colors)
+    assert out[2, 2] == 2 and colors[2] == "#b2b2b2"
+    assert (out[:, 4] == 1).all() and cells[2, 2] == 1

@@ -48,6 +48,7 @@ const P: Record<string, React.ReactNode> = {
   moon: <path d="M19.5 14.5A8 8 0 019.5 4.5a8 8 0 1010 10z" />,
   screen: (<><rect x="3" y="4" width="18" height="12" rx="1.5" /><path d="M9 20h6M12 16v4" /></>),
   book: (<><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z" /><path d="M9 8h6M9 12h6" /></>),
+  ruler: (<><path d="M3 16.5L16.5 3 21 7.5 7.5 21z" /><path d="M7 12.5l2 2M10 9.5l3 3M13 6.5l2 2" /></>),
   panel: (<><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M15 4v16" /></>),
 };
 

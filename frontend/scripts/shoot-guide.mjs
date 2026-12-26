@@ -50,7 +50,7 @@ await page.locator(btn("Sửa thân trước ở Studio")).first().click(); awai
 const skip = page.locator(btn("Bỏ qua")); // lời chỉ dẫn lần đầu che lưới
 if (await skip.count()) { await skip.first().click(); await page.waitForTimeout(500); }
 await page.locator(".ssteps-next").click(); await page.waitForTimeout(1500); // bước Bố trí: kệ "Thêm vào vải" mở sẵn
-await shoot("studio", [[".cad-top .ssteps-next"], [".toolcard"], [".vpick"], [".cad-dock .prail"], [".cad-dock .yarns"], [".cad-right"]]);
+await shoot("studio", [[".cad-top .ssteps-next"], [".toolcard"], [".vcards"], [".cad-dock .prail"], [".cad-dock .yarns"], [".cad-right"]]);
 await page.evaluate(() => { location.hash = "#xuat"; }); await page.waitForTimeout(6000);
 await shoot("xuat-xuong", [[".xp-checks", true], [".xp-tiles", true], [".xp-view"], [".xp-form"], [btn("Tạo gói .zip")]]);
 await go("thu-muc", 3000);

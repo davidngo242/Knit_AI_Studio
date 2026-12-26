@@ -10,6 +10,7 @@ import { BASE_SIZE, SIZES, apartRib, kitRib, trimWidth, gaugeOf, measOf, measVal
 import { pieceOf, type PartDef, type ProductDef } from "./constants";
 import type { Doc, Edit, GaugeId, GaugeInfo, KitPart, PieceId, PieceShape, Project, Settings } from "./types";
 
+type Density = NonNullable<ShapeReq["density"]>;
 const HEM_CM = 4; // cao bo gấu, bo tay dệt liền mảnh (số tạm, như trước nay)
 
 const cm1 = (v: number) => Math.round(v * 10) / 10;
@@ -89,6 +90,14 @@ export function syncAround(parts: KitPart[]): KitPart[] {
 
 /** Bỏ mật độ đo riêng (màn Tính dáng) ghi ở mọi mảnh, mọi size, để cả bộ cùng tính theo mật độ của mẫu. */
 export const noDensity = (parts: KitPart[]): KitPart[] => parts.map((p) => ({ ...p, reqs: p.reqs.map((r) => ({ ...r, density: undefined })) }));
+
+/** Ghi mật độ đo trên vải thật cho mảnh `part` và các mảnh cùng cỡ kim, cùng kiểu (bo với bo, thân với thân). Mảnh kiểu khác ghi rõ số cũ
+ *  `old`, vì bo co khác vải trơn. Thân, tay của áo 3D không ghi theo mảnh: số đó đi theo mật độ của mẫu lên cả áo. */
+export function withReal(parts: KitPart[], part: string, real: Density, old: Density, worn: boolean): KitPart[] {
+  const isRib = (p: KitPart) => pieceOf(p.piece).rib === "full", me = parts.find((p) => p.id === part)!;
+  if (worn && !isRib(me)) return syncAround(noDensity(parts));
+  return syncAround(parts.map((p) => (p.gauge !== me.gauge ? p : { ...p, reqs: p.reqs.map((r) => ({ ...r, density: isRib(p) === isRib(me) ? real : r.density ?? old })) })));
+}
 
 /** Số đo có tác dụng với mảnh này, theo thứ tự hiện ra. */
 export function fieldsOf(r: ShapeReq): string[] {

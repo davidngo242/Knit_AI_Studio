@@ -32,6 +32,8 @@ interface Props {
   /** Tính lại theo hồ sơ máy hiện tại. */
   renew: (req: ShapeReq) => Promise<void>;
   toSize: (size: number) => Promise<void>;
+  /** Mở thước, so với số đo thật. */
+  measure: () => void;
 }
 
 /** `fit`: dài bo cổ máy chủ tính theo vòng cổ. */
@@ -72,6 +74,7 @@ export default function PieceSheet(p: Props) {
             <div><dt>{t("Cỡ kim")}</dt><dd>{P.gauge}</dd></div>
             <div><dt>{t("Bo")}</dt><dd>{P.rib === "full" ? t("Bo 1×1 cả dải") : P.rib === "hem" ? (P.ribN ? t("1×1, {n} hàng", { n: P.ribN }) : t(ribWayOf(req) === "none" ? "Không bo, gập mép" : "Bo dệt rời")) : t("1×1, 2 hàng mỗi mép")}{P.rib === "edge" && pieceOf(P.piece).rib === "full" && <> <InfoTip text={t("Mẫu này chỉ có 2 hàng bo ở mỗi mép, phần giữa dệt trơn nên dễ cuốn. Muốn bo 1×1 cả dải thì tạo lại mảnh bo này từ Tạo mẫu mới.")} /></>}</dd></div>
           </dl>
+          <button type="button" className="btn sm sh-real" onClick={p.measure}><Icon n="ruler" />{t("So với số đo thật")}</button>
         </div>
       </section>
       {older && <div className="block info sh-old">

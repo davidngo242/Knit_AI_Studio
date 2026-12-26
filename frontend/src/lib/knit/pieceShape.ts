@@ -6,23 +6,25 @@ import { handCells } from "./handwork";
 import { withAnchor } from "./motif";
 import { pinOf } from "./pins";
 import { SEAM, sameSeam, seamParts } from "./seam";
-import { BASE_SIZE, SIZES, gaugeOf, measOf, measValue, visibleParts, type Kit } from "./kit";
-import type { PartDef, ProductDef } from "./constants";
+import { BASE_SIZE, SIZES, apartRib, trimWidth, gaugeOf, measOf, measValue, visibleParts, type Kit } from "./kit";
+import { pieceOf, type PartDef, type ProductDef } from "./constants";
 import type { Doc, Edit, GaugeId, GaugeInfo, KitPart, PieceId, PieceShape, Project, Settings } from "./types";
 
 const HEM_CM = 4; // cao bo gấu, bo tay dệt liền mảnh (số tạm, như trước nay)
 
+const cm1 = (v: number) => Math.round(v * 10) / 10;
 const CAP_TOP_12G = 0.64; // đỉnh mũ tay / khổ tay, đo trên .DAT 12G đã dệt đạt (docs/ky-thuat/03, mục 2.3b)
 
 /** Việc tính của một mảnh ở size thứ i. Thân sau lấy hạ nách, rộng cổ của thân trước để ráp khớp. */
 export function shapeReq(kit: Kit | null, prod: ProductDef, pt: PartDef, body: GaugeId, i: number): ShapeReq {
   const ov = kit?.ov ?? {}, g = gaugeOf(pt, body), v = (p: PartDef, k: string) => { const m = measOf(p).find((x) => x.k === k); return m ? measValue(ov, p, m, i) : undefined; };
-  const id = `${pt.id}.${i}`, w = v(pt, "w") ?? pt.w, h = v(pt, "h") ?? pt.h;
+  const id = `${pt.id}.${i}`, w = trimWidth(kit, prod, pt, i) ?? v(pt, "w") ?? pt.w, h = v(pt, "h") ?? pt.h;
   const front = prod.parts.find((p) => p.id === "front");
   const isFront = pt.id === "front", isBack = pt.id === "back";
   if (isFront || isBack) {
-    const half = isFront && prod.id === "cardigan", k = half ? 2 : 1;
-    const m: Record<string, number> = { chest_width: w * k, body_length: h, hem_height: HEM_CM, shoulder_width: (v(pt, "sh") ?? w * 0.8) * k };
+    const half = isFront && !!pt.half, k = half ? 2 : 1;
+    const rib = apartRib(kit, prod, "hem", i, half); // bo rời: thân ngắn lại đúng phần bo, tổng dài áo giữ nguyên
+    const m: Record<string, number> = { chest_width: w * k, body_length: cm1(h - (rib ?? 0)), hem_height: rib === null ? HEM_CM : 0, shoulder_width: (v(pt, "sh") ?? w * 0.8) * k };
     const ah = v(front ?? pt, "ah"), nw = v(front ?? pt, "nw"), nd = v(pt, "nd");
     if (ah !== undefined) m.armhole_depth = ah;
     if (nw !== undefined) m.neck_width = nw;
@@ -30,11 +32,16 @@ export function shapeReq(kit: Kit | null, prod: ProductDef, pt: PartDef, body: G
     return { id, kind: isFront ? "front" : "back", preset_id: g, neck: pt.piece === "vneck" ? "v" : pt.piece === "uneck" ? "u" : "round", half, measurements: m, seam: SEAM };
   }
   if (pt.piece === "sleeve") {
-    const cap = v(pt, "cap") ?? 10; // "Dài tay" gồm cả mũ tay
+    const cap = v(pt, "cap") ?? 10, rib = apartRib(kit, prod, "cuff", i); // "Dài tay" gồm cả mũ tay
     const top: Record<string, number> = g === "12G" ? { cap_top_width: Math.round(2 * w * CAP_TOP_12G * 10) / 10 } : {};
-    return { id, kind: "sleeve", preset_id: g, measurements: { sleeve_length: Math.round((h - cap) * 10) / 10, cap_height: cap, upper_arm_width: w, cuff_width: v(pt, "cw") ?? w * 0.6, cuff_height: HEM_CM, ...top }, seam: SEAM };
+    return { id, kind: "sleeve", preset_id: g, measurements: { sleeve_length: cm1(h - cap - (rib ?? 0)), cap_height: cap, upper_arm_width: w, cuff_width: v(pt, "cw") ?? w * 0.6, cuff_height: rib === null ? HEM_CM : 0, ...top }, seam: SEAM };
   }
-  return { id, kind: "band", preset_id: g, width_cm: w, height_cm: h };
+  const band: ShapeReq = { id, kind: "band", preset_id: g, width_cm: w, height_cm: h };
+  if (pieceOf(pt.piece).rib !== "full") return band;
+  const sewn: ShapeReq = { ...band, seam: SEAM, ...(pt.folded && { folded: true }), ...(pt.piece === "placket" && { upright: true }) };
+  const back = prod.parts.find((p) => p.id === "back"), typed = ov[`${pt.id}.w.${i}`] ?? ov[`${pt.id}.w.${BASE_SIZE}`];
+  if (pt.id !== "neck" || !front || front.half || !back || typed !== undefined) return sewn;
+  return { ...sewn, around: [front, back].map((p) => shapeReq(kit, prod, p, body, i)) };
 }
 
 /** Mọi mảnh của bộ ở mọi size, lưu kèm mẫu để Studio đổi size hoặc mở mảnh khác. */
@@ -48,11 +55,21 @@ export function editReq(parts: KitPart[], part: string, size: number, req: Shape
   const old = parts.find((p) => p.id === part)!.reqs[size], isBody = (r: ShapeReq) => r.kind === "front" || r.kind === "back";
   const changed = Object.entries(req.measurements ?? {}).filter(([k, v]) => old.measurements?.[k] !== v && k !== "neck_depth_front" && k !== "neck_depth_back");
   const all = req.seam && !sameSeam(req.seam, old.seam) ? seamParts(parts, req.seam) : parts; // phần chừa là của cả bộ
-  return all.map((p) => ({ ...p, reqs: p.reqs.map((r, i) => {
+  return syncAround(all.map((p) => ({ ...p, reqs: p.reqs.map((r, i) => {
     if (i !== size) return r;
     if (p.id === part) return req;
     return isBody(req) && isBody(r) && changed.length ? { ...r, measurements: { ...r.measurements, ...Object.fromEntries(changed) } } : r;
-  }) }));
+  }) })));
+}
+
+/** Lời báo của máy chủ; tên cạnh, tên số đo đi kèm cũng dịch. */
+export const checkText = (c: { msg: string; params: Record<string, string | number> }, t: (s: string, v?: Record<string, string | number>) => string): string =>
+  t(c.msg, Object.fromEntries(Object.entries(c.params).map(([k, v]) => [k, typeof v === "string" ? t(v) : v])));
+
+/** Bo cổ đi theo hai thân: chép lại số đo hai thân mới nhất của từng size. */
+export function syncAround(parts: KitPart[]): KitPart[] {
+  const at = (kind: ShapeReq["kind"], i: number) => parts.find((p) => p.reqs[i]?.kind === kind && !p.reqs[i].half)?.reqs[i];
+  return parts.map((p) => (p.reqs.some((r) => r.around) ? { ...p, reqs: p.reqs.map((r, i) => { const f = at("front", i), b = at("back", i); return r.around && f && b ? { ...r, around: [f, b] } : r; }) } : p));
 }
 
 /** Bỏ mật độ đo riêng (màn Tính dáng) ghi ở mọi mảnh, mọi size, để cả bộ cùng tính theo mật độ của mẫu. */
@@ -62,8 +79,8 @@ export const noDensity = (parts: KitPart[]): KitPart[] => parts.map((p) => ({ ..
 export function fieldsOf(r: ShapeReq): string[] {
   if (r.kind === "band") return ["width_cm", "height_cm"];
   const block = (r.rules?.style ?? (r.preset_id === "12G" ? "block" : "gradual")) === "block";
-  if (r.kind === "sleeve") return ["cuff_width", "cuff_height", "upper_arm_width", "sleeve_length", "cap_height", "cap_top_width"];
-  return ["chest_width", "body_length", "hem_height", "armhole_depth", "shoulder_width", ...(block ? [] : ["shoulder_slope"]), "neck_width", r.kind === "front" ? "neck_depth_front" : "neck_depth_back"];
+  if (r.kind === "sleeve") return ["cuff_width", ...(r.measurements?.cuff_height === 0 ? [] : ["cuff_height"]), "upper_arm_width", "sleeve_length", "cap_height", "cap_top_width"];
+  return ["chest_width", "body_length", ...(r.measurements?.hem_height === 0 ? [] : ["hem_height"]), "armhole_depth", "shoulder_width", ...(block ? [] : ["shoulder_slope"]), "neck_width", r.kind === "front" ? "neck_depth_front" : "neck_depth_back"];
 }
 
 /** Số đo cho người dùng sửa ở Studio: khóa, tên. */
@@ -84,26 +101,26 @@ export function maskOf(out: Pick<ShapePieceOut, "widest" | "total_rows" | "profi
   });
 }
 
-type Frame = Pick<Project, "W" | "H" | "mask" | "ribN" | "inside" | "wcm" | "hcm"> & Pick<PieceShape, "neck" | "top">;
+type Frame = Pick<Project, "W" | "H" | "mask" | "ribN" | "inside" | "wcm" | "hcm"> & Pick<PieceShape, "neck" | "top" | "fit">;
 export function frameOf(out: ShapePieceOut, G: GaugeInfo, rib: Project["rib"]): Frame {
   const mask = maskOf(out), H = out.total_rows, r1 = (v: number) => Math.round(v * 10) / 10;
   return {
-    W: out.widest, H, mask, ribN: rib === "hem" ? out.hem_rows : 2, inside: out.stitches_total,
+    W: out.widest, H, mask, ribN: rib === "hem" ? out.hem_rows : rib === "full" ? H : 2, inside: out.stitches_total,
     wcm: r1(out.widest / G.npc), hcm: r1(H / G.rpc), neck: out.neck_line.map(([r, a, b]) => [H - 1 - r, a, b]),
-    ...(out.finished?.top ? { top: out.finished.top } : {}),
+    ...(out.finished?.top ? { top: out.finished.top } : {}), ...(out.width_cm ? { fit: out.width_cm } : {}),
   };
 }
 
 /** Bộ mảnh kèm đường cổ và số hàng chừa ở vai của hình vừa tính. */
-const shapeOf = (shape: Omit<PieceShape, "neck">, { neck, top }: Pick<Frame, "neck" | "top">): PieceShape => ({ part: shape.part, size: shape.size, sizes: shape.sizes, parts: shape.parts, neck, ...(top ? { top } : {}) });
+const shapeOf = (shape: Omit<PieceShape, "neck">, { neck, top, fit }: Pick<Frame, "neck" | "top" | "fit">): PieceShape => ({ part: shape.part, size: shape.size, sizes: shape.sizes, parts: shape.parts, neck, ...(top ? { top } : {}), ...(fit ? { fit } : {}) });
 
 /** Mảnh trơn đúng hình, sẵn để đặt hoa văn. */
 export function blankProject(o: { name: string; customer: string; gauge: GaugeInfo; piece: PieceId; rib: Project["rib"]; pal: string[]; out: ShapePieceOut; shape: Omit<PieceShape, "neck">; origin: string }): Project {
-  const { neck, top, ...f } = frameOf(o.out, o.gauge, o.rib);
+  const { neck, top, fit, ...f } = frameOf(o.out, o.gauge, o.rib);
   const P: Project = {
     name: o.name, customer: o.customer, gauge: o.gauge.id, piece: o.piece, ...f, rib: o.rib,
     base: Array.from({ length: f.H }, () => new Array<number>(f.W).fill(0)),
-    rgb: o.pal.map(hex2), pal: o.pal, names: o.pal.map((h) => colorName(hex2(h))), sbase: [], origin: o.origin, motifs: [], shape: shapeOf(o.shape, { neck, top }), pins: pinOf(o.gauge),
+    rgb: o.pal.map(hex2), pal: o.pal, names: o.pal.map((h) => colorName(hex2(h))), sbase: [], origin: o.origin, motifs: [], shape: shapeOf(o.shape, { neck, top, fit }), pins: pinOf(o.gauge),
   };
   P.sbase = stitchBase(P);
   return P;
@@ -114,7 +131,7 @@ export function blankProject(o: { name: string; customer: string; gauge: GaugeIn
  *  Bo gấu giữ theo mép dưới, kể cả mũi sửa tay ở bo; phần mảnh rộng thêm được nối tiếp theo nhịp lặp của hoa văn nền (không có nhịp thì để màu nền).
  *  Mẫu đã chèn mũi bắt sợi tự động thì hàng nào đổi hình được chèn lại theo hình mới; mũi đặt tay được giữ. `dropped` = số mũi sửa tay nằm ngoài hình mới nên bị bỏ. */
 export function refit(P: Project, set: Settings, edits: Edit[], sedits: Edit[], out: ShapePieceOut, G: GaugeInfo, shape: Omit<PieceShape, "neck">): Pick<Doc, "P" | "edits" | "sedits"> & { dropped: number } {
-  const { neck, top: topNew, ...f } = frameOf(out, G, P.rib), dr = (topNew ?? 0) - (P.shape?.top ?? 0), dc = Math.floor((f.W - P.W) / 2);
+  const { neck, top: topNew, fit, ...f } = frameOf(out, G, P.rib), dr = (topNew ?? 0) - (P.shape?.top ?? 0), dc = Math.floor((f.W - P.W) / 2);
   const ground = commonest(P);
   const hem = hemOf(P, ground), top = P.H - hem, dh = f.H - P.H;
   // Bo cổ dệt rời là bo 1×1 cả mảnh; máy chủ tính dải thẳng nên không trả số hàng bo
@@ -139,7 +156,7 @@ export function refit(P: Project, set: Settings, edits: Edit[], sedits: Edit[], 
     if (!f.mask[r]?.[c] || (!under && r >= f.H - foot)) return []; // mảnh ngắn lại: mũi của thân không rơi xuống bo
     return [e[3] ? [r, c, e[2], 1] : [r, c, e[2]]];
   });
-  const P2: Project = { ...P, ...f, base, sbase: [], motifs: (P.motifs ?? []).map((m) => withAnchor(m, m.r + dr, m.c + dc)), layers: dh || dr ? undefined : P.layers, shape: shapeOf(shape, { neck, top: topNew }), pins: { ...P.pins, ...pinOf(G) } };
+  const P2: Project = { ...P, ...f, base, sbase: [], motifs: (P.motifs ?? []).map((m) => withAnchor(m, m.r + dr, m.c + dc)), layers: dh || dr ? undefined : P.layers, shape: shapeOf(shape, { neck, top: topNew, fit }), pins: { ...P.pins, ...pinOf(G) } };
   P2.sbase = stitchBase(P2);
   const e2 = move(edits, plainRib ? low : hem), s2 = move(sedits, low);
   const auto = (e: Edit) => isTuck(e[2]) && !e[3];

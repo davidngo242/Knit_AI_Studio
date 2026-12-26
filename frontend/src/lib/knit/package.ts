@@ -4,7 +4,7 @@ import { checkGrid } from "./checks";
 import { pieceOf } from "./constants";
 import { neckCutsOf } from "./neckCut";
 import { densityOf, pinned } from "./pins";
-import { seamNote } from "./seam";
+import { looseRib, seamNote } from "./seam";
 import type { Doc, GaugeInfo, GridResult, Project } from "./types";
 
 /** Mật độ của mẫu để in lên phiếu. */
@@ -19,7 +19,7 @@ export function neckCutIn(P: Project): Pick<PackageIn, "neck_cut"> {
 /** `now` = hồ sơ máy hiện tại. */
 export function packageOfDoc(doc: Pick<Doc, "P" | "set" | "yarn">, g: GridResult, now: GaugeInfo, o: Pick<PackageIn, "project_id" | "yarn_type" | "code" | "machine" | "mockup_png">): PackageIn {
   const { P, set, yarn } = doc, k = g.k;
-  const req = P.shape?.parts.find((p) => p.id === P.shape!.part)?.reqs[P.shape!.size], allow = seamNote(req?.seam, req?.kind ?? "band");
+  const req = P.shape?.parts.find((p) => p.id === P.shape!.part)?.reqs[P.shape!.size], allow = seamNote(req?.seam, req?.kind ?? "band", looseRib(req));
   const warns = checkGrid(P, g, set, now, false, 0).filter((i) => i.t !== "Hình mảnh" && (i.l === "warn" || i.l === "info") && !i.server && i.rule !== "neck_cut");
   return {
     ...o, name: P.name, customer: P.customer, piece: pieceOf(P.piece).n, gauge: P.gauge, density: sheetDensity(P, now),

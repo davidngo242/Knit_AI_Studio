@@ -20,7 +20,7 @@ const fmtDate = (ts: number, loc = "vi-VN") => new Date(ts * 1000).toLocaleDateS
 
 /** Nhãn do hệ thống sinh (sản phẩm, chi tiết, mẫu ví dụ, "Mới"): vẫn tìm được nhưng không hiện trên thẻ cho gọn; thẻ người dùng tự gõ thì hiện. */
 const SYSTEM_TAGS = new Set<string>([
-  "Mới", "Áo 3D",
+  "Mới", "Áo 3D", "Ví dụ",
   ...PRODUCTS.map((p) => p.n),
   ...PRODUCTS.flatMap((p) => p.parts.map((pt) => pt.n)),
   ...PIECES.map((p) => p.n),

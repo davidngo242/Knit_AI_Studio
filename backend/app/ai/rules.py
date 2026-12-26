@@ -386,7 +386,8 @@ def parse(text: str, base_motif: str | None = None) -> DesignIntent:
             chosen = order + [h for h in base if h not in order]
         else:
             chosen = [h for _, _, h, _ in picked][:4]
-            chosen += [h for h in base if h not in chosen][: 4 - len(chosen)]
+            if len(chosen) == 1:  # nêu từ 2 màu (không gọi bộ màu) thì chỉ dùng đúng các màu đó
+                chosen += [h for h in base if h not in chosen][: 4 - len(chosen)]
         out.colors = chosen
         out.color_names = names
         und.append(Understood(field="colors", label="Màu: " + ", ".join(names),

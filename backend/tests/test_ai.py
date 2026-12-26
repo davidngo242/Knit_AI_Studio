@@ -172,6 +172,59 @@ def test_ollama_falls_back_to_rules_when_down(monkeypatch):
     assert r.motif == "stripe"
 
 
+def _ollama_says(monkeypatch, content):
+    sent = {}
+
+    def post(url, timeout, json):  # noqa: A002
+        sent.update(url=url, timeout=timeout, **json)
+        return httpx.Response(200, json={"message": {"content": content}}, request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(providers.httpx, "post", post)
+    return sent
+
+
+def test_ollama_call_does_not_think_and_stops(monkeypatch):
+    """Qwen3.5 thinks thousands of tokens by default, which always ran past the timeout."""
+    monkeypatch.delenv("KNITAI_AI_TIMEOUT", raising=False)
+    sent = _ollama_says(monkeypatch, '{"motif": "heart"}')
+    assert providers.call_json("ollama", "s", "u", service.LlmIntent) == {"motif": "heart"}
+    assert sent["think"] is False and sent["keep_alive"] == "30m" and sent["timeout"] == 60 and sent["model"] == "qwen3.5:9b"
+    assert sent["options"] == {"temperature": 0, "presence_penalty": 0, "num_ctx": 4096, "num_predict": 1024}
+
+
+@pytest.mark.parametrize("content", ['{"motif": "heart"}\nuser> C:/x {"a": 1}', '```json\n{"motif": "heart"}\n```'])
+def test_ollama_extra_text_around_json(monkeypatch, content):
+    _ollama_says(monkeypatch, content)
+    assert providers.call_json("ollama", "s", "u", service.LlmIntent) == {"motif": "heart"}
+
+
+@pytest.mark.parametrize("content", ["", "không rõ", '{"motif": "hea'])
+def test_ollama_broken_json_is_a_provider_error(monkeypatch, content):
+    _ollama_says(monkeypatch, content)
+    with pytest.raises(providers.ProviderError, match="JSON"):
+        providers.call_json("ollama", "s", "u", service.LlmIntent)
+
+
+@pytest.mark.parametrize("model", ["kimi-k2.6:cloud", "gemma4:31b-cloud"])
+def test_ollama_cloud_model_is_never_called(monkeypatch, model):
+    sent = _ollama_says(monkeypatch, "{}")
+    providers.update_provider("ollama", {"model": model})
+    with pytest.raises(providers.ProviderError, match="máy chủ của Ollama"):
+        providers.call_json("ollama", "s", "u", service.LlmIntent)
+    assert not sent and not providers.on_this_machine("ollama")
+
+
+@pytest.mark.parametrize("pid,values,here", [
+    ("rules", {}, True), ("ollama", {}, True), ("ollama", {"url": "http://localhost:11434"}, True),
+    ("ollama", {"url": "http://192.168.1.9:11434"}, False), ("gemini", {"api_key": "k" * 12}, False),
+    ("claude", {"api_key": "k" * 12}, False), ("openai", {"model": "m"}, True),
+    ("openai", {"model": "m", "base_url": "https://openrouter.ai/api/v1"}, False)])
+def test_which_modules_stay_on_this_machine(pid, values, here):
+    if values:
+        providers.update_provider(pid, values)
+    assert providers.on_this_machine(pid) is here
+
+
 def test_external_module_fills_only_missing_fields(monkeypatch):
     providers.set_tasks({"parse": "ollama"})
     monkeypatch.setattr(providers, "call_json", lambda pid, sys_, user, model: {
@@ -273,3 +326,11 @@ def test_mixed_accent_nen_and_mau_without_accents():
     assert rules.parse("sọc đỏ, nen trắng").colors[0] == "#f6f5ef"
     # "nên" (should) is not a background marker
     assert rules.parse("sọc đỏ nên trắng").colors[0] != "#f6f5ef"
+
+
+def test_two_named_colours_are_the_only_colours():
+    from app.ai import service
+
+    for text in ("trái tim đỏ nền kem", "trai tim do nen kem"):
+        r = service.parse(text, provider="rules")
+        assert r.colors == ["#efe6d2", "#b3362f"], text

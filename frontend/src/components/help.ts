@@ -26,7 +26,7 @@ export const HELP: Record<Route, { t: string; p: string; c: string[]; ai: string
     t: "Chọn phương án",
     p: "AI không tự quyết thay người: đưa 3 phương án đánh đổi chi tiết ↔ dễ dệt, số liệu đếm thật trên lưới.",
     c: ["Mỗi thẻ: ảnh lưới, số màu, số chỗ sợi dài mặt sau, màu tối đa/hàng, lỗi mũi.", "Tạo lại đổi mức làm sạch."],
-    ai: ["Nhãn “AI khuyên dùng” chọn theo luật: ít lỗi nhất mà vẫn giữ nhiều màu nhất, lý do ghi ngay dưới thẻ.", "Mũi bắt sợi ở phương án B do phần mềm chèn theo luật chia đều."],
+    ai: ["Nhãn “AI khuyên dùng” chọn theo luật: ít lỗi nhất mà vẫn giữ nhiều màu nhất, lý do ghi ngay dưới thẻ.", "Mũi bắt sợi ở phương án B và C do phần mềm chèn theo luật chia đều."],
     o: [],
   },
   studio: {

@@ -53,6 +53,7 @@ export function checkGrid(P: Project, g: GridResult, set: Settings, G: GaugeInfo
   L.push(g.ribBad
     ? { l: "info", t: t("Bo 1×1"), d: t("Bo lệch {n} mũi so với thứ tự mặt phải/trái xen kẽ. Kiểm lại hàng bo.", { n: g.ribBad }), kind: "rib", params: { count: g.ribBad } }
     : { l: "ok", t: t("Bo 1×1"), d: t("Mặt phải/trái xen kẽ đúng.") });
+  if (g.ribPlain > P.inside / 2) L.push({ l: "info", t: t("Bo dệt trơn quanh hoa văn"), d: t("Hoa văn phủ quá nửa dải bo nên phần đó dệt trơn, bo dễ cuốn mép và ít co giãn. Thu nhỏ hoa văn, hoặc nhờ thợ dựng jacquard hai giường trong KnitPaint.") });
   // AG-008: bag back never checks floats here, even if the caller passes a non-empty g.list; the server counts them in the file.
   if (set.back === "bag") L.push({ l: "info", server: true, rule: "float", t: t("Sợi dài mặt sau"), d: t("Mặt sau bag đặc chưa vẽ trong file .DAT: lưới không kiểm sợi dài, máy chủ vẫn đếm theo file lúc xuất.") });
   else if (g.list.length) {

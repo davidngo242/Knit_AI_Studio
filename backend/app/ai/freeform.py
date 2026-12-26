@@ -163,7 +163,7 @@ def _fix_colors(typed: list[str], intent: DesignIntent) -> None:
     pairs = (lead + old + tail)[:4]
     hexes = [h for _, h in pairs]
     base = rules.PALETTES[intent.palette_id or "navy"][1]
-    intent.colors = hexes + [h for h in base if h not in hexes][: max(0, 4 - len(hexes))]
+    intent.colors = hexes if len(hexes) > 1 else hexes + [h for h in base if h not in hexes][: 4 - len(hexes)]
     intent.color_names = [n for n, _ in pairs]
     intent.understood = [u for u in intent.understood if not (u.field == "colors" and (u.source == "" or u.label.startswith("Màu:")))]
     intent.understood.append(Understood(field="colors", label="Màu: " + ", ".join(intent.color_names) + typo,

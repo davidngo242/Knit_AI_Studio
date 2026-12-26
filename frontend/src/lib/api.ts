@@ -446,11 +446,15 @@ export interface ShapeReq {
   width_cm?: number; height_cm?: number; with_profile?: boolean;
   /** Chừa đường may; thiếu = không chừa. `folded`: bo gập đôi, cả hai cạnh dài nằm trong đường may. */
   seam?: Seam; folded?: boolean;
+  /** Nẹp dệt đứng: dài theo hàng dệt, ráp ở cạnh dọc. */
+  upright?: boolean;
+  /** Bo cổ đi theo hai thân [trước, sau]: máy chủ tính chiều dài theo vòng cổ thật, bỏ qua width_cm. Người dùng tự nhập dài thì bỏ mục này. */
+  around?: ShapeReq[];
 }
 /** Hình sau khi may: bớt `dx` kim mỗi bên, `top` hàng trên cùng; span[hàng từ dưới lên] = [kim trái, kim phải]. */
 export interface Finished { dx: number; top: number; w: number; h: number; span: [number, number][] }
-export type ShapePieceOut = ShapePiece & { hem_rows: number; neck_line: number[][]; text: string; finished?: Finished };
-export interface ShapeSet { pieces: Record<string, ShapePieceOut | { error: string }>; checks: ShapeMsg[]; neck_opening_cm: number | null }
+export type ShapePieceOut = ShapePiece & { hem_rows: number; neck_line: number[][]; text: string; finished?: Finished; /** Dài bo cổ đã tính theo vòng cổ, chưa gồm phần chừa. */ width_cm?: number };
+export interface ShapeSet { pieces: Record<string, ShapePieceOut | { error: string }>; checks: (ShapeMsg & { /** Số thứ tự size, với mục so hai thân. */ at?: string })[]; neck_opening_cm: number | null }
 export const shapePieces = (items: ShapeReq[]) => req<ShapeSet>("/api/shaping/pieces", { method: "POST", body: JSON.stringify({ items }) });
 export const shapeDefaults = (preset_id: string) => req<ShapeDefaults>(`/api/shaping/defaults?preset_id=${encodeURIComponent(preset_id)}`);
 export const shapePlan = (b: ShapeBody) => req<ShapePlan>("/api/shaping/plan", { method: "POST", body: JSON.stringify(b) });

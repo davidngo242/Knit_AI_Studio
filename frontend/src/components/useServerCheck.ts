@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { checkPackages, checkProgram, errorText, tryProgram, type CheckedProgramPiece, type PackageIn, type ProgramBody } from "@/lib/api";
 import { useT } from "@/lib/i18n";
 import { MACHINES } from "@/lib/knit/constants";
+import { carrierKey } from "@/lib/knit/carriers";
 import { ONE_SIZE, oldWay } from "@/lib/knit/keep";
 import { packageOfDoc } from "@/lib/knit/package";
 import { programOfDoc, sizeOfDoc } from "@/lib/knit/program";
@@ -25,11 +26,11 @@ export const pickOf = (p: ExportPlan) => ({ size: p.size || ONE_SIZE, pieces: p.
 export const carriersFor = (k: Kept, id: string | null | undefined) => k.carriers ?? (id ? undefined : "table");
 
 /** Bản sắp xuất của mẫu Studio, dùng chung cho bước Kiểm tra và Xuất xưởng. `clean`: bản đang mở đúng là bản đã lưu. */
-export function planOfDoc(doc: Pick<Doc, "P" | "set" | "edits" | "sedits" | "serverId" | "carriers">, g: GridResult, now: GaugeInfo, clean: boolean): ExportPlan {
-  const { P, set, edits, sedits, serverId, carriers } = doc;
+export function planOfDoc(doc: Pick<Doc, "P" | "set" | "edits" | "sedits" | "serverId" | "carriers"> & Partial<Pick<Doc, "yarn">>, g: GridResult, now: GaugeInfo, clean: boolean): ExportPlan {
+  const { P, set, edits, sedits, serverId, carriers, yarn = [] } = doc;
   return {
     stored: clean ? serverId : null, id: serverId, kind: "app", name: P.name, size: sizeOfDoc(P),
-    program: { ...programOfDoc({ P, set, edits, sedits, yarn: [] }, now, g), carriers: carriersFor({ carriers }, serverId) },
+    program: { ...programOfDoc({ P, set, edits, sedits, yarn }, now, g), carriers: carriersFor({ carriers }, serverId) },
     old: () => [packageOfDoc({ P, set, yarn: [] }, g, now, { project_id: null, machine: MACHINES[0].id, mockup_png: null })],
   };
 }
@@ -61,4 +62,12 @@ export function useServerCheck(plan: ExportPlan | null, online: boolean | null, 
   }, [plan, online, t, wait]);
   const cur = plan && res?.plan === plan ? res : null;
   return { checking: !!online && !!plan && !cur, out: cur?.out ?? null, err: cur?.err ?? "" };
+}
+
+/** Cò (R3) của từng chỉ số màu như file sẽ xuất, lấy từ máy chủ; null = chưa biết. Vẽ thêm mũi mà cách chia cò không đổi thì không hỏi lại. */
+export function useCarriers(doc: Doc, g: GridResult, now: GaugeInfo, clean: boolean, online: boolean | null, on: boolean): number[] | null {
+  const key = useMemo(() => (on ? carrierKey(doc, g) : ""), [on, doc, g]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ dựng lại khi `key` đổi, dựng theo từng nét vẽ thì chậm
+  const plan = useMemo(() => (key ? planOfDoc(doc, g, now, clean) : null), [key, now]);
+  return useServerCheck(plan, online, 300).out?.[0]?.carriers ?? null;
 }

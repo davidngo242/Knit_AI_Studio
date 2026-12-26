@@ -16,7 +16,7 @@ import ViewPicker, { type View } from "../ViewPicker";
 import YarnBall from "../YarnBall";
 import YarnDock from "../YarnDock";
 import { go, hhmm, startNewWizard, useApp } from "../store";
-import { planOfDoc, useServerCheck } from "../useServerCheck";
+import { planOfDoc, useCarriers, useServerCheck } from "../useServerCheck";
 import { aiExplain, type Advice, errorText, listProjects, shapePieces, updateProject, type ShapePieceOut, type ProjectSummary, type ShapeReq } from "@/lib/api";
 import type { PartKey } from "@/lib/garment/fabric";
 import { isSaved } from "@/lib/garment/kho";
@@ -36,6 +36,7 @@ import { densityOf, pinDiff, pinned } from "@/lib/knit/pins";
 import { neckCut, neckGuide, thumbDataUrl } from "@/lib/knit/render";
 import { paintTiles } from "@/lib/knit/tiles";
 import { woolAll, woolCell, woolDetail, woolSheet, woolTo } from "@/lib/knit/wool";
+import { rowColors } from "@/lib/knit/carriers";
 import { defaultRatio, openDoc, saveDoc, settle } from "@/lib/knit/docio";
 import { StaleError } from "@/lib/knit/keep";
 import { type Area, type Lock, type Step, NO_LOCK, applyCommands, diffEdits, planCommands, toCanvas } from "@/lib/knit/commands";
@@ -51,6 +52,7 @@ import { shownTheme, useTheme } from "@/lib/theme";
 import { BACK_STYLES, type BackStyle, type Doc, type Edit, type GaugeInfo, type GridResult, type PieceShape, type PlacedMotif, type Project } from "@/lib/knit/types";
 
 const CELL = 8;
+const LFW = 52;  // cột Cò, bằng cột thứ hai của .gridwrap
 /* Thu phóng chỉ tác động lên lưới. z = số px cho một kim; 100% = 5 px. Các mức cố định để bấm −/+ ra số tròn. */
 const Z100 = 5, ZMIN = 1, ZMAX = 24;
 const ZLEVELS = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 7.5, 10, 12.5, 15, 20, 24];
@@ -220,6 +222,7 @@ function Studio() {
   const { edits, sedits, serverId, carriers } = doc, clean = !app.dirty && !!doc.rev, asking = tab === "ai" && !hideId && !!app.online;
   const plan = useMemo(() => (asking ? planOfDoc({ P, set, edits, sedits, serverId, carriers }, g, now, clean) : null), [asking, P, set, edits, sedits, serverId, carriers, g, now, clean]);
   const server = useServerCheck(plan, app.online, 300), checked = server.out?.[0], found = checked?.findings;
+  const feeders = useCarriers(doc, g, now, clean, app.online, mode === "expert" && !hideId);
   const edited = doc.edits.length + doc.sedits.length;
   const early = useMemo(() => checkGrid(P, g, set, now, mode === "expert", edited, t), [P, g, set, now, mode, edited, t]);
   const items = useMemo(() => (found ? mergeServer(early, found, t, lang) : early), [early, found, t, lang]);
@@ -320,7 +323,7 @@ function Studio() {
     if (note) app.toast(note.note);
     return true;
   };
-  const planFn = (text: string) => planCommands(text, toCanvas(P, g), P, G, g.k, selA, lock);
+  const planFn = (text: string) => planCommands(text, toCanvas(P, g), P, G, g.k, selA, lock, serverId ?? null);
 
   /* ---------- hoa văn đặt trên mảnh ---------- */
   /** Ghi hoa văn mới (null = bỏ). Ô sửa tay trong khung cũ đi theo (chỉ đổi màu thì nằm yên tại chỗ); mũi bắt sợi ở hàng bị đụng được chèn lại. */
@@ -677,9 +680,6 @@ function Studio() {
     const rs = rowH >= 14 ? 1 : [5, 10, 20, 50].find((n) => n * rowH >= 11) ?? 100; // số hàng không đè nhau khi thu nhỏ
     for (let r = 0; r < H; r++) { const no = H - r; if (no % rs === 0 || (no === 1 && (rs - 1) * rowH >= 10)) { x.beginPath(); x.moveTo(38, r * rowH + rowH / 2 + 0.5); x.lineTo(44, r * rowH + rowH / 2 + 0.5); x.stroke(); x.fillText(String(no), 35, Math.max(6, Math.min(hh - 6, r * rowH + rowH / 2))); } }
     if (mode === "expert") {
-      const l = lf.current!; l.width = 34; l.height = hh; l.style.width = "34px"; l.style.height = hh + "px";
-      x = l.getContext("2d")!; x.clearRect(0, 0, 34, hh); x.font = "10px sans-serif"; x.textBaseline = "middle"; x.textAlign = "center";
-      for (let r = 0; r < H; r++) { let top = -1; for (let c2 = 0; c2 < W; c2++) if (g.m[r][c2] > top) top = g.m[r][c2]; if (top < 0) continue; x.fillStyle = P.pal[top]; x.fillRect(2, r * rowH, 14, rowH); x.fillStyle = fg; if (rowH >= 9) x.fillText(String(top + 1), 25, r * rowH + rowH / 2); }
       const f = fc.current!; f.width = 70; f.height = hh; f.style.width = "70px"; f.style.height = hh + "px";
       x = f.getContext("2d")!; x.clearRect(0, 0, 70, hh); x.font = "11px sans-serif"; x.textBaseline = "middle";
       for (let r = 0; r < H; r++) {
@@ -695,6 +695,19 @@ function Studio() {
       neckCut(simRef.current.getContext("2d")!, P, simRef.current.width / W, simRef.current.height / H);
     }
   }, [g, view, mode, z, rowH, ch, W, H, P, set.ratio, themeShown, cbg]);
+
+  // Cột Cò: mọi cò chạy ở hàng, số lấy từ máy chủ nên đúng như file .DAT; chưa có số thì chỉ hiện màu
+  useEffect(() => {
+    const l = lf.current; if (!l || mode !== "expert") return;
+    const hh = Math.round(H * rowH);
+    l.width = LFW; l.height = hh; l.style.width = LFW + "px"; l.style.height = hh + "px";
+    const x = l.getContext("2d")!; x.font = "10px sans-serif"; x.textBaseline = "middle"; x.textAlign = "center";
+    for (let r = 0; r < H; r++) {
+      const cs = rowColors(g, r), w = 14 / cs.length;
+      cs.forEach((v, i) => { x.fillStyle = P.pal[v]; x.fillRect(2 + i * w, r * rowH, w, rowH); });
+      if (feeders && rowH >= 9) { x.fillStyle = css("--muted"); x.fillText(cs.map((v) => feeders[v] || "–").join(" "), (LFW + 16) / 2, r * rowH + rowH / 2, LFW - 18); }
+    }
+  }, [g, feeders, mode, rowH, W, H, P, themeShown]);
 
   useEffect(() => {
     const o = ov.current; if (!o) return;
@@ -1108,11 +1121,11 @@ function Studio() {
             <div className="scroller" ref={sc}>
               <div className="gridwrap">
                 <div className="corner" title={t("Hàng") + " ↑ " + t("Kim") + " →"}><span>{t("Hàng")} ↑<br />{t("Kim")} →</span></div>
-                <div className="lfh" title={t("Cò sợi chính của hàng")}>{t("Cò")}</div>
+                <div className="lfh" title={t("Các cò chạy ở hàng này, đúng số trong file .DAT sẽ xuất")}>{t("Cò")}</div>
                 <canvas className="rulerc" ref={rc} height={24} />
                 <div className="funch" title={t("Độ chặt · Tốc độ · Kéo vải · Chiều chạy")}>{t("Chặt·Tốc·Kéo")}</div>
                 <canvas className="rulerr" ref={rr} width={44} />
-                <canvas className="lfc" ref={lf} width={34} />
+                <canvas className="lfc" ref={lf} width={LFW} />
                 <div className={"stage2" + (drag ? " drop" : "")} style={{ position: "relative", ...(tool === "move" ? { cursor: ghost ? "grabbing" : "default", touchAction: "none" } : {}) }}
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={(e) => { e.preventDefault(); setDrag(false); const id = e.dataTransfer.getData("text/plain"); const p = cellAt(e); if (inb(p) && stepTools(sstep).includes("stamp")) stampAt(id, p); }}

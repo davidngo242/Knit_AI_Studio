@@ -1,6 +1,7 @@
 /* Hình mảnh của áo 3D: lấy từ máy chủ (engine/shaping.py) như Studio, nên hai bên luôn cùng số kim, số hàng. */
 import { shapeDefaults, shapeGrade, shapePieces, type ShapeMsg, type ShapePieceOut, type ShapeReq } from "@/lib/api";
 import { densityOf } from "@/lib/knit/pins";
+import { looseRib } from "@/lib/knit/seam";
 import type { GaugeId, GaugeInfo, KitPart, PieceId, PieceShape } from "@/lib/knit/types";
 import type { ClothSet, FlatPiece } from "./cloth";
 import { baseIndex } from "./fit";
@@ -98,6 +99,8 @@ export function regauge(spec: GarmentSpec, gauge: GaugeId): GarmentSpec {
   return { ...spec, gauge, parts: spec.parts.filter((p) => KEYS.some((k) => partOf(spec, k) === p)).map((p) => ({ ...p, gauge, reqs: p.reqs.map((r) => ({ ...r, preset_id: gauge, density: undefined, rules: undefined })) })) };
 }
 
+/** Áo có thân hoặc tay dệt không bo: bo là mảnh riêng ở Studio, áo 3D và gói cả áo không có mảnh đó. */
+export const LOOSE_RIB = "Áo này dùng bo tay, bo gấu dệt rời: áo 3D và gói Xuất cả áo không có các mảnh bo đó. Mở từng mảnh bo ở Studio để xuất.";
 /** Tính ba mảnh và bo cổ (cao `neck` cm sau khi gập) của một size. `G` mang mật độ của áo (pinned): luôn gửi kèm, để máy chủ đổi preset thì hình mảnh không đổi. */
 export async function loadSet(spec: GarmentSpec, size: number, G: GaugeInfo, neck = NECK_CM, kind: NeckKind = "round"): Promise<PieceSet> {
   const own = densityOf(G), req = (k: PieceKey, i = size): ShapeReq => { const r = partOf(spec, k)!.reqs[i]; return { ...r, id: k, with_profile: true, density: r.density ?? own }; };
@@ -113,7 +116,7 @@ export async function loadSet(spec: GarmentSpec, size: number, G: GaugeInfo, nec
       return { ...d.measurements, ...req("front", i).measurements, ...own };
     };
     const style = items[0].rules?.style ?? d.rules.style;
-    return { key, gauge: spec.gauge, npc, rpc, own: raw, min: G.minCluster, m: meas(size), base: meas(baseIndex(spec.sizes)), sloped: style !== "block", out, collar: { w: band.finished?.w ?? band.widest, h: band.finished?.h ?? band.total_rows, out: band, cm, ...(kind === "round" ? {} : { kind }) }, notes: [...res.checks, ...KEYS.flatMap((k) => out[k].messages)].filter((x) => x.level !== "info") };
+    return { key, gauge: spec.gauge, npc, rpc, own: raw, min: G.minCluster, m: meas(size), base: meas(baseIndex(spec.sizes)), sloped: style !== "block", out, collar: { w: band.finished?.w ?? band.widest, h: band.finished?.h ?? band.total_rows, out: band, cm, ...(kind === "round" ? {} : { kind }) }, notes: [...(items.some(looseRib) ? [{ level: "warn" as const, msg: LOOSE_RIB, params: {}, text: LOOSE_RIB }] : []), ...res.checks, ...KEYS.flatMap((k) => out[k].messages)].filter((x) => x.level !== "info") };
   });
 }
 

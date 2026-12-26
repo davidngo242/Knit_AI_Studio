@@ -464,7 +464,6 @@ def put_sign(program: dict, piece: str, size: str, sign: rules.Sign, findings: I
                                 "items": [{"key": f.key, "check": f.check, "message": f.message} for f in findings]}]
 
 
-def external_ai_allowed(program: dict, customer: str) -> bool:
-    """May an AI outside this machine read the pattern? Not said: no for a customer's pattern and for a ``.DAT``."""
-    said = (program.get("share") or {}).get("external_ai")
-    return said if isinstance(said, bool) else not customer.strip() and program.get("source", {}).get("kind") != "dat"
+def external_ai_allowed(program: dict) -> bool:
+    """May an AI outside this machine read the pattern? Only when a person opened this pattern (David 25/12)."""
+    return (program.get("share") or {}).get("external_ai") is True

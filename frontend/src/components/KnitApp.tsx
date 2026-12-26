@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useRef } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef } from "react";
 import Icon from "./Icon";
 
 // Logo chính thức (chữ K + ngôi sao AI); ảnh tĩnh nhỏ nên dùng <img> thường
@@ -26,6 +26,7 @@ import { SETTINGS } from "./SetTabs";
 import Guide, { openGuide } from "./Guide";
 import { API_URL } from "@/lib/api";
 import { LangProvider, useLang } from "@/lib/i18n";
+import { enter, slidePicks } from "@/lib/motion";
 import { setTheme, useTheme, type Theme } from "@/lib/theme";
 
 const TITLES: Record<Route, string> = {
@@ -69,6 +70,11 @@ function Shell() {
     document.title = t(TITLES[route]) + " · KnitAI Studio";
     mainRef.current?.scrollTo(0, 0);
   }, [route, t]);
+
+  // Màn mới hiện lên êm; mở mẫu .DAT hay đổi ngăn của Thư viện cũng là sang màn khác
+  const place = [route, route === "thu-vien" || route === "studio" ? parts.slice(1).join("/") : ""].join("/"), stood = useRef(place);
+  useLayoutEffect(() => { if (stood.current !== place) { stood.current = place; enter(mainRef.current); } }, [place]);
+  useEffect(() => slidePicks(document.body), []);
 
   const landed = useRef(false), empty = !app.doc && !app.garment;
   useEffect(() => {

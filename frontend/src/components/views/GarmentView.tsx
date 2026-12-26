@@ -7,6 +7,7 @@ import InfoTip from "../InfoTip";
 import { AoWay, DRAG, MotifIcon, Yarns } from "../garment/bits";
 import CheckPanel, { partName } from "../garment/CheckPanel";
 import ExportGarment from "../garment/ExportGarment";
+import { useRise } from "../useRise";
 import { planOfGarment, useServerCheck } from "../useServerCheck";
 import { mergeParts, tally } from "@/lib/garment/verdict";
 import { oldWay } from "@/lib/knit/keep";
@@ -84,6 +85,8 @@ export default function GarmentView() {
   const piece: PieceKey = isPiece(part) ? part : part === "cuff" ? "sleeve" : "front"; // bo chỉ xem và chỉnh ở màn này, hoa văn mới đặt lên thân trước
   const [sel, setSel] = useState<string | null>(null);
   const [side, setSide] = useState<Side>("shirt");
+  const sideBox = useRef<HTMLDivElement>(null);
+  useRise(sideBox, side, ":scope > :not(.a3-tabs)");
   const [from, setFrom] = useState<From>("ready");
   const [heat, setHeat] = useState(false);
   const [bare, setBare] = useState(false);
@@ -561,7 +564,7 @@ export default function GarmentView() {
           </div>
         </div>
 
-        <div className="panel a3-side">
+        <div className="panel a3-side" ref={sideBox}>
           <div className="a3-tabs" role="tablist" aria-label={t("Bảng chỉnh")}>{TABS.map(([k, n, icon]) => <button key={k} type="button" role="tab" aria-selected={side === k} onClick={() => setSide(k)}><Icon n={icon} />{t(n)}
             {k === "knit" && known && sum.bad + sum.look > 0 && <em className={sum.bad ? "err" : "warn"} aria-label={sum.bad ? t("{n} mục Đỏ", { n: sum.bad }) : t("{n} mục Vàng", { n: sum.look })}>{sum.bad || sum.look}</em>}</button>)}</div>
           {side === "shirt" && <>

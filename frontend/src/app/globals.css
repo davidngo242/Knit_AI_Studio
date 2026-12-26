@@ -30,6 +30,7 @@
   --note:#ffffff; --note-line:#e5e1da; --note-fg:#1b1917;
   --font:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',sans-serif; --display:'Playfair Display',Georgia,serif; --mono:'Fira Code',ui-monospace,Consolas,monospace;
   --shadow:0 8px 24px rgba(40,30,20,.14);
+  --nhip:.18s; --em:cubic-bezier(.22,.8,.24,1);
 }
 :root[data-ui="dark"]{
   --thumb:#4b4742; --track:#100f0e; --track-on:#3b3733; --shadow-s:0 1px 2px rgba(0,0,0,.5);
@@ -63,7 +64,7 @@ a{color:var(--accent)}
 .i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
 /* ---------- khung ứng dụng ---------- */
-.app{display:grid;grid-template-columns:224px minmax(0,1fr);height:100dvh}
+.app{display:grid;grid-template-columns:224px minmax(0,1fr);height:100dvh;overflow:clip}
 .rail{background:var(--rail);color:var(--rail-fg);display:flex;flex-direction:column;gap:20px;padding:20px 12px 14px;overflow:auto;border-right:1px solid var(--rail-line)}
 .brand{display:flex;gap:10px;align-items:center;padding:0 4px}
 .brand .mark{width:32px;height:32px;border-radius:var(--r-m);background:transparent;display:grid;place-items:center;flex:none}
@@ -101,10 +102,10 @@ body.is-studio main{overflow:hidden}
 .panel>h2{font-size:var(--t-lg);font-weight:600;margin-bottom:12px}
 
 /* ---------- thành phần chung ---------- */
-.btn{border:1px solid var(--line);background:var(--surface);border-radius:var(--r-m);padding:7px 14px;min-height:var(--ctl);font-size:var(--t-md);font-weight:500;display:inline-flex;gap:8px;align-items:center;justify-content:center;transition:background .15s,border-color .15s;text-decoration:none;color:var(--fg)}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:var(--r-m);padding:7px 14px;min-height:var(--ctl);font-size:var(--t-md);font-weight:500;display:inline-flex;gap:8px;align-items:center;justify-content:center;transition:background var(--nhip),border-color var(--nhip),transform var(--nhip) var(--em);text-decoration:none;color:var(--fg)}
 .btn .i{width:18px;height:18px}
 .btn:hover:not(:disabled){border-color:var(--line-strong);background:var(--panel)}
-.btn:active:not(:disabled){transform:translateY(1px)}
+.btn:active:not(:disabled){transform:scale(.97);transition-duration:.06s}
 .btn.primary{background:var(--ink);color:var(--ink-fg);border-color:var(--ink)}
 .btn.primary:hover:not(:disabled){background:color-mix(in srgb,var(--ink) 86%,var(--accent));border-color:transparent}
 .btn.sm{min-height:var(--ctl-s);padding:4px 11px;font-size:var(--t-sm)}
@@ -122,11 +123,11 @@ body.is-studio main{overflow:hidden}
 .seg{display:inline-flex;gap:2px;padding:3px;border-radius:var(--r-m);background:var(--track)}
 .seg button,.settabs a{border:0;border-radius:4px;background:transparent;color:var(--muted);padding:4px 12px;min-height:var(--ctl-s);font-size:var(--t-sm);font-weight:500;transition:color .15s,background .15s}
 .seg button:hover:not(:disabled),.settabs a:hover{color:var(--fg)}
-.seg button[aria-pressed="true"],.seg button[aria-selected="true"],.settabs a[aria-current="page"]{background:var(--track-on);color:var(--fg);box-shadow:var(--shadow-s)}
+.seg button[aria-pressed="true"],.seg button[aria-selected="true"],.settabs a[aria-current="page"]{--pick:var(--track-on);--pick-shadow:var(--shadow-s);color:var(--fg)}
 /* Chuyển phần trong một màn: tab gạch chân, khác hẳn bộ lọc */
 .seg[role="tablist"]{display:flex;flex-wrap:wrap;gap:0 24px;padding:0;border-radius:0;background:none;border-bottom:1px solid var(--line)}
 .seg[role="tablist"] button{padding:8px 0;min-height:var(--ctl);border-radius:0;border-bottom:2px solid transparent;margin-bottom:-1px;font-size:var(--t-md)}
-.seg[role="tablist"] button[aria-selected="true"]{background:none;box-shadow:none;color:var(--accent);border-bottom-color:var(--accent)}
+.seg[role="tablist"] button[aria-selected="true"]{color:var(--accent)}
 .seg button .chip{margin-left:4px;color:var(--fg)}
 .field{display:flex;flex-direction:column;gap:6px;min-width:0}
 .field label{font-size:var(--t-sm);font-weight:500}
@@ -335,8 +336,8 @@ th{color:var(--muted);font-weight:600;font-size:12px}
 @media(min-width:901px) and (max-height:900px){.expert .cad-tools{justify-content:flex-start}.expert .tool.named small{display:none}.expert .tool.named .i{padding:5px 12px}}
 /* Bảng nhỏ mở từ một nút */
 .pop{position:relative;flex:none}
-.pop-box{position:absolute;z-index:30;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);animation:pop .16s cubic-bezier(.2,.8,.2,1)}
-@keyframes pop{from{opacity:0;transform:translateY(4px)}}
+.pop-box{position:absolute;z-index:30;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);animation:pop var(--nhip) var(--em)}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}}
 @media(prefers-reduced-motion:reduce){.pop-box{animation:none}}
 .pop-box.menu{top:calc(100% + 6px);min-width:208px;padding:6px;display:grid;gap:2px}.pop-box.right{right:0}
 .pop-box.menu>*{display:flex;gap:12px;align-items:center;min-height:40px;padding:6px 12px;border:0;border-radius:var(--r-m);background:none;color:var(--fg);font-size:var(--t-md);text-decoration:none;text-align:left;white-space:nowrap}
@@ -369,7 +370,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
 .views button{display:flex;gap:14px;align-items:center;padding:5px 14px 5px 5px;border:0;border-radius:14px;background:none;font-size:var(--t-md);font-weight:500;text-align:left}
 .views canvas{width:76px;height:48px;object-fit:cover;border-radius:10px;box-shadow:0 0 0 1px var(--line)}
 .views button:hover{background:var(--surface-2)}.views button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
-.basic .cad-view .seg{background:var(--surface);border:1px solid var(--line);padding:2px}.basic .cad-view .seg button[aria-pressed="true"]{background:var(--surface-2);box-shadow:none}
+.basic .cad-view .seg{background:var(--surface);border:1px solid var(--line);padding:2px}.basic .cad-view .seg button[aria-pressed="true"]{--pick:var(--surface-2);--pick-shadow:none}
 .cad-foot{position:absolute;z-index:5;left:14px;right:14px;bottom:12px;display:flex;gap:8px;align-items:flex-end;pointer-events:none}.cad-foot>*{pointer-events:auto}
 .cad-say{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:4px;font-size:12.5px;font-variant-numeric:tabular-nums;pointer-events:none}
 .cad-say span{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);padding:3px 10px}
@@ -474,7 +475,7 @@ canvas.cvx{display:block;image-rendering:pixelated;touch-action:none}
 .rtabs button:hover{color:var(--fg)}
 .tabn{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:99px;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
 .tabn.err{background:var(--err-soft);color:var(--err)}.tabn.warn{background:var(--warn-soft);color:var(--warn)}
-.rtabs button[aria-selected="true"]{border-bottom-color:var(--accent);color:var(--accent)}
+.rtabs button[aria-selected="true"]{color:var(--accent)}
 .rpane{padding:16px;overflow:auto;flex:1;min-height:0}
 .wz-checks{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;font-size:13px}
 .wz-checks li{display:flex;gap:8px;align-items:flex-start}.wz-checks li.warn{color:var(--warn)}.wz-checks li.err{color:var(--err)}
@@ -863,7 +864,7 @@ table.loc tbody tr{cursor:pointer}table.loc tbody tr:hover{background:var(--acce
 .ssteps li{white-space:nowrap}
 /* Đường nối các bước là mũi khâu lược; đoạn đã đi qua thành chỉ màu */
 .stepper.ssteps li+li::before{width:22px;height:0;background:none;border-top:2px dashed var(--line-strong);opacity:.5;margin:0 10px}
-.stepper.ssteps li.done+li::before{border-color:var(--accent);opacity:1}
+
 .ssteps .n .i{width:12px;height:12px}
 .ssteps li button{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px}
 .ssteps li button:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:var(--r-s)}
@@ -897,7 +898,7 @@ table.loc tbody tr{cursor:pointer}table.loc tbody tr:hover{background:var(--acce
 .a3-stage>canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline-offset:-3px}
 .a3-views{position:absolute;left:12px;top:12px;box-shadow:var(--shadow)}
 .a3 .seg.a3-views,.a3 .seg.a3-picks{padding:4px;border:1px solid var(--line);border-radius:var(--r-l);background:var(--surface)}
-.a3 .a3-views button[aria-pressed="true"],.a3 .a3-picks button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);box-shadow:none}
+.a3 .a3-views button[aria-pressed="true"],.a3 .a3-picks button[aria-pressed="true"]{--pick:var(--accent);--pick-shadow:none;color:var(--accent-fg)}
 .a3 .seg.a3-views button{padding:8px 16px;min-height:40px}
 .a3-tools{position:absolute;right:12px;top:12px;display:grid;padding:4px;gap:2px;border:1px solid var(--line);border-radius:var(--r-l);background:var(--surface);box-shadow:var(--shadow)}
 .a3-tools button,.a3-bar button{position:relative;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:var(--r-m);background:transparent;color:var(--fg)}
@@ -924,7 +925,7 @@ table.loc tbody tr{cursor:pointer}table.loc tbody tr:hover{background:var(--acce
 .a3 .seg button{flex:1;padding:8px 6px}
 .a3-tabs{position:sticky;top:-14px;z-index:4;flex:none;display:grid;grid-template-columns:repeat(4,1fr);margin:-14px -14px 0;background:var(--surface);border-bottom:1px solid var(--line)}
 .a3-tabs button{position:relative;display:grid;justify-items:center;gap:4px;padding:12px 2px 9px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:none;color:var(--muted);font-size:var(--t-sm);font-weight:500;white-space:nowrap}
-.a3-tabs button:hover{color:var(--fg)}.a3-tabs button[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.a3-tabs button:hover{color:var(--fg)}.a3-tabs button[aria-selected="true"]{color:var(--accent)}
 .a3-tabs em{position:absolute;top:6px;left:calc(50% + 8px);min-width:17px;padding:0 4px;border-radius:99px;font-size:11px;line-height:17px;font-style:normal;font-weight:600;text-align:center;background:var(--warn-soft);color:var(--warn);box-shadow:0 0 0 1px var(--warn-border)}.a3-tabs em.err{background:var(--err-soft);color:var(--err);box-shadow:0 0 0 1px var(--err-border)}
 .a3-add{display:grid;gap:10px;padding-top:12px;border-top:1px solid var(--line)}.a3-add[hidden]{display:none}
 .a3-menu{position:relative;flex:1 1 96px;min-width:0;max-width:240px}.a3-menu>.btn{max-width:100%}.a3-menu>.btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.a3-menu>.btn .i:last-child{transform:rotate(90deg)}
@@ -1146,3 +1147,34 @@ select.input.sm{width:auto}
 .seam label{display:grid;grid-template-columns:minmax(0,1fr) 52px 18px;gap:6px;align-items:center;font-size:var(--t-sm)}.seam label.on span{color:var(--accent)}.seam label i{font-style:normal;font-size:var(--t-xs);color:var(--muted)}
 .seam input{width:100%;height:32px;padding:0 8px;border:1px solid var(--line-strong);border-radius:var(--r-m);background:var(--surface);color:var(--fg);font-weight:600;text-align:right;font-variant-numeric:tabular-nums}.seam input:focus{border-color:var(--accent)}.seam input[aria-invalid]{border-color:var(--err)}
 .seam-go{display:flex;gap:8px}.seam-go .primary{flex:1}
+
+/* ---------- Chuyển động ----------
+   Mềm như vải, dừng êm, không làm thao tác chậm đi. Chỉ đổi transform và opacity: màn đang bận tính vẫn không giật. Không cho width, height, top, left chạy.
+   --nhip cho rê, bấm; phần có JS (sang màn, vải lướt, nền nút trượt) ở lib/motion.ts. */
+/* Nút đang chọn: nền là một lớp riêng để trượt từ nút cũ sang như thẻ vải */
+.seg,.rtabs,.a3-tabs{isolation:isolate}
+.seg button,.settabs a,.rtabs button{position:relative}
+.seg :is(button,a):is([aria-pressed="true"],[aria-selected="true"],[aria-current="page"])::after{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;background:var(--pick);box-shadow:var(--pick-shadow)}
+.seg[role="tablist"] button[aria-selected="true"]::after,.rtabs button[aria-selected="true"]::after,.a3-tabs button[aria-selected="true"]::after{content:"";position:absolute;inset:auto 0 -2px;height:2px;border-radius:0;background:var(--accent);box-shadow:none}
+/* Đi qua một bước thì sợi chỉ màu luồn theo đường khâu lược tới bước sau */
+.stepper.ssteps li{position:relative}
+.stepper.ssteps li+li::after{content:"";position:absolute;left:10px;top:50%;width:22px;margin-top:-1px;border-top:2px dashed var(--accent);clip-path:inset(-1px 100% -1px 0);transition:clip-path .42s var(--em)}
+.stepper.ssteps :is(li.done,li[aria-current])+li.done::after,.stepper.ssteps li.done+li[aria-current]::after{clip-path:inset(-1px 0 -1px 0)}
+@media(max-width:1400px) and (min-width:901px){.stepper.ssteps li+li::after{left:6px;width:10px}}
+.stepper .n{transition:background var(--nhip),color var(--nhip),border-color var(--nhip)}
+.tool,.prail button,.yarnb,.nav a{transition:background var(--nhip),color var(--nhip),border-color var(--nhip)}
+.tool.named .i,.prail button .pic{transition:background var(--nhip),color var(--nhip),transform var(--nhip) var(--em)}
+.tool.named:active:not(:disabled) .i,.prail button:active:not(:disabled) .pic{transform:scale(.94)}
+/* Bảng phải của Studio lúc đóng: rời hàng ngay để vải lướt vào giữa, còn bảng trôi ra và mờ đi */
+.cad-body.rclosed .cad-right{position:absolute;right:0;top:0;bottom:0;z-index:4;opacity:0;transform:translateX(16px);pointer-events:none;transition:opacity .2s,transform .2s var(--em),display .2s allow-discrete}
+.modal-back{animation:mo .2s}.modal{animation:pop .26s var(--em)}
+@keyframes mo{from{opacity:0}}
+/* Áo 3D: hiện lên khi đã sẵn sàng vẽ */
+.a3-stage>canvas{opacity:0;transition:opacity .35s}.a3-stage>canvas[data-on]{opacity:1}
+/* Đổi mảnh, đổi cách nhìn: vải cũ tan vào vải mới; phần còn lại của màn không bị giữ */
+:root[data-vai]{view-transition-name:none}
+:root[data-vai] .scroller{view-transition-name:vai}
+::view-transition{pointer-events:none}
+::view-transition-group(vai){animation:none}
+::view-transition-old(vai),::view-transition-new(vai){animation-duration:.28s;animation-timing-function:ease;width:auto;height:auto}
+@media(prefers-reduced-motion:reduce){.seg *,.stepper *,.stepper.ssteps li::after,.tool,.tool *,.prail *,.yarnb,.nav a,.cad-body.rclosed .cad-right,.a3-stage>canvas{transition:none}.modal-back,.modal{animation:none}}

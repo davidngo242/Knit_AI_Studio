@@ -1,6 +1,7 @@
 /* Hình 3D của áo (three.js). Chỉ nạp khi mở màn Áo 3D. */
 import * as T from "three";
 import type { Body } from "./body";
+import type { ClothFrame, ClothJob } from "./cloth.worker";
 import { buildCloth, stepCloth, strain, type Panel, type Sim } from "./cloth";
 import type { Swatch } from "./draw";
 import { foldsOf, raise, shade, type Folds } from "./folds";
@@ -12,6 +13,22 @@ import { makeYarn, type Box, type Yarn } from "./yarn";
 
 const HOME = { a: -14, e: 4, d: 196, y: -34 }; // góc nhìn lúc mở
 const SETTLE = 230; // số bước mô phỏng tới khi áo nằm yên
+const START = 70; // bước đầu vải còn rối, chưa cho hiện
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** Áo đã nằm yên của vài lần mặc gần nhất: quay lại màn Áo 3D hay mở lại áo cũ thì hiện ngay, không may lại. */
+const RESTED = new Map<string, Pick<Sim, "X" | "Q">>();
+const restKey = (set: PieceSet, b: Body) => JSON.stringify([clothSet(set), b.sex, b.size]);
+function rest(key: string, s: Sim) {
+  RESTED.delete(key); RESTED.set(key, { X: s.X.slice(), Q: s.Q.slice() });
+  if (RESTED.size > 8) RESTED.delete(RESTED.keys().next().value!);
+}
+
+/** Một bước của lò xo tắt dần: bắt đầu êm, dừng êm, bấm giữa chừng thì đổi hướng không giật. Trả về [vị trí, vận tốc]. */
+export function ease(x: number, v: number, to: number, dt: number, w = 9): [number, number] {
+  const d = x - to, k = (v + w * d) * dt, e = Math.exp(-w * dt);
+  return [to + (d + k) * e, (v - w * k) * e];
+}
 export type TexId = PieceKey | "collar";
 const texOf = (p: Panel): TexId => (p.id === "sleeveL" || p.id === "sleeveR" ? "sleeve" : p.id);
 
@@ -20,10 +37,12 @@ const GIRTHS: TapeId[] = ["neck", "chest", "waist", "hip"];
 export interface Point3 { piece: PieceKey; /** cm từ mép trái, từ hàng trên cùng */ x: number; y: number }
 
 /** Trình duyệt vẽ 3D bằng bộ xử lý thường (không có card đồ họa dùng được). */
+let soft: boolean | undefined;
 function softwareGL(): boolean {
+  if (soft !== undefined) return soft; // mở thử một lần là đủ
   const gl = document.createElement("canvas").getContext("webgl2"), x = gl?.getExtension("WEBGL_debug_renderer_info"), n = gl && x ? String(gl.getParameter(x.UNMASKED_RENDERER_WEBGL)) : "";
   gl?.getExtension("WEBGL_lose_context")?.loseContext();
-  return /swiftshader|llvmpipe|softpipe|basic render|software/i.test(n);
+  return (soft = /swiftshader|llvmpipe|softpipe|basic render|software/i.test(n));
 }
 
 /** Bàn tay khép: [cách cổ tay, nửa rộng trước sau, nửa dày, lệch ra trước], đơn vị = bán kính cổ tay / 2,42. */
@@ -55,6 +74,8 @@ export class GarmentScene {
   private cam = new T.PerspectiveCamera(30, 1, 10, 900);
   private floor: T.Mesh;
   private orbit = { a: HOME.a, e: HOME.e, d: HOME.d, to: HOME.a, dto: HOME.d };
+  /** Vận tốc xoay, phóng, nâng hạ của góc nhìn. */
+  private vel = { a: 0, d: 0, y: 0 };
   private look = new T.Vector3(0, HOME.y, 0);
   private lookTo = HOME.y;
   private auto = false;
@@ -70,6 +91,14 @@ export class GarmentScene {
   private set: PieceSet | null = null;
   private left = 0;
   private next: { set: PieceSet; body: Body; sim: Sim; left: number } | null = null;
+  /** Luồng riêng tính vải; null = máy không chạy được, tính ngay trên màn hình. */
+  private hand: Worker | null = null;
+  /** Kết quả mới nhất của luồng riêng, chờ khung hình kế tiếp. */
+  private got: ClothFrame | null = null;
+  private key = "";
+  /** Đang chờ card đồ họa chuẩn bị cách vẽ: chưa vẽ khung nào, để màn hình không đứng. */
+  private cold = true;
+  private gone = false;
   private need = true;
   private flip = false;
   private heat = false;
@@ -106,33 +135,68 @@ export class GarmentScene {
     this.pin.renderOrder = 9; this.pin.visible = false;
     this.scene.add(key, back, side, this.floor, this.pin);
     for (const id of ["front", "back", "sleeve", "collar"] as TexId[]) this.yarn[id] = makeYarn(this.ren.capabilities.getMaxAnisotropy());
+    this.ren.debug.checkShaderErrors = false; // hỏi lỗi shader bắt màn hình đứng chờ card đồ họa dịch xong
     this.raf = requestAnimationFrame(this.frame);
   }
 
   dispose() {
-    cancelAnimationFrame(this.raf);
+    cancelAnimationFrame(this.raf); this.gone = true; delete this.canvas.dataset.on;
+    this.fire();
     this.scene.traverse((o) => { if (o instanceof T.Mesh) { o.geometry.dispose(); (o.material as T.Material).dispose(); } });
     Object.values(this.yarn).forEach((t) => t.dispose());
     this.ren.dispose();
   }
 
-  /** Mặc áo mới lên người: may lại và thả cho vải rơi. */
-  dress(set: PieceSet, body: Body) {
-    this.next = { set, body, sim: buildCloth(clothSet(set), body), left: matchMedia("(prefers-reduced-motion: reduce)").matches ? SETTLE : 70 };
+  /** Mặc áo mới lên người: may lại và thả cho vải rơi. `still` = chỉ cần áo đã nằm yên (chụp ảnh). */
+  dress(set: PieceSet, body: Body, still = false) {
+    const sim = buildCloth(clothSet(set), body), key = restKey(set, body), had = RESTED.get(key), start = still || calm() ? SETTLE : START;
+    this.fire(); this.key = key;
+    if (had) { sim.X.set(had.X); sim.Q.set(had.Q); sim.t = SETTLE; }
+    this.next = { set, body, sim, left: had ? 0 : start };
+    if (!had) this.hire({ set: clothSet(set), sex: body.sex, size: body.size, skip: start, steps: SETTLE });
     if (!this.doll) { this.body = body; this.scene.add((this.doll = this.mannequin(body))); }
     else if (this.bare && body !== this.body) { // đang xem người: đổi dáng ngay, áo tính sau
       this.body = body; this.drop(this.doll); if (this.tapes) this.drop(this.tapes);
       this.scene.add((this.doll = this.mannequin(body)), (this.tapes = this.measure(body)));
     }
     this.onReady(false); this.need = true;
+    if (this.cold) this.warm();
   }
+  /** Dịch shader ở nền; người và vải dùng hai kiểu chất liệu nên thêm sẵn một mẩu vải. */
+  private warm() {
+    const bit = new T.Mesh(new T.PlaneGeometry(.01, .01), this.yarn.front.mat), go = () => { if (this.gone || !this.cold) return; this.cold = false; this.need = true; this.canvas.dataset.on = ""; };
+    bit.receiveShadow = true; this.scene.add(bit);
+    this.ren.compileAsync(this.scene, this.cam).then(go, go).finally(() => { this.scene.remove(bit); bit.geometry.dispose(); });
+    setTimeout(go, 4000);
+  }
+  private fire() { this.hand?.terminate(); this.hand = null; this.got = null; }
+  private hire(job: ClothJob) {
+    if (typeof Worker === "undefined") return;
+    try {
+      const w = new Worker(new URL("./cloth.worker.ts", import.meta.url), { type: "module" });
+      w.onmessage = (e: MessageEvent<ClothFrame>) => { if (this.hand === w) this.got = e.data; };
+      w.onerror = () => { if (this.hand === w) this.fire(); }; // tính tiếp trên màn hình
+      w.postMessage(job);
+      this.hand = w;
+    } catch { this.hand = null; }
+  }
+  /** Nhận vải từ luồng riêng; true = khung này có vải mới. */
+  private take(): boolean {
+    const f = this.got, n = this.next;
+    if (!f) return false;
+    this.got = null;
+    const sim = n?.sim ?? this.sim!;
+    sim.X.set(f.X); sim.Q.set(f.Q); sim.t = f.at;
+    if (n) { this.next = null; this.swap({ ...n, start: f.at }); } else { this.left = SETTLE - f.at; this.sync(); if (this.left <= 0) this.rested(); }
+    return true;
+  }
+  private rested() { this.fire(); rest(this.key, this.sim!); this.onReady(true); }
   /** Áo mới đã qua đoạn đầu còn rối: thay cho áo đang hiện. */
   private swap({ set, body, sim, start }: { set: PieceSet; body: Body; sim: Sim; start: number }) {
-    this.set = set; this.body = body; this.sim = sim;
-    if (this.doll) this.drop(this.doll);
     if (this.tapes) this.drop(this.tapes);
     this.scene.add((this.tapes = this.measure(body)));
-    this.scene.add((this.doll = this.mannequin(body)));
+    if (!this.doll || this.body !== body) { if (this.doll) this.drop(this.doll); this.scene.add((this.doll = this.mannequin(body))); }
+    this.set = set; this.body = body; this.sim = sim;
     for (const w of this.wear) this.drop(w.mesh);
     if (this.zip) this.drop(this.zip.mesh);
     const cloth = clothSet(set);
@@ -179,7 +243,7 @@ export class GarmentScene {
     this.left = SETTLE - start;
     if (this.bare) { for (const w of this.wear) w.mesh.visible = false; this.zip.mesh.visible = false; }
     this.sync();
-    if (this.left <= 0) this.onReady(true);
+    if (this.left <= 0) this.rested();
   }
 
   /** Vẽ lại vải; mảnh nào không đổi thì bỏ qua. */
@@ -201,7 +265,7 @@ export class GarmentScene {
   turn(angle: number) { this.orbit.to = angle + Math.round((this.orbit.a - angle) / 360) * 360; this.need = true; }
   spin(da: number, de: number, soft = false) {
     this.orbit.to += da;
-    if (!soft) this.orbit.a = this.orbit.to;
+    if (!soft) { this.orbit.a = this.orbit.to; this.vel.a = 0; }
     this.orbit.e = Math.max(-25, Math.min(55, this.orbit.e + de));
     this.need = true;
   }
@@ -268,16 +332,17 @@ export class GarmentScene {
 
   /** May cho xong ngay: bấm Lưu khi áo còn đang may thì ảnh mẫu chỉ có người mẫu trần hoặc áo cũ. */
   private settle() {
+    this.take(); this.fire();
     const n = this.next;
     if (n) {
       while (n.left > 0) { stepCloth(n.sim); n.left--; }
       this.next = null;
-      this.swap({ ...n, start: matchMedia("(prefers-reduced-motion: reduce)").matches ? SETTLE : 70 });
+      this.swap({ ...n, start: n.sim.t });
     }
     if (this.sim && this.left > 0) {
       while (this.left > 0) { stepCloth(this.sim); this.left--; }
       this.sync();
-      this.onReady(true);
+      this.rested();
     }
   }
 
@@ -450,25 +515,26 @@ export class GarmentScene {
 
   private frame = () => {
     this.raf = requestAnimationFrame(this.frame);
-    const t0 = performance.now(), dt = Math.min(.1, (t0 - this.tick) / 1000), ease = 1 - Math.exp(-13 * dt), budget = Math.min(60, Math.max(9, dt * 700)); // máy chậm vẫn xoay, phóng đúng tốc độ
+    const t0 = performance.now(), dt = Math.min(.1, (t0 - this.tick) / 1000), budget = Math.min(60, Math.max(9, dt * 700)); // máy chậm vẫn xoay, phóng đúng tốc độ
     this.tick = t0;
-    if (this.next) { // tính áo mới từng chút một, màn hình không đứng
+    if (this.next && !this.next.left) { const n = this.next; this.next = null; this.swap({ ...n, start: SETTLE }); } // áo vừa mặc lúc nãy
+    else if (this.hand) this.take();
+    else if (this.next) { // tính áo mới từng chút một, màn hình không đứng
       const n = this.next;
       while (n.left > 0 && performance.now() - t0 < 12) { stepCloth(n.sim); n.left--; }
-      if (n.left <= 0) { this.next = null; const calm = matchMedia("(prefers-reduced-motion: reduce)").matches ? SETTLE : 70; this.swap({ ...n, start: calm }); }
+      if (n.left <= 0) { this.next = null; this.swap({ ...n, start: n.sim.t }); }
     } else if (this.sim && this.left > 0) {
       for (let i = 0; i < 40 && this.left > 0 && (i < 3 || performance.now() - t0 < budget); i++, this.left--) stepCloth(this.sim);
       this.sync();
-      if (this.left === 0) this.onReady(true);
+      if (this.left === 0) this.rested();
     }
-    const o = this.orbit, da = o.to - o.a;
-    if (Math.abs(da) > .05) { o.a += da * ease; this.need = true; }
-    const dd = o.dto - o.d, dy = this.lookTo - this.look.y;
-    if (Math.abs(dd) > .05) { o.d += dd * ease; this.need = true; }
-    if (Math.abs(dy) > .02) { this.look.y += dy * ease; this.need = true; }
+    const o = this.orbit, v = this.vel;
+    if (Math.abs(o.to - o.a) > .05 || Math.abs(v.a) > .5) { [o.a, v.a] = ease(o.a, v.a, o.to, dt); this.need = true; } else v.a = 0;
+    if (Math.abs(o.dto - o.d) > .05 || Math.abs(v.d) > .5) { [o.d, v.d] = ease(o.d, v.d, o.dto, dt); this.need = true; } else v.d = 0;
+    if (Math.abs(this.lookTo - this.look.y) > .02 || Math.abs(v.y) > .2) { [this.look.y, v.y] = ease(this.look.y, v.y, this.lookTo, dt); this.need = true; } else v.y = 0;
     if (this.auto) { o.to += 21 * dt; this.need = true; }
     const w = this.canvas.clientWidth, h = this.canvas.clientHeight, full = this.weak ? Math.max(1.5, Math.min(2, devicePixelRatio)) : Math.max(1, Math.min(2, Math.sqrt(5e6 / (w * h)))), now = performance.now();
-    if (!w || !h) return;
+    if (!w || !h || this.cold) return;
     if (!this.need) {
       if (this.still && now - this.still > 160) { this.still = 0; this.render(w, h, full); }
       this.last = 0;

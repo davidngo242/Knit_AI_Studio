@@ -20,12 +20,12 @@ from __future__ import annotations
 import re
 import unicodedata
 
-from app.ai import rules
+from app.ai import phrases, rules
 from app.ai.intent import MOTIF_LABEL, PIECE_LABEL, BlockMatch, DesignIntent, Understood
 from app.library import motifs
 from app.search.text import fold_words as fold
 from app.search.text import folded_tokens as tokens
-from app.search.text import phrase_score
+from app.search.text import phrase_score, words
 from engine import motif_draw, motif_icons
 from engine.motif_blocks import float_limit
 
@@ -54,6 +54,7 @@ def _residual(text: str, intent: DesignIntent) -> str:
             [w for w, _ in rules.PIECE_WORDS] + list(rules.NUMBER_WORDS)
     if intent.motif_found:
         words += [w for w, m in rules.MOTIF_WORDS if m == intent.motif]
+    words += [u for u in intent.unknown if u in rules.WHOLE_MOTIFS or u == rules.ROSE]  # "sọc dọc": không để "sọc" kéo về sọc ngang
     folded = " " + fold(s) + " "
     for w in sorted(words + [g for g in GENERIC if g != "với"], key=len, reverse=True):
         fw = fold(w)
@@ -107,22 +108,41 @@ def _bare_xanh(res_tokens: list[str], intent: DesignIntent, found: list[tuple[in
     return None
 
 
-def _fix_colors(res_tokens: list[str], intent: DesignIntent) -> None:
+def _misread(typed: list[str], word: str, exact: bool) -> bool:
+    """Chữ người gõ là một từ thật khác tên màu ("đó" với "đỏ", "trong" với "trắng"), không phải gõ sai."""
+    if any(rules.VN_MARKS.search(w) for w in typed) and " ".join(typed) != word and any(
+            w in phrases.REAL_WORDS and w not in word.split() for w in typed):
+        return True
+    if exact:
+        return False
+    marked = set("".join(typed)) - set(word)
+    return any(w in phrases.REAL_FLAT for w in typed) or any(rules.VN_MARKS.search(c) for c in marked)  # "tặng" có dấu mà "trắng" không có
+
+
+def _fix_colors(typed: list[str], intent: DesignIntent) -> None:
     """Màu bộ luật bỏ sót (gõ sai, câu lẫn có dấu và không dấu, tiếng Anh).
 
     Câu chưa có màu nào: nhận cả màu gõ đúng mà bộ luật bỏ qua. Câu đã có màu: chỉ thêm màu gõ sai
     (mức khớp dưới 1) chưa có trong danh sách; màu đứng sau "nền" lên đầu.
     """
+    res_tokens = [fold(w) for w in typed]
     if intent.palette_id and not intent.color_names or not res_tokens:
         return
+    accented = any(rules.VN_MARKS.search(w) for w in typed)
     have = set(intent.colors[:len(intent.color_names)])
     found: list[tuple[int, str, str, str, bool]] = []  # (vị trí, chữ gõ, tên, hex, là nền)
     typo = ""
     for word, name, hexv in [*rules.COLOR_WORDS, *EN_COLORS]:
         s, span = phrase_score(res_tokens, word)
-        if not span or s < AUTO or (intent.color_names and s >= 1.0):
+        if not span or s < AUTO:
             continue
-        if s < 1.0 and JOINERS & set(res_tokens[span[0]:span[1]]):
+        got = typed[span[0]:span[1]]
+        if accented and got == ["tim"]:
+            continue  # câu có dấu: "tim" là trái tim, màu thì gõ "tím"
+        if intent.color_names and s >= 1.0 and not (accented and len("".join(got)) >= 4 and not any(rules.VN_MARKS.search(w) for w in got)
+                                                    and " ".join(got) != word):
+            continue  # đã có màu: chỉ nhận thêm màu gõ không dấu trong câu có dấu ("chữ KNIT trang nền đỏ")
+        if s < 1.0 and JOINERS & set(res_tokens[span[0]:span[1]]) or _misread(typed[span[0]:span[1]], word, s >= 1.0):
             continue
         if hexv in have or any(f[3] == hexv for f in found):
             continue
@@ -159,7 +179,10 @@ def _fix_piece(res_tokens: list[str], intent: DesignIntent) -> None:
             continue  # chỉ sửa cụm nhiều từ ("bo cổ", "tay áo"); từ đơn dễ nhầm
         s, span = phrase_score(res_tokens, word)
         if span and AUTO <= s < 1.0 and s > best[0]:
-            best = (s, " ".join(res_tokens[span[0]:span[1]]), piece)
+            got, want = res_tokens[span[0]:span[1]], tokens(word)
+            if len(got) == len(want) and any(a != b and len(a) == len(b) <= 2 for a, b in zip(got, want)):
+                continue  # từ hai chữ cái khác hẳn: "đồ len", "mũ len" không phải "áo len" gõ sai
+            best = (s, " ".join(got), piece)
     if best[2]:
         intent.piece = best[2]  # type: ignore[assignment]
         intent.understood.append(Understood(field="piece", label=PIECE_LABEL[best[2]] + " (sửa lỗi gõ)", source=best[1]))
@@ -171,7 +194,9 @@ def enrich(text: str, intent: DesignIntent, base_motif: str | None = None) -> De
     res_tokens = tokens(residual)
     gauge = out.gauge or "12G"
     _fix_piece(res_tokens, out)
-    _fix_colors(tokens(re.sub(r"(?<!\w)trăng(?!\w)", " ", _plain(text, out), flags=re.I)), out)  # "mặt trăng" không phải màu trắng
+    whole = next((u for u in out.unknown if u in rules.WHOLE_MOTIFS or u == rules.ROSE), "")
+    plain = re.sub(rf"(?<!\w)(?:trăng|{whole or 'trăng'}|{fold(whole) or 'trăng'})(?!\w)", " ", _plain(text, out), flags=re.I)
+    _fix_colors(words(plain), out)  # "mặt trăng" không phải màu trắng
     if out.text:  # đã chọn chữ: hình nói kèm thì báo chưa làm được, không thay mất chữ
         names = [r["name"] for h, r in motifs.search(residual, k=3, min_score=AUTO, semantic=False) if h.via == "phrase"] if res_tokens else []
         rest = rules._Text(_plain(text, out))
@@ -180,7 +205,7 @@ def enrich(text: str, intent: DesignIntent, base_motif: str | None = None) -> De
             if not any(fold(u) in fold(name) or fold(name) in fold(u) for u in out.unknown):
                 out.unknown.append(name)
         return _confidence(out)
-    if base_motif is not None or not res_tokens:
+    if base_motif is not None or not res_tokens and not whole:
         return _confidence(out)
 
     hits = motifs.search(residual, k=8, min_score=SUGGEST)
@@ -188,7 +213,17 @@ def enrich(text: str, intent: DesignIntent, base_motif: str | None = None) -> De
         hits = [(h, r) for h, r in hits if r.get("motif") != out.motif]
     chosen = None
     from_res = False
+    if whole and not any(fold(whole) == fold(a) for h, r in motifs.search(whole, k=5, min_score=AUTO, semantic=False)
+                         if r.get("cells") for a in [r["name"], *r.get("aliases", [])]):
+        # kiểu hoa văn chưa có: báo đúng tên, không thay bằng khối gần giống
+        if not out.motif_found:
+            out.missing = [whole]
+            _report_others(text, out)
+            return _confidence(out)
+    said = _where(text, next((u.source for u in out.understood if u.field == "motif"), ""))
     for u in out.unknown:  # bộ luật báo chưa hỗ trợ ("người tuyết") mà kho có: kho thắng
+        if out.motif_found and said >= 0 and not _covers(text, u, said) and _where(text, u) > said:
+            continue  # hình nói sau ("trái tim với ngôi sao"): giữ hình nói trước, hình này chỉ báo lại
         strong = [(h, r) for h, r in motifs.search(u, k=3, min_score=AUTO) if h.via == "phrase" and r.get("cells")]
         if strong:
             chosen = strong[0]
@@ -221,6 +256,11 @@ def enrich(text: str, intent: DesignIntent, base_motif: str | None = None) -> De
             out.trust_label = rec.get("label")
             out.understood.append(Understood(field="motif", label=f"Họa tiết kho: {rec['name']}{typo}", source=src))
         _drop_unknown(out, rec)
+        if from_res is False and out.block_id:
+            old = next((u for u in intent.understood if u.field == "motif" and u.source not in ("Noel", "")), None)
+            if old and fold(old.source) not in fold(" ".join([rec["name"], h.matched])):
+                out.understood = [u for u in out.understood if u != old]
+                out.unknown.append(MOTIF_LABEL[intent.motif])
     out.blocks = [_match(h, r, gauge) for h, r in hits if r.get("cells")][:MAX_SUGGEST]
     if chosen and chosen[1].get("cells") and not any(b.id == chosen[1]["id"] for b in out.blocks):
         out.blocks.insert(0, _match(chosen[0], chosen[1], gauge))
@@ -232,7 +272,49 @@ def enrich(text: str, intent: DesignIntent, base_motif: str | None = None) -> De
             out.missing.append(left)
     if not out.motif_found and not out.missing and (lone := _known_name(text)):
         out.missing.append(lone)
+    _report_others(text, out)
     return _confidence(out)
+
+
+def _where(text: str, phrase: str) -> int:
+    """Vị trí (theo từ) của ``phrase`` trong câu, -1 nếu không có."""
+    ws, ph = tokens(text), tokens(phrase)
+    return next((i for i in range(len(ws) - len(ph) + 1) if ph and ws[i:i + len(ph)] == ph), -1)
+
+
+def _covers(text: str, phrase: str, at: int) -> bool:
+    i = _where(text, phrase)
+    return i >= 0 and i <= at < i + len(tokens(phrase))
+
+
+GARMENTS = {"găng tay", "găng", "mũ", "nón", "tất", "vớ", "giày", "áo", "quần", "váy", "khăn", "túi"}
+
+
+def is_garment(name: str) -> bool:
+    """"đôi găng tay" trong câu là món cần làm, không phải hình trên áo."""
+    core = re.sub(r"^(?:cái|chiếc|đôi|cai|chiec|doi)\s+", "", name.lower())
+    return core in GARMENTS or core in {fold(g) for g in GARMENTS}
+
+
+def _report_others(text: str, out: DesignIntent) -> None:
+    """Mỗi mẫu mới có một hình: hình thứ hai trong câu ("bông tuyết và tuần lộc") thì báo ở ``unknown``."""
+    main = [fold(x) for x in out.missing] + [fold(u.source) for u in out.understood if u.field == "motif"]
+    if out.block_id and (rec := motifs.get(out.block_id)):
+        main += [fold(a) for a in motifs.expand_aliases(rec["name"], rec.get("aliases", []))]
+    if out.motif_found and out.motif in MOTIF_LABEL:
+        main += [fold(w) for w, m in rules.MOTIF_WORDS if m == out.motif]
+    if not main:
+        return
+    t = rules._Text(_plain(text, out))
+    names = [w for w, m in rules.MOTIF_WORDS if m != "text" and w not in ("hoa", "tim", "vằn")] + ["ngôi sao", "cây thông", "zigzag", "chấm bi"]
+    for name in sorted(names, key=len, reverse=True):
+        f = fold(name)
+        if t.find(name) and not any(f" {f} " in f" {x} " or f" {x} " in f" {f} " for x in [*main, *map(fold, out.unknown)]):
+            out.unknown.append(name)
+    if out.motif_found and (icon := motif_icons.find(_plain(text, out))) and not is_garment(icon.text):
+        f = fold(icon.text)
+        if not any(f" {f} " in f" {x} " or f" {x} " in f" {f} " for x in [*main, *map(fold, out.unknown)]):
+            out.unknown.append(icon.text)
 
 
 def _known_name(text: str) -> str:
@@ -256,6 +338,8 @@ def _known_name(text: str) -> str:
     return ""
 
 
+PEOPLE = {"trai", "gai", "em", "anh", "chi", "nho", "minh", "toi", "tui", "be", "nha", "la"}  # "con trai", "con em": người mặc, không phải con vật
+POINTING = {"em", "anh", "chi", "minh", "toi", "tui", "nay", "kia", "tren", "nhu", "gui", "dinh"}  # "hình em gửi", "hình này": ảnh kèm, không phải tên
 CUES = ("hinh", "con", "hoa tiet", "hoa van", "in", "motif", "theo kieu")
 
 
@@ -267,6 +351,8 @@ def _after_cue(text: str, keep: set[str]) -> str:
         for cue in CUES:
             n = len(cue.split())
             if " ".join(folded[i:i + n]) == cue:
+                if i + n < len(words) and folded[i + n] in {"con": PEOPLE, "hinh": POINTING}.get(cue, ()):
+                    continue
                 j, picked = i + n, []
                 while j < len(words) and folded[j] in keep:
                     picked.append(words[j])

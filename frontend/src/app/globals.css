@@ -1086,16 +1086,29 @@ select.input.sm{width:auto}
 /* Màn chạm hẹp: nút đủ lớn cho ngón tay */
 @media(max-width:900px){:root{--ctl:44px;--ctl-s:40px}.tool{width:44px;height:44px}}
 
-/* Ở Studio thanh bên thu lại còn hình và tên ngắn, nhường chỗ cho vải */
+/* Thanh bên luôn thu lại còn hình và tên ngắn; rê chuột thì mở đè lên nội dung.
+   Hàng mục, vạch chia và chân thanh cao bằng nhau ở hai trạng thái để mục không nhảy khỏi con trỏ. */
 @media(min-width:901px){
-  .app.slim{grid-template-columns:88px minmax(0,1fr)}
-  .slim .rail{padding-inline:8px;align-items:stretch}
-  .slim .brand{justify-content:center;padding:0}.slim .brand>span:last-child,.slim .ghost span{display:none}
-  .slim .nav a{flex-direction:column;gap:4px;min-height:60px;padding:8px 2px;justify-content:center;font-size:12px;line-height:1.2;text-align:center}
-  .slim .nav a>span{flex:none}.slim .nav a .i{width:22px;height:22px}
-  .slim .navgrp{display:block;height:1px;margin:6px 14px;padding:0;background:var(--rail-line);font-size:0}
-  .slim .rail-foot{gap:2px;align-items:center}.slim .rail .ghost{justify-content:center;width:44px;padding:0;min-height:38px}
+  .app{grid-template-columns:88px minmax(0,1fr)}
+  .app .rail{position:relative;z-index:40;width:88px;padding-inline:8px;align-items:stretch;overflow-x:hidden;white-space:nowrap;transition:width .16s ease}
+  .app .rail.open{width:240px;box-shadow:var(--shadow)}
+  .rail .nav a{min-height:60px}
+  .rail .navgrp{display:block;flex:none;height:13px;margin:0 12px;padding:0;line-height:13px}
+  .rail.open .brand{padding:0 0 0 20px}
+  .rail.open .nav a{padding:8px 8px 8px 24px}
+  .rail.open .nav a .i{width:22px;height:22px}
+  .rail.open .rail-foot{gap:2px}
+  .rail.open .rail-foot .ghost{min-height:38px;padding:0 0 0 26px}
+  .rail.open .rail-set{flex-direction:column;gap:2px;margin:0;padding:0 4px}
+  .rail.open .rail-set .lang{flex:none}
+  .rail.open .rail-set .btn{flex:1;min-height:36px}
+  .rail.slim .brand{justify-content:center;padding:0}.rail.slim .brand>span:last-child,.rail.slim .ghost span{display:none}
+  .rail.slim .nav a{flex-direction:column;gap:4px;padding:8px 2px;justify-content:center;font-size:12px;line-height:1.2;text-align:center}
+  .rail.slim .nav a>span{flex:none}.rail.slim .nav a .i{width:22px;height:22px}
+  .rail.slim .navgrp{font-size:0;background:linear-gradient(var(--rail-line),var(--rail-line)) center/100% 1px no-repeat}
+  .rail.slim .rail-foot{gap:2px;align-items:center}.rail.slim .ghost{justify-content:center;width:44px;padding:0;min-height:38px}
 }
+@media(prefers-reduced-motion:reduce){.app .rail{transition:none}}
 /* Chân thanh bên: giao diện và ngôn ngữ nằm chung một hàng */
 .rail-set{display:flex;gap:8px;padding:0 4px;margin-top:6px}
 .rail-set .lang{flex:none}.rail-set .lang+.lang{flex:1}

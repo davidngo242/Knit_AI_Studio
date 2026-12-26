@@ -1,8 +1,6 @@
 "use client";
-/* Chọn cách xem vải bằng hình: cùng một trái tim nhỏ theo màu của mẫu, vẽ theo từng cách xem. */
+/* Chọn cách xem vải bằng hàng thẻ: cùng một trái tim nhỏ theo màu của mẫu, vẽ theo từng cách xem. */
 import { useEffect, useRef } from "react";
-import Icon from "./Icon";
-import Pop from "./Pop";
 import { useLang } from "@/lib/i18n";
 import { woolTo } from "@/lib/knit/wool";
 import type { GridResult, Project } from "@/lib/knit/types";
@@ -43,10 +41,9 @@ function Sample({ view, ground, art }: { view: View; ground: string; art: string
 export default function ViewPicker({ view, setView, pal, ground }: { view: View; setView: (v: View) => void; pal: string[]; ground: number }) {
   const { t } = useLang();
   const a = pal[ground] ?? pal[0], b = pal.find((c) => Math.abs(lum(c) - lum(a)) > 40) ?? (lum(a) > 140 ? "#7d2540" : "#f2ead9");
-  const name = t(VIEWS.find(([v]) => v === view)![1]);
   return (
-    <Pop face={<><Sample view={view} ground={a} art={b} /><span>{name}</span><Icon n="caret" /></>} label={t("Chế độ xem")} cls="vpick" box="views right">{(close) => VIEWS.map(([v, lb]) => (
-      <button key={v} type="button" aria-pressed={view === v} onClick={() => { setView(v); close(); }}><Sample view={v} ground={a} art={b} /><span>{t(lb)}</span></button>
-    ))}</Pop>
+    <div className="vcards" role="group" aria-label={t("Chế độ xem")}>{VIEWS.map(([v, lb]) => (
+      <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}><Sample view={v} ground={a} art={b} /><span>{t(lb)}</span></button>
+    ))}</div>
   );
 }

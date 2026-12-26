@@ -659,6 +659,15 @@ def add_seam(p: Plan, seam: Seam) -> Plan:
     )
 
 
+def mark_bottom(p: Plan, rows: int, turned: bool = False) -> Plan:
+    """Ghi số hàng đầu nằm trong đường ráp bo rời hoặc phần gấu gập vào trong (`turned`). Hình đem dệt không đổi."""
+    if rows <= 0:
+        return p
+    fin = p.finished or {"dx": 0, "top": 0, "w": p.widest, "h": p.total_rows, "span": [[s[0][0], s[-1][1]] if s else [0, p.widest] for s in p.profile]}
+    note = [Msg("info", "Không bo: {n} hàng đầu gập vào trong rồi may (số tạm, chờ xưởng).", n=rows)] if turned else []
+    return replace(p, finished={**fin, "bottom": rows}, messages=[*p.messages, *note])
+
+
 def add_band_seam(p: Plan, seam: Seam, folded: bool = False, upright: bool = False) -> Plan:
     """Bo rời, nẹp: hai đầu chừa như sườn, cạnh ráp chừa như cổ; bo gập đôi (`folded`) có cả hai cạnh dài nằm trong đường may.
 
@@ -861,6 +870,7 @@ __all__ = [
     "fit_schedule",
     "grade",
     "half_body",
+    "mark_bottom",
     "neck_opening_cm",
     "plan_band",
     "plan_body",

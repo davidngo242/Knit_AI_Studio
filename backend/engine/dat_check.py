@@ -27,9 +27,10 @@ tuck_bed       warning  a tuck on the bed opposite to the loop of its needle (AG
 narrow_fast    warning  an edge loses needles less than 4 rows after the last time: it pulls short
 rib_multiple   warning  needles of a 2×2 rib in fours, of a 2×1 rib in threes + 2
 yarn_count     info     yarn counts that machine makers name for the gauge
+baseline       info     where the piece leaves what the 12 knitted drawings have in common
 =============  =======  ====================================================================
 
-The last three are for files of the app only (``layered``): a workshop drawing starts with waste rows and may hold
+The three before the last are for files of the app only (``layered``): a workshop drawing starts with waste rows and may hold
 two panels in one frame, so its edges are not the edges of the piece.
 
 R3 is an index of a carrier combination (1-127, docs/ky-thuat/02 s4), not a carrier number, so the
@@ -55,7 +56,7 @@ from pathlib import Path
 
 import numpy as np
 
-from engine import dat_io, passes, rules
+from engine import baseline, dat_io, passes, rules
 from engine.dat2png import PACKAGE_FROM, SPECIAL_FROM, find_dat
 from engine.dat_io import DatFormatError, DatImage, read_dat
 from engine.dat_text import MIN_PIECE, OL_WIDTH, DatTextError, Piece, _label_runs, find_pieces
@@ -355,6 +356,17 @@ def _check_yarn_count(limits: Limits) -> list[Finding]:
                     "Hai nguồn khác nhau, dệt miếng thử trước")]
 
 
+def _check_baseline(img: DatImage, piece: Piece, limits: Limits, layered: bool, kind: str | None, before: tuple[DatImage, Piece] | None) -> list[Finding]:
+    """Never a fault, only what no knitted drawing vouches for. ``before``: the same piece before an edit; what it has is not repeated."""
+    level = rules.level("baseline")
+    if limits.gauge != baseline.GAUGE:
+        return [Finding(level, "baseline", f"Chưa có mẫu {limits.gauge} nào đã dệt đạt để so", piece.index)] if layered else []
+    old = {(d.trait, d.value) for d in baseline.compare(*before, layered, kind)} if before else set()
+    if not layered:
+        old.add(("column", ""))  # a drawing without machine columns is no news outside the app
+    return [Finding(level, "baseline", d.message, piece.index) for d in baseline.compare(img, piece, layered, kind) if (d.trait, d.value) not in old]
+
+
 def _check_bed(img: DatImage, piece: Piece, limits: Limits, knitted: frozenset[int] = frozenset()) -> list[Finding]:
     bed = piece.bed(img.cells)
     return [*(_check_max_carrier(img, piece, limits) if piece.option_line else []),
@@ -373,6 +385,13 @@ def _same_piece(img: DatImage, piece: Piece, good: DatImage, pieces: list[Piece]
     return max(same, key=lambda p: int((p.bed(good.cells) == bed).sum()), default=None)
 
 
+def _pieces_or_none(img: DatImage | None, min_piece: tuple[int, int]) -> list[Piece]:
+    try:
+        return find_pieces(img, min_piece) if img is not None else []
+    except DatTextError:
+        return []
+
+
 def _with_keys(findings: list[Finding]) -> list[Finding]:
     """Yellow findings get the key a signature names. The message holds every count of the finding."""
     return [replace(f, key=rules.finding_key(f.check, f.message, f.piece)) if f.level == WARNING else f for f in findings]
@@ -382,11 +401,12 @@ def _with_keys(findings: list[Finding]) -> list[Finding]:
 
 def check_dat(img: DatImage, limits: Limits, source: DatImage | None = None, *, name: str = "",
               source_name: str | None = None, min_piece: tuple[int, int] = MIN_PIECE, good: DatImage | None = None,
-              layered: bool = False, bottom_row: int = 0) -> CheckReport:
+              layered: bool = False, bottom_row: int = 0, kind: str | None = None) -> CheckReport:
     """Run every check. ``min_piece``: smallest frame that counts as a piece. Without ``source`` the Option Line
     comparison is listed in ``not_run``. ``good``: the drawing the pieces came from, when it
     was knitted OK; what it already has is info. ``layered``: a file of :mod:`engine.dat_layers`, places are given as row and
-    needle of the piece, with ``bottom_row`` rows of the grid left out below it."""
+    needle of the piece, with ``bottom_row`` rows of the grid left out below it. ``kind``: what the piece is (:mod:`engine.piece_kinds`), None = read
+    from its outline."""
     rep = CheckReport(name, limits, source_name, img.width, img.height)
     if source is None:
         rep.not_run["option_line"] = "không có file gốc để so"
@@ -416,6 +436,12 @@ def check_dat(img: DatImage, limits: Limits, source: DatImage | None = None, *, 
         rep.findings += _settled(_check_bed(img, p, limits, knitted), seen) + _check_yarns(img, p, limits, known, layered, bottom_row)
         if layered:
             rep.findings += _check_shape(passes.courses(passes.from_drawing(img, p), one_loop=True), p, bottom_row)
+    if img is not good:
+        base = good if old_pieces else source
+        parts = old_pieces or _pieces_or_none(source, min_piece)
+        for p in rep.pieces:
+            old = _same_piece(img, p, base, parts) if parts else None
+            rep.findings += _check_baseline(img, p, limits, layered, kind, (base, old) if old else None)
     if layered:
         rep.findings += _check_yarn_count(limits)
     if source is not None:

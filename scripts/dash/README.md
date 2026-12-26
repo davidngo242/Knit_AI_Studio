@@ -60,15 +60,16 @@ Việc đã sửa hoặc bấm "Gửi lại Claude" trên trang nằm ở `data/
 Phòng thử Bộ não (David 20/12: mọi thứ Bộ não phát triển dựng thử trên tab này trước, rồi mới định hình engine hay fine-tune). Chạy trong trình duyệt, không gọi backend, nhưng **port đúng logic backend**. Ba phần, không thêm thẻ mới khi chưa bỏ thẻ cũ:
 
 - **Ô thử**, một ô gõ cho hai việc. *Tạo hoa văn*: một hình vải và câu kết luận; chỗ Bộ não đọc câu, tìm kho, kiểm, Recipe nằm trong "Bộ não đã nghĩ thế nào" (`app/ai/phrases.py`, `app/ai/rules.py`, `app/ai/freeform.py`, `app/library/motifs.py`). Kho chưa có hình thì `brain-draw.js` tự vẽ (`window.KnitDraw.drawFull`), luôn ghi khóa xuất `.DAT`. Thứ tự: hình đã duyệt trên máy, kho biểu tượng mở, hình dựng sẵn, Claude. *Hỏi kỹ thuật*: dòng bảng hoặc câu khớp nhất kèm nguồn (`app/search/`, `app/knowledge/`); nút "Nhờ Claude trả lời gọn" tóm tắt từ 5 đoạn tìm được. Gõ câu hỏi ở ô hoa văn thì tự chuyển.
+- *So với mẫu đạt* (nút thứ ba của Ô thử): thanh cho biết số của một mảnh mẫu nằm đâu so với 12 mẫu xưởng đã dệt đạt, đọc `brain_fit.json` (chỉ có số, không có tên hay ảnh mẫu); cách so ở `docs/ky-thuat/18-mau-da-det-dat.md`.
 - **Cần anh** và **Bộ não làm được tới đâu**: đọc `brain.json` (`need`, `able`), số phải lấy từ lượt đo thật.
 - Claude (quyền `sample`) chỉ gọi khi người xem bấm; ví dụ mở sẵn không gọi.
 - Đã gỡ vì trùng app: duyệt và thêm vào kho, tải ảnh, xác nhận dệt đạt. Hình đã lưu trước đó trên máy người xem (localStorage `dashknit.brain.v2`, `dashknit.brain.drawn`) vẫn được đọc.
 - Luật thử, backend chưa có: từ lạ ngay sau họa tiết ("hoa sen") thì hỏi lại; nói đúng một màu ngay sau tên hình ("con rùa đỏ") thì là màu hình, không phải màu nền.
 - Đối chiếu 22/12: 26/26 câu cho cùng mảnh, cỡ kim, họa tiết, khối, màu, thiếu như `service.parse`.
 
-Nguồn ở `scripts/dash/page/`: `brain_tab.html` (nút thanh bên + section), `brain.js`, `brain_kb.js`, `brain-draw.js`, `brain.css`, `brain.json` (việc cần David, bảng khả năng), `brain_motifs.json` và `brain_kb.json` (dữ liệu thật). `sync_dash.py` không đụng các file này.
+Nguồn ở `scripts/dash/page/`: `brain_tab.html` (nút thanh bên + section), `brain.js`, `brain_kb.js`, `brain-draw.js`, `brain.css`, `brain.json` (việc cần David, bảng khả năng), `brain_motifs.json`, `brain_kb.json` và `brain_fit.json` (dữ liệu thật). `sync_dash.py` không đụng các file này.
 
-Xuất lại dữ liệu khi đổi luật, kho hoặc tài liệu kỹ thuật: trong `backend/`, `python ../scripts/dash/page/export_brain_data.py motifs kb --out ../scripts/dash/page` (`test_brain_tab.py` báo khi `brain_motifs.json` lệch code).
+Xuất lại dữ liệu khi đổi luật, kho hoặc tài liệu kỹ thuật: trong `backend/`, `python ../scripts/dash/page/export_brain_data.py motifs kb fit --out ../scripts/dash/page` (`test_brain_tab.py` báo khi `brain_motifs.json` hoặc `brain_fit.json` lệch code).
 
 Kho biểu tượng (0 token): dùng chung với app, nguồn ở `backend/engine/icons/` (`icons.txt` là danh sách tên và hình giữ lại, `icons.json` là lưới mũi, `LICENSE.txt` là OFL-1.1); `add_brain_tab.py` chép thành `data/brain_icons.json`. Thêm, bớt hình hoặc tên: sửa `icons.txt`, chạy lại `gen_brain_icons.py` theo hướng dẫn đầu file, xem bảng `--sheet`.
 

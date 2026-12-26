@@ -5,8 +5,8 @@ import { autoTuck, colorName, computeGrid, hex2, isTuck, stitchBase } from "./en
 import { handCells } from "./handwork";
 import { withAnchor } from "./motif";
 import { pinOf } from "./pins";
-import { SEAM, sameSeam, seamParts } from "./seam";
-import { BASE_SIZE, SIZES, apartRib, trimWidth, gaugeOf, measOf, measValue, visibleParts, type Kit } from "./kit";
+import { SEAM, TURN_CM, sameSeam, seamParts } from "./seam";
+import { BASE_SIZE, SIZES, apartRib, kitRib, trimWidth, gaugeOf, measOf, measValue, visibleParts, type Kit } from "./kit";
 import { pieceOf, type PartDef, type ProductDef } from "./constants";
 import type { Doc, Edit, GaugeId, GaugeInfo, KitPart, PieceId, PieceShape, Project, Settings } from "./types";
 
@@ -23,18 +23,18 @@ export function shapeReq(kit: Kit | null, prod: ProductDef, pt: PartDef, body: G
   const isFront = pt.id === "front", isBack = pt.id === "back";
   if (isFront || isBack) {
     const half = isFront && !!pt.half, k = half ? 2 : 1;
-    const rib = apartRib(kit, prod, "hem", i, half); // bo rời: thân ngắn lại đúng phần bo, tổng dài áo giữ nguyên
-    const m: Record<string, number> = { chest_width: w * k, body_length: cm1(h - (rib ?? 0)), hem_height: rib === null ? HEM_CM : 0, shoulder_width: (v(pt, "sh") ?? w * 0.8) * k };
+    const rib = apartRib(kit, prod, "hem", i, half), bare = kitRib(kit, "hem") === "none"; // bo rời: thân ngắn lại đúng phần bo, tổng dài áo giữ nguyên
+    const m: Record<string, number> = { chest_width: w * k, body_length: cm1(h - (rib ?? 0)), hem_height: rib === null && !bare ? HEM_CM : 0, shoulder_width: (v(pt, "sh") ?? w * 0.8) * k };
     const ah = v(front ?? pt, "ah"), nw = v(front ?? pt, "nw"), nd = v(pt, "nd");
     if (ah !== undefined) m.armhole_depth = ah;
     if (nw !== undefined) m.neck_width = nw;
     if (nd !== undefined) m[isFront ? "neck_depth_front" : "neck_depth_back"] = nd;
-    return { id, kind: isFront ? "front" : "back", preset_id: g, neck: pt.piece === "vneck" ? "v" : pt.piece === "uneck" ? "u" : "round", half, measurements: m, seam: SEAM };
+    return { id, kind: isFront ? "front" : "back", preset_id: g, neck: pt.piece === "vneck" ? "v" : pt.piece === "uneck" ? "u" : "round", half, measurements: m, seam: SEAM, ...(bare && { turn_cm: TURN_CM }) };
   }
   if (pt.piece === "sleeve") {
-    const cap = v(pt, "cap") ?? 10, rib = apartRib(kit, prod, "cuff", i); // "Dài tay" gồm cả mũ tay
+    const cap = v(pt, "cap") ?? 10, rib = apartRib(kit, prod, "cuff", i), bare = kitRib(kit, "cuff") === "none"; // "Dài tay" gồm cả mũ tay
     const top: Record<string, number> = g === "12G" ? { cap_top_width: Math.round(2 * w * CAP_TOP_12G * 10) / 10 } : {};
-    return { id, kind: "sleeve", preset_id: g, measurements: { sleeve_length: cm1(h - cap - (rib ?? 0)), cap_height: cap, upper_arm_width: w, cuff_width: v(pt, "cw") ?? w * 0.6, cuff_height: rib === null ? HEM_CM : 0, ...top }, seam: SEAM };
+    return { id, kind: "sleeve", preset_id: g, measurements: { sleeve_length: cm1(h - cap - (rib ?? 0)), cap_height: cap, upper_arm_width: w, cuff_width: v(pt, "cw") ?? w * 0.6, cuff_height: rib === null && !bare ? HEM_CM : 0, ...top }, seam: SEAM, ...(bare && { turn_cm: TURN_CM }) };
   }
   const band: ShapeReq = { id, kind: "band", preset_id: g, width_cm: w, height_cm: h };
   if (pieceOf(pt.piece).rib !== "full") return band;
@@ -55,12 +55,27 @@ export function editReq(parts: KitPart[], part: string, size: number, req: Shape
   const old = parts.find((p) => p.id === part)!.reqs[size], isBody = (r: ShapeReq) => r.kind === "front" || r.kind === "back";
   const changed = Object.entries(req.measurements ?? {}).filter(([k, v]) => old.measurements?.[k] !== v && k !== "neck_depth_front" && k !== "neck_depth_back");
   const all = req.seam && !sameSeam(req.seam, old.seam) ? seamParts(parts, req.seam) : parts; // phần chừa là của cả bộ
-  return syncAround(all.map((p) => ({ ...p, reqs: p.reqs.map((r, i) => {
+  return syncAround(followEdges(parts, all.map((p) => ({ ...p, reqs: p.reqs.map((r, i) => {
     if (i !== size) return r;
     if (p.id === part) return req;
     return isBody(req) && isBody(r) && changed.length ? { ...r, measurements: { ...r.measurements, ...Object.fromEntries(changed) } } : r;
-  }) })));
+  }) })), (i) => i));
 }
+
+/** Rộng cạnh mà bo rời này ráp vào, cm, tính cả vòng cửa tay. */
+function edgeOf(parts: KitPart[], band: KitPart, i: number): number | undefined {
+  const at = (kind: ShapeReq["kind"], half: boolean) => parts.find((p) => p.reqs[i]?.kind === kind && !!p.reqs[i].half === half)?.reqs[i].measurements;
+  if (band.piece === "cuff") { const w = at("sleeve", false)?.cuff_width; return w && cm1(2 * w); }
+  if (band.piece !== "hemband") return undefined;
+  if (band.id === "hemf") { const w = at("front", true)?.chest_width; return w && cm1(w / 2); }
+  return (at("back", false) ?? at("front", false))?.chest_width;
+}
+/** Bo rời đang rộng bằng cạnh ráp thì đi theo cạnh đó khi số đo đổi; bo tự nhập rộng khác thì giữ. `from(i)`: size cũ ứng với size i. */
+export const followEdges = (old: KitPart[], now: KitPart[], from: (i: number) => number): KitPart[] => now.map((p) => {
+  const was = old.find((q) => q.id === p.id);
+  if (!was || (p.piece !== "cuff" && p.piece !== "hemband")) return p;
+  return { ...p, reqs: p.reqs.map((r, i) => { const a = edgeOf(old, was, from(i)), b = edgeOf(now, p, i); return a !== undefined && b !== undefined && a !== b && r.width_cm === a ? { ...r, width_cm: b } : r; }) };
+});
 
 /** Lời báo của máy chủ; tên cạnh, tên số đo đi kèm cũng dịch. */
 export const checkText = (c: { msg: string; params: Record<string, string | number> }, t: (s: string, v?: Record<string, string | number>) => string): string =>

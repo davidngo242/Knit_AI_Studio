@@ -32,6 +32,7 @@ from urllib.parse import quote
 import cv2
 import numpy as np
 from engine import rules
+from engine.baseline import kind_of_name
 from engine.bmp_export import EXPORT_PROFILES, BmpExportError, encode_bmp
 from engine.dat_check import Finding, Limits, load_limits
 from engine.dat_layers import DatLayersError, PieceFile, write_piece
@@ -143,10 +144,11 @@ def _layer(name: str, rows: list[list[int]] | None, like: np.ndarray) -> np.ndar
 
 
 @lru_cache(maxsize=32)
-def _drawn(shape: tuple[int, int], colors: bytes, stitches: bytes, base: bytes | None, limits: Limits, float_limit: int, carriers: tuple[int, ...] | None) -> PieceFile:
+def _drawn(shape: tuple[int, int], colors: bytes, stitches: bytes, base: bytes | None, limits: Limits, float_limit: int, carriers: tuple[int, ...] | None,
+           kind: str | None) -> PieceFile:
     """Vẽ và kiểm một mảnh. Cùng mảnh thì dùng lại: tay trái và tay phải, kiểm rồi xuất, sửa một mảnh rồi kiểm lại cả áo."""
     c, s, b = (None if x is None else np.frombuffer(x, dtype=np.int64).reshape(shape) for x in (colors, stitches, base))
-    return write_piece(c, s, limits, base=b, float_limit=float_limit, carriers=carriers)
+    return write_piece(c, s, limits, base=b, float_limit=float_limit, carriers=carriers, kind=kind)
 
 
 def _piece_file(req: PackageRequest, g: np.ndarray, base: str, known: Sequence[Finding] = ()) -> PieceFile:
@@ -160,7 +162,7 @@ def _piece_file(req: PackageRequest, g: np.ndarray, base: str, known: Sequence[F
     try:
         under = _layer("Lớp mũi nền", req.base_stitches, g)
         out = _drawn(g.shape, g.tobytes(), stitches.astype(np.int64).tobytes(), None if under is None else under.tobytes(), load_limits(req.gauge),
-                     req.float_limit, None if req.carriers is None else tuple(req.carriers))
+                     req.float_limit, None if req.carriers is None else tuple(req.carriers), kind_of_name(req.piece))
     except DatLayersError as exc:
         raise HTTPException(422, str(exc)) from exc
     return replace(out, report=replace(out.report, file=f"{base}.DAT", findings=[*out.report.findings, *known]))

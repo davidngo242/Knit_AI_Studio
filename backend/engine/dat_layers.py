@@ -225,9 +225,10 @@ class PieceFile:
 
 
 def write_piece(colors, stitches, limits: dat_check.Limits, *, base=None, float_limit: int | None = None,
-                name: str = "", carriers: Sequence[int] | None = None) -> PieceFile:
+                name: str = "", carriers: Sequence[int] | None = None, kind: str | None = None) -> PieceFile:
     """The drawing of one piece. It goes through the file layout and back and must give both layers again; codes that
-    cannot leave KnitPaint and red findings of the pre-machine check raise :class:`DatLayersError`."""
+    cannot leave KnitPaint and red findings of the pre-machine check raise :class:`DatLayersError`. ``kind``: body, sleeve...
+    for the comparison with the knitted drawings (:func:`engine.baseline.kind_of_name`)."""
     colors, stitches = np.asarray(colors), np.asarray(stitches)
     if colors.shape != stitches.shape:
         raise DatLayersError("Lớp mũi không cùng khổ với lớp màu")
@@ -251,7 +252,7 @@ def write_piece(colors, stitches, limits: dat_check.Limits, *, base=None, float_
     if not (np.array_equal(layers.colors, want[0]) and np.array_equal(layers.stitches, want[1])):
         raise DatLayersError("Đọc lại file .DAT không ra đúng lớp màu và lớp mũi của Studio (có hàng quá nhiều ô bỏ mũi), "
                              "chưa xuất được mẫu này")
-    report = dat_check.check_dat(img, limits, name=name, min_piece=(1, 1), layered=True,
+    report = dat_check.check_dat(img, limits, name=name, min_piece=(1, 1), layered=True, kind=kind,
                                  bottom_row=colors.shape[0] - _used_rows(np.where(colors < 0, 0, stitches)).stop)
     red = [f.message for f in report.findings if f.level == dat_check.ERROR]
     if red:

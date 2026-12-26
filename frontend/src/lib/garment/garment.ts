@@ -8,7 +8,7 @@ import { maskOf } from "@/lib/knit/pieceShape";
 import { SEAM } from "@/lib/knit/seam";
 import type { PlacedMotif, Project } from "@/lib/knit/types";
 import type { ShapePieceOut } from "@/lib/api";
-import { topOf, type PieceSet } from "./pieces";
+import { lowOf, topOf, trimOn, type PieceSet } from "./pieces";
 import type { Garment, Item, PieceKey, Pt, VecLayer, VecMotif } from "./types";
 
 const star = (n: number, R: number, r: number) => Array.from({ length: n * 2 }, (_, i): Pt => { const a = (i * Math.PI) / n - Math.PI / 2, q = i % 2 ? r : R; return [Math.cos(a) * q, Math.sin(a) * q]; });
@@ -148,7 +148,7 @@ export function centers(it: Item, m: VecMotif, piece: PieceKey, set: PieceSet): 
 
 /** Độ cao (cm dưới nách) còn trống cho một vòng hoa văn mới, để hình mới không đè hình đang có. */
 export function freeBand(g: Garment, m: VecMotif, scale: number, set: PieceSet): number {
-  const o = set.out.front, hits = motifsOf(g, "front", set).hits, half = (m.h * scale) / 2, top = topOf(set, "front"), end = (o.total_rows - o.hem_rows) / set.rpc - top - set.m.armhole_depth - half - .5;
+  const o = set.out.front, hits = motifsOf(g, "front", set).hits, half = (m.h * scale) / 2, top = topOf(set, "front"), end = (o.total_rows - o.hem_rows - lowOf(set, "front")) / set.rpc - top - set.m.armhole_depth - half - .5;
   for (let y = 4; y <= end; y++) if (hits.every((h) => Math.abs(h.y - top - set.m.armhole_depth - y) > h.h / 2 + half + .6)) return y;
   return 4;
 }
@@ -189,6 +189,16 @@ export function paintMotifs(o: ShapePieceOut, list: PlacedMotif[]): Uint8Array {
 export function compose(g: Garment, piece: PieceKey, set: PieceSet): Grid {
   const o = set.out[piece], { pal, motifs, hits } = motifsOf(g, piece, set);
   return { W: o.widest, H: o.total_rows, g: paintMotifs(o, motifs), pal, hits, hem: o.hem_rows };
+}
+
+/** Lưới của mảnh lúc mặc trên người (pieces.ts, wornRows): bỏ hàng khuất ở mép dưới, nối bo rời một màu. Chỉ để vẽ áo 3D. */
+export function wornGrid<T extends Pick<Grid, "W" | "H" | "g" | "hem"> & { st?: number[][] | null }>(gr: T, set: PieceSet, piece: PieceKey): T {
+  const low = lowOf(set, piece), rib = set.bands?.[trimOn(piece)]?.h ?? 0, keep = gr.H - low;
+  if (!low && !rib) return gr;
+  const g = new Uint8Array((keep + rib) * gr.W), edge = gr.g.subarray((keep - 1) * gr.W, keep * gr.W);
+  g.set(gr.g.subarray(0, keep * gr.W));
+  for (let r = keep; r < keep + rib; r++) edge.forEach((v, c) => { if (v === 255) g[r * gr.W + c] = 255; });
+  return { ...gr, H: keep + rib, g, hem: rib || gr.hem, ...(gr.st && { st: gr.st.slice(0, keep) }) };
 }
 
 /** Hình trên thân trước, thân sau bị đường cổ cắt mất một phần. */

@@ -6,6 +6,7 @@ import Icon from "./Icon";
 import { useLang } from "@/lib/i18n";
 import { errorText } from "@/lib/api";
 import { stitchNameT } from "@/lib/knit/constants";
+import { yarnLabels } from "@/lib/knit/engine";
 import { type Area, type Lock, type PlanResult, type Step, MAX_CODE } from "@/lib/knit/commands";
 import type { GaugeInfo, GridResult, Project } from "@/lib/knit/types";
 
@@ -131,7 +132,7 @@ export default function CommandsPanel({ P, g, lock, setLock, sel, setSel, baseAr
   const codeInput = (layer: "color" | "stitch", v: string, on: (s: string) => void, label: string) =>
     layer === "color" ? (
       <select aria-label={label} value={v} onChange={(e) => on(e.target.value)}>
-        {P.pal.slice(0, k).map((c, i) => <option key={i} value={i}>{i} · {t(P.names[i])}</option>)}
+        {P.pal.slice(0, k).map((c, i) => <option key={i} value={i}>{i} · {t(yarnLabels(P.pal)[i])}</option>)}
       </select>
     ) : (
       <input aria-label={label} type="number" min={0} max={MAX_CODE} value={v} onChange={(e) => on(e.target.value)} title={stitchNameT(+v, t)} />
@@ -175,7 +176,7 @@ export default function CommandsPanel({ P, g, lock, setLock, sel, setSel, baseAr
         <p className="muted" style={{ margin: "0 0 6px", fontSize: 12 }}>{t("Ô mang mã đã khóa được giữ nguyên với mọi lệnh, kể cả AI.")}</p>
         <div className="lockchips" role="group" aria-label={t("Khóa màu sợi")}>
           {P.pal.slice(0, k).map((c, i) => (
-            <button key={i} className="fchip" aria-pressed={lock.color.includes(i)} onClick={() => toggleColor(i)}><i className="lsw" style={{ background: c }} />{i} {t(P.names[i])}</button>
+            <button key={i} className="fchip" aria-pressed={lock.color.includes(i)} onClick={() => toggleColor(i)}><i className="lsw" style={{ background: c }} />{i} {t(yarnLabels(P.pal)[i])}</button>
           ))}
         </div>
         <div className="row" style={{ marginTop: 6 }}>
